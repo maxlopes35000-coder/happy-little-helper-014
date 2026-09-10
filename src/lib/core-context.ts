@@ -1,0 +1,2 @@
+export type CoreContext={organization:string;workspace:string;project:string};
+export const defaultCoreContext:CoreContext={organization:"NINJA Organization",workspace:"Command Workspace",project:"NINJA PROMAX"};
