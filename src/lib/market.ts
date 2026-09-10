@@ -1,0 +1,2 @@
+export type MarketKind="observed"|"estimate"|"demo";export type MarketSignal={country:string;score:number;kind:MarketKind;updatedAt:string;confidence:number};
+export const marketLabel=(kind:MarketKind)=>kind==="observed"?"OBSERVED DATA":kind==="estimate"?"NINJA ESTIMATE":"DEMO DATA";
