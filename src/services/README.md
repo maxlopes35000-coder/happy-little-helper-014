@@ -1,5 +1,5 @@
-# NINJA PROMAX application services
+# Application Services
 
-Application services are reserved for orchestration between UI, domain logic and external providers.
+Services are the boundary between UI and future providers/backends. Domain rules should not be embedded in visual components.
 
-External integrations must be implemented through adapters/providers. Do not place provider credentials or complex business rules in visual components.
+Current foundations: Core tenancy, permissions, data disclosure contracts. External providers remain adapters until verified APIs and credentials are configured.
