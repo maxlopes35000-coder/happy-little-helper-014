@@ -1,0 +1,1 @@
+export const ninjaTheme={name:"NINJA PROMAX",visualLanguage:"futuristic-command-center",palette:{background:"#07080b",surface:"#0c0f14",accent:"#ef4444",signal:"#fb7185",success:"#86efac"},rules:["high contrast","thin technical borders","red signal accents","no fake live metrics","observed/estimate/demo data must be labeled"]} as const;
