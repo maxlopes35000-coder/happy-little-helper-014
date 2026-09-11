@@ -1,5 +1,201 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import {
+  BarChart3,
+  CircleDollarSign,
+  Eye,
+  MousePointerClick,
+  Play,
+  RefreshCw,
+  Target,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
-export const Route=createFileRoute("/campaigns")({component:CampaignsPage});
-function CampaignsPage(){return <AppShell><div className="mx-auto max-w-[1600px] p-6 sm:p-8"><PageHeader eyebrow="CAMPAIGNS" title="Campaign operations" description="Authorized advertising providers will be connected through adapters."/><div className="rounded-2xl border border-white/10 bg-white/[.025] p-8 text-sm text-slate-400">Module foundation initialized. Functional providers and real data connections will be added in subsequent implementation stages.</div></div></AppShell>}
+
+export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
+
+const demoCampaigns = [
+  { name: "Campanha Principal", platform: "Meta Ads", spend: 1840, revenue: 7360, impressions: 124000, clicks: 4280, conversions: 126 },
+  { name: "Remarketing", platform: "Meta Ads", spend: 620, revenue: 2790, impressions: 48600, clicks: 1910, conversions: 54 },
+  { name: "Pesquisa de Intenção", platform: "Google Ads", spend: 910, revenue: 3185, impressions: 37100, clicks: 1460, conversions: 61 },
+];
+
+function CampaignsPage() {
+  const [mode, setMode] = useState<"live" | "demo">("live");
+  const [period, setPeriod] = useState("Hoje");
+
+  const totals = useMemo(() => {
+    if (mode === "live") {
+      return null;
+    }
+
+    return demoCampaigns.reduce(
+      (acc, campaign) => ({
+        spend: acc.spend + campaign.spend,
+        revenue: acc.revenue + campaign.revenue,
+        impressions: acc.impressions + campaign.impressions,
+        clicks: acc.clicks + campaign.clicks,
+        conversions: acc.conversions + campaign.conversions,
+      }),
+      { spend: 0, revenue: 0, impressions: 0, clicks: 0, conversions: 0 },
+    );
+  }, [mode]);
+
+  const roas = totals ? totals.revenue / totals.spend : 0;
+  const ctr = totals ? (totals.clicks / totals.impressions) * 100 : 0;
+  const cpa = totals ? totals.spend / totals.conversions : 0;
+
+  return (
+    <AppShell>
+      <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {["Hoje", "Ontem", "7 dias", "30 dias"].map((item) => (
+              <button
+                key={item}
+                onClick={() => setPeriod(item)}
+                className={
+                  period === item
+                    ? "rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-200"
+                    : "rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs text-slate-400"
+                }
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => setMode((current) => (current === "live" ? "demo" : "live"))}
+            className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white"
+          >
+            {mode === "demo" ? <RefreshCw size={16} /> : <Play size={16} />}
+            {mode === "demo" ? "Voltar para dados reais" : "Ver demonstração"}
+          </button>
+        </div>
+
+        <PageHeader
+          eyebrow="NINJA CAMPAIGNS"
+          title="Central de métricas da campanha"
+          description="Acompanhe investimento, receita, ROAS, CTR e conversões. Dados reais só aparecem depois que uma fonte de anúncios for conectada."
+        />
+
+        {mode === "live" ? (
+          <section className="mt-6 rounded-2xl border border-red-400/20 bg-gradient-to-br from-red-500/[.08] via-black/35 to-black/25 p-6">
+            <p className="text-xs tracking-[.2em] text-red-300">DADOS REAIS</p>
+            <h2 className="mt-3 text-2xl font-semibold text-white">Conecte sua campanha para começar a acompanhar</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-400">
+              A interface está pronta para receber métricas. A plataforma não vai inventar números: para mostrar seus resultados reais precisamos conectar a fonte autorizada da campanha, como Meta Ads ou Google Ads.
+            </p>
+            <div className="mt-6 grid gap-3 md:grid-cols-3">
+              <SetupCard title="1. Fonte de anúncios" detail="Conectar a conta autorizada da campanha." />
+              <SetupCard title="2. Dados de conversão" detail="Ativar tracking ou importar eventos válidos." />
+              <SetupCard title="3. Dashboard ao vivo" detail="Atualizar as métricas observadas no Command Center." />
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+              <Metric icon={<Wallet size={18} />} label="Investimento" value={formatCurrency(totals?.spend ?? 0)} />
+              <Metric icon={<CircleDollarSign size={18} />} label="Receita atribuída" value={formatCurrency(totals?.revenue ?? 0)} />
+              <Metric icon={<TrendingUp size={18} />} label="ROAS" value={roas.toFixed(2) + "x"} />
+              <Metric icon={<MousePointerClick size={18} />} label="CTR" value={ctr.toFixed(2) + "%"} />
+              <Metric icon={<Target size={18} />} label="Conversões" value={String(totals?.conversions ?? 0)} />
+            </section>
+
+            <section className="mt-6 grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
+              <article className="rounded-2xl border border-white/10 bg-black/30 p-5">
+                <div className="flex items-center gap-3">
+                  <BarChart3 className="text-red-300" size={20} />
+                  <div>
+                    <p className="text-xs tracking-[.16em] text-slate-500">DEMONSTRAÇÃO</p>
+                    <h2 className="text-lg font-semibold text-white">Campanhas monitoradas</h2>
+                  </div>
+                </div>
+
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full min-w-[720px] text-left text-sm">
+                    <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-500">
+                      <tr>
+                        <th className="pb-3 font-medium">Campanha</th>
+                        <th className="pb-3 font-medium">Investimento</th>
+                        <th className="pb-3 font-medium">Receita</th>
+                        <th className="pb-3 font-medium">ROAS</th>
+                        <th className="pb-3 font-medium">Conversões</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {demoCampaigns.map((campaign) => (
+                        <tr key={campaign.name} className="border-b border-white/[.06]">
+                          <td className="py-4">
+                            <p className="font-medium text-white">{campaign.name}</p>
+                            <p className="mt-1 text-xs text-slate-500">{campaign.platform}</p>
+                          </td>
+                          <td className="py-4 text-slate-300">{formatCurrency(campaign.spend)}</td>
+                          <td className="py-4 text-slate-300">{formatCurrency(campaign.revenue)}</td>
+                          <td className="py-4 text-red-200">{(campaign.revenue / campaign.spend).toFixed(2)}x</td>
+                          <td className="py-4 text-slate-300">{campaign.conversions}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article className="rounded-2xl border border-white/10 bg-black/30 p-5">
+                <div className="flex items-center gap-3">
+                  <Eye className="text-red-300" size={20} />
+                  <div>
+                    <p className="text-xs tracking-[.16em] text-slate-500">NINJA AI STRATEGIST</p>
+                    <h2 className="text-lg font-semibold text-white">Leitura inicial</h2>
+                  </div>
+                </div>
+                <div className="mt-5 space-y-3 text-sm leading-6 text-slate-400">
+                  <p><span className="font-medium text-white">ROAS:</span> demonstração consolidada em {roas.toFixed(2)}x.</p>
+                  <p><span className="font-medium text-white">CTR:</span> {ctr.toFixed(2)}% nas fontes simuladas.</p>
+                  <p><span className="font-medium text-white">CPA:</span> {formatCurrency(cpa)} por conversão.</p>
+                  <p className="rounded-xl border border-red-400/20 bg-red-500/[.06] p-4 text-red-100">
+                    Esses números são apenas demonstração. O diagnóstico real será gerado com os dados da sua própria campanha.
+                  </p>
+                </div>
+              </article>
+            </section>
+          </>
+        )}
+
+        <p className="mt-6 text-center text-xs text-slate-600">
+          Período selecionado: {period} • modo atual: {mode === "demo" ? "demonstração" : "dados reais aguardando conexão"}
+        </p>
+      </main>
+    </AppShell>
+  );
+}
+
+function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <article className="rounded-2xl border border-white/10 bg-black/30 p-5">
+      <div className="text-red-300">{icon}</div>
+      <p className="mt-4 text-xs uppercase tracking-[.14em] text-slate-500">{label}</p>
+      <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
+    </article>
+  );
+}
+
+function SetupCard({ title, detail }: { title: string; detail: string }) {
+  return (
+    <div className="rounded-xl border border-white/10 bg-black/25 p-4">
+      <p className="font-medium text-white">{title}</p>
+      <p className="mt-2 text-sm leading-6 text-slate-400">{detail}</p>
+    </div>
+  );
+}
+
+function formatCurrency(value: number) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    maximumFractionDigits: 2,
+  }).format(value);
+}
