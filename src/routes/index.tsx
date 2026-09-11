@@ -1,37 +1,82 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  BrainCircuit,
+  CheckCircle2,
+  Database,
+  Funnel,
+  Play,
+  Radar,
+  RefreshCw,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  Zap,
+} from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { CommandPalette } from "../components/ui/CommandPalette";
 import { PageHeader } from "../components/ui/PageHeader";
 import { commandCenterService } from "../services/command-center-service";
-import {
-  Activity,
-  ArrowRight,
-  BrainCircuit,
-  Database,
-  Radar,
-  ShieldCheck,
-  Target,
-  TrendingUp,
-} from "lucide-react";
 
 export const Route = createFileRoute("/")({ component: Index });
 
 const modules = [
-  ["NINJA TRACK", "Event architecture and tracking signals", "/track", Activity],
-  ["NINJA DATA", "Ingestion, validation and normalization", "/data", Database],
-  ["ATTRIBUTION", "Journey and credit foundation", "/campaigns", Target],
-  ["INTELLIGENCE", "Analysis, diagnosis and recommendations", "/intelligence", BrainCircuit],
-  ["MARKET RADAR", "Opportunity and market intelligence", "/radar", Radar],
+  ["NINJA TRACK", "Capture and validate the business event stream.", "track", Activity],
+  ["NINJA DATA", "Ingestion, normalization and data quality.", "data", Database],
+  ["NINJA ATTRIBUTION", "Journey and conversion credit models.", "attribution", Target],
+  ["NINJA INTELLIGENCE", "Diagnosis, opportunities and recommendations.", "intelligence", BrainCircuit],
+  ["NINJA MARKET RADAR", "Market signals and opportunity research.", "radar", Radar],
 ] as const;
 
+const funnel = [
+  ["Impressions", "1.240.000", "100%"],
+  ["Clicks", "42.800", "3,45%"],
+  ["Landing", "31.450", "73,5%"],
+  ["Leads", "4.250", "13,5%"],
+  ["Checkout", "1.120", "26,3%"],
+  ["Purchase", "387", "34,6%"],
+];
+
 function Index() {
-  const metrics = commandCenterService.getMetrics();
+  const [mode, setMode] = useState<"empty" | "demo">("empty");
+  const [period, setPeriod] = useState("Today");
+  const [recommendation, setRecommendation] = useState(false);
+
+  const metrics = useMemo(() => commandCenterService.getMetrics(mode), [mode]);
+  const integrations = useMemo(() => commandCenterService.getIntegrations(mode), [mode]);
+
+  const activateDemo = () => setMode((current) => current === "demo" ? "empty" : "demo");
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-[1600px] p-6 sm:p-8">
-        <div className="mb-5 flex justify-end">
-          <CommandPalette />
+      <main className="mx-auto max-w-[1700px] p-4 sm:p-6 lg:p-8">
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="order-2 sm:order-1">
+            <div className="flex flex-wrap gap-2">
+              {["Today", "Yesterday", "7 days", "30 days"].map((item) => (
+                <button
+                  key={item}
+                  onClick={() => setPeriod(item)}
+                  className={`rounded-lg border px-3 py-2 text-xs transition ${
+                    period === item
+                      ? "border-red-400/40 bg-red-500/10 text-red-200"
+                      : "border-white/10 bg-black/20 text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="order-1 flex items-center justify-between gap-3 sm:order-2">
+            <span className={mode === "demo" ? "text-xs text-amber-300" : "text-xs text-slate-500"}>
+              {mode === "demo" ? "DEMO DATA — clearly labeled" : "OBSERVED DATA not connected"}
+            </span>
+            <CommandPalette />
+          </div>
         </div>
 
         <PageHeader
@@ -40,93 +85,237 @@ function Index() {
           description="The operational command layer connecting tracking, data, attribution, intelligence and action."
         />
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <section id="overview" className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {metrics.map((metric) => (
-            <div
+            <article
               key={metric.id}
-              className="rounded-xl border border-white/10 bg-black/30 p-5 backdrop-blur"
+              className="rounded-2xl border border-white/10 bg-black/30 p-5 backdrop-blur transition hover:border-red-400/25"
             >
-              <p className="text-xs uppercase tracking-[.14em] text-slate-500">
-                {metric.label}
-              </p>
-              <p className="mt-4 text-lg font-semibold text-white">{metric.value}</p>
-              <p className="mt-2 text-xs text-red-300">{metric.status}</p>
-            </div>
+              <div className="flex items-center justify-between">
+                <p className="text-xs uppercase tracking-[.16em] text-slate-500">{metric.label}</p>
+                <span className={metric.health === "success" ? "text-emerald-300" : "text-red-300"}>●</span>
+              </div>
+              <p className="mt-5 text-2xl font-semibold text-white">{metric.value}</p>
+              <p className="mt-3 text-xs leading-5 text-slate-400">{metric.status}</p>
+            </article>
           ))}
-        </div>
+        </section>
 
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1.35fr_.65fr]">
-          <div className="rounded-2xl border border-red-400/15 bg-gradient-to-br from-red-500/[.08] via-black/30 to-black/30 p-6">
-            <div className="flex items-start justify-between">
+        <section className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_.6fr]">
+          <article className="rounded-2xl border border-red-400/20 bg-gradient-to-br from-red-500/[.10] via-black/40 to-black/30 p-6">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="text-xs tracking-[.18em] text-red-300">NINJA CORE SIGNAL</p>
-                <h2 className="mt-3 text-2xl font-semibold">Platform architecture online</h2>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">
-                  The command layer is being assembled around the platform flow:
+                <p className="text-xs tracking-[.22em] text-red-300">NINJA CORE SIGNAL</p>
+                <h2 className="mt-3 text-2xl font-semibold text-white">
+                  {mode === "demo" ? "Operational simulation online" : "Connect your operation to start"}
+                </h2>
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
                   Tracking → Data → Attribution → Analytics → Intelligence → AI → Action → Results.
+                  No external provider is presented as connected unless it has actually been configured.
                 </p>
               </div>
-              <ShieldCheck className="text-red-300" size={28} />
+              <ShieldCheck className="shrink-0 text-red-300" size={30} />
             </div>
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="mt-7 grid gap-3 sm:grid-cols-3">
               {[
                 ["CORE FOUNDATION", "READY"],
-                ["MODULE ROUTES", "ACTIVE"],
-                ["PROVIDER BOUNDARIES", "ISOLATED"],
+                ["MODULE ARCHITECTURE", "ACTIVE"],
+                [mode === "demo" ? "DEMO FLOW" : "LIVE PROVIDERS", mode === "demo" ? "RUNNING" : "AWAITING CONFIG"],
               ].map(([label, value]) => (
-                <div key={label} className="border-l border-red-400/30 pl-3">
+                <div key={label} className="rounded-xl border border-white/8 bg-black/20 p-4">
                   <p className="text-[10px] tracking-[.14em] text-slate-500">{label}</p>
-                  <p className="mt-2 text-sm text-white">{value}</p>
+                  <p className="mt-2 text-sm font-medium text-white">{value}</p>
                 </div>
               ))}
             </div>
-          </div>
 
-          <div className="rounded-2xl border border-white/10 bg-black/30 p-6">
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                onClick={activateDemo}
+                className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-400"
+              >
+                {mode === "demo" ? <RefreshCw size={16} /> : <Play size={16} />}
+                {mode === "demo" ? "Exit demo mode" : "Run platform demo"}
+              </button>
+              <button
+                onClick={() => document.getElementById("integrations")?.scrollIntoView({ behavior: "smooth" })}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-slate-200 transition hover:border-red-400/30 hover:bg-white/[.03]"
+              >
+                <Zap size={16} className="text-red-300" />
+                Configure integrations
+              </button>
+            </div>
+          </article>
+
+          <article id="ai" className="rounded-2xl border border-white/10 bg-black/30 p-6">
             <div className="flex items-center gap-3">
-              <TrendingUp className="text-red-300" />
+              <BrainCircuit className="text-red-300" />
               <div>
-                <h3 className="font-semibold">Data integrity</h3>
-                <p className="text-xs text-slate-500">Source classification required</p>
+                <h3 className="font-semibold">NINJA AI</h3>
+                <p className="text-xs text-slate-500">Diagnosis requires reliable data</p>
               </div>
             </div>
 
-            <div className="mt-6 space-y-4">
-              {[
-                ["Observed data", "Verified when connected", "text-emerald-300"],
-                ["NINJA estimate", "Must be labeled", "text-amber-300"],
-                ["Demo data", "Must be labeled", "text-amber-300"],
-              ].map(([label, value, color]) => (
-                <div
-                  key={label}
-                  className="flex items-center justify-between border-b border-white/8 pb-3"
-                >
-                  <span className="text-sm text-slate-300">{label}</span>
-                  <span className={color}>{value}</span>
+            <div className="mt-6 rounded-xl border border-white/8 bg-white/[.02] p-4">
+              {recommendation ? (
+                <div>
+                  <p className="text-xs uppercase tracking-[.14em] text-red-300">Recommendation</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-300">
+                    {mode === "demo"
+                      ? "Demo diagnosis: checkout-to-purchase is the first funnel bottleneck to investigate."
+                      : "Insufficient data for reliable recommendation."}
+                  </p>
+                  <p className="mt-3 text-xs text-slate-500">
+                    {mode === "demo" ? "DEMO DATA • confidence simulated" : "Connect tracking and observed data first."}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm leading-6 text-slate-400">Generate a recommendation only after checking the available evidence.</p>
+              )}
+            </div>
+
+            <button
+              onClick={() => setRecommendation(true)}
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-400/30 bg-red-500/[.08] px-4 py-3 text-sm text-red-100 transition hover:bg-red-500/[.14]"
+            >
+              <BrainCircuit size={16} />
+              Generate Recommendation
+            </button>
+          </article>
+        </section>
+
+        <section id="funnel" className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-6">
+          <div className="flex items-center gap-3">
+            <Funnel className="text-red-300" />
+            <div>
+              <p className="text-xs tracking-[.18em] text-slate-500">NINJA FUNNEL</p>
+              <h2 className="mt-1 text-xl font-semibold">Conversion flow</h2>
+            </div>
+          </div>
+
+          {mode === "demo" ? (
+            <div className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+              {funnel.map(([label, value, rate], index) => (
+                <div key={label} className="relative rounded-xl border border-white/10 bg-white/[.025] p-4">
+                  <span className="text-xs text-slate-500">0{index + 1}</span>
+                  <p className="mt-4 text-xs uppercase tracking-[.12em] text-slate-500">{label}</p>
+                  <p className="mt-2 text-xl font-semibold text-white">{value}</p>
+                  <p className="mt-2 text-xs text-red-200">{rate}</p>
                 </div>
               ))}
             </div>
-          </div>
-        </div>
+          ) : (
+            <div className="mt-6 rounded-xl border border-dashed border-white/15 p-8 text-center">
+              <p className="text-sm text-slate-400">Tracking is not connected yet. The funnel will populate from observed events.</p>
+            </div>
+          )}
+        </section>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {modules.map(([name, description, to, Icon]) => (
-            <Link
-              key={name}
-              to={to}
-              className="group rounded-xl border border-white/10 bg-black/25 p-5 transition hover:border-red-400/35 hover:bg-red-500/[.04]"
-            >
-              <Icon className="text-red-300" size={20} />
-              <h3 className="mt-4 font-semibold text-white">{name}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
-              <span className="mt-5 flex items-center gap-2 text-xs text-red-300">
-                Open module <ArrowRight size={14} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
+        <section id="integrations" className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_.9fr]">
+          <article className="rounded-2xl border border-white/10 bg-black/25 p-6">
+            <div className="flex items-center gap-3">
+              <Database className="text-red-300" />
+              <div>
+                <p className="text-xs tracking-[.18em] text-slate-500">INTEGRATION LAYER</p>
+                <h2 className="mt-1 text-xl font-semibold">Provider boundaries</h2>
+              </div>
+            </div>
+            <div className="mt-6 space-y-3">
+              {integrations.map((integration) => (
+                <div key={integration.name} className="flex items-center justify-between rounded-xl border border-white/8 bg-white/[.02] p-4">
+                  <div>
+                    <p className="font-medium text-slate-200">{integration.name}</p>
+                    <p className="mt-1 text-xs text-slate-500">{integration.category} • {integration.message}</p>
+                  </div>
+                  <span className={integration.status === "success" ? "text-xs text-emerald-300" : integration.status === "warning" ? "text-xs text-amber-300" : "text-xs text-red-300"}>
+                    {integration.status.toUpperCase()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article id="alerts" className="rounded-2xl border border-white/10 bg-black/25 p-6">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="text-red-300" />
+              <div>
+                <p className="text-xs tracking-[.18em] text-slate-500">NINJA ALERT CENTER</p>
+                <h2 className="mt-1 text-xl font-semibold">Operational health</h2>
+              </div>
+            </div>
+            <div className="mt-6 space-y-4">
+              {mode === "demo" ? (
+                <>
+                  <AlertRow title="Potential funnel leak detected" detail="Checkout conversion is below the demo baseline." tone="warning" />
+                  <AlertRow title="Tracking pipeline healthy" detail="Demo events are passing validation." tone="success" />
+                  <AlertRow title="Human approval required" detail="No external campaign action will run automatically." tone="neutral" />
+                </>
+              ) : (
+                <>
+                  <AlertRow title="Tracking not connected" detail="Connect an event source before live analysis." tone="warning" />
+                  <AlertRow title="No critical errors detected" detail="The application foundation is available." tone="success" />
+                  <AlertRow title="External actions protected" detail="Destructive or external actions require confirmation." tone="neutral" />
+                </>
+              )}
+            </div>
+          </article>
+        </section>
+
+        <section id="modules" className="mt-6">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <p className="text-xs tracking-[.18em] text-slate-500">PLATFORM MODULES</p>
+              <h2 className="mt-1 text-xl font-semibold">NINJA operational layers</h2>
+            </div>
+            <span className="text-xs text-slate-500">{period} view</span>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+            {modules.map(([name, description, target, Icon]) => (
+              <button
+                key={name}
+                onClick={() => document.getElementById(target === "track" ? "overview" : target === "data" ? "integrations" : target === "intelligence" ? "ai" : target === "radar" ? "alerts" : "funnel")?.scrollIntoView({ behavior: "smooth" })}
+                className="group rounded-2xl border border-white/10 bg-black/25 p-5 text-left transition hover:border-red-400/35 hover:bg-red-500/[.04]"
+              >
+                <Icon className="text-red-300" size={20} />
+                <h3 className="mt-4 font-semibold text-white">{name}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
+                <span className="mt-5 flex items-center gap-2 text-xs text-red-300">
+                  Open layer <ArrowRight size={14} />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-6 grid gap-4 md:grid-cols-3">
+          <StatusCard icon={<CheckCircle2 size={18} />} title="Data integrity" value="Classification enforced" detail="Observed, estimate and demo data remain distinguishable." />
+          <StatusCard icon={<TrendingUp size={18} />} title="Profit model" value="Formula foundation ready" detail="Revenue minus configurable business costs." />
+          <StatusCard icon={<ShieldCheck size={18} />} title="Security posture" value="RBAC foundation active" detail="Critical actions can be gated by role and permission." />
+        </section>
+      </main>
     </AppShell>
+  );
+}
+
+function AlertRow({ title, detail, tone }: { title: string; detail: string; tone: "success" | "warning" | "neutral" }) {
+  const toneClass = tone === "success" ? "border-emerald-400/20 text-emerald-300" : tone === "warning" ? "border-amber-400/20 text-amber-300" : "border-white/10 text-slate-300";
+  return (
+    <div className={`rounded-xl border bg-white/[.02] p-4 ${toneClass}`}>
+      <p className="text-sm font-medium">{title}</p>
+      <p className="mt-2 text-xs leading-5 text-slate-500">{detail}</p>
+    </div>
+  );
+}
+
+function StatusCard({ icon, title, value, detail }: { icon: React.ReactNode; title: string; value: string; detail: string }) {
+  return (
+    <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
+      <div className="text-red-300">{icon}</div>
+      <p className="mt-4 text-xs tracking-[.16em] text-slate-500">{title}</p>
+      <p className="mt-2 font-semibold text-white">{value}</p>
+      <p className="mt-2 text-xs leading-5 text-slate-500">{detail}</p>
+    </article>
   );
 }
