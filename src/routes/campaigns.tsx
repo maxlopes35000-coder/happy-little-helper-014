@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   BarChart3,
   CircleDollarSign,
@@ -173,7 +173,7 @@ function CampaignsPage() {
   );
 }
 
-function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <article className="rounded-2xl border border-white/10 bg-black/30 p-5">
       <div className="text-red-300">{icon}</div>
