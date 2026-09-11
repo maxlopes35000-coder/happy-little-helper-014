@@ -59,8 +59,20 @@ function Index() {
   const [period, setPeriod] = useState("Today");
   const [recommendation, setRecommendation] = useState(false);
 
+  const { data: project } = useCurrentProject();
+  const { data: live } = useLiveMetrics(project?.projectId);
+
   const metrics = useMemo(() => commandCenterService.getMetrics(mode), [mode]);
   const integrations = useMemo(() => commandCenterService.getIntegrations(mode), [mode]);
+
+  const liveCards = live
+    ? [
+        ["Receita", formatMoney(live.revenueCents), `${live.orders} pedidos registrados`],
+        ["Investimento em mídia", formatMoney(live.spendCents), `${live.campaigns} campanhas`],
+        ["Lucro", formatMoney(live.profitCents), "Receita menos taxas e mídia"],
+        ["ROAS", live.roas ? live.roas.toFixed(2) : "—", `${live.events} eventos rastreados`],
+      ]
+    : null;
 
   const activateDemo = () => setMode((current) => current === "demo" ? "empty" : "demo");
 
