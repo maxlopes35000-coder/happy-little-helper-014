@@ -1,8 +1,26 @@
 import { supabase } from "@/integrations/supabase/client";
 
+export const NINJA_STANDARD_EVENTS = [
+  "PageView",
+  "ViewContent",
+  "Lead",
+  "InitiateCheckout",
+  "Purchase",
+] as const;
+
+export type NinjaStandardEvent = (typeof NINJA_STANDARD_EVENTS)[number];
+
+export type NinjaUtmContext = {
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmTerm?: string;
+  utmContent?: string;
+};
+
 export type NinjaTrackEventInput = {
   projectId: string;
-  eventName: string;
+  eventName: NinjaStandardEvent | string;
   eventId?: string;
   visitorId?: string;
   sessionId?: string;
@@ -12,6 +30,7 @@ export type NinjaTrackEventInput = {
 };
 
 const storageKey = "ninja-track-identifiers";
+const utmKey = "ninja-track-utm";
 
 function safeId(prefix: string) {
   return `${prefix}_${crypto.randomUUID()}`;
@@ -22,11 +41,8 @@ export function getTrackingIdentifiers() {
 
   try {
     const raw = window.localStorage.getItem(storageKey);
-    const existing = raw ? JSON.parse(raw) as { visitorId?: string; sessionId?: string } : {};
-    const identifiers = {
-      visitorId: existing.visitorId ?? safeId("visitor"),
-      sessionId: safeId("session"),
-    };
+    const existing = raw ? JSON.parse(raw) as { visitorId?: string } : {};
+    const identifiers = { visitorId: existing.visitorId ?? safeId("visitor"), sessionId: safeId("session") };
     window.localStorage.setItem(storageKey, JSON.stringify({ visitorId: identifiers.visitorId }));
     return identifiers;
   } catch (error) {
@@ -35,8 +51,36 @@ export function getTrackingIdentifiers() {
   }
 }
 
+export function getUtmContext(): NinjaUtmContext {
+  if (typeof window === "undefined") return {};
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const incoming: NinjaUtmContext = {
+      utmSource: params.get("utm_source") ?? undefined,
+      utmMedium: params.get("utm_medium") ?? undefined,
+      utmCampaign: params.get("utm_campaign") ?? undefined,
+      utmTerm: params.get("utm_term") ?? undefined,
+      utmContent: params.get("utm_content") ?? undefined,
+    };
+
+    const hasIncoming = Object.values(incoming).some(Boolean);
+    if (hasIncoming) {
+      window.localStorage.setItem(utmKey, JSON.stringify(incoming));
+      return incoming;
+    }
+
+    const stored = window.localStorage.getItem(utmKey);
+    return stored ? JSON.parse(stored) as NinjaUtmContext : {};
+  } catch (error) {
+    console.error("[NinjaTrack] UTM collection failed", error);
+    return {};
+  }
+}
+
 export async function captureTrackingEvent(input: NinjaTrackEventInput) {
   const identifiers = getTrackingIdentifiers();
+  const utm = getUtmContext();
   const eventId = input.eventId ?? safeId("event");
 
   const payload = {
@@ -47,7 +91,7 @@ export async function captureTrackingEvent(input: NinjaTrackEventInput) {
     session_id: input.sessionId ?? identifiers.sessionId ?? null,
     url: input.url ?? (typeof window !== "undefined" ? window.location.href : null),
     value_cents: input.valueCents ?? null,
-    properties: input.properties ?? {},
+    properties: { ...input.properties, utm },
     data_kind: "OBSERVED",
   };
 
@@ -59,5 +103,9 @@ export async function captureTrackingEvent(input: NinjaTrackEventInput) {
     throw error;
   }
 
-  return { eventId };
+  return { eventId, utm };
+}
+
+export async function captureStandardEvent(projectId: string, eventName: NinjaStandardEvent, properties?: Record<string, unknown>) {
+  return captureTrackingEvent({ projectId, eventName, properties });
 }
