@@ -16,13 +16,26 @@ import {
   TrendingUp,
   Zap,
 } from "lucide-react";
-import { AppShell } from "../components/layout/AppShell";
-import { CommandPalette } from "../components/ui/CommandPalette";
-import { PageHeader } from "../components/ui/PageHeader";
-import { PlatformExpansion } from "../components/modules/PlatformExpansion";
-import { commandCenterService } from "../services/command-center-service";
+import { AppShell } from "../../components/layout/AppShell";
+import { CommandPalette } from "../../components/ui/CommandPalette";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { PlatformExpansion } from "../../components/modules/PlatformExpansion";
+import { commandCenterService } from "../../services/command-center-service";
+import { formatMoney, useCurrentProject, useLiveMetrics } from "../../lib/ninja-data";
 
-export const Route = createFileRoute("/_authenticated/dashboard")({ component: Index });
+export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Central de Comando — NINJA PROMAX" },
+      { name: "description", content: "Receita, investimento, lucro e saúde do rastreamento da sua operação." },
+      { property: "og:title", content: "Central de Comando — NINJA PROMAX" },
+      { property: "og:description", content: "Receita, investimento, lucro e saúde do rastreamento da sua operação." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Index,
+});
 
 const modules = [
   ["NINJA TRACK", "Captura e valida o fluxo de eventos do negócio.", "track", Activity],
