@@ -106,10 +106,22 @@ function Index() {
         </div>
 
         <PageHeader
-          eyebrow="NINJA PROMAX — EXECUTIVE INTELLIGENCE"
+          eyebrow={project ? `${project.organizationName} • ${project.workspaceName} • ${project.projectName}` : "NINJA PROMAX — EXECUTIVE INTELLIGENCE"}
           title="Central de Comando"
           description="A camada operacional que conecta tracking, dados, atribuição, inteligência e ação."
         />
+
+        {mode !== "demo" && liveCards && (
+          <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {liveCards.map(([label, value, detail]) => (
+              <article key={label} className="rounded-2xl border border-white/10 bg-black/30 p-5 backdrop-blur">
+                <p className="text-xs uppercase tracking-[.16em] text-slate-500">{label}</p>
+                <p className="mt-5 text-2xl font-semibold text-white">{value}</p>
+                <p className="mt-3 text-xs leading-5 text-slate-400">{detail}</p>
+              </article>
+            ))}
+          </section>
+        )}
 
         <section id="overview" className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {metrics.map((metric) => (
