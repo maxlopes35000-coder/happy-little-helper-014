@@ -1,3 +1,5 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   AlertTriangle,
@@ -5,35 +7,49 @@ import {
   Database,
   Funnel,
   LayoutDashboard,
-  Menu,
+  LogOut,
   Radar,
   ShieldCheck,
-  Target,
+  ShoppingCart,
+  Users,
   Zap,
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const items = [
-  ["#overview", "Command Center", LayoutDashboard],
-  ["#funnel", "NINJA Funnel", Funnel],
-  ["#integrations", "NINJA Data", Database],
-  ["#ai", "NINJA Intelligence", Bot],
-  ["#modules", "NINJA Track", Activity],
-  ["#alerts", "Alert Center", AlertTriangle],
-  ["#integrations", "Integrations", Zap],
-  ["#modules", "Market Radar", Radar],
-  ["#overview", "NINJA Core", ShieldCheck],
-  ["#funnel", "Attribution", Target],
+  ["/dashboard", "Command Center", LayoutDashboard],
+  ["/track", "NINJA Track", Activity],
+  ["/data", "NINJA Data", Database],
+  ["/campaigns", "Campanhas", Funnel],
+  ["/commerce", "Commerce", ShoppingCart],
+  ["/crm", "CRM", Users],
+  ["/intelligence", "Intelligence", Bot],
+  ["/radar", "Market Radar", Radar],
+  ["/automation", "Automação", Zap],
+  ["/reports", "Relatórios", AlertTriangle],
+  ["/integrations", "Integrações", Zap],
+  ["/core", "NINJA Core", ShieldCheck],
 ] as const;
 
 const mobileItems = [
-  ["#overview", "Home", LayoutDashboard],
-  ["#funnel", "Funnel", Funnel],
-  ["#integrations", "Data", Database],
-  ["#ai", "AI", Bot],
-  ["#modules", "Layers", Menu],
+  ["/dashboard", "Home", LayoutDashboard],
+  ["/campaigns", "Campanhas", Funnel],
+  ["/data", "Dados", Database],
+  ["/intelligence", "IA", Bot],
+  ["/core", "Core", ShieldCheck],
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  };
+
   return (
     <div className="min-h-screen overflow-hidden bg-[#07080b] pb-20 text-slate-100 lg:pb-0">
       <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(239,68,68,.13),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(127,29,29,.12),transparent_24%),linear-gradient(rgba(255,255,255,.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.018)_1px,transparent_1px)] [background-size:auto,auto,42px_42px,42px_42px]" />
@@ -53,24 +69,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <nav className="mt-6 space-y-1">
-            {items.map(([to, label, Icon], index) => (
-              <a
-                key={`${label}-${index}`}
-                href={to}
+            {items.map(([to, label, Icon]) => (
+              <Link
+                key={to}
+                to={to}
+                activeProps={{ className: "border-red-400/30 bg-red-500/[.07] text-white" }}
                 className="flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/20 hover:bg-red-500/[.05] hover:text-white"
               >
                 <Icon size={17} />
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
 
-          <div className="mt-10 rounded-xl border border-red-400/15 bg-gradient-to-br from-red-500/[.08] to-transparent p-4 text-xs text-slate-400">
-            <ShieldCheck size={18} className="text-red-300" />
-            <p className="mt-3 font-medium text-slate-200">NINJA CORE</p>
-            <p className="mt-1 leading-5">Foundation active. Real providers stay clearly disconnected until configured.</p>
-            <p className="mt-3 text-emerald-300">● Architecture active</p>
-          </div>
+          <button
+            onClick={signOut}
+            className="mt-8 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/30 hover:text-white"
+          >
+            <LogOut size={17} />
+            Sair da conta
+          </button>
         </aside>
 
         <section className="min-w-0 flex-1">{children}</section>
@@ -79,14 +97,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/15 bg-[#09090c]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
           {mobileItems.map(([to, label, Icon]) => (
-            <a
+            <Link
               key={to}
-              href={to}
+              to={to}
+              activeProps={{ className: "text-red-200" }}
               className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] text-slate-500 transition hover:bg-red-500/[.08] hover:text-red-200"
             >
               <Icon size={18} />
               <span>{label}</span>
-            </a>
+            </Link>
           ))}
         </div>
       </nav>

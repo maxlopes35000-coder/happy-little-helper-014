@@ -1,324 +1,162 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Activity,
-  AlertTriangle,
-  ArrowRight,
   BrainCircuit,
-  CheckCircle2,
   Database,
-  Funnel,
-  Play,
+  Globe2,
+  LineChart,
+  Lock,
   Radar,
-  RefreshCw,
   ShieldCheck,
+  ShoppingCart,
   Target,
-  TrendingUp,
-  Zap,
 } from "lucide-react";
-import { AppShell } from "../components/layout/AppShell";
-import { CommandPalette } from "../components/ui/CommandPalette";
-import { PageHeader } from "../components/ui/PageHeader";
-import { PlatformExpansion } from "../components/modules/PlatformExpansion";
-import { commandCenterService } from "../services/command-center-service";
 
-export const Route = createFileRoute("/")({ component: Index });
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "NINJA PROMAX — Command Center de Negócios Digitais" },
+      {
+        name: "description",
+        content:
+          "Tracking, dados, atribuição, inteligência e ação em uma só plataforma para operações digitais que precisam de números confiáveis.",
+      },
+      { property: "og:title", content: "NINJA PROMAX — Command Center de Negócios Digitais" },
+      {
+        property: "og:description",
+        content: "Do tráfego ao lucro: rastreamento, atribuição, inteligência e automação em um único sistema.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Landing,
+});
 
-const modules = [
-  ["NINJA TRACK", "Captura e valida o fluxo de eventos do negócio.", "track", Activity],
-  ["NINJA DATA", "Ingestão, normalização e qualidade dos dados.", "data", Database],
-  ["NINJA ATTRIBUTION", "Jornada e modelos de atribuição de conversões.", "attribution", Target],
-  ["NINJA INTELLIGENCE", "Diagnósticos, oportunidades e recomendações.", "intelligence", BrainCircuit],
-  ["NINJA MARKET RADAR", "Sinais de mercado e pesquisa de oportunidades.", "radar", Radar],
+const features = [
+  [Activity, "NINJA TRACK", "Eventos, visitantes, sessões, UTMs e conversões com identificadores próprios."],
+  [Database, "NINJA DATA", "Ingestão e normalização com qualidade de dado sempre visível."],
+  [Target, "NINJA ATTRIBUTION", "First, last, linear, position based e time decay na mesma jornada."],
+  [BrainCircuit, "NINJA INTELLIGENCE", "Diagnóstico, causa provável, ação e impacto esperado."],
+  [Radar, "NINJA MARKET RADAR", "Sinais de mercado por país e nicho, com fonte e confiança."],
+  [ShoppingCart, "NINJA COMMERCE", "Produtos, ofertas, checkout, pedidos, afiliados e membros."],
+  [LineChart, "NINJA PROFIT", "Receita menos custos reais: taxas, mídia, comissões e reembolsos."],
+  [ShieldCheck, "NINJA SHIELD", "Permissões por papel, auditoria e proteção de ações críticas."],
 ] as const;
 
-const funnel = [
-  ["Impressions", "1.240.000", "100%"],
-  ["Clicks", "42.800", "3,45%"],
-  ["Landing", "31.450", "73,5%"],
-  ["Leads", "4.250", "13,5%"],
-  ["Checkout", "1.120", "26,3%"],
-  ["Purchase", "387", "34,6%"],
-];
-
-function Index() {
-  const [mode, setMode] = useState<"empty" | "demo">("empty");
-  const [period, setPeriod] = useState("Today");
-  const [recommendation, setRecommendation] = useState(false);
-
-  const metrics = useMemo(() => commandCenterService.getMetrics(mode), [mode]);
-  const integrations = useMemo(() => commandCenterService.getIntegrations(mode), [mode]);
-
-  const activateDemo = () => setMode((current) => current === "demo" ? "empty" : "demo");
-
+function Landing() {
   return (
-    <AppShell>
-      <main className="mx-auto max-w-[1700px] p-4 sm:p-6 lg:p-8">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="order-2 sm:order-1">
-            <div className="flex flex-wrap gap-2">
-              {["Hoje", "Ontem", "7 dias", "30 dias"].map((item) => (
-                <button
-                  key={item}
-                  onClick={() => setPeriod(item)}
-                  className={`rounded-lg border px-3 py-2 text-xs transition ${
-                    period === item
-                      ? "border-red-400/40 bg-red-500/10 text-red-200"
-                      : "border-white/10 bg-black/20 text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="order-1 flex items-center justify-between gap-3 sm:order-2">
-            <span className={mode === "demo" ? "text-xs text-amber-300" : "text-xs text-slate-500"}>
-              {mode === "demo" ? "DADOS DEMO — claramente identificados" : "DADOS OBSERVADOS — não conectado"}
-            </span>
-            <CommandPalette />
-          </div>
-        </div>
-
-        <PageHeader
-          eyebrow="NINJA PROMAX — EXECUTIVE INTELLIGENCE"
-          title="Central de Comando"
-          description="A camada operacional que conecta tracking, dados, atribuição, inteligência e ação."
-        />
-
-        <section id="overview" className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {metrics.map((metric) => (
-            <article
-              key={metric.id}
-              className="rounded-2xl border border-white/10 bg-black/30 p-5 backdrop-blur transition hover:border-red-400/25"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-xs uppercase tracking-[.16em] text-slate-500">{metric.label}</p>
-                <span className={metric.health === "success" ? "text-emerald-300" : "text-red-300"}>●</span>
-              </div>
-              <p className="mt-5 text-2xl font-semibold text-white">{metric.value}</p>
-              <p className="mt-3 text-xs leading-5 text-slate-400">{metric.status}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_.6fr]">
-          <article className="rounded-2xl border border-red-400/20 bg-gradient-to-br from-red-500/[.10] via-black/40 to-black/30 p-6">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <p className="text-xs tracking-[.22em] text-red-300">NINJA CORE SIGNAL</p>
-                <h2 className="mt-3 text-2xl font-semibold text-white">
-                  {mode === "demo" ? "Simulação operacional ativa" : "Conecte sua operação para começar"}
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-                  Tracking → Data → Attribution → Analytics → Intelligence → AI → Action → Results.
-                  No external provider is presented as connected unless it has actually been configured.
-                </p>
-              </div>
-              <ShieldCheck className="shrink-0 text-red-300" size={30} />
-            </div>
-
-            <div className="mt-7 grid gap-3 sm:grid-cols-3">
-              {[
-                ["CORE FOUNDATION", "READY"],
-                ["MODULE ARCHITECTURE", "ACTIVE"],
-                [mode === "demo" ? "DEMO FLOW" : "LIVE PROVIDERS", mode === "demo" ? "RUNNING" : "AWAITING CONFIG"],
-              ].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-white/8 bg-black/20 p-4">
-                  <p className="text-[10px] tracking-[.14em] text-slate-500">{label}</p>
-                  <p className="mt-2 text-sm font-medium text-white">{value}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                onClick={activateDemo}
-                className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-400"
-              >
-                {mode === "demo" ? <RefreshCw size={16} /> : <Play size={16} />}
-                {mode === "demo" ? "Sair do modo demonstração" : "Executar demonstração da plataforma"}
-              </button>
-              <button
-                onClick={() => document.getElementById("integrations")?.scrollIntoView({ behavior: "smooth" })}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-slate-200 transition hover:border-red-400/30 hover:bg-white/[.03]"
-              >
-                <Zap size={16} className="text-red-300" />
-                Configure integrations
-              </button>
-            </div>
-          </article>
-
-          <article id="ai" className="rounded-2xl border border-white/10 bg-black/30 p-6">
-            <div className="flex items-center gap-3">
-              <BrainCircuit className="text-red-300" />
-              <div>
-                <h3 className="font-semibold">NINJA AI</h3>
-                <p className="text-xs text-slate-500">Diagnóstico exige dados confiáveis</p>
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-xl border border-white/8 bg-white/[.02] p-4">
-              {recommendation ? (
-                <div>
-                  <p className="text-xs uppercase tracking-[.14em] text-red-300">Recommendation</p>
-                  <p className="mt-3 text-sm leading-6 text-slate-300">
-                    {mode === "demo"
-                      ? "Demo diagnosis: checkout-to-purchase is the first funnel bottleneck to investigate."
-                      : "Insufficient data for reliable recommendation."}
-                  </p>
-                  <p className="mt-3 text-xs text-slate-500">
-                    {mode === "demo" ? "DEMO DATA • confidence simulated" : "Connect tracking and observed data first."}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-sm leading-6 text-slate-400">Generate a recommendation only after checking the available evidence.</p>
-              )}
-            </div>
-
-            <button
-              onClick={() => setRecommendation(true)}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-400/30 bg-red-500/[.08] px-4 py-3 text-sm text-red-100 transition hover:bg-red-500/[.14]"
-            >
-              <BrainCircuit size={16} />
-              Gerar recomendação
-            </button>
-          </article>
-        </section>
-
-        <section id="funnel" className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-6">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <div className="flex items-center gap-3">
-            <Funnel className="text-red-300" />
-            <div>
-              <p className="text-xs tracking-[.18em] text-slate-500">NINJA FUNNEL</p>
-              <h2 className="mt-1 text-xl font-semibold">Fluxo de conversão</h2>
+            <div className="grid h-9 w-9 place-items-center rounded-full border border-primary/60 bg-primary/10 font-black text-primary">
+              N
             </div>
+            <b className="tracking-[.14em]">NINJA PROMAX</b>
           </div>
+          <Link
+            to="/auth"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+          >
+            Entrar
+          </Link>
+        </div>
+      </header>
 
-          {mode === "demo" ? (
-            <div className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-6">
-              {funnel.map(([label, value, rate], index) => (
-                <div key={label} className="relative rounded-xl border border-white/10 bg-white/[.025] p-4">
-                  <span className="text-xs text-slate-500">0{index + 1}</span>
-                  <p className="mt-4 text-xs uppercase tracking-[.12em] text-slate-500">{label}</p>
-                  <p className="mt-2 text-xl font-semibold text-white">{value}</p>
-                  <p className="mt-2 text-xs text-red-200">{rate}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-xl border border-dashed border-white/15 p-8 text-center">
-              <p className="text-sm text-slate-400">O tracking ainda não está conectado. O funil será preenchido por eventos observados.</p>
-            </div>
-          )}
+      <main>
+        <section className="mx-auto max-w-6xl px-4 py-20 text-center">
+          <p className="text-xs tracking-[.28em] text-primary">YOUR DIGITAL BUSINESS COMMAND CENTER</p>
+          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-tight sm:text-6xl">
+            Do tráfego ao lucro, em um único sistema operacional
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
+            O NINJA PROMAX conecta rastreamento, dados, atribuição, inteligência e ação — sem inventar número, sem
+            misturar dado observado com estimativa.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/auth"
+              className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+            >
+              Criar minha conta
+            </Link>
+            <a
+              href="#recursos"
+              className="rounded-lg border border-border px-6 py-3 text-sm transition hover:bg-accent"
+            >
+              Ver recursos
+            </a>
+          </div>
         </section>
 
-        <section id="integrations" className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_.9fr]">
-          <article className="rounded-2xl border border-white/10 bg-black/25 p-6">
-            <div className="flex items-center gap-3">
-              <Database className="text-red-300" />
-              <div>
-                <p className="text-xs tracking-[.18em] text-slate-500">INTEGRATION LAYER</p>
-                <h2 className="mt-1 text-xl font-semibold">Status dos provedores</h2>
-              </div>
+        <section className="border-y border-border bg-card/40">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 md:grid-cols-2">
+            <div>
+              <h2 className="text-2xl font-semibold">O problema</h2>
+              <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                Painéis desconectados, números que não batem, atribuição duvidosa e decisões tomadas no escuro. Cada
+                ferramenta conta uma história diferente da mesma operação.
+              </p>
             </div>
-            <div className="mt-6 space-y-3">
-              {integrations.map((integration) => (
-                <div key={integration.name} className="flex items-center justify-between rounded-xl border border-white/8 bg-white/[.02] p-4">
-                  <div>
-                    <p className="font-medium text-slate-200">{integration.name}</p>
-                    <p className="mt-1 text-xs text-slate-500">{integration.category} • {integration.message}</p>
-                  </div>
-                  <span className={integration.status === "success" ? "text-xs text-emerald-300" : integration.status === "warning" ? "text-xs text-amber-300" : "text-xs text-red-300"}>
-                    {integration.status.toUpperCase()}
-                  </span>
-                </div>
-              ))}
+            <div>
+              <h2 className="text-2xl font-semibold">A solução</h2>
+              <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                Uma camada única: tráfego → tracking → dados → atribuição → analytics → inteligência → ação →
+                resultado. Cada número carrega a sua origem e o seu nível de confiança.
+              </p>
             </div>
-          </article>
-
-          <article id="alerts" className="rounded-2xl border border-white/10 bg-black/25 p-6">
-            <div className="flex items-center gap-3">
-              <AlertTriangle className="text-red-300" />
-              <div>
-                <p className="text-xs tracking-[.18em] text-slate-500">NINJA ALERT CENTER</p>
-                <h2 className="mt-1 text-xl font-semibold">Saúde operacional</h2>
-              </div>
-            </div>
-            <div className="mt-6 space-y-4">
-              {mode === "demo" ? (
-                <>
-                  <AlertRow title="Potential funnel leak detected" detail="Checkout conversion is below the demo baseline." tone="warning" />
-                  <AlertRow title="Tracking pipeline healthy" detail="Demo events are passing validation." tone="success" />
-                  <AlertRow title="Human approval required" detail="No external campaign action will run automatically." tone="neutral" />
-                </>
-              ) : (
-                <>
-                  <AlertRow title="Tracking not connected" detail="Connect an event source before live analysis." tone="warning" />
-                  <AlertRow title="No critical errors detected" detail="The application foundation is available." tone="success" />
-                  <AlertRow title="External actions protected" detail="Destructive or external actions require confirmation." tone="neutral" />
-                </>
-              )}
-            </div>
-          </article>
+          </div>
         </section>
 
-        <section id="modules" className="mt-6">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs tracking-[.18em] text-slate-500">PLATFORM MODULES</p>
-              <h2 className="mt-1 text-xl font-semibold">NINJA operational layers</h2>
-            </div>
-            <span className="text-xs text-slate-500">{period} view</span>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-            {modules.map(([name, description, target, Icon]) => (
-              <button
-                key={name}
-                onClick={() => document.getElementById(target === "track" ? "overview" : target === "data" ? "integrations" : target === "intelligence" ? "ai" : target === "radar" ? "alerts" : "funnel")?.scrollIntoView({ behavior: "smooth" })}
-                className="group rounded-2xl border border-white/10 bg-black/25 p-5 text-left transition hover:border-red-400/35 hover:bg-red-500/[.04]"
-              >
-                <Icon className="text-red-300" size={20} />
-                <h3 className="mt-4 font-semibold text-white">{name}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
-                <span className="mt-5 flex items-center gap-2 text-xs text-red-300">
-                  Open layer <ArrowRight size={14} />
-                </span>
-              </button>
+        <section id="recursos" className="mx-auto max-w-6xl px-4 py-16">
+          <h2 className="text-2xl font-semibold">Módulos da plataforma</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {features.map(([Icon, title, description]) => (
+              <article key={title} className="rounded-2xl border border-border bg-card/50 p-5">
+                <Icon className="text-primary" size={20} />
+                <h3 className="mt-4 font-semibold">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+              </article>
             ))}
           </div>
         </section>
 
-        <PlatformExpansion />
+        <section className="border-y border-border bg-card/40">
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 md:grid-cols-3">
+            <Highlight icon={<Globe2 size={18} />} title="Radar global" text="Mercados, nichos e oportunidades com fonte e data de atualização." />
+            <Highlight icon={<Lock size={18} />} title="Segurança" text="Papéis, permissões, auditoria e confirmação para ações críticas." />
+            <Highlight icon={<LineChart size={18} />} title="Lucro real" text="Receita menos taxas, mídia, comissões e reembolsos." />
+          </div>
+        </section>
 
-        <section className="mt-6 grid gap-4 md:grid-cols-3">
-          <StatusCard icon={<CheckCircle2 size={18} />} title="Data integrity" value="Classification enforced" detail="Observed, estimate and demo data remain distinguishable." />
-          <StatusCard icon={<TrendingUp size={18} />} title="Profit model" value="Formula foundation ready" detail="Revenue minus configurable business costs." />
-          <StatusCard icon={<ShieldCheck size={18} />} title="Security posture" value="RBAC foundation active" detail="Critical actions can be gated by role and permission." />
+        <section className="mx-auto max-w-3xl px-4 py-20 text-center">
+          <h2 className="text-3xl font-semibold">Assuma o comando da sua operação</h2>
+          <p className="mt-4 text-sm leading-7 text-muted-foreground">
+            Crie a sua conta e conecte a sua operação ao command center.
+          </p>
+          <Link
+            to="/auth"
+            className="mt-8 inline-block rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+          >
+            Começar agora
+          </Link>
         </section>
       </main>
-    </AppShell>
-  );
-}
 
-function AlertRow({ title, detail, tone }: { title: string; detail: string; tone: "success" | "warning" | "neutral" }) {
-  const toneClass = tone === "success" ? "border-emerald-400/20 text-emerald-300" : tone === "warning" ? "border-amber-400/20 text-amber-300" : "border-white/10 text-slate-300";
-  return (
-    <div className={`rounded-xl border bg-white/[.02] p-4 ${toneClass}`}>
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-2 text-xs leading-5 text-slate-500">{detail}</p>
+      <footer className="border-t border-border py-8 text-center text-xs text-muted-foreground">
+        NINJA PROMAX — Digital Business Command Center
+      </footer>
     </div>
   );
 }
 
-function StatusCard({ icon, title, value, detail }: { icon: React.ReactNode; title: string; value: string; detail: string }) {
+function Highlight({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
-      <div className="text-red-300">{icon}</div>
-      <p className="mt-4 text-xs tracking-[.16em] text-slate-500">{title}</p>
-      <p className="mt-2 font-semibold text-white">{value}</p>
-      <p className="mt-2 text-xs leading-5 text-slate-500">{detail}</p>
+    <article className="rounded-2xl border border-border bg-background/40 p-5">
+      <div className="text-primary">{icon}</div>
+      <h3 className="mt-4 font-semibold">{title}</h3>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
     </article>
   );
 }
