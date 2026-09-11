@@ -22,7 +22,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { PlatformExpansion } from "../components/modules/PlatformExpansion";
 import { commandCenterService } from "../services/command-center-service";
 
-export const Route = createFileRoute("/")({ component: Index });
+export const Route = createFileRoute("/_authenticated/dashboard")({ component: Index });
 
 const modules = [
   ["NINJA TRACK", "Captura e valida o fluxo de eventos do negócio.", "track", Activity],
