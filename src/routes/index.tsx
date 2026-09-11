@@ -19,6 +19,7 @@ import {
 import { AppShell } from "../components/layout/AppShell";
 import { CommandPalette } from "../components/ui/CommandPalette";
 import { PageHeader } from "../components/ui/PageHeader";
+import { PlatformExpansion } from "../components/modules/PlatformExpansion";
 import { commandCenterService } from "../services/command-center-service";
 
 export const Route = createFileRoute("/")({ component: Index });
@@ -288,6 +289,8 @@ function Index() {
             ))}
           </div>
         </section>
+
+        <PlatformExpansion />
 
         <section className="mt-6 grid gap-4 md:grid-cols-3">
           <StatusCard icon={<CheckCircle2 size={18} />} title="Data integrity" value="Classification enforced" detail="Observed, estimate and demo data remain distinguishable." />
