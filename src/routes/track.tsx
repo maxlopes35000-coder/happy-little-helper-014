@@ -4,14 +4,14 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { ModuleBoard } from "../components/modules/ModuleBoard";
 import { useCurrentProject } from "../lib/ninja-data";
-import { captureTrackingEvent } from "../lib/ninja-track";
+import { captureTrackingEvent, captureStandardEvent, NINJA_STANDARD_EVENTS } from "../lib/ninja-track";
 
 export const Route = createFileRoute("/track")({ component: TrackPage });
 
 function TrackPage() {
   const project = useCurrentProject();
   const [status, setStatus] = useState("Pronto para registrar um evento observado.");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);\n  const [eventLoading, setEventLoading] = useState<string | null>(null);
 
   const runTest = async () => {
     if (!project.data?.projectId) {
