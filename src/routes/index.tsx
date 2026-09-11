@@ -11,6 +11,15 @@ import {
   ShoppingCart,
   Target,
 } from "lucide-react";
+import heroAsset from "@/assets/hero-command.jpg.asset.json";
+import operatorAsset from "@/assets/ninja-operator.jpg.asset.json";
+import trackAsset from "@/assets/ninja-track.jpg.asset.json";
+import dataAsset from "@/assets/ninja-data.jpg.asset.json";
+import attributionAsset from "@/assets/ninja-attribution.jpg.asset.json";
+import funnelAsset from "@/assets/ninja-funnel.jpg.asset.json";
+import aiAsset from "@/assets/ninja-ai.jpg.asset.json";
+
+const SITE = "https://happy-little-helper-014.lovable.app";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,7 +36,9 @@ export const Route = createFileRoute("/")({
         content: "Do tráfego ao lucro: rastreamento, atribuição, inteligência e automação em um único sistema.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: `${SITE}${heroAsset.url}` },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `${SITE}${heroAsset.url}` },
     ],
   }),
   component: Landing,
@@ -42,6 +53,14 @@ const features = [
   [ShoppingCart, "NINJA COMMERCE", "Produtos, ofertas, checkout, pedidos, afiliados e membros."],
   [LineChart, "NINJA PROFIT", "Receita menos custos reais: taxas, mídia, comissões e reembolsos."],
   [ShieldCheck, "NINJA SHIELD", "Permissões por papel, auditoria e proteção de ações críticas."],
+] as const;
+
+const showcase = [
+  [trackAsset.url, "NINJA TRACK", "Cada clique, sessão e conversão com identificador próprio, do anúncio até a venda."],
+  [dataAsset.url, "NINJA DATA", "Todas as fontes normalizadas em um padrão único, com qualidade do dado sempre à vista."],
+  [attributionAsset.url, "NINJA ATTRIBUTION", "A jornada completa do cliente e o crédito de cada canal na receita."],
+  [funnelAsset.url, "NINJA FUNNEL", "Onde o funil vaza, com diagnóstico do gargalo e próximo teste sugerido."],
+  [aiAsset.url, "NINJA AI CORE", "Diagnóstico, previsão e recomendação — sempre a partir dos seus números reais."],
 ] as const;
 
 function Landing() {
@@ -65,47 +84,60 @@ function Landing() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-4 py-20 text-center">
-          <p className="text-xs tracking-[.28em] text-primary">YOUR DIGITAL BUSINESS COMMAND CENTER</p>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-tight sm:text-6xl">
-            Do tráfego ao lucro, em um único sistema operacional
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
-            O NINJA PROMAX conecta rastreamento, dados, atribuição, inteligência e ação — sem inventar número, sem
-            misturar dado observado com estimativa.
-          </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/auth"
-              className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-            >
-              Criar minha conta
-            </Link>
-            <a
-              href="#recursos"
-              className="rounded-lg border border-border px-6 py-3 text-sm transition hover:bg-accent"
-            >
-              Ver recursos
-            </a>
+        <section className="relative overflow-hidden">
+          <img
+            src={heroAsset.url}
+            alt="Central de comando NINJA PROMAX com métricas de ROAS, receita e mapa global de tráfego"
+            className="absolute inset-0 h-full w-full object-cover opacity-40"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
+          <div className="relative mx-auto max-w-6xl px-4 py-24 text-center sm:py-32">
+            <p className="text-xs tracking-[.28em] text-primary">YOUR DIGITAL BUSINESS COMMAND CENTER</p>
+            <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-tight sm:text-6xl">
+              Do tráfego ao lucro, em um único sistema operacional
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
+              O NINJA PROMAX conecta rastreamento, dados, atribuição, inteligência e ação — sem inventar número, sem
+              misturar dado observado com estimativa.
+            </p>
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/auth"
+                className="rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+              >
+                Criar minha conta
+              </Link>
+              <a href="#recursos" className="rounded-lg border border-border px-6 py-3 text-sm transition hover:bg-accent">
+                Ver recursos
+              </a>
+            </div>
           </div>
         </section>
 
         <section className="border-y border-border bg-card/40">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14 md:grid-cols-2">
-            <div>
-              <h2 className="text-2xl font-semibold">O problema</h2>
-              <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                Painéis desconectados, números que não batem, atribuição duvidosa e decisões tomadas no escuro. Cada
-                ferramenta conta uma história diferente da mesma operação.
-              </p>
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 md:grid-cols-2">
+            <div className="space-y-8">
+              <div>
+                <h2 className="text-2xl font-semibold">O problema</h2>
+                <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                  Painéis desconectados, números que não batem, atribuição duvidosa e decisões tomadas no escuro. Cada
+                  ferramenta conta uma história diferente da mesma operação.
+                </p>
+              </div>
+              <div>
+                <h2 className="text-2xl font-semibold">A solução</h2>
+                <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                  Uma camada única: tráfego → tracking → dados → atribuição → analytics → inteligência → ação →
+                  resultado. Cada número carrega a sua origem e o seu nível de confiança.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-semibold">A solução</h2>
-              <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                Uma camada única: tráfego → tracking → dados → atribuição → analytics → inteligência → ação →
-                resultado. Cada número carrega a sua origem e o seu nível de confiança.
-              </p>
-            </div>
+            <img
+              src={operatorAsset.url}
+              alt="Operador analisando painéis de ROAS, receita, CPA e conversões em tempo real"
+              loading="lazy"
+              className="rounded-2xl border border-border object-cover"
+            />
           </div>
         </section>
 
@@ -120,6 +152,26 @@ function Landing() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl space-y-10 px-4 pb-16">
+          {showcase.map(([url, title, text], index) => (
+            <article
+              key={title}
+              className={`grid items-center gap-6 md:grid-cols-2 ${index % 2 ? "md:[&>img]:order-2" : ""}`}
+            >
+              <img
+                src={url}
+                alt={`Visão do módulo ${title} do NINJA PROMAX`}
+                loading="lazy"
+                className="rounded-2xl border border-border object-cover"
+              />
+              <div>
+                <p className="text-xs tracking-[.22em] text-primary">{title}</p>
+                <p className="mt-4 text-lg leading-8 text-muted-foreground">{text}</p>
+              </div>
+            </article>
+          ))}
         </section>
 
         <section className="border-y border-border bg-card/40">
