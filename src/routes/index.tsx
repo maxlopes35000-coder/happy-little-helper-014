@@ -25,11 +25,11 @@ import { commandCenterService } from "../services/command-center-service";
 export const Route = createFileRoute("/")({ component: Index });
 
 const modules = [
-  ["NINJA TRACK", "Capture and validate the business event stream.", "track", Activity],
-  ["NINJA DATA", "Ingestion, normalization and data quality.", "data", Database],
-  ["NINJA ATTRIBUTION", "Journey and conversion credit models.", "attribution", Target],
-  ["NINJA INTELLIGENCE", "Diagnosis, opportunities and recommendations.", "intelligence", BrainCircuit],
-  ["NINJA MARKET RADAR", "Market signals and opportunity research.", "radar", Radar],
+  ["NINJA TRACK", "Captura e valida o fluxo de eventos do negócio.", "track", Activity],
+  ["NINJA DATA", "Ingestão, normalização e qualidade dos dados.", "data", Database],
+  ["NINJA ATTRIBUTION", "Jornada e modelos de atribuição de conversões.", "attribution", Target],
+  ["NINJA INTELLIGENCE", "Diagnósticos, oportunidades e recomendações.", "intelligence", BrainCircuit],
+  ["NINJA MARKET RADAR", "Sinais de mercado e pesquisa de oportunidades.", "radar", Radar],
 ] as const;
 
 const funnel = [
@@ -57,7 +57,7 @@ function Index() {
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="order-2 sm:order-1">
             <div className="flex flex-wrap gap-2">
-              {["Today", "Yesterday", "7 days", "30 days"].map((item) => (
+              {["Hoje", "Ontem", "7 dias", "30 dias"].map((item) => (
                 <button
                   key={item}
                   onClick={() => setPeriod(item)}
@@ -74,7 +74,7 @@ function Index() {
           </div>
           <div className="order-1 flex items-center justify-between gap-3 sm:order-2">
             <span className={mode === "demo" ? "text-xs text-amber-300" : "text-xs text-slate-500"}>
-              {mode === "demo" ? "DEMO DATA — clearly labeled" : "OBSERVED DATA not connected"}
+              {mode === "demo" ? "DADOS DEMO — claramente identificados" : "DADOS OBSERVADOS — não conectado"}
             </span>
             <CommandPalette />
           </div>
@@ -82,8 +82,8 @@ function Index() {
 
         <PageHeader
           eyebrow="NINJA PROMAX — EXECUTIVE INTELLIGENCE"
-          title="Command Center"
-          description="The operational command layer connecting tracking, data, attribution, intelligence and action."
+          title="Central de Comando"
+          description="A camada operacional que conecta tracking, dados, atribuição, inteligência e ação."
         />
 
         <section id="overview" className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -108,7 +108,7 @@ function Index() {
               <div>
                 <p className="text-xs tracking-[.22em] text-red-300">NINJA CORE SIGNAL</p>
                 <h2 className="mt-3 text-2xl font-semibold text-white">
-                  {mode === "demo" ? "Operational simulation online" : "Connect your operation to start"}
+                  {mode === "demo" ? "Simulação operacional ativa" : "Conecte sua operação para começar"}
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
                   Tracking → Data → Attribution → Analytics → Intelligence → AI → Action → Results.
@@ -137,7 +137,7 @@ function Index() {
                 className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-400"
               >
                 {mode === "demo" ? <RefreshCw size={16} /> : <Play size={16} />}
-                {mode === "demo" ? "Exit demo mode" : "Run platform demo"}
+                {mode === "demo" ? "Sair do modo demonstração" : "Executar demonstração da plataforma"}
               </button>
               <button
                 onClick={() => document.getElementById("integrations")?.scrollIntoView({ behavior: "smooth" })}
@@ -154,7 +154,7 @@ function Index() {
               <BrainCircuit className="text-red-300" />
               <div>
                 <h3 className="font-semibold">NINJA AI</h3>
-                <p className="text-xs text-slate-500">Diagnosis requires reliable data</p>
+                <p className="text-xs text-slate-500">Diagnóstico exige dados confiáveis</p>
               </div>
             </div>
 
@@ -181,7 +181,7 @@ function Index() {
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-400/30 bg-red-500/[.08] px-4 py-3 text-sm text-red-100 transition hover:bg-red-500/[.14]"
             >
               <BrainCircuit size={16} />
-              Generate Recommendation
+              Gerar recomendação
             </button>
           </article>
         </section>
@@ -191,7 +191,7 @@ function Index() {
             <Funnel className="text-red-300" />
             <div>
               <p className="text-xs tracking-[.18em] text-slate-500">NINJA FUNNEL</p>
-              <h2 className="mt-1 text-xl font-semibold">Conversion flow</h2>
+              <h2 className="mt-1 text-xl font-semibold">Fluxo de conversão</h2>
             </div>
           </div>
 
@@ -208,7 +208,7 @@ function Index() {
             </div>
           ) : (
             <div className="mt-6 rounded-xl border border-dashed border-white/15 p-8 text-center">
-              <p className="text-sm text-slate-400">Tracking is not connected yet. The funnel will populate from observed events.</p>
+              <p className="text-sm text-slate-400">O tracking ainda não está conectado. O funil será preenchido por eventos observados.</p>
             </div>
           )}
         </section>
@@ -219,7 +219,7 @@ function Index() {
               <Database className="text-red-300" />
               <div>
                 <p className="text-xs tracking-[.18em] text-slate-500">INTEGRATION LAYER</p>
-                <h2 className="mt-1 text-xl font-semibold">Provider boundaries</h2>
+                <h2 className="mt-1 text-xl font-semibold">Status dos provedores</h2>
               </div>
             </div>
             <div className="mt-6 space-y-3">
@@ -242,7 +242,7 @@ function Index() {
               <AlertTriangle className="text-red-300" />
               <div>
                 <p className="text-xs tracking-[.18em] text-slate-500">NINJA ALERT CENTER</p>
-                <h2 className="mt-1 text-xl font-semibold">Operational health</h2>
+                <h2 className="mt-1 text-xl font-semibold">Saúde operacional</h2>
               </div>
             </div>
             <div className="mt-6 space-y-4">
