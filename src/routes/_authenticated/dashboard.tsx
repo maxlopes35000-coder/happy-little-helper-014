@@ -148,18 +148,20 @@ function Index() {
                   {mode === "demo" ? "Simulação operacional ativa" : "Conecte sua operação para começar"}
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-                  Tracking → Data → Attribution → Analytics → Intelligence → AI → Action → Results.
-                  No external provider is presented as connected unless it has actually been configured.
+                  Rastreamento → Dados → Atribuição → Análise → Inteligência → IA → Ação → Resultado.
+                  Nenhum provedor externo aparece como conectado sem ter sido realmente configurado.
                 </p>
+
               </div>
               <ShieldCheck className="shrink-0 text-red-300" size={30} />
             </div>
 
             <div className="mt-7 grid gap-3 sm:grid-cols-3">
               {[
-                ["CORE FOUNDATION", "READY"],
-                ["MODULE ARCHITECTURE", "ACTIVE"],
-                [mode === "demo" ? "DEMO FLOW" : "LIVE PROVIDERS", mode === "demo" ? "RUNNING" : "AWAITING CONFIG"],
+                ["BASE DO SISTEMA", "PRONTA"],
+                ["ARQUITETURA DE MÓDULOS", "ATIVA"],
+                [mode === "demo" ? "FLUXO DEMONSTRAÇÃO" : "PROVEDORES REAIS", mode === "demo" ? "EM EXECUÇÃO" : "AGUARDANDO CONFIGURAÇÃO"],
+
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl border border-white/8 bg-black/20 p-4">
                   <p className="text-[10px] tracking-[.14em] text-slate-500">{label}</p>
@@ -181,7 +183,7 @@ function Index() {
                 className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-slate-200 transition hover:border-red-400/30 hover:bg-white/[.03]"
               >
                 <Zap size={16} className="text-red-300" />
-                Configure integrations
+                Configurar integrações
               </button>
             </div>
           </article>
@@ -198,18 +200,19 @@ function Index() {
             <div className="mt-6 rounded-xl border border-white/8 bg-white/[.02] p-4">
               {recommendation ? (
                 <div>
-                  <p className="text-xs uppercase tracking-[.14em] text-red-300">Recommendation</p>
+                  <p className="text-xs uppercase tracking-[.14em] text-red-300">Recomendação</p>
                   <p className="mt-3 text-sm leading-6 text-slate-300">
                     {mode === "demo"
-                      ? "Demo diagnosis: checkout-to-purchase is the first funnel bottleneck to investigate."
-                      : "Insufficient data for reliable recommendation."}
+                      ? "Diagnóstico de demonstração: a passagem do checkout para a compra é o primeiro gargalo a investigar."
+                      : "Dados insuficientes para uma recomendação confiável."}
                   </p>
                   <p className="mt-3 text-xs text-slate-500">
-                    {mode === "demo" ? "DEMO DATA • confidence simulated" : "Connect tracking and observed data first."}
+                    {mode === "demo" ? "DADOS DEMO • confiança simulada" : "Conecte o rastreamento e dados observados primeiro."}
                   </p>
                 </div>
               ) : (
-                <p className="text-sm leading-6 text-slate-400">Generate a recommendation only after checking the available evidence.</p>
+                <p className="text-sm leading-6 text-slate-400">A recomendação só é gerada depois de checar as evidências disponíveis.</p>
+
               )}
             </div>
 
@@ -285,17 +288,18 @@ function Index() {
             <div className="mt-6 space-y-4">
               {mode === "demo" ? (
                 <>
-                  <AlertRow title="Potential funnel leak detected" detail="Checkout conversion is below the demo baseline." tone="warning" />
-                  <AlertRow title="Tracking pipeline healthy" detail="Demo events are passing validation." tone="success" />
-                  <AlertRow title="Human approval required" detail="No external campaign action will run automatically." tone="neutral" />
+                  <AlertRow title="Possível vazamento no funil" detail="A conversão do checkout está abaixo da linha de base da demonstração." tone="warning" />
+                  <AlertRow title="Rastreamento saudável" detail="Os eventos de demonstração estão passando na validação." tone="success" />
+                  <AlertRow title="Aprovação humana necessária" detail="Nenhuma ação externa em campanha roda sozinha." tone="neutral" />
                 </>
               ) : (
                 <>
-                  <AlertRow title="Tracking not connected" detail="Connect an event source before live analysis." tone="warning" />
-                  <AlertRow title="No critical errors detected" detail="The application foundation is available." tone="success" />
-                  <AlertRow title="External actions protected" detail="Destructive or external actions require confirmation." tone="neutral" />
+                  <AlertRow title="Rastreamento não conectado" detail="Conecte uma fonte de eventos antes da análise em tempo real." tone="warning" />
+                  <AlertRow title="Nenhum erro crítico detectado" detail="A base da aplicação está disponível." tone="success" />
+                  <AlertRow title="Ações externas protegidas" detail="Ações destrutivas ou externas exigem confirmação." tone="neutral" />
                 </>
               )}
+
             </div>
           </article>
         </section>
@@ -303,10 +307,11 @@ function Index() {
         <section id="modules" className="mt-6">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-xs tracking-[.18em] text-slate-500">PLATFORM MODULES</p>
-              <h2 className="mt-1 text-xl font-semibold">NINJA operational layers</h2>
+              <p className="text-xs tracking-[.18em] text-slate-500">MÓDULOS DA PLATAFORMA</p>
+              <h2 className="mt-1 text-xl font-semibold">Camadas operacionais NINJA</h2>
             </div>
-            <span className="text-xs text-slate-500">{period} view</span>
+            <span className="text-xs text-slate-500">Visão: {period}</span>
+
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
@@ -320,8 +325,9 @@ function Index() {
                 <h3 className="mt-4 font-semibold text-white">{name}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
                 <span className="mt-5 flex items-center gap-2 text-xs text-red-300">
-                  Open layer <ArrowRight size={14} />
+                  Abrir camada <ArrowRight size={14} />
                 </span>
+
               </button>
             ))}
           </div>
@@ -330,9 +336,10 @@ function Index() {
         <PlatformExpansion />
 
         <section className="mt-6 grid gap-4 md:grid-cols-3">
-          <StatusCard icon={<CheckCircle2 size={18} />} title="Data integrity" value="Classification enforced" detail="Observed, estimate and demo data remain distinguishable." />
-          <StatusCard icon={<TrendingUp size={18} />} title="Profit model" value="Formula foundation ready" detail="Revenue minus configurable business costs." />
-          <StatusCard icon={<ShieldCheck size={18} />} title="Security posture" value="RBAC foundation active" detail="Critical actions can be gated by role and permission." />
+          <StatusCard icon={<CheckCircle2 size={18} />} title="Integridade dos dados" value="Classificação garantida" detail="Dado observado, estimativa e demonstração seguem separados." />
+          <StatusCard icon={<TrendingUp size={18} />} title="Modelo de lucro" value="Fórmula pronta" detail="Receita menos os custos configuráveis do negócio." />
+          <StatusCard icon={<ShieldCheck size={18} />} title="Segurança" value="Papéis e permissões ativos" detail="Ações críticas podem exigir papel e permissão." />
+
         </section>
       </main>
     </AppShell>
