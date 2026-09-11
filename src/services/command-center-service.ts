@@ -9,26 +9,53 @@ export type CommandMetric = {
   disclosure: NinjaDataDisclosure | null;
 };
 
-const emptyMetric = (
-  id: CommandMetric["id"],
-  label: string,
-  status: string,
-): CommandMetric => ({
-  id,
-  label,
-  value: "—",
-  status,
-  health: "disconnected",
-  disclosure: null,
-});
+export type IntegrationStatus = {
+  name: string;
+  category: string;
+  status: NinjaHealthStatus;
+  message: string;
+};
+
+const disclosure: NinjaDataDisclosure = {
+  kind: "DEMO DATA",
+  source: "NINJA PROMAX local demonstration",
+  timestamp: new Date().toISOString(),
+};
 
 export const commandCenterService = {
-  getMetrics(): CommandMetric[] {
+  getMetrics(mode: "empty" | "demo" = "empty"): CommandMetric[] {
+    if (mode === "demo") {
+      return [
+        { id: "revenue", label: "Revenue", value: "R$ 192.453", status: "DEMO DATA • +18,4% vs. previous period", health: "success", disclosure },
+        { id: "conversions", label: "Conversions", value: "387", status: "DEMO DATA • funnel events simulated", health: "success", disclosure },
+        { id: "profit", label: "Net Profit", value: "R$ 74.812", status: "DEMO DATA • configurable cost model", health: "success", disclosure },
+        { id: "ninja_score", label: "NINJA Score", value: "84/100", status: "DEMO DATA • explained health score", health: "warning", disclosure },
+      ];
+    }
+
     return [
-      emptyMetric("revenue", "Revenue", "No verified source"),
-      emptyMetric("conversions", "Conversions", "Tracking not connected"),
-      emptyMetric("profit", "Profit", "Calculation foundation"),
-      emptyMetric("ninja_score", "NINJA Score", "Awaiting observed data"),
+      { id: "revenue", label: "Revenue", value: "—", status: "No verified source", health: "disconnected", disclosure: null },
+      { id: "conversions", label: "Conversions", value: "—", status: "Tracking not connected", health: "disconnected", disclosure: null },
+      { id: "profit", label: "Profit", value: "—", status: "Calculation foundation ready", health: "warning", disclosure: null },
+      { id: "ninja_score", label: "NINJA Score", value: "—", status: "Awaiting observed data", health: "warning", disclosure: null },
+    ];
+  },
+
+  getIntegrations(mode: "empty" | "demo" = "empty"): IntegrationStatus[] {
+    if (mode === "demo") {
+      return [
+        { name: "Meta Ads", category: "Traffic", status: "success", message: "Demo sync healthy" },
+        { name: "Google Analytics", category: "Analytics", status: "success", message: "Demo events flowing" },
+        { name: "Stripe", category: "Payments", status: "warning", message: "Provider adapter ready" },
+        { name: "Webhooks", category: "Automation", status: "success", message: "Demo delivery verified" },
+      ];
+    }
+
+    return [
+      { name: "Meta Ads", category: "Traffic", status: "disconnected", message: "Not connected" },
+      { name: "Google Analytics", category: "Analytics", status: "disconnected", message: "Not connected" },
+      { name: "Payment provider", category: "Payments", status: "disconnected", message: "Provider required" },
+      { name: "Webhooks", category: "Automation", status: "warning", message: "Endpoint not configured" },
     ];
   },
 };
