@@ -8,6 +8,13 @@
       "when": 1789161756913,
       "tag": "0000_ninja_core_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789161785851,
+      "tag": "0001_ninja_business_tables",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,262 @@ export type Database = {
   }
   public: {
     Tables: {
+      alerts: {
+        Row: {
+          created_at: string
+          detail: string | null
+          id: string
+          project_id: string
+          resolved: boolean
+          severity: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          project_id: string
+          resolved?: boolean
+          severity?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          id?: string
+          project_id?: string
+          resolved?: boolean
+          severity?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaigns: {
+        Row: {
+          channel: string
+          clicks: number
+          conversions: number
+          created_at: string
+          daily_budget_cents: number
+          data_kind: Database["public"]["Enums"]["data_kind"]
+          id: string
+          impressions: number
+          name: string
+          project_id: string
+          spend_cents: number
+          status: string
+        }
+        Insert: {
+          channel?: string
+          clicks?: number
+          conversions?: number
+          created_at?: string
+          daily_budget_cents?: number
+          data_kind?: Database["public"]["Enums"]["data_kind"]
+          id?: string
+          impressions?: number
+          name: string
+          project_id: string
+          spend_cents?: number
+          status?: string
+        }
+        Update: {
+          channel?: string
+          clicks?: number
+          conversions?: number
+          created_at?: string
+          daily_budget_cents?: number
+          data_kind?: Database["public"]["Enums"]["data_kind"]
+          id?: string
+          impressions?: number
+          name?: string
+          project_id?: string
+          spend_cents?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          created_at: string
+          email: string | null
+          first_source: string | null
+          id: string
+          name: string | null
+          phone: string | null
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          first_source?: string | null
+          id?: string
+          name?: string | null
+          phone?: string | null
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          first_source?: string | null
+          id?: string
+          name?: string | null
+          phone?: string | null
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integrations: {
+        Row: {
+          category: string
+          config: Json
+          created_at: string
+          id: string
+          last_sync_at: string | null
+          project_id: string
+          provider: string
+          status: string
+        }
+        Insert: {
+          category?: string
+          config?: Json
+          created_at?: string
+          id?: string
+          last_sync_at?: string | null
+          project_id: string
+          provider: string
+          status?: string
+        }
+        Update: {
+          category?: string
+          config?: Json
+          created_at?: string
+          id?: string
+          last_sync_at?: string | null
+          project_id?: string
+          provider?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integrations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          amount_cents: number
+          campaign_id: string | null
+          created_at: string
+          currency: string
+          customer_id: string | null
+          data_kind: Database["public"]["Enums"]["data_kind"]
+          fee_cents: number
+          id: string
+          product_id: string | null
+          project_id: string
+          status: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          amount_cents?: number
+          campaign_id?: string | null
+          created_at?: string
+          currency?: string
+          customer_id?: string | null
+          data_kind?: Database["public"]["Enums"]["data_kind"]
+          fee_cents?: number
+          id?: string
+          product_id?: string | null
+          project_id: string
+          status?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          campaign_id?: string | null
+          created_at?: string
+          currency?: string
+          customer_id?: string | null
+          data_kind?: Database["public"]["Enums"]["data_kind"]
+          fee_cents?: number
+          id?: string
+          product_id?: string | null
+          project_id?: string
+          status?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_members: {
         Row: {
           created_at: string
@@ -66,6 +322,53 @@ export type Database = {
           owner_id?: string
         }
         Relationships: []
+      }
+      products: {
+        Row: {
+          cost_cents: number
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          name: string
+          price_cents: number
+          project_id: string
+          status: string
+          type: string
+        }
+        Insert: {
+          cost_cents?: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          name: string
+          price_cents?: number
+          project_id: string
+          status?: string
+          type?: string
+        }
+        Update: {
+          cost_cents?: number
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          name?: string
+          price_cents?: number
+          project_id?: string
+          status?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -123,6 +426,71 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracking_events: {
+        Row: {
+          created_at: string
+          data_kind: Database["public"]["Enums"]["data_kind"]
+          event_id: string | null
+          event_name: string
+          id: string
+          project_id: string
+          properties: Json
+          session_id: string | null
+          url: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+          value_cents: number | null
+          visitor_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          data_kind?: Database["public"]["Enums"]["data_kind"]
+          event_id?: string | null
+          event_name: string
+          id?: string
+          project_id: string
+          properties?: Json
+          session_id?: string | null
+          url?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          value_cents?: number | null
+          visitor_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          data_kind?: Database["public"]["Enums"]["data_kind"]
+          event_id?: string | null
+          event_name?: string
+          id?: string
+          project_id?: string
+          properties?: Json
+          session_id?: string | null
+          url?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          value_cents?: number | null
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracking_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
