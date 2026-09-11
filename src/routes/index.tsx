@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -44,7 +44,7 @@ const funnel = [
 function Index() {
   const [mode, setMode] = useState<"empty" | "demo">("empty");
   const [period, setPeriod] = useState("Today");
-  const [recommendation, setRecommendation] = useState(false);
+  const [recommendation, setRecomendação] = useState(false);
 
   const metrics = useMemo(() => commandCenterService.getMetrics(mode), [mode]);
   const integrations = useMemo(() => commandCenterService.getIntegrations(mode), [mode]);
@@ -112,7 +112,7 @@ function Index() {
                 </h2>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
                   Tracking → Data → Attribution → Analytics → Intelligence → AI → Action → Results.
-                  No external provider is presented as connected unless it has actually been configured.
+                  Nenhum provedor externo é apresentado como conectado sem configuração real.
                 </p>
               </div>
               <ShieldCheck className="shrink-0 text-red-300" size={30} />
@@ -144,7 +144,7 @@ function Index() {
                 className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm text-slate-200 transition hover:border-red-400/30 hover:bg-white/[.03]"
               >
                 <Zap size={16} className="text-red-300" />
-                Configure integrations
+                Configurar integrações
               </button>
             </div>
           </article>
@@ -161,23 +161,23 @@ function Index() {
             <div className="mt-6 rounded-xl border border-white/8 bg-white/[.02] p-4">
               {recommendation ? (
                 <div>
-                  <p className="text-xs uppercase tracking-[.14em] text-red-300">Recommendation</p>
+                  <p className="text-xs uppercase tracking-[.14em] text-red-300">Recomendação</p>
                   <p className="mt-3 text-sm leading-6 text-slate-300">
                     {mode === "demo"
-                      ? "Demo diagnosis: checkout-to-purchase is the first funnel bottleneck to investigate."
-                      : "Insufficient data for reliable recommendation."}
+                      ? "Diagnóstico demo: a passagem do checkout para a compra é o primeiro gargalo do funil a investigar."
+                      : "Dados insuficientes para uma recomendação confiável."}
                   </p>
                   <p className="mt-3 text-xs text-slate-500">
-                    {mode === "demo" ? "DEMO DATA • confidence simulated" : "Connect tracking and observed data first."}
+                    {mode === "demo" ? "DADOS DEMO • confiança simulada" : "Conecte tracking e dados observados primeiro."}
                   </p>
                 </div>
               ) : (
-                <p className="text-sm leading-6 text-slate-400">Generate a recommendation only after checking the available evidence.</p>
+                <p className="text-sm leading-6 text-slate-400">Gere recomendações somente depois de verificar as evidências disponíveis.</p>
               )}
             </div>
 
             <button
-              onClick={() => setRecommendation(true)}
+              onClick={() => setRecomendação(true)}
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-400/30 bg-red-500/[.08] px-4 py-3 text-sm text-red-100 transition hover:bg-red-500/[.14]"
             >
               <BrainCircuit size={16} />
@@ -248,15 +248,15 @@ function Index() {
             <div className="mt-6 space-y-4">
               {mode === "demo" ? (
                 <>
-                  <AlertRow title="Potential funnel leak detected" detail="Checkout conversion is below the demo baseline." tone="warning" />
-                  <AlertRow title="Tracking pipeline healthy" detail="Demo events are passing validation." tone="success" />
-                  <AlertRow title="Human approval required" detail="No external campaign action will run automatically." tone="neutral" />
+                  <AlertRow title="Possível vazamento no funil detectado" detail="Checkout conversion is below the demo baseline." tone="warning" />
+                  <AlertRow title="Pipeline de tracking saudável" detail="Demo events are passing validation." tone="success" />
+                  <AlertRow title="Aprovação humana necessária" detail="Nenhuma ação externa de campanha será executada automaticamente." tone="neutral" />
                 </>
               ) : (
                 <>
-                  <AlertRow title="Tracking not connected" detail="Connect an event source before live analysis." tone="warning" />
-                  <AlertRow title="No critical errors detected" detail="The application foundation is available." tone="success" />
-                  <AlertRow title="External actions protected" detail="Destructive or external actions require confirmation." tone="neutral" />
+                  <AlertRow title="Tracking não conectado" detail="Conecte uma origem de eventos antes da análise ao vivo." tone="warning" />
+                  <AlertRow title="Nenhum erro crítico detectado" detail="The application foundation is available." tone="success" />
+                  <AlertRow title="Ações externas protegidas" detail="Ações destrutivas ou externas exigem confirmação." tone="neutral" />
                 </>
               )}
             </div>
@@ -266,8 +266,8 @@ function Index() {
         <section id="modules" className="mt-6">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-xs tracking-[.18em] text-slate-500">PLATFORM MODULES</p>
-              <h2 className="mt-1 text-xl font-semibold">NINJA operational layers</h2>
+              <p className="text-xs tracking-[.18em] text-slate-500">MÓDULOS DA PLATAFORMA</p>
+              <h2 className="mt-1 text-xl font-semibold">Camadas operacionais NINJA</h2>
             </div>
             <span className="text-xs text-slate-500">{period} view</span>
           </div>
@@ -283,7 +283,7 @@ function Index() {
                 <h3 className="mt-4 font-semibold text-white">{name}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
                 <span className="mt-5 flex items-center gap-2 text-xs text-red-300">
-                  Open layer <ArrowRight size={14} />
+                  Abrir camada <ArrowRight size={14} />
                 </span>
               </button>
             ))}
@@ -312,7 +312,7 @@ function AlertRow({ title, detail, tone }: { title: string; detail: string; tone
   );
 }
 
-function StatusCard({ icon, title, value, detail }: { icon: React.ReactNode; title: string; value: string; detail: string }) {
+function StatusCard({ icon, title, value, detail }: { icon: ReactNode; title: string; value: string; detail: string }) {
   return (
     <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
       <div className="text-red-300">{icon}</div>
