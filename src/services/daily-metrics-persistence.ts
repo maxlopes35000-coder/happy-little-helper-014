@@ -62,3 +62,24 @@ export function summarizeMetricFreshness(
   }
   return { total: snapshots.length, fresh, stale: snapshots.length - fresh };
 }
+
+
+export type MetricSyncHealth = {
+  persisted: number;
+  failed: number;
+  failureRate: number;
+  healthy: boolean;
+};
+
+/** Operational health signal for sync jobs; never hides partial failures. */
+export function summarizeMetricSyncHealth(
+  result: { persisted: number; failed: number },
+): MetricSyncHealth {
+  const total = result.persisted + result.failed;
+  const failureRate = total === 0 ? 0 : result.failed / total;
+  return {
+    ...result,
+    failureRate,
+    healthy: result.failed === 0,
+  };
+}
