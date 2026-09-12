@@ -2,10 +2,35 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
+
 export const Route = createFileRoute("/finance")({ component: FinancePage });
+
 function FinancePage() {
- const project=useCurrentProject(); const metrics=useLiveMetrics(project.data?.projectId); const m=metrics.data;
- const fees=m?Math.max(0,m.revenueCents-m.spendCents-m.profitCents):0; const margin=m&&m.revenueCents>0?m.profitCents/m.revenueCents:0;
- const cards=[["Receita bruta",formatMoney(m?.revenueCents??0)],["Investimento",formatMoney(m?.spendCents??0)],["Taxas conhecidas",formatMoney(fees)],["Resultado",formatMoney(m?.profitCents??0)],["Margem",`${(margin*100).toFixed(2)}%`],["ROAS",(m?.roas??0).toFixed(2)]];
- return <AppShell><main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8"><PageHeader eyebrow="NINJA FINANCE" title="Finance & Profit Intelligence" description="Visão financeira baseada nos pedidos, campanhas e taxas disponíveis no projeto atual." />{metrics.isLoading||project.isLoading?<p className="mt-6 text-slate-400">Calculando resultados...</p>:null}{metrics.isError?<p className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-red-200">Não foi possível calcular os resultados financeiros com os dados atuais.</p>:null}<section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cards.map(([label,value])=><article key={label} className="rounded-2xl border border-white/10 bg-black/25 p-5"><p className="text-sm text-slate-400">{label}</p><p className="mt-3 text-2xl font-semibold text-white">{value}</p></article>)}</section><section className="mt-6 rounded-2xl border border-white/10 bg-white/[.02] p-6"><h2 className="text-lg font-semibold text-white">Integridade financeira</h2><p className="mt-3 text-sm leading-6 text-slate-400">Os valores são calculados a partir dos dados existentes. Quando ainda não houver informação suficiente, o painel mostra zero em vez de inventar resultados.</p></section></main></AppShell>;
+  const project = useCurrentProject();
+  const metrics = useLiveMetrics(project.data?.projectId);
+  const m = metrics.data;
+  const fees = m ? Math.max(0, m.revenueCents - m.spendCents - m.profitCents) : 0;
+  const margin = m && m.revenueCents > 0 ? m.profitCents / m.revenueCents : 0;
+  const costPerOrder = m && m.orders > 0 ? m.spendCents / m.orders : 0;
+  const cards = [
+    ["Receita bruta", formatMoney(m?.revenueCents ?? 0)],
+    ["Investimento", formatMoney(m?.spendCents ?? 0)],
+    ["Taxas conhecidas", formatMoney(fees)],
+    ["Lucro estimado", formatMoney(m?.profitCents ?? 0)],
+    ["Margem", `${(margin * 100).toFixed(2)}%`],
+    ["ROAS", `${(m?.roas ?? 0).toFixed(2)}x`],
+    ["Pedidos", String(m?.orders ?? 0)],
+    ["Custo médio por pedido", formatMoney(costPerOrder)],
+  ];
+
+  return <AppShell><main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+    <PageHeader eyebrow="NINJA FINANCE" title="Finance & Profit Intelligence" description="Receita, investimento, custos e resultado calculados a partir dos dados reais disponíveis no projeto." />
+    {metrics.isLoading || project.isLoading ? <p className="mt-6 text-slate-400">Calculando resultados...</p> : null}
+    {metrics.isError ? <p className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-red-200">Não foi possível calcular os resultados financeiros com os dados atuais.</p> : null}
+    <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(([label, value]) => <article key={label} className="rounded-2xl border border-white/10 bg-black/25 p-5"><p className="text-sm text-slate-400">{label}</p><p className="mt-3 text-2xl font-semibold text-white">{value}</p></article>)}</section>
+    <section className="mt-6 grid gap-6 xl:grid-cols-2">
+      <article className="rounded-2xl border border-white/10 bg-white/[.02] p-6"><h2 className="text-lg font-semibold text-white">Integridade financeira</h2><p className="mt-3 text-sm leading-6 text-slate-400">O painel calcula somente o que pode ser sustentado pelos dados existentes. Dados ausentes permanecem como zero e não são preenchidos artificialmente.</p></article>
+      <article className="rounded-2xl border border-white/10 bg-white/[.02] p-6"><h2 className="text-lg font-semibold text-white">Próxima evolução</h2><p className="mt-3 text-sm leading-6 text-slate-400">A próxima camada desta etapa será detalhar reembolsos, pagamentos liquidados e resultados segmentados por produto e campanha.</p></article>
+    </section>
+  </main></AppShell>;
 }
