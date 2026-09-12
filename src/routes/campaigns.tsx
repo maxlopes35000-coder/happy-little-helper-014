@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 
 export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
 
@@ -25,10 +26,13 @@ const demoCampaigns = [
 function CampaignsPage() {
   const [mode, setMode] = useState<"live" | "demo">("live");
   const [period, setPeriod] = useState("Hoje");
+  const project = useCurrentProject();
+  const liveMetrics = useLiveMetrics(project.data?.projectId);
 
   const totals = useMemo(() => {
     if (mode === "live") {
-      return null;
+      const m = liveMetrics.data;
+      return m ? { spend: m.spendCents / 100, revenue: m.netRevenueCents / 100, impressions: m.impressions, clicks: m.clicks, conversions: m.conversions + m.trackedConversions } : null;
     }
 
     return demoCampaigns.reduce(
@@ -41,7 +45,7 @@ function CampaignsPage() {
       }),
       { spend: 0, revenue: 0, impressions: 0, clicks: 0, conversions: 0 },
     );
-  }, [mode]);
+  }, [mode, liveMetrics.data]);
 
   const roas = totals ? totals.revenue / totals.spend : 0;
   const ctr = totals ? (totals.clicks / totals.impressions) * 100 : 0;
@@ -84,10 +88,10 @@ function CampaignsPage() {
 
         {mode === "live" ? (
           <section className="mt-6 rounded-2xl border border-red-400/20 bg-gradient-to-br from-red-500/[.08] via-black/35 to-black/25 p-6">
-            <p className="text-xs tracking-[.2em] text-red-300">DADOS REAIS</p>
+            <p className="text-xs tracking-[.2em] text-red-300">DADOS REAIS E ATRIBUIÇÃO</p>
             <h2 className="mt-3 text-2xl font-semibold text-white">Conecte sua campanha para começar a acompanhar</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-400">
-              A interface está pronta para receber métricas. A plataforma não vai inventar números: para mostrar seus resultados reais precisamos conectar a fonte autorizada da campanha, como Meta Ads ou Google Ads.
+              A plataforma usa os dados reais disponíveis no projeto para começar a relacionar investimento, eventos e conversões. Integrações de Meta Ads e Google Ads poderão enriquecer essa atribuição quando conectadas.
             </p>
             <div className="mt-6 grid gap-3 md:grid-cols-3">
               <SetupCard title="1. Fonte de anúncios" detail="Conectar a conta autorizada da campanha." />
