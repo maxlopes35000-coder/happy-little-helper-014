@@ -43,7 +43,7 @@ function AuthPage() {
     setNotice(null);
     try {
       if (mode === "signup") {
-        const { data, error: signUpError } = await supabase.auth.signUp({
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -52,7 +52,7 @@ function AuthPage() {
           },
         });
         if (signUpError) throw signUpError;
-        if (!data.session) {
+        if (!signUpData.session) {
           setNotice("Conta criada. Confirme o seu e-mail para entrar.");
           return;
         }
