@@ -56,7 +56,7 @@ function CampaignsPage() {
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+      <main className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {["Hoje", "Ontem", "7 dias", "30 dias"].map((item) => (
@@ -76,13 +76,14 @@ function CampaignsPage() {
 
           <button
             onClick={() => setMode((current) => (current === "live" ? "demo" : "live"))}
-            className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white"
+            className="ninja-action inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white"
           >
             {mode === "demo" ? <RefreshCw size={16} /> : <Play size={16} />}
             {mode === "demo" ? "Voltar para dados reais" : "Ver demonstração"}
           </button>
         </div>
 
+        <div className="mb-3"><span className="ninja-live">CAMPAIGN SIGNAL</span></div>
         <PageHeader
           eyebrow="NINJA CAMPAIGNS"
           title="Central de métricas da campanha"
@@ -90,7 +91,7 @@ function CampaignsPage() {
         />
 
         {mode === "live" ? (
-          <section className="mt-6 rounded-2xl border border-red-400/20 bg-gradient-to-br from-red-500/[.08] via-black/35 to-black/25 p-6">
+          <section className="ninja-panel mt-6 rounded-2xl border-red-400/20 bg-gradient-to-br from-red-500/[.08] via-black/35 to-black/25 p-6">
             <p className="text-xs tracking-[.2em] text-red-300">DADOS REAIS E ATRIBUIÇÃO</p>
             <h2 className="mt-3 text-2xl font-semibold text-white">Conecte sua campanha para começar a acompanhar</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-400">
@@ -115,7 +116,7 @@ function CampaignsPage() {
             </section>
 
             <section className="mt-6 grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
-              <article className="rounded-2xl border border-white/10 bg-black/30 p-5">
+              <article className="ninja-panel ninja-action rounded-2xl p-5">
                 <div className="flex items-center gap-3">
                   <BarChart3 className="text-red-300" size={20} />
                   <div>
@@ -189,14 +190,14 @@ function Metric({ icon, label, value }: { icon: ReactNode; label: string; value:
     <article className="rounded-2xl border border-white/10 bg-black/30 p-5">
       <div className="text-red-300">{icon}</div>
       <p className="mt-4 text-xs uppercase tracking-[.14em] text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
+      <p className="ninja-metric-value mt-2 text-2xl font-semibold text-white">{value}</p>
     </article>
   );
 }
 
 function SetupCard({ title, detail }: { title: string; detail: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/25 p-4">
+    <div className="ninja-panel rounded-xl p-4">
       <p className="font-medium text-white">{title}</p>
       <p className="mt-2 text-sm leading-6 text-slate-400">{detail}</p>
     </div>
