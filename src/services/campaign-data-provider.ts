@@ -29,18 +29,22 @@ export async function syncCampaignProviders(
   failures: { channel: AdChannel; error: string }[];
 }> {
   const settled = await Promise.allSettled(
-    providers.map(async (provider) => ({
-      channel: provider.channel,
-      snapshots: await provider.syncCampaignMetrics(since),
-    })),
+    providers.map(async (provider) => {
+      try {
+        return { channel: provider.channel, snapshots: await provider.syncCampaignMetrics(since), error: null as string | null };
+      } catch (error) {
+        return { channel: provider.channel, snapshots: [] as CampaignMetricSnapshot[], error: error instanceof Error ? error.message : "Campaign sync failed" };
+      }
+    }),
   );
 
   const snapshots: CampaignMetricSnapshot[] = [];
   const failures: { channel: AdChannel; error: string }[] = [];
 
   for (const result of settled) {
-    if (result.status === "fulfilled") snapshots.push(...result.value.snapshots);
-    else failures.push({ channel: "meta", error: result.reason instanceof Error ? result.reason.message : "Campaign sync failed" });
+    if (result.status !== "fulfilled") continue;
+    snapshots.push(...result.value.snapshots);
+    if (result.value.error) failures.push({ channel: result.value.channel, error: result.value.error });
   }
 
   return { snapshots, failures };
