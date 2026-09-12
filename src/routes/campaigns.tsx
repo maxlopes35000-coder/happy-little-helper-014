@@ -52,6 +52,7 @@ function CampaignsPage() {
   const cpa = totals && totals.conversions > 0 ? totals.spend / totals.conversions : 0;
   const cpc = totals && totals.clicks > 0 ? totals.spend / totals.clicks : 0;
   const conversionRate = totals && totals.clicks > 0 ? (totals.conversions / totals.clicks) * 100 : 0;
+  const diagnosis = totals ? (totals.spend <= 0 ? "Sem investimento suficiente para diagnosticar." : totals.conversions === 0 ? "Há investimento, mas nenhuma conversão registrada: revise tracking, oferta e página." : roas < 1 ? "A campanha está retornando menos receita do que o investimento atribuído." : conversionRate < 1 ? "Há tráfego, mas a conversão está baixa: priorize testes de oferta e página." : "Os indicadores atuais mostram eficiência positiva; procure escalar com testes controlados.") : "Aguardando dados reais.";
 
   return (
     <AppShell>
