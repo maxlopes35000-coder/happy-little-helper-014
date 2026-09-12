@@ -9,6 +9,7 @@ function AnalyticsPage() {
   const project = useCurrentProject();
   const metrics = useLiveMetrics(project.data?.projectId);
 
+  const integrity = metrics.data ? (metrics.data.events > 0 ? Math.min(100, Math.round((metrics.data.trackedConversions / metrics.data.events) * 100)) : 0) : 0;
   const cards = [
     ["Receita", formatMoney(metrics.data?.revenueCents ?? 0)],
     ["Investimento", formatMoney(metrics.data?.spendCents ?? 0)],
@@ -29,6 +30,11 @@ function AnalyticsPage() {
     <section className="ninja-panel mt-6 rounded-2xl p-6">
       <div className="flex items-center justify-between gap-4"><div><span className="ninja-live">FLUXO DE DADOS</span><h2 className="mt-3 text-lg font-semibold text-white">Radar operacional</h2></div><span className="font-mono text-xs text-cyan-300">{metrics.data?.hasData ? "OBSERVANDO DADOS REAIS" : "AGUARDANDO SINAL"}</span></div>
       <div className="mt-6 grid gap-3 sm:grid-cols-4">{["CAPTURA","PROCESSAMENTO","MÉTRICAS","DECISÃO"].map((step,index)=><div key={step} className="rounded-xl border border-cyan-300/10 bg-cyan-300/[.025] p-4"><p className="font-mono text-xs text-cyan-300/70">0{index+1}</p><p className="mt-2 text-sm font-medium text-slate-200">{step}</p></div>)}</div>
+    </section>
+    <section className="ninja-panel mt-6 rounded-2xl p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4"><div><span className="ninja-live">TRACKING INTEGRITY</span><h2 className="mt-3 text-lg font-semibold text-white">Integridade do sinal observado</h2><p className="mt-2 max-w-2xl text-sm text-slate-400">Indicador calculado somente a partir dos eventos e conversões presentes no projeto. Não representa atribuição certificada por canal externo.</p></div><div className="ninja-metric-value text-4xl text-cyan-200">{integrity}%</div></div>
+      <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/5"><div className="h-full rounded-full bg-cyan-300 transition-[width] duration-500" style={{ width: integrity + "%" }} /></div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">{[["EVENTOS", String(metrics.data?.events ?? 0)],["CONVERSÕES", String(metrics.data?.trackedConversions ?? 0)],["STATUS", metrics.data?.hasData ? "SINAL DETECTADO" : "SEM DADOS"]].map(([label,value])=><div key={label} className="rounded-xl border border-cyan-300/10 bg-cyan-300/[.025] p-4"><p className="font-mono text-[10px] tracking-[.16em] text-cyan-300/60">{label}</p><p className="mt-2 text-sm font-medium text-slate-100">{value}</p></div>)}</div>
     </section>
   </main></AppShell>;
 }
