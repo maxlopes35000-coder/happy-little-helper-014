@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+type MetricQueryResult<T> = { data: T | null; error: unknown; count?: number | null };
+
 export type ProjectContext = {
   organizationId: string;
   organizationName: string;
@@ -63,6 +65,10 @@ export function useLiveMetrics(projectId?: string) {
         supabase.from("tracking_events").select("event_name", { count: "exact" }).eq("project_id", projectId!),
         supabase.from("products").select("id", { count: "exact", head: true }).eq("project_id", projectId!),
       ]);
+
+      const results = [orders, campaigns, events, products] as const;
+      const failed = results.find((result) => result.error);
+      if (failed) throw failed.error;
 
       const orderRows = orders.data ?? [];
       const campaignRows = campaigns.data ?? [];
