@@ -66,6 +66,7 @@ function Index() {
 
   const metrics = useMemo(() => commandCenterService.getMetrics(mode), [mode]);
   const integrations = useMemo(() => commandCenterService.getIntegrations(mode), [mode]);
+  const operationalAlerts = useMemo(() => commandCenterService.buildOperationalAlerts(integrations), [integrations]);
 
   const liveCards = live
     ? [
@@ -309,19 +310,17 @@ function Index() {
               </div>
             </div>
             <div className="mt-6 space-y-4">
-              {mode === "demo" ? (
-                <>
-                  <AlertRow title="Possível vazamento no funil" detail="A conversão do checkout está abaixo da linha de base da demonstração." tone="warning" />
-                  <AlertRow title="Rastreamento saudável" detail="Os eventos de demonstração estão passando na validação." tone="success" />
-                  <AlertRow title="Aprovação humana necessária" detail="Nenhuma ação externa em campanha roda sozinha." tone="neutral" />
-                </>
-              ) : (
-                <>
-                  <AlertRow title="Rastreamento não conectado" detail="Conecte uma fonte de eventos antes da análise em tempo real." tone="warning" />
-                  <AlertRow title="Nenhum erro crítico detectado" detail="A base da aplicação está disponível." tone="success" />
-                  <AlertRow title="Ações externas protegidas" detail="Ações destrutivas ou externas exigem confirmação." tone="neutral" />
-                </>
+              {operationalAlerts.length > 0 ? operationalAlerts.map((alert) => (
+                <AlertRow
+                  key={`${alert.source}-${alert.message}`}
+                  title={alert.source}
+                  detail={alert.message}
+                  tone={alert.severity === "critical" ? "warning" : alert.severity === "warning" ? "warning" : "neutral"}
+                />
+              )) : (
+                <AlertRow title="Operação saudável" detail="Nenhuma integração reportou problema no estado atual." tone="success" />
               )}
+              <AlertRow title="Ações externas protegidas" detail="Ações destrutivas ou externas exigem confirmação." tone="neutral" />
 
             </div>
           </article>
