@@ -22,8 +22,10 @@ const disclosure: NinjaDataDisclosure = {
   timestamp: new Date().toISOString(),
 };
 
+export type CommandCenterMode = "empty" | "demo";
+
 export const commandCenterService = {
-  getMetrics(mode: "empty" | "demo" = "empty"): CommandMetric[] {
+  getMetrics(mode: CommandCenterMode = "empty"): CommandMetric[] {
     if (mode === "demo") {
       return [
         { id: "revenue", label: "Revenue", value: "R$ 192.453", status: "DEMO DATA • +18,4% vs. previous period", health: "success", disclosure },
@@ -41,7 +43,7 @@ export const commandCenterService = {
     ];
   },
 
-  getIntegrations(mode: "empty" | "demo" = "empty"): IntegrationStatus[] {
+  getIntegrations(mode: CommandCenterMode = "empty"): IntegrationStatus[] {
     if (mode === "demo") {
       return [
         { name: "Meta Ads", category: "Traffic", status: "success", message: "Demo sync healthy" },
