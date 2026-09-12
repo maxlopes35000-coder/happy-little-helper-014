@@ -42,6 +42,8 @@ export type LiveMetrics = {
   impressions: number;
   conversions: number;
   events: number;
+  trackedConversions: number;
+  conversionRate: number;
   campaigns: number;
   products: number;
   hasData: boolean;
@@ -67,7 +69,11 @@ export function useLiveMetrics(projectId?: string) {
       const revenueCents = orderRows.reduce((total, row) => total + (row.amount_cents ?? 0), 0);
       const feeCents = orderRows.reduce((total, row) => total + (row.fee_cents ?? 0), 0);
       const spendCents = campaignRows.reduce((total, row) => total + (row.spend_cents ?? 0), 0);
-      const profitCents = revenueCents - feeCents - spendCents;\n      const eventRows = events.data ?? [];\n      const conversionEvents = new Set(["Lead", "InitiateCheckout", "Purchase"]);\n      const trackedConversions = eventRows.filter((row) => conversionEvents.has(row.event_name)).length;\n      const pageViews = eventRows.filter((row) => row.event_name === "PageView").length;
+      const profitCents = revenueCents - feeCents - spendCents;
+      const eventRows = events.data ?? [];
+      const conversionEvents = new Set(["Lead", "InitiateCheckout", "Purchase"]);
+      const trackedConversions = eventRows.filter((row) => conversionEvents.has(row.event_name)).length;
+      const pageViews = eventRows.filter((row) => row.event_name === "PageView").length;
 
       return {
         revenueCents,
@@ -78,7 +84,9 @@ export function useLiveMetrics(projectId?: string) {
         clicks: campaignRows.reduce((total, row) => total + (row.clicks ?? 0), 0),
         impressions: campaignRows.reduce((total, row) => total + (row.impressions ?? 0), 0),
         conversions: campaignRows.reduce((total, row) => total + (row.conversions ?? 0), 0),
-        events: events.count ?? 0,\n        trackedConversions,\n        conversionRate: pageViews > 0 ? trackedConversions / pageViews : 0,
+        events: events.count ?? 0,
+        trackedConversions,
+        conversionRate: pageViews > 0 ? trackedConversions / pageViews : 0,
         campaigns: campaignRows.length,
         products: products.count ?? 0,
         hasData: orderRows.length > 0 || campaignRows.length > 0 || (events.count ?? 0) > 0,
