@@ -28,6 +28,8 @@ export async function syncCampaignProviders(
   snapshots: CampaignMetricSnapshot[];
   failures: { channel: AdChannel; error: string }[];
   successfulChannels: AdChannel[];
+  failedChannels: AdChannel[];
+  providerHealth: Record<AdChannel, "healthy" | "failed" | "idle">;
   partialFailure: boolean;
 }> {
   const settled = await Promise.allSettled(
@@ -50,10 +52,17 @@ export async function syncCampaignProviders(
   }
 
   const successfulChannels = [...new Set(snapshots.map((snapshot) => snapshot.channel))];
+  const failedChannels = [...new Set(failures.map((failure) => failure.channel))];
+  const providerHealth: Record<AdChannel, "healthy" | "failed" | "idle"> = {
+    meta: successfulChannels.includes("meta") ? "healthy" : failedChannels.includes("meta") ? "failed" : "idle",
+    google: successfulChannels.includes("google") ? "healthy" : failedChannels.includes("google") ? "failed" : "idle",
+  };
   return {
     snapshots,
     failures,
     successfulChannels,
+    failedChannels,
+    providerHealth,
     partialFailure: failures.length > 0 && successfulChannels.length > 0,
   };
 }
