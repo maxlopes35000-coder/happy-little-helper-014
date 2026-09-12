@@ -49,7 +49,9 @@ function CampaignsPage() {
 
   const roas = totals ? totals.revenue / totals.spend : 0;
   const ctr = totals ? (totals.clicks / totals.impressions) * 100 : 0;
-  const cpa = totals ? totals.spend / totals.conversions : 0;
+  const cpa = totals && totals.conversions > 0 ? totals.spend / totals.conversions : 0;
+  const cpc = totals && totals.clicks > 0 ? totals.spend / totals.clicks : 0;
+  const conversionRate = totals && totals.clicks > 0 ? (totals.conversions / totals.clicks) * 100 : 0;
 
   return (
     <AppShell>
@@ -107,6 +109,8 @@ function CampaignsPage() {
               <Metric icon={<TrendingUp size={18} />} label="ROAS" value={roas.toFixed(2) + "x"} />
               <Metric icon={<MousePointerClick size={18} />} label="CTR" value={ctr.toFixed(2) + "%"} />
               <Metric icon={<Target size={18} />} label="Conversões" value={String(totals?.conversions ?? 0)} />
+              <Metric icon={<MousePointerClick size={18} />} label="CPC" value={formatCurrency(cpc)} />
+              <Metric icon={<TrendingUp size={18} />} label="Taxa de conversão" value={conversionRate.toFixed(2) + "%"} />
             </section>
 
             <section className="mt-6 grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
@@ -160,6 +164,8 @@ function CampaignsPage() {
                   <p><span className="font-medium text-white">ROAS:</span> demonstração consolidada em {roas.toFixed(2)}x.</p>
                   <p><span className="font-medium text-white">CTR:</span> {ctr.toFixed(2)}% nas fontes simuladas.</p>
                   <p><span className="font-medium text-white">CPA:</span> {formatCurrency(cpa)} por conversão.</p>
+                  <p><span className="font-medium text-white">CPC:</span> {formatCurrency(cpc)} por clique.</p>
+                  <p><span className="font-medium text-white">Conversão:</span> {conversionRate.toFixed(2)}% dos cliques viraram conversões.</p>
                   <p className="rounded-xl border border-red-400/20 bg-red-500/[.06] p-4 text-red-100">
                     Esses números são apenas demonstração. O diagnóstico real será gerado com os dados da sua própria campanha.
                   </p>
