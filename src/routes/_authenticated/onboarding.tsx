@@ -30,7 +30,7 @@ function OnboardingPage() {
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { navigate({ to: "/auth", replace: true }); return; }
       const { data } = await supabase.from("onboarding_progress").select("current_step, data, completed").eq("user_id", user.id).maybeSingle();
       if (data?.completed) { navigate({ to: "/dashboard", replace: true }); return; }
       if (data) {
