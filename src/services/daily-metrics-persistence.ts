@@ -43,3 +43,22 @@ export function metricChannel(snapshot: CampaignMetricSnapshot): AdChannel {
 export function isFreshMetric(snapshot: CampaignMetricSnapshot, maxAgeMs: number) {
   return Date.now() - new Date(snapshot.observedAt).getTime() <= maxAgeMs;
 }
+
+
+export type MetricFreshnessSummary = {
+  total: number;
+  fresh: number;
+  stale: number;
+};
+
+/** Summarizes freshness so dashboards can disclose stale external data. */
+export function summarizeMetricFreshness(
+  snapshots: CampaignMetricSnapshot[],
+  maxAgeMs: number,
+): MetricFreshnessSummary {
+  let fresh = 0;
+  for (const snapshot of snapshots) {
+    if (isFreshMetric(snapshot, maxAgeMs)) fresh += 1;
+  }
+  return { total: snapshots.length, fresh, stale: snapshots.length - fresh };
+}
