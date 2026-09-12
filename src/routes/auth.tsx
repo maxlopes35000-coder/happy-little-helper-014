@@ -80,9 +80,10 @@ function AuthPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card/70 p-8 backdrop-blur">
+    <main className="ninja-scan flex min-h-screen items-center justify-center bg-background px-4 py-12">
+      <div className="ninja-system-init ninja-panel w-full max-w-md rounded-2xl p-8 backdrop-blur">
         <div className="flex items-center gap-3">
+          <span className="ninja-live">SISTEMA ONLINE</span>
           <div className="grid h-11 w-11 place-items-center rounded-full border border-primary/60 bg-primary/10 font-black text-primary">
             N
           </div>
@@ -105,7 +106,7 @@ function AuthPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+            className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
             {mode === "signin" ? "Entrar" : "Criar conta"}
@@ -130,7 +131,7 @@ function AuthPage() {
 
         <button
           onClick={google}
-          className="mt-3 w-full rounded-lg border border-border px-4 py-3 text-sm text-foreground transition hover:bg-accent"
+          className="ninja-action mt-3 w-full rounded-lg border border-border px-4 py-3 text-sm text-foreground transition hover:bg-accent"
         >
           Continuar com Google
         </button>
@@ -169,7 +170,7 @@ function Field({
     <label className="block">
       <span className="text-xs text-muted-foreground">{label}</span>
       <input
-        className="mt-1 w-full rounded-lg border border-border bg-input/40 px-3 py-3 text-sm text-foreground outline-none focus:border-primary/60"
+        className="mt-1 w-full rounded-lg border border-border bg-input/40 px-3 py-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:shadow-[0_0_18px_rgba(0,217,255,.12)]"
         value={value}
         type={type}
         placeholder={placeholder}
