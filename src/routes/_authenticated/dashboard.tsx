@@ -47,7 +47,7 @@ const modules = [
   ["NINJA MARKET RADAR", "Sinais de mercado e pesquisa de oportunidades.", "radar", Radar],
 ] as const;
 
-const funnel = [
+const demoFunnel = [
   ["Impressions", "1.240.000", "100%"],
   ["Clicks", "42.800", "3,45%"],
   ["Landing", "31.450", "73,5%"],
@@ -77,6 +77,11 @@ function Index() {
     : null;
 
   const activateDemo = () => setMode((current) => current === "demo" ? "empty" : "demo");
+  const funnelData = mode === "demo" ? demoFunnel : live ? [
+    ["Eventos", String(live.events), "Dados observados"],
+    ["Pedidos", String(live.orders), "Dados observados"],
+    ["Campanhas", String(live.campaigns), "Dados observados"],
+  ] : [];
 
   return (
     <AppShell>
@@ -347,7 +352,7 @@ function Index() {
                 </span>
 
               </button>
-            ))}
+            )) : <p className="text-sm text-slate-500">Conecte fontes reais para visualizar o funil observado.</p>}
           </div>
         </section>
 
