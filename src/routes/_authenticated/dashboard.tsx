@@ -74,6 +74,8 @@ function Index() {
         ["Investimento em mídia", formatMoney(live.spendCents), `${live.campaigns} campanhas`],
         ["Lucro", formatMoney(live.profitCents), "Receita menos taxas e mídia"],
         ["ROAS", live.roas ? live.roas.toFixed(2) : "—", `${live.events} eventos rastreados`],
+        ["Margem", `${(live.margin * 100).toFixed(1)}%`, `${(live.refundRate * 100).toFixed(1)}% em reembolsos`],
+        ["Custo / conversão", formatMoney(live.costPerConversionCents), "Baseado nas campanhas observadas"],
       ]
     : null;
 
@@ -136,7 +138,7 @@ function Index() {
 
 
         {mode !== "demo" && liveCards && (
-          <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
             {liveCards.map(([label, value, detail]) => (
               <article key={label} className="rounded-2xl border border-white/10 bg-black/30 p-5 backdrop-blur">
                 <p className="text-xs uppercase tracking-[.16em] text-slate-500">{label}</p>
