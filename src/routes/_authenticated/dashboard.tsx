@@ -47,7 +47,7 @@ const modules = [
   ["NINJA MARKET RADAR", "Sinais de mercado e pesquisa de oportunidades.", "radar", Radar],
 ] as const;
 
-const demoFunnel = [
+const demoFunnel: [string, string, string][] = [
   ["Impressions", "1.240.000", "100%"],
   ["Clicks", "42.800", "3,45%"],
   ["Landing", "31.450", "73,5%"],
@@ -260,7 +260,7 @@ function Index() {
 
           {funnelData.length > 0 ? (
             <div className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-6">
-              {funnelData.length > 0 ? funnelData.map(([label, value, rate], index) => (
+              {funnelData.map(([label, value, rate], index) => (
                 <div key={label} className="relative rounded-xl border border-white/10 bg-white/[.025] p-4">
                   <span className="text-xs text-slate-500">0{index + 1}</span>
                   <p className="mt-4 text-xs uppercase tracking-[.12em] text-slate-500">{label}</p>
