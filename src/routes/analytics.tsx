@@ -15,7 +15,7 @@ function AnalyticsPage() {
     ["Lucro estimado", formatMoney(metrics.data?.profitCents ?? 0)],
     ["ROAS", (metrics.data?.roas ?? 0).toFixed(2)],
     ["Pedidos", String(metrics.data?.orders ?? 0)],
-    ["Eventos", String(metrics.data?.events ?? 0)],
+    ["Eventos", String(metrics.data?.events ?? 0)],\n    ["Conversões rastreadas", String(metrics.data?.trackedConversions ?? 0)],\n    ["Taxa de conversão", `${((metrics.data?.conversionRate ?? 0) * 100).toFixed(2)}%`],
   ];
 
   return <AppShell><main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
