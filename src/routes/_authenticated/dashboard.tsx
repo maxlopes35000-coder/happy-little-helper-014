@@ -260,7 +260,7 @@ function Index() {
 
           {mode === "demo" ? (
             <div className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-6">
-              {funnel.map(([label, value, rate], index) => (
+              {funnelData.length > 0 ? funnelData.map(([label, value, rate], index) => (
                 <div key={label} className="relative rounded-xl border border-white/10 bg-white/[.025] p-4">
                   <span className="text-xs text-slate-500">0{index + 1}</span>
                   <p className="mt-4 text-xs uppercase tracking-[.12em] text-slate-500">{label}</p>
@@ -352,7 +352,7 @@ function Index() {
                 </span>
 
               </button>
-            )) : <p className="text-sm text-slate-500">Conecte fontes reais para visualizar o funil observado.</p>}
+            ))}
           </div>
         </section>
 
