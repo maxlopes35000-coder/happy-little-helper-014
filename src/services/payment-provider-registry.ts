@@ -13,6 +13,21 @@ import type {
 export class PaymentProviderRegistry {
   private readonly providers = new Map<string, PaymentAdapter>();
 
+  has(provider: string) {
+    return this.providers.has(provider);
+  }
+
+  list() {
+    return [...this.providers.keys()];
+  }
+
+  async verify(provider: string) {
+    const adapter = this.get(provider);
+    await adapter.connect();
+    await adapter.authenticate();
+    return { provider, verified: true };
+  }
+
   register(adapter: PaymentAdapter) {
     if (this.providers.has(adapter.provider)) {
       throw new Error(`Payment provider already registered: ${adapter.provider}`);
