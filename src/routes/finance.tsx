@@ -10,6 +10,7 @@ function FinancePage() {
   const metrics = useLiveMetrics(project.data?.projectId);
   const m = metrics.data;
   const estimatedFees = m ? Math.max(0, m.revenueCents - m.spendCents - m.profitCents) : 0;
+  const dataStatus = metrics.isLoading ? "Atualizando" : metrics.isError ? "Indisponível" : "Dados disponíveis";
   const margin = m && m.revenueCents > 0 ? m.profitCents / m.revenueCents : 0;
   const costPerOrder = m && m.orders > 0 ? m.spendCents / m.orders : 0;
   const cards = [
@@ -22,11 +23,11 @@ function FinancePage() {
     ["Margem", `${(margin * 100).toFixed(2)}%`],
     ["ROAS", `${(m?.roas ?? 0).toFixed(2)}x`],
     ["Pedidos", String(m?.orders ?? 0)],
-    ["Custo médio por pedido", formatMoney(costPerOrder)],
+    ["Custo médio por pedido", formatMoney(costPerOrder)],\n    ["Taxas / receita", m && m.revenueCents > 0 ? `${((estimatedFees / m.revenueCents) * 100).toFixed(2)}%` : "0.00%"],
   ];
 
   return <AppShell><main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
-    <PageHeader eyebrow="NINJA FINANCE" title="Finance & Profit Intelligence" description="Receita, investimento, custos e resultado calculados a partir dos dados reais disponíveis no projeto." />
+    <PageHeader eyebrow="NINJA FINANCE" title="Finance & Profit Intelligence" description="Receita, investimento, custos e resultado calculados a partir dos dados reais disponíveis no projeto." />\n    <div className="mt-4 rounded-xl border border-white/10 bg-white/[.03] px-4 py-3 text-sm text-slate-300">Status financeiro: <strong className="text-white">{dataStatus}</strong>. Valores ausentes não são inventados.</div>
     {metrics.isLoading || project.isLoading ? <p className="mt-6 text-slate-400">Calculando resultados...</p> : null}
     {metrics.isError ? <p className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-red-200">Não foi possível calcular os resultados financeiros com os dados atuais.</p> : null}
     <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(([label, value]) => <article key={label} className="rounded-2xl border border-white/10 bg-black/25 p-5"><p className="text-sm text-slate-400">{label}</p><p className="mt-3 text-2xl font-semibold text-white">{value}</p></article>)}</section>
