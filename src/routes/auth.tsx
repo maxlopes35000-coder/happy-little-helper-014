@@ -28,6 +28,7 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -110,6 +111,22 @@ function AuthPage() {
             {mode === "signin" ? "Entrar" : "Criar conta"}
           </button>
         </form>
+
+        {mode === "signin" && (
+          <button
+            type="button"
+            disabled={loading || resetting || !email.trim()}
+            onClick={async () => {
+              setError(null); setNotice(null); setResetting(true);
+              const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/auth" });
+              if (error) setError(error.message); else setNotice("Enviamos as instruções de recuperação para seu e-mail.");
+              setResetting(false);
+            }}
+            className="w-full text-right text-xs text-muted-foreground underline-offset-4 hover:underline disabled:opacity-50"
+          >
+            {resetting ? "Enviando..." : "Esqueci minha senha"}
+          </button>
+        )}
 
         <button
           onClick={google}
