@@ -3,6 +3,8 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { ModuleBoard, RunPanel } from "../components/modules/ModuleBoard";
 import { MarketCompare } from "../components/market/MarketCompare";
+import { ModuleVisual } from "../components/modules/ModuleVisual";
+import radarAsset from "@/assets/ninja-market-radar.jpg.asset.json";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
@@ -26,6 +28,14 @@ function RadarPage() {
           eyebrow="GLOBAL MARKET RADAR"
           title="Opportunity Intelligence"
           description="As oportunidades de mercado sempre distinguem dado observado, estimativa NINJA e dado demo."
+        />
+        <ModuleVisual
+          src={radarAsset.url}
+          alt="NINJA Market Radar com globo, sinais de demanda, concorrência e oportunidades por mercado"
+          eyebrow="VISÃO DO MÓDULO"
+          title="Inteligência de oportunidades por mercado"
+          description="O globo e os painéis representam a visão planejada. Sinais reais só aparecem após conexão de fontes autorizadas."
+          loading="eager"
         />
         <div className="grid gap-6 xl:grid-cols-[1.2fr_.8fr]">
           <ModuleBoard

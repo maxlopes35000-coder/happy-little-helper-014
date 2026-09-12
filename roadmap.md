@@ -7,6 +7,7 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Tabelas de negócio: produtos, campanhas, clientes, pedidos, eventos, integrações, alertas (RLS)
 - [x] Login/cadastro por e-mail e Google
 - [x] Landing page pública + Central de Comando protegida
+- [x] Seis artes complementares do blueprint aplicadas aos módulos correspondentes
 
 ## Em andamento
 - [ ] Navegação real do app (sair, contexto de organização/projeto)

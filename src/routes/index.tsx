@@ -18,6 +18,8 @@ import dataAsset from "@/assets/ninja-data.jpg.asset.json";
 import attributionAsset from "@/assets/ninja-attribution.jpg.asset.json";
 import funnelAsset from "@/assets/ninja-funnel.jpg.asset.json";
 import aiAsset from "@/assets/ninja-ai.jpg.asset.json";
+import architectureAsset from "@/assets/ninja-architecture.jpg.asset.json";
+import shieldAsset from "@/assets/ninja-shield.jpg.asset.json";
 
 const SITE = "https://happy-little-helper-014.lovable.app";
 
@@ -56,11 +58,13 @@ const features = [
 ] as const;
 
 const showcase = [
+  [architectureAsset.url, "ARQUITETURA NINJA PROMAX", "Tráfego, dados, inteligência, segurança e ação conectados por contratos claros."],
   [trackAsset.url, "NINJA TRACK", "Cada clique, sessão e conversão com identificador próprio, do anúncio até a venda."],
   [dataAsset.url, "NINJA DATA", "Todas as fontes normalizadas em um padrão único, com qualidade do dado sempre à vista."],
   [attributionAsset.url, "NINJA ATTRIBUTION", "A jornada completa do cliente e o crédito de cada canal na receita."],
   [funnelAsset.url, "NINJA FUNNEL", "Onde o funil vaza, com diagnóstico do gargalo e próximo teste sugerido."],
   [aiAsset.url, "NINJA AI CORE", "Diagnóstico, previsão e recomendação — sempre a partir dos seus números reais."],
+  [shieldAsset.url, "NINJA SHIELD", "Autenticação, autorização, validação e monitoramento protegendo cada camada da operação."],
 ] as const;
 
 function Landing() {

@@ -22,7 +22,7 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { PlatformExpansion } from "../../components/modules/PlatformExpansion";
 import { commandCenterService } from "../../services/command-center-service";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../../lib/ninja-data";
-import bannerAsset from "@/assets/ninja-ai.jpg.asset.json";
+import bannerAsset from "@/assets/ninja-center.jpg.asset.json";
 
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -116,14 +116,14 @@ function Index() {
         <div className="relative mt-6 overflow-hidden rounded-2xl border border-red-400/20">
           <img
             src={bannerAsset.url}
-            alt="Núcleo de inteligência NINJA com diagnósticos, previsões e recomendações"
+            alt="NINJA Center monitorando alertas, saúde das integrações e desempenho da operação"
             className="h-40 w-full object-cover opacity-60 sm:h-56"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
           <div className="absolute inset-0 flex flex-col justify-center p-6">
-            <p className="text-[10px] tracking-[.24em] text-red-300">NINJA AI CORE</p>
+            <p className="text-[10px] tracking-[.24em] text-red-300">NINJA CENTER</p>
             <p className="mt-2 max-w-md text-sm leading-6 text-slate-200">
-              Sua operação em um só lugar: números reais, origem de cada dado e ação com confirmação.
+              Monitoramento da operação em um só lugar: números reais, alertas rastreáveis e ação com confirmação.
             </p>
           </div>
         </div>
