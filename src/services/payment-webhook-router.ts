@@ -27,11 +27,17 @@ export class PaymentWebhookRouter {
     const handler = this.handlers.get(provider);
     if (!handler) throw new Error(`Webhook provider not configured: ${provider}`);
 
-    const result = await handler(payload, signature);
-    if (result) {
+    try {
+      const result = await handler(payload, signature);
+      if (result) {
       this.processed.add(key);
-      if (this.store) await this.store.markProcessed(provider, eventId);
+        if (this.store) await this.store.markProcessed(provider, eventId);
+      }
+      return result;
+    } catch (error) {
+      // A failed verification must not be remembered as successfully processed.
+      // Persistent stores can safely retry according to their own claim policy.
+      throw error;
     }
-    return result;
   }
 }
