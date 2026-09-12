@@ -77,7 +77,7 @@ function Index() {
     : null;
 
   const activateDemo = () => setMode((current) => current === "demo" ? "empty" : "demo");
-  const funnelData = mode === "demo" ? demoFunnel : live ? [
+  const funnelData: [string, string, string][] = mode === "demo" ? demoFunnel : live ? [
     ["Eventos", String(live.events), "Dados observados"],
     ["Pedidos", String(live.orders), "Dados observados"],
     ["Campanhas", String(live.campaigns), "Dados observados"],
