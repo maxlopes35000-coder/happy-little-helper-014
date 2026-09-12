@@ -54,6 +54,9 @@ export type LiveMetrics = {
   conversionRate: number;
   campaigns: number;
   products: number;
+  margin: number;
+  refundRate: number;
+  costPerConversionCents: number;
   hasData: boolean;
 };
 
@@ -116,6 +119,11 @@ export function useLiveMetrics(projectId?: string) {
         conversionRate: pageViews > 0 ? trackedConversions / pageViews : 0,
         campaigns: campaignRows.length,
         products: products.count ?? 0,
+        margin: netRevenueCents > 0 ? profitCents / netRevenueCents : 0,
+        refundRate: revenueCents > 0 ? refundedCents / revenueCents : 0,
+        costPerConversionCents: campaignRows.reduce((total, row) => total + (row.spend_cents ?? 0), 0) > 0 && campaignRows.reduce((total, row) => total + (row.conversions ?? 0), 0) > 0
+          ? Math.round(spendCents / campaignRows.reduce((total, row) => total + (row.conversions ?? 0), 0))
+          : 0,
         hasData: orderRows.length > 0 || campaignRows.length > 0 || (events.count ?? 0) > 0,
       };
     },
