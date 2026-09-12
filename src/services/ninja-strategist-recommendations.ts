@@ -31,8 +31,13 @@ export function buildStrategistRecommendations(
 
   const clicks = context.metrics.reduce((sum, metric) => sum + metric.clicks, 0);
   const conversions = context.metrics.reduce((sum, metric) => sum + metric.conversions, 0);
+  const spend = context.metrics.reduce((sum, metric) => sum + metric.spendCents, 0);
+  const ctrSignals = context.metrics.filter((metric) => metric.impressions > 0);
+  const ctr = ctrSignals.length > 0
+    ? ctrSignals.reduce((sum, metric) => sum + (metric.clicks / metric.impressions), 0) / ctrSignals.length
+    : 0;
 
-  return [{
+  const recommendations: StrategistRecommendation[] = [{
     type: "diagnostic",
     recommendation: conversions === 0 && clicks > 0
       ? "Review the landing page and offer flow because observed clicks have not yet produced recorded conversions."
@@ -40,4 +45,24 @@ export function buildStrategistRecommendations(
     evidence,
     confidence: conversions > 0 ? "medium" : "low",
   }];
+
+  if (context.product?.mainBenefit) {
+    recommendations.push({
+      type: "hook",
+      recommendation: `Test hooks that communicate the product benefit "${context.product.mainBenefit}" clearly in the opening seconds, without inventing testimonials or scarcity.`,
+      evidence: [...evidence, `Observed CTR signal: ${(ctr * 100).toFixed(2)}%`],
+      confidence: ctrSignals.length > 0 ? "medium" : "low",
+    });
+  }
+
+  if (spend > 0) {
+    recommendations.push({
+      type: "budget",
+      recommendation: "Keep the next budget decision tied to observed conversion results and spend limits; do not scale purely from impressions or clicks.",
+      evidence: [...evidence, `Observed spend: ${spend} cents`],
+      confidence: conversions > 0 ? "medium" : "low",
+    });
+  }
+
+  return recommendations;
 }
