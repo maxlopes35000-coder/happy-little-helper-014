@@ -56,13 +56,17 @@ export function getUtmContext(): NinjaUtmContext {
 
   try {
     const params = new URLSearchParams(window.location.search);
-    const incoming: NinjaUtmContext = {
-      utmSource: params.get("utm_source") ?? undefined,
-      utmMedium: params.get("utm_medium") ?? undefined,
-      utmCampaign: params.get("utm_campaign") ?? undefined,
-      utmTerm: params.get("utm_term") ?? undefined,
-      utmContent: params.get("utm_content") ?? undefined,
-    };
+    const incoming: NinjaUtmContext = {};
+    const source = params.get("utm_source");
+    const medium = params.get("utm_medium");
+    const campaign = params.get("utm_campaign");
+    const term = params.get("utm_term");
+    const content = params.get("utm_content");
+    if (source) incoming.utmSource = source;
+    if (medium) incoming.utmMedium = medium;
+    if (campaign) incoming.utmCampaign = campaign;
+    if (term) incoming.utmTerm = term;
+    if (content) incoming.utmContent = content;
 
     const hasIncoming = Object.values(incoming).some(Boolean);
     if (hasIncoming) {
@@ -92,7 +96,7 @@ export async function captureTrackingEvent(input: NinjaTrackEventInput) {
     url: input.url ?? (typeof window !== "undefined" ? window.location.href : null),
     value_cents: input.valueCents ?? null,
     properties: { ...input.properties, utm },
-    data_kind: "OBSERVED",
+    data_kind: "OBSERVED" as const,
   };
 
   console.log("[NinjaTrack] capture", { eventName: payload.event_name, eventId });
@@ -107,5 +111,5 @@ export async function captureTrackingEvent(input: NinjaTrackEventInput) {
 }
 
 export async function captureStandardEvent(projectId: string, eventName: NinjaStandardEvent, properties?: Record<string, unknown>) {
-  return captureTrackingEvent({ projectId, eventName, properties });
+  return captureTrackingEvent(properties ? { projectId, eventName, properties } : { projectId, eventName });
 }
