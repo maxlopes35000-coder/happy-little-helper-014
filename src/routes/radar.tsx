@@ -23,7 +23,8 @@ export const Route = createFileRoute("/radar")({
 function RadarPage() {
   return (
     <AppShell>
-      <div className="mx-auto max-w-[1600px] p-6 sm:p-8">
+      <div className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-6 sm:p-8">
+        <div className="mb-3 flex items-center justify-between gap-3"><span className="ninja-live">GLOBAL SIGNALS</span><span className="font-mono text-[10px] tracking-[.18em] text-cyan-300/60">RADAR NODE // ONLINE</span></div>
         <PageHeader
           eyebrow="GLOBAL MARKET RADAR"
           title="Opportunity Intelligence"
@@ -37,6 +38,7 @@ function RadarPage() {
           description="O globo e os painéis representam a visão planejada. Sinais reais só aparecem após conexão de fontes autorizadas."
           loading="eager"
         />
+        <section className="ninja-panel ninja-action mb-6 rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-4"><div><p className="font-mono text-xs tracking-[.18em] text-cyan-300">GLOBAL OPERATION GRID</p><h2 className="mt-2 text-xl font-semibold text-white">Mercados conectados ao radar</h2></div><div className="grid grid-cols-3 gap-2 text-center text-xs"><div className="rounded-lg border border-cyan-300/15 bg-cyan-300/[.03] px-4 py-3"><strong className="block text-lg text-cyan-200">LIVE</strong>FONTES</div><div className="rounded-lg border border-cyan-300/15 bg-cyan-300/[.03] px-4 py-3"><strong className="block text-lg text-cyan-200">SCAN</strong>SINAIS</div><div className="rounded-lg border border-red-300/15 bg-red-400/[.03] px-4 py-3"><strong className="block text-lg text-red-200">WAIT</strong>APROVAÇÃO</div></div></div></section>
         <div className="grid gap-6 xl:grid-cols-[1.2fr_.8fr]">
           <ModuleBoard
             actionLabel="Ativar camada"
