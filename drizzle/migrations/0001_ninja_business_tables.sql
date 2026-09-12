@@ -121,3 +121,23 @@ create policy "o_all" on public.orders for all to authenticated using (public.ca
 create policy "te_all" on public.tracking_events for all to authenticated using (public.can_access_project(project_id)) with check (public.can_access_project(project_id));
 create policy "i_all" on public.integrations for all to authenticated using (public.can_access_project(project_id)) with check (public.can_access_project(project_id));
 create policy "a_all" on public.alerts for all to authenticated using (public.can_access_project(project_id)) with check (public.can_access_project(project_id));
+
+
+-- Persistent onboarding state (8-step flow)
+CREATE TABLE IF NOT EXISTS onboarding_progress (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL UNIQUE REFERENCES profiles(id) ON DELETE CASCADE,
+  current_step integer NOT NULL DEFAULT 1 CHECK (current_step BETWEEN 1 AND 8),
+  completed boolean NOT NULL DEFAULT false,
+  data jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE onboarding_progress ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users manage own onboarding progress"
+ON onboarding_progress
+FOR ALL
+USING (auth.uid() = user_id)
+WITH CHECK (auth.uid() = user_id);
