@@ -58,7 +58,7 @@ export function useLiveMetrics(projectId?: string) {
           .from("campaigns")
           .select("spend_cents, clicks, impressions, conversions")
           .eq("project_id", projectId!),
-        supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!),
+        supabase.from("tracking_events").select("event_name", { count: "exact" }).eq("project_id", projectId!),
         supabase.from("products").select("id", { count: "exact", head: true }).eq("project_id", projectId!),
       ]);
 
@@ -67,7 +67,7 @@ export function useLiveMetrics(projectId?: string) {
       const revenueCents = orderRows.reduce((total, row) => total + (row.amount_cents ?? 0), 0);
       const feeCents = orderRows.reduce((total, row) => total + (row.fee_cents ?? 0), 0);
       const spendCents = campaignRows.reduce((total, row) => total + (row.spend_cents ?? 0), 0);
-      const profitCents = revenueCents - feeCents - spendCents;
+      const profitCents = revenueCents - feeCents - spendCents;\n      const eventRows = events.data ?? [];\n      const conversionEvents = new Set(["Lead", "InitiateCheckout", "Purchase"]);\n      const trackedConversions = eventRows.filter((row) => conversionEvents.has(row.event_name)).length;\n      const pageViews = eventRows.filter((row) => row.event_name === "PageView").length;
 
       return {
         revenueCents,
@@ -78,7 +78,7 @@ export function useLiveMetrics(projectId?: string) {
         clicks: campaignRows.reduce((total, row) => total + (row.clicks ?? 0), 0),
         impressions: campaignRows.reduce((total, row) => total + (row.impressions ?? 0), 0),
         conversions: campaignRows.reduce((total, row) => total + (row.conversions ?? 0), 0),
-        events: events.count ?? 0,
+        events: events.count ?? 0,\n        trackedConversions,\n        conversionRate: pageViews > 0 ? trackedConversions / pageViews : 0,
         campaigns: campaignRows.length,
         products: products.count ?? 0,
         hasData: orderRows.length > 0 || campaignRows.length > 0 || (events.count ?? 0) > 0,
