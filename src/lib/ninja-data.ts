@@ -38,6 +38,9 @@ export type LiveMetrics = {
   revenueCents: number;
   spendCents: number;
   profitCents: number;
+  feeCents: number;
+  mediaCostCents: number;
+  totalKnownCostsCents: number;
   roas: number;
   orders: number;
   netRevenueCents: number;
@@ -99,6 +102,9 @@ export function useLiveMetrics(projectId?: string) {
         refundedCents,
         paymentStatus,
         spendCents,
+        feeCents,
+        mediaCostCents: spendCents,
+        totalKnownCostsCents: feeCents + spendCents,
         profitCents,
         roas: spendCents > 0 ? revenueCents / spendCents : 0,
         orders: orderRows.length,
