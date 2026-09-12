@@ -258,7 +258,7 @@ function Index() {
             </div>
           </div>
 
-          {mode === "demo" ? (
+          {funnelData.length > 0 ? (
             <div className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-6">
               {funnelData.length > 0 ? funnelData.map(([label, value, rate], index) => (
                 <div key={label} className="relative rounded-xl border border-white/10 bg-white/[.025] p-4">
