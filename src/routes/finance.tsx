@@ -9,7 +9,7 @@ function FinancePage() {
   const project = useCurrentProject();
   const metrics = useLiveMetrics(project.data?.projectId);
   const m = metrics.data;
-  const fees = m ? Math.max(0, m.revenueCents - m.spendCents - m.profitCents) : 0;
+  const estimatedFees = m ? Math.max(0, m.revenueCents - m.spendCents - m.profitCents) : 0;
   const margin = m && m.revenueCents > 0 ? m.profitCents / m.revenueCents : 0;
   const costPerOrder = m && m.orders > 0 ? m.spendCents / m.orders : 0;
   const cards = [
@@ -17,7 +17,7 @@ function FinancePage() {
     ["Receita líquida", formatMoney(m?.netRevenueCents ?? 0)],
     ["Reembolsos", formatMoney(m?.refundedCents ?? 0)],
     ["Investimento", formatMoney(m?.spendCents ?? 0)],
-    ["Taxas conhecidas", formatMoney(fees)],
+    ["Taxas estimadas", formatMoney(estimatedFees)],
     ["Lucro estimado", formatMoney(m?.profitCents ?? 0)],
     ["Margem", `${(margin * 100).toFixed(2)}%`],
     ["ROAS", `${(m?.roas ?? 0).toFixed(2)}x`],
