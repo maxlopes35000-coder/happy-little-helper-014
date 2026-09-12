@@ -24,6 +24,12 @@ const disclosure: NinjaDataDisclosure = {
 
 export type CommandCenterMode = "empty" | "demo";
 
+export function calculateNinjaHealth(connected: number, total: number): NinjaHealthStatus {
+  if (total <= 0 || connected <= 0) return "disconnected";
+  if (connected >= total) return "success";
+  return "warning";
+}
+
 export const commandCenterService = {
   getMetrics(mode: CommandCenterMode = "empty"): CommandMetric[] {
     if (mode === "demo") {
@@ -41,6 +47,16 @@ export const commandCenterService = {
       { id: "profit", label: "Profit", value: "—", status: "Calculation foundation ready", health: "warning", disclosure: null },
       { id: "ninja_score", label: "NINJA Score", value: "—", status: "Awaiting observed data", health: "warning", disclosure: null },
     ];
+  },
+
+  summarizeIntegrations(integrations: IntegrationStatus[]) {
+    const connected = integrations.filter((item) => item.status === "success").length;
+    return {
+      connected,
+      total: integrations.length,
+      health: calculateNinjaHealth(connected, integrations.length),
+      updatedAt: new Date().toISOString(),
+    };
   },
 
   getIntegrations(mode: CommandCenterMode = "empty"): IntegrationStatus[] {
