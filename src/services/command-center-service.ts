@@ -9,6 +9,12 @@ export type CommandMetric = {
   disclosure: NinjaDataDisclosure | null;
 };
 
+export type OperationalAlert = {
+  severity: "info" | "warning" | "critical";
+  message: string;
+  source: string;
+};
+
 export type IntegrationStatus = {
   name: string;
   category: string;
@@ -57,6 +63,17 @@ export const commandCenterService = {
       health: calculateNinjaHealth(connected, integrations.length),
       updatedAt: new Date().toISOString(),
     };
+  },
+
+  buildOperationalAlerts(integrations: IntegrationStatus[]): OperationalAlert[] {
+    return integrations.flatMap((item) => {
+      if (item.status === "success") return [];
+      return [{
+        severity: item.status === "disconnected" ? "critical" : "warning",
+        source: item.name,
+        message: item.message,
+      }];
+    });
   },
 
   getIntegrations(mode: CommandCenterMode = "empty"): IntegrationStatus[] {
