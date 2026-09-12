@@ -88,7 +88,7 @@ function Index() {
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-[1700px] p-4 sm:p-6 lg:p-8">
+      <main className="ninja-system-init ninja-scan mx-auto max-w-[1700px] p-4 sm:p-6 lg:p-8">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="order-2 sm:order-1">
             <div className="flex flex-wrap gap-2">
@@ -108,6 +108,7 @@ function Index() {
             </div>
           </div>
           <div className="order-1 flex items-center justify-between gap-3 sm:order-2">
+            <span className="ninja-live">AO VIVO</span>
             <span className={mode === "demo" ? "text-xs text-amber-300" : "text-xs text-slate-500"}>
               {mode === "demo" ? "DADOS DEMO — claramente identificados" : "DADOS OBSERVADOS — não conectado"}
             </span>
@@ -140,9 +141,9 @@ function Index() {
         {mode !== "demo" && liveCards && (
           <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
             {liveCards.map(([label, value, detail]) => (
-              <article key={label} className="rounded-2xl border border-white/10 bg-black/30 p-5 backdrop-blur">
+              <article key={label} className="ninja-panel ninja-action rounded-2xl p-5 backdrop-blur">
                 <p className="text-xs uppercase tracking-[.16em] text-slate-500">{label}</p>
-                <p className="mt-5 text-2xl font-semibold text-white">{value}</p>
+                <p className="ninja-metric-value mt-5 text-2xl font-semibold text-white">{value}</p>
                 <p className="mt-3 text-xs leading-5 text-slate-400">{detail}</p>
               </article>
             ))}
