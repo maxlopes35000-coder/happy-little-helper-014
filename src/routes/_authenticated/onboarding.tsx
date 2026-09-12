@@ -26,13 +26,14 @@ function OnboardingPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { navigate({ to: "/auth", replace: true }); return; }
       const { data, error } = await supabase.from("onboarding_progress").select("current_step, data, completed").eq("user_id", user.id).maybeSingle();
-      if (error) { setMessage("Não foi possível carregar seu progresso agora."); }
+      if (error) { setLoadError("Não foi possível carregar seu progresso agora."); }
       if (data?.completed) { navigate({ to: "/dashboard", replace: true }); return; }
       if (data) {
         setStep(data.current_step || 1);
@@ -65,6 +66,7 @@ function OnboardingPage() {
   };
 
   if (loading) return <main className="grid min-h-screen place-items-center">Carregando seu onboarding...</main>;
+  if (loadError) return <main className="grid min-h-screen place-items-center px-5"><section className="max-w-md rounded-2xl border bg-card p-6 text-center"><h1 className="text-xl font-bold">Não conseguimos carregar seu onboarding</h1><p className="mt-2 text-sm text-muted-foreground">{loadError}</p><button className="mt-5 rounded-xl bg-primary px-5 py-3 text-primary-foreground" onClick={() => window.location.reload()}>Tentar novamente</button></section></main>;
   const [title, question] = steps[step - 1];
 
   return <main className="mx-auto flex min-h-screen max-w-2xl items-center px-5 py-12">
