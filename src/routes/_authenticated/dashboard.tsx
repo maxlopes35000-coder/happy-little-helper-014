@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -55,6 +55,22 @@ const demoFunnel: [string, string, string][] = [
   ["Checkout", "1.120", "26,3%"],
   ["Purchase", "387", "34,6%"],
 ];
+
+function AnimatedMetric({ value }: { value: string }) {
+  const [display, setDisplay] = useState(value);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setDisplay(value); return; }
+    const target = Number(value.replace(/[^0-9,.-]/g, "").replace(",", "."));
+    if (!Number.isFinite(target)) { setDisplay(value); return; }
+    const prefix = value.match(/^[^0-9-]*/)?.[0] ?? "";
+    const suffix = value.match(/[^0-9,.]+$/)?.[0] ?? "";
+    const start = performance.now(); const duration = 450;
+    let frame = 0;
+    const tick = (now: number) => { const p = Math.min(1, (now - start) / duration); const eased = 1 - Math.pow(1 - p, 3); const current = target * eased; setDisplay(prefix + current.toLocaleString("pt-BR", { maximumFractionDigits: value.includes(",") || value.includes(".") ? 2 : 0 }) + suffix); if (p < 1) frame = requestAnimationFrame(tick); };
+    frame = requestAnimationFrame(tick); return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{display}</>;
+}
 
 function Index() {
   const [mode, setMode] = useState<"empty" | "demo">("empty");
@@ -143,7 +159,7 @@ function Index() {
             {liveCards.map(([label, value, detail]) => (
               <article key={label} className="ninja-panel ninja-action rounded-2xl p-5 backdrop-blur">
                 <p className="text-xs uppercase tracking-[.16em] text-slate-500">{label}</p>
-                <p className="ninja-metric-value mt-5 text-2xl font-semibold text-white">{value}</p>
+                <p className="ninja-metric-value mt-5 text-2xl font-semibold text-white"><AnimatedMetric value={value} /></p>
                 <p className="mt-3 text-xs leading-5 text-slate-400">{detail}</p>
               </article>
             ))}
