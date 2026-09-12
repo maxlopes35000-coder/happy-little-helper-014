@@ -9,7 +9,7 @@ function FinancePage() {
   const project = useCurrentProject();
   const metrics = useLiveMetrics(project.data?.projectId);
   const m = metrics.data;
-  const estimatedFees = m ? Math.max(0, m.revenueCents - m.spendCents - m.profitCents) : 0;
+  const estimatedFees = m?.feeCents ?? 0;
   const dataStatus = metrics.isLoading ? "Atualizando" : metrics.isError ? "Indisponível" : "Dados disponíveis";
   const margin = m && m.revenueCents > 0 ? m.profitCents / m.revenueCents : 0;
   const costPerOrder = m && m.orders > 0 ? m.spendCents / m.orders : 0;
@@ -17,14 +17,15 @@ function FinancePage() {
     ["Receita bruta", formatMoney(m?.revenueCents ?? 0)],
     ["Receita líquida", formatMoney(m?.netRevenueCents ?? 0)],
     ["Reembolsos", formatMoney(m?.refundedCents ?? 0)],
-    ["Investimento", formatMoney(m?.spendCents ?? 0)],
-    ["Taxas estimadas", formatMoney(estimatedFees)],
+    ["Investimento em mídia", formatMoney(m?.mediaCostCents ?? 0)],
+    ["Taxas conhecidas", formatMoney(estimatedFees)],
+    ["Custos conhecidos", formatMoney(m?.totalKnownCostsCents ?? 0)],
     ["Lucro estimado", formatMoney(m?.profitCents ?? 0)],
     ["Margem", `${(margin * 100).toFixed(2)}%`],
     ["ROAS", `${(m?.roas ?? 0).toFixed(2)}x`],
     ["Pedidos", String(m?.orders ?? 0)],
     ["Custo médio por pedido", formatMoney(costPerOrder)],
-    ["Taxas / receita", m && m.revenueCents > 0 ? `${((estimatedFees / m.revenueCents) * 100).toFixed(2)}%` : "0.00%"],
+    ["Custos / receita", m && m.revenueCents > 0 ? `${(((m.totalKnownCostsCents) / m.revenueCents) * 100).toFixed(2)}%` : "0.00%"],
   ];
 
   return <AppShell><main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
