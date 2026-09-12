@@ -27,6 +27,8 @@ export async function syncCampaignProviders(
 ): Promise<{
   snapshots: CampaignMetricSnapshot[];
   failures: { channel: AdChannel; error: string }[];
+  successfulChannels: AdChannel[];
+  partialFailure: boolean;
 }> {
   const settled = await Promise.allSettled(
     providers.map(async (provider) => {
@@ -47,5 +49,11 @@ export async function syncCampaignProviders(
     if (result.value.error) failures.push({ channel: result.value.channel, error: result.value.error });
   }
 
-  return { snapshots, failures };
+  const successfulChannels = [...new Set(snapshots.map((snapshot) => snapshot.channel))];
+  return {
+    snapshots,
+    failures,
+    successfulChannels,
+    partialFailure: failures.length > 0 && successfulChannels.length > 0,
+  };
 }
