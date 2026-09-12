@@ -18,12 +18,22 @@ export function buildStrategistRecommendations(
     context.product ? `Product: ${context.product.name}` : "No product context available",
     `Metrics: ${context.metrics.length} observed snapshot(s)`,
     `Data status: ${context.dataStatus}`,
+    `Metrics freshness: ${context.metricsFreshness}`,
   ];
 
   if (context.dataStatus === "empty") {
     return [{
       type: "diagnostic",
       recommendation: "Connect campaign data before making performance-specific optimization decisions.",
+      evidence,
+      confidence: "low",
+    }];
+  }
+
+  if (context.metricsFreshness === "stale") {
+    return [{
+      type: "diagnostic",
+      recommendation: "Refresh campaign metrics before making budget-scaling decisions; the available data may be outdated.",
       evidence,
       confidence: "low",
     }];
