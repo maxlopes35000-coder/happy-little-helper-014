@@ -40,6 +40,9 @@ export type LiveMetrics = {
   profitCents: number;
   roas: number;
   orders: number;
+  netRevenueCents: number;
+  refundedCents: number;
+  paymentStatus: { paid: number; pending: number; failed: number; canceled: number };
   clicks: number;
   impressions: number;
   conversions: number;
@@ -57,7 +60,7 @@ export function useLiveMetrics(projectId?: string) {
     queryKey: ["live-metrics", projectId],
     queryFn: async (): Promise<LiveMetrics> => {
       const [orders, campaigns, events, products] = await Promise.all([
-        supabase.from("orders").select("amount_cents, fee_cents").eq("project_id", projectId!),
+        supabase.from("orders").select("*").eq("project_id", projectId!),
         supabase
           .from("campaigns")
           .select("spend_cents, clicks, impressions, conversions")
@@ -72,10 +75,19 @@ export function useLiveMetrics(projectId?: string) {
 
       const orderRows = orders.data ?? [];
       const campaignRows = campaigns.data ?? [];
-      const revenueCents = orderRows.reduce((total, row) => total + (row.amount_cents ?? 0), 0);
-      const feeCents = orderRows.reduce((total, row) => total + (row.fee_cents ?? 0), 0);
+      const statusOf = (row: Record<string, unknown>) => String(row.payment_status ?? row.status ?? "paid").toLowerCase();
+      const amountOf = (row: Record<string, unknown>) => Number(row.amount_cents ?? 0);
+      const refundableStatuses = new Set(["refunded", "refund"]);
+      const paidRows = orderRows.filter((row) => ["paid", "completed", "succeeded"].includes(statusOf(row as Record<string, unknown>)));
+      const refundedRows = orderRows.filter((row) => refundableStatuses.has(statusOf(row as Record<string, unknown>)));
+      const revenueCents = paidRows.reduce((total, row) => total + amountOf(row as Record<string, unknown>), 0);
+      const refundedCents = refundedRows.reduce((total, row) => total + amountOf(row as Record<string, unknown>), 0);
+      const feeCents = paidRows.reduce((total, row) => total + (row.fee_cents ?? 0), 0);
       const spendCents = campaignRows.reduce((total, row) => total + (row.spend_cents ?? 0), 0);
-      const profitCents = revenueCents - feeCents - spendCents;
+      const netRevenueCents = Math.max(0, revenueCents - refundedCents);
+      const profitCents = netRevenueCents - feeCents - spendCents;
+      const paymentStatus = { paid: paidRows.length, pending: 0, failed: 0, canceled: 0 };
+      for (const row of orderRows) { const status = statusOf(row as Record<string, unknown>); if (status.includes("pending")) paymentStatus.pending++; else if (status.includes("fail")) paymentStatus.failed++; else if (status.includes("cancel")) paymentStatus.canceled++; }
       const eventRows = events.data ?? [];
       const conversionEvents = new Set(["Lead", "InitiateCheckout", "Purchase"]);
       const trackedConversions = eventRows.filter((row) => conversionEvents.has(row.event_name)).length;
@@ -83,6 +95,9 @@ export function useLiveMetrics(projectId?: string) {
 
       return {
         revenueCents,
+        netRevenueCents,
+        refundedCents,
+        paymentStatus,
         spendCents,
         profitCents,
         roas: spendCents > 0 ? revenueCents / spendCents : 0,
