@@ -31,3 +31,20 @@ export function normalizeIntegrationFailure(
 export function isUsable(snapshot: IntegrationHealthSnapshot) {
   return snapshot.status === "healthy" || snapshot.status === "degraded";
 }
+
+
+export function integrationHealthFromReadiness(input: {
+  provider: string;
+  configured: boolean;
+  connected: boolean;
+  error?: string;
+}): IntegrationHealthSnapshot {
+  const status: IntegrationHealth = input.connected ? "healthy" : input.configured ? "connecting" : input.error ? "failed" : "disconnected";
+  return {
+    provider: input.provider,
+    status,
+    checkedAt: new Date().toISOString(),
+    message: input.error ?? (input.connected ? "Provider connected and ready" : input.configured ? "Provider configured but not connected" : "Provider configuration required"),
+    retryable: !input.connected,
+  };
+}
