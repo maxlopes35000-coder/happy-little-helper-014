@@ -30,6 +30,11 @@ export async function processPaymentWebhook(
   if (!payment) return { payment: null, reconciled: false };
 
   const reconciliation = await reconcilePaymentToOrder(orderStore, payment);
+  // A verified payment without a matching order is intentionally surfaced as
+  // unreconciled; callers must never treat that state as a completed sale.
+  if (!reconciliation.linked) {
+    return { payment, reconciled: false };
+  }
   return {
     payment,
     reconciled: reconciliation.linked,
