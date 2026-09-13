@@ -21,6 +21,17 @@ export class PaymentProviderRegistry {
     return [...this.providers.keys()];
   }
 
+  async readiness(provider: string) {
+    const registered = this.has(provider);
+    if (!registered) return { provider, registered: false, verified: false };
+    try {
+      await this.verify(provider);
+      return { provider, registered: true, verified: true };
+    } catch {
+      return { provider, registered: true, verified: false };
+    }
+  }
+
   async verify(provider: string) {
     const adapter = this.get(provider);
     await adapter.connect();
