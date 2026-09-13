@@ -11,9 +11,17 @@ export type CampaignMetricSnapshot = {
   revenueCents?: number;
 };
 
+export type CampaignProviderReadiness = {
+  channel: AdChannel;
+  configured: boolean;
+  connected: boolean;
+  lastError?: string;
+};
+
 export type CampaignDataProvider = {
   readonly channel: AdChannel;
   syncCampaignMetrics(since: Date): Promise<CampaignMetricSnapshot[]>;
+  readiness?: () => Promise<CampaignProviderReadiness>;
 };
 
 /**
@@ -65,4 +73,25 @@ export async function syncCampaignProviders(
     providerHealth,
     partialFailure: failures.length > 0 && successfulChannels.length > 0,
   };
+}
+
+
+/**
+ * Checks provider configuration without fabricating a live API connection.
+ * Providers that do not expose readiness remain explicitly unverified.
+ */
+export async function checkCampaignProviderReadiness(providers: CampaignDataProvider[]) {
+  const results: CampaignProviderReadiness[] = [];
+  for (const provider of providers) {
+    if (!provider.readiness) {
+      results.push({ channel: provider.channel, configured: false, connected: false, lastError: "Readiness check not implemented" });
+      continue;
+    }
+    try {
+      results.push(await provider.readiness());
+    } catch (error) {
+      results.push({ channel: provider.channel, configured: false, connected: false, lastError: error instanceof Error ? error.message : "Readiness check failed" });
+    }
+  }
+  return results;
 }
