@@ -64,3 +64,19 @@ export function passesProductionReleaseGate(
   const requiredChecks = report.checks.filter((check) => check.required);
   return requiredChecks.length > 0 && report.ready && requiredChecks.every((check) => check.passed);
 }
+
+
+export type ReleaseGateResult = {
+  allowed: boolean;
+  blockers: string[];
+};
+
+/** Produces an explicit release decision that can be surfaced to operators. */
+export function evaluateProductionReleaseGate(
+  report: ProductionReadinessReport,
+): ReleaseGateResult {
+  const blockers = [...report.blockingFailures];
+  const requiredChecks = report.checks.filter((check) => check.required);
+  if (requiredChecks.length === 0) blockers.push("no required production checks configured");
+  return { allowed: blockers.length === 0 && requiredChecks.every((check) => check.passed), blockers };
+}
