@@ -52,3 +52,15 @@ export function summarizeProductionReadiness(
     completionPercent: total === 0 ? 0 : Math.round((passed / total) * 100),
   };
 }
+
+
+/**
+ * A release gate requires at least one required check and no required failures.
+ * This prevents an empty checklist from accidentally being treated as production-ready.
+ */
+export function passesProductionReleaseGate(
+  report: ProductionReadinessReport,
+): boolean {
+  const requiredChecks = report.checks.filter((check) => check.required);
+  return requiredChecks.length > 0 && report.ready && requiredChecks.every((check) => check.passed);
+}
