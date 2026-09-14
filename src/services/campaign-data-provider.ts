@@ -41,6 +41,7 @@ export async function syncCampaignProviders(
   failedChannels: AdChannel[];
   providerHealth: Record<AdChannel, "healthy" | "failed" | "idle">;
   partialFailure: boolean;
+  rejectedSnapshots: number;
 }> {
   const settled = await Promise.allSettled(
     providers.map(async (provider) => {
@@ -54,12 +55,14 @@ export async function syncCampaignProviders(
 
   const snapshots: CampaignMetricSnapshot[] = [];
   const failures: { channel: AdChannel; error: string }[] = [];
+  let rejectedSnapshots = 0;
 
   for (const result of settled) {
     if (result.status !== "fulfilled") continue;
     const validSnapshots = result.value.snapshots.filter((snapshot) =>
       result.value.channel ? (providers.find((provider) => provider.channel === result.value.channel)?.validateSnapshot ?? validateCampaignMetricSnapshot)(snapshot) : false,
     );
+    rejectedSnapshots += result.value.snapshots.length - validSnapshots.length;
     snapshots.push(...validSnapshots);
     if (result.value.error) failures.push({ channel: result.value.channel, error: result.value.error });
   }
@@ -77,6 +80,7 @@ export async function syncCampaignProviders(
     failedChannels,
     providerHealth,
     partialFailure: failures.length > 0 && successfulChannels.length > 0,
+    rejectedSnapshots,
   };
 }
 
