@@ -88,3 +88,20 @@ export function summarizeRecommendationSafety(recommendations: StrategistRecomme
     requiresFreshData: recommendations.some((item) => item.type === "diagnostic" && item.confidence === "low"),
   };
 }
+
+
+export type RecommendationPriority = "critical" | "high" | "normal";
+
+export function prioritizeStrategistRecommendations(
+  recommendations: StrategistRecommendation[],
+): Array<StrategistRecommendation & { priority: RecommendationPriority }> {
+  return recommendations.map((item) => {
+    const priority: RecommendationPriority =
+      item.type === "diagnostic" && item.confidence === "low"
+        ? "critical"
+        : item.type === "budget"
+          ? "high"
+          : "normal";
+    return { ...item, priority };
+  });
+}
