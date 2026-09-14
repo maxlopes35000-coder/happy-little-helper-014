@@ -12,6 +12,16 @@ export type CampaignMetricSnapshot = {
   source?: string;
 };
 
+export type GoogleAdsSyncWindow = {
+  since: Date;
+  until: Date;
+};
+
+export function normalizeGoogleAdsSyncWindow(window: GoogleAdsSyncWindow): GoogleAdsSyncWindow {
+  if (window.until < window.since) throw new Error("Google Ads sync window is invalid");
+  return { since: new Date(window.since.getTime()), until: new Date(window.until.getTime()) };
+}
+
 export type GoogleAdsConnectionConfig = {
   developerTokenConfigured: boolean;
   customerIdConfigured: boolean;
