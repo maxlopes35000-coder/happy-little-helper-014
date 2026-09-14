@@ -1,4 +1,5 @@
 import type { PaymentRecord, PaymentStatus } from "./payment-adapter";
+import { assertPaymentTransition } from "./payment-state-machine";
 
 export type PaymentOrderLink = {
   orderId: string;
@@ -17,7 +18,7 @@ export type PaymentOrderStore = {
 
 /**
  * Applies verified provider payment state to the matching order.
- * Unknown payments are rejected instead of creating fabricated orders.
+ * Unknown payments and illegal state regressions are rejected.
  */
 export async function reconcilePaymentToOrder(
   store: PaymentOrderStore,
@@ -35,9 +36,19 @@ export async function reconcilePaymentToOrder(
     currency: payment.currency,
   };
 
-  // Avoid unnecessary writes when a verified webhook is replayed with the same state.
+  // Provider webhooks can arrive more than once and can be delayed/out of order.
   const current = store.getOrderPayment ? await store.getOrderPayment(orderId) : null;
-  if (!current || current.status !== nextLink.status || current.providerPaymentId !== nextLink.providerPaymentId || current.amount !== nextLink.amount || current.currency !== nextLink.currency) {
+  if (current) {
+    assertPaymentTransition(current.status, nextLink.status);
+  }
+
+  if (
+    !current ||
+    current.status !== nextLink.status ||
+    current.providerPaymentId !== nextLink.providerPaymentId ||
+    current.amount !== nextLink.amount ||
+    current.currency !== nextLink.currency
+  ) {
     await store.updateOrderPayment(nextLink);
   }
 
