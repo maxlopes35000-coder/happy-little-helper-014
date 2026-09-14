@@ -12,6 +12,18 @@ export type CampaignMetricSnapshot = {
   source?: string;
 };
 
+export type GoogleAdsConnectionConfig = {
+  developerTokenConfigured: boolean;
+  customerIdConfigured: boolean;
+  oauthAuthorized: boolean;
+};
+
+export function assessGoogleAdsReadiness(config: GoogleAdsConnectionConfig): CampaignProviderReadiness {
+  const configured = config.developerTokenConfigured && config.customerIdConfigured;
+  const connected = configured && config.oauthAuthorized;
+  return { channel: "google", configured, connected, lastError: connected ? undefined : !configured ? "Developer token and Customer ID are required" : "OAuth authorization required" };
+}
+
 export type CampaignProviderReadiness = {
   channel: AdChannel;
   configured: boolean;
