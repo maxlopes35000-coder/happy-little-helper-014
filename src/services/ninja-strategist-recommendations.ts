@@ -76,3 +76,15 @@ export function buildStrategistRecommendations(
 
   return recommendations;
 }
+
+
+/** Human-readable guardrail summary for the Command Center. */
+export function summarizeRecommendationSafety(recommendations: StrategistRecommendation[]) {
+  return {
+    total: recommendations.length,
+    highConfidence: recommendations.filter((item) => item.confidence === "high").length,
+    mediumConfidence: recommendations.filter((item) => item.confidence === "medium").length,
+    lowConfidence: recommendations.filter((item) => item.confidence === "low").length,
+    requiresFreshData: recommendations.some((item) => item.type === "diagnostic" && item.confidence === "low"),
+  };
+}
