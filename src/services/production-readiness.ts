@@ -146,3 +146,27 @@ export function evaluateFinalRelease(
     readyForRelease: validation.passed && release.allowed,
   };
 }
+
+
+export type OperationalBlocker = {
+  area: "authentication" | "payments" | "tracking" | "integrations" | "production";
+  message: string;
+  required: boolean;
+};
+
+/** Converts final validation failures into actionable operator-facing blockers. */
+export function summarizeOperationalBlockers(
+  finalReport: FinalReleaseReport,
+): OperationalBlocker[] {
+  const blockers: OperationalBlocker[] = finalReport.validation.failures.map((name) => ({
+    area: name === "production-readiness" ? "production" : name as OperationalBlocker["area"],
+    message: `${name} validation has not passed`,
+    required: true,
+  }));
+  finalReport.release.blockers.forEach((message) => {
+    if (!blockers.some((item) => item.message === message)) {
+      blockers.push({ area: "production", message, required: true });
+    }
+  });
+  return blockers;
+}
