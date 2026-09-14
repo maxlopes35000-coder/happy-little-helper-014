@@ -25,3 +25,30 @@ export function assessProductionReadiness(
     checks,
   };
 }
+
+
+export type ReadinessSummary = {
+  requiredPassed: number;
+  requiredTotal: number;
+  optionalPassed: number;
+  optionalTotal: number;
+  completionPercent: number;
+};
+
+export function summarizeProductionReadiness(
+  report: ProductionReadinessReport,
+): ReadinessSummary {
+  const required = report.checks.filter((check) => check.required);
+  const optional = report.checks.filter((check) => !check.required);
+  const requiredPassed = required.filter((check) => check.passed).length;
+  const optionalPassed = optional.filter((check) => check.passed).length;
+  const total = report.checks.length;
+  const passed = report.checks.filter((check) => check.passed).length;
+  return {
+    requiredPassed,
+    requiredTotal: required.length,
+    optionalPassed,
+    optionalTotal: optional.length,
+    completionPercent: total === 0 ? 0 : Math.round((passed / total) * 100),
+  };
+}
