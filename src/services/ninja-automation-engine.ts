@@ -61,3 +61,33 @@ export function validateNinjaWorkflow(workflow: NinjaAutomationWorkflow): boolea
     workflow.trigger,
   );
 }
+
+
+export type NinjaAutomationExecutionContext = {
+  eventId: string;
+  occurredAt: string;
+};
+
+export type NinjaAutomationExecution = NinjaAutomationResult & {
+  eventId: string;
+  occurredAt: string;
+  status: "skipped" | "prepared";
+};
+
+export function executeNinjaAutomation(
+  workflows: NinjaAutomationWorkflow[],
+  event: NinjaAutomationEvent,
+  context: NinjaAutomationExecutionContext,
+): NinjaAutomationExecution[] {
+  return workflows
+    .filter(validateNinjaWorkflow)
+    .map((workflow) => {
+      const result = evaluateNinjaAutomation(workflow, event);
+      return {
+        ...result,
+        eventId: context.eventId,
+        occurredAt: context.occurredAt,
+        status: result.matched ? "prepared" : "skipped",
+      };
+    });
+}
