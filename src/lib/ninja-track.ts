@@ -30,6 +30,7 @@ export type NinjaTrackEventInput = {
 };
 
 const storageKey = "ninja-track-identifiers";
+const sessionKey = "ninja-track-session-id";
 const utmKey = "ninja-track-utm";
 
 function safeId(prefix: string) {
@@ -42,9 +43,14 @@ export function getTrackingIdentifiers() {
   try {
     const raw = window.localStorage.getItem(storageKey);
     const existing = raw ? JSON.parse(raw) as { visitorId?: string } : {};
-    const identifiers = { visitorId: existing.visitorId ?? safeId("visitor"), sessionId: safeId("session") };
-    window.localStorage.setItem(storageKey, JSON.stringify({ visitorId: identifiers.visitorId }));
-    return identifiers;
+    const visitorId = existing.visitorId ?? safeId("visitor");
+    window.localStorage.setItem(storageKey, JSON.stringify({ visitorId }));
+
+    const storedSessionId = window.sessionStorage.getItem(sessionKey);
+    const sessionId = storedSessionId ?? safeId("session");
+    if (!storedSessionId) window.sessionStorage.setItem(sessionKey, sessionId);
+
+    return { visitorId, sessionId };
   } catch (error) {
     console.error("[NinjaTrack] identifier storage failed", error);
     return { visitorId: safeId("visitor"), sessionId: safeId("session") };
@@ -55,6 +61,8 @@ export function getUtmContext(): NinjaUtmContext {
   if (typeof window === "undefined") return {};
 
   try {
+    const storedRaw = window.localStorage.getItem(utmKey);
+    const stored = storedRaw ? JSON.parse(storedRaw) as NinjaUtmContext : {};
     const params = new URLSearchParams(window.location.search);
     const incoming: NinjaUtmContext = {};
     const source = params.get("utm_source");
@@ -68,14 +76,11 @@ export function getUtmContext(): NinjaUtmContext {
     if (term) incoming.utmTerm = term;
     if (content) incoming.utmContent = content;
 
-    const hasIncoming = Object.values(incoming).some(Boolean);
-    if (hasIncoming) {
-      window.localStorage.setItem(utmKey, JSON.stringify(incoming));
-      return incoming;
+    const merged: NinjaUtmContext = { ...stored, ...incoming };
+    if (Object.keys(merged).length > 0) {
+      window.localStorage.setItem(utmKey, JSON.stringify(merged));
     }
-
-    const stored = window.localStorage.getItem(utmKey);
-    return stored ? JSON.parse(stored) as NinjaUtmContext : {};
+    return merged;
   } catch (error) {
     console.error("[NinjaTrack] UTM collection failed", error);
     return {};
