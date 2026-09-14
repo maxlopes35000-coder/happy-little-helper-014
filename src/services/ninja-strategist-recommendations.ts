@@ -105,3 +105,20 @@ export function prioritizeStrategistRecommendations(
     return { ...item, priority };
   });
 }
+
+
+export type StrategistActionability = {
+  actionable: boolean;
+  blockers: string[];
+};
+
+/** Prevents operational recommendations from being treated as ready when their evidence is insufficient. */
+export function assessRecommendationActionability(
+  recommendation: StrategistRecommendation,
+): StrategistActionability {
+  const blockers: string[] = [];
+  if (recommendation.confidence === "low") blockers.push("low-confidence evidence");
+  if (recommendation.evidence.some((item) => item.includes("No product context available"))) blockers.push("missing product context");
+  if (recommendation.type === "budget" && !recommendation.evidence.some((item) => item.startsWith("Observed spend:"))) blockers.push("missing observed spend");
+  return { actionable: blockers.length === 0, blockers };
+}
