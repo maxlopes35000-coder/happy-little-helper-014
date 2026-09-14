@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { buildNinjaFunnelSnapshot } from "../services/ninja-funnel-engine";
 import {
   buildNinjaFunnel,
   type NinjaCrmLead,
@@ -22,6 +23,7 @@ function CrmPage() {
   const [mode, setMode] = useState<"live" | "demo">("live");
   const leads = mode === "demo" ? demoLeads : [];
   const funnel = useMemo(() => buildNinjaFunnel(leads), [leads]);
+  const snapshot = useMemo(() => buildNinjaFunnelSnapshot(leads), [leads]);
   const stages: NinjaLeadStage[] = ["new", "qualified", "proposal", "won"];
 
   return (
@@ -91,6 +93,7 @@ function CrmPage() {
                 <div className="mt-5 space-y-4 text-sm leading-7 text-slate-400">
                   <p><span className="text-white">Leads no pipeline:</span> {leads.length}</p>
                   <p><span className="text-white">Maior score:</span> {leads.length ? Math.max(...leads.map((lead) => lead.score)) : 0}/100</p>
+                  <p><span className="text-white">Conversão Lead → Ganho:</span> {snapshot.leadToWinRate.toFixed(1)}%</p>
                   <p><span className="text-white">Regra:</span> dados reais serão exibidos somente quando conectados a uma fonte válida.</p>
                   <p className="rounded-xl border border-red-400/20 bg-red-500/[.06] p-4 text-red-100">Modo demonstração ativo. Nenhum desses clientes representa dados reais da sua operação.</p>
                 </div>
