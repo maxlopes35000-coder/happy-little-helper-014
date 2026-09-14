@@ -9,6 +9,7 @@ export type CampaignMetricSnapshot = {
   clicks: number;
   conversions: number;
   revenueCents?: number;
+  source?: string;
 };
 
 export type CampaignProviderReadiness = {
@@ -21,6 +22,7 @@ export type CampaignProviderReadiness = {
 export type CampaignDataProvider = {
   readonly channel: AdChannel;
   syncCampaignMetrics(since: Date): Promise<CampaignMetricSnapshot[]>;
+  validateSnapshot?: (snapshot: CampaignMetricSnapshot) => boolean;
   readiness?: () => Promise<CampaignProviderReadiness>;
 };
 
@@ -55,7 +57,10 @@ export async function syncCampaignProviders(
 
   for (const result of settled) {
     if (result.status !== "fulfilled") continue;
-    snapshots.push(...result.value.snapshots);
+    const validSnapshots = result.value.snapshots.filter((snapshot) =>
+      result.value.channel ? (providers.find((provider) => provider.channel === result.value.channel)?.validateSnapshot ?? validateCampaignMetricSnapshot)(snapshot) : false,
+    );
+    snapshots.push(...validSnapshots);
     if (result.value.error) failures.push({ channel: result.value.channel, error: result.value.error });
   }
 
@@ -94,4 +99,15 @@ export async function checkCampaignProviderReadiness(providers: CampaignDataProv
     }
   }
   return results;
+}
+
+
+/** Rejects malformed campaign data before it reaches analytics. */
+export function validateCampaignMetricSnapshot(snapshot: CampaignMetricSnapshot): boolean {
+  return Boolean(
+    snapshot.campaignId &&
+    snapshot.channel &&
+    !Number.isNaN(Date.parse(snapshot.observedAt)) &&
+    [snapshot.spendCents, snapshot.impressions, snapshot.clicks, snapshot.conversions].every((value) => Number.isFinite(value) && value >= 0),
+  );
 }
