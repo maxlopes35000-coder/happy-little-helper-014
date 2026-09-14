@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Generate and build production bundle
+        run: bun run build
+
       - name: TypeScript validation
         run: bunx tsc --noEmit
 
@@ -34,6 +37,3 @@ jobs:
 
       - name: Lint
         run: bun run lint
-
-      - name: Build production bundle
-        run: bun run build
