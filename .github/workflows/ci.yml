@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   quality:
-    name: TypeScript, lint and build
+    name: TypeScript, tests, lint and build
     runs-on: ubuntu-latest
 
     steps:
@@ -26,8 +26,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Report lint findings
-        run: bun run lint || echo "Lint findings reported; build validation will continue."
+      - name: TypeScript validation
+        run: bunx tsc --noEmit
+
+      - name: Unit tests
+        run: bunx vitest run
+
+      - name: Lint
+        run: bun run lint
 
       - name: Build production bundle
         run: bun run build
