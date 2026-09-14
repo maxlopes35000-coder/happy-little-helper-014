@@ -80,3 +80,27 @@ export function evaluateProductionReleaseGate(
   if (requiredChecks.length === 0) blockers.push("no required production checks configured");
   return { allowed: blockers.length === 0 && requiredChecks.every((check) => check.passed), blockers };
 }
+
+
+export type SystemValidationResult = {
+  passed: boolean;
+  failures: string[];
+  checked: number;
+  passedChecks: number;
+};
+
+/**
+ * Final validation helper for the release checklist.
+ * Every supplied check must pass; empty validations never count as success.
+ */
+export function validateSystemChecks(
+  checks: Array<{ name: string; passed: boolean }>,
+): SystemValidationResult {
+  const failures = checks.filter((check) => !check.passed).map((check) => check.name);
+  return {
+    passed: checks.length > 0 && failures.length === 0,
+    failures,
+    checked: checks.length,
+    passedChecks: checks.length - failures.length,
+  };
+}
