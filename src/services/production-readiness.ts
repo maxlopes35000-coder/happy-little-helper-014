@@ -125,3 +125,24 @@ export function buildFinalValidationChecks(
     { name: "production-readiness", passed: checklist.productionReadiness },
   ];
 }
+
+
+export type FinalReleaseReport = {
+  validation: SystemValidationResult;
+  release: ReleaseGateResult;
+  readyForRelease: boolean;
+};
+
+/** Combines cross-system validation with the production release gate. */
+export function evaluateFinalRelease(
+  checklist: FinalValidationChecklist,
+  readiness: ProductionReadinessReport,
+): FinalReleaseReport {
+  const validation = validateSystemChecks(buildFinalValidationChecks(checklist));
+  const release = evaluateProductionReleaseGate(readiness);
+  return {
+    validation,
+    release,
+    readyForRelease: validation.passed && release.allowed,
+  };
+}
