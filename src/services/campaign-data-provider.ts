@@ -40,6 +40,7 @@ export async function syncCampaignProviders(
   successfulChannels: AdChannel[];
   failedChannels: AdChannel[];
   providerHealth: Record<AdChannel, "healthy" | "failed" | "idle">;
+  lastObservedAt: Partial<Record<AdChannel, string>>;
   partialFailure: boolean;
   rejectedSnapshots: number;
 }> {
@@ -73,12 +74,18 @@ export async function syncCampaignProviders(
     meta: successfulChannels.includes("meta") ? "healthy" : failedChannels.includes("meta") ? "failed" : "idle",
     google: successfulChannels.includes("google") ? "healthy" : failedChannels.includes("google") ? "failed" : "idle",
   };
+  const lastObservedAt = snapshots.reduce<Partial<Record<AdChannel, string>>>((latest, snapshot) => {
+    if (!latest[snapshot.channel] || snapshot.observedAt > latest[snapshot.channel]!) latest[snapshot.channel] = snapshot.observedAt;
+    return latest;
+  }, {});
+
   return {
     snapshots,
     failures,
     successfulChannels,
     failedChannels,
     providerHealth,
+    lastObservedAt,
     partialFailure: failures.length > 0 && successfulChannels.length > 0,
     rejectedSnapshots,
   };
