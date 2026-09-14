@@ -25,7 +25,19 @@ export function createGoogleAdsProvider(config: GoogleAdsServerConfig): Campaign
         const campaignId = row.campaign?.id, date = row.segments?.date;
         if (!campaignId || !date) return [];
         const m = row.metrics ?? {};
-        return [{ campaignId, channel: "google" as const, observedAt: `${date}T23:59:59.000Z`, spendCents: Math.round(Number(m.costMicros ?? 0) / 10000), impressions: Number(m.impressions ?? 0), clicks: Number(m.clicks ?? 0), conversions: Number(m.conversions ?? 0), revenueCents: Number.isFinite(Number(m.conversionsValue)) ? Math.round(Number(m.conversionsValue) * 100) : undefined, source: "google-ads-api" }];
+        const revenueCents = Number(m.conversionsValue);
+        const snapshot: CampaignMetricSnapshot = {
+          campaignId,
+          channel: "google",
+          observedAt: `${date}T23:59:59.000Z`,
+          spendCents: Math.round(Number(m.costMicros ?? 0) / 10000),
+          impressions: Number(m.impressions ?? 0),
+          clicks: Number(m.clicks ?? 0),
+          conversions: Number(m.conversions ?? 0),
+          source: "google-ads-api",
+        };
+        if (Number.isFinite(revenueCents)) snapshot.revenueCents = Math.round(revenueCents * 100);
+        return [snapshot];
       });
     },
     async readiness(): Promise<CampaignProviderReadiness> {
