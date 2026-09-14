@@ -51,40 +51,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#07080b] pb-20 text-slate-100 lg:pb-0">
-      <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(239,68,68,.13),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(127,29,29,.12),transparent_24%),linear-gradient(rgba(255,255,255,.018)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.018)_1px,transparent_1px)] [background-size:auto,auto,42px_42px,42px_42px]" />
+    <div className="min-h-screen overflow-hidden bg-[#05060A] pb-20 text-slate-100 lg:pb-0">
+      <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(230,57,70,.12),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(0,217,255,.06),transparent_24%),linear-gradient(rgba(255,255,255,.016)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.016)_1px,transparent_1px)] [background-size:auto,auto,42px_42px,42px_42px]" />
 
       <div className="relative flex min-h-screen">
-        <aside className="hidden w-72 shrink-0 border-r border-white/10 bg-black/45 p-5 backdrop-blur-xl lg:block">
+        <aside className="hidden w-72 shrink-0 border-r border-white/10 bg-[#08090e]/85 p-5 backdrop-blur-xl lg:block">
           <div className="border-b border-white/8 px-2 pb-5 pt-3">
             <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-full border border-red-400/60 bg-red-500/10 font-black text-red-300 shadow-[0_0_30px_rgba(239,68,68,.25)]">
-                N
+              <div className="relative grid h-11 w-11 place-items-center rounded-xl border border-red-400/55 bg-gradient-to-br from-red-500/20 to-cyan-400/5 font-black text-red-200 shadow-[0_0_34px_rgba(230,57,70,.22)]">
+                <span className="text-lg">N</span>
+                <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#00D9FF]" />
               </div>
-              <div>
-                <b className="tracking-[.12em]">NINJA PROMAX</b>
-                <p className="mt-1 text-[9px] tracking-[.28em] text-red-300">DIGITAL BUSINESS OS</p>
+              <div className="min-w-0">
+                <b className="block truncate tracking-[.13em]">NINJA PROMAX</b>
+                <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">DIGITAL BUSINESS OS</p>
               </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-cyan-300/10 bg-cyan-300/[.03] px-3 py-2">
+              <span className="flex items-center gap-2 font-mono text-[9px] tracking-[.18em] text-cyan-200/80"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-300" />SYSTEM ONLINE</span>
+              <span className="font-mono text-[9px] text-slate-600">PROMAX/OS</span>
             </div>
           </div>
 
-          <nav className="mt-6 space-y-1">
+          <p className="mb-2 mt-6 px-3 font-mono text-[9px] tracking-[.22em] text-slate-600">COMMAND MODULES</p>
+          <nav className="space-y-1">
             {items.map(([to, label, Icon]) => (
               <Link
                 key={to}
                 to={to}
-                activeProps={{ className: "border-red-400/30 bg-red-500/[.07] text-white" }}
-                className="flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/20 hover:bg-red-500/[.05] hover:text-white"
+                activeProps={{ className: "border-red-400/30 bg-gradient-to-r from-red-500/[.10] to-cyan-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" }}
+                className="group flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-sm text-slate-400 transition hover:border-cyan-300/15 hover:bg-white/[.025] hover:text-white"
               >
-                <Icon size={17} />
-                {label}
+                <Icon size={17} className="transition group-hover:text-cyan-200" />
+                <span>{label}</span>
               </Link>
             ))}
           </nav>
 
           <button
             onClick={signOut}
-            className="mt-8 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/30 hover:text-white"
+            className="mt-8 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/30 hover:bg-red-500/[.04] hover:text-white"
           >
             <LogOut size={17} />
             Sair da conta
@@ -94,14 +100,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <section className="min-w-0 flex-1">{children}</section>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/15 bg-[#09090c]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/15 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
           {mobileItems.map(([to, label, Icon]) => (
             <Link
               key={to}
               to={to}
-              activeProps={{ className: "text-red-200" }}
-              className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] text-slate-500 transition hover:bg-red-500/[.08] hover:text-red-200"
+              activeProps={{ className: "bg-red-500/[.08] text-red-200" }}
+              className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] text-slate-500 transition hover:bg-red-500/[.06] hover:text-red-200"
             >
               <Icon size={18} />
               <span>{label}</span>
