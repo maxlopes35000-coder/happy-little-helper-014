@@ -73,3 +73,24 @@ export function calculateLeadScore(input: {
     (input.converted ? 35 : 0);
   return Math.min(100, score);
 }
+
+
+export type NinjaCrmStageChange = {
+  leadId: string;
+  from: NinjaLeadStage;
+  to: NinjaLeadStage;
+  occurredAt: string;
+};
+
+export function createCrmStageChange(
+  lead: NinjaCrmLead,
+  to: NinjaLeadStage,
+  occurredAt = new Date().toISOString(),
+): NinjaCrmStageChange {
+  return {
+    leadId: lead.id,
+    from: lead.stage,
+    to,
+    occurredAt,
+  };
+}
