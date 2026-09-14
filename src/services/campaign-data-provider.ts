@@ -18,9 +18,18 @@ export type GoogleAdsConnectionConfig = {
   oauthAuthorized: boolean;
 };
 
+export function missingGoogleAdsRequirements(config: GoogleAdsConnectionConfig): string[] {
+  const missing: string[] = [];
+  if (!config.developerTokenConfigured) missing.push("developerToken");
+  if (!config.customerIdConfigured) missing.push("customerId");
+  if (!config.oauthAuthorized) missing.push("oauthAuthorization");
+  return missing;
+}
+
 export function assessGoogleAdsReadiness(config: GoogleAdsConnectionConfig): CampaignProviderReadiness {
-  const configured = config.developerTokenConfigured && config.customerIdConfigured;
-  const connected = configured && config.oauthAuthorized;
+  const missing = missingGoogleAdsRequirements(config);
+  const configured = !missing.includes("developerToken") && !missing.includes("customerId");
+  const connected = missing.length === 0;
   return { channel: "google", configured, connected, lastError: connected ? undefined : !configured ? "Developer token and Customer ID are required" : "OAuth authorization required" };
 }
 
