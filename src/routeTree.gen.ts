@@ -97,6 +97,7 @@ export interface FileRouteTypes {
   id: keyof FileRoutesById
   fileRoutesById: FileRoutesById
 }
+
 export const routeTree = rootRouteImport._addFileChildren({
   IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteRouteWithChildren,
@@ -117,3 +118,7 @@ export const routeTree = rootRouteImport._addFileChildren({
   ReportsRoute,
   TrackRoute,
 })
+
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath extends FileRoutesByFullPath {}
+}
