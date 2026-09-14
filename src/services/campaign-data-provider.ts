@@ -18,6 +18,9 @@ export type GoogleAdsSyncWindow = {
 };
 
 export function normalizeGoogleAdsSyncWindow(window: GoogleAdsSyncWindow): GoogleAdsSyncWindow {
+  if (!(window.since instanceof Date) || !(window.until instanceof Date) || Number.isNaN(window.since.getTime()) || Number.isNaN(window.until.getTime())) {
+    throw new Error("Google Ads sync window contains an invalid date");
+  }
   if (window.until < window.since) throw new Error("Google Ads sync window is invalid");
   return { since: new Date(window.since.getTime()), until: new Date(window.until.getTime()) };
 }
