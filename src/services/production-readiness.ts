@@ -104,3 +104,24 @@ export function validateSystemChecks(
     passedChecks: checks.length - failures.length,
   };
 }
+
+
+export type FinalValidationChecklist = {
+  payments: boolean;
+  tracking: boolean;
+  integrations: boolean;
+  authentication: boolean;
+  productionReadiness: boolean;
+};
+
+export function buildFinalValidationChecks(
+  checklist: FinalValidationChecklist,
+): Array<{ name: string; passed: boolean }> {
+  return [
+    { name: "payments", passed: checklist.payments },
+    { name: "tracking", passed: checklist.tracking },
+    { name: "integrations", passed: checklist.integrations },
+    { name: "authentication", passed: checklist.authentication },
+    { name: "production-readiness", passed: checklist.productionReadiness },
+  ];
+}
