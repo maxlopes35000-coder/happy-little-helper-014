@@ -113,6 +113,126 @@
 }
 
 
+
+
+/* NINJA PROMAX — living command-center visual system */
+.ninja-command-surface {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(135deg, rgba(13,15,22,.96), rgba(5,6,10,.88)),
+    radial-gradient(circle at 85% 15%, rgba(0,217,255,.08), transparent 32%);
+}
+.ninja-command-surface::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.55;
+  background-image:
+    linear-gradient(rgba(0,217,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,217,255,.035) 1px, transparent 1px);
+  background-size:36px 36px;
+  mask-image:linear-gradient(to bottom, black, transparent 78%);
+}
+.ninja-section-label {
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  font-family:"JetBrains Mono", ui-monospace, monospace;
+  font-size:.66rem;
+  letter-spacing:.2em;
+  color:#00D9FF;
+}
+.ninja-section-label::before {
+  content:"";
+  width:1.6rem;
+  height:1px;
+  background:#00D9FF;
+  box-shadow:0 0 12px rgba(0,217,255,.75);
+}
+.ninja-status-lamp {
+  position:relative;
+  width:.55rem;
+  height:.55rem;
+  border-radius:999px;
+  background:#00D9FF;
+  box-shadow:0 0 10px #00D9FF, 0 0 24px rgba(0,217,255,.45);
+}
+.ninja-status-lamp::after {
+  content:"";
+  position:absolute;
+  inset:-.32rem;
+  border-radius:inherit;
+  border:1px solid rgba(0,217,255,.22);
+  animation:ninja-lamp-ring 2.6s ease-out infinite;
+}
+.ninja-status-lamp.is-red {
+  background:#E63946;
+  box-shadow:0 0 10px #E63946, 0 0 24px rgba(230,57,70,.45);
+}
+.ninja-status-lamp.is-red::after { border-color:rgba(230,57,70,.24); }
+.ninja-metric-panel {
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,rgba(13,15,22,.98),rgba(5,6,10,.94));
+  border:1px solid rgba(0,217,255,.14);
+  box-shadow:inset 0 1px rgba(255,255,255,.035), 0 18px 55px rgba(0,0,0,.18);
+}
+.ninja-metric-panel::after {
+  content:"";
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#00D9FF,transparent);
+  opacity:.45;
+  transform:translateX(-65%);
+  animation:ninja-data-flow 4.8s ease-in-out infinite;
+}
+.ninja-primary-metric {
+  border-color:rgba(230,57,70,.38);
+  background:
+    radial-gradient(circle at 85% 18%, rgba(230,57,70,.13), transparent 32%),
+    linear-gradient(145deg,rgba(18,10,14,.98),rgba(5,6,10,.94));
+  box-shadow:inset 0 1px rgba(255,255,255,.04), 0 0 34px rgba(230,57,70,.06);
+}
+.ninja-data-stream {
+  position:relative;
+  overflow:hidden;
+}
+.ninja-data-stream::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,rgba(0,217,255,.08) 45%,transparent 55%);
+  transform:translateX(-120%);
+  animation:ninja-stream 5.5s linear infinite;
+}
+.ninja-flicker {
+  animation:ninja-flicker 7s steps(1,end) infinite;
+}
+@keyframes ninja-lamp-ring {
+  0% { transform:scale(.65); opacity:.8; }
+  75%,100% { transform:scale(1.55); opacity:0; }
+}
+@keyframes ninja-data-flow {
+  0%,100% { transform:translateX(-75%); opacity:.15; }
+  50% { transform:translateX(75%); opacity:.7; }
+}
+@keyframes ninja-stream {
+  0%,12% { transform:translateX(-120%); opacity:0; }
+  18%,72% { opacity:1; }
+  100% { transform:translateX(120%); opacity:0; }
+}
+@keyframes ninja-flicker {
+  0%,92%,100% { opacity:1; }
+  93% { opacity:.78; }
+  94% { opacity:.96; }
+  96% { opacity:.72; }
+  97% { opacity:1; }
+}
+
 @layer components {
   .ninja-system-init > * { animation: ninja-enter .55s both; }
   .ninja-system-init > *:nth-child(2) { animation-delay: .10s; }
