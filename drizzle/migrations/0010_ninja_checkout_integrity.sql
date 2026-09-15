@@ -11,9 +11,11 @@ alter table public.orders
   add column if not exists payment_metadata jsonb not null default '{}'::jsonb,
   add column if not exists checkout_idempotency_key text;
 
+-- A non-partial unique index is intentional: PostgreSQL still permits multiple
+-- NULL idempotency keys, while non-NULL checkout keys become safely upsertable.
+drop index if exists orders_project_checkout_idempotency_unique;
 create unique index if not exists orders_project_checkout_idempotency_unique
-  on public.orders(project_id, checkout_idempotency_key)
-  where checkout_idempotency_key is not null;
+  on public.orders(project_id, checkout_idempotency_key);
 
 create index if not exists orders_project_visitor_created_idx
   on public.orders(project_id, visitor_id, created_at);
