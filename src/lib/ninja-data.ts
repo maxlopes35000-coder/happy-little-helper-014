@@ -50,7 +50,7 @@ export type LiveMetrics = {
 
 const CANONICAL_CONVERSION_EVENTS = ["lead", "checkout_start", "purchase", "subscription"];
 const PAID_STATUSES = new Set(["paid", "approved", "succeeded", "completed"]);
-const ORDER_COLUMNS = "status, amount_cents, fee_cents, currency, product_cost_cents, paid_at, created_at";
+const ORDER_COLUMNS = "status, amount_cents, fee_cents, currency, paid_at, created_at";
 
 type ObservedOrderRow = Record<string, unknown>;
 
