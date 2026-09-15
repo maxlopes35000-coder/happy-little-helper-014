@@ -50,9 +50,10 @@ export type LiveMetrics = {
 
 const CANONICAL_CONVERSION_EVENTS = ["lead", "checkout_start", "purchase", "subscription"];
 const PAID_STATUSES = new Set(["paid", "approved", "succeeded", "completed"]);
-const ORDER_COLUMNS = "status, amount_cents, fee_cents, currency, paid_at, created_at";
+const ORDER_COLUMNS = "status, amount_cents, fee_cents, currency, product_id, paid_at, created_at";
 
 type ObservedOrderRow = Record<string, unknown>;
+type ProductCostRow = { id: string; cost_cents: number };
 
 export function useLiveMetrics(projectId?: string) {
   return useQuery({
@@ -68,7 +69,7 @@ export function useLiveMetrics(projectId?: string) {
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!),
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).in("event_name", CANONICAL_CONVERSION_EVENTS),
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).in("event_name", ["page_view", "pageview"]),
-        supabase.from("products").select("id", { count: "exact", head: true }).eq("project_id", projectId!),
+        supabase.from("products").select("id, cost_cents").eq("project_id", projectId!),
       ]);
 
       const results = [orders, campaigns, eventsTotal, trackedConversions, pageViews, products] as const;
@@ -77,12 +78,14 @@ export function useLiveMetrics(projectId?: string) {
 
       const orderRows = (orders.data ?? []) as ObservedOrderRow[];
       const campaignRows = campaigns.data ?? [];
+      const productRows = (products.data ?? []) as ProductCostRow[];
+      const productCosts = new Map(productRows.map((product) => [product.id, Number(product.cost_cents ?? 0)]));
       const observedOrders = orderRows.map((row) => ({
         status: String(row["status"] ?? "pending"),
         amountCents: Number(row["amount_cents"] ?? 0),
         feeCents: Number(row["fee_cents"] ?? 0),
         currency: String(row["currency"] ?? "BRL"),
-        productCostCents: Number(row["product_cost_cents"] ?? 0),
+        productCostCents: productCosts.get(String(row["product_id"] ?? "")) ?? 0,
         createdAt: String(row["paid_at"] ?? row["created_at"] ?? new Date(0).toISOString()),
       }));
       const observedCampaigns = campaignRows.map((row) => ({
@@ -130,7 +133,7 @@ export function useLiveMetrics(projectId?: string) {
         trackedConversions: trackedConversionCount,
         conversionRate: pageViewCount > 0 ? trackedConversionCount / pageViewCount : 0,
         campaigns: campaignRows.length,
-        products: products.count ?? 0,
+        products: productRows.length,
         margin: netRevenueCents > 0 ? (netRevenueCents - aggregated.feesCents - aggregated.productCostCents - aggregated.spendCents) / netRevenueCents : 0,
         refundRate: revenueCents > 0 ? refundedCents / revenueCents : 0,
         costPerConversionCents: aggregated.costPerConversionCents ?? 0,
