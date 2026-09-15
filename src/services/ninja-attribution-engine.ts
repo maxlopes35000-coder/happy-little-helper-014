@@ -60,17 +60,20 @@ export function calculateAttribution(
 ): AttributionCredit[] {
   const items = [...touchpoints].sort((a, b) => toTimestamp(a.occurredAt) - toTimestamp(b.occurredAt));
   if (!items.length) return [];
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return [];
   if (model === 'first_click') return items.map((item, i) => ({ ...item, credit: i === 0 ? 1 : 0 }));
   if (model === 'last_click') return items.map((item, i) => ({ ...item, credit: i === items.length - 1 ? 1 : 0 }));
   if (model === 'linear') return items.map((item) => ({ ...item, credit: 1 / items.length }));
   if (model === 'position_based') {
-    if (items.length === 1) return [{ ...items[0], credit: 1 }];
+    if (items.length === 1) return [{ ...first, credit: 1 }];
     const middleCount = items.length - 2;
     const middleCredit = middleCount > 0 ? 0.2 / middleCount : 0;
     return items.map((item, i) => ({ ...item, credit: i === 0 ? 0.4 : i === items.length - 1 ? 0.4 : middleCredit }));
   }
   const halfLife = Math.max(1, options.halfLifeHours ?? 168);
-  const lastTimestamp = toTimestamp(items[items.length - 1].occurredAt);
+  const lastTimestamp = toTimestamp(last.occurredAt);
   return normalizeCredits(items.map((item) => ({
     item,
     weight: Math.pow(0.5, Math.max(0, lastTimestamp - toTimestamp(item.occurredAt)) / (halfLife * 60 * 60 * 1000)),
@@ -86,9 +89,10 @@ export function allocateRevenue(
   const rows = credits.map((item) => ({ ...item, revenueCents: Math.floor(total * item.credit), creditBps: Math.floor(item.credit * 10_000) }));
   const centsAssigned = rows.reduce((sum, row) => sum + row.revenueCents, 0);
   const bpsAssigned = rows.reduce((sum, row) => sum + row.creditBps, 0);
-  if (rows.length) {
-    rows[rows.length - 1].revenueCents += total - centsAssigned;
-    rows[rows.length - 1].creditBps += 10_000 - bpsAssigned;
+  const lastRow = rows[rows.length - 1];
+  if (lastRow) {
+    lastRow.revenueCents += total - centsAssigned;
+    lastRow.creditBps += 10_000 - bpsAssigned;
   }
   return rows;
 }
