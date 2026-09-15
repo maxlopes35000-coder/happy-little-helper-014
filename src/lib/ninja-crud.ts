@@ -8,42 +8,30 @@ export type ProductRow = {
   currency: string; status: string; type: string; created_at: string;
 };
 
+export type OfferRow = {
+  id: string; project_id: string; product_id: string; name: string; slug: string;
+  status: string; price_cents: number; currency: string; checkout_path: string | null;
+  payment_provider: string | null; metadata: Record<string, unknown>; created_at: string; updated_at: string;
+};
+
 export type CampaignRow = {
   id: string; name: string; channel: string; status: string; spend_cents: number; daily_budget_cents: number;
   impressions: number; clicks: number; conversions: number; created_at: string;
 };
 
 export type OrderRow = {
-  id: string; status: string; amount_cents: number; fee_cents: number; currency: string; product_id: string | null;
+  id: string; status: string; amount_cents: number; fee_cents: number; currency: string; product_id: string | null; offer_id: string | null;
   visitor_id: string | null; session_id: string | null; click_id: string | null; conversion_id: string | null;
   payment_status: string; checkout_idempotency_key: string | null;
   utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; utm_term: string | null; utm_content: string | null;
   created_at: string;
 };
 
-/**
- * The checked-in Supabase schema types can lag behind applied migrations.
- * Keep this bridge local and explicit so checkout fields stay typed here without
- * weakening the rest of the Supabase client. The database migration remains the
- * source of truth and this bridge is removed when generated types are refreshed.
- */
 type CheckoutOrderInsert = {
-  project_id: string;
-  amount_cents: number;
-  fee_cents: number;
-  status: string;
-  currency: string;
-  product_id?: string | null;
-  visitor_id?: string | null;
-  session_id?: string | null;
-  click_id?: string | null;
-  conversion_id?: string | null;
-  checkout_idempotency_key?: string | null;
-  utm_source?: string | null;
-  utm_medium?: string | null;
-  utm_campaign?: string | null;
-  utm_term?: string | null;
-  utm_content?: string | null;
+  project_id: string; amount_cents: number; fee_cents: number; status: string; currency: string;
+  product_id?: string | null; offer_id?: string | null; visitor_id?: string | null; session_id?: string | null;
+  click_id?: string | null; conversion_id?: string | null; checkout_idempotency_key?: string | null;
+  utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null; utm_term?: string | null; utm_content?: string | null;
 };
 
 function useInvalidate(keys: (string | undefined)[][]) {
@@ -68,6 +56,30 @@ export function useDeleteProduct(projectId?: string) {
   const invalidate = useInvalidate([["products", projectId], ["live-metrics", projectId]]);
   return useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from("products").delete().eq("id", id).eq("project_id", projectId!); if (error) throw error; }, onSuccess: invalidate });
 }
+
+export function useOffers(projectId?: string) {
+  return useQuery({ enabled: Boolean(projectId), queryKey: ["offers", projectId], queryFn: async (): Promise<OfferRow[]> => {
+    const { data, error } = await supabase.from("offers").select("id, project_id, product_id, name, slug, status, price_cents, currency, checkout_path, payment_provider, metadata, created_at, updated_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false });
+    if (error) throw error; return (data ?? []) as unknown as OfferRow[];
+  }});
+}
+
+export function useCreateOffer(projectId?: string) {
+  const invalidate = useInvalidate([["offers", projectId]]);
+  return useMutation({ mutationFn: async (input: { product_id: string; name: string; slug: string; price_cents: number; currency?: string; status?: string; checkout_path?: string | null; payment_provider?: string | null }) => {
+    if (!projectId) throw new Error("project_required");
+    if (!input.product_id || !input.name.trim() || !input.slug.trim()) throw new Error("offer_identity_required");
+    if (!Number.isInteger(input.price_cents) || input.price_cents < 0) throw new Error("invalid_offer_price");
+    const { data, error } = await supabase.from("offers").insert({ project_id: projectId, currency: "BRL", status: "draft", ...input } as never).select("id").single();
+    if (error) throw error; return data as unknown as { id: string };
+  }, onSuccess: invalidate });
+}
+
+export function useDeleteOffer(projectId?: string) {
+  const invalidate = useInvalidate([["offers", projectId]]);
+  return useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from("offers").delete().eq("id", id).eq("project_id", projectId!); if (error) throw error; }, onSuccess: invalidate });
+}
+
 export function useCampaigns(projectId?: string) {
   return useQuery({ enabled: Boolean(projectId), queryKey: ["campaigns", projectId], queryFn: async (): Promise<CampaignRow[]> => {
     const { data, error } = await supabase.from("campaigns").select("id, name, channel, status, spend_cents, daily_budget_cents, impressions, clicks, conversions, created_at").eq("project_id", projectId!).order("created_at", { ascending: false });
@@ -84,13 +96,13 @@ export function useDeleteCampaign(projectId?: string) {
 }
 export function useOrders(projectId?: string) {
   return useQuery({ enabled: Boolean(projectId), queryKey: ["orders", projectId], queryFn: async (): Promise<OrderRow[]> => {
-    const { data, error } = await supabase.from("orders").select("id, status, amount_cents, fee_cents, currency, product_id, visitor_id, session_id, click_id, conversion_id, payment_status, checkout_idempotency_key, utm_source, utm_medium, utm_campaign, utm_term, utm_content, created_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await supabase.from("orders").select("id, status, amount_cents, fee_cents, currency, product_id, offer_id, visitor_id, session_id, click_id, conversion_id, payment_status, checkout_idempotency_key, utm_source, utm_medium, utm_campaign, utm_term, utm_content, created_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false }).limit(50);
     if (error) throw error; return (data ?? []) as unknown as OrderRow[];
   }});
 }
 
 export type CreateOrderInput = {
-  amount_cents: number; fee_cents?: number; status?: string; product_id?: string | null; currency?: string;
+  amount_cents: number; fee_cents?: number; status?: string; product_id?: string | null; offer_id?: string | null; currency?: string;
   visitor_id?: string | null; session_id?: string | null; click_id?: string | null; conversion_id?: string | null;
   checkout_idempotency_key?: string | null; utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null; utm_term?: string | null; utm_content?: string | null;
 };
