@@ -5,6 +5,7 @@ export type NinjaApiErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "RATE_LIMITED"
+  | "NOT_IMPLEMENTED"
   | "INTERNAL_ERROR";
 
 export type NinjaApiError = {
@@ -42,6 +43,7 @@ export function statusForError(code: NinjaApiErrorCode): number {
     NOT_FOUND: 404,
     CONFLICT: 409,
     RATE_LIMITED: 429,
+    NOT_IMPLEMENTED: 501,
     INTERNAL_ERROR: 500,
   };
   return statuses[code];
