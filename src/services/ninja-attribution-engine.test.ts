@@ -35,7 +35,7 @@ describe('NINJA attribution engine', () => {
 
   it('allocates the full order revenue without losing cents', () => {
     const allocation = allocateRevenue(touchpoints, 'linear', 10001);
-    expect(allocation.reduce((sum, item) => sum + item.revenueCents, 0)).toBe(10002);
+    expect(allocation.reduce((sum, item) => sum + item.revenueCents, 0)).toBe(10001);
     expect(allocation.reduce((sum, item) => sum + item.creditBps, 0)).toBe(10000);
   });
 });
