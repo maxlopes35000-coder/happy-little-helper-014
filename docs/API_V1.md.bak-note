@@ -1,0 +1,1 @@
+API v1 implementation note: contracts, scopes and idempotency primitives are committed. Route handlers, persistence and rate limiting remain release-gated until implemented and tested.
