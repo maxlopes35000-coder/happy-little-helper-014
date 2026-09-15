@@ -55,6 +55,9 @@ export function useLiveMetrics(projectId?: string) {
   return useQuery({
     enabled: Boolean(projectId),
     queryKey: ["live-metrics", projectId],
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: true,
     queryFn: async (): Promise<LiveMetrics> => {
       const [orders, campaigns, events, products] = await Promise.all([
         supabase.from("orders").select("*").eq("project_id", projectId!),
@@ -70,7 +73,6 @@ export function useLiveMetrics(projectId?: string) {
       const orderRows = orders.data ?? [];
       const campaignRows = campaigns.data ?? [];
       const eventRows = events.data ?? [];
-
       const observedOrders = orderRows.map((row) => ({
         status: String((row as Record<string, unknown>).payment_status ?? (row as Record<string, unknown>).status ?? "pending"),
         amountCents: Number((row as Record<string, unknown>).amount_cents ?? 0),
@@ -79,7 +81,6 @@ export function useLiveMetrics(projectId?: string) {
         productCostCents: Number((row as Record<string, unknown>).product_cost_cents ?? 0),
         createdAt: String((row as Record<string, unknown>).paid_at ?? (row as Record<string, unknown>).created_at ?? new Date(0).toISOString()),
       }));
-
       const observedCampaigns = campaignRows.map((row) => ({
         spendCents: Number(row.spend_cents ?? 0),
         impressions: Number(row.impressions ?? 0),
