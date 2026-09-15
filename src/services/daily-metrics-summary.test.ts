@@ -11,7 +11,7 @@ describe("daily metrics summary", () => {
     expect(filterSnapshotsByPeriod(rows, "today", base).map((row) => row.campaignId)).toEqual(["today"]);
   });
   it("filters a seven-day calendar window", () => {
-    const rows = [snapshot("2026-09-09T12:00:00.000Z", "outside"), snapshot("2026-09-10T12:00:00.000Z", "inside"), snapshot("2026-09-15T12:00:00.000Z", "today")];
+    const rows = [snapshot("2026-09-08T12:00:00.000Z", "outside"), snapshot("2026-09-09T12:00:00.000Z", "inside"), snapshot("2026-09-15T12:00:00.000Z", "today")];
     expect(filterSnapshotsByPeriod(rows, "7d", base).map((row) => row.campaignId)).toEqual(["inside", "today"]);
   });
   it("keeps aggregation free of demo values", () => {
