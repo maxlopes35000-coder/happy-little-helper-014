@@ -81,7 +81,7 @@ function isPaid(provider: string, payload: JsonRecord): boolean {
 }
 
 function isRefunded(provider: string, payload: JsonRecord): boolean {
-  if (provider === "stripe") return String(payload.type ?? "").startsWith("charge.refunded") || String(payload.type ?? "") === "charge.refunded";
+  if (provider === "stripe") return String(payload.type ?? "").startsWith("charge.refunded");
   const status = String(payload.status ?? "").toLowerCase();
   return status === "refunded" || status === "cancelled" || status === "canceled";
 }
@@ -103,7 +103,7 @@ async function supabaseRequest(path: string, init: RequestInit = {}) {
 async function reconcilePayment(provider: string, eventId: string, payload: JsonRecord, receivedAt: string) {
   const inserted = await supabaseRequest("payment_webhook_events", {
     method: "POST",
-    headers: { prefer: "resolution=ignore-duplicates,return=representation" },
+    headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify({ provider, provider_event_id: eventId, status: "received", received_at: receivedAt, payload }),
   });
 
@@ -111,7 +111,6 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
     const existing = await supabaseRequest(`payment_webhook_events?provider=eq.${encodeURIComponent(provider)}&provider_event_id=eq.${encodeURIComponent(eventId)}&select=status`, { method: "GET" });
     const status = Array.isArray(existing) && existing.length === 1 ? String((existing[0] as JsonRecord).status ?? "") : "";
     if (status === "processed") return { duplicate: true, orderUpdated: false, purchaseRecorded: false };
-    // A previously received but unfinished event is deliberately retried.
   }
 
   const orderId = getOrderId(provider, payload);
@@ -132,7 +131,7 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
       const nextPaymentStatus = refunded ? "refunded" : "paid";
       await supabaseRequest(`orders?id=eq.${encodeURIComponent(orderId)}`, {
         method: "PATCH",
-        headers: { prefer: "return=minimal" },
+        headers: { Prefer: "return=minimal" },
         body: JSON.stringify({
           status: nextStatus,
           payment_status: nextPaymentStatus,
@@ -165,7 +164,7 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
       if (paid && !refunded) {
         await supabaseRequest("tracking_events", {
           method: "POST",
-          headers: { prefer: "return=minimal", resolution: "ignore-duplicates" },
+          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
           body: JSON.stringify({ ...commonEvent, event_name: "purchase", event_id: `purchase:${provider}:${paymentId}` }),
         });
         purchaseRecorded = true;
@@ -174,7 +173,7 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
       if (refunded) {
         await supabaseRequest("tracking_events", {
           method: "POST",
-          headers: { prefer: "return=minimal", resolution: "ignore-duplicates" },
+          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
           body: JSON.stringify({ ...commonEvent, event_name: "refund", event_id: `refund:${provider}:${paymentId}` }),
         });
       }
@@ -183,7 +182,7 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
 
   await supabaseRequest(`payment_webhook_events?provider=eq.${encodeURIComponent(provider)}&provider_event_id=eq.${encodeURIComponent(eventId)}`, {
     method: "PATCH",
-    headers: { prefer: "return=minimal" },
+    headers: { Prefer: "return=minimal" },
     body: JSON.stringify({ status: orderUpdated ? "processed" : "received", processed_at: orderUpdated ? receivedAt : null }),
   });
   return { duplicate: false, orderUpdated, purchaseRecorded };
