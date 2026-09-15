@@ -7,7 +7,7 @@ import funnelAsset from "@/assets/ninja-funnel.jpg.asset.json";
 const panels = [
   [trackAsset.url, "TRACK", "Sinal vivo", "/track"],
   [intelligenceAsset.url, "INTELLIGENCE", "Decisão assistida", "/intelligence"],
-  [radarAsset.url, "MARKET RADAR", "Mercado em movimento", "/market-radar"],
+  [radarAsset.url, "MARKET RADAR", "Mercado em movimento", "/radar"],
   [funnelAsset.url, "FUNNEL", "Gargalo sob controle", "/analytics"],
 ] as const;
 
@@ -23,18 +23,8 @@ export function VisualMissionStrip() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {panels.map(([src, label, text, to]) => (
-          <Link
-            key={label}
-            to={to}
-            className="group relative min-h-[150px] overflow-hidden rounded-2xl border border-border bg-card"
-          >
-            <img
-              src={src}
-              alt={`${label}: ${text}`}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover opacity-70 transition-opacity duration-300 group-hover:opacity-90"
-            />
+          <Link key={label} to={to} className="group relative min-h-[150px] overflow-hidden rounded-2xl border border-border bg-card">
+            <img src={src} alt={`${label}: ${text}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-70 transition-opacity duration-300 group-hover:opacity-90" />
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-transparent" />
             <div className="relative flex min-h-[150px] flex-col justify-end p-4">
               <p className="text-[10px] font-semibold tracking-[0.22em] text-primary">{label}</p>
