@@ -23,12 +23,12 @@ export function createMetaAdsProvider(config: MetaAdsServerConfig): CampaignData
   const baseUrl = `https://graph.facebook.com/${config.graphApiVersion}`;
   const accountId = accountPath(config.adAccountId);
 
-  async function request<T>(path: string, params: Record<string, string>) : Promise<T> {
+  async function request<T>(path: string, params: Record<string, string>): Promise<T> {
     const url = new URL(`${baseUrl}/${path}`);
     Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
     url.searchParams.set("access_token", config.accessToken);
     const response = await fetch(url);
-    const body = await response.json() as T & { error?: { message?: string } };
+    const body = (await response.json()) as T & { error?: { message?: string } };
     if (!response.ok) throw new Error(body.error?.message ?? `Meta API request failed (${response.status})`);
     return body;
   }
@@ -44,9 +44,15 @@ export function createMetaAdsProvider(config: MetaAdsServerConfig): CampaignData
       });
       return (body.data ?? []).flatMap((row) => {
         if (!row.campaign_id || !row.date_start) return [];
-        const conversions = (row.actions ?? []).filter((action) => ["purchase", "lead", "complete_registration"].includes(action.action_type ?? "")).reduce((sum, action) => sum + Number(action.value ?? 0), 0);
+        const conversions = (row.actions ?? [])
+          .filter((action) => ["purchase", "lead", "complete_registration"].includes(action.action_type ?? ""))
+          .reduce((sum, action) => sum + Number(action.value ?? 0), 0);
         return [{
+          // Until identity resolution is performed, campaignId retains the
+          // provider value for compatibility; providerCampaignId is the
+          // explicit field used by the persistence/mapping layer.
           campaignId: row.campaign_id,
+          providerCampaignId: row.campaign_id,
           channel: "meta" as const,
           observedAt: `${row.date_start}T23:59:59.000Z`,
           spendCents: Math.round(Number(row.spend ?? 0) * 100),
