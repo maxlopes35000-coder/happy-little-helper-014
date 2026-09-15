@@ -50,8 +50,12 @@ function toTimestamp(value: string | Date): number {
 }
 
 function validateTouchpoints(touchpoints: TrackingTouchpoint[]): void {
+  const ids = new Set<string>();
   for (const item of touchpoints) {
-    if (!item.id.trim()) throw new Error('attribution touchpoint id is required');
+    const id = item.id.trim();
+    if (!id) throw new Error('attribution touchpoint id is required');
+    if (ids.has(id)) throw new Error('duplicate attribution touchpoint id');
+    ids.add(id);
     toTimestamp(item.occurredAt);
   }
 }
