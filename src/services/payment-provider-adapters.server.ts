@@ -200,8 +200,10 @@ export class MercadoPagoPaymentAdapter implements PaymentAdapter {
 
   async refundPayment(request: RefundRequest) {
     const path = `/v1/payments/${encodeURIComponent(request.providerPaymentId)}/refunds`;
-    const body = request.amount == null ? undefined : JSON.stringify({ amount: request.amount });
-    const data = await this.request(path, { method: "POST", body });
+    const data = await this.request(path, {
+      method: "POST",
+      ...(request.amount == null ? {} : { body: JSON.stringify({ amount: request.amount }) }),
+    });
     return mpRecord({ ...data, status: "refunded" });
   }
 
