@@ -16,32 +16,19 @@ export type PaymentRoute = {
 
 const BRAZIL_CURRENCY = "BRL";
 const INTERNATIONAL_CURRENCY = "USD";
+const SUPPORTED_CURRENCIES = new Set(["BRL", "USD", "EUR", "GBP", "CAD", "MXN"]);
 
-/**
- * Module 48 routing policy. Country/currency detection is input data only;
- * no provider is considered operational until its adapter credentials and
- * sandbox/production checks succeed.
- */
+/** Module 48 routing policy. Provider credentials and sandbox checks remain required for operational readiness. */
 export function resolvePaymentRoute(context: BuyerPaymentContext): PaymentRoute {
-  const country = context.countryCode?.trim().toUpperCase() ?? "";
-  const currency = context.currency?.trim().toUpperCase() ?? "";
+  const country = normalizeCountry(context.countryCode);
+  const currency = normalizeCurrency(context.currency);
 
   if (country === "BR") {
-    return {
-      provider: "mercado_pago",
-      methods: ["pix", "boleto", "card"],
-      currency: BRAZIL_CURRENCY,
-      reason: "buyer_country",
-    };
+    return { provider: "mercado_pago", methods: ["pix", "boleto", "card"], currency: BRAZIL_CURRENCY, reason: "buyer_country" };
   }
 
-  if (currency === BRAZIL_CURRENCY && country === "") {
-    return {
-      provider: "mercado_pago",
-      methods: ["pix", "boleto", "card"],
-      currency: BRAZIL_CURRENCY,
-      reason: "currency",
-    };
+  if (!country && currency === BRAZIL_CURRENCY) {
+    return { provider: "mercado_pago", methods: ["pix", "boleto", "card"], currency: BRAZIL_CURRENCY, reason: "currency" };
   }
 
   return {
@@ -52,6 +39,20 @@ export function resolvePaymentRoute(context: BuyerPaymentContext): PaymentRoute 
   };
 }
 
-export function isSupportedBuyerCountry(countryCode: string | null | undefined) {
-  return Boolean(countryCode?.trim());
+export function normalizeCountry(countryCode: string | null | undefined): string | null {
+  const value = countryCode?.trim().toUpperCase() ?? "";
+  return /^[A-Z]{2}$/.test(value) ? value : null;
+}
+
+export function normalizeCurrency(currency: string | null | undefined): string | null {
+  const value = currency?.trim().toUpperCase() ?? "";
+  return SUPPORTED_CURRENCIES.has(value) ? value : null;
+}
+
+export function isSupportedBuyerCountry(countryCode: string | null | undefined): boolean {
+  return normalizeCountry(countryCode) !== null;
+}
+
+export function isSupportedPaymentCurrency(currency: string | null | undefined): boolean {
+  return normalizeCurrency(currency) !== null;
 }
