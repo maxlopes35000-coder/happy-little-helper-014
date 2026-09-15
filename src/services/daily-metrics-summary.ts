@@ -2,10 +2,10 @@ import type { CampaignMetricSnapshot } from "./campaign-data-provider";
 export type DailyMetricsSummary = { spendCents: number; impressions: number; clicks: number; conversions: number; revenueCents: number; channels: { meta: number; google: number }; campaigns: number; days: number };
 export type MetricsPeriod = "today" | "yesterday" | "7d" | "30d";
 export function filterSnapshotsByPeriod(snapshots: CampaignMetricSnapshot[], period: MetricsPeriod, now = new Date()): CampaignMetricSnapshot[] {
-  const end = startOfDay(now).getTime();
-  const start = period === "today" ? end : period === "yesterday" ? startOfDay(addDays(now, -1)).getTime() : startOfDay(addDays(now, period === "7d" ? -7 : -30)).getTime();
-  const endExclusive = period === "today" ? startOfDay(addDays(now, 1)).getTime() : end;
-  return snapshots.filter((snapshot) => { const time = Date.parse(snapshot.observedAt); return Number.isFinite(time) && time >= start && time < endExclusive; });
+  const today = startOfDay(now);
+  const start = period === "today" ? today : period === "yesterday" ? addDays(today, -1) : addDays(today, period === "7d" ? -6 : -29);
+  const endExclusive = period === "today" ? addDays(today, 1) : period === "yesterday" ? today : addDays(today, 1);
+  return snapshots.filter((snapshot) => { const time = Date.parse(snapshot.observedAt); return Number.isFinite(time) && time >= start.getTime() && time < endExclusive.getTime(); });
 }
 function startOfDay(date: Date) { const result = new Date(date); result.setHours(0, 0, 0, 0); return result; }
 function addDays(date: Date, days: number) { const result = new Date(date); result.setDate(result.getDate() + days); return result; }
