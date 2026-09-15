@@ -1,18 +1,63 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Activity, CreditCard, Package, RefreshCcw, ShoppingCart, ShieldCheck, Wallet } from "lucide-react";
+import { useState } from "react";
+import { Activity, CreditCard, Package, Plus, RefreshCcw, ShoppingCart, ShieldCheck, Trash2, Wallet } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
+import { useCreateOrder, useCreateProduct, useDeleteProduct, useOrders, useProducts } from "../lib/ninja-crud";
 
 export const Route = createFileRoute("/commerce")({ component: CommercePage });
 
-const metrics = [
-  [ShoppingCart, "PEDIDOS", "—"],
-  [Wallet, "RECEITA", "—"],
-  [CreditCard, "TICKET MÉDIO", "—"],
-  [RefreshCcw, "REEMBOLSOS", "—"],
-] as const;
-
 function CommercePage() {
+  const project = useCurrentProject();
+  const projectId = project.data?.projectId;
+  const live = useLiveMetrics(projectId);
+  const products = useProducts(projectId);
+  const orders = useOrders(projectId);
+  const createProduct = useCreateProduct(projectId);
+  const deleteProduct = useDeleteProduct(projectId);
+  const createOrder = useCreateOrder(projectId);
+
+  const [productForm, setProductForm] = useState({ name: "", price: "", cost: "", type: "infoproduto" });
+  const [orderForm, setOrderForm] = useState({ amount: "", fee: "", status: "paid", product_id: "" });
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const money = (reais: string) => Math.round(Number(reais.replace(",", ".")) * 100) || 0;
+
+  const metrics = [
+    [ShoppingCart, "PEDIDOS", live.data ? String(live.data.orders) : "—"],
+    [Wallet, "RECEITA", live.data ? formatMoney(live.data.netRevenueCents) : "—"],
+    [CreditCard, "TICKET MÉDIO", live.data && live.data.orders > 0 ? formatMoney(live.data.netRevenueCents / live.data.orders) : "—"],
+    [RefreshCcw, "REEMBOLSOS", live.data ? formatMoney(live.data.refundedCents) : "—"],
+  ] as const;
+
+  const submitProduct = async () => {
+    if (!projectId || !productForm.name.trim()) return;
+    try {
+      await createProduct.mutateAsync({
+        name: productForm.name.trim(),
+        price_cents: money(productForm.price),
+        cost_cents: money(productForm.cost),
+        type: productForm.type,
+      });
+      setProductForm({ name: "", price: "", cost: "", type: "infoproduto" });
+      setFeedback("Produto salvo como dado observado.");
+    } catch { setFeedback("Não foi possível salvar o produto. Verifique suas permissões."); }
+  };
+
+  const submitOrder = async () => {
+    if (!projectId || money(orderForm.amount) <= 0) return;
+    try {
+      await createOrder.mutateAsync({
+        amount_cents: money(orderForm.amount),
+        fee_cents: money(orderForm.fee),
+        status: orderForm.status,
+        product_id: orderForm.product_id || null,
+      });
+      setOrderForm({ amount: "", fee: "", status: "paid", product_id: "" });
+      setFeedback("Pedido registrado como dado observado.");
+    } catch { setFeedback("Não foi possível registrar o pedido. Verifique suas permissões."); }
+  };
   return (
     <AppShell>
       <div className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">
