@@ -14,11 +14,11 @@ let initialized = false;
 export function initializePaymentRuntime() {
   if (initialized) return paymentProviders;
 
-  if (process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET && !paymentProviders.has("stripe")) {
+  if (process.env["STRIPE_SECRET_KEY"] && process.env["STRIPE_WEBHOOK_SECRET"] && !paymentProviders.has("stripe")) {
     paymentProviders.register(new StripePaymentAdapter());
   }
 
-  if (process.env.MERCADOPAGO_ACCESS_TOKEN && process.env.MERCADOPAGO_WEBHOOK_SECRET && !paymentProviders.has("mercado_pago")) {
+  if (process.env["MERCADOPAGO_ACCESS_TOKEN"] && process.env["MERCADOPAGO_WEBHOOK_SECRET"] && !paymentProviders.has("mercado_pago")) {
     paymentProviders.register(new MercadoPagoPaymentAdapter());
   }
 
