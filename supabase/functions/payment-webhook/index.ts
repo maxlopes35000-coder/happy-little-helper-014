@@ -89,7 +89,13 @@ function orderIdFor(provider: string, payload: JsonRecord): string | null {
 }
 
 function paymentIdFor(provider: string, payload: JsonRecord, eventId: string): string {
-  if (provider === "stripe") return String(stripeObject(payload).id ?? eventId);
+  if (provider === "stripe") {
+    const object = stripeObject(payload);
+    if (String(payload.type ?? "") === "charge.refunded") {
+      return String(object.payment_intent ?? object.id ?? eventId);
+    }
+    return String(object.id ?? eventId);
+  }
   return String((payload.data as JsonRecord | undefined)?.id ?? eventId);
 }
 
@@ -103,9 +109,15 @@ function paymentIsPaid(provider: string, payload: JsonRecord): boolean {
 }
 
 function paymentIsRefunded(provider: string, payload: JsonRecord): boolean {
-  if (provider === "stripe") return String(payload.type ?? "").startsWith("charge.refunded");
+  if (provider === "stripe") return String(payload.type ?? "") === "charge.refunded";
   const status = String(payload.status ?? "").toLowerCase();
-  return status === "refunded" || status === "cancelled" || status === "canceled";
+  return status === "refunded";
+}
+
+function paymentIsCancelled(provider: string, payload: JsonRecord): boolean {
+  if (provider === "stripe") return String(payload.type ?? "") === "payment_intent.canceled";
+  const status = String(payload.status ?? "").toLowerCase();
+  return status === "cancelled" || status === "canceled";
 }
 
 async function supabaseRequest(path: string, init: RequestInit = {}): Promise<unknown> {
@@ -158,36 +170,40 @@ async function processPayment(
   const paymentId = paymentIdFor(provider, payload, eventId);
   const paid = paymentIsPaid(provider, payload);
   const refunded = paymentIsRefunded(provider, payload);
+  const cancelled = paymentIsCancelled(provider, payload);
   let orderUpdated = false;
   let purchaseRecorded = false;
   let attribution: unknown = null;
 
-  if (orderId && (paid || refunded)) {
+  if (orderId && (paid || refunded || cancelled)) {
     const rows = await supabaseRequest(
-      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status`,
+      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status,paid_at`,
     );
 
     if (Array.isArray(rows) && rows.length === 1) {
       const order = rows[0] as JsonRecord;
-      const nextStatus = refunded ? "refunded" : "paid";
-      const nextPaymentStatus = refunded ? "refunded" : "paid";
+      const nextStatus = refunded ? "refunded" : cancelled ? "cancelled" : "paid";
+      const nextPaymentStatus = refunded ? "refunded" : cancelled ? "cancelled" : "paid";
+      const orderPatch: JsonRecord = {
+        status: nextStatus,
+        payment_status: nextPaymentStatus,
+        payment_provider: provider,
+        provider_payment_id: paymentId,
+        payment_metadata: {
+          event_id: eventId,
+          source: "verified_webhook",
+          refunded,
+          cancelled,
+          product_id: order.product_id ?? null,
+          offer_id: order.offer_id ?? null,
+        },
+      };
+      if (paid) orderPatch.paid_at = receivedAt;
+      else if (order.paid_at) orderPatch.paid_at = order.paid_at;
 
       await supabaseRequest(`orders?id=eq.${encodeURIComponent(orderId)}`, {
         method: "PATCH",
-        body: JSON.stringify({
-          status: nextStatus,
-          payment_status: nextPaymentStatus,
-          payment_provider: provider,
-          provider_payment_id: paymentId,
-          paid_at: paid ? receivedAt : null,
-          payment_metadata: {
-            event_id: eventId,
-            source: "verified_webhook",
-            refunded,
-            product_id: order.product_id ?? null,
-            offer_id: order.offer_id ?? null,
-          },
-        }),
+        body: JSON.stringify(orderPatch),
       });
       orderUpdated = true;
 
@@ -217,7 +233,7 @@ async function processPayment(
         data_kind: "OBSERVED",
       };
 
-      if (paid && !refunded) {
+      if (paid && !refunded && !cancelled) {
         await supabaseRequest("tracking_events", {
           method: "POST",
           headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
@@ -250,6 +266,18 @@ async function processPayment(
             ...commonEvent,
             event_name: "refund",
             event_id: `refund:${provider}:${paymentId}`,
+          }),
+        });
+      }
+
+      if (cancelled) {
+        await supabaseRequest("tracking_events", {
+          method: "POST",
+          headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+          body: JSON.stringify({
+            ...commonEvent,
+            event_name: "payment_cancelled",
+            event_id: `cancel:${provider}:${paymentId}`,
           }),
         });
       }
