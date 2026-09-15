@@ -4,6 +4,8 @@
 alter table public.orders
   add column if not exists visitor_id text,
   add column if not exists session_id text,
+  add column if not exists click_id text,
+  add column if not exists conversion_id text,
   add column if not exists payment_status text not null default 'pending',
   add column if not exists paid_at timestamptz,
   add column if not exists payment_metadata jsonb not null default '{}'::jsonb,
@@ -15,6 +17,14 @@ create unique index if not exists orders_project_checkout_idempotency_unique
 
 create index if not exists orders_project_visitor_created_idx
   on public.orders(project_id, visitor_id, created_at);
+
+create index if not exists orders_project_click_id_idx
+  on public.orders(project_id, click_id)
+  where click_id is not null;
+
+create index if not exists orders_project_conversion_id_idx
+  on public.orders(project_id, conversion_id)
+  where conversion_id is not null;
 
 create index if not exists orders_project_payment_status_idx
   on public.orders(project_id, payment_status, created_at);
