@@ -8,50 +8,39 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache
 const MAX_LIMIT = 250;
 
 type Resource = "events" | "conversions" | "revenue" | "campaigns" | "metrics" | "creatives" | "attribution" | "products" | "orders";
-
 type ApiKeyAuth = Awaited<ReturnType<typeof authenticateNinjaApiKey>>;
 
 function requestId(request: Request): string {
   return request.headers.get("x-request-id")?.trim() || crypto.randomUUID();
 }
-
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
-
 function errorResponse(code: NinjaApiErrorCode, message: string, id: string, status = statusForError(code)): Response {
   return jsonResponse(fail(code, message, id), status);
 }
-
 function parseResource(splat: string): Resource | null {
   const resource = splat.split("/").filter(Boolean)[0] as Resource | undefined;
-  return resource && ["events", "conversions", "revenue", "campaigns", "metrics", "creatives", "attribution", "products", "orders"].includes(resource)
-    ? resource
-    : null;
+  return resource && ["events", "conversions", "revenue", "campaigns", "metrics", "creatives", "attribution", "products", "orders"].includes(resource) ? resource : null;
 }
-
 function parseLimit(url: URL): number {
   const value = Number(url.searchParams.get("limit") ?? "100");
   if (!Number.isInteger(value) || value < 1) return 100;
   return Math.min(value, MAX_LIMIT);
 }
-
 function projectFrom(url: URL): string | null {
   const projectId = url.searchParams.get("projectId")?.trim();
   return projectId || null;
 }
-
 function hashRequestBody(body: string): string {
   return createHash("sha256").update(body, "utf8").digest("hex");
 }
-
 function supabaseEnv(): { url: string; key: string } {
   const url = process.env["SUPABASE_URL"]?.replace(/\/$/, "");
   const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!url || !key) throw new Error("Supabase server credentials are not configured");
   return { url, key };
 }
-
 async function db<T>(path: string, init?: RequestInit): Promise<T> {
   const { url, key } = supabaseEnv();
   const response = await fetch(`${url}/rest/v1/${path}`, {
@@ -62,17 +51,13 @@ async function db<T>(path: string, init?: RequestInit): Promise<T> {
   const text = await response.text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
-
 async function idempotentReplay(projectId: string, key: string, requestHash: string): Promise<Response | null> {
-  const rows = await db<Array<{ request_hash: string; response_status: number; response_body: unknown }>>(
-    `ninja_api_idempotency?select=request_hash,response_status,response_body&project_id=eq.${encodeURIComponent(projectId)}&idempotency_key=eq.${encodeURIComponent(key)}&limit=1`,
-  );
+  const rows = await db<Array<{ request_hash: string; response_status: number; response_body: unknown }>>(`ninja_api_idempotency?select=request_hash,response_status,response_body&project_id=eq.${encodeURIComponent(projectId)}&idempotency_key=eq.${encodeURIComponent(key)}&limit=1`);
   const existing = rows[0];
   if (!existing) return null;
   if (existing.request_hash !== requestHash) return errorResponse("CONFLICT", "Idempotency-Key was already used with a different request body", crypto.randomUUID());
   return jsonResponse(existing.response_body, existing.response_status);
 }
-
 async function persistIdempotentResponse(projectId: string, key: string, requestHash: string, response: Response): Promise<void> {
   const body = await response.clone().json();
   await db("ninja_api_idempotency", {
@@ -81,7 +66,6 @@ async function persistIdempotentResponse(projectId: string, key: string, request
     body: JSON.stringify({ project_id: projectId, idempotency_key: key, request_hash: requestHash, response_status: response.status, response_body: body }),
   });
 }
-
 async function authorize(request: Request, scope: Parameters<typeof authenticateNinjaApiKey>[1], projectId: string | null, id: string): Promise<ApiKeyAuth | Response> {
   const header = request.headers.get("authorization") ?? "";
   if (!header.startsWith("Bearer ")) return errorResponse("UNAUTHORIZED", "Bearer API key required", id);
@@ -96,7 +80,6 @@ async function authorize(request: Request, scope: Parameters<typeof authenticate
 export async function handleNinjaPublicApi(request: Request, splat: string): Promise<Response> {
   const id = requestId(request);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...JSON_HEADERS, allow: "GET,POST,OPTIONS" } });
-
   const resource = parseResource(splat);
   if (!resource) return errorResponse("NOT_FOUND", "Unknown NINJA V1 resource", id);
   const url = new URL(request.url);
@@ -107,11 +90,12 @@ export async function handleNinjaPublicApi(request: Request, splat: string): Pro
       if (request.method !== "POST") return errorResponse("BAD_REQUEST", "This resource only accepts POST", id, 405);
       const bodyText = await request.text();
       const clientIdempotencyKey = request.headers.get("idempotency-key")?.trim();
-      const raw = JSON.parse(bodyText) as unknown;
+      let raw: unknown;
+      try { raw = JSON.parse(bodyText) as unknown; } catch { return errorResponse("BAD_REQUEST", "Request body must be valid JSON", id); }
       const parsed = eventInputSchema.safeParse(raw);
       if (!parsed.success) return errorResponse("BAD_REQUEST", "Invalid event payload", id);
       const body = parsed.data;
-      const eventName = resource === "conversions" ? body.eventName : body.eventName;
+      const eventName = body.eventName;
       if (!isNinjaEventName(eventName)) return errorResponse("BAD_REQUEST", "eventName is not canonical", id);
       const normalizedCurrency = normalizeNinjaCurrency(body.currency);
       const canonical = {
@@ -133,12 +117,10 @@ export async function handleNinjaPublicApi(request: Request, splat: string): Pro
       if (projectId && projectId !== body.projectId) return errorResponse("FORBIDDEN", "projectId mismatch", id);
       const auth = await authorize(request, "events:write", body.projectId, id);
       if (auth instanceof Response) return auth;
-
       if (clientIdempotencyKey) {
         const replay = await idempotentReplay(body.projectId, clientIdempotencyKey, hashRequestBody(bodyText));
         if (replay) return replay;
       }
-
       const insertRows = await db<Array<{ id: string; event_id: string | null; created_at: string }>>("tracking_events", {
         method: "POST",
         headers: { Prefer: "return=representation" },
@@ -156,7 +138,7 @@ export async function handleNinjaPublicApi(request: Request, splat: string): Pro
           utm_campaign: body.utm?.campaign ?? null,
           utm_term: body.utm?.term ?? null,
           utm_content: body.utm?.content ?? null,
-          data_kind: "OBSERVED DATA",
+          data_kind: "OBSERVED",
         }),
       });
       const response = jsonResponse(ok({ accepted: true, eventId: insertRows[0]?.event_id ?? body.eventId, source: "tracking_events", evidence: "OBSERVED DATA" }, id), 201);
@@ -169,9 +151,7 @@ export async function handleNinjaPublicApi(request: Request, splat: string): Pro
     if (auth instanceof Response) return auth;
     const effectiveProject = projectId ?? auth.projectId;
     const limit = parseLimit(url);
-
     if (resource === "creatives") return errorResponse("NOT_IMPLEMENTED", "Creative Library persistence is not yet exposed through V1", id, 501);
-
     if (resource === "products") {
       const rows = await db<unknown[]>(`products?select=id,name,type,status,price_cents,cost_cents,currency,description,created_at&project_id=eq.${encodeURIComponent(effectiveProject)}&order=created_at.desc&limit=${limit}`);
       return jsonResponse(ok(rows, id));
