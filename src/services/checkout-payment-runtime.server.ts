@@ -19,11 +19,7 @@ function getAdapter(provider: "stripe" | "mercado_pago"): PaymentAdapter {
   return provider === "stripe" ? new StripePaymentAdapter() : new MercadoPagoPaymentAdapter();
 }
 
-/**
- * Server-only payment boundary. It resolves the provider, verifies credentials
- * by connecting first, and only then creates a real provider payment.
- * No browser code should import this module and no credentials are returned.
- */
+/** Server-only payment boundary. No browser code should import this module. */
 export async function createCheckoutPayment(input: CheckoutPaymentInput): Promise<CheckoutPaymentResult> {
   if (!Number.isInteger(input.amountCents) || input.amountCents <= 0) throw new Error("invalid_checkout_amount");
   if (!input.idempotencyKey.trim()) throw new Error("checkout_idempotency_required");
@@ -32,13 +28,14 @@ export async function createCheckoutPayment(input: CheckoutPaymentInput): Promis
   const adapter = getAdapter(route.provider);
   await adapter.authenticate();
 
-  const payment = await adapter.createPayment({
+  const request = {
     amount: input.amountCents,
     currency: route.currency,
-    description: input.description,
     idempotencyKey: input.idempotencyKey,
-    metadata: input.metadata,
-  });
-
-  return { route, payment: { ...payment, raw: undefined } };
+    ...(input.description === undefined ? {} : { description: input.description }),
+    ...(input.metadata === undefined ? {} : { metadata: input.metadata }),
+  };
+  const payment = await adapter.createPayment(request);
+  const { raw: _raw, ...safePayment } = payment;
+  return { route, payment: safePayment };
 }
