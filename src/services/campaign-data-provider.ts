@@ -1,5 +1,5 @@
 export type AdChannel = "meta" | "google";
-export type CampaignMetricSnapshot = { campaignId: string; channel: AdChannel; observedAt: string; spendCents: number; impressions: number; clicks: number; conversions: number; revenueCents?: number; source?: string };
+export type CampaignMetricSnapshot = { campaignId: string; providerCampaignId?: string; channel: AdChannel; observedAt: string; spendCents: number; impressions: number; clicks: number; conversions: number; revenueCents?: number; source?: string };
 export type GoogleAdsSyncWindow = { since: Date; until: Date };
 export function normalizeGoogleAdsSyncWindow(window: GoogleAdsSyncWindow): GoogleAdsSyncWindow { if (!(window.since instanceof Date) || !(window.until instanceof Date) || Number.isNaN(window.since.getTime()) || Number.isNaN(window.until.getTime())) throw new Error("Google Ads sync window contains an invalid date"); if (window.until < window.since) throw new Error("Google Ads sync window is invalid"); return { since: new Date(window.since.getTime()), until: new Date(window.until.getTime()) }; }
 export type GoogleAdsConnectionConfig = { developerTokenConfigured: boolean; customerIdConfigured: boolean; oauthAuthorized: boolean };
