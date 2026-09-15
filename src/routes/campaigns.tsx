@@ -14,6 +14,8 @@ import {
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
+import { useCampaigns, useCreateCampaign, useDeleteCampaign } from "../lib/ninja-crud";
+import { Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
 
@@ -28,6 +30,24 @@ function CampaignsPage() {
   const [period, setPeriod] = useState("Hoje");
   const project = useCurrentProject();
   const liveMetrics = useLiveMetrics(project.data?.projectId);
+  const campaigns = useCampaigns(project.data?.projectId);
+  const createCampaign = useCreateCampaign(project.data?.projectId);
+  const deleteCampaign = useDeleteCampaign(project.data?.projectId);
+  const [form, setForm] = useState({ name: "", channel: "Meta Ads", budget: "" });
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const submitCampaign = async () => {
+    if (!project.data?.projectId || !form.name.trim()) return;
+    try {
+      await createCampaign.mutateAsync({
+        name: form.name.trim(),
+        channel: form.channel,
+        daily_budget_cents: Math.round(Number(form.budget.replace(",", ".")) * 100) || 0,
+      });
+      setForm({ name: "", channel: "Meta Ads", budget: "" });
+      setFeedback("Campanha criada como dado observado.");
+    } catch { setFeedback("Não foi possível criar a campanha. Verifique suas permissões."); }
+  };
 
   const totals = useMemo(() => {
     if (mode === "live") {
@@ -103,7 +123,52 @@ function CampaignsPage() {
               <SetupCard title="3. Dashboard ao vivo" detail="Atualizar as métricas observadas no Command Center." />
             </div>
           </section>
-        ) : (
+        ) : null}
+
+        {mode === "live" && (
+          <section className="ninja-panel mt-6 rounded-2xl p-5">
+            <div className="flex items-center gap-3">
+              <Target className="text-red-300" size={20} />
+              <div>
+                <p className="text-xs tracking-[.16em] text-slate-500">DADOS OBSERVADOS</p>
+                <h2 className="text-lg font-semibold text-white">Campanhas do projeto</h2>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-2 sm:grid-cols-4">
+              <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Nome da campanha" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 sm:col-span-2" />
+              <select value={form.channel} onChange={(e) => setForm((f) => ({ ...f, channel: e.target.value }))} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+                <option>Meta Ads</option>
+                <option>Google Ads</option>
+                <option>TikTok Ads</option>
+                <option>Orgânico</option>
+              </select>
+              <input value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))} placeholder="Orçamento diário (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+            </div>
+            <button type="button" onClick={submitCampaign} disabled={createCampaign.isPending || !form.name.trim()} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50">
+              <Plus size={15} />{createCampaign.isPending ? "Criando..." : "Criar campanha"}
+            </button>
+
+            <div className="mt-5 space-y-2">
+              {(campaigns.data ?? []).length === 0 ? (
+                <p className="rounded-xl border border-dashed border-white/15 px-4 py-6 text-center text-xs text-slate-500">Nenhuma campanha registrada. Crie a primeira acima.</p>
+              ) : (campaigns.data ?? []).map((campaign) => (
+                <div key={campaign.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                  <div>
+                    <p className="text-sm font-medium text-white">{campaign.name}</p>
+                    <p className="mt-0.5 text-[11px] text-slate-500">{campaign.channel} • investido {formatCurrency(campaign.spend_cents / 100)} • {campaign.clicks} cliques • {campaign.conversions} conversões</p>
+                  </div>
+                  <button type="button" onClick={() => deleteCampaign.mutate(campaign.id)} aria-label={`Remover ${campaign.name}`} className="text-slate-500 transition hover:text-red-300">
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            {feedback && <p className="mt-4 text-xs text-slate-400">{feedback}</p>}
+          </section>
+        )}
+
+        {mode === "demo" && (
           <>
             <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
               <Metric icon={<Wallet size={18} />} label="Investimento" value={formatCurrency(totals?.spend ?? 0)} />

@@ -1,18 +1,63 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Activity, CreditCard, Package, RefreshCcw, ShoppingCart, ShieldCheck, Wallet } from "lucide-react";
+import { useState } from "react";
+import { Activity, CreditCard, Package, Plus, RefreshCcw, ShoppingCart, ShieldCheck, Trash2, Wallet } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
+import { useCreateOrder, useCreateProduct, useDeleteProduct, useOrders, useProducts } from "../lib/ninja-crud";
 
 export const Route = createFileRoute("/commerce")({ component: CommercePage });
 
-const metrics = [
-  [ShoppingCart, "PEDIDOS", "—"],
-  [Wallet, "RECEITA", "—"],
-  [CreditCard, "TICKET MÉDIO", "—"],
-  [RefreshCcw, "REEMBOLSOS", "—"],
-] as const;
-
 function CommercePage() {
+  const project = useCurrentProject();
+  const projectId = project.data?.projectId;
+  const live = useLiveMetrics(projectId);
+  const products = useProducts(projectId);
+  const orders = useOrders(projectId);
+  const createProduct = useCreateProduct(projectId);
+  const deleteProduct = useDeleteProduct(projectId);
+  const createOrder = useCreateOrder(projectId);
+
+  const [productForm, setProductForm] = useState({ name: "", price: "", cost: "", type: "infoproduto" });
+  const [orderForm, setOrderForm] = useState({ amount: "", fee: "", status: "paid", product_id: "" });
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const money = (reais: string) => Math.round(Number(reais.replace(",", ".")) * 100) || 0;
+
+  const metrics = [
+    [ShoppingCart, "PEDIDOS", live.data ? String(live.data.orders) : "—"],
+    [Wallet, "RECEITA", live.data ? formatMoney(live.data.netRevenueCents) : "—"],
+    [CreditCard, "TICKET MÉDIO", live.data && live.data.orders > 0 ? formatMoney(live.data.netRevenueCents / live.data.orders) : "—"],
+    [RefreshCcw, "REEMBOLSOS", live.data ? formatMoney(live.data.refundedCents) : "—"],
+  ] as const;
+
+  const submitProduct = async () => {
+    if (!projectId || !productForm.name.trim()) return;
+    try {
+      await createProduct.mutateAsync({
+        name: productForm.name.trim(),
+        price_cents: money(productForm.price),
+        cost_cents: money(productForm.cost),
+        type: productForm.type,
+      });
+      setProductForm({ name: "", price: "", cost: "", type: "infoproduto" });
+      setFeedback("Produto salvo como dado observado.");
+    } catch { setFeedback("Não foi possível salvar o produto. Verifique suas permissões."); }
+  };
+
+  const submitOrder = async () => {
+    if (!projectId || money(orderForm.amount) <= 0) return;
+    try {
+      await createOrder.mutateAsync({
+        amount_cents: money(orderForm.amount),
+        fee_cents: money(orderForm.fee),
+        status: orderForm.status,
+        product_id: orderForm.product_id || null,
+      });
+      setOrderForm({ amount: "", fee: "", status: "paid", product_id: "" });
+      setFeedback("Pedido registrado como dado observado.");
+    } catch { setFeedback("Não foi possível registrar o pedido. Verifique suas permissões."); }
+  };
   return (
     <AppShell>
       <div className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">
@@ -64,12 +109,49 @@ function CommercePage() {
               </div>
               <Activity size={18} className="text-cyan-300" />
             </div>
-            <div className="mt-6 rounded-xl border border-dashed border-white/10 px-5 py-10 text-center">
-              <Package className="mx-auto text-slate-600" size={25} />
-              <p className="mt-3 text-sm text-slate-300">Nenhum pedido real disponível ainda</p>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-slate-500">
-                Conecte uma fonte de checkout/pagamento e o fluxo aparecerá aqui com status, valor, moeda, cliente e reconciliação.
-              </p>
+            {(orders.data ?? []).length === 0 ? (
+              <div className="mt-6 rounded-xl border border-dashed border-white/10 px-5 py-10 text-center">
+                <Package className="mx-auto text-slate-600" size={25} />
+                <p className="mt-3 text-sm text-slate-300">Nenhum pedido real disponível ainda</p>
+                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-slate-500">
+                  Registre um pedido abaixo ou conecte uma fonte de checkout/pagamento e o fluxo aparecerá aqui.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5 space-y-2">
+                {(orders.data ?? []).map((order) => (
+                  <div key={order.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                    <div>
+                      <p className="text-sm font-medium text-slate-200">{formatMoney(order.amount_cents, order.currency)}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">{new Date(order.created_at).toLocaleString("pt-BR")}</p>
+                    </div>
+                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide ${["paid", "approved", "succeeded", "completed"].includes(order.status.toLowerCase()) ? "border border-emerald-400/20 bg-emerald-400/5 text-emerald-300" : "border border-amber-400/20 bg-amber-400/5 text-amber-300"}`}>
+                      {order.status.toUpperCase()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-5 rounded-xl border border-white/10 bg-black/20 p-4">
+              <p className="text-[10px] tracking-[.2em] text-slate-500">REGISTRAR PEDIDO OBSERVADO</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <input value={orderForm.amount} onChange={(e) => setOrderForm((f) => ({ ...f, amount: e.target.value }))} placeholder="Valor (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                <input value={orderForm.fee} onChange={(e) => setOrderForm((f) => ({ ...f, fee: e.target.value }))} placeholder="Taxa (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                <select value={orderForm.status} onChange={(e) => setOrderForm((f) => ({ ...f, status: e.target.value }))} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+                  <option value="paid">Pago</option>
+                  <option value="pending">Pendente</option>
+                  <option value="refunded">Reembolsado</option>
+                  <option value="canceled">Cancelado</option>
+                </select>
+                <select value={orderForm.product_id} onChange={(e) => setOrderForm((f) => ({ ...f, product_id: e.target.value }))} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+                  <option value="">Sem produto vinculado</option>
+                  {(products.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </div>
+              <button type="button" onClick={submitOrder} disabled={createOrder.isPending || money(orderForm.amount) <= 0} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-cyan-500/90 px-4 py-2 text-sm font-medium text-black transition hover:bg-cyan-400 disabled:opacity-50">
+                <Plus size={15} />{createOrder.isPending ? "Registrando..." : "Registrar pedido"}
+              </button>
             </div>
           </article>
 
@@ -86,6 +168,52 @@ function CommercePage() {
             </div>
           </article>
         </section>
+
+        <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[10px] tracking-[.22em] text-slate-500">CATÁLOGO</p>
+              <h3 className="mt-2 text-lg font-semibold">Produtos do projeto</h3>
+            </div>
+            <Package size={18} className="text-cyan-300" />
+          </div>
+
+          <div className="mt-5 grid gap-2 sm:grid-cols-5">
+            <input value={productForm.name} onChange={(e) => setProductForm((f) => ({ ...f, name: e.target.value }))} placeholder="Nome do produto" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 sm:col-span-2" />
+            <input value={productForm.price} onChange={(e) => setProductForm((f) => ({ ...f, price: e.target.value }))} placeholder="Preço (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+            <input value={productForm.cost} onChange={(e) => setProductForm((f) => ({ ...f, cost: e.target.value }))} placeholder="Custo (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+            <select value={productForm.type} onChange={(e) => setProductForm((f) => ({ ...f, type: e.target.value }))} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+              <option value="infoproduto">Infoproduto</option>
+              <option value="curso">Curso</option>
+              <option value="low_ticket">Low ticket</option>
+              <option value="fisico">Produto físico</option>
+            </select>
+          </div>
+          <button type="button" onClick={submitProduct} disabled={createProduct.isPending || !productForm.name.trim()} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-cyan-500/90 px-4 py-2 text-sm font-medium text-black transition hover:bg-cyan-400 disabled:opacity-50">
+            <Plus size={15} />{createProduct.isPending ? "Salvando..." : "Adicionar produto"}
+          </button>
+
+          <div className="mt-5 space-y-2">
+            {(products.data ?? []).length === 0 ? (
+              <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-xs text-slate-500">Nenhum produto cadastrado. Adicione o primeiro acima.</p>
+            ) : (products.data ?? []).map((product) => (
+              <div key={product.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                <div>
+                  <p className="text-sm font-medium text-slate-200">{product.name}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{product.type} • custo {formatMoney(product.cost_cents)}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold text-slate-100">{formatMoney(product.price_cents, product.currency)}</span>
+                  <button type="button" onClick={() => deleteProduct.mutate(product.id)} aria-label={`Remover ${product.name}`} className="text-slate-500 transition hover:text-red-300">
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {feedback && <p className="rounded-xl border border-white/10 bg-black/30 p-3 text-center text-xs text-slate-300">{feedback}</p>}
       </div>
     </AppShell>
   );
