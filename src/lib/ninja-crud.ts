@@ -59,7 +59,7 @@ export function useDeleteProduct(projectId?: string) {
 
 export function useOffers(projectId?: string) {
   return useQuery({ enabled: Boolean(projectId), queryKey: ["offers", projectId], queryFn: async (): Promise<OfferRow[]> => {
-    const { data, error } = await supabase.from("offers").select("id, project_id, product_id, name, slug, status, price_cents, currency, checkout_path, payment_provider, metadata, created_at, updated_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("offers" as never).select("id, project_id, product_id, name, slug, status, price_cents, currency, checkout_path, payment_provider, metadata, created_at, updated_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false });
     if (error) throw error; return (data ?? []) as unknown as OfferRow[];
   }});
 }
@@ -70,14 +70,14 @@ export function useCreateOffer(projectId?: string) {
     if (!projectId) throw new Error("project_required");
     if (!input.product_id || !input.name.trim() || !input.slug.trim()) throw new Error("offer_identity_required");
     if (!Number.isInteger(input.price_cents) || input.price_cents < 0) throw new Error("invalid_offer_price");
-    const { data, error } = await supabase.from("offers").insert({ project_id: projectId, currency: "BRL", status: "draft", ...input } as never).select("id").single();
+    const { data, error } = await supabase.from("offers" as never).insert({ project_id: projectId, currency: "BRL", status: "draft", ...input } as never).select("id").single();
     if (error) throw error; return data as unknown as { id: string };
   }, onSuccess: invalidate });
 }
 
 export function useDeleteOffer(projectId?: string) {
   const invalidate = useInvalidate([["offers", projectId]]);
-  return useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from("offers").delete().eq("id", id).eq("project_id", projectId!); if (error) throw error; }, onSuccess: invalidate });
+  return useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from("offers" as never).delete().eq("id", id).eq("project_id", projectId!); if (error) throw error; }, onSuccess: invalidate });
 }
 
 export function useCampaigns(projectId?: string) {
