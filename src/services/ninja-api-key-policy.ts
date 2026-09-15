@@ -8,9 +8,14 @@ export type ApiKeyRecord = {
   expiresAt: string | null;
 };
 
+function isValidDate(value: string): boolean {
+  return !Number.isNaN(Date.parse(value));
+}
+
 export function isApiKeyUsable(key: ApiKeyRecord, requiredScope: ApiScope, now = new Date()): boolean {
-  if (key.revokedAt && new Date(key.revokedAt) <= now) return false;
-  if (key.expiresAt && new Date(key.expiresAt) <= now) return false;
+  if (!isValidDate(now.toISOString())) return false;
+  if (key.revokedAt && (!isValidDate(key.revokedAt) || new Date(key.revokedAt) <= now)) return false;
+  if (key.expiresAt && (!isValidDate(key.expiresAt) || new Date(key.expiresAt) <= now)) return false;
   return key.scopes.includes(requiredScope);
 }
 
