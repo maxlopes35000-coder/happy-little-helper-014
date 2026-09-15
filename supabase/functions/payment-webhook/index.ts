@@ -16,6 +16,17 @@ function timingSafeEqual(a: Uint8Array, b: Uint8Array) {
   return diff === 0;
 }
 
+function parseSignatureHeader(value: string | null) {
+  if (!value) return null;
+  const entries = value.split(",").map((item) => item.trim().split("=", 2));
+  const result: Record<string, string> = {};
+  for (const [key, part] of entries) {
+    if (!key || !part || result[key]) return null;
+    result[key] = part;
+  }
+  return result;
+}
+
 async function hmacHex(secret: string, message: string) {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -32,12 +43,11 @@ async function hmacHex(secret: string, message: string) {
 
 async function verifyStripe(rawBody: string, signature: string | null, secret: string) {
   if (!signature || !secret) return false;
-  const parts = Object.fromEntries(
-    signature.split(",").map((item) => item.split("=", 2) as [string, string]),
-  );
+  const parts = parseSignatureHeader(signature);
+  if (!parts) return false;
   const timestamp = parts.t;
   const received = parts.v1;
-  if (!timestamp || !received) return false;
+  if (!timestamp || !received || !/^\d+$/.test(timestamp) || !/^[a-f0-9]+$/i.test(received)) return false;
 
   const age = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
   if (!Number.isFinite(age) || age > 300) return false;
@@ -53,13 +63,14 @@ async function verifyMercadoPago(
   secret: string,
 ) {
   if (!signature || !requestId || !secret) return false;
-  const parts = Object.fromEntries(
-    signature.split(",").map((item) => item.split("=", 2) as [string, string]),
-  );
+  const parts = parseSignatureHeader(signature);
+  if (!parts) return false;
   const ts = parts.ts;
   const v1 = parts.v1;
   const dataId = String((body.data as JsonRecord | undefined)?.id ?? "").toLowerCase();
-  if (!ts || !v1 || !dataId) return false;
+  if (!ts || !v1 || !dataId || !/^\d+$/.test(ts) || !/^[a-f0-9]+$/i.test(v1)) return false;
+  const age = Math.abs(Math.floor(Date.now() / 1000) - Number(ts));
+  if (!Number.isFinite(age) || age > 300) return false;
   const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
   const expected = await hmacHex(secret, manifest);
   return timingSafeEqual(encoder.encode(expected), encoder.encode(v1));
@@ -116,20 +127,17 @@ async function reconcilePayment(
   payload: JsonRecord,
   receivedAt: string,
 ) {
-  const existing = await supabaseRequest(
-    `payment_webhook_events?provider=eq.${encodeURIComponent(provider)}&provider_event_id=eq.${encodeURIComponent(eventId)}&select=id,status&limit=1`,
-    { method: "GET" },
-  );
-
-  if (Array.isArray(existing) && existing.length > 0) {
-    return { duplicate: true, orderUpdated: false, purchaseRecorded: false };
-  }
-
-  await supabaseRequest("payment_webhook_events", {
+  const inserted = await supabaseRequest("payment_webhook_events", {
     method: "POST",
-    headers: { prefer: "return=minimal" },
+    headers: { prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify({ provider, provider_event_id: eventId, status: "received", received_at: receivedAt, payload }),
   });
+
+  // The database uniqueness constraint is the concurrency boundary. A concurrent retry
+  // that loses the insert race must not process the payment a second time.
+  if (!Array.isArray(inserted) || inserted.length === 0) {
+    return { duplicate: true, orderUpdated: false, purchaseRecorded: false };
+  }
 
   const orderId = getOrderId(provider, payload);
   const paymentId = getPaymentId(provider, payload, eventId);
@@ -161,7 +169,7 @@ async function reconcilePayment(
       const eventKey = `purchase:${provider}:${paymentId}`;
       await supabaseRequest("tracking_events", {
         method: "POST",
-        headers: { prefer: "return=minimal", "resolution": "ignore-duplicates" },
+        headers: { prefer: "return=minimal", resolution: "ignore-duplicates" },
         body: JSON.stringify({
           project_id: order.project_id,
           event_name: "purchase",
