@@ -1,29 +1,20 @@
-import { MercadoPagoPaymentAdapter } from "./mercado-pago-payment-adapter.server";
-import { StripePaymentAdapter } from "./stripe-payment-adapter.server";
+import { MercadoPagoPaymentAdapter } from "./mercado-pago-payment-adapter";
+import { createMercadoPagoHttpClient, createStripeHttpClient } from "./payment-http-clients.server";
 import { paymentProviders } from "./payment-provider-registry";
+import { StripePaymentAdapter } from "./stripe-payment-adapter";
 
 /**
- * Registers only providers whose server credentials are present.
- * This module must never be imported by browser/client bundles.
+ * Server-only provider bootstrap. Credentials are read at runtime and never
+ * exposed to browser bundles. Missing credentials simply leave a provider
+ * unconfigured until the operator completes setup.
  */
-export function configurePaymentProviders() {
-  const configured: string[] = [];
-
-  if (process.env.STRIPE_SECRET_KEY) {
-    if (!paymentProviders.has("stripe")) {
-      paymentProviders.register(new StripePaymentAdapter());
-    }
-    configured.push("stripe");
+export function getPaymentServerRegistry() {
+  if (process.env["STRIPE_SECRET_KEY"] && !paymentProviders.has("stripe")) {
+    paymentProviders.register(new StripePaymentAdapter(createStripeHttpClient()));
   }
-
-  if (process.env.MERCADOPAGO_ACCESS_TOKEN) {
-    if (!paymentProviders.has("mercado_pago")) {
-      paymentProviders.register(new MercadoPagoPaymentAdapter());
-    }
-    configured.push("mercado_pago");
+  if (process.env["MERCADOPAGO_ACCESS_TOKEN"] && !paymentProviders.has("mercado_pago")) {
+    paymentProviders.register(new MercadoPagoPaymentAdapter(createMercadoPagoHttpClient()));
   }
-
-  return configured;
+  return paymentProviders;
 }
 
-export { paymentProviders };
