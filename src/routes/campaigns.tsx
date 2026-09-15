@@ -240,7 +240,7 @@ function CampaignsPage() {
               </article>
             </section>
           </>
-        )}
+        ) : null}
 
         <p className="mt-6 text-center text-xs text-slate-600">
           Período selecionado: {period} • modo atual: {mode === "demo" ? "demonstração" : "dados reais aguardando conexão"}
