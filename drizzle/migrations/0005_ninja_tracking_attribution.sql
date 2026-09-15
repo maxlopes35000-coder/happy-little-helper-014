@@ -47,7 +47,14 @@ create index if not exists attribution_touchpoints_order_time_idx on public.attr
 create index if not exists attribution_touchpoints_visitor_time_idx on public.attribution_touchpoints (visitor_id, occurred_at);
 create index if not exists attribution_results_project_model_idx on public.attribution_results (project_id, model);
 
--- Prevent duplicate canonical events when the client retries the same event.
+-- Existing installs may already contain retry duplicates; keep one row before enforcing uniqueness.
+delete from public.tracking_events a
+using public.tracking_events b
+where a.project_id = b.project_id
+  and a.event_id = b.event_id
+  and a.event_id is not null
+  and a.id > b.id;
+
 create unique index if not exists tracking_events_project_event_id_uidx
   on public.tracking_events (project_id, event_id)
   where event_id is not null;
