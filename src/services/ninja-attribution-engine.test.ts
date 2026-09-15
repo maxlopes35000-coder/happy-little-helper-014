@@ -44,6 +44,13 @@ describe('NINJA attribution engine', () => {
     expect(() => calculateAttribution([{ id: 'bad-date', occurredAt: 'not-a-date' }], 'linear')).toThrow();
   });
 
+  it('rejects duplicate touchpoint identities', () => {
+    expect(() => calculateAttribution([
+      { id: 'duplicate', occurredAt: '2026-01-01T10:00:00Z' },
+      { id: 'duplicate', occurredAt: '2026-01-01T11:00:00Z' },
+    ], 'linear')).toThrow('duplicate attribution touchpoint id');
+  });
+
   it('rejects invalid time-decay configuration', () => {
     expect(() => calculateAttribution(touchpoints, 'time_decay', { halfLifeHours: 0 })).toThrow();
     expect(() => calculateAttribution(touchpoints, 'time_decay', { halfLifeHours: Number.NaN })).toThrow();
