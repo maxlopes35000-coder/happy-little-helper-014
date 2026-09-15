@@ -1,0 +1,32 @@
+/* NINJA PROMAX // POWER LAYER
+   Visual-only: adds depth, energy, tactile response and cinematic hierarchy.
+   Never substitutes observed data with decoration. */
+.ninja-immersive-shell{--ninja-mx:0px;--ninja-my:0px}
+.ninja-hero-copy,.ninja-holo-console,.ninja-module-card,.ninja-showcase .ninja-image-frame{transform-style:preserve-3d}
+.ninja-hero-copy{animation:ninja-enter .9s cubic-bezier(.2,.8,.2,1) both}
+.ninja-holo-console{box-shadow:inset 0 0 90px rgba(255,26,61,.05),0 0 0 1px rgba(255,26,61,.04),0 25px 100px rgba(0,0,0,.55);animation:ninja-console-breathe 6s ease-in-out infinite}
+.ninja-holo-console:after{content:"";position:absolute;inset:8%;border:1px solid rgba(255,26,61,.07);clip-path:polygon(0 8%,8% 0,92% 0,100% 8%,100% 92%,92% 100%,8% 100%,0 92%);pointer-events:none;animation:ninja-frame-scan 5s linear infinite}
+.ninja-radar-orb{filter:drop-shadow(var(--ninja-mx) var(--ninja-my) 18px rgba(255,26,61,.12))}
+.ninja-orb-core:after{content:"";position:absolute;inset:-18px;border:1px solid rgba(255,255,255,.2);border-radius:50%;animation:ninja-core-pulse 2.4s ease-out infinite}
+.ninja-button-primary{position:relative;overflow:hidden}
+.ninja-button-primary:before{content:"";position:absolute;top:0;bottom:0;left:-45%;width:28%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ninja-button-sweep 4.5s ease-in-out infinite}
+.ninja-button-primary:after{content:"";position:absolute;inset:-1px;border:1px solid rgba(255,255,255,.16);opacity:0;animation:ninja-cta-pulse 2.2s ease-in-out infinite}
+.ninja-module-card:before,.ninja-highlight:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#ff1a3d,transparent);transform:translateX(-100%);transition:transform .6s ease}
+.ninja-module-card:hover:before,.ninja-highlight:hover:before{transform:translateX(100%)}
+.ninja-module-card:hover{transform:translate3d(0,-5px,12px) rotateX(1deg)}
+.ninja-image-frame:after{content:"";position:absolute;left:0;right:0;top:-30%;height:24%;background:linear-gradient(transparent,rgba(255,26,61,.14),transparent);pointer-events:none;animation:ninja-image-scan 5s linear infinite}
+.ninja-data-line span{animation:ninja-data-flow 1.8s ease-in-out infinite}
+.ninja-data-line span:nth-child(2){animation-delay:.18s}.ninja-data-line span:nth-child(3){animation-delay:.36s}.ninja-data-line span:nth-child(4){animation-delay:.54s}.ninja-data-line span:nth-child(5){animation-delay:.72s}
+.ninja-detail-line span{overflow:hidden;white-space:nowrap;animation:ninja-detail-pulse 2.6s ease-in-out infinite}
+.ninja-final-cta:after{content:"";position:absolute;inset:auto 0 0;height:180px;background:linear-gradient(transparent,rgba(255,26,61,.07));pointer-events:none}
+@keyframes ninja-enter{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes ninja-console-breathe{0%,100%{transform:translate3d(var(--ninja-mx),var(--ninja-my),0) scale(1)}50%{transform:translate3d(var(--ninja-mx),var(--ninja-my),0) scale(1.008)}}
+@keyframes ninja-frame-scan{0%{transform:translateY(-12%);opacity:0}20%,80%{opacity:1}100%{transform:translateY(12%);opacity:0}}
+@keyframes ninja-core-pulse{0%{transform:scale(.7);opacity:.65}100%{transform:scale(1.8);opacity:0}}
+@keyframes ninja-button-sweep{0%,55%{left:-45%}75%,100%{left:120%}}
+@keyframes ninja-cta-pulse{0%,100%{opacity:0;box-shadow:0 0 0 rgba(255,26,61,0)}50%{opacity:1;box-shadow:0 0 26px rgba(255,26,61,.18)}}
+@keyframes ninja-image-scan{0%{top:-30%}100%{top:115%}}
+@keyframes ninja-data-flow{0%,100%{filter:brightness(.65);transform:scaleX(.75);transform-origin:left}50%{filter:brightness(1.6);transform:scaleX(1)}}
+@keyframes ninja-detail-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ninja-hero-copy,.ninja-holo-console,.ninja-button-primary:before,.ninja-button-primary:after,.ninja-image-frame:after,.ninja-data-line span,.ninja-detail-line span{animation:none}.ninja-holo-console{transform:none}}
+@media(max-width:640px){.ninja-hero h1{font-size:clamp(2.7rem,15vw,4.7rem)}.ninja-holo-console{min-height:360px}.ninja-holo-metrics{left:14px;right:14px}.ninja-holo-top,.ninja-holo-footer{left:14px;right:14px;font-size:7px}}
