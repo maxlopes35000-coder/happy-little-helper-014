@@ -14,6 +14,8 @@ import {
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
+import { useCampaigns, useCreateCampaign, useDeleteCampaign } from "../lib/ninja-crud";
+import { Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
 
@@ -28,6 +30,24 @@ function CampaignsPage() {
   const [period, setPeriod] = useState("Hoje");
   const project = useCurrentProject();
   const liveMetrics = useLiveMetrics(project.data?.projectId);
+  const campaigns = useCampaigns(project.data?.projectId);
+  const createCampaign = useCreateCampaign(project.data?.projectId);
+  const deleteCampaign = useDeleteCampaign(project.data?.projectId);
+  const [form, setForm] = useState({ name: "", channel: "Meta Ads", budget: "" });
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const submitCampaign = async () => {
+    if (!project.data?.projectId || !form.name.trim()) return;
+    try {
+      await createCampaign.mutateAsync({
+        name: form.name.trim(),
+        channel: form.channel,
+        daily_budget_cents: Math.round(Number(form.budget.replace(",", ".")) * 100) || 0,
+      });
+      setForm({ name: "", channel: "Meta Ads", budget: "" });
+      setFeedback("Campanha criada como dado observado.");
+    } catch { setFeedback("Não foi possível criar a campanha. Verifique suas permissões."); }
+  };
 
   const totals = useMemo(() => {
     if (mode === "live") {
