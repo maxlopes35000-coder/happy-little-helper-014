@@ -35,6 +35,19 @@ export type NinjaPageBlueprint = {
 
 const clean = (value: string | null | undefined, fallback: string) => value?.trim() || fallback;
 const unique = (items: string[]) => [...new Set(items.map((item) => item.trim()).filter(Boolean))];
+const SAFE_CURRENCIES = new Set(["BRL", "USD", "EUR", "GBP", "CAD", "MXN"]);
+
+function safeCheckoutUrl(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("#")) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Deterministic Page Engine foundation: never invents proof, scarcity, guarantees or performance claims. */
 export function buildNinjaPageBlueprint(input: PageEngineInput): NinjaPageBlueprint {
@@ -46,12 +59,16 @@ export function buildNinjaPageBlueprint(input: PageEngineInput): NinjaPageBluepr
   const benefits = unique(input.benefits ?? []);
   const objections = unique(input.objections ?? []);
   const evidence = input.evidence ?? "ESTIMATED";
-  const ctaHref = input.checkoutUrl ?? "#checkout";
-  const ctaLabel = input.checkoutUrl ? "Quero acessar agora" : "Continuar para o checkout";
+  const checkoutUrl = safeCheckoutUrl(input.checkoutUrl);
+  const ctaHref = checkoutUrl ?? "#checkout";
+  const ctaLabel = checkoutUrl ? "Quero acessar agora" : "Continuar para o checkout";
   const warnings: string[] = [];
 
+  if (input.checkoutUrl && !checkoutUrl) warnings.push("Checkout inválido ou inseguro: somente destinos HTTPS são aceitos.");
   if (!input.checkoutUrl) warnings.push("Checkout ainda não conectado: o CTA usa um destino interno de preparação.");
   if (input.priceCents === undefined) warnings.push("Preço não informado: nenhuma promessa de preço foi inventada.");
+  if (input.priceCents !== undefined && (!Number.isInteger(input.priceCents) || input.priceCents < 0)) warnings.push("Preço inválido: informe um valor inteiro em centavos maior ou igual a zero.");
+  if (input.currency && !SAFE_CURRENCIES.has(input.currency.toUpperCase())) warnings.push("Moeda não suportada pelo contrato NINJA: use BRL, USD, EUR, GBP, CAD ou MXN.");
   if (benefits.length === 0) warnings.push("Benefícios não informados: preencha benefícios reais antes de publicar.");
   if (objections.length === 0) warnings.push("Objeções não informadas: a seção precisa de dados reais.");
   if (!input.guarantee?.trim()) warnings.push("Garantia não informada: nenhuma garantia foi criada automaticamente.");
@@ -67,7 +84,7 @@ export function buildNinjaPageBlueprint(input: PageEngineInput): NinjaPageBluepr
     { id: "guarantee", type: "guarantee", title: "Garantia e condições", body: input.guarantee?.trim() || "Nenhuma garantia foi declarada pelo operador." },
     { id: "proof", type: "proof", title: "Prova real", body: "Depoimentos e números de clientes só serão exibidos quando existirem dados observados e autorizados." },
     { id: "cta", type: "cta", title: "Próximo passo", body: "Revise a oferta e avance para o checkout quando a conexão estiver pronta.", ctaLabel, ctaHref },
-    { id: "checkout", type: "checkout", title: "Checkout", body: input.checkoutUrl ? "Checkout conectado." : "Checkout não conectado.", ctaLabel: input.checkoutUrl ? "Ir para checkout" : "Conectar checkout", ctaHref },
+    { id: "checkout", type: "checkout", title: "Checkout", body: checkoutUrl ? "Checkout conectado." : "Checkout não conectado.", ctaLabel: checkoutUrl ? "Ir para checkout" : "Conectar checkout", ctaHref },
   ];
 
   return {
