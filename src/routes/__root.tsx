@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import "../styles/ninja-immersive.css";
 import "../styles/ninja-global.css";
+import "../styles/ninja-power.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
