@@ -11,7 +11,7 @@ export function createGoogleAdsProvider(config: GoogleAdsServerConfig): Campaign
     const headers: Record<string, string> = { Authorization: `Bearer ${config.accessToken}`, "developer-token": config.developerToken, "Content-Type": "application/json" };
     if (config.loginCustomerId) headers["login-customer-id"] = customerPath(config.loginCustomerId);
     const response = await fetch(`${baseUrl}/customers/${customerId}/${path}`, { method: "POST", headers, body: JSON.stringify(body) });
-    const payload = await response.json() as T & { error?: { message?: string } };
+    const payload = (await response.json()) as T & { error?: { message?: string } };
     if (!response.ok) throw new Error(payload.error?.message ?? `Google Ads API request failed (${response.status})`);
     return payload;
   }
@@ -27,7 +27,11 @@ export function createGoogleAdsProvider(config: GoogleAdsServerConfig): Campaign
         const m = row.metrics ?? {};
         const revenueCents = Number(m.conversionsValue);
         const snapshot: CampaignMetricSnapshot = {
+          // Until identity resolution is performed, campaignId retains the
+          // provider value for compatibility; providerCampaignId is the
+          // explicit field used by the persistence/mapping layer.
           campaignId,
+          providerCampaignId: campaignId,
           channel: "google",
           observedAt: `${date}T23:59:59.000Z`,
           spendCents: Math.round(Number(m.costMicros ?? 0) / 10000),
