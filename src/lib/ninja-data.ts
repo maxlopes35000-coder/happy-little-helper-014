@@ -50,7 +50,7 @@ export type LiveMetrics = {
 
 const CANONICAL_CONVERSION_EVENTS = ["lead", "checkout_start", "purchase", "subscription"];
 const PAID_STATUSES = new Set(["paid", "approved", "succeeded", "completed"]);
-const ORDER_COLUMNS = "status, amount_cents, fee_cents, currency, product_id, paid_at, created_at";
+const ORDER_COLUMNS = "status, amount_cents, fee_cents, currency, product_id, created_at";
 
 type ObservedOrderRow = Record<string, unknown>;
 type ProductCostRow = { id: string; cost_cents: number };
@@ -86,7 +86,7 @@ export function useLiveMetrics(projectId?: string) {
         feeCents: Number(row["fee_cents"] ?? 0),
         currency: String(row["currency"] ?? "BRL"),
         productCostCents: productCosts.get(String(row["product_id"] ?? "")) ?? 0,
-        createdAt: String(row["paid_at"] ?? row["created_at"] ?? new Date(0).toISOString()),
+        createdAt: String(row["created_at"] ?? new Date(0).toISOString()),
       }));
       const observedCampaigns = campaignRows.map((row) => ({
         spendCents: Number(row.spend_cents ?? 0),
@@ -118,31 +118,27 @@ export function useLiveMetrics(projectId?: string) {
         revenueCents,
         netRevenueCents,
         refundedCents,
-        paymentStatus,
         spendCents: aggregated.spendCents,
-        feeCents: aggregated.feesCents,
-        mediaCostCents: aggregated.spendCents,
-        totalKnownCostsCents: aggregated.feesCents + aggregated.productCostCents + aggregated.spendCents,
-        profitCents: netRevenueCents - aggregated.feesCents - aggregated.productCostCents - aggregated.spendCents,
-        roas: aggregated.roas ?? 0,
-        orders: paidRows.length,
+        profitCents: aggregated.profitCents,
+        feeCents: aggregated.feeCents,
+        mediaCostCents: aggregated.mediaCostCents,
+        totalKnownCostsCents: aggregated.totalKnownCostsCents,
+        roas: aggregated.roas,
+        orders: aggregated.orders,
+        paymentStatus,
         clicks: aggregated.clicks,
         impressions: aggregated.impressions,
         conversions: aggregated.conversions,
         events,
         trackedConversions: trackedConversionCount,
-        conversionRate: pageViewCount > 0 ? trackedConversionCount / pageViewCount : 0,
+        conversionRate: pageViewCount > 0 ? (trackedConversionCount / pageViewCount) * 100 : 0,
         campaigns: campaignRows.length,
         products: productRows.length,
-        margin: netRevenueCents > 0 ? (netRevenueCents - aggregated.feesCents - aggregated.productCostCents - aggregated.spendCents) / netRevenueCents : 0,
-        refundRate: revenueCents > 0 ? refundedCents / revenueCents : 0,
-        costPerConversionCents: aggregated.costPerConversionCents ?? 0,
+        margin: aggregated.margin,
+        refundRate: revenueCents > 0 ? (refundedCents / revenueCents) * 100 : 0,
+        costPerConversionCents: aggregated.conversions > 0 ? Math.round(aggregated.spendCents / aggregated.conversions) : 0,
         hasData,
       };
     },
   });
-}
-
-export function formatMoney(cents: number, currency = "BRL") {
-  return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(cents / 100);
 }
