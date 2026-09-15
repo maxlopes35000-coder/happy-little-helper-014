@@ -24,6 +24,26 @@ describe("ninja track ingest", () => {
     expect(replay.key).toBe(first.key);
   });
 
+  it("deduplicates the same project event id even when transport metadata changes", async () => {
+    const store = createMemoryTrackingStore();
+    const first = await ingestNinjaTrackingEvent({
+      id: "evt-2",
+      type: "lead",
+      occurredAt: "2026-09-11T12:00:00.000Z",
+      projectId: "project-1",
+    }, store);
+    const replay = await ingestNinjaTrackingEvent({
+      id: "evt-2",
+      type: "lead",
+      occurredAt: "2026-09-11T12:00:05.000Z",
+      projectId: "project-1",
+    }, store);
+
+    expect(first.accepted).toBe(true);
+    expect(replay.duplicate).toBe(true);
+    expect(replay.key).toBe(first.key);
+  });
+
   it("does not persist invalid events", async () => {
     const store = createMemoryTrackingStore();
     await expect(
