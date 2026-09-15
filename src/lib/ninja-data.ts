@@ -52,6 +52,8 @@ const CANONICAL_CONVERSION_EVENTS = ["lead", "checkout_start", "purchase", "subs
 const PAID_STATUSES = new Set(["paid", "approved", "succeeded", "completed"]);
 const ORDER_COLUMNS = "payment_status, status, amount_cents, fee_cents, currency, product_cost_cents, paid_at, created_at";
 
+type ObservedOrderRow = Record<string, unknown>;
+
 export function useLiveMetrics(projectId?: string) {
   return useQuery({
     enabled: Boolean(projectId),
@@ -76,15 +78,15 @@ export function useLiveMetrics(projectId?: string) {
       const failed = results.find((result) => result.error);
       if (failed) throw failed.error;
 
-      const orderRows = orders.data ?? [];
+      const orderRows = (orders.data ?? []) as ObservedOrderRow[];
       const campaignRows = campaigns.data ?? [];
       const observedOrders = orderRows.map((row) => ({
-        status: String((row as Record<string, unknown>).payment_status ?? (row as Record<string, unknown>).status ?? "pending"),
-        amountCents: Number((row as Record<string, unknown>).amount_cents ?? 0),
-        feeCents: Number((row as Record<string, unknown>).fee_cents ?? 0),
-        currency: String((row as Record<string, unknown>).currency ?? "BRL"),
-        productCostCents: Number((row as Record<string, unknown>).product_cost_cents ?? 0),
-        createdAt: String((row as Record<string, unknown>).paid_at ?? (row as Record<string, unknown>).created_at ?? new Date(0).toISOString()),
+        status: String(row["payment_status"] ?? row["status"] ?? "pending"),
+        amountCents: Number(row["amount_cents"] ?? 0),
+        feeCents: Number(row["fee_cents"] ?? 0),
+        currency: String(row["currency"] ?? "BRL"),
+        productCostCents: Number(row["product_cost_cents"] ?? 0),
+        createdAt: String(row["paid_at"] ?? row["created_at"] ?? new Date(0).toISOString()),
       }));
       const observedCampaigns = campaignRows.map((row) => ({
         spendCents: Number(row.spend_cents ?? 0),
@@ -95,14 +97,14 @@ export function useLiveMetrics(projectId?: string) {
       }));
 
       const aggregated = aggregateObservedCommandMetrics(observedOrders, observedCampaigns);
-      const paidRows = orderRows.filter((row) => PAID_STATUSES.has(String((row as Record<string, unknown>).payment_status ?? (row as Record<string, unknown>).status ?? "pending").toLowerCase()));
-      const refundedRows = orderRows.filter((row) => ["refunded", "refund"].includes(String((row as Record<string, unknown>).status ?? "").toLowerCase()));
+      const paidRows = orderRows.filter((row) => PAID_STATUSES.has(String(row["payment_status"] ?? row["status"] ?? "pending").toLowerCase()));
+      const refundedRows = orderRows.filter((row) => ["refunded", "refund"].includes(String(row["status"] ?? "").toLowerCase()));
       const revenueCents = aggregated.revenueCents;
-      const refundedCents = refundedRows.reduce((total, row) => total + Math.max(0, Number((row as Record<string, unknown>).amount_cents ?? 0)), 0);
+      const refundedCents = refundedRows.reduce((total, row) => total + Math.max(0, Number(row["amount_cents"] ?? 0)), 0);
       const netRevenueCents = Math.max(0, revenueCents - refundedCents);
       const paymentStatus = { paid: paidRows.length, pending: 0, failed: 0, canceled: 0 };
       for (const row of orderRows) {
-        const status = String((row as Record<string, unknown>).payment_status ?? (row as Record<string, unknown>).status ?? "pending").toLowerCase();
+        const status = String(row["payment_status"] ?? row["status"] ?? "pending").toLowerCase();
         if (status.includes("pending")) paymentStatus.pending++;
         else if (status.includes("fail")) paymentStatus.failed++;
         else if (status.includes("cancel")) paymentStatus.canceled++;
