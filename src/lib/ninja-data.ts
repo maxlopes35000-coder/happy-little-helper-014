@@ -48,8 +48,9 @@ export type LiveMetrics = {
   hasData: boolean;
 };
 
-const CANONICAL_CONVERSION_EVENTS = new Set(["lead", "checkout_start", "purchase", "subscription"]);
+const CANONICAL_CONVERSION_EVENTS = ["lead", "checkout_start", "purchase", "subscription"];
 const PAID_STATUSES = new Set(["paid", "approved", "succeeded", "completed"]);
+const ORDER_COLUMNS = "payment_status, status, amount_cents, fee_cents, currency, product_cost_cents, paid_at, created_at";
 
 export function useLiveMetrics(projectId?: string) {
   return useQuery({
@@ -59,20 +60,24 @@ export function useLiveMetrics(projectId?: string) {
     refetchInterval: 30_000,
     refetchIntervalInBackground: true,
     queryFn: async (): Promise<LiveMetrics> => {
-      const [orders, campaigns, events, products] = await Promise.all([
-        supabase.from("orders").select("*").eq("project_id", projectId!),
+      // Keep the live dashboard authoritative while avoiding full tracking-event scans.
+      // Conversion/page-view counts are calculated by indexed database counts; order rows
+      // only request the fields needed for financial aggregation.
+      const [orders, campaigns, eventsTotal, trackedConversions, pageViews, products] = await Promise.all([
+        supabase.from("orders").select(ORDER_COLUMNS).eq("project_id", projectId!),
         supabase.from("campaigns").select("id, spend_cents, clicks, impressions, conversions").eq("project_id", projectId!),
-        supabase.from("tracking_events").select("event_name", { count: "exact" }).eq("project_id", projectId!),
+        supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!),
+        supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).in("event_name", CANONICAL_CONVERSION_EVENTS),
+        supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).in("event_name", ["page_view", "pageview"]),
         supabase.from("products").select("id", { count: "exact", head: true }).eq("project_id", projectId!),
       ]);
 
-      const results = [orders, campaigns, events, products] as const;
+      const results = [orders, campaigns, eventsTotal, trackedConversions, pageViews, products] as const;
       const failed = results.find((result) => result.error);
       if (failed) throw failed.error;
 
       const orderRows = orders.data ?? [];
       const campaignRows = campaigns.data ?? [];
-      const eventRows = events.data ?? [];
       const observedOrders = orderRows.map((row) => ({
         status: String((row as Record<string, unknown>).payment_status ?? (row as Record<string, unknown>).status ?? "pending"),
         amountCents: Number((row as Record<string, unknown>).amount_cents ?? 0),
@@ -95,9 +100,6 @@ export function useLiveMetrics(projectId?: string) {
       const revenueCents = aggregated.revenueCents;
       const refundedCents = refundedRows.reduce((total, row) => total + Math.max(0, Number((row as Record<string, unknown>).amount_cents ?? 0)), 0);
       const netRevenueCents = Math.max(0, revenueCents - refundedCents);
-      const eventNames = eventRows.map((row) => String(row.event_name ?? "").trim().toLowerCase());
-      const trackedConversions = eventNames.filter((name) => CANONICAL_CONVERSION_EVENTS.has(name)).length;
-      const pageViews = eventNames.filter((name) => name === "page_view" || name === "pageview").length;
       const paymentStatus = { paid: paidRows.length, pending: 0, failed: 0, canceled: 0 };
       for (const row of orderRows) {
         const status = String((row as Record<string, unknown>).payment_status ?? (row as Record<string, unknown>).status ?? "pending").toLowerCase();
@@ -106,7 +108,10 @@ export function useLiveMetrics(projectId?: string) {
         else if (status.includes("cancel")) paymentStatus.canceled++;
       }
 
-      const hasData = orderRows.length > 0 || campaignRows.length > 0 || (events.count ?? 0) > 0;
+      const events = eventsTotal.count ?? 0;
+      const trackedConversionCount = trackedConversions.count ?? 0;
+      const pageViewCount = pageViews.count ?? 0;
+      const hasData = orderRows.length > 0 || campaignRows.length > 0 || events > 0;
       return {
         revenueCents,
         netRevenueCents,
@@ -122,9 +127,9 @@ export function useLiveMetrics(projectId?: string) {
         clicks: aggregated.clicks,
         impressions: aggregated.impressions,
         conversions: aggregated.conversions,
-        events: events.count ?? 0,
-        trackedConversions,
-        conversionRate: pageViews > 0 ? trackedConversions / pageViews : 0,
+        events,
+        trackedConversions: trackedConversionCount,
+        conversionRate: pageViewCount > 0 ? trackedConversionCount / pageViewCount : 0,
         campaigns: campaignRows.length,
         products: products.count ?? 0,
         margin: netRevenueCents > 0 ? (netRevenueCents - aggregated.feesCents - aggregated.productCostCents - aggregated.spendCents) / netRevenueCents : 0,
