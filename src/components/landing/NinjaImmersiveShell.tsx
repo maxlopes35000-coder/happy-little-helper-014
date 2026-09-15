@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Activity, Cpu, Crosshair, Radar, ShieldCheck } from "lucide-react";
 
-export function NinjaImmersiveShell({ children }: { children: React.ReactNode }) {
+export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -11,6 +11,8 @@ export function NinjaImmersiveShell({ children }: { children: React.ReactNode })
     if (!context) return;
     let frame = 0;
     let animation = 0;
+    let pointerX = 0.5;
+    let pointerY = 0.38;
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -21,29 +23,53 @@ export function NinjaImmersiveShell({ children }: { children: React.ReactNode })
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
 
+    const move = (event: PointerEvent) => {
+      pointerX = event.clientX / Math.max(window.innerWidth, 1);
+      pointerY = event.clientY / Math.max(window.innerHeight, 1);
+      canvas.style.setProperty("--ninja-mx", `${(pointerX - 0.5) * 18}px`);
+      canvas.style.setProperty("--ninja-my", `${(pointerY - 0.5) * 18}px`);
+    };
+
     const draw = () => {
       frame += 0.004;
       const width = window.innerWidth;
       const height = window.innerHeight;
+      const centerX = width * (0.72 + (pointerX - 0.5) * 0.035);
+      const centerY = height * (0.34 + (pointerY - 0.38) * 0.025);
       context.clearRect(0, 0, width, height);
-      context.globalAlpha = 0.18;
+      context.globalAlpha = 0.2;
       context.strokeStyle = "#ff1a3d";
       context.lineWidth = 1;
 
-      for (let ring = 0; ring < 5; ring += 1) {
-        const radius = 110 + ring * 95 + Math.sin(frame * 2 + ring) * 8;
+      for (let ring = 0; ring < 7; ring += 1) {
+        const radius = 100 + ring * 82 + Math.sin(frame * 2 + ring) * 9;
         context.beginPath();
-        context.arc(width * 0.74, height * 0.34, radius, 0, Math.PI * 2);
+        context.arc(centerX, centerY, radius, 0, Math.PI * 2);
         context.stroke();
       }
 
-      context.globalAlpha = 0.12;
-      for (let i = 0; i < 28; i += 1) {
+      context.globalAlpha = 0.22;
+      context.beginPath();
+      context.moveTo(centerX - 360, centerY);
+      context.lineTo(centerX + 360, centerY);
+      context.moveTo(centerX, centerY - 260);
+      context.lineTo(centerX, centerY + 260);
+      context.stroke();
+
+      context.globalAlpha = 0.14;
+      for (let i = 0; i < 42; i += 1) {
         const x = (width * ((i * 37) % 101)) / 100;
         const y = ((height * ((i * 61) % 101)) / 100 + frame * 900) % height;
         const size = 1 + (i % 3);
         context.fillStyle = i % 5 === 0 ? "#ffffff" : "#ff1a3d";
         context.fillRect(x, y, size, size);
+      }
+
+      context.globalAlpha = 0.32;
+      for (let beam = 0; beam < 3; beam += 1) {
+        const x = ((frame * (90 + beam * 35) * 100) % (width + 500)) - 250;
+        context.fillStyle = "#ff1a3d";
+        context.fillRect(x, 0, 1, height);
       }
 
       animation = requestAnimationFrame(draw);
@@ -52,9 +78,11 @@ export function NinjaImmersiveShell({ children }: { children: React.ReactNode })
     resize();
     draw();
     window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", move, { passive: true });
     return () => {
       cancelAnimationFrame(animation);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", move);
     };
   }, []);
 
