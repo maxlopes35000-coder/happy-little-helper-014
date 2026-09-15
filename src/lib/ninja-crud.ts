@@ -21,6 +21,31 @@ export type OrderRow = {
   created_at: string;
 };
 
+/**
+ * The checked-in Supabase schema types can lag behind applied migrations.
+ * Keep this bridge local and explicit so checkout fields stay typed here without
+ * weakening the rest of the Supabase client. The database migration remains the
+ * source of truth and this bridge is removed when generated types are refreshed.
+ */
+type CheckoutOrderInsert = {
+  project_id: string;
+  amount_cents: number;
+  fee_cents: number;
+  status: string;
+  currency: string;
+  product_id?: string | null;
+  visitor_id?: string | null;
+  session_id?: string | null;
+  click_id?: string | null;
+  conversion_id?: string | null;
+  checkout_idempotency_key?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  utm_term?: string | null;
+  utm_content?: string | null;
+};
+
 function useInvalidate(keys: (string | undefined)[][]) {
   const qc = useQueryClient(); return () => keys.forEach((key) => qc.invalidateQueries({ queryKey: key }));
 }
@@ -59,8 +84,8 @@ export function useDeleteCampaign(projectId?: string) {
 }
 export function useOrders(projectId?: string) {
   return useQuery({ enabled: Boolean(projectId), queryKey: ["orders", projectId], queryFn: async (): Promise<OrderRow[]> => {
-    const { data, error } = await supabase.from("orders").select("id, status, amount_cents, fee_cents, currency, product_id, visitor_id, session_id, click_id, conversion_id, payment_status, checkout_idempotency_key, utm_source, utm_medium, utm_campaign, utm_term, utm_content, created_at").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(50);
-    if (error) throw error; return data ?? [];
+    const { data, error } = await supabase.from("orders").select("id, status, amount_cents, fee_cents, currency, product_id, visitor_id, session_id, click_id, conversion_id, payment_status, checkout_idempotency_key, utm_source, utm_medium, utm_campaign, utm_term, utm_content, created_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false }).limit(50);
+    if (error) throw error; return (data ?? []) as unknown as OrderRow[];
   }});
 }
 
@@ -75,8 +100,8 @@ export function useCreateOrder(projectId?: string) {
   return useMutation({ mutationFn: async (input: CreateOrderInput) => {
     if (!projectId) throw new Error("project_required");
     if (!Number.isInteger(input.amount_cents) || input.amount_cents < 0) throw new Error("invalid_amount");
-    const payload = { project_id: projectId, fee_cents: 0, status: "pending", currency: "BRL", ...input };
-    const { data, error } = await supabase.from("orders").upsert(payload, { onConflict: "project_id,checkout_idempotency_key", ignoreDuplicates: false }).select("id").single();
+    const payload: CheckoutOrderInsert = { project_id: projectId, fee_cents: 0, status: "pending", currency: "BRL", ...input };
+    const { data, error } = await supabase.from("orders").upsert(payload as unknown as never, { onConflict: "project_id,checkout_idempotency_key", ignoreDuplicates: false }).select("id").single();
     if (error) throw error; return data;
   }, onSuccess: invalidate });
 }
