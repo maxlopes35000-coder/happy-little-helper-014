@@ -8,6 +8,7 @@ import type {
 } from "./payment-adapter";
 
 const jsonHeaders = { "Content-Type": "application/json" };
+type JsonRecord = Record<string, unknown>;
 
 function requiredEnv(name: string): string {
   const value = process.env[name];
@@ -15,10 +16,15 @@ function requiredEnv(name: string): string {
   return value;
 }
 
-function parseJsonResponse(response: Response, body: string): unknown {
+function parseJsonResponse(response: Response, body: string): JsonRecord {
   try {
-    return JSON.parse(body);
-  } catch {
+    const parsed: unknown = JSON.parse(body);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Payment provider returned a non-object JSON response");
+    }
+    return parsed as JsonRecord;
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("non-object")) throw error;
     throw new Error(`Payment provider returned invalid JSON (${response.status})`);
   }
 }
@@ -39,7 +45,7 @@ function asStatus(value: unknown): PaymentStatus {
   return "pending";
 }
 
-function stripeRecord(data: any): PaymentRecord {
+function stripeRecord(data: JsonRecord): PaymentRecord {
   return {
     provider: "stripe",
     providerPaymentId: String(data.id),
@@ -50,7 +56,7 @@ function stripeRecord(data: any): PaymentRecord {
   };
 }
 
-function mpRecord(data: any): PaymentRecord {
+function mpRecord(data: JsonRecord): PaymentRecord {
   return {
     provider: "mercadopago",
     providerPaymentId: String(data.id),
@@ -73,7 +79,7 @@ export class StripePaymentAdapter implements PaymentAdapter {
     await this.getAccount();
   }
 
-  private async request(path: string, init: RequestInit = {}) {
+  private async request(path: string, init: RequestInit = {}): Promise<JsonRecord> {
     const key = requiredEnv("STRIPE_SECRET_KEY");
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
@@ -84,7 +90,7 @@ export class StripePaymentAdapter implements PaymentAdapter {
     });
     const body = await response.text();
     assertOk(response, body, "Stripe");
-    return parseJsonResponse(response, body) as any;
+    return parseJsonResponse(response, body);
   }
 
   private getAccount() {
@@ -143,8 +149,8 @@ export class StripePaymentAdapter implements PaymentAdapter {
     const valid = timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
     if (!valid) throw new Error("Invalid Stripe webhook signature");
 
-    const event = JSON.parse(payload);
-    const object = event?.data?.object;
+    const event = JSON.parse(payload) as JsonRecord;
+    const object = event.data && typeof event.data === "object" && !Array.isArray(event.data) ? event.data as JsonRecord : undefined;
     if (!object?.id) return null;
     return stripeRecord(object);
   }
@@ -162,7 +168,7 @@ export class MercadoPagoPaymentAdapter implements PaymentAdapter {
     await this.getAccount();
   }
 
-  private async request(path: string, init: RequestInit = {}) {
+  private async request(path: string, init: RequestInit = {}): Promise<JsonRecord> {
     const token = requiredEnv("MERCADOPAGO_ACCESS_TOKEN");
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
@@ -170,7 +176,7 @@ export class MercadoPagoPaymentAdapter implements PaymentAdapter {
     });
     const body = await response.text();
     assertOk(response, body, "Mercado Pago");
-    return parseJsonResponse(response, body) as any;
+    return parseJsonResponse(response, body);
   }
 
   private getAccount() {
@@ -227,8 +233,9 @@ export class MercadoPagoPaymentAdapter implements PaymentAdapter {
     const v1 = v1Part?.startsWith("v1=") ? v1Part.slice(3) : "";
     if (!ts || !v1) throw new Error("Invalid Mercado Pago signature header");
 
-    const event = JSON.parse(payload);
-    const dataId = String(event?.data?.id ?? "");
+    const event = JSON.parse(payload) as JsonRecord;
+    const eventData = event.data && typeof event.data === "object" && !Array.isArray(event.data) ? event.data as JsonRecord : undefined;
+    const dataId = String(eventData?.id ?? "");
     const requestId = "";
     const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
     const expected = createHmac("sha256", secret).update(manifest).digest("hex");
