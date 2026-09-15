@@ -1,28 +1,59 @@
-# NINJA API v1
+# NINJA API V1
 
-The public API is versioned under `/api/v1` and uses project-scoped API keys with least-privilege scopes.
+Base path: `/api/v1`
 
-## Planned resources
+Authentication: `Authorization: Bearer ninja_live_...`.
 
-- `POST /api/v1/events` — `events:write`
-- `GET /api/v1/metrics` — `metrics:read`
-- `GET /api/v1/orders` — `orders:read`
-- `GET /api/v1/campaigns` — `campaigns:read`
-- `GET /api/v1/attribution` — `attribution:read`
+Keys are project-scoped and stored only as SHA-256 digests. The raw secret is returned once by the server-side key lifecycle service.
 
-Every response carries a request ID, API version and observed timestamp. Errors are structured and must never expose provider secrets.
+## Endpoint surface
 
-## Event contract
+| Endpoint | Method | Scope | Status |
+|---|---|---|---|
+| `/events` | POST | `events:write` | implemented |
+| `/conversions` | POST | `events:write` | implemented through canonical event ingestion |
+| `/metrics` | GET | `metrics:read` | implemented |
+| `/revenue` | GET | `metrics:read` | implemented |
+| `/campaigns` | GET | `campaigns:read` | implemented |
+| `/orders` | GET | `orders:read` | implemented |
+| `/products` | GET | `metrics:read` | implemented |
+| `/attribution` | GET | `attribution:read` | implemented against persisted attribution results |
+| `/creatives` | GET | `metrics:read` | reserved; returns `501 NOT_IMPLEMENTED` until Creative Library persistence is available |
 
-Events use the canonical NINJA taxonomy and require `projectId`, `eventId`, `eventName`, and an ISO-8601 `occurredAt`. Optional visitor/session/click/conversion identifiers, UTM values, currency/value and metadata can be supplied.
+## Project isolation
 
-## Security rules
+Every API key belongs to exactly one project. A request may include `?projectId=...`; when present it must match the key's project. When omitted, the key's project is used automatically.
 
-- API keys are project-scoped and least-privilege.
-- Revoked or expired keys are rejected.
-- Raw key material must never be returned after creation; UI should show only a masked representation.
-- Tenant authorization must be checked before resource access.
-- Idempotency must be enforced for event ingestion using the project/event identity.
-- Rate limiting and audit logging are mandatory before production release.
+## Event ingestion
 
-This document describes the contract and release gate; it does not claim that all routes are already deployed.
+`POST /api/v1/events` accepts the canonical NINJA TRACK vocabulary: `page_view`, `landing_view`, `button_click`, `lead`, `checkout_start`, `purchase`, `refund`, `subscription`, `download`, `login`, `lesson_started`, `lesson_completed`, `custom_event`.
+
+Required identity at the ingestion boundary: `projectId`, `eventId`, `visitorId`, `sessionId`, `eventName`, `occurredAt`.
+
+Money is integer cents and supported currencies are BRL, USD, EUR, GBP, CAD and MXN. UTM values are bounded to 512 characters.
+
+## Idempotency
+
+Mutating requests may send `Idempotency-Key`. The key is stored per project together with a SHA-256 request hash. Reusing the key with the same body replays the original response; reusing it with a different body returns `409 CONFLICT`.
+
+## Response envelope
+
+Success:
+
+```json
+{
+  "data": {},
+  "requestId": "..."
+}
+```
+
+Errors use stable codes such as `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `NOT_IMPLEMENTED` and `INTERNAL_ERROR`.
+
+## Production gates still open
+
+- API key management UI and rotation UX
+- distributed rate limiting / abuse controls
+- audit trail for API actions
+- production database migration verification
+- provider and critical E2E tests
+- Creative Library persistence/API
