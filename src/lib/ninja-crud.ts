@@ -40,7 +40,7 @@ export type OrderRow = {
   created_at: string;
 };
 
-function useInvalidate(keys: string[][]) {
+function useInvalidate(keys: (string | undefined)[][]) {
   const qc = useQueryClient();
   return () => keys.forEach((key) => qc.invalidateQueries({ queryKey: key }));
 }
