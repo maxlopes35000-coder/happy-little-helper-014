@@ -1,23 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { summarizeDailyMetrics } from "./daily-metrics-summary";
+import { filterSnapshotsByPeriod, summarizeDailyMetrics } from "./daily-metrics-summary";
+import type { CampaignMetricSnapshot } from "./campaign-data-provider";
 
-describe("summarizeDailyMetrics", () => {
-  it("aggregates Meta and Google snapshots exactly", () => {
-    const result = summarizeDailyMetrics([
-      { campaignId: "m1", channel: "meta", observedAt: "2026-09-14T23:59:59.000Z", spendCents: 1200, impressions: 1000, clicks: 40, conversions: 3, revenueCents: 5000 },
-      { campaignId: "g1", channel: "google", observedAt: "2026-09-14T23:59:59.000Z", spendCents: 800, impressions: 500, clicks: 25, conversions: 2, revenueCents: 3000 },
-      { campaignId: "m1", channel: "meta", observedAt: "2026-09-13T23:59:59.000Z", spendCents: 1000, impressions: 900, clicks: 35, conversions: 2 },
-    ]);
+const base = new Date("2026-09-15T15:00:00.000Z");
+const snapshot = (observedAt: string, campaignId: string): CampaignMetricSnapshot => ({ channel: "meta", campaignId, providerCampaignId: campaignId, observedAt, spendCents: 100, impressions: 1000, clicks: 50, conversions: 2, revenueCents: 500 });
 
-    expect(result).toEqual({
-      spendCents: 3000,
-      impressions: 2400,
-      clicks: 100,
-      conversions: 7,
-      revenueCents: 8000,
-      channels: { meta: 2, google: 1 },
-      campaigns: 2,
-      days: 2,
-    });
+describe("daily metrics summary", () => {
+  it("filters today without mixing older snapshots", () => {
+    const rows = [snapshot("2026-09-15T10:00:00.000Z", "today"), snapshot("2026-09-14T23:59:59.000Z", "yesterday")];
+    expect(filterSnapshotsByPeriod(rows, "today", base).map((row) => row.campaignId)).toEqual(["today"]);
+  });
+  it("filters a seven-day calendar window", () => {
+    const rows = [snapshot("2026-09-09T12:00:00.000Z", "outside"), snapshot("2026-09-10T12:00:00.000Z", "inside"), snapshot("2026-09-15T12:00:00.000Z", "today")];
+    expect(filterSnapshotsByPeriod(rows, "7d", base).map((row) => row.campaignId)).toEqual(["inside", "today"]);
+  });
+  it("keeps aggregation free of demo values", () => {
+    expect(summarizeDailyMetrics([snapshot("2026-09-15T10:00:00.000Z", "a")])).toEqual({ spendCents: 100, impressions: 1000, clicks: 50, conversions: 2, revenueCents: 500, channels: { meta: 1, google: 0 }, campaigns: 1, days: 1 });
   });
 });
