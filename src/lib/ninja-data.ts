@@ -4,6 +4,11 @@ import { aggregateObservedCommandMetrics } from "@/services/ninja-command-center
 
 export type ProjectContext = { organizationId: string; organizationName: string; workspaceName: string; projectId: string; projectName: string };
 
+/** Shared BRL/locale-aware money formatter used by financial dashboards. */
+export function formatMoney(cents: number, currency = "BRL") {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format((Number(cents) || 0) / 100);
+}
+
 export function useCurrentProject() {
   return useQuery({
     queryKey: ["current-project"],
