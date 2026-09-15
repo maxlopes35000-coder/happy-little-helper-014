@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bot, CreditCard, LayoutTemplate, ShieldCheck, Sparkles, Wand2 } from "lucide-react";
+import { VisualMissionStrip } from "./VisualMissionStrip";
 
 type ModuleKey = "creator" | "pay" | "strategist";
 
@@ -116,6 +117,8 @@ export function PlatformExpansion() {
           <span className="self-center text-xs text-slate-500">Workspace UI foundation — provider actions require real configuration.</span>
         </div>
       </article>
+
+      <VisualMissionStrip />
     </section>
   );
 }
