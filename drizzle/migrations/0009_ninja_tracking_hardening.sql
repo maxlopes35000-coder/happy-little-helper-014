@@ -16,13 +16,13 @@ set
 where properties is not null;
 
 create index if not exists tracking_events_project_visitor_time_idx
-  on public.tracking_events(project_id, visitor_id, occurred_at);
+  on public.tracking_events(project_id, visitor_id, created_at);
 
 create index if not exists tracking_events_project_session_time_idx
-  on public.tracking_events(project_id, session_id, occurred_at);
+  on public.tracking_events(project_id, session_id, created_at);
 
 create index if not exists tracking_events_project_event_time_idx
-  on public.tracking_events(project_id, event_name, occurred_at);
+  on public.tracking_events(project_id, event_name, created_at);
 
 alter table public.tracking_events
   drop constraint if exists tracking_events_event_name_check;
