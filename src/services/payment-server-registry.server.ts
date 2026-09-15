@@ -9,10 +9,10 @@ import { StripePaymentAdapter } from "./stripe-payment-adapter";
  * unconfigured until the operator completes setup.
  */
 export function getPaymentServerRegistry() {
-  if (process.env.STRIPE_SECRET_KEY && !paymentProviders.has("stripe")) {
+  if (process.env["STRIPE_SECRET_KEY"] && !paymentProviders.has("stripe")) {
     paymentProviders.register(new StripePaymentAdapter(createStripeHttpClient()));
   }
-  if (process.env.MERCADOPAGO_ACCESS_TOKEN && !paymentProviders.has("mercado_pago")) {
+  if (process.env["MERCADOPAGO_ACCESS_TOKEN"] && !paymentProviders.has("mercado_pago")) {
     paymentProviders.register(new MercadoPagoPaymentAdapter(createMercadoPagoHttpClient()));
   }
   return paymentProviders;
