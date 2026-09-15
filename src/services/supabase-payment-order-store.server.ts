@@ -2,7 +2,16 @@ import { supabaseAdmin } from "../integrations/supabase/client.server";
 import type { PaymentStatus } from "./payment-adapter";
 import type { PaymentOrderLink, PaymentOrderStore } from "./payment-order-reconciliation";
 
-type QueryBuilder = { select: (columns: string) => QueryBuilder; eq: (column: string, value: string) => QueryBuilder; maybeSingle: () => Promise<{ data: Record<string, unknown> | null; error: Error | null }>; update: (values: Record<string, unknown>) => Promise<{ error: Error | null }> };
+type QueryBuilder = {
+  select: (columns: string) => QueryBuilder;
+  eq: (column: string, value: string) => QueryBuilder;
+  maybeSingle: () => Promise<{ data: Record<string, unknown> | null; error: Error | null }>;
+  update: (values: Record<string, unknown>) => QueryBuilder;
+  then: <TResult1 = { error: Error | null }, TResult2 = never>(
+    onfulfilled?: ((value: { error: Error | null }) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+  ) => Promise<TResult1 | TResult2>;
+};
 type PaymentDb = { from: (table: string) => QueryBuilder };
 const db = supabaseAdmin as unknown as PaymentDb;
 const PAYMENT_STATUSES = new Set<PaymentStatus>(["pending", "processing", "paid", "failed", "refunded", "cancelled"]);
