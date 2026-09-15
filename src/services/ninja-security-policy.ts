@@ -15,6 +15,8 @@ export const ninjaSecurityPolicy: SecurityCheck[] = [
   { id: "mfa", label: "MFA enforcement", status: "REQUIRES_CONFIGURATION", reason: "MFA-ready is not equivalent to MFA-enforced for production." },
   { id: "audit", label: "Audit trail", status: "REQUIRES_CONFIGURATION", reason: "Production audit persistence and retention must be verified." },
   { id: "backup", label: "Backup / recovery", status: "REQUIRES_CONFIGURATION", reason: "Recovery objectives and restore validation must be verified." },
+  { id: "csrf", label: "CSRF / request-origin controls", status: "REQUIRES_CONFIGURATION", reason: "State-changing browser flows need production origin/CSRF verification." },
+  { id: "payload-limits", label: "Payload / abuse limits", status: "REQUIRES_CONFIGURATION", reason: "Production request-size and abuse controls must be verified." },
 ];
 
 export function securityReady(checks = ninjaSecurityPolicy): boolean {
