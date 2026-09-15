@@ -67,11 +67,13 @@ export async function persistOrderAttribution(input: AttributionPersistInput): P
 
   const models = input.models?.length ? [...new Set(input.models)] : ALL_MODELS;
   const rows: AttributionPersistRow[] = [];
+  const allocationOptions =
+    input.timeDecayHalfLifeHours === undefined
+      ? undefined
+      : { halfLifeHours: input.timeDecayHalfLifeHours };
 
   for (const model of models) {
-    const allocation = allocateRevenue(input.touchpoints, model, input.revenueCents, {
-      halfLifeHours: input.timeDecayHalfLifeHours,
-    });
+    const allocation = allocateRevenue(input.touchpoints, model, input.revenueCents, allocationOptions);
     for (const item of allocation) {
       if (item.revenueCents === 0 && item.creditBps === 0) continue;
       rows.push({
