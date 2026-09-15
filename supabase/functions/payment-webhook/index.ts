@@ -106,8 +106,12 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
     headers: { prefer: "resolution=ignore-duplicates,return=representation" },
     body: JSON.stringify({ provider, provider_event_id: eventId, status: "received", received_at: receivedAt, payload }),
   });
+
   if (!Array.isArray(inserted) || inserted.length === 0) {
-    return { duplicate: true, orderUpdated: false, purchaseRecorded: false };
+    const existing = await supabaseRequest(`payment_webhook_events?provider=eq.${encodeURIComponent(provider)}&provider_event_id=eq.${encodeURIComponent(eventId)}&select=status`, { method: "GET" });
+    const status = Array.isArray(existing) && existing.length === 1 ? String((existing[0] as JsonRecord).status ?? "") : "";
+    if (status === "processed") return { duplicate: true, orderUpdated: false, purchaseRecorded: false };
+    // A previously received but unfinished event is deliberately retried.
   }
 
   const orderId = getOrderId(provider, payload);
@@ -119,7 +123,7 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
 
   if (orderId && (paid || refunded)) {
     const updated = await supabaseRequest(
-      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,amount_cents,currency,visitor_id,session_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status`,
+      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status`,
       { method: "GET" },
     );
     if (Array.isArray(updated) && updated.length === 1) {
@@ -140,58 +144,38 @@ async function reconcilePayment(provider: string, eventId: string, payload: Json
       });
       orderUpdated = true;
 
+      const commonEvent = {
+        project_id: order.project_id,
+        visitor_id: order.visitor_id ?? null,
+        session_id: order.session_id ?? null,
+        source: order.utm_source ?? null,
+        click_id: order.click_id ?? null,
+        conversion_id: order.conversion_id ?? null,
+        utm_source: order.utm_source ?? null,
+        utm_medium: order.utm_medium ?? null,
+        utm_campaign: order.utm_campaign ?? null,
+        utm_term: order.utm_term ?? null,
+        utm_content: order.utm_content ?? null,
+        value_cents: order.amount_cents,
+        currency: order.currency,
+        properties: { order_id: order.id, payment_provider: provider, payment_id: paymentId, currency: order.currency, click_id: order.click_id ?? null, conversion_id: order.conversion_id ?? null },
+        data_kind: "OBSERVED",
+      };
+
       if (paid && !refunded) {
-        const eventKey = `purchase:${provider}:${paymentId}`;
         await supabaseRequest("tracking_events", {
           method: "POST",
           headers: { prefer: "return=minimal", resolution: "ignore-duplicates" },
-          body: JSON.stringify({
-            project_id: order.project_id,
-            event_name: "purchase",
-            event_id: eventKey,
-            visitor_id: order.visitor_id ?? null,
-            session_id: order.session_id ?? null,
-            source: order.utm_source ?? null,
-            click_id: null,
-            conversion_id: null,
-            utm_source: order.utm_source ?? null,
-            utm_medium: order.utm_medium ?? null,
-            utm_campaign: order.utm_campaign ?? null,
-            utm_term: order.utm_term ?? null,
-            utm_content: order.utm_content ?? null,
-            value_cents: order.amount_cents,
-            currency: order.currency,
-            properties: { order_id: order.id, payment_provider: provider, payment_id: paymentId, currency: order.currency },
-            data_kind: "OBSERVED",
-          }),
+          body: JSON.stringify({ ...commonEvent, event_name: "purchase", event_id: `purchase:${provider}:${paymentId}` }),
         });
         purchaseRecorded = true;
       }
 
       if (refunded) {
-        const refundKey = `refund:${provider}:${paymentId}`;
         await supabaseRequest("tracking_events", {
           method: "POST",
           headers: { prefer: "return=minimal", resolution: "ignore-duplicates" },
-          body: JSON.stringify({
-            project_id: order.project_id,
-            event_name: "refund",
-            event_id: refundKey,
-            visitor_id: order.visitor_id ?? null,
-            session_id: order.session_id ?? null,
-            source: order.utm_source ?? null,
-            click_id: null,
-            conversion_id: null,
-            utm_source: order.utm_source ?? null,
-            utm_medium: order.utm_medium ?? null,
-            utm_campaign: order.utm_campaign ?? null,
-            utm_term: order.utm_term ?? null,
-            utm_content: order.utm_content ?? null,
-            value_cents: order.amount_cents,
-            currency: order.currency,
-            properties: { order_id: order.id, payment_provider: provider, payment_id: paymentId, currency: order.currency },
-            data_kind: "OBSERVED",
-          }),
+          body: JSON.stringify({ ...commonEvent, event_name: "refund", event_id: `refund:${provider}:${paymentId}` }),
         });
       }
     }
