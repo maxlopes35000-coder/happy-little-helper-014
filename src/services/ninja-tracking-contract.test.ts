@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNinjaCurrency, validateTrackingEvent } from "./ninja-tracking-contract";
+import { isNinjaCurrency, normalizeNinjaCurrency, validateTrackingEvent } from "./ninja-tracking-contract";
 
 describe("NINJA tracking contract", () => {
   const base = {
@@ -13,7 +13,11 @@ describe("NINJA tracking contract", () => {
       "visitorId is required", "valueCents must be a non-negative integer",
     ]);
   });
-  it("accepts supported currency case-insensitively", () => expect(isNinjaCurrency("brl")).toBe(true));
+  it("canonicalizes supported currency case-insensitively", () => {
+    expect(isNinjaCurrency(" brl ")).toBe(true);
+    expect(normalizeNinjaCurrency(" eur ")).toBe("EUR");
+    expect(normalizeNinjaCurrency("XYZ")).toBeNull();
+  });
   it("requires currency for monetized events", () => {
     expect(validateTrackingEvent({ ...base, valueCents: 100 })).toContain("currency is required when valueCents is provided");
   });
