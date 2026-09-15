@@ -45,7 +45,15 @@ export function normalizeEventName(input: string): CanonicalEventName {
 
 function toTimestamp(value: string | Date): number {
   const timestamp = value instanceof Date ? value.getTime() : Date.parse(value);
-  return Number.isFinite(timestamp) ? timestamp : 0;
+  if (!Number.isFinite(timestamp)) throw new Error('invalid attribution touchpoint timestamp');
+  return timestamp;
+}
+
+function validateTouchpoints(touchpoints: TrackingTouchpoint[]): void {
+  for (const item of touchpoints) {
+    if (!item.id.trim()) throw new Error('attribution touchpoint id is required');
+    toTimestamp(item.occurredAt);
+  }
 }
 
 function normalizeCredits(items: Array<{ item: TrackingTouchpoint; weight: number }>): AttributionCredit[] {
@@ -58,6 +66,7 @@ export function calculateAttribution(
   touchpoints: TrackingTouchpoint[], model: AttributionModel,
   options: { halfLifeHours?: number } = {},
 ): AttributionCredit[] {
+  validateTouchpoints(touchpoints);
   const items = [...touchpoints].sort((a, b) => toTimestamp(a.occurredAt) - toTimestamp(b.occurredAt));
   if (!items.length) return [];
   const first = items[0];
@@ -72,7 +81,8 @@ export function calculateAttribution(
     const middleCredit = middleCount > 0 ? 0.2 / middleCount : 0;
     return items.map((item, i) => ({ ...item, credit: i === 0 ? 0.4 : i === items.length - 1 ? 0.4 : middleCredit }));
   }
-  const halfLife = Math.max(1, options.halfLifeHours ?? 168);
+  const halfLife = options.halfLifeHours ?? 168;
+  if (!Number.isFinite(halfLife) || halfLife <= 0) throw new Error('halfLifeHours must be greater than zero');
   const lastTimestamp = toTimestamp(last.occurredAt);
   return normalizeCredits(items.map((item) => ({
     item,
@@ -84,8 +94,11 @@ export function allocateRevenue(
   touchpoints: TrackingTouchpoint[], model: AttributionModel, revenueCents: number,
   options: { halfLifeHours?: number } = {},
 ) {
+  if (!Number.isInteger(revenueCents) || revenueCents < 0) {
+    throw new Error('revenueCents must be a non-negative integer');
+  }
   const credits = calculateAttribution(touchpoints, model, options);
-  const total = Math.max(0, Math.round(revenueCents));
+  const total = revenueCents;
   const rows = credits.map((item) => ({ ...item, revenueCents: Math.floor(total * item.credit), creditBps: Math.floor(item.credit * 10_000) }));
   const centsAssigned = rows.reduce((sum, row) => sum + row.revenueCents, 0);
   const bpsAssigned = rows.reduce((sum, row) => sum + row.creditBps, 0);
