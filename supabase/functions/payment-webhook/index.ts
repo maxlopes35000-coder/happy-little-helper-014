@@ -290,7 +290,9 @@ Deno.serve(async (request: Request) => {
           payload,
           signature,
           request.headers.get("x-request-id"),
-          Deno.env.get("MERCADO_PAGO_WEBHOOK_SECRET") ?? "",
+          Deno.env.get("MERCADOPAGO_WEBHOOK_SECRET")
+            ?? Deno.env.get("MERCADO_PAGO_WEBHOOK_SECRET")
+            ?? "",
         );
 
     if (!verified) return responseJson({ error: "invalid_signature" }, 401);
