@@ -13,14 +13,14 @@ export function bootstrapPaymentProviders() {
 
   const registered: string[] = [];
 
-  if (process.env.STRIPE_SECRET_KEY) {
+  if (process.env["STRIPE_SECRET_KEY"]) {
     if (!paymentProviders.has("stripe")) {
       paymentProviders.register(new StripePaymentAdapter());
     }
     registered.push("stripe");
   }
 
-  if (process.env.MERCADOPAGO_ACCESS_TOKEN) {
+  if (process.env["MERCADOPAGO_ACCESS_TOKEN"]) {
     if (!paymentProviders.has("mercado_pago")) {
       paymentProviders.register(new MercadoPagoPaymentAdapter());
     }
@@ -32,7 +32,7 @@ export function bootstrapPaymentProviders() {
 
 export function configuredPaymentProviders() {
   return {
-    stripe: Boolean(process.env.STRIPE_SECRET_KEY),
-    mercado_pago: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN),
+    stripe: Boolean(process.env["STRIPE_SECRET_KEY"]),
+    mercado_pago: Boolean(process.env["MERCADOPAGO_ACCESS_TOKEN"]),
   };
 }
