@@ -126,8 +126,8 @@ export async function reconcileAttribution(baseUrl: string, serviceKey: string, 
   for (const model of MODELS) {
     const modelCredits = credits(touchpoints, model);
     const allocations = modelCredits.map((entry) => ({ ...entry, revenueCents: Math.floor(order.amount_cents * entry.credit), creditBps: Math.floor(entry.credit * 10_000) }));
-    let assignedCents = allocations.reduce((sum, row) => sum + row.revenueCents, 0);
-    let assignedBps = allocations.reduce((sum, row) => sum + row.creditBps, 0);
+    const assignedCents = allocations.reduce((sum, row) => sum + row.revenueCents, 0);
+    const assignedBps = allocations.reduce((sum, row) => sum + row.creditBps, 0);
     const last = allocations[allocations.length - 1];
     if (last) {
       last.revenueCents += order.amount_cents - assignedCents;
