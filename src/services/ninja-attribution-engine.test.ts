@@ -38,4 +38,19 @@ describe('NINJA attribution engine', () => {
     expect(allocation.reduce((sum, item) => sum + item.revenueCents, 0)).toBe(10001);
     expect(allocation.reduce((sum, item) => sum + item.creditBps, 0)).toBe(10000);
   });
+
+  it('rejects invalid touchpoint ids and timestamps', () => {
+    expect(() => calculateAttribution([{ id: '', occurredAt: '2026-01-01T10:00:00Z' }], 'linear')).toThrow();
+    expect(() => calculateAttribution([{ id: 'bad-date', occurredAt: 'not-a-date' }], 'linear')).toThrow();
+  });
+
+  it('rejects invalid time-decay configuration', () => {
+    expect(() => calculateAttribution(touchpoints, 'time_decay', { halfLifeHours: 0 })).toThrow();
+    expect(() => calculateAttribution(touchpoints, 'time_decay', { halfLifeHours: Number.NaN })).toThrow();
+  });
+
+  it('rejects non-canonical revenue amounts', () => {
+    expect(() => allocateRevenue(touchpoints, 'linear', -1)).toThrow();
+    expect(() => allocateRevenue(touchpoints, 'linear', 100.5)).toThrow();
+  });
 });
