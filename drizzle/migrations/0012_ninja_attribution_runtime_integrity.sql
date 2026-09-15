@@ -1,6 +1,14 @@
 -- NINJA ATTRIBUTION RUNTIME INTEGRITY
 -- One canonical touchpoint per project/order/event identity.
 
+delete from public.attribution_touchpoints a
+using public.attribution_touchpoints b
+where a.project_id = b.project_id
+  and a.order_id = b.order_id
+  and a.event_id = b.event_id
+  and a.event_id is not null
+  and a.id > b.id;
+
 create unique index if not exists attribution_touchpoints_project_order_event_uidx
   on public.attribution_touchpoints (project_id, order_id, event_id)
   where event_id is not null;
