@@ -35,5 +35,8 @@ jobs:
       - name: Unit tests
         run: bunx vitest run
 
+      - name: Stage 5 AI pipeline gate
+        run: bunx vitest run src/services/stage5-ai-pipeline.test.ts
+
       - name: Lint
         run: bun run lint
