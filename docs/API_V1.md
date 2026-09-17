@@ -22,15 +22,15 @@ Keys are project-scoped and stored only as SHA-256 digests. The raw secret is re
 
 ## Project isolation
 
-Every API key belongs to exactly one project. A request may include `?projectId=...`; when present it must match the key's project. When omitted, the key's project is used automatically.
+Every API key belongs to exactly one project. A request may include `?projectId=...`; when present it must match the key's project. When omitted, the key's project is used automatically. Event ingestion also requires the body `projectId` to match the key's project.
 
 ## Event ingestion
 
 `POST /api/v1/events` accepts the canonical NINJA TRACK vocabulary: `page_view`, `landing_view`, `button_click`, `lead`, `checkout_start`, `purchase`, `refund`, `subscription`, `download`, `login`, `lesson_started`, `lesson_completed`, `custom_event`.
 
-Required identity at the ingestion boundary: `projectId`, `eventId`, `visitorId`, `sessionId`, `eventName`, `occurredAt`.
+Required identity at the public boundary: `projectId`, `eventId`, `visitorId`, `sessionId`, `eventName`, `occurredAt`.
 
-Money is integer cents and supported currencies are BRL, USD, EUR, GBP, CAD and MXN. UTM values are bounded to 512 characters.
+Money is integer cents. Supported currencies are BRL, USD, EUR, GBP, CAD and MXN. UTM values are bounded to 512 characters and unknown top-level event fields are rejected.
 
 ## Idempotency
 
@@ -38,22 +38,38 @@ Mutating requests may send `Idempotency-Key`. The key is stored per project toge
 
 ## Response envelope
 
-Success:
+Every success and error is traceable and versioned:
 
 ```json
 {
   "data": {},
-  "requestId": "..."
+  "requestId": "...",
+  "meta": {
+    "requestId": "...",
+    "version": "v1",
+    "observedAt": "2026-09-17T12:00:00.000Z"
+  }
 }
 ```
 
-Errors use stable codes such as `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `NOT_IMPLEMENTED` and `INTERNAL_ERROR`.
+Errors use stable codes: `BAD_REQUEST`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `NOT_IMPLEMENTED` and `INTERNAL_ERROR`.
 
-## Production gates still open
+## Security controls
 
-- API key management UI and rotation UX
-- distributed rate limiting / abuse controls
-- audit trail for API actions
-- production database migration verification
-- provider and critical E2E tests
-- Creative Library persistence/API
+- API keys are server-generated, hashed with SHA-256, project-scoped, revocable and optionally expiring.
+- Scope authorization fails closed before protected reads/writes.
+- Request body size is bounded before JSON processing.
+- Browser origins are explicitly allowlisted when an `Origin` header is present.
+- Mutating requests support idempotency replay/conflict detection.
+- API actions are audited with project, key, request ID, method, resource, status and timestamp.
+- Rate limiting is enforced per API key with `429` responses and standard rate-limit headers.
+- Service-role credentials are server-only and never returned by the API.
+- Operational responses distinguish observed data from unavailable/non-implemented resources.
+
+## Stage 10 acceptance
+
+The Stage 10 CI gate covers the public contract, required event identity, currency/UTM boundaries, strict payload rejection, versioned response envelopes, API-key lifecycle/scope failures, key masking, rate-limit behavior, request-body limits and origin policy.
+
+The production API surface remains deliberately explicit: `/creatives` returns `501 NOT_IMPLEMENTED` until Creative Library persistence is available rather than inventing data.
+
+Deployment-dependent controls such as distributed rate limiting, production migration verification and provider E2E execution must be verified in the target environment before production release; they are not represented as simulated success by the application.
