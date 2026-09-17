@@ -38,5 +38,8 @@ jobs:
       - name: Stage 5 AI pipeline gate
         run: bunx vitest run src/services/stage5-ai-pipeline.test.ts
 
+      - name: Stage 6 Market Radar gate
+        run: bunx vitest run src/services/ninja-market-radar.test.ts
+
       - name: Lint
         run: bun run lint
