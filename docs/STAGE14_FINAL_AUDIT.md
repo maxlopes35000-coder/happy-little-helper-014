@@ -17,6 +17,9 @@ Stage 14 is the final evidence audit before operational review. It does not conv
 11. Security
 12. Infrastructure
 13. E2E + Production Gates
+14. NINJA SEO Auto
+15. NINJA Demand Finder
+16. NINJA Media Amplifier
 
 ## Evidence states
 
