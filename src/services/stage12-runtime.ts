@@ -60,8 +60,17 @@ export function validateRequiredEnvironment(
 }
 
 export function toSafeObservabilityEvent(event: RuntimeObservabilityEvent): RuntimeObservabilityEvent {
-  return {
-    ...event,
-    detail: event.detail ? redactSensitive(event.detail) : undefined,
+  const safeEvent: RuntimeObservabilityEvent = {
+    event: event.event,
+    requestId: event.requestId,
+    observedAt: event.observedAt,
+    environment: event.environment,
+    outcome: event.outcome,
   };
+
+  if (event.detail !== undefined) {
+    safeEvent.detail = redactSensitive(event.detail);
+  }
+
+  return safeEvent;
 }
