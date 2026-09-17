@@ -7,7 +7,9 @@ export const SECURITY_LIMITS = {
   maxApiKeyLength: 256,
 } as const;
 
+const LIVE_API_KEY_PREFIX = "ninja_live_";
 const SENSITIVE_KEY = /(password|secret|token|api[_-]?key|authorization|cookie|session|private[_-]?key|card|cvv|cvc|checkout[_-]?idempotency[_-]?key)/i;
+const SAFE_REQUEST_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 
 export function isAllowedMutationOrigin(request: Request, allowedOrigins: readonly string[]): boolean {
   const origin = request.headers.get("origin");
@@ -30,6 +32,17 @@ export function isRequestWithinSecurityLimits(request: Request): boolean {
 
 export function isSupportedApiScope(value: string): value is ApiScope {
   return ["events:write", "metrics:read", "orders:read", "campaigns:read", "attribution:read"].includes(value);
+}
+
+export function isLiveApiKey(value: string): boolean {
+  return value.startsWith(LIVE_API_KEY_PREFIX)
+    && value.length <= SECURITY_LIMITS.maxApiKeyLength
+    && /^ninja_live_[A-Za-z0-9_-]+$/.test(value);
+}
+
+export function isJsonRequest(request: Request): boolean {
+  const contentType = request.headers.get("content-type");
+  return contentType === "application/json" || contentType?.startsWith("application/json;") === true;
 }
 
 export function redactSensitive<T>(value: T): T {
@@ -58,8 +71,6 @@ export function sanitizePublicRecord<T extends Record<string, unknown>>(record: 
 
 export function safeRequestId(value: string | null | undefined): string {
   const candidate = value?.trim() ?? "";
-  if (!candidate || candidate.length > 128 || !/^[A-Za-z0-9._:-]+$/.test(candidate)) {
-    return crypto.randomUUID();
-  }
+  if (!SAFE_REQUEST_ID.test(candidate)) return crypto.randomUUID();
   return candidate;
 }
