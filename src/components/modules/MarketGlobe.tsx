@@ -37,7 +37,7 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
         <div>
           <p className="text-[10px] tracking-[.22em] text-red-300">NINJA MARKET RADAR</p>
           <h2 className="mt-1 text-xl font-semibold text-white">Globo de inteligência global</h2>
-          <p className="mt-1 text-xs text-slate-500">Renderer resiliente 2D • evidência preservada na origem</p>
+          <p className="mt-1 text-xs text-slate-500">Renderer WebGL preparado • fallback 2D preservando a evidência na origem</p>
         </div>
         <div className="flex items-center gap-2 text-[10px] text-slate-500" aria-label={`${ranked.length} oportunidades operacionais`}>
           <span className="h-2 w-2 rounded-full bg-red-400 shadow-[0_0_12px_rgba(255,26,61,.8)]" />
