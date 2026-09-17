@@ -66,3 +66,20 @@ export function demandSourcePolicy(): Record<DemandSource, "official" | "trend_o
     offer_harvester: "internal",
   };
 }
+
+
+export type DemandConnectionState = "connected" | "not_connected" | "error" | "syncing";
+export type DemandProviderStatus = { source: DemandSource; state: DemandConnectionState; checkedAt: string; detail: string };
+
+export function createDemandProviderStatus(
+  source: DemandSource,
+  state: DemandConnectionState,
+  detail: string,
+  checkedAt = new Date().toISOString(),
+): DemandProviderStatus {
+  return { source, state, detail, checkedAt };
+}
+
+export function emptyDemandOpportunity(niche: string, country: string): DemandOpportunity {
+  return buildDemandOpportunity(niche, country, [], []);
+}
