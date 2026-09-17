@@ -1,5 +1,7 @@
 export type MarketHeatLevel = "low" | "medium" | "high" | "very_high";
 
+export type MarketEvidenceStatus = "observed" | "estimated" | "demo";
+
 export type MarketOpportunity = {
   id: string;
   countryCode: string;
@@ -10,7 +12,7 @@ export type MarketOpportunity = {
   seasonalSignal?: string;
   productAngles: string[];
   formats: string[];
-  evidenceStatus: "observed" | "estimated" | "demo";
+  evidenceStatus: MarketEvidenceStatus;
   source?: string;
   sourceUrl?: string;
   updatedAt?: string;
@@ -18,10 +20,12 @@ export type MarketOpportunity = {
   evidence?: string[];
 };
 
-/** Real signals must come from persisted or explicitly sourced data. This module never fabricates measurements. */
+/** Only observed or explicitly sourced estimated signals may enter operational ranking. Demo data is never operational. */
 export function rankMarketOpportunities(items: MarketOpportunity[]): MarketOpportunity[] {
   const weight: Record<MarketHeatLevel, number> = { very_high: 4, high: 3, medium: 2, low: 1 };
-  return [...items].sort((a, b) => weight[b.heat] - weight[a.heat]);
+  return items
+    .filter((item) => item.evidenceStatus !== "demo")
+    .sort((a, b) => weight[b.heat] - weight[a.heat]);
 }
 
 export function buildProductAngles(signal: Pick<MarketOpportunity, "productAngles" | "formats">) {
