@@ -25,7 +25,8 @@ export function classifyDemandEvidence(source: DemandSource): DemandEvidenceKind
 }
 
 export function validateDemandEvidence(evidence: DemandEvidence): boolean {
-  return Number.isFinite(typeof evidence.value === "number" ? evidence.value : 0) && evidence.evidenceStatus === "OBSERVED" && !Number.isNaN(Date.parse(evidence.collectedAt));
+  const numericValue = typeof evidence.value === "number" ? evidence.value : Number(evidence.value);
+  return Number.isFinite(numericValue) && evidence.evidenceStatus === "OBSERVED" && !Number.isNaN(Date.parse(evidence.collectedAt));
 }
 
 export function splitDemandSignals(evidence: DemandEvidence[]) {
