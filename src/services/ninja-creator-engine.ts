@@ -79,7 +79,14 @@ export function createCreatorDraftJob(input: { id: string; draft: CreatorDraft; 
 
 export function markCreatorJobQueued(job: CreatorRenderJob, provider?: string): CreatorRenderJob {
   if (!validateCreatorDraft(job.draft)) throw new Error("Cannot queue invalid creator draft");
-  return { ...job, status: provider ? "queued" : "not_connected", provider, updatedAt: new Date().toISOString() };
+  const next: CreatorRenderJob = {
+    ...job,
+    status: provider ? "queued" : "not_connected",
+    updatedAt: new Date().toISOString(),
+  };
+  if (provider) next.provider = provider;
+  else delete next.provider;
+  return next;
 }
 
 export function summarizeCreatorJob(job: CreatorRenderJob): string {
