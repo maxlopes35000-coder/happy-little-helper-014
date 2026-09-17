@@ -66,5 +66,8 @@ jobs:
       - name: Stage 13 Production Gates
         run: bunx vitest run src/services/stage13-production-gates.test.ts
 
+      - name: Stage 13 E2E evidence policy gate
+        run: bunx vitest run src/services/stage13-e2e-policy.test.ts
+
       - name: Lint
         run: bun run lint
