@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { eventInputSchema, fail, ok } from "./ninja-public-api-contract";
-import { isApiKeyUsable, maskApiKey } from "./ninja-api-key-policy";
+import { apiKeysMatch, hashApiKey, isApiKeyUsable, isNinjaLiveApiKey, maskApiKey } from "./ninja-api-key-policy";
 import { checkNinjaApiRateLimit } from "./ninja-api-rate-limit";
 import { originAllowed, requestBodyWithinLimit } from "./ninja-request-security";
 
@@ -57,6 +57,17 @@ describe("Stage 10 NINJA API integrity", () => {
     expect(isApiKeyUsable({ ...active, scopes: [...active.scopes], revokedAt: "2026-09-01T00:00:00Z" }, "events:write", new Date("2026-09-02T00:00:00Z"))).toBe(false);
     expect(isApiKeyUsable({ ...active, scopes: [...active.scopes], revokedAt: "malformed" }, "events:write")).toBe(false);
     expect(isApiKeyUsable({ ...active, scopes: [...active.scopes], expiresAt: "malformed" }, "events:write")).toBe(false);
+  });
+
+  it("enforces the live API key format and hashes only the presented secret", async () => {
+    const raw = "ninja_live_0123456789abcdef";
+    expect(isNinjaLiveApiKey(raw)).toBe(true);
+    expect(isNinjaLiveApiKey("ninja_test_0123456789abcdef")).toBe(false);
+    const hash = await hashApiKey(raw);
+    expect(hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(hash).not.toContain(raw);
+    expect(await apiKeysMatch(hash, raw)).toBe(true);
+    expect(await apiKeysMatch(hash, `${raw}x`)).toBe(false);
   });
 
   it("never exposes the raw API key when masking", () => {
