@@ -10,7 +10,10 @@ describe("NINJA Market Radar", () => {
   });
   it("calculates an explainable score from supplied signals only", () => {
     const result = scoreMarketSignal({ id: "br-health", market: "BR", countryCode: "BR", demand: 90, trend: 80, competition: 30, growth: 70, evidenceStatus: "observed", source: "controlled-test", confidence: 92 });
-    expect(result.score).not.toBeNull(); expect(result.score).toBeGreaterThan(0); expect(result.source).toBe("controlled-test"); expect(result.confidence).toBe(92);
+    expect(result.score).not.toBeNull();
+    expect(result.score).toBeGreaterThan(0);
+    expect(result.source).toBe("controlled-test");
+    expect(result.confidence).toBe(92);
   });
   it("keeps evidence states separate", () => {
     const summary = summarizeRadarSignals([
@@ -18,7 +21,9 @@ describe("NINJA Market Radar", () => {
       { id: "b", market: "US", countryCode: "US", demand: 70, evidenceStatus: "estimated" },
       { id: "c", market: "PT", countryCode: "PT", demand: 60, evidenceStatus: "demo" },
     ]);
-    expect(summary.total).toBe(3); expect(summary.usable).toBe(3); expect(summary.byEvidence).toEqual({ observed: 1, estimated: 1, demo: 1 });
+    expect(summary.total).toBe(3);
+    expect(summary.usable).toBe(3);
+    expect(summary.byEvidence).toEqual({ observed: 1, estimated: 1, demo: 1 });
   });
   it("ranks opportunity signals without creating new inputs", () => {
     const ranked = rankMarketOpportunities([
@@ -37,11 +42,16 @@ describe("NINJA Market Radar", () => {
   it("expands only supplied product angles and formats", () => {
     expect(buildProductAngles({ productAngles: ["course", "template"], formats: ["digital", "bundle"] })).toHaveLength(4);
   });
-  it("marks a source stale only after its declared refresh window", () => {
+  it("marks a source stale after its declared refresh window", () => {
     expect(getMarketFreshness({ updatedAt: "2026-01-01T00:00:00Z", nextRefreshAt: "2026-01-02T00:00:00Z" })).toBe("stale");
+  });
+  it("rejects malformed freshness timestamps instead of calling them live", () => {
+    expect(getMarketFreshness({ updatedAt: "not-a-date" })).toBe("error");
+    expect(getMarketFreshness({ updatedAt: new Date().toISOString(), nextRefreshAt: "not-a-date" })).toBe("error");
   });
   it("preserves explicit sync errors and never hides them as live", () => {
     expect(getMarketFreshness({ updatedAt: new Date().toISOString(), syncStatus: "error" })).toBe("error");
     expect(getMarketFreshness({ updatedAt: new Date().toISOString(), syncStatus: "not_connected" })).toBe("not_connected");
+    expect(getMarketFreshness({ updatedAt: new Date().toISOString(), syncStatus: "syncing" })).toBe("syncing");
   });
 });
