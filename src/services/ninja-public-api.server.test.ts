@@ -14,6 +14,7 @@ describe("NINJA Public API V1 endpoint", () => {
     vi.clearAllMocks();
     process.env.SUPABASE_URL = "https://example.supabase.co";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "test-service-role";
+    process.env.NINJA_ALLOWED_ORIGINS = "";
   });
 
   it("accepts a canonical observed event and persists it", async () => {
@@ -23,7 +24,7 @@ describe("NINJA Public API V1 endpoint", () => {
       if (url.includes("tracking_events")) return new Response(JSON.stringify([{ event_id: "evt-1" }]), { status: 201 });
       return new Response("[]", { status: 200 });
     });
-    const response = await handleNinjaPublicApi(new Request("https://ninja.test/api/v1/events", { method: "POST", headers: { authorization: "Bearer ninja_live_test", "content-type": "application/json", "idempotency-key": "event-1" }, body: JSON.stringify({ projectId: "project-1", eventId: "evt-1", eventName: "purchase", occurredAt: "2026-09-15T12:00:00.000Z", visitorId: "visitor-1", sessionId: "session-1", valueCents: 1000, currency: "brl", metadata: { source: "test" } }) }), "events");
+    const response = await handleNinjaPublicApi(new Request("https://ninja.test/api/v1/events", { method: "POST", headers: { authorization: "Bearer ninja_live_test", "content-type": "application/json", "idempotency-key": "event-1" }, body: JSON.stringify({ projectId: "project-1", eventId: "evt-1", eventName: "purchase", occurredAt: "2026-09-15T12:00:00.000Z", visitorId: "visitor-1", sessionId: "session-1", valueCents: 1000, currency: "BRL", metadata: { source: "test" } }) }), "events");
     expect(response.status).toBe(201);
     const body = await response.json();
     expect(body.data).toMatchObject({ accepted: true, eventId: "evt-1", evidence: "OBSERVED" });
@@ -35,6 +36,14 @@ describe("NINJA Public API V1 endpoint", () => {
   it("rejects malformed JSON before touching persistence", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("[]", { status: 200 }));
     const response = await handleNinjaPublicApi(new Request("https://ninja.test/api/v1/events", { method: "POST", headers: { authorization: "Bearer ninja_live_test", "content-type": "application/json" }, body: "{broken" }), "events");
+    expect(response.status).toBe(400);
+    expect((await response.json()).error.code).toBe("BAD_REQUEST");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an unsupported currency at the API boundary", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("[]", { status: 200 }));
+    const response = await handleNinjaPublicApi(new Request("https://ninja.test/api/v1/events", { method: "POST", headers: { authorization: "Bearer ninja_live_test", "content-type": "application/json" }, body: JSON.stringify({ projectId: "project-1", eventId: "evt-2", eventName: "purchase", occurredAt: "2026-09-15T12:00:00.000Z", visitorId: "visitor-1", sessionId: "session-1", valueCents: 1000, currency: "JPY" }) }), "events");
     expect(response.status).toBe(400);
     expect((await response.json()).error.code).toBe("BAD_REQUEST");
     expect(fetchMock).not.toHaveBeenCalled();
