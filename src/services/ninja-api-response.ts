@@ -1,3 +1,5 @@
+export const ninjaApiVersion = "v1" as const;
+
 export type NinjaApiErrorCode =
   | "BAD_REQUEST"
   | "UNAUTHORIZED"
@@ -15,15 +17,26 @@ export type NinjaApiError = {
   details?: Record<string, unknown>;
 };
 
+export type NinjaApiMeta = {
+  requestId: string;
+  version: typeof ninjaApiVersion;
+  observedAt: string;
+};
+
 export type NinjaApiSuccess<T> = {
   data: T;
   requestId: string;
+  meta: NinjaApiMeta;
 };
 
-export type NinjaApiEnvelope<T> = NinjaApiSuccess<T> | { error: NinjaApiError };
+export type NinjaApiEnvelope<T> = NinjaApiSuccess<T> | { error: NinjaApiError; requestId: string; meta: NinjaApiMeta };
 
-export function ok<T>(data: T, requestId: string): NinjaApiSuccess<T> {
-  return { data, requestId };
+function metaFor(requestId: string, observedAt = new Date().toISOString()): NinjaApiMeta {
+  return { requestId, version: ninjaApiVersion, observedAt };
+}
+
+export function ok<T>(data: T, requestId: string, observedAt = new Date().toISOString()): NinjaApiSuccess<T> {
+  return { data, requestId, meta: metaFor(requestId, observedAt) };
 }
 
 export function fail(
@@ -31,8 +44,13 @@ export function fail(
   message: string,
   requestId: string,
   details?: Record<string, unknown>,
-): { error: NinjaApiError } {
-  return { error: { code, message, requestId, ...(details ? { details } : {}) } };
+  observedAt = new Date().toISOString(),
+): { error: NinjaApiError; requestId: string; meta: NinjaApiMeta } {
+  return {
+    error: { code, message, requestId, ...(details ? { details } : {}) },
+    requestId,
+    meta: metaFor(requestId, observedAt),
+  };
 }
 
 export function statusForError(code: NinjaApiErrorCode): number {
