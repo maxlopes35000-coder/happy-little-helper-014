@@ -82,8 +82,15 @@ export function buildSearchConsoleSubmission(url: string) {
   return { endpoint: "https://searchconsole.googleapis.com/indexing/v3/urlNotifications:publish", body: { url: absoluteHttps(url), type: "URL_UPDATED" }, note: "Solicitação oficial; não há promessa de indexação instantânea." };
 }
 
-export function buildIndexingSubmission(url: string) {
-  return buildSearchConsoleSubmission(url);
+export function buildIndexingSubmission(url: string, contentType: "JobPosting" | "BroadcastEvent" | "unsupported" = "unsupported") {
+  if (contentType === "unsupported") {
+    return {
+      allowed: false,
+      endpoint: "https://indexing.googleapis.com/v3/urlNotifications:publish",
+      note: "Google Indexing API is not a general-purpose indexing guarantee; unsupported page types remain blocked.",
+    };
+  }
+  return { allowed: true, ...buildSearchConsoleSubmission(url), contentType };
 }
 
 export function buildHreflangSet(locales: SeoLocale[]): SeoLocale[] {
