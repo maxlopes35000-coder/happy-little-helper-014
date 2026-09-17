@@ -51,3 +51,8 @@ External dependencies that cannot be exercised in the available environment rema
 ## Scope discipline
 
 Final audit work must not change unrelated application behavior. Fixes are limited to concrete gaps discovered by the audit, their tests, documentation, security controls, or directly required infrastructure wiring.
+
+
+## Growth Engine verification
+
+The final audit also covers NINJA SEO Auto, NINJA Demand Finder and NINJA Media Amplifier. Each module must preserve observed/estimated/demo semantics, official-provider boundaries, explicit external-dependency blocking, and no-spend-before-approval rules. Trend signals must never be presented as real search volume, and indexing must never be presented as guaranteed or instant.
