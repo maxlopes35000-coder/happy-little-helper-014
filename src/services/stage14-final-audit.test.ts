@@ -11,6 +11,7 @@ describe("Stage 14 final audit", () => {
     "tracking", "attribution", "commerce-checkout", "ninja-pay", "ninja-ai",
     "market-radar-globe", "ads", "crm-funnels-automations", "creator-studio",
     "ninja-api", "security", "infrastructure", "e2e-production-gates",
+    "ninja-seo-auto", "ninja-demand-finder", "ninja-media-amplifier",
   ] as const;
 
   it("requires explicit pass evidence for every audited area", () => {
