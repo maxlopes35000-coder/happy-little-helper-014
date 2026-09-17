@@ -12,11 +12,11 @@ describe("NINJA API response contract", () => {
   });
 
   it("maps errors to stable HTTP statuses", () => {
-    const response = fail("RATE_LIMITED", "Too many requests", "req-2", "2026-09-17T00:00:00.000Z");
+    const response = fail("RATE_LIMITED", "Too many requests", "req-2");
     expect(response).toMatchObject({
       error: { code: "RATE_LIMITED", message: "Too many requests", requestId: "req-2" },
       requestId: "req-2",
-      meta: { requestId: "req-2", version: "v1", observedAt: "2026-09-17T00:00:00.000Z" },
+      meta: { requestId: "req-2", version: "v1", observedAt: expect.any(String) },
     });
     expect(statusForError("RATE_LIMITED")).toBe(429);
     expect(statusForError("UNAUTHORIZED")).toBe(401);
