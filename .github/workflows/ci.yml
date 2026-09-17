@@ -51,5 +51,8 @@ jobs:
       - name: Stage 9 Creator Studio gate
         run: bunx vitest run src/services/stage9-creator.test.ts
 
+      - name: Stage 10 NINJA API gate
+        run: bunx vitest run src/services/stage10-ninja-api.test.ts
+
       - name: Lint
         run: bun run lint
