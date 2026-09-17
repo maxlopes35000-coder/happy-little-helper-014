@@ -69,6 +69,9 @@ jobs:
       - name: Stage 13 E2E evidence policy gate
         run: bunx vitest run src/services/stage13-e2e-policy.test.ts
 
+      - name: NINJA Growth Engine gate
+        run: bunx vitest run src/services/ninja-growth-engine.test.ts
+
       - name: Stage 14 Final Audit gate
         run: bunx vitest run src/services/stage14-final-audit.test.ts
 
