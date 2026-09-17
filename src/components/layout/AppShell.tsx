@@ -13,6 +13,9 @@ import {
   ShoppingCart,
   Users,
   Zap,
+  Search,
+  Megaphone,
+  Globe,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -25,6 +28,9 @@ const items = [
   ["/crm", "CRM", Users],
   ["/intelligence", "Intelligence", Bot],
   ["/radar", "Market Radar", Radar],
+  ["/seo-auto", "NINJA SEO Auto", Search],
+  ["/demand-finder", "Demand Finder", Globe],
+  ["/media-amplifier", "Media Amplifier", Megaphone],
   ["/automation", "Automação", Zap],
   ["/reports", "Relatórios", AlertTriangle],
   ["/integrations", "Integrações", Zap],
