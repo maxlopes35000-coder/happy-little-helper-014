@@ -48,5 +48,8 @@ jobs:
       - name: Stage 8 CRM automation gate
         run: bunx vitest run src/services/stage8-crm-automation.test.ts
 
+      - name: Stage 9 Creator Studio gate
+        run: bunx vitest run src/services/stage9-creator.test.ts
+
       - name: Lint
         run: bun run lint
