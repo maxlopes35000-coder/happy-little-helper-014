@@ -41,5 +41,8 @@ jobs:
       - name: Stage 6 Market Radar gate
         run: bunx vitest run src/services/ninja-market-radar.test.ts
 
+      - name: Stage 7 Ads gate
+        run: bunx vitest run src/services/stage7-ads.test.ts
+
       - name: Lint
         run: bun run lint
