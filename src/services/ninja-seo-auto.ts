@@ -69,7 +69,7 @@ export function buildSeoPage(input: SeoPageInput): SeoBuild {
     const href = absoluteHttps(locale.url);
     return '<link rel="alternate" hreflang="' + escapeHtml(locale.language + "-" + locale.country) + '" href="' + escapeHtml(href) + '" />';
   });
-  const html = "<!doctype html><html lang="" + escapeHtml(input.locale) + ""><head><title>" + escapeHtml(title) + "</title><meta name="description" content="" + escapeHtml(description) + ""/><link rel="canonical" href="" + escapeHtml(canonical) + ""/>" + alternates.join("") + "</head><body><main><h1>" + escapeHtml(input.productName) + "</h1><p>" + escapeHtml(input.description) + "</p></main></body></html>";
+  const html = `<!doctype html><html lang="${escapeHtml(input.locale)}"><head><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"/><link rel="canonical" href="${escapeHtml(canonical)}"/>${alternates.join("")}</head><body><main><h1>${escapeHtml(input.productName)}</h1><p>${escapeHtml(input.description)}</p></main></body></html>`;
   return { html, sitemapEntry: "<url><loc>" + escapeHtml(canonical) + "</loc></url>", robotsPath: "/robots.txt", hreflang: alternates, schema, warnings };
 }
 
