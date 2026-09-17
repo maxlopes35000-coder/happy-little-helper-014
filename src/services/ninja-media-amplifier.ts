@@ -27,6 +27,7 @@ export function approveAmplifierPlan(plan: AmplifierPlan): AmplifierPlan {
 
 export function activateAmplifierPlan(plan: AmplifierPlan): AmplifierPlan {
   if (plan.state !== "approved") throw new Error("Plan must be approved before activation");
+  if (plan.evidence !== "OBSERVED") throw new Error("Only observed plans can be activated");
   return { ...plan, state: "active", reason: "Campanha autorizada para execução via provedor oficial." };
 }
 
