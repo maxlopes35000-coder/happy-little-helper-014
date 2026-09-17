@@ -60,5 +60,8 @@ jobs:
       - name: Stage 12 Infrastructure gate
         run: bunx vitest run src/services/stage12-infrastructure.test.ts
 
+      - name: Stage 12 Runtime gate
+        run: bunx vitest run src/services/stage12-runtime.test.ts
+
       - name: Lint
         run: bun run lint
