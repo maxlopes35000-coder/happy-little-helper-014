@@ -2,16 +2,27 @@ export type NinjaAutomationTrigger =
   | { type: "lead_stage_changed"; from?: string; to?: string }
   | { type: "lead_score_reached"; minimumScore: number };
 
+export type NinjaAutomationCondition =
+  | { type: "score_at_least"; value: number }
+  | { type: "source_is"; value: string }
+  | { type: "stage_is"; value: string };
+
 export type NinjaAutomationAction =
   | { type: "tag"; value: string }
   | { type: "notify"; value: string }
   | { type: "move_stage"; value: string };
+
+export type NinjaAutomationWait = {
+  minutes: number;
+};
 
 export type NinjaAutomationWorkflow = {
   id: string;
   name: string;
   enabled: boolean;
   trigger: NinjaAutomationTrigger;
+  conditions?: NinjaAutomationCondition[];
+  wait?: NinjaAutomationWait;
   actions: NinjaAutomationAction[];
 };
 
@@ -20,15 +31,18 @@ export type NinjaAutomationEvent = {
   from?: string;
   to?: string;
   score?: number;
+  source?: string;
 };
 
 export type NinjaAutomationResult = {
   workflowId: string;
   matched: boolean;
+  conditionsMatched: boolean;
   actions: NinjaAutomationAction[];
+  waitMinutes: number;
 };
 
-function matches(trigger: NinjaAutomationTrigger, event: NinjaAutomationEvent): boolean {
+function matchesTrigger(trigger: NinjaAutomationTrigger, event: NinjaAutomationEvent): boolean {
   if (trigger.type !== event.type) return false;
   if (trigger.type === "lead_stage_changed") {
     return (!trigger.from || trigger.from === event.from) &&
@@ -37,31 +51,52 @@ function matches(trigger: NinjaAutomationTrigger, event: NinjaAutomationEvent): 
   return typeof event.score === "number" && event.score >= trigger.minimumScore;
 }
 
+function matchesCondition(condition: NinjaAutomationCondition, event: NinjaAutomationEvent): boolean {
+  if (condition.type === "score_at_least") {
+    return typeof event.score === "number" && event.score >= condition.value;
+  }
+  if (condition.type === "source_is") return event.source === condition.value;
+  return event.to === condition.value;
+}
+
+function conditionsPass(workflow: NinjaAutomationWorkflow, event: NinjaAutomationEvent): boolean {
+  return (workflow.conditions ?? []).every((condition) => matchesCondition(condition, event));
+}
+
 /**
- * Evaluates workflow rules only. External execution remains separate so critical
- * integrations can enforce authorization and human confirmation.
+ * Evaluates WHEN → IF → THEN → WAIT → ACTION deterministically.
+ * This function prepares intent only. It never claims that an external action ran.
  */
 export function evaluateNinjaAutomation(
   workflow: NinjaAutomationWorkflow,
   event: NinjaAutomationEvent,
 ): NinjaAutomationResult {
-  const matched = workflow.enabled && matches(workflow.trigger, event);
+  const triggerMatched = workflow.enabled && matchesTrigger(workflow.trigger, event);
+  const conditionsMatched = triggerMatched && conditionsPass(workflow, event);
+  const matched = triggerMatched && conditionsMatched;
+  const waitMinutes = workflow.wait?.minutes ?? 0;
+
   return {
     workflowId: workflow.id,
     matched,
+    conditionsMatched,
     actions: matched ? workflow.actions : [],
+    waitMinutes: matched ? waitMinutes : 0,
   };
 }
 
 export function validateNinjaWorkflow(workflow: NinjaAutomationWorkflow): boolean {
   return Boolean(
-    workflow.id &&
+    workflow.id.trim() &&
     workflow.name.trim() &&
     workflow.actions.length > 0 &&
-    workflow.trigger,
+    workflow.trigger &&
+    (!workflow.wait || Number.isFinite(workflow.wait.minutes) && workflow.wait.minutes >= 0 && workflow.wait.minutes <= 525600) &&
+    (workflow.conditions ?? []).every((condition) =>
+      condition.type === "score_at_least" ? Number.isFinite(condition.value) : condition.value.trim().length > 0,
+    ),
   );
 }
-
 
 export type NinjaAutomationExecutionContext = {
   eventId: string;
@@ -72,6 +107,7 @@ export type NinjaAutomationExecution = NinjaAutomationResult & {
   eventId: string;
   occurredAt: string;
   status: "skipped" | "prepared";
+  scheduledFor?: string;
 };
 
 export function executeNinjaAutomation(
@@ -83,11 +119,16 @@ export function executeNinjaAutomation(
     .filter(validateNinjaWorkflow)
     .map((workflow) => {
       const result = evaluateNinjaAutomation(workflow, event);
+      const occurredAt = Date.parse(context.occurredAt);
+      const scheduledFor = result.matched && result.waitMinutes > 0 && Number.isFinite(occurredAt)
+        ? new Date(occurredAt + result.waitMinutes * 60_000).toISOString()
+        : undefined;
       return {
         ...result,
         eventId: context.eventId,
         occurredAt: context.occurredAt,
         status: result.matched ? "prepared" : "skipped",
+        ...(scheduledFor ? { scheduledFor } : {}),
       };
     });
 }
