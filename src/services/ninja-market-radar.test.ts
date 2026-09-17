@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scoreMarketSignal, summarizeRadarSignals } from "./ninja-market-radar";
+import { buildProductAngles, rankMarketOpportunities } from "./ninja-market-opportunity";
 
 describe("NINJA Market Radar", () => {
   it("refuses to fabricate a score when no signal exists", () => {
@@ -9,18 +10,7 @@ describe("NINJA Market Radar", () => {
   });
 
   it("calculates an explainable score from supplied signals only", () => {
-    const result = scoreMarketSignal({
-      id: "br-health",
-      market: "BR",
-      countryCode: "BR",
-      demand: 90,
-      trend: 80,
-      competition: 30,
-      growth: 70,
-      evidenceStatus: "observed",
-      source: "controlled-test",
-      confidence: 92,
-    });
+    const result = scoreMarketSignal({ id: "br-health", market: "BR", countryCode: "BR", demand: 90, trend: 80, competition: 30, growth: 70, evidenceStatus: "observed", source: "controlled-test", confidence: 92 });
     expect(result.score).not.toBeNull();
     expect(result.score).toBeGreaterThan(0);
     expect(result.source).toBe("controlled-test");
@@ -36,5 +26,22 @@ describe("NINJA Market Radar", () => {
     expect(summary.total).toBe(3);
     expect(summary.usable).toBe(3);
     expect(summary.byEvidence).toEqual({ observed: 1, estimated: 1, demo: 1 });
+  });
+
+  it("ranks opportunity signals without creating new inputs", () => {
+    const ranked = rankMarketOpportunities([
+      { id: "low", countryCode: "BR", region: "BR", heat: "low", demandSignal: "observed", productAngles: [], formats: [], evidenceStatus: "observed" },
+      { id: "high", countryCode: "US", region: "US", heat: "high", demandSignal: "observed", productAngles: [], formats: [], evidenceStatus: "observed" },
+    ]);
+    expect(ranked.map((item) => item.id)).toEqual(["high", "low"]);
+  });
+
+  it("expands only supplied product angles and formats", () => {
+    expect(buildProductAngles({ productAngles: ["course", "template"], formats: ["digital", "bundle"] })).toEqual([
+      { angle: "course", format: "digital" },
+      { angle: "course", format: "bundle" },
+      { angle: "template", format: "digital" },
+      { angle: "template", format: "bundle" },
+    ]);
   });
 });
