@@ -20,14 +20,14 @@ export function createMetaOfferMiningProvider(config: MetaOfferMiningServerConfi
         if (!libraryId) return [];
         return [{
           libraryId,
-          pageName: typeof row.page_name === "string" ? row.page_name : undefined,
-          pageId: typeof row.page_id === "string" ? row.page_id : undefined,
+          ...(typeof row.page_name === "string" ? { pageName: row.page_name } : {}),
+          ...(typeof row.page_id === "string" ? { pageId: row.page_id } : {}),
           creativeBodies: Array.isArray(row.ad_creative_bodies) ? row.ad_creative_bodies.filter((v): v is string => typeof v === "string") : [],
           captions: Array.isArray(row.ad_creative_link_captions) ? row.ad_creative_link_captions.filter((v): v is string => typeof v === "string") : [],
           platforms: Array.isArray(row.publisher_platforms) ? row.publisher_platforms.filter((v): v is string => typeof v === "string") : [],
-          deliveryStart: typeof row.ad_delivery_start_time === "string" ? row.ad_delivery_start_time : undefined,
-          deliveryStop: typeof row.ad_delivery_stop_time === "string" ? row.ad_delivery_stop_time : undefined,
-          snapshotUrl: typeof row.ad_snapshot_url === "string" ? row.ad_snapshot_url : undefined,
+          ...(typeof row.ad_delivery_start_time === "string" ? { deliveryStart: row.ad_delivery_start_time } : {}),
+          ...(typeof row.ad_delivery_stop_time === "string" ? { deliveryStop: row.ad_delivery_stop_time } : {}),
+          ...(typeof row.ad_snapshot_url === "string" ? { snapshotUrl: row.ad_snapshot_url } : {}),
         }];
       });
     },
