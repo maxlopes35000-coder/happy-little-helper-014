@@ -54,5 +54,8 @@ jobs:
       - name: Stage 10 NINJA API gate
         run: bunx vitest run src/services/stage10-ninja-api.test.ts
 
+      - name: Stage 11 Security gate
+        run: bunx vitest run src/services/stage11-security.test.ts
+
       - name: Lint
         run: bun run lint
