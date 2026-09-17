@@ -1,5 +1,26 @@
-export type AdChannel = "meta" | "google";
+export type AdChannel = "meta" | "google" | "tiktok" | "kwai" | "pinterest" | "snapchat" | "linkedin" | "microsoft";
+export type AdEntityLevel = "campaign" | "ad_set" | "ad" | "creative";
+export type AdEntity = { id: string; providerId: string; parentId?: string; level: AdEntityLevel; channel: AdChannel; name: string; status?: string; observedAt: string; source: string };
 export type CampaignMetricSnapshot = { campaignId: string; providerCampaignId?: string; channel: AdChannel; observedAt: string; spendCents: number; impressions: number; clicks: number; conversions: number; revenueCents?: number; source?: string };
+export type NormalizedAdMetrics = CampaignMetricSnapshot & { ctr: number; cpcCents: number | null; cpmCents: number | null; cpaCents: number | null; roas: number | null; profitCents: number | null };
+
+export type AdsSyncStatus = "live" | "stale" | "syncing" | "error" | "not_connected";
+export type AdsEvidenceStatus = "observed" | "estimated" | "demo";
+export type AdsSyncMetadata = { evidenceStatus: AdsEvidenceStatus; syncStatus: AdsSyncStatus; source?: string; sourceUrl?: string; collectedAt?: string; updatedAt?: string; nextRefreshAt?: string; confidence?: number; syncError?: string };
+
+export function normalizeAdMetrics(snapshot: CampaignMetricSnapshot): NormalizedAdMetrics {
+  const { spendCents, impressions, clicks, conversions, revenueCents } = snapshot;
+  return {
+    ...snapshot,
+    ctr: impressions > 0 ? clicks / impressions : 0,
+    cpcCents: clicks > 0 ? spendCents / clicks : null,
+    cpmCents: impressions > 0 ? (spendCents / impressions) * 1000 : null,
+    cpaCents: conversions > 0 ? spendCents / conversions : null,
+    roas: revenueCents !== undefined && spendCents > 0 ? revenueCents / spendCents : null,
+    profitCents: revenueCents !== undefined ? revenueCents - spendCents : null,
+  };
+}
+
 export type GoogleAdsSyncWindow = { since: Date; until: Date };
 export function normalizeGoogleAdsSyncWindow(window: GoogleAdsSyncWindow): GoogleAdsSyncWindow { if (!(window.since instanceof Date) || !(window.until instanceof Date) || Number.isNaN(window.since.getTime()) || Number.isNaN(window.until.getTime())) throw new Error("Google Ads sync window contains an invalid date"); if (window.until < window.since) throw new Error("Google Ads sync window is invalid"); return { since: new Date(window.since.getTime()), until: new Date(window.until.getTime()) }; }
 export type GoogleAdsConnectionConfig = { developerTokenConfigured: boolean; customerIdConfigured: boolean; oauthAuthorized: boolean };
@@ -13,10 +34,12 @@ export async function syncCampaignProviders(providers: CampaignDataProvider[], s
   const snapshots: CampaignMetricSnapshot[] = []; const failures: { channel: AdChannel; error: string }[] = []; let rejectedSnapshots = 0;
   for (const result of settled) { if (result.status !== "fulfilled") continue; const validator = providers.find((provider) => provider.channel === result.value.channel)?.validateSnapshot ?? validateCampaignMetricSnapshot; const validSnapshots = result.value.snapshots.filter(validator); rejectedSnapshots += result.value.snapshots.length - validSnapshots.length; snapshots.push(...validSnapshots); if (result.value.error) failures.push({ channel: result.value.channel, error: result.value.error }); }
   const successfulChannels = [...new Set(snapshots.map((snapshot) => snapshot.channel))]; const failedChannels = [...new Set(failures.map((failure) => failure.channel))];
-  const providerHealth: Record<AdChannel, "healthy" | "failed" | "idle"> = { meta: successfulChannels.includes("meta") ? "healthy" : failedChannels.includes("meta") ? "failed" : "idle", google: successfulChannels.includes("google") ? "healthy" : failedChannels.includes("google") ? "failed" : "idle" };
+  const providerHealth = Object.fromEntries(AD_CHANNELS.map((channel) => [channel, successfulChannels.includes(channel) ? "healthy" : failedChannels.includes(channel) ? "failed" : "idle"])) as Record<AdChannel, "healthy" | "failed" | "idle">;
   const lastObservedAt = snapshots.reduce<Partial<Record<AdChannel, string>>>((latest, snapshot) => { if (!latest[snapshot.channel] || snapshot.observedAt > latest[snapshot.channel]!) latest[snapshot.channel] = snapshot.observedAt; return latest; }, {});
   return { snapshots, failures, successfulChannels, failedChannels, providerHealth, lastObservedAt, partialFailure: failures.length > 0 && successfulChannels.length > 0, rejectedSnapshots };
 }
 
 export async function checkCampaignProviderReadiness(providers: CampaignDataProvider[]) { const results: CampaignProviderReadiness[] = []; for (const provider of providers) { if (!provider.readiness) { results.push({ channel: provider.channel, configured: false, connected: false, lastError: "Readiness check not implemented" }); continue; } try { results.push(await provider.readiness()); } catch (error) { results.push({ channel: provider.channel, configured: false, connected: false, lastError: error instanceof Error ? error.message : "Readiness check failed" }); } } return results; }
 export function validateCampaignMetricSnapshot(snapshot: CampaignMetricSnapshot): boolean { return Boolean(snapshot.campaignId && snapshot.channel && !Number.isNaN(Date.parse(snapshot.observedAt)) && [snapshot.spendCents, snapshot.impressions, snapshot.clicks, snapshot.conversions].every((value) => Number.isFinite(value) && value >= 0)); }
+
+export const AD_CHANNELS: readonly AdChannel[] = ["meta", "google", "tiktok", "kwai", "pinterest", "snapchat", "linkedin", "microsoft"];
