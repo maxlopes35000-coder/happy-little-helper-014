@@ -44,5 +44,8 @@ jobs:
       - name: Stage 7 Ads gate
         run: bunx vitest run src/services/stage7-ads.test.ts
 
+      - name: Stage 8 CRM automation gate
+        run: bunx vitest run src/services/stage8-crm-automation.test.ts
+
       - name: Lint
         run: bun run lint
