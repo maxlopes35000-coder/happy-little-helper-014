@@ -27,8 +27,9 @@ export type RuntimeHealthReport = {
 const ENVIRONMENTS = ["development", "testing", "staging", "production"] as const;
 
 export function normalizeRuntimeEnvironment(value: string | undefined): RuntimeEnvironment {
-  return (ENVIRONMENTS as readonly string[]).includes(value ?? "")
-    ? (value as RuntimeEnvironment)
+  const normalized = value?.trim().toLowerCase();
+  return (ENVIRONMENTS as readonly string[]).includes(normalized ?? "")
+    ? (normalized as RuntimeEnvironment)
     : "development";
 }
 
@@ -50,9 +51,7 @@ export function validateRequiredEnvironment(
   values: Record<string, string | undefined>,
   requiredKeys: readonly string[],
 ): { valid: boolean; missing: string[] } {
-  // Local development/testing may intentionally run without production provider credentials.
   if (environment !== "production") return { valid: true, missing: [] };
-
   const missing = requiredKeys.filter((key) => {
     const value = values[key];
     return typeof value !== "string" || value.trim().length === 0;
