@@ -12,6 +12,9 @@ export const FINAL_AUDIT_AREAS = [
   "security",
   "infrastructure",
   "e2e-production-gates",
+  "ninja-seo-auto",
+  "ninja-demand-finder",
+  "ninja-media-amplifier",
 ] as const;
 
 export type FinalAuditArea = (typeof FINAL_AUDIT_AREAS)[number];
