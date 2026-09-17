@@ -36,7 +36,6 @@ export type MarketRadarResult = {
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
-/** Calculates an explainable opportunity score from supplied signals only. */
 export function scoreMarketSignal(signal: MarketSignal): MarketRadarResult {
   const factors: Array<[number | undefined, number]> = [
     [signal.demand, 0.18], [signal.trend, 0.14],
@@ -69,13 +68,15 @@ export function summarizeRadarSignals(signals: MarketSignal[]) {
   return { total: signals.length, usable: usable.length, byEvidence };
 }
 
-/** Freshness is metadata only; it never upgrades estimated/demo into observed. */
 export function getMarketFreshness(signal: Pick<MarketSignal, "collectedAt" | "updatedAt" | "nextRefreshAt" | "syncStatus">): MarketSyncStatus {
   if (signal.syncStatus === "error" || signal.syncStatus === "not_connected" || signal.syncStatus === "syncing") return signal.syncStatus;
   const timestamp = signal.updatedAt ?? signal.collectedAt;
   if (!timestamp) return "not_connected";
-  const time = Date.parse(timestamp);
-  if (!Number.isFinite(time)) return "error";
-  if (signal.nextRefreshAt && Date.now() > Date.parse(signal.nextRefreshAt)) return "stale";
+  if (!Number.isFinite(Date.parse(timestamp))) return "error";
+  if (signal.nextRefreshAt) {
+    const refresh = Date.parse(signal.nextRefreshAt);
+    if (!Number.isFinite(refresh)) return "error";
+    if (Date.now() > refresh) return "stale";
+  }
   return "live";
 }
