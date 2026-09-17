@@ -30,8 +30,26 @@ describe("Stage 8 CRM + Funnels + Automations gate", () => {
     expect(evaluateNinjaAutomation(workflow, { type: "lead_score_reached", score: 80 }).matched).toBe(true);
   });
 
+  it("supports IF conditions and WAIT scheduling", () => {
+    const conditional: NinjaAutomationWorkflow = {
+      ...workflow,
+      conditions: [
+        { type: "source_is", value: "meta" },
+        { type: "score_at_least", value: 90 },
+      ],
+      wait: { minutes: 30 },
+    };
+    expect(evaluateNinjaAutomation(conditional, { type: "lead_score_reached", score: 95, source: "google" }).matched).toBe(false);
+    const result = executeNinjaAutomation([conditional], { type: "lead_score_reached", score: 95, source: "meta" }, {
+      eventId: "evt-stage8-wait",
+      occurredAt: "2026-09-17T00:00:00Z",
+    })[0];
+    expect(result).toMatchObject({ matched: true, conditionsMatched: true, waitMinutes: 30, status: "prepared" });
+    expect(result.scheduledFor).toBe("2026-09-17T00:30:00.000Z");
+  });
+
   it("prepares deterministic actions without claiming external execution", () => {
-    const result = executeNinjaAutomation(workflow ? [workflow] : [], { type: "lead_score_reached", score: 95 }, {
+    const result = executeNinjaAutomation([workflow], { type: "lead_score_reached", score: 95 }, {
       eventId: "evt-stage8-1",
       occurredAt: "2026-09-17T00:00:00Z",
     });
