@@ -79,7 +79,8 @@ function CreatorStudioPage() {
         now: new Date().toISOString(),
         draft: { format, preset, hook, caption, clips: clips.map((clip) => ({ mediaId: clip.id, startSeconds: clip.start, endSeconds: clip.end })) },
       }).draft;
-      const saved = await saveCreatorDraft({ projectId, creatorProjectId, name: "Criativo sem título", draft });
+      const payload = creatorProjectId ? { projectId, creatorProjectId, name: "Criativo sem título", draft } : { projectId, name: "Criativo sem título", draft };
+      const saved = await saveCreatorDraft(payload);
       setCreatorProjectId(saved.id);
       setSaveState("saved");
     } catch {
