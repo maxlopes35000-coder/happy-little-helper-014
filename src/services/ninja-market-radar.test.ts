@@ -36,6 +36,14 @@ describe("NINJA Market Radar", () => {
     expect(ranked.map((item) => item.id)).toEqual(["high", "low"]);
   });
 
+  it("never promotes demo signals into the operational opportunity ranking", () => {
+    const ranked = rankMarketOpportunities([
+      { id: "demo-hot", countryCode: "XX", region: "Demo", heat: "very_high", demandSignal: "sample", productAngles: ["sample"], formats: ["sample"], evidenceStatus: "demo" },
+      { id: "estimated", countryCode: "US", region: "North America", heat: "high", demandSignal: "public source", productAngles: [], formats: [], evidenceStatus: "estimated", source: "public" },
+    ]);
+    expect(ranked.map((item) => item.id)).toEqual(["estimated"]);
+  });
+
   it("expands only supplied product angles and formats", () => {
     expect(buildProductAngles({ productAngles: ["course", "template"], formats: ["digital", "bundle"] })).toEqual([
       { angle: "course", format: "digital" },
