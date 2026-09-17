@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Captions, Film, Image as ImageIcon, Layers, Sparkles, Upload, WandSparkles } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { Captions, Film, Layers, Sparkles, Upload, WandSparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "../components/ui/PageHeader";
+import { supabase } from "../integrations/supabase/client";
+import { createCreatorDraftJob } from "../services/ninja-creator-engine";
+import { listCreatorProjects, saveCreatorDraft } from "../services/ninja-creator-persistence";
 
 type MediaItem = { id: string; name: string; url: string; type: string };
 type Clip = { id: string; name: string; start: number; end: number };
@@ -19,9 +22,39 @@ function CreatorStudioPage() {
   const [preset, setPreset] = useState("Cinematográfico");
   const [hook, setHook] = useState("Pare e veja isso antes de decidir.");
   const [clips, setClips] = useState<Clip[]>([]);
+  const [projectId, setProjectId] = useState<string>();
+  const [creatorProjectId, setCreatorProjectId] = useState<string>();
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "unavailable" | "error">("idle");
 
   const selected = media.find((item) => item.id === selectedId);
   const imageFilter = useMemo(() => `brightness(${brightness}%) contrast(${contrast}%)`, [brightness, contrast]);
+
+  useEffect(() => {
+    let active = true;
+    async function hydrate() {
+      const { data, error } = await supabase.from("projects").select("id").limit(1).maybeSingle();
+      if (!active) return;
+      if (error || !data?.id) {
+        setSaveState("unavailable");
+        return;
+      }
+      setProjectId(data.id);
+      try {
+        const projects = await listCreatorProjects(data.id);
+        const latest = projects[0];
+        if (latest && active) {
+          setCreatorProjectId(latest.id);
+          setFormat(latest.format);
+          setPreset(latest.preset);
+          setHook(latest.hook);
+        }
+      } catch {
+        if (active) setSaveState("error");
+      }
+    }
+    void hydrate();
+    return () => { active = false; };
+  }, []);
 
   function importMedia(files: FileList | null) {
     if (!files) return;
@@ -32,6 +65,26 @@ function CreatorStudioPage() {
 
   function addClip(item: MediaItem) {
     setClips((current) => current.some((clip) => clip.id === item.id) ? current : [...current, { id: item.id, name: item.name, start: 0, end: 15 }]);
+  }
+
+  async function persistDraft() {
+    if (!projectId) {
+      setSaveState("unavailable");
+      return;
+    }
+    setSaveState("saving");
+    try {
+      const draft = createCreatorDraftJob({
+        id: crypto.randomUUID(),
+        now: new Date().toISOString(),
+        draft: { format, preset, hook, caption, clips: clips.map((clip) => ({ mediaId: clip.id, startSeconds: clip.start, endSeconds: clip.end })) },
+      }).draft;
+      const saved = await saveCreatorDraft({ projectId, creatorProjectId, name: "Criativo sem título", draft });
+      setCreatorProjectId(saved.id);
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+    }
   }
 
   return <div className="space-y-6">
@@ -63,7 +116,7 @@ function CreatorStudioPage() {
     </section>
     <section className="grid gap-4 lg:grid-cols-2">
       <div className="rounded-2xl border border-white/10 bg-[#0D0F16] p-5"><div className="flex items-center gap-2"><Captions size={17} className="text-cyan-300" /><h3 className="font-semibold text-white">Legendas + Hook Lab</h3></div><textarea value={hook} onChange={(e) => setHook(e.target.value)} className="mt-4 min-h-28 w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm text-white" /><div className="mt-3 flex flex-wrap gap-2">{["Atenção", "Curiosidade", "Dor", "Transformação"].map((goal) => <button key={goal} onClick={() => setHook(goal === "Atenção" ? "Pare e veja isso antes de decidir." : goal === "Curiosidade" ? "O detalhe que quase ninguém percebe..." : goal === "Dor" ? "Ainda sofre com esse problema todos os dias?" : "Veja a transformação em poucos passos.")} className="min-h-10 rounded-xl border border-white/10 px-3 text-xs text-slate-300 hover:border-cyan-300/30">{goal}</button>)}</div></div>
-      <div className="rounded-2xl border border-white/10 bg-[#0D0F16] p-5"><div className="flex items-center gap-2"><Sparkles size={17} className="text-red-300" /><h3 className="font-semibold text-white">Handoff para campanha</h3></div><p className="mt-4 text-sm leading-6 text-slate-400">Formato <strong className="text-white">{format}</strong>, preset <strong className="text-white">{preset}</strong> e {clips.length} clipe(s) preparados. A publicação em Meta deve ocorrer por integração oficial autorizada.</p><button onClick={() => localStorage.setItem("ninja.creator.campaignDraft", JSON.stringify({ format, preset, hook, clips }))} className="mt-4 min-h-11 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black">Salvar rascunho de campanha</button></div>
+      <div className="rounded-2xl border border-white/10 bg-[#0D0F16] p-5"><div className="flex items-center gap-2"><Sparkles size={17} className="text-red-300" /><h3 className="font-semibold text-white">Handoff para campanha</h3></div><p className="mt-4 text-sm leading-6 text-slate-400">Formato <strong className="text-white">{format}</strong>, preset <strong className="text-white">{preset}</strong> e {clips.length} clipe(s) preparados. O rascunho é persistido no projeto autenticado quando disponível.</p><button onClick={() => void persistDraft()} disabled={saveState === "saving"} className="mt-4 min-h-11 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black disabled:opacity-50">{saveState === "saving" ? "Salvando…" : saveState === "saved" ? "Rascunho salvo" : "Salvar rascunho"}</button>{saveState === "unavailable" ? <p className="mt-2 text-xs text-amber-300">Projeto real não disponível nesta sessão.</p> : saveState === "error" ? <p className="mt-2 text-xs text-red-300">Não foi possível persistir o rascunho.</p> : null}</div>
     </section>
     <section className="rounded-2xl border border-red-400/15 bg-red-400/[.03] p-5"><p className="text-xs tracking-[.2em] text-red-200">RENDER / PUBLICAÇÃO</p><p className="mt-2 text-sm text-slate-400">O editor e a timeline funcionam no navegador. O render FFmpeg/server-side e a publicação automática em Meta ficam atrás das integrações de produção, para não fingir que um arquivo foi renderizado ou publicado quando ainda não foi.</p></section>
   </div>;
