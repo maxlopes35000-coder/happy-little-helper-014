@@ -25,19 +25,14 @@ describe("NINJA Market Radar", () => {
     expect(summary.usable).toBe(3);
     expect(summary.byEvidence).toEqual({ observed: 1, estimated: 1, demo: 1 });
   });
-  it("ranks opportunity signals without creating new inputs", () => {
+  it("ranks only observed opportunity signals operationally", () => {
     const ranked = rankMarketOpportunities([
+      { id: "demo-hot", countryCode: "XX", region: "Demo", heat: "very_high", demandSignal: "sample", productAngles: [], formats: [], evidenceStatus: "demo" },
+      { id: "estimated", countryCode: "US", region: "North America", heat: "high", demandSignal: "public source", productAngles: [], formats: [], evidenceStatus: "estimated", source: "public" },
       { id: "low", countryCode: "BR", region: "BR", heat: "low", demandSignal: "observed", productAngles: [], formats: [], evidenceStatus: "observed" },
-      { id: "high", countryCode: "US", region: "US", heat: "high", demandSignal: "observed", productAngles: [], formats: [], evidenceStatus: "observed" },
+      { id: "high", countryCode: "CA", region: "CA", heat: "high", demandSignal: "observed", productAngles: [], formats: [], evidenceStatus: "observed" },
     ]);
     expect(ranked.map((item) => item.id)).toEqual(["high", "low"]);
-  });
-  it("never promotes demo signals into the operational opportunity ranking", () => {
-    const ranked = rankMarketOpportunities([
-      { id: "demo-hot", countryCode: "XX", region: "Demo", heat: "very_high", demandSignal: "sample", productAngles: ["sample"], formats: ["sample"], evidenceStatus: "demo" },
-      { id: "estimated", countryCode: "US", region: "North America", heat: "high", demandSignal: "public source", productAngles: [], formats: [], evidenceStatus: "estimated", source: "public" },
-    ]);
-    expect(ranked.map((item) => item.id)).toEqual(["estimated"]);
   });
   it("expands only supplied product angles and formats", () => {
     expect(buildProductAngles({ productAngles: ["course", "template"], formats: ["digital", "bundle"] })).toHaveLength(4);
