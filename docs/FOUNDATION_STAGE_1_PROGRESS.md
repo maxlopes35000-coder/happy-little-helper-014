@@ -10,7 +10,7 @@ For the phase percentage, Green = 100%, Yellow = 50%, Red = 0%.
 
 ## Fase 1 — Foundation
 
-**Current: 62%**
+**Current: 64%**
 
 | # | Module | Status | Evidence / blocker |
 |---|---|---|---|
@@ -26,7 +26,7 @@ For the phase percentage, Green = 100%, Yellow = 50%, Red = 0%.
 | 058 | Integração Sync | 🟡 | Sync/persistence services exist; provider-level validation remains. |
 | 063 | 16 Imagens do Projeto | 🟡 | Asset descriptors exist, but the complete 16/16 package and final acceptance are not verified. |
 | 064 | Regra para Recebimento das 16 Imagens | 🟡 | Rule is documented; final 16/16 asset acceptance is pending. |
-| 065 | Asset Map | 🔴 | No verified final Asset Map artifact in the repository. |
+| 065 | Asset Map | 🟡 | Evidence-based `docs/NINJA_ASSET_MAP.md` now maps 13 repository asset descriptors; 3 of the required 16 slots remain unresolved. |
 | 066 | Animação das 16 Imagens | 🟡 | Landing animation system exists, but all required assets are not yet individually accepted/integrated. |
 | 067 | Landing Page | 🟢 | Real TanStack route and immersive shell are implemented. |
 | 068 | Design System | 🟡 | Shared UI primitives and NINJA styling exist; final system-wide visual audit remains. |
@@ -62,10 +62,11 @@ For the phase percentage, Green = 100%, Yellow = 50%, Red = 0%.
 
 - Auth provider configuration: confirmation e-mail delivery and Google OAuth.
 - Complete migration history parity between production Supabase and GitHub.
-- Full 16/16 asset receipt, Asset Map, individual integration and acceptance.
+- Full 16/16 asset receipt, individual integration and final acceptance; Asset Map structure is now present.
 - Full route-by-route visual and responsive verification.
 - Build/lint/test/E2E evidence on the current head.
 
 ## Next build slice
 
 Finish the remaining Foundation runtime gaps first. Do not advance a phase to 100% by appearance alone.
+\n## Latest foundation slice\n\n- 09e22b505 — added evidence-based Asset Map without inventing missing assets.\n- Foundation recalculated from 62% to **64%**: one red module moved to yellow because the map now exists, while unresolved assets remain explicitly pending.\n
