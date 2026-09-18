@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
 
@@ -18,7 +18,6 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,11 +32,11 @@ function AuthPage() {
     let active = true;
     void import("@/integrations/supabase/client").then(({ supabase }) =>
       supabase.auth.getSession().then(({ data }) => {
-        if (active && data.session) navigate({ to: "/onboarding", replace: true });
+        if (active && data.session) window.location.assign("/onboarding");
       }).catch(() => {})
     ).catch(() => {});
     return () => { active = false; };
-  }, [navigate]);
+  }, []);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -64,7 +63,7 @@ function AuthPage() {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
       }
-      navigate({ to: "/onboarding", replace: true });
+      window.location.assign("/onboarding");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Não foi possível continuar.");
     } finally {
@@ -173,7 +172,7 @@ function AuthPage() {
         </button>
 
         <p className="mt-6 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
-          <ShieldCheck size={13} /> Acesso protegido — <Link to="/" className="underline-offset-4 hover:underline">voltar ao site</Link>
+          <ShieldCheck size={13} /> Acesso protegido — <a href="/" className="underline-offset-4 hover:underline">voltar ao site</a>
         </p>
       </div>
     </main>
