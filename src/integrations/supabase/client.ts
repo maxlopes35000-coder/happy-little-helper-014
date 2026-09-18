@@ -40,14 +40,11 @@ function createSupabaseClient() {
     process.env['SUPABASE_PUBLISHABLE_KEY'] ||
     NINJA_PROMAX_SUPABASE_PUBLISHABLE_KEY;
 
+  // NINJA PROMAX keeps the browser client self-contained: environment variables
+  // are preferred, while the project's public Supabase configuration is the
+  // fallback. No end-user setup in Supabase is required.
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+    throw new Error('NINJA PROMAX authentication is temporarily unavailable.');
   }
 
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
