@@ -30,11 +30,12 @@ function AuthPage() {
 
   useEffect(() => {
     let active = true;
-    void import("@/integrations/supabase/client").then(({ supabase }) =>
-      supabase.auth.getSession().then(({ data }) => {
+    void import("@/integrations/supabase/client")
+      .then(({ supabase }) => supabase.auth.getSession())
+      .then(({ data }) => {
         if (active && data.session) window.location.assign("/onboarding");
-      }).catch(() => {})
-    ).catch(() => {});
+      })
+      .catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -49,10 +50,7 @@ function AuthPage() {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { full_name: name },
-          },
+          options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
         });
         if (signUpError) throw signUpError;
         if (!signUpData.session) {
@@ -73,23 +71,20 @@ function AuthPage() {
 
   const google = async () => {
     setError(null);
+    setLoading(true);
     try {
       const { supabase } = await import("@/integrations/supabase/client");
       const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin + "/onboarding" },
-    });
-    if (oauthError) {
-      setError(oauthError.message || "Não foi possível entrar com o Google.");
-      return;
-    }
-    if (data.url) {
-      window.location.assign(data.url);
-      return;
-    }
-      setError("Não foi possível iniciar o acesso com o Google.");
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/onboarding" },
+      });
+      if (oauthError) throw oauthError;
+      if (data.url) window.location.assign(data.url);
+      else setError("Não foi possível iniciar o acesso com o Google.");
     } catch (oauthError) {
       setError(oauthError instanceof Error ? oauthError.message : "Não foi possível iniciar o acesso com o Google.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -106,9 +101,7 @@ function AuthPage() {
       <div className="ninja-system-init ninja-panel w-full max-w-md rounded-2xl p-8 backdrop-blur">
         <div className="flex items-center gap-3">
           <span className="ninja-live">SISTEMA ONLINE</span>
-          <div className="grid h-11 w-11 place-items-center rounded-full border border-primary/60 bg-primary/10 font-black text-primary">
-            N
-          </div>
+          <div className="grid h-11 w-11 place-items-center rounded-full border border-primary/60 bg-primary/10 font-black text-primary">N</div>
           <div>
             <h1 className="text-lg font-semibold tracking-[.12em]">NINJA PROMAX</h1>
             <p className="text-xs text-muted-foreground">Your Digital Business Command Center</p>
@@ -116,20 +109,12 @@ function AuthPage() {
         </div>
 
         <form onSubmit={submit} className="mt-8 space-y-4">
-          {mode === "signup" && (
-            <Field label="Nome" value={name} onChange={setName} type="text" placeholder="Seu nome" required />
-          )}
+          {mode === "signup" && <Field label="Nome" value={name} onChange={setName} type="text" placeholder="Seu nome" required />}
           <Field label="E-mail" value={email} onChange={setEmail} type="email" placeholder="voce@empresa.com" required />
           <Field label="Senha" value={password} onChange={setPassword} type="password" placeholder="••••••••" required />
-
           {error && <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{error}</p>}
           {notice && <p className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-xs text-foreground">{notice}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
-          >
+          <button type="submit" disabled={loading} className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60">
             {loading && <Loader2 size={16} className="animate-spin" />}
             {mode === "signin" ? "Entrar" : "Criar conta"}
           </button>
@@ -157,17 +142,11 @@ function AuthPage() {
           </button>
         )}
 
-        <button
-          onClick={google}
-          className="ninja-action mt-3 w-full rounded-lg border border-border px-4 py-3 text-sm text-foreground transition hover:bg-accent"
-        >
+        <button type="button" onClick={google} disabled={loading} className="ninja-action mt-3 w-full rounded-lg border border-border px-4 py-3 text-sm text-foreground transition hover:bg-accent disabled:opacity-60">
           Continuar com Google
         </button>
 
-        <button
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-          className="mt-6 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
-        >
+        <button type="button" onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="mt-6 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
           {mode === "signin" ? "Ainda não tem conta? Criar conta" : "Já tem conta? Entrar"}
         </button>
 
@@ -179,14 +158,7 @@ function AuthPage() {
   );
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  type,
-  placeholder,
-  required,
-}: {
+function Field({ label, value, onChange, type, placeholder, required }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -198,7 +170,7 @@ function Field({
     <label className="block">
       <span className="text-xs text-muted-foreground">{label}</span>
       <input
-        className="mt-1 w-full rounded-lg border border-border bg-input/40 px-3 py-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:shadow-[0_0_18px_rgba(0,217,255,.12)]"
+        className="mt-1 w-full rounded-lg border border-border bg-input/40 px-3 py-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:shadow-[0_0_18px_rgba(255,0,51,.12)]"
         value={value}
         type={type}
         placeholder={placeholder}
