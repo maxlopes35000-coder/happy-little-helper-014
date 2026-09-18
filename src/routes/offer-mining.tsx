@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Activity, Database, ExternalLink, Filter, Radar, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
+import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { buildMetaAdLibraryQuery, scoreOfferCandidate, type MetaOfferCandidate } from "../services/meta-offer-mining";
 
@@ -25,7 +26,7 @@ function OfferMiningPage() {
     setQueryPreview(query.toString());
   }
 
-  return <div className="space-y-6">
+  return <AppShell><main className="ninja-system-init mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8"><div className="space-y-6">
     <PageHeader eyebrow="NINJA OFFER MINING" title="Mineração de ofertas — Meta Ad Library" description="Pesquise anúncios por filtros oficiais, organize padrões de oferta e transforme observações em hipóteses de criativo. Nenhum dado demonstrativo é tratado como dado real." />
 
     <section className="relative overflow-hidden rounded-3xl border border-cyan-400/20 bg-[#05060A] p-6 shadow-[0_0_70px_rgba(0,217,255,.08)]">
@@ -59,5 +60,5 @@ function OfferMiningPage() {
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs tracking-[.2em] text-slate-500">OFFER INTELLIGENCE</p><h2 className="mt-2 text-lg font-semibold text-white">Amostra visual do motor</h2></div><span className="rounded-full border border-amber-300/20 bg-amber-300/5 px-3 py-1 text-xs text-amber-200">DEMO — NÃO É DADO DA META</span></div>
       <div className="mt-5 grid gap-4 lg:grid-cols-2">{candidates.map((candidate) => <article key={candidate.libraryId} className="rounded-2xl border border-white/10 bg-black/20 p-5 transition hover:border-cyan-300/25"><div className="flex items-start justify-between gap-4"><div><p className="text-xs text-slate-500">{candidate.libraryId}</p><h3 className="mt-1 font-semibold text-white">{candidate.pageName}</h3></div><span className="rounded-lg border border-cyan-300/20 bg-cyan-300/5 px-2 py-1 text-xs text-cyan-200">score {candidate.score}</span></div><p className="mt-4 text-sm leading-6 text-slate-300">{candidate.creativeBodies[0]}</p><div className="mt-4 flex flex-wrap gap-2">{candidate.platforms.map((platform) => <span key={platform} className="rounded-full bg-white/5 px-2 py-1 text-[11px] text-slate-400">{platform}</span>)}</div><a href={candidate.snapshotUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs text-cyan-300">Ver referência <ExternalLink size={12} /></a></article>)}</div>
     </section>
-  </div>;
+  </div></main></AppShell>;
 }
