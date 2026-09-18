@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -18,6 +18,8 @@ import {
   Search,
   Megaphone,
   Globe,
+  Menu,
+  X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -65,6 +67,7 @@ const mobileItems = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleAction = (event: MouseEvent) => {
@@ -118,6 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link
                       key={to}
                       to={to}
+                      onClick={() => setMobileMenuOpen(false)}
                       activeProps={{ className: "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" }}
                       className="group flex items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"
                     >
@@ -141,6 +145,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <section className="min-w-0 flex-1">{children}</section>
       </div>
+
+      {mobileMenuOpen ? (
+        <div className="fixed inset-0 z-[60] bg-[#050508]/90 backdrop-blur-xl lg:hidden">
+          <div className="absolute inset-x-0 top-0 max-h-[85vh] overflow-y-auto border-b border-red-400/20 bg-[#08090e]/98 p-5 shadow-[0_20px_80px_rgba(0,0,0,.6)]">
+            <div className="mb-5 flex items-center justify-between">
+              <div><p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p><h2 className="mt-1 font-semibold text-white">COMMAND MENU</h2></div>
+              <button type="button" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20}/></button>
+            </div>
+            <div className="space-y-5">
+              {sections.map((section) => (
+                <section key={section.title}>
+                  <p className="mb-2 font-mono text-[9px] tracking-[.18em] text-slate-600">{section.title}</p>
+                  <div className="grid gap-1 sm:grid-cols-2">
+                    {section.items.map(([to, label, Icon]) => (
+                      <Link key={to} to={to} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 rounded-lg border border-white/5 px-3 py-3 text-sm text-slate-300 hover:border-red-400/20 hover:bg-red-500/[.05]">
+                        <Icon size={16} className="text-red-300"/><span>{label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <button type="button" aria-label="Abrir menu de comandos" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
+        <Menu size={20}/>
+      </button>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/20 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
