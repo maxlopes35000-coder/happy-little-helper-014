@@ -26,8 +26,6 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
-  const [bootComplete, setBootComplete] = useState(false);
-
   useEffect(() => {
     let active = true;
     void import("@/integrations/supabase/client")
@@ -36,9 +34,7 @@ function AuthPage() {
         if (active && data.session) window.location.assign("/onboarding");
       })
       .catch(() => {})
-      .finally(() => {
-        if (active) setBootComplete(true);
-      });
+      .finally(() => {});
     return () => { active = false; };
   }, []);
 
@@ -97,14 +93,6 @@ function AuthPage() {
 
   return (
     <main className="ninja-scan relative flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      {!bootComplete && (
-        <div className="ninja-boot-overlay" role="status" aria-live="polite">
-          <div className="ninja-boot-core"><span>N</span></div>
-          <p className="ninja-cyber-status">NINJA PROMAX // SYSTEM BOOT</p>
-          <div className="ninja-boot-log">CRYPTOGRAPHIC HANDSHAKE // OK<br />AUTH CORE // READY<br />WORKSPACE ROUTER // READY</div>
-          <button type="button" className="ninja-boot-skip" onClick={() => setBootComplete(true)}>PULAR BOOT</button>
-        </div>
-      )}
       <div className="ninja-system-init ninja-panel w-full max-w-md rounded-2xl p-8 backdrop-blur">
         <div className="flex items-center gap-3">
           <span className="ninja-live">SISTEMA ONLINE</span>
