@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdLibraryRouteImport } from './routes/ad-library'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -21,13 +22,17 @@ import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
 import { Route as CrmRouteImport } from './routes/crm'
 import { Route as DataRouteImport } from './routes/data'
+import { Route as DemandFinderRouteImport } from './routes/demand-finder'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
+import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
@@ -39,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdLibraryRoute = AdLibraryRouteImport.update({
+  id: '/ad-library',
+  path: '/ad-library',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
@@ -91,6 +101,11 @@ const DataRoute = DataRouteImport.update({
   path: '/data',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemandFinderRoute = DemandFinderRouteImport.update({
+  id: '/demand-finder',
+  path: '/demand-finder',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FinanceRoute = FinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
@@ -104,6 +119,11 @@ const IntegrationsRoute = IntegrationsRouteImport.update({
 const IntelligenceRoute = IntelligenceRouteImport.update({
   id: '/intelligence',
   path: '/intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaAmplifierRoute = MediaAmplifierRouteImport.update({
+  id: '/media-amplifier',
+  path: '/media-amplifier',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfferMiningRoute = OfferMiningRouteImport.update({
@@ -121,10 +141,20 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeoAutoRoute = SeoAutoRouteImport.update({
+  id: '/seo-auto',
+  path: '/seo-auto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrackRoute = TrackRouteImport.update({
   id: '/track',
   path: '/track',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
@@ -144,6 +174,7 @@ const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ad-library': typeof AdLibraryRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/auth': typeof AuthRoute
@@ -154,19 +185,24 @@ export interface FileRoutesByFullPath {
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
   '/data': typeof DataRoute
+  '/demand-finder': typeof DemandFinderRoute
   '/finance': typeof FinanceRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/media-amplifier': typeof MediaAmplifierRoute
   '/offer-mining': typeof OfferMiningRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/seo-auto': typeof SeoAutoRoute
   '/track': typeof TrackRoute
+  '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/api/v1/$': typeof ApiV1SplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ad-library': typeof AdLibraryRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/auth': typeof AuthRoute
@@ -177,13 +213,17 @@ export interface FileRoutesByTo {
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
   '/data': typeof DataRoute
+  '/demand-finder': typeof DemandFinderRoute
   '/finance': typeof FinanceRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/media-amplifier': typeof MediaAmplifierRoute
   '/offer-mining': typeof OfferMiningRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/seo-auto': typeof SeoAutoRoute
   '/track': typeof TrackRoute
+  '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/api/v1/$': typeof ApiV1SplatRoute
@@ -192,6 +232,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/ad-library': typeof AdLibraryRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/auth': typeof AuthRoute
@@ -202,13 +243,17 @@ export interface FileRoutesById {
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
   '/data': typeof DataRoute
+  '/demand-finder': typeof DemandFinderRoute
   '/finance': typeof FinanceRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/media-amplifier': typeof MediaAmplifierRoute
   '/offer-mining': typeof OfferMiningRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/seo-auto': typeof SeoAutoRoute
   '/track': typeof TrackRoute
+  '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/api/v1/$': typeof ApiV1SplatRoute
@@ -217,6 +262,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ad-library'
     | '/analytics'
     | '/api-keys'
     | '/auth'
@@ -227,19 +273,24 @@ export interface FileRouteTypes {
     | '/creator'
     | '/crm'
     | '/data'
+    | '/demand-finder'
     | '/finance'
     | '/integrations'
     | '/intelligence'
+    | '/media-amplifier'
     | '/offer-mining'
     | '/radar'
     | '/reports'
+    | '/seo-auto'
     | '/track'
+    | '/checkout'
     | '/dashboard'
     | '/onboarding'
     | '/api/v1/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ad-library'
     | '/analytics'
     | '/api-keys'
     | '/auth'
@@ -250,13 +301,17 @@ export interface FileRouteTypes {
     | '/creator'
     | '/crm'
     | '/data'
+    | '/demand-finder'
     | '/finance'
     | '/integrations'
     | '/intelligence'
+    | '/media-amplifier'
     | '/offer-mining'
     | '/radar'
     | '/reports'
+    | '/seo-auto'
     | '/track'
+    | '/checkout'
     | '/dashboard'
     | '/onboarding'
     | '/api/v1/$'
@@ -264,6 +319,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/ad-library'
     | '/analytics'
     | '/api-keys'
     | '/auth'
@@ -274,13 +330,17 @@ export interface FileRouteTypes {
     | '/creator'
     | '/crm'
     | '/data'
+    | '/demand-finder'
     | '/finance'
     | '/integrations'
     | '/intelligence'
+    | '/media-amplifier'
     | '/offer-mining'
     | '/radar'
     | '/reports'
+    | '/seo-auto'
     | '/track'
+    | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/api/v1/$'
@@ -289,6 +349,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdLibraryRoute: typeof AdLibraryRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
   AuthRoute: typeof AuthRoute
@@ -299,12 +360,15 @@ export interface RootRouteChildren {
   CreatorRoute: typeof CreatorRoute
   CrmRoute: typeof CrmRoute
   DataRoute: typeof DataRoute
+  DemandFinderRoute: typeof DemandFinderRoute
   FinanceRoute: typeof FinanceRoute
   IntegrationsRoute: typeof IntegrationsRoute
   IntelligenceRoute: typeof IntelligenceRoute
+  MediaAmplifierRoute: typeof MediaAmplifierRoute
   OfferMiningRoute: typeof OfferMiningRoute
   RadarRoute: typeof RadarRoute
   ReportsRoute: typeof ReportsRoute
+  SeoAutoRoute: typeof SeoAutoRoute
   TrackRoute: typeof TrackRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
 }
@@ -323,6 +387,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ad-library': {
+      id: '/ad-library'
+      path: '/ad-library'
+      fullPath: '/ad-library'
+      preLoaderRoute: typeof AdLibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analytics': {
@@ -395,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demand-finder': {
+      id: '/demand-finder'
+      path: '/demand-finder'
+      fullPath: '/demand-finder'
+      preLoaderRoute: typeof DemandFinderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/finance': {
       id: '/finance'
       path: '/finance'
@@ -414,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: '/intelligence'
       fullPath: '/intelligence'
       preLoaderRoute: typeof IntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media-amplifier': {
+      id: '/media-amplifier'
+      path: '/media-amplifier'
+      fullPath: '/media-amplifier'
+      preLoaderRoute: typeof MediaAmplifierRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offer-mining': {
@@ -437,12 +522,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/seo-auto': {
+      id: '/seo-auto'
+      path: '/seo-auto'
+      fullPath: '/seo-auto'
+      preLoaderRoute: typeof SeoAutoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/track': {
       id: '/track'
       path: '/track'
       fullPath: '/track'
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/checkout': {
+      id: '/_authenticated/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof AuthenticatedCheckoutRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
@@ -469,11 +568,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCheckoutRoute: typeof AuthenticatedCheckoutRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCheckoutRoute: AuthenticatedCheckoutRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
 }
@@ -484,6 +585,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdLibraryRoute: AdLibraryRoute,
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,
   AuthRoute: AuthRoute,
@@ -494,12 +596,15 @@ const rootRouteChildren: RootRouteChildren = {
   CreatorRoute: CreatorRoute,
   CrmRoute: CrmRoute,
   DataRoute: DataRoute,
+  DemandFinderRoute: DemandFinderRoute,
   FinanceRoute: FinanceRoute,
   IntegrationsRoute: IntegrationsRoute,
   IntelligenceRoute: IntelligenceRoute,
+  MediaAmplifierRoute: MediaAmplifierRoute,
   OfferMiningRoute: OfferMiningRoute,
   RadarRoute: RadarRoute,
   ReportsRoute: ReportsRoute,
+  SeoAutoRoute: SeoAutoRoute,
   TrackRoute: TrackRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
 }
