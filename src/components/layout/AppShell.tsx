@@ -20,22 +20,36 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-const items = [
-  ["/dashboard", "Command Center", LayoutDashboard],
-  ["/track", "NINJA Track", Activity],
-  ["/data", "NINJA Data", Database],
-  ["/campaigns", "Campanhas", Funnel],
-  ["/commerce", "Commerce", ShoppingCart],
-  ["/crm", "CRM", Users],
-  ["/intelligence", "Intelligence", Bot],
-  ["/radar", "Market Radar", Radar],
-  ["/seo-auto", "NINJA SEO Auto", Search],
-  ["/demand-finder", "Demand Finder", Globe],
-  ["/media-amplifier", "Media Amplifier", Megaphone],
-  ["/automation", "Automação", Zap],
-  ["/reports", "Relatórios", AlertTriangle],
-  ["/integrations", "Integrações", Zap],
-  ["/core", "NINJA Core", ShieldCheck],
+const sections = [
+  { title: "VENDAS / FINANCEIRO", items: [
+    ["/dashboard", "Command Center", LayoutDashboard],
+    ["/commerce", "Commerce", ShoppingCart],
+    ["/checkout", "Checkout / Ninja Pay", ShoppingCart],
+    ["/crm", "CRM", Users],
+    ["/reports", "NINJA Profit / Relatórios", AlertTriangle],
+  ] },
+  { title: "INTELIGÊNCIA DE MERCADO", items: [
+    ["/intelligence", "Intelligence / NINJA AI", Bot],
+    ["/radar", "Global Globe / Market Radar", Radar],
+    ["/offer-mining", "Radar de Ofertas", Globe],
+    ["/demand-finder", "NINJA Demand Finder", Globe],
+  ] },
+  { title: "CRIAÇÃO", items: [
+    ["/creator", "NINJA Creator Studio", Zap],
+    ["/ad-library", "Biblioteca de Criativos", Search],
+    ["/seo-auto", "NINJA SEO Auto", Search],
+  ] },
+  { title: "DISTRIBUIÇÃO / TRÁFEGO", items: [
+    ["/track", "NINJA Track", Activity],
+    ["/data", "NINJA Data", Database],
+    ["/campaigns", "Ads / Campanhas", Funnel],
+    ["/automation", "Distribution / Automação", Zap],
+    ["/media-amplifier", "NINJA Media Amplifier", Megaphone],
+  ] },
+  { title: "CONFIGURAÇÕES / INTEGRAÇÕES", items: [
+    ["/integrations", "Plugins / Integrações", Zap],
+    ["/core", "Conta / Organização / RBAC", ShieldCheck],
+  ] },
 ] as const;
 
 const mobileItems = [
@@ -93,18 +107,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <p className="mb-2 mt-6 px-3 font-mono text-[9px] tracking-[.22em] text-slate-600">COMMAND MODULES</p>
-          <nav className="space-y-1">
-            {items.map(([to, label, Icon]) => (
-              <Link
-                key={to}
-                to={to}
-                activeProps={{ className: "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" }}
-                className="group flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"
-              >
-                <Icon size={17} className="transition group-hover:text-red-200" />
-                <span>{label}</span>
-              </Link>
+          <nav className="mt-6 space-y-5">
+            {sections.map((section) => (
+              <section key={section.title}>
+                <p className="mb-2 px-3 font-mono text-[9px] tracking-[.18em] text-slate-600">{section.title}</p>
+                <div className="space-y-1">
+                  {section.items.map(([to, label, Icon]) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      activeProps={{ className: "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" }}
+                      className="group flex items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"
+                    >
+                      <Icon size={16} className="transition group-hover:text-red-200" />
+                      <span>{label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
             ))}
           </nav>
 
