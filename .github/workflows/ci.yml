@@ -39,6 +39,9 @@ jobs:
       - name: Stage 5 AI pipeline gate
         run: bunx vitest run src/services/stage5-ai-pipeline.test.ts
 
+      - name: Stage 5 NINJA AI Mentor gate
+        run: bunx vitest run src/services/ninja-ai-mentor.test.ts
+
       - name: Stage 6 Market Radar gate
         run: bunx vitest run src/services/ninja-market-radar.test.ts
 
