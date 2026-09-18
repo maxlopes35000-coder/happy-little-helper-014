@@ -79,14 +79,27 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
     resize();
     draw();
     window.addEventListener("resize", resize);
-    const reveal = () => {\n      const nodes = document.querySelectorAll<HTMLElement>("[data-ninja-reveal]");\n      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {\n        if (entry.isIntersecting) entry.target.classList.add("ninja-revealed");\n      }), { threshold: 0.12 });\n      nodes.forEach((node) => observer.observe(node));\n      return observer;\n    };\n    const observer = reveal();
+
+    const nodes = document.querySelectorAll<HTMLElement>("[data-ninja-reveal]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("ninja-revealed");
+        });
+      },
+      { threshold: 0.12 },
+    );
+    nodes.forEach((node) => observer.observe(node));
+
     const scroll = () => {
       const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       document.documentElement.style.setProperty("--ninja-scroll-progress", `${window.scrollY / max}`);
     };
+
     window.addEventListener("scroll", scroll, { passive: true });
     if (!reducedMotion) window.addEventListener("pointermove", move, { passive: true });
     scroll();
+
     return () => {
       cancelAnimationFrame(animation);
       window.removeEventListener("resize", resize);
