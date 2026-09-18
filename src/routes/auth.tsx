@@ -73,14 +73,13 @@ function AuthPage() {
     setError(null);
     setLoading(true);
     try {
-      const { supabase } = await import("@/integrations/supabase/client");
-      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin + "/onboarding" },
+      const { lovable } = await import("@/integrations/lovable");
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
       });
-      if (oauthError) throw oauthError;
-      if (data.url) window.location.assign(data.url);
-      else setError("Não foi possível iniciar o acesso com o Google.");
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      window.location.assign("/onboarding");
     } catch (oauthError) {
       setError(oauthError instanceof Error ? oauthError.message : "Não foi possível iniciar o acesso com o Google.");
     } finally {

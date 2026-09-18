@@ -143,6 +143,66 @@ export type Database = {
           },
         ]
       }
+      daily_metrics: {
+        Row: {
+          campaign_id: string
+          channel: string
+          clicks: number
+          conversions: number
+          created_at: string
+          id: string
+          impressions: number
+          metric_date: string
+          project_id: string
+          revenue_cents: number | null
+          source_observed_at: string
+          spend_cents: number
+        }
+        Insert: {
+          campaign_id: string
+          channel: string
+          clicks?: number
+          conversions?: number
+          created_at?: string
+          id?: string
+          impressions?: number
+          metric_date: string
+          project_id: string
+          revenue_cents?: number | null
+          source_observed_at: string
+          spend_cents?: number
+        }
+        Update: {
+          campaign_id?: string
+          channel?: string
+          clicks?: number
+          conversions?: number
+          created_at?: string
+          id?: string
+          impressions?: number
+          metric_date?: string
+          project_id?: string
+          revenue_cents?: number | null
+          source_observed_at?: string
+          spend_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_metrics_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_metrics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integrations: {
         Row: {
           category: string
@@ -184,6 +244,44 @@ export type Database = {
           },
         ]
       }
+      onboarding_progress: {
+        Row: {
+          completed: boolean
+          created_at: string
+          current_step: number
+          data: Json
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          current_step?: number
+          data?: Json
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          current_step?: number
+          data?: Json
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "onboarding_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           amount_cents: number
@@ -194,8 +292,10 @@ export type Database = {
           data_kind: Database["public"]["Enums"]["data_kind"]
           fee_cents: number
           id: string
+          payment_provider: string | null
           product_id: string | null
           project_id: string
+          provider_payment_id: string | null
           status: string
           utm_campaign: string | null
           utm_content: string | null
@@ -212,8 +312,10 @@ export type Database = {
           data_kind?: Database["public"]["Enums"]["data_kind"]
           fee_cents?: number
           id?: string
+          payment_provider?: string | null
           product_id?: string | null
           project_id: string
+          provider_payment_id?: string | null
           status?: string
           utm_campaign?: string | null
           utm_content?: string | null
@@ -230,8 +332,10 @@ export type Database = {
           data_kind?: Database["public"]["Enums"]["data_kind"]
           fee_cents?: number
           id?: string
+          payment_provider?: string | null
           product_id?: string | null
           project_id?: string
+          provider_payment_id?: string | null
           status?: string
           utm_campaign?: string | null
           utm_content?: string | null
@@ -320,6 +424,36 @@ export type Database = {
           id?: string
           name?: string
           owner_id?: string
+        }
+        Relationships: []
+      }
+      payment_webhook_events: {
+        Row: {
+          id: string
+          payload: Json
+          processed_at: string | null
+          provider: string
+          provider_event_id: string
+          received_at: string
+          status: string
+        }
+        Insert: {
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider: string
+          provider_event_id: string
+          received_at?: string
+          status?: string
+        }
+        Update: {
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider?: string
+          provider_event_id?: string
+          received_at?: string
+          status?: string
         }
         Relationships: []
       }
