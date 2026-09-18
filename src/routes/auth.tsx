@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -31,9 +30,13 @@ function AuthPage() {
   const [bootComplete, setBootComplete] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/onboarding", replace: true });
-    });
+    let active = true;
+    void import("@/integrations/supabase/client").then(({ supabase }) =>
+      supabase.auth.getSession().then(({ data }) => {
+        if (active && data.session) navigate({ to: "/onboarding", replace: true });
+      }).catch(() => {})
+    ).catch(() => {});
+    return () => { active = false; };
   }, [navigate]);
 
   const submit = async (event: React.FormEvent) => {
@@ -42,6 +45,7 @@ function AuthPage() {
     setError(null);
     setNotice(null);
     try {
+      const { supabase } = await import("@/integrations/supabase/client");
       if (mode === "signup") {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
@@ -70,7 +74,9 @@ function AuthPage() {
 
   const google = async () => {
     setError(null);
-    const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: window.location.origin + "/onboarding" },
     });
@@ -82,7 +88,10 @@ function AuthPage() {
       window.location.assign(data.url);
       return;
     }
-    setError("Não foi possível iniciar o acesso com o Google.");
+      setError("Não foi possível iniciar o acesso com o Google.");
+    } catch (oauthError) {
+      setError(oauthError instanceof Error ? oauthError.message : "Não foi possível iniciar o acesso com o Google.");
+    }
   };
 
   return (
@@ -133,9 +142,15 @@ function AuthPage() {
             disabled={loading || resetting || !email.trim()}
             onClick={async () => {
               setError(null); setNotice(null); setResetting(true);
-              const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/auth" });
-              if (error) setError(error.message); else setNotice("Enviamos as instruções de recuperação para seu e-mail.");
-              setResetting(false);
+              try {
+                const { supabase } = await import("@/integrations/supabase/client");
+                const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/auth" });
+                if (error) setError(error.message); else setNotice("Enviamos as instruções de recuperação para seu e-mail.");
+              } catch (resetError) {
+                setError(resetError instanceof Error ? resetError.message : "Não foi possível iniciar a recuperação.");
+              } finally {
+                setResetting(false);
+              }
             }}
             className="w-full text-right text-xs text-muted-foreground underline-offset-4 hover:underline disabled:opacity-50"
           >
