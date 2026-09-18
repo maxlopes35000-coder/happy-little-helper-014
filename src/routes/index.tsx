@@ -72,7 +72,7 @@ function Landing() {
         </header>
 
         <main>
-          <section id="sistema" className="relative min-h-[780px] overflow-hidden ninja-hero">
+          <section id="sistema" data-ninja-reveal className="relative min-h-[780px] overflow-hidden ninja-hero">
             <img src={heroAsset.url} alt="Central de comando NINJA PROMAX" className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-screen" />
             <div className="ninja-hero-vignette" />
             <div className="ninja-hero-grid" />
@@ -98,29 +98,29 @@ function Landing() {
             </div>
           </section>
 
-          <section className="ninja-marquee" aria-label="NINJA PROMAX capabilities"><div>TRACKING ✦ ATTRIBUTION ✦ COMMERCE ✦ PROFIT ✦ MARKET RADAR ✦ AI ✦ SHIELD ✦ AUTOMATION ✦</div></section>
+          <section data-ninja-reveal className="ninja-marquee" aria-label="NINJA PROMAX capabilities"><div>TRACKING ✦ ATTRIBUTION ✦ COMMERCE ✦ PROFIT ✦ MARKET RADAR ✦ AI ✦ SHIELD ✦ AUTOMATION ✦</div></section>
 
-          <section className="border-y border-border bg-card/30" id="arquitetura">
+          <section data-ninja-reveal className="border-y border-border bg-card/30" id="arquitetura">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
               <div className="ninja-section-copy"><div className="ninja-kicker">01 // ARCHITECTURE</div><h2>Uma máquina digital, não apenas um dashboard.</h2><p>Tráfego → tracking → dados → atribuição → analytics → inteligência → ação → resultado. Cada camada sabe de onde veio o dado e qual é a sua confiança.</p><div className="ninja-data-line"><span /><span /><span /><span /><span /><b>PIPELINE ACTIVE</b></div></div>
               <div className="ninja-image-frame"><img src={operatorAsset.url} alt="Operador no command center" loading="lazy" /><div className="ninja-image-hud">NINJA // OPERATOR VIEW<br /><span>SECURE CHANNEL</span></div></div>
             </div>
           </section>
 
-          <section id="recursos" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+          <section id="recursos" data-ninja-reveal className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
             <div className="ninja-section-head"><div><div className="ninja-kicker">02 // SYSTEM MODULES</div><h2>Todos os instrumentos. Uma linguagem visual.</h2></div><span className="ninja-index">08 MODULES</span></div>
             <div className="mt-10 grid gap-px overflow-hidden border border-border bg-border md:grid-cols-2 lg:grid-cols-4">
               {features.map(([Icon, title, description], index) => <article key={title} className="ninja-module-card"><span className="ninja-module-index">0{index + 1}</span><Icon className="text-primary" size={21} /><h3>{title}</h3><p>{description}</p><span className="ninja-module-arrow">↗</span></article>)}
             </div>
           </section>
 
-          <section className="mx-auto max-w-7xl space-y-12 px-4 pb-20 sm:px-6">
+          <section data-ninja-reveal className="mx-auto max-w-7xl space-y-12 px-4 pb-20 sm:px-6">
             {showcase.map(([url, title, text], index) => <article key={title} className={`ninja-showcase ${index % 2 ? "md:[&>img]:order-2" : ""}`}><div className="ninja-image-frame"><img src={url} alt={`Visão do módulo ${title}`} loading="lazy" /><span className="ninja-frame-code">NPMX // {String(index + 1).padStart(2, "0")}</span></div><div className="ninja-showcase-copy"><div className="ninja-kicker">MODULE {String(index + 1).padStart(2, "0")}</div><h2>{title}</h2><p>{text}</p><div className="ninja-detail-line">SYSTEM DETAIL <span>────────────────</span> ACTIVE</div></div></article>)}
           </section>
 
-          <section className="border-y border-border bg-card/40"><div className="mx-auto grid max-w-7xl gap-px bg-border px-4 py-20 sm:px-6 md:grid-cols-3"><Highlight icon={<Globe2 size={18} />} title="RADAR GLOBAL" text="Mercados, nichos, calor e oportunidades com fonte, data e confiança." /><Highlight icon={<Lock size={18} />} title="NINJA SHIELD" text="Permissões, auditoria e confirmação para ações críticas." /><Highlight icon={<LineChart size={18} />} title="PROFIT ENGINE" text="Receita menos taxas, mídia, comissões, reembolsos e custos reais." /></div></section>
+          <section data-ninja-reveal className="border-y border-border bg-card/40"><div className="mx-auto grid max-w-7xl gap-px bg-border px-4 py-20 sm:px-6 md:grid-cols-3"><Highlight icon={<Globe2 size={18} />} title="RADAR GLOBAL" text="Mercados, nichos, calor e oportunidades com fonte, data e confiança." /><Highlight icon={<Lock size={18} />} title="NINJA SHIELD" text="Permissões, auditoria e confirmação para ações críticas." /><Highlight icon={<LineChart size={18} />} title="PROFIT ENGINE" text="Receita menos taxas, mídia, comissões, reembolsos e custos reais." /></div></section>
 
-          <section className="ninja-final-cta"><div className="ninja-final-grid" /><div className="relative mx-auto max-w-4xl px-4 py-28 text-center"><div className="ninja-kicker justify-center">03 // TAKE CONTROL</div><h2>Entre no sistema.<br /><em>Assuma o comando.</em></h2><p>Uma experiência digital feita para parecer menos uma ferramenta e mais uma central operacional do futuro.</p><Link to="/auth" className="ninja-button ninja-button-primary ninja-button-large">ATIVAR ACESSO <span>↗</span></Link></div></section>
+          <section data-ninja-reveal className="ninja-final-cta"><div className="ninja-final-grid" /><div className="relative mx-auto max-w-4xl px-4 py-28 text-center"><div className="ninja-kicker justify-center">03 // TAKE CONTROL</div><h2>Entre no sistema.<br /><em>Assuma o comando.</em></h2><p>Uma experiência digital feita para parecer menos uma ferramenta e mais uma central operacional do futuro.</p><Link to="/auth" className="ninja-button ninja-button-primary ninja-button-large">ATIVAR ACESSO <span>↗</span></Link></div></section>
         </main>
         <footer className="border-t border-border py-10 text-center text-xs tracking-[.2em] text-muted-foreground">NINJA PROMAX // DIGITAL BUSINESS COMMAND CENTER // SYSTEM ONLINE</footer>
       </div>
