@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Cloud, Code2, Github, KeyRound, PlugZap, Sparkles } from "lucide-react";
+import { Cloud, Github, KeyRound, PlugZap, Sparkles } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 
