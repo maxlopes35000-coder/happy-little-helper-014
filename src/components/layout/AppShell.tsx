@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -49,6 +50,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  useEffect(() => {
+    const handleAction = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const action = target?.closest("button, a, [role='button']") as HTMLElement | null;
+      if (!action) return;
+      action.classList.remove("ninja-action-hit");
+      void action.offsetWidth;
+      action.classList.add("ninja-action-hit");
+    };
+    document.addEventListener("click", handleAction, { passive: true });
+    return () => document.removeEventListener("click", handleAction);
+  }, []);
+
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -57,24 +71,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#05060A] pb-20 text-slate-100 lg:pb-0">
-      <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(230,57,70,.12),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(0,217,255,.06),transparent_24%),linear-gradient(rgba(255,255,255,.016)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.016)_1px,transparent_1px)] [background-size:auto,auto,42px_42px,42px_42px]" />
+    <div className="min-h-screen overflow-hidden bg-[#050508] pb-20 text-slate-100 lg:pb-0 ninja-app-shell">\n      <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />\n      <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />\n      <div className="ninja-laser-sweep" aria-hidden="true" />
+      <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(230,57,70,.12),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(255,0,51,.055),transparent_24%),linear-gradient(rgba(255,255,255,.016)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.016)_1px,transparent_1px)] [background-size:auto,auto,42px_42px,42px_42px]" />
 
       <div className="relative flex min-h-screen">
-        <aside className="hidden w-72 shrink-0 border-r border-white/10 bg-[#08090e]/85 p-5 backdrop-blur-xl lg:block">
+        <aside className="hidden w-72 shrink-0 border-r border-red-400/15 bg-[#08090e]/92 p-5 backdrop-blur-xl lg:block">
           <div className="border-b border-white/8 px-2 pb-5 pt-3">
             <div className="flex items-center gap-3">
               <div className="relative grid h-11 w-11 place-items-center rounded-xl border border-red-400/55 bg-gradient-to-br from-red-500/20 to-cyan-400/5 font-black text-red-200 shadow-[0_0_34px_rgba(230,57,70,.22)]">
                 <span className="text-lg">N</span>
-                <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#00D9FF]" />
+                <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 shadow-[0_0_12px_#FF0033]" />
               </div>
               <div className="min-w-0">
                 <b className="block truncate tracking-[.13em]">NINJA PROMAX</b>
                 <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">DIGITAL BUSINESS OS</p>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-cyan-300/10 bg-cyan-300/[.03] px-3 py-2">
-              <span className="flex items-center gap-2 font-mono text-[9px] tracking-[.18em] text-cyan-200/80"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-300" />SYSTEM ONLINE</span>
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-red-400/10 bg-red-500/[.025] px-3 py-2">
+              <span className="flex items-center gap-2 font-mono text-[9px] tracking-[.18em] text-red-200/80"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />SYSTEM ONLINE</span>
               <span className="font-mono text-[9px] text-slate-600">PROMAX/OS</span>
             </div>
           </div>
@@ -85,10 +99,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={to}
                 to={to}
-                activeProps={{ className: "border-red-400/30 bg-gradient-to-r from-red-500/[.10] to-cyan-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" }}
-                className="group flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-sm text-slate-400 transition hover:border-cyan-300/15 hover:bg-white/[.025] hover:text-white"
+                activeProps={{ className: "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" }}
+                className="group flex items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"
               >
-                <Icon size={17} className="transition group-hover:text-cyan-200" />
+                <Icon size={17} className="transition group-hover:text-red-200" />
                 <span>{label}</span>
               </Link>
             ))}
@@ -96,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <button
             onClick={signOut}
-            className="mt-8 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/30 hover:bg-red-500/[.04] hover:text-white"
+            className="mt-8 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/40 hover:bg-red-500/[.04] hover:text-white"
           >
             <LogOut size={17} />
             Sair da conta
@@ -106,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <section className="min-w-0 flex-1">{children}</section>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/15 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/20 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
           {mobileItems.map(([to, label, Icon]) => (
             <Link
