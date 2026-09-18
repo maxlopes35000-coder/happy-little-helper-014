@@ -13,6 +13,7 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
     let animation = 0;
     let pointerX = 0.5;
     let pointerY = 0.38;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -72,7 +73,7 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
         context.fillRect(x, 0, 1, height);
       }
 
-      animation = requestAnimationFrame(draw);
+      if (!reducedMotion) animation = requestAnimationFrame(draw);
     };
 
     resize();
@@ -84,7 +85,7 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       document.documentElement.style.setProperty("--ninja-scroll-progress", `${window.scrollY / max}`);
     };
     window.addEventListener("scroll", scroll, { passive: true });
-    window.addEventListener("pointermove", move, { passive: true });
+    if (!reducedMotion) window.addEventListener("pointermove", move, { passive: true });
     scroll();
     return () => {
       cancelAnimationFrame(animation);
