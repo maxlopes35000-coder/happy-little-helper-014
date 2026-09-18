@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Users,
+  CircleDollarSign,
   Zap,
   Search,
   Megaphone,
@@ -26,7 +27,8 @@ const sections = [
     ["/commerce", "Commerce", ShoppingCart],
     ["/checkout", "Checkout / Ninja Pay", ShoppingCart],
     ["/crm", "CRM", Users],
-    ["/reports", "NINJA Profit / Relatórios", AlertTriangle],
+    ["/finance", "NINJA Profit", CircleDollarSign],
+    ["/reports", "Relatórios", AlertTriangle],
   ] },
   { title: "INTELIGÊNCIA DE MERCADO", items: [
     ["/intelligence", "Intelligence / NINJA AI", Bot],
