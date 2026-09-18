@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside className="hidden w-72 shrink-0 border-r border-red-400/15 bg-[#08090e]/92 p-5 backdrop-blur-xl lg:block">
           <div className="border-b border-white/8 px-2 pb-5 pt-3">
             <div className="flex items-center gap-3">
-              <div className="relative grid h-11 w-11 place-items-center rounded-xl border border-red-400/55 bg-gradient-to-br from-red-500/20 to-cyan-400/5 font-black text-red-200 shadow-[0_0_34px_rgba(230,57,70,.22)]">
+              <div className="relative grid h-11 w-11 place-items-center rounded-xl border border-red-400/55 bg-gradient-to-br from-red-500/20 to-red-950/10 font-black text-red-200 shadow-[0_0_34px_rgba(230,57,70,.22)]">
                 <span className="text-lg">N</span>
                 <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 shadow-[0_0_12px_#FF0033]" />
               </div>
