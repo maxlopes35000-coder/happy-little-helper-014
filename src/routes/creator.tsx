@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Captions, Film, Layers, Sparkles, Upload, WandSparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { supabase } from "../integrations/supabase/client";
 import { createCreatorDraftJob } from "../services/ninja-creator-engine";
@@ -88,7 +89,7 @@ function CreatorStudioPage() {
     }
   }
 
-  return <div className="space-y-6">
+  return <AppShell><main className="ninja-system-init mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8"><div className="space-y-6">
     <PageHeader eyebrow="NINJA CREATOR STUDIO" title="Editor de anúncios — vídeo + imagem + campanha" description="Workspace visual para montar criativos, ajustar cortes, legendas e formatos de campanha. Render final e publicação dependem de serviços autorizados." />
     <section className="relative overflow-hidden rounded-3xl border border-red-500/20 bg-[#05060A] p-6 shadow-[0_0_90px_rgba(230,57,70,.08)]">
       <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_20%_20%,rgba(230,57,70,.16),transparent_30%),radial-gradient(circle_at_80%_30%,rgba(255,0,51,.08),transparent_28%),linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] [background-size:auto,auto,36px_36px,36px_36px]" />
@@ -120,5 +121,5 @@ function CreatorStudioPage() {
       <div className="rounded-2xl border border-white/10 bg-[#0D0F16] p-5"><div className="flex items-center gap-2"><Sparkles size={17} className="text-red-300" /><h3 className="font-semibold text-white">Handoff para campanha</h3></div><p className="mt-4 text-sm leading-6 text-slate-400">Formato <strong className="text-white">{format}</strong>, preset <strong className="text-white">{preset}</strong> e {clips.length} clipe(s) preparados. O rascunho é persistido no projeto autenticado quando disponível.</p><button onClick={() => void persistDraft()} disabled={saveState === "saving"} className="mt-4 min-h-11 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-black disabled:opacity-50">{saveState === "saving" ? "Salvando…" : saveState === "saved" ? "Rascunho salvo" : "Salvar rascunho"}</button>{saveState === "unavailable" ? <p className="mt-2 text-xs text-amber-300">Projeto real não disponível nesta sessão.</p> : saveState === "error" ? <p className="mt-2 text-xs text-red-300">Não foi possível persistir o rascunho.</p> : null}</div>
     </section>
     <section className="rounded-2xl border border-red-400/15 bg-red-400/[.03] p-5"><p className="text-xs tracking-[.2em] text-red-200">RENDER / PUBLICAÇÃO</p><p className="mt-2 text-sm text-slate-400">O editor e a timeline funcionam no navegador. O render FFmpeg/server-side e a publicação automática em Meta ficam atrás das integrações de produção, para não fingir que um arquivo foi renderizado ou publicado quando ainda não foi.</p></section>
-  </div>;
+  </div></main></AppShell>;
 }
