@@ -35,7 +35,10 @@ function AuthPage() {
       .then(({ data }) => {
         if (active && data.session) window.location.assign("/onboarding");
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setBootComplete(true);
+      });
     return () => { active = false; };
   }, []);
 
@@ -50,7 +53,10 @@ function AuthPage() {
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { full_name: name } },
+          options: {
+            emailRedirectTo: window.location.origin + "/auth",
+            data: { full_name: name },
+          },
         });
         if (signUpError) throw signUpError;
         if (!signUpData.session) {
@@ -71,18 +77,20 @@ function AuthPage() {
 
   const google = async () => {
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
-      const { lovable } = await import("@/integrations/lovable");
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + "/auth",
+          skipBrowserRedirect: false,
+        },
       });
-      if (result.error) throw result.error;
-      if (result.redirected) return;
-      window.location.assign("/onboarding");
+      if (oauthError) throw oauthError;
     } catch (oauthError) {
       setError(oauthError instanceof Error ? oauthError.message : "Não foi possível iniciar o acesso com o Google.");
-    } finally {
       setLoading(false);
     }
   };
