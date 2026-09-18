@@ -26,6 +26,7 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+  const [resending, setResending] = useState(false);
   useEffect(() => {
     let active = true;
     void import("@/integrations/supabase/client")
@@ -56,7 +57,7 @@ function AuthPage() {
         });
         if (signUpError) throw signUpError;
         if (!signUpData.session) {
-          setNotice("Conta criada. Confirme o seu e-mail para entrar.");
+          setNotice("Conta criada. Verifique seu e-mail para ativar o acesso.");
           return;
         }
       } else {
@@ -86,7 +87,12 @@ function AuthPage() {
       });
       if (oauthError) throw oauthError;
     } catch (oauthError) {
-      setError(oauthError instanceof Error ? oauthError.message : "Não foi possível iniciar o acesso com o Google.");
+      const message = oauthError instanceof Error ? oauthError.message : "Não foi possível iniciar o acesso com o Google.";
+      setError(
+        message.includes("provider") || message.includes("not enabled")
+          ? "O acesso com Google ainda não está habilitado no provedor de autenticação. Configure o Google no Supabase e tente novamente."
+          : message,
+      );
       setLoading(false);
     }
   };
@@ -134,6 +140,33 @@ function AuthPage() {
             className="w-full text-right text-xs text-muted-foreground underline-offset-4 hover:underline disabled:opacity-50"
           >
             {resetting ? "Enviando..." : "Esqueci minha senha"}
+          </button>
+        )}
+
+        {mode === "signin" && (
+          <button
+            type="button"
+            disabled={loading || resending || !email.trim()}
+            onClick={async () => {
+              setError(null); setNotice(null); setResending(true);
+              try {
+                const { supabase } = await import("@/integrations/supabase/client");
+                const { error } = await supabase.auth.resend({
+                  type: "signup",
+                  email: email.trim(),
+                  options: { emailRedirectTo: window.location.origin + "/auth" },
+                });
+                if (error) throw error;
+                setNotice("Novo e-mail de confirmação solicitado. Se não aparecer, confira Spam/Promoções.");
+              } catch (resendError) {
+                setError(resendError instanceof Error ? resendError.message : "Não foi possível reenviar a confirmação.");
+              } finally {
+                setResending(false);
+              }
+            }}
+            className="mt-3 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline disabled:opacity-50"
+          >
+            {resending ? "Reenviando confirmação..." : "Reenviar confirmação por e-mail"}
           </button>
         )}
 
