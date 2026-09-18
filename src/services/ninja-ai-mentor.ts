@@ -151,7 +151,7 @@ export function createMentorInsight(context: MentorContext, generatedAt = new Da
     recommendations,
     score,
     proactiveSignals,
-    sources: MENTOR_DATA_SOURCES.slice(),
+    sources: ["daily_metrics", "campaigns", "orders"],
     generatedAt,
   };
 }
