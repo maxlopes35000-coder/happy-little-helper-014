@@ -30,19 +30,6 @@ type CoreSnapshot = {
   projects: Project[];
 };
 
-type CreateOrganizationRpc = {
-  rpc: (
-    fn: "create_ninja_organization",
-    args: {
-      p_name: string;
-      p_workspace_name?: string;
-      p_project_name?: string;
-    },
-  ) => Promise<{ data: unknown; error: { message?: string } | null }>;
-};
-
-const rpcClient = supabase as unknown as CreateOrganizationRpc;
-
 export function CoreManager() {
   const [state, setState] = useState<CoreSnapshot>({
     organizations: [],
@@ -152,7 +139,7 @@ export function CoreManager() {
 
     try {
       if (kind === "organization") {
-        const { data, error: rpcError } = await rpcClient.rpc("create_ninja_organization", {
+        const { data, error: rpcError } = await supabase.rpc("create_ninja_organization", {
           p_name: trimmedName,
           p_workspace_name: "Command Workspace",
           p_project_name: "NINJA PROMAX",
@@ -277,6 +264,16 @@ export function CoreManager() {
               className="min-w-0 rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-2 text-sm outline-none focus:border-red-400/50"
             />
           )}
+
+          {kind === "project" ? (
+            <input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => event.key === "Enter" && void add()}
+              placeholder="Nome do projeto"
+              className="min-w-0 rounded-lg border border-white/10 bg-[#0b0d12] px-3 py-2 text-sm outline-none focus:border-red-400/50"
+            />
+          ) : null}
 
           {kind === "project" ? (
             <button
