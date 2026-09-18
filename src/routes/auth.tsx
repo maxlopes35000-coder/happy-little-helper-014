@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -71,13 +70,19 @@ function AuthPage() {
 
   const google = async () => {
     setError(null);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.error) {
-      setError("Não foi possível entrar com o Google.");
+    const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/onboarding" },
+    });
+    if (oauthError) {
+      setError(oauthError.message || "Não foi possível entrar com o Google.");
       return;
     }
-    if (result.redirected) return;
-    navigate({ to: "/onboarding", replace: true });
+    if (data.url) {
+      window.location.assign(data.url);
+      return;
+    }
+    setError("Não foi possível iniciar o acesso com o Google.");
   };
 
   return (
