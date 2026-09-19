@@ -70,3 +70,9 @@ For the phase percentage, Green = 100%, Yellow = 50%, Red = 0%.
 
 Finish the remaining Foundation runtime gaps first. Do not advance a phase to 100% by appearance alone.
 \n## Latest foundation slice\n\n- 09e22b505 — added evidence-based Asset Map without inventing missing assets.\n- Foundation recalculated from 62% to **64%**: one red module moved to yellow because the map now exists, while unresolved assets remain explicitly pending.\n
+
+## Latest foundation slice
+
+- 09e22b505cbdf539507a7e12f2047e960ee8c859 — added evidence-based Asset Map without inventing missing assets.
+- ce4755b57c3fe74bd43d0b0aa930ffdb2fc0ea78 — advanced the Foundation tracker with the Asset Map evidence.
+- Foundation recalculated from 62% to **64%**: one red module moved to yellow because the map now exists, while unresolved assets remain explicitly pending.
