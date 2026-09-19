@@ -40,9 +40,10 @@ function createSupabaseClient() {
     process.env['SUPABASE_PUBLISHABLE_KEY'] ||
     NINJA_PROMAX_SUPABASE_PUBLISHABLE_KEY;
 
-  // NINJA PROMAX keeps the browser client self-contained: environment variables
-  // are preferred, while the project's public Supabase configuration is the
-  // fallback. No end-user setup in Supabase is required.
+  // Prefer runtime environment variables; the bundled publishable configuration
+  // is only a browser-safe fallback for the current NINJA PROMAX project.
+  // Provider features such as Google OAuth and email delivery still require
+  // their corresponding Supabase Auth configuration.
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
     throw new Error('NINJA PROMAX authentication is temporarily unavailable.');
   }
