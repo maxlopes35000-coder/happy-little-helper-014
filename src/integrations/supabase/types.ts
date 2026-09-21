@@ -664,6 +664,14 @@ export type Database = {
     }
     Functions: {
       can_access_project: { Args: { _project: string }; Returns: boolean }
+      create_ninja_organization: {
+        Args: {
+          p_name: string
+          p_project_name?: string
+          p_workspace_name?: string
+        }
+        Returns: Json
+      }
       has_org_role: {
         Args: {
           _org: string

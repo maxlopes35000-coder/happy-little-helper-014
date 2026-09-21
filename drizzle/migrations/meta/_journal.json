@@ -43,6 +43,13 @@
       "when": 1789705546568,
       "tag": "0005_create_onboarding_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789967067549,
+      "tag": "0006_create_ninja_organization_rpc",
+      "breakpoints": true
     }
   ]
 }
