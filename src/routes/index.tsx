@@ -37,7 +37,7 @@ const features = [
   [Target, "NINJA ATTRIBUTION", "First, last, linear, position based e time decay na mesma jornada."],
   [BrainCircuit, "NINJA INTELLIGENCE", "Diagnóstico, causa provável, ação e impacto esperado."],
   [Radar, "NINJA MARKET RADAR", "Sinais de mercado por país e nicho, com fonte e confiança."],
-  [ShoppingCart, "NINJA COMMERCE", "Produtos, ofertas, checkout, pedidos, afiliados e membros."],
+  [ShoppingCart, "NINJA COMMERCE", "Produtos, ofertas, checkout e pedidos com dados observados."],
   [LineChart, "NINJA PROFIT", "Receita menos custos reais: taxas, mídia, comissões e reembolsos."],
   [ShieldCheck, "NINJA SHIELD", "Permissões por papel, auditoria e proteção de ações críticas."],
 ] as const;
