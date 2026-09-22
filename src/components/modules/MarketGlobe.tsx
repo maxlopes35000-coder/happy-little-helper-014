@@ -64,7 +64,8 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
   const [webgl, setWebgl] = useState(true);
   const rotationRef = useRef(0);
   const zoomRef = useRef(1);
-  const draggingRef = useRef(false);\n  const lastPointerRef = useRef({ x: 0, y: 0 });
+  const draggingRef = useRef(false);
+  const lastPointerRef = useRef({ x: 0, y: 0 });
   rotationRef.current = rotation;
   zoomRef.current = zoom;
   const ranked = useMemo(() => rankMarketOpportunities(opportunities), [opportunities]);
