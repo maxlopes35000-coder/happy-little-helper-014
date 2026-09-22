@@ -17,6 +17,14 @@ const latLon = (lat: number, lon: number): Vec3 => {
   return [Math.cos(p) * Math.cos(t), Math.sin(p), Math.cos(p) * Math.sin(t)];
 };
 
+const project = (v: Vec3, rotation: number, zoom: number, size: number) => {
+  const cos = Math.cos(rotation), sin = Math.sin(rotation);
+  const q: Vec3 = [v[0] * cos - v[2] * sin, v[1], v[0] * sin + v[2] * cos];
+  const depth = q[2] + 2.8;
+  const scale = (size * 0.34 * zoom) / depth;
+  return { x: size / 2 + q[0] * scale, y: size / 2 - q[1] * scale, visible: q[2] > -0.12 };
+};
+
 const globeLines = () => {
   const out: number[] = [], line = (a: Vec3, b: Vec3) => out.push(...a, ...b);
   for (let lat = -75; lat <= 75; lat += 15) {
@@ -55,11 +63,49 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
   const [zoom, setZoom] = useState(1);
   const [webgl, setWebgl] = useState(true);
   const rotationRef = useRef(0);
-  const zoomRef = useRef(1);
+  const zoomRef = useRef(1);\n  const draggingRef = useRef(false);\n  const lastPointerRef = useRef({ x: 0, y: 0 });
   rotationRef.current = rotation;
   zoomRef.current = zoom;
   const ranked = useMemo(() => rankMarketOpportunities(opportunities), [opportunities]);
   const evidence = useMemo(() => opportunities.reduce((s, x) => { s[x.evidenceStatus] += 1; return s; }, { observed: 0, estimated: 0, demo: 0 }), [opportunities]);
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    draggingRef.current = true;
+    lastPointerRef.current = { x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!draggingRef.current) return;
+    const dx = event.clientX - lastPointerRef.current.x;
+    lastPointerRef.current = { x: event.clientX, y: event.clientY };
+    rotationRef.current += dx * 0.008;
+    setRotation(rotationRef.current);
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    draggingRef.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+
+  const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!ranked.length) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const size = Math.min(rect.width, rect.height);
+    const ox = (rect.width - size) / 2;
+    const oy = (rect.height - size) / 2;
+    const x = event.clientX - rect.left - ox;
+    const y = event.clientY - rect.top - oy;
+    let closest: { item: MarketOpportunity; distance: number } | null = null;
+    for (const item of ranked) {
+      const coords = CENTROIDS[item.countryCode];
+      if (!coords) continue;
+      const point = project(latLon(coords[0], coords[1]), rotationRef.current, zoomRef.current, size);
+      const distance = Math.hypot(x - point.x, y - point.y);
+      if (point.visible && distance < 30 && (!closest || distance < closest.distance)) closest = { item, distance };
+    }
+    if (closest) setSelected(closest.item);
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current; if (!canvas) return;
@@ -95,7 +141,17 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
         <div className="flex items-center gap-2 text-[10px] text-slate-500"><span className="h-2 w-2 rounded-full bg-red-400" />{ranked.length} sinais<Globe2 className="ml-2 text-red-300" /></div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-[10px]"><span className="rounded-full border border-emerald-400/20 px-2 py-1 text-emerald-300">OBSERVED {evidence.observed}</span><span className="rounded-full border border-amber-400/20 px-2 py-1 text-amber-300">ESTIMATED {evidence.estimated}</span><span className="rounded-full border border-white/10 px-2 py-1 text-slate-400">DEMO {evidence.demo}</span></div>
-      <div className="relative mx-auto mt-5 aspect-square max-w-[620px]"><canvas ref={canvasRef} className="h-full w-full rounded-full" role="img" aria-label="Globo 3D WebGL com sinais observados do Market Radar" />
+      <div className="relative mx-auto mt-5 aspect-square max-w-[620px]"><canvas
+          ref={canvasRef}
+          className="h-full w-full cursor-grab touch-none rounded-full active:cursor-grabbing"
+          role="img"
+          aria-label="Globo 3D WebGL com sinais observados do Market Radar. Arraste para girar e toque em um sinal para selecionar."
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onClick={handleCanvasClick}
+        />
         <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2" role="group" aria-label="Controles do globo">
           <button type="button" aria-label="Aumentar zoom" onClick={() => setZoom(v => Math.min(1.35, v + .1))} className="rounded-lg border border-white/10 bg-black/70 p-2 text-white"><ZoomIn size={16} /></button>
           <button type="button" aria-label="Reduzir zoom" onClick={() => setZoom(v => Math.max(.8, v - .1))} className="rounded-lg border border-white/10 bg-black/70 p-2 text-white"><ZoomOut size={16} /></button>
