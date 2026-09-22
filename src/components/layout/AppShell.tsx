@@ -90,7 +90,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#050508] pb-20 text-slate-100 lg:pb-0 ninja-app-shell">\n      <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />\n      <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />\n      <div className="ninja-laser-sweep" aria-hidden="true" />
+    <div className="min-h-screen overflow-hidden bg-[#050508] pb-20 text-slate-100 lg:pb-0 ninja-app-shell">
+      <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />\n      <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />\n      <div className="ninja-laser-sweep" aria-hidden="true" />
       <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(230,57,70,.12),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(255,0,51,.055),transparent_24%),linear-gradient(rgba(255,255,255,.016)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.016)_1px,transparent_1px)] [background-size:auto,auto,42px_42px,42px_42px]" />
 
       <div className="relative flex min-h-screen">
