@@ -53,7 +53,11 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
   const [selected, setSelected] = useState<MarketOpportunity | null>(null);
   const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(1);
-  const [webgl, setWebgl] = useState(true);\n  const rotationRef = useRef(0);\n  const zoomRef = useRef(1);\n  rotationRef.current = rotation;\n  zoomRef.current = zoom;
+  const [webgl, setWebgl] = useState(true);
+  const rotationRef = useRef(0);
+  const zoomRef = useRef(1);
+  rotationRef.current = rotation;
+  zoomRef.current = zoom;
   const ranked = useMemo(() => rankMarketOpportunities(opportunities), [opportunities]);
   const evidence = useMemo(() => opportunities.reduce((s, x) => { s[x.evidenceStatus] += 1; return s; }, { observed: 0, estimated: 0, demo: 0 }), [opportunities]);
 
