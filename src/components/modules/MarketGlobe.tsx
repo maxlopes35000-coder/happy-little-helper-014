@@ -53,7 +53,7 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
   const [selected, setSelected] = useState<MarketOpportunity | null>(null);
   const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(1);
-  const [webgl, setWebgl] = useState(true);
+  const [webgl, setWebgl] = useState(true);\n  const rotationRef = useRef(0);\n  const zoomRef = useRef(1);\n  rotationRef.current = rotation;\n  zoomRef.current = zoom;
   const ranked = useMemo(() => rankMarketOpportunities(opportunities), [opportunities]);
   const evidence = useMemo(() => opportunities.reduce((s, x) => { s[x.evidenceStatus] += 1; return s; }, { observed: 0, estimated: 0, demo: 0 }), [opportunities]);
 
@@ -72,9 +72,9 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
     resize(); const ro = new ResizeObserver(resize); ro.observe(canvas);
     const draw = (now: number) => {
       const dt = Math.min(50, now - last); last = now;
-      if (!reduced) setRotation(v => v + dt * 0.00008);
+      if (!reduced) rotationRef.current += dt * 0.00008;
       gl.clearColor(.025, .02, .02, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(p);
-      gl.uniform1f(r, rotation); gl.uniform1f(z, zoom); gl.enableVertexAttribArray(attr);
+      gl.uniform1f(r, rotationRef.current); gl.uniform1f(z, zoomRef.current); gl.enableVertexAttribArray(attr);
       gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer); gl.vertexAttribPointer(attr, 3, gl.FLOAT, false, 0, 0); gl.uniform4f(color, 1, .12, .25, .5); gl.drawArrays(gl.LINES, 0, lines.length / 3);
       const points: number[] = []; for (const item of ranked) { const c = CENTROIDS[item.countryCode]; if (c) points.push(...latLon(c[0], c[1])); }
       gl.bindBuffer(gl.ARRAY_BUFFER, markerBuffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(attr, 3, gl.FLOAT, false, 0, 0); gl.uniform4f(color, 1, .18, .35, 1); gl.drawArrays(gl.POINTS, 0, points.length / 3);
@@ -82,7 +82,7 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
     };
     frame = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(frame); ro.disconnect(); gl.deleteBuffer(lineBuffer); gl.deleteBuffer(markerBuffer); gl.deleteProgram(p); };
-  }, [ranked, rotation, zoom]);
+  }, [ranked]);
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-red-400/20 bg-[#0A0505] p-5" aria-label="NINJA Market Radar">
