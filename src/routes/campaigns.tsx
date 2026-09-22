@@ -52,7 +52,7 @@ function CampaignsPage() {
   const totals = useMemo(() => {
     if (mode === "live") {
       const m = liveMetrics.data;
-      return m ? { spend: m.spendCents / 100, revenue: m.netRevenueCents / 100, impressions: m.impressions, clicks: m.clicks, conversions: m.conversions + m.trackedConversions } : null;
+      return m ? { spend: m.spendCents / 100, revenue: m.netRevenueCents / 100, impressions: m.impressions, clicks: m.clicks, conversions: m.conversions } : null;
     }
 
     return demoCampaigns.reduce(
