@@ -20,7 +20,7 @@ export type CampaignRow = {
 };
 
 export type OrderRow = {
-  id: string; status: string; amount_cents: number; fee_cents: number; currency: string; product_id: string | null; offer_id: string | null;
+  id: string; status: string; amount_cents: number; fee_cents: number; currency: string; product_id: string | null; campaign_id: string | null; offer_id: string | null;
   visitor_id: string | null; session_id: string | null; click_id: string | null; conversion_id: string | null;
   payment_status: string; checkout_idempotency_key: string | null;
   utm_source: string | null; utm_medium: string | null; utm_campaign: string | null; utm_term: string | null; utm_content: string | null;
@@ -29,7 +29,7 @@ export type OrderRow = {
 
 type CheckoutOrderInsert = {
   project_id: string; amount_cents: number; fee_cents: number; status: string; currency: string;
-  product_id?: string | null; offer_id?: string | null; visitor_id?: string | null; session_id?: string | null;
+  product_id?: string | null; campaign_id?: string | null; offer_id?: string | null; visitor_id?: string | null; session_id?: string | null;
   click_id?: string | null; conversion_id?: string | null; checkout_idempotency_key?: string | null;
   utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null; utm_term?: string | null; utm_content?: string | null;
 };
@@ -96,13 +96,13 @@ export function useDeleteCampaign(projectId?: string) {
 }
 export function useOrders(projectId?: string) {
   return useQuery({ enabled: Boolean(projectId), queryKey: ["orders", projectId], queryFn: async (): Promise<OrderRow[]> => {
-    const { data, error } = await supabase.from("orders").select("id, status, amount_cents, fee_cents, currency, product_id, offer_id, visitor_id, session_id, click_id, conversion_id, payment_status, checkout_idempotency_key, utm_source, utm_medium, utm_campaign, utm_term, utm_content, created_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await supabase.from("orders").select("id, status, amount_cents, fee_cents, currency, product_id, campaign_id, offer_id, visitor_id, session_id, click_id, conversion_id, payment_status, checkout_idempotency_key, utm_source, utm_medium, utm_campaign, utm_term, utm_content, created_at" as never).eq("project_id", projectId!).order("created_at", { ascending: false }).limit(50);
     if (error) throw error; return (data ?? []) as unknown as OrderRow[];
   }});
 }
 
 export type CreateOrderInput = {
-  amount_cents: number; fee_cents?: number; status?: string; product_id?: string | null; offer_id?: string | null; currency?: string;
+  amount_cents: number; fee_cents?: number; status?: string; product_id?: string | null; campaign_id?: string | null; offer_id?: string | null; currency?: string;
   visitor_id?: string | null; session_id?: string | null; click_id?: string | null; conversion_id?: string | null;
   checkout_idempotency_key?: string | null; utm_source?: string | null; utm_medium?: string | null; utm_campaign?: string | null; utm_term?: string | null; utm_content?: string | null;
 };
