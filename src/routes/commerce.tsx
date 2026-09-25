@@ -4,7 +4,7 @@ import { Activity, CreditCard, Package, Plus, RefreshCcw, ShoppingCart, ShieldCh
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
-import { useCreateOrder, useCreateProduct, useDeleteProduct, useOrders, useProducts } from "../lib/ninja-crud";
+import { useCreateOffer, useCreateOrder, useCreateProduct, useDeleteOffer, useDeleteProduct, useOffers, useOrders, useProducts, usePublishOffer } from "../lib/ninja-crud";
 
 export const Route = createFileRoute("/commerce")({ component: CommercePage });
 
@@ -16,6 +16,10 @@ function CommercePage() {
   const orders = useOrders(projectId);
   const createProduct = useCreateProduct(projectId);
   const deleteProduct = useDeleteProduct(projectId);
+  const offers = useOffers(projectId);
+  const createOffer = useCreateOffer(projectId);
+  const publishOffer = usePublishOffer(projectId);
+  const deleteOffer = useDeleteOffer(projectId);
   const createOrder = useCreateOrder(projectId);
 
   const [productForm, setProductForm] = useState({ name: "", price: "", cost: "", type: "infoproduto" });
@@ -207,6 +211,49 @@ function CommercePage() {
                   <button type="button" onClick={() => deleteProduct.mutate(product.id)} aria-label={`Remover ${product.name}`} className="text-slate-500 transition hover:text-red-300">
                     <Trash2 size={15} />
                   </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[10px] tracking-[.22em] text-slate-500">OFFERS / CHECKOUT</p>
+              <h3 className="mt-2 text-lg font-semibold">Ofertas publicáveis</h3>
+              <p className="mt-1 text-xs text-slate-500">A oferta ativa é a ponte real entre produto e checkout.</p>
+            </div>
+            <CreditCard size={18} className="text-cyan-300" />
+          </div>
+          <div className="mt-5 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <select id="offer-product" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">
+              <option value="">Selecione o produto</option>
+              {(products.data ?? []).map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
+            </select>
+            <input id="offer-name" placeholder="Nome da oferta" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+            <button type="button" onClick={async () => {
+              const product = document.getElementById("offer-product") as HTMLSelectElement | null;
+              const name = document.getElementById("offer-name") as HTMLInputElement | null;
+              const selectedProduct = (products.data ?? []).find((item) => item.id === product?.value);
+              if (!selectedProduct || !name?.value.trim()) { setFeedback("Selecione um produto e informe o nome da oferta."); return; }
+              try {
+                await createOffer.mutateAsync({ product_id: selectedProduct.id, name: name.value.trim(), slug: name.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), price_cents: selectedProduct.price_cents, currency: selectedProduct.currency });
+                name.value = "";
+                setFeedback("Oferta criada como rascunho. Publique quando estiver pronta.");
+              } catch { setFeedback("Não foi possível criar a oferta."); }
+            }} disabled={createOffer.isPending} className="rounded-lg bg-cyan-500/90 px-4 py-2 text-sm font-medium text-black transition hover:bg-cyan-400 disabled:opacity-50">
+              {createOffer.isPending ? "Criando..." : "Criar oferta"}
+            </button>
+          </div>
+          <div className="mt-5 space-y-2">
+            {(offers.data ?? []).length === 0 ? <p className="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-xs text-slate-500">Nenhuma oferta cadastrada.</p> : (offers.data ?? []).map((offer) => (
+              <div key={offer.id} className="flex flex-col gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div><p className="text-sm font-medium text-slate-200">{offer.name}</p><p className="mt-0.5 text-[11px] text-slate-500">/{offer.slug} • {formatMoney(offer.price_cents, offer.currency)}</p></div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-slate-400">{offer.status.toUpperCase()}</span>
+                  {offer.status !== "active" ? <button type="button" onClick={() => publishOffer.mutate(offer.id)} disabled={publishOffer.isPending} className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-1.5 text-xs text-emerald-300 disabled:opacity-50">Publicar</button> : null}
+                  <button type="button" onClick={() => deleteOffer.mutate(offer.id)} disabled={deleteOffer.isPending} aria-label={`Excluir oferta ${offer.name}`} className="rounded-lg border border-red-400/20 bg-red-400/5 px-3 py-1.5 text-xs text-red-300 disabled:opacity-50">Excluir</button>
                 </div>
               </div>
             ))}
