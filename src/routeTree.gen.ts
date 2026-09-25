@@ -26,15 +26,18 @@ import { Route as DemandFinderRouteImport } from './routes/demand-finder'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -121,6 +124,11 @@ const IntelligenceRoute = IntelligenceRouteImport.update({
   path: '/intelligence',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MediaAmplifierRoute = MediaAmplifierRouteImport.update({
   id: '/media-amplifier',
   path: '/media-amplifier',
@@ -151,6 +159,12 @@ const TrackRoute = TrackRouteImport.update({
   path: '/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedCheckoutRoute = AuthenticatedCheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
@@ -165,6 +179,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
   id: '/api/v1/$',
@@ -189,15 +208,18 @@ export interface FileRoutesByFullPath {
   '/finance': typeof FinanceRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/offer-mining': typeof OfferMiningRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
   '/seo-auto': typeof SeoAutoRoute
   '/track': typeof TrackRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/v1/$': typeof ApiV1SplatRoute
 }
 export interface FileRoutesByTo {
@@ -217,15 +239,18 @@ export interface FileRoutesByTo {
   '/finance': typeof FinanceRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/offer-mining': typeof OfferMiningRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
   '/seo-auto': typeof SeoAutoRoute
   '/track': typeof TrackRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/v1/$': typeof ApiV1SplatRoute
 }
 export interface FileRoutesById {
@@ -247,15 +272,18 @@ export interface FileRoutesById {
   '/finance': typeof FinanceRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/offer-mining': typeof OfferMiningRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
   '/seo-auto': typeof SeoAutoRoute
   '/track': typeof TrackRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/v1/$': typeof ApiV1SplatRoute
 }
 export interface FileRouteTypes {
@@ -277,15 +305,18 @@ export interface FileRouteTypes {
     | '/finance'
     | '/integrations'
     | '/intelligence'
+    | '/mcp'
     | '/media-amplifier'
     | '/offer-mining'
     | '/radar'
     | '/reports'
     | '/seo-auto'
     | '/track'
+    | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/.lovable/oauth/consent'
     | '/api/v1/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -305,15 +336,18 @@ export interface FileRouteTypes {
     | '/finance'
     | '/integrations'
     | '/intelligence'
+    | '/mcp'
     | '/media-amplifier'
     | '/offer-mining'
     | '/radar'
     | '/reports'
     | '/seo-auto'
     | '/track'
+    | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/.lovable/oauth/consent'
     | '/api/v1/$'
   id:
     | '__root__'
@@ -334,15 +368,18 @@ export interface FileRouteTypes {
     | '/finance'
     | '/integrations'
     | '/intelligence'
+    | '/mcp'
     | '/media-amplifier'
     | '/offer-mining'
     | '/radar'
     | '/reports'
     | '/seo-auto'
     | '/track'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
+    | '/.lovable/oauth/consent'
     | '/api/v1/$'
   fileRoutesById: FileRoutesById
 }
@@ -364,12 +401,15 @@ export interface RootRouteChildren {
   FinanceRoute: typeof FinanceRoute
   IntegrationsRoute: typeof IntegrationsRoute
   IntelligenceRoute: typeof IntelligenceRoute
+  McpRoute: typeof McpRoute
   MediaAmplifierRoute: typeof MediaAmplifierRoute
   OfferMiningRoute: typeof OfferMiningRoute
   RadarRoute: typeof RadarRoute
   ReportsRoute: typeof ReportsRoute
   SeoAutoRoute: typeof SeoAutoRoute
   TrackRoute: typeof TrackRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
 }
 
@@ -494,6 +534,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/media-amplifier': {
       id: '/media-amplifier'
       path: '/media-amplifier'
@@ -536,6 +583,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/checkout': {
       id: '/_authenticated/checkout'
       path: '/checkout'
@@ -556,6 +610,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/v1/$': {
       id: '/api/v1/$'
@@ -600,12 +661,16 @@ const rootRouteChildren: RootRouteChildren = {
   FinanceRoute: FinanceRoute,
   IntegrationsRoute: IntegrationsRoute,
   IntelligenceRoute: IntelligenceRoute,
+  McpRoute: McpRoute,
   MediaAmplifierRoute: MediaAmplifierRoute,
   OfferMiningRoute: OfferMiningRoute,
   RadarRoute: RadarRoute,
   ReportsRoute: ReportsRoute,
   SeoAutoRoute: SeoAutoRoute,
   TrackRoute: TrackRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
 }
 export const routeTree = rootRouteImport
