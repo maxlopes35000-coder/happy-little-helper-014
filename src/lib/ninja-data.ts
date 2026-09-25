@@ -8,11 +8,23 @@ export function formatMoney(cents: number, currency = "BRL") {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format((Number(cents) || 0) / 100);
 }
 
+export function setActiveProjectId(projectId: string) {
+  if (typeof window !== "undefined") window.localStorage.setItem("ninja-active-project", projectId);
+}
+
+export function clearActiveProjectId() {
+  if (typeof window !== "undefined") window.localStorage.removeItem("ninja-active-project");
+}
+
 export function useCurrentProject() {
   return useQuery({
     queryKey: ["current-project"],
     queryFn: async (): Promise<ProjectContext | null> => {
-      const { data, error } = await supabase.from("projects").select("id, name, organization_id, organizations(name), workspaces(name)").order("created_at", { ascending: true }).limit(1).maybeSingle();
+      const selectedProjectId = typeof window !== "undefined" ? window.localStorage.getItem("ninja-active-project") : null;
+      const baseQuery = supabase.from("projects").select("id, name, organization_id, organizations(name), workspaces(name)");
+      const { data, error } = selectedProjectId
+        ? await baseQuery.eq("id", selectedProjectId).maybeSingle()
+        : await baseQuery.order("created_at", { ascending: true }).limit(1).maybeSingle();
       if (error) throw error;
       if (!data) return null;
       return {
