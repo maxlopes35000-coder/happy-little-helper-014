@@ -70,8 +70,17 @@ export function useCreateOffer(projectId?: string) {
     if (!projectId) throw new Error("project_required");
     if (!input.product_id || !input.name.trim() || !input.slug.trim()) throw new Error("offer_identity_required");
     if (!Number.isInteger(input.price_cents) || input.price_cents < 0) throw new Error("invalid_offer_price");
-    const { data, error } = await supabase.from("offers" as never).insert({ project_id: projectId, currency: "BRL", status: "draft", ...input } as never).select("id").single();
+    const { data, error } = await supabase.from("offers" as never).insert({ project_id: projectId, status: "draft", ...input, currency: input.currency ?? "BRL" } as never).select("id").single();
     if (error) throw error; return data as unknown as { id: string };
+  }, onSuccess: invalidate });
+}
+
+export function usePublishOffer(projectId?: string) {
+  const invalidate = useInvalidate([["offers", projectId]]);
+  return useMutation({ mutationFn: async (id: string) => {
+    if (!projectId) throw new Error("project_required");
+    const { error } = await supabase.from("offers" as never).update({ status: "active" } as never).eq("id", id).eq("project_id", projectId);
+    if (error) throw error;
   }, onSuccess: invalidate });
 }
 
