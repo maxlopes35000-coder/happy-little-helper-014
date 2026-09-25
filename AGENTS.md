@@ -8,3 +8,4 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- MCP server lives in src/lib/mcp (OAuth via backend auth, tools query as the signed-in user so RLS applies) — keeps assistant access scoped per user.
