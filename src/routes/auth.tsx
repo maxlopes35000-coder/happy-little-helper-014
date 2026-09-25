@@ -32,7 +32,7 @@ function AuthPage() {
     void import("@/integrations/supabase/client")
       .then(({ supabase }) => supabase.auth.getSession())
       .then(({ data }) => {
-        if (active && data.session) window.location.assign("/onboarding");
+        if (active && data.session) window.location.assign(safeNext());
       })
       .catch(() => {})
       .finally(() => {});
@@ -64,7 +64,7 @@ function AuthPage() {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
       }
-      window.location.assign("/onboarding");
+      window.location.assign(safeNext());
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Não foi possível continuar.");
     } finally {
@@ -207,4 +207,10 @@ function Field({ label, value, onChange, type, placeholder, required }: {
       />
     </label>
   );
+}
+
+function safeNext(): string {
+  if (typeof window === "undefined") return "/onboarding";
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/onboarding";
 }
