@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { setActiveProjectId, useCurrentProject, useProjects } from "@/lib/ninja-data";
 
 const sections = [
   { title: "VENDAS / FINANCEIRO", items: [
@@ -68,6 +69,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const currentProject = useCurrentProject();
+  const projects = useProjects();
 
   useEffect(() => {
     const handleAction = (event: MouseEvent) => {
@@ -109,7 +112,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">DIGITAL BUSINESS OS</p>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between rounded-lg border border-red-400/10 bg-red-500/[.025] px-3 py-2">
+            <div className="mt-4 rounded-lg border border-red-400/10 bg-red-500/[.025] p-2">
+              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">ACTIVE PROJECT</label>
+              <select
+                aria-label="Projeto ativo"
+                value={currentProject.data?.projectId ?? ""}
+                onChange={(event) => {
+                  if (!event.target.value) return;
+                  setActiveProjectId(event.target.value);
+                  void queryClient.invalidateQueries({ queryKey: ["current-project"] });
+                }}
+                disabled={projects.isLoading || (projects.data?.length ?? 0) === 0}
+                className="w-full rounded-md border border-red-400/10 bg-black/30 px-2 py-1.5 text-[11px] text-slate-200 outline-none focus:border-red-400/30"
+              >
+                {(projects.data ?? []).map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+              </select>
+            </div>
+            <div className="mt-2 flex items-center justify-between rounded-lg border border-red-400/10 bg-red-500/[.025] px-3 py-2">
               <span className="flex items-center gap-2 font-mono text-[9px] tracking-[.18em] text-red-200/80"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />SYSTEM ONLINE</span>
               <span className="font-mono text-[9px] text-slate-600">PROMAX/OS</span>
             </div>
