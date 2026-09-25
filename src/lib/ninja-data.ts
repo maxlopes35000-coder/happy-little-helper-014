@@ -16,9 +16,26 @@ export function clearActiveProjectId() {
   if (typeof window !== "undefined") window.localStorage.removeItem("ninja-active-project");
 }
 
+export function useProjects() {
+  return useQuery({
+    queryKey: ["projects"],
+    queryFn: async (): Promise<Array<{ id: string; name: string }>> => {
+      const { data, error } = await supabase.from("projects").select("id, name").order("created_at", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useSetActiveProject() {
+  return (projectId: string) => {
+    setActiveProjectId(projectId);
+  };
+}
+
 export function useCurrentProject() {
   return useQuery({
-    queryKey: ["current-project"],
+    queryKey: ["current-project", typeof window !== "undefined" ? window.localStorage.getItem("ninja-active-project") : null],
     queryFn: async (): Promise<ProjectContext | null> => {
       const selectedProjectId = typeof window !== "undefined" ? window.localStorage.getItem("ninja-active-project") : null;
       const baseQuery = supabase.from("projects").select("id, name, organization_id, organizations(name), workspaces(name)");
