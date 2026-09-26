@@ -56,3 +56,41 @@ export function isSupportedBuyerCountry(countryCode: string | null | undefined):
 export function isSupportedPaymentCurrency(currency: string | null | undefined): boolean {
   return normalizeCurrency(currency) !== null;
 }
+
+
+export type PaymentProviderAvailability = {
+  mercado_pago?: boolean;
+  stripe?: boolean;
+};
+
+export type PaymentRouteResolution =
+  | { status: "ready"; route: PaymentRoute }
+  | { status: "requires_connection"; preferred: PaymentRoute; message: string };
+
+export function resolvePaymentRouteWithAvailability(
+  context: BuyerPaymentContext,
+  availability: PaymentProviderAvailability,
+): PaymentRouteResolution {
+  const preferred = resolvePaymentRoute(context);
+  if (availability[preferred.provider]) return { status: "ready", route: preferred };
+
+  const fallbackProvider: PaymentRouteProvider = preferred.provider === "stripe" ? "mercado_pago" : "stripe";
+  if (availability[fallbackProvider]) {
+    const fallbackCurrency = preferred.currency === "BRL" && fallbackProvider === "stripe"
+      ? "BRL"
+      : preferred.currency;
+    const fallback: PaymentRoute = {
+      provider: fallbackProvider,
+      methods: fallbackProvider === "mercado_pago" ? ["pix", "boleto", "card"] : ["card", "local"],
+      currency: fallbackCurrency,
+      reason: "fallback",
+    };
+    return { status: "ready", route: fallback };
+  }
+
+  return {
+    status: "requires_connection",
+    preferred,
+    message: "Nenhum provedor de pagamento configurado foi verificado para este projeto.",
+  };
+}
