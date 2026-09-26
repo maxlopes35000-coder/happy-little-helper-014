@@ -33,7 +33,16 @@ function CrmPage() {
     try {
       const ids = getTrackingIdentifiers();
       const utm = getUtmContext();
-      await createLead.mutateAsync({\n        name, email, source, stage,\n        ...(ids.visitorId ? { visitor_id: ids.visitorId } : {}),\n        ...(ids.sessionId ? { session_id: ids.sessionId } : {}),\n        ...(utm.utmSource ? { utm_source: utm.utmSource } : {}),\n        ...(utm.utmMedium ? { utm_medium: utm.utmMedium } : {}),\n        ...(utm.utmCampaign ? { utm_campaign: utm.utmCampaign } : {}),\n        ...(utm.utmTerm ? { utm_term: utm.utmTerm } : {}),\n        ...(utm.utmContent ? { utm_content: utm.utmContent } : {}),\n      });
+      await createLead.mutateAsync({
+        name, email, source, stage,
+        ...(ids.visitorId ? { visitor_id: ids.visitorId } : {}),
+        ...(ids.sessionId ? { session_id: ids.sessionId } : {}),
+        ...(utm.utmSource ? { utm_source: utm.utmSource } : {}),
+        ...(utm.utmMedium ? { utm_medium: utm.utmMedium } : {}),
+        ...(utm.utmCampaign ? { utm_campaign: utm.utmCampaign } : {}),
+        ...(utm.utmTerm ? { utm_term: utm.utmTerm } : {}),
+        ...(utm.utmContent ? { utm_content: utm.utmContent } : {}),
+      });
       setName(""); setEmail(""); setSource(""); setMessage("Lead criado com dados observados.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível criar o lead.");
