@@ -15,6 +15,7 @@ const SCOPES: Array<{ value: ApiScope; label: string }> = [
   { value: "campaigns:read", label: "campaigns:read — ler campanhas" },
   { value: "orders:read", label: "orders:read — ler pedidos" },
   { value: "attribution:read", label: "attribution:read — ler atribuição" },
+  { value: "products:read", label: "products:read — ler produtos" },
 ];
 
 function ApiKeysPage() {
