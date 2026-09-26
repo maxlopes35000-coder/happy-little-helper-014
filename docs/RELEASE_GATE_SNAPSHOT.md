@@ -29,3 +29,11 @@ Updated: 2026-09-26
 - Automatic alert evaluation/persistence from scheduled live metrics.
 - Legal documents require legal review before commercial publication.
 - Full mobile/accessibility/security/performance release audit.
+
+
+## Rodada 2026-09-26 — runtime/commerce hardening
+
+- Automation: removed fake zero UUID from execution registration; execution records now require a real persisted workflow id.
+- Alerts: added rule/fingerprint/source/window metadata and a unique project+fingerprint guard; Alert Center can scan observed current metrics and persist deduplicated findings.
+- Payments: added provider-availability resolution so routing can explicitly return `requires_connection` instead of implying an unverified provider is operational; verified fallback selection is supported.
+- Release verification: latest GitHub commit `3973e4b75d3e49091d91b79b6d79e438227bf57a` currently has no reported status checks. A preceding commit `cedc62c3b1d6b9f99c72b53a914821199403367d` reported a Vercel failure, so production deployment remains unverified/blocked.
