@@ -31,7 +31,8 @@ export type ApiScope =
   | "metrics:read"
   | "orders:read"
   | "campaigns:read"
-  | "attribution:read";
+  | "attribution:read"
+  | "products:read";
 
 export type ApiErrorCode =
   | "BAD_REQUEST"
