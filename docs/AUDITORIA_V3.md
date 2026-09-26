@@ -50,7 +50,7 @@ Resumo: 2 🟢 · 4 🟡 · 7 🔴
 | Módulo | Status | Falta | Violação |
 |---|---|---|---|
 | Ninja Track (cliente) | 🟢 | — | Não |
-| Endpoint público de ingestão | 🔴 | Store só em memória, sem rota HTTP ligada a `tracking_events` | Sim |
+| Endpoint público de ingestão | 🟢 | V1 HTTP autenticada, validação Zod, rate limit, idempotência, auditoria e persistência em `tracking_events` | Não |
 | UTM | 🟢 | — | Não |
 | Pixels (Meta CAPI/TikTok/GA4) | 🔴 | Nenhum adapter | Sim |
 | Ninja Data | 🔴 | Tela decorativa (`setTimeout`) | Sim |
@@ -103,7 +103,7 @@ i18n 🔴 · Timezone 🔴 · Moedas 🟡.
 Responsividade 🟢 · A11y 🟢 · Error pages 🟢 · Empty states 🟢 · Toasts 🟢 · Command palette 🟢 · SEO 🟢 · Feature flags 🟡 (localStorage) · Microinterações 🟡 · PWA 🔴 · Dashboard personalizável 🔴 · Tabelas/Filtros 🟡 · Busca global 🟡.
 
 ## FASE 16 — PRODUCTION
-Testes 🟢 (48 arquivos) · Deploy 🟢 · Documentação 🟢 · Migration safety 🟢 · API versioning 🟢 · Backups 🟡 (sem rotina) · Rollback 🟡 · Testes E2E de compra/webhook em produção 🔴 (bloqueado por credencial).
+Testes 🟢 (arquivos existentes; execução CI ainda precisa ser confirmada) · Deploy 🟢 · Documentação 🟢 · Migration safety 🟢 · API versioning 🟢 · Backups 🟡 (sem rotina) · Rollback 🟡 · Testes E2E de compra/webhook em produção 🔴 (bloqueado por credencial).
 
 ## TOP 10 ANTES DE PUBLICAR
 1. Endpoint público de tracking real (hoje a ingestão externa não grava nada).
