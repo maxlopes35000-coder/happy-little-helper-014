@@ -5,6 +5,7 @@ import {
   normalizeCountry,
   normalizeCurrency,
   resolvePaymentRoute,
+  resolvePaymentRouteWithAvailability,
 } from "./ninja-global-payment-router";
 
 describe("NINJA PAY GLOBAL routing", () => {
@@ -22,6 +23,15 @@ describe("NINJA PAY GLOBAL routing", () => {
 
   it("never invents a country when location data is absent", () => {
     expect(resolvePaymentRoute({})).toEqual({ provider: "stripe", methods: ["card", "local"], currency: "USD", reason: "fallback" });
+  });
+
+  it("requires a verified provider before declaring the route ready", () => {
+    expect(resolvePaymentRouteWithAvailability({ countryCode: "BR" }, {}).status).toBe("requires_connection");
+    expect(resolvePaymentRouteWithAvailability({ countryCode: "BR" }, { mercado_pago: true })).toMatchObject({ status: "ready", route: { provider: "mercado_pago" } });
+  });
+
+  it("uses a verified fallback provider without pretending it is connected", () => {
+    expect(resolvePaymentRouteWithAvailability({ countryCode: "BR" }, { stripe: true })).toMatchObject({ status: "ready", route: { provider: "stripe", reason: "fallback" } });
   });
 
   it("normalizes and rejects malformed commercial inputs", () => {
