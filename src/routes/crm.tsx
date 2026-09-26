@@ -33,7 +33,7 @@ function CrmPage() {
     try {
       const ids = getTrackingIdentifiers();
       const utm = getUtmContext();
-      await createLead.mutateAsync({ name, email, source, stage, visitor_id: ids.visitorId, session_id: ids.sessionId, utm_source: utm.utmSource, utm_medium: utm.utmMedium, utm_campaign: utm.utmCampaign, utm_term: utm.utmTerm, utm_content: utm.utmContent });
+      await createLead.mutateAsync({\n        name, email, source, stage,\n        ...(ids.visitorId ? { visitor_id: ids.visitorId } : {}),\n        ...(ids.sessionId ? { session_id: ids.sessionId } : {}),\n        ...(utm.utmSource ? { utm_source: utm.utmSource } : {}),\n        ...(utm.utmMedium ? { utm_medium: utm.utmMedium } : {}),\n        ...(utm.utmCampaign ? { utm_campaign: utm.utmCampaign } : {}),\n        ...(utm.utmTerm ? { utm_term: utm.utmTerm } : {}),\n        ...(utm.utmContent ? { utm_content: utm.utmContent } : {}),\n      });
       setName(""); setEmail(""); setSource(""); setMessage("Lead criado com dados observados.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível criar o lead.");
@@ -89,7 +89,7 @@ function CrmPage() {
                   await updateLead.mutateAsync({ id: lead.id, stage: next });
                   const prepared = executeNinjaAutomation(
                     (workflows.data ?? []) as unknown as NinjaAutomationWorkflow[],
-                    { type: "lead_stage_changed", from: lead.stage, to: next, score: lead.score, source: lead.source ?? undefined },
+                    { type: "lead_stage_changed", from: lead.stage, to: next, score: lead.score, ...(lead.source ? { source: lead.source } : {}) },
                     { eventId, occurredAt: new Date().toISOString() },
                   );
                   for (const execution of prepared) {
