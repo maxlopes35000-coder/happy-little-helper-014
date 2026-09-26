@@ -37,3 +37,11 @@ Updated: 2026-09-26
 - Alerts: added rule/fingerprint/source/window metadata and a unique project+fingerprint guard; Alert Center can scan observed current metrics and persist deduplicated findings.
 - Payments: added provider-availability resolution so routing can explicitly return `requires_connection` instead of implying an unverified provider is operational; verified fallback selection is supported.
 - Release verification: latest GitHub commit `3973e4b75d3e49091d91b79b6d79e438227bf57a` currently has no reported status checks. A preceding commit `cedc62c3b1d6b9f99c72b53a914821199403367d` reported a Vercel failure, so production deployment remains unverified/blocked.
+
+
+### Última rodada — Automation Runtime
+
+- Added explicit `runNinjaAutomationActions()` adapter runtime with fail-closed behavior.
+- Added runtime tests for missing adapters and successful adapter completion.
+- Release evidence policy now explicitly requires latest CI/runtime/provider evidence; source-code presence alone cannot turn a gate green.
+- Production readiness remains blocked until external evidence is available.
