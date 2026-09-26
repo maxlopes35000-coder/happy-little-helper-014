@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { getTrackingIdentifiers, getUtmContext } from "../lib/ninja-track";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { formatMoney, useCurrentProject } from "../lib/ninja-data";
@@ -27,7 +28,9 @@ function CrmPage() {
   const count = (value: string) => rows.filter((lead) => lead.stage === value).length;
   const submit = async () => {
     try {
-      await createLead.mutateAsync({ name, email, source, stage });
+      const ids = getTrackingIdentifiers();
+      const utm = getUtmContext();
+      await createLead.mutateAsync({ name, email, source, stage, visitor_id: ids.visitorId, session_id: ids.sessionId, utm_source: utm.utmSource, utm_medium: utm.utmMedium, utm_campaign: utm.utmCampaign, utm_term: utm.utmTerm, utm_content: utm.utmContent });
       setName(""); setEmail(""); setSource(""); setMessage("Lead criado com dados observados.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível criar o lead.");
