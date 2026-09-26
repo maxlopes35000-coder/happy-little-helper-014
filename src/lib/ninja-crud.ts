@@ -296,6 +296,7 @@ export function useCreateAutomationExecution(projectId?: string) {
 
 export type AlertRow = {
   id: string; project_id: string; title: string; detail: string | null; severity: string;
+  rule_id: string | null; fingerprint: string | null; source: string | null; window_key: string | null;
   resolved: boolean; created_at: string;
 };
 
@@ -305,11 +306,40 @@ export function useAlerts(projectId?: string) {
     queryKey: ["alerts", projectId],
     queryFn: async (): Promise<AlertRow[]> => {
       const { data, error } = await supabase.from("alerts" as never)
-        .select("id, project_id, title, detail, severity, resolved, created_at" as never)
+        .select("id, project_id, title, detail, severity, rule_id, fingerprint, source, window_key, resolved, created_at" as never)
         .eq("project_id", projectId!).order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
       return (data ?? []) as unknown as AlertRow[];
     },
+  });
+}
+
+export function useCreateAlert(projectId?: string) {
+  const invalidate = useInvalidate([["alerts", projectId]]);
+  return useMutation({
+    mutationFn: async (input: {
+      title: string; detail?: string | null; severity: "info" | "warning" | "critical";
+      rule_id?: string | null; fingerprint?: string | null; source?: string | null; window_key?: string | null;
+    }) => {
+      if (!projectId) throw new Error("project_required");
+      if (!input.title.trim()) throw new Error("alert_title_required");
+      const { data, error } = await supabase.from("alerts" as never)
+        .upsert({
+          project_id: projectId,
+          title: input.title.trim(),
+          detail: input.detail ?? null,
+          severity: input.severity,
+          rule_id: input.rule_id ?? null,
+          fingerprint: input.fingerprint ?? null,
+          source: input.source ?? "ninja_alert_engine",
+          window_key: input.window_key ?? null,
+          resolved: false,
+        } as never, { onConflict: "project_id,fingerprint", ignoreDuplicates: true })
+        .select("id" as never).maybeSingle();
+      if (error) throw error;
+      return data as unknown as { id: string } | null;
+    },
+    onSuccess: invalidate,
   });
 }
 
