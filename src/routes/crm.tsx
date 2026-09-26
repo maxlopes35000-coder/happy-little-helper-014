@@ -1,54 +1,90 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { formatMoney, useCurrentProject } from "../lib/ninja-data";
+import { useCreateLead, useDeleteLead, useLeads, useUpdateLead } from "../lib/ninja-crud";
 
 export const Route = createFileRoute("/crm")({ component: CrmPage });
 
+const stages = [
+  ["new", "NOVOS"], ["qualified", "QUALIFICADOS"], ["proposal", "PROPOSTA"], ["won", "GANHOS"], ["lost", "PERDIDOS"],
+] as const;
+
 function CrmPage() {
+  const project = useCurrentProject();
+  const leads = useLeads(project.data?.projectId);
+  const createLead = useCreateLead(project.data?.projectId);
+  const updateLead = useUpdateLead(project.data?.projectId);
+  const deleteLead = useDeleteLead(project.data?.projectId);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [source, setSource] = useState("");
+  const [stage, setStage] = useState<"new" | "qualified" | "proposal" | "won" | "lost">("new");
+  const [message, setMessage] = useState("");
+
+  const rows = leads.data ?? [];
+  const count = (value: string) => rows.filter((lead) => lead.stage === value).length;
+  const submit = async () => {
+    try {
+      await createLead.mutateAsync({ name, email, source, stage });
+      setName(""); setEmail(""); setSource(""); setMessage("Lead criado com dados observados.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível criar o lead.");
+    }
+  };
+
   return (
     <AppShell>
-      <main className="ninja-system-init ninja-scan ninja-command-surface mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
-        <div className="mb-3">
-          <span className="ninja-live"><span className="ninja-status-lamp" />CRM SIGNAL</span>
-        </div>
-        <PageHeader
-          eyebrow="NINJA CRM"
-          title="Customer 360 & Funnel Command"
-          description="Leads, estágios, pontuação e funil operacional alimentados por dados reais do projeto autenticado."
-        />
+      <main className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <PageHeader eyebrow="NINJA CRM" title="Customer 360 & Funnel Command" description="Leads reais, estágios, pontuação e valor por projeto, com isolamento multi-tenant." />
 
-        <section className="ninja-metric-panel mt-6 rounded-2xl p-7">
-          <p className="ninja-section-label">CRM DATA CONNECTION</p>
-          <h2 className="mt-4 text-2xl font-semibold text-white">Nenhum lead operacional carregado</h2>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-400">
-            O motor de Customer 360, pontuação e funil está preparado, mas esta tela não fabrica clientes, conversões ou métricas. Os dados serão exibidos somente após leitura válida do projeto autenticado.
-          </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-4">
-            {["NOVOS", "QUALIFICADOS", "PROPOSTA", "GANHOS"].map((label) => (
-              <article key={label} className="rounded-xl border border-white/10 bg-black/25 p-5">
-                <p className="text-xs tracking-[.16em] text-slate-500">{label}</p>
-                <p className="mt-3 text-3xl font-semibold text-white">—</p>
-                <p className="mt-2 text-xs text-slate-500">Dados insuficientes</p>
-              </article>
-            ))}
-          </div>
+        <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          {stages.map(([key, label]) => (
+            <article key={key} className="ninja-panel rounded-2xl p-5">
+              <p className="text-xs tracking-[.16em] text-slate-500">{label}</p>
+              <p className="mt-3 text-3xl font-semibold text-white">{count(key)}</p>
+              <p className="mt-2 text-xs text-cyan-300">{leads.isLoading ? "CARREGANDO" : "OBSERVED"}</p>
+            </article>
+          ))}
         </section>
 
-        <section className="mt-6 grid gap-5 xl:grid-cols-2">
-          <article className="ninja-data-stream rounded-2xl border border-cyan-300/15 bg-black/25 p-6">
-            <p className="ninja-section-label">PIPELINE</p>
-            <h2 className="mt-4 text-xl font-semibold text-white">Aguardando leads reais</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-400">Nenhuma movimentação de estágio será simulada ou apresentada como operação real.</p>
-          </article>
+        <section className="mt-6 grid gap-5 xl:grid-cols-[420px_1fr]">
           <article className="ninja-metric-panel rounded-2xl p-6">
-            <p className="ninja-section-label">CUSTOMER 360</p>
-            <h2 className="mt-4 text-xl font-semibold text-white">Aguardando fonte de dados</h2>
-            <div className="mt-5 space-y-3 text-sm text-slate-400">
-              <p><span className="text-white">Leads:</span> Dados insuficientes</p>
-              <p><span className="text-white">Score:</span> Dados insuficientes</p>
-              <p><span className="text-white">Lead → Ganho:</span> Dados insuficientes</p>
-              <p><span className="text-white">Status:</span> Não conectado</p>
+            <p className="ninja-section-label">NEW LEAD</p>
+            <h2 className="mt-3 text-xl font-semibold text-white">Adicionar lead real</h2>
+            <div className="mt-5 space-y-3">
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome *" className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none" />
+              <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none" />
+              <input value={source} onChange={(e) => setSource(e.target.value)} placeholder="Origem (ex.: Meta, orgânico)" className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none" />
+              <select value={stage} onChange={(e) => setStage(e.target.value as typeof stage)} className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none">
+                {stages.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+              <button onClick={submit} disabled={createLead.isPending || !name.trim()} className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-40">
+                {createLead.isPending ? "SALVANDO..." : "CRIAR LEAD"}
+              </button>
+              {message ? <p className="text-xs text-slate-400">{message}</p> : null}
             </div>
+          </article>
+
+          <article className="ninja-panel rounded-2xl p-6 overflow-hidden">
+            <div className="flex items-center justify-between gap-4">
+              <div><p className="ninja-section-label">CUSTOMER 360</p><h2 className="mt-3 text-xl font-semibold text-white">Pipeline observado</h2></div>
+              <span className="font-mono text-[10px] text-cyan-300">{rows.length} LEADS</span>
+            </div>
+            {leads.isError ? <p className="mt-5 rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-sm text-red-200">Não foi possível carregar os leads.</p> : null}
+            {!leads.isLoading && !rows.length && !leads.isError ? <p className="mt-6 rounded-xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">Dados insuficientes para conclusão. Cadastre o primeiro lead para iniciar o pipeline.</p> : null}
+            {rows.length ? <div className="mt-5 space-y-2">{rows.map((lead) => (
+              <div key={lead.id} className="grid gap-3 rounded-xl border border-white/8 bg-black/20 p-4 md:grid-cols-[1fr_150px_120px_110px_auto] md:items-center">
+                <div><p className="font-medium text-white">{lead.name}</p><p className="text-xs text-slate-500">{lead.email ?? "Sem e-mail"} {lead.source ? `· ${lead.source}` : ""}</p></div>
+                <select value={lead.stage} onChange={(e) => updateLead.mutate({ id: lead.id, stage: e.target.value as typeof lead.stage })} className="rounded-lg border border-white/10 bg-black/30 px-2 py-2 text-xs text-white">
+                  {stages.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+                <span className="text-xs text-cyan-300">SCORE {lead.score}/100</span>
+                <span className="text-xs text-slate-300">{formatMoney(lead.value_cents)}</span>
+                <button onClick={() => deleteLead.mutate(lead.id)} className="text-xs text-red-300 hover:text-red-200">EXCLUIR</button>
+              </div>
+            ))}</div> : null}
           </article>
         </section>
       </main>
