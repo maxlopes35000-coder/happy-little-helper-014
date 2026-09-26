@@ -126,3 +126,69 @@ export function useCreateOrder(projectId?: string) {
     if (error) throw error; return data;
   }, onSuccess: invalidate });
 }
+
+export type LeadRow = {
+  id: string; project_id: string; name: string; email: string | null; phone: string | null;
+  source: string | null; stage: "new" | "qualified" | "proposal" | "won" | "lost";
+  score: number; value_cents: number; notes: string | null; created_at: string; updated_at: string;
+};
+
+export function useLeads(projectId?: string) {
+  return useQuery({
+    enabled: Boolean(projectId),
+    queryKey: ["leads", projectId],
+    queryFn: async (): Promise<LeadRow[]> => {
+      const { data, error } = await supabase.from("leads" as never)
+        .select("id, project_id, name, email, phone, source, stage, score, value_cents, notes, created_at, updated_at" as never)
+        .eq("project_id", projectId!)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []) as unknown as LeadRow[];
+    },
+  });
+}
+
+export function useCreateLead(projectId?: string) {
+  const invalidate = useInvalidate([["leads", projectId], ["live-metrics", projectId]]);
+  return useMutation({
+    mutationFn: async (input: { name: string; email?: string; phone?: string; source?: string; stage?: LeadRow["stage"]; score?: number; value_cents?: number; notes?: string }) => {
+      if (!projectId) throw new Error("project_required");
+      if (!input.name.trim()) throw new Error("lead_name_required");
+      const score = Math.max(0, Math.min(100, Math.trunc(input.score ?? 0)));
+      const value_cents = Math.max(0, Math.trunc(input.value_cents ?? 0));
+      const { data, error } = await supabase.from("leads" as never)
+        .insert({ project_id: projectId, name: input.name.trim(), email: input.email?.trim() || null, phone: input.phone?.trim() || null, source: input.source?.trim() || null, stage: input.stage ?? "new", score, value_cents, notes: input.notes?.trim() || null } as never)
+        .select("id" as never).single();
+      if (error) throw error;
+      return data as unknown as { id: string };
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateLead(projectId?: string) {
+  const invalidate = useInvalidate([["leads", projectId]]);
+  return useMutation({
+    mutationFn: async (input: { id: string; stage?: LeadRow["stage"]; score?: number; value_cents?: number; notes?: string }) => {
+      if (!projectId) throw new Error("project_required");
+      const patch = { ...input, score: input.score === undefined ? undefined : Math.max(0, Math.min(100, Math.trunc(input.score))), value_cents: input.value_cents === undefined ? undefined : Math.max(0, Math.trunc(input.value_cents)) };
+      delete (patch as { id?: string }).id;
+      const { error } = await supabase.from("leads" as never).update(patch as never).eq("id", input.id).eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteLead(projectId?: string) {
+  const invalidate = useInvalidate([["leads", projectId]]);
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (!projectId) throw new Error("project_required");
+      const { error } = await supabase.from("leads" as never).delete().eq("id", id).eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
