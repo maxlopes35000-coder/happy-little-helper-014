@@ -65,7 +65,7 @@ export type LiveMetrics = {
 
 const CANONICAL_CONVERSION_EVENTS = ["lead", "checkout_start", "purchase", "subscription"];
 const PAID_STATUSES = new Set(["paid", "approved", "succeeded", "completed"]);
-const ORDER_COLUMNS = "status, payment_status, amount_cents, fee_cents, currency, product_id, campaign_id, created_at";
+const ORDER_COLUMNS = "status, amount_cents, fee_cents, currency, product_id, campaign_id, created_at";
 type ObservedOrderRow = Record<string, unknown>;
 type ProductCostRow = { id: string; cost_cents: number };
 
@@ -109,7 +109,7 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
       const productRows = (products.data ?? []) as ProductCostRow[];
       const productCosts = new Map(productRows.map((product) => [product.id, Number(product.cost_cents ?? 0)]));
       const observedOrders = orderRows.map((row) => ({
-        status: String(row["payment_status"] ?? row["status"] ?? "pending"),
+        status: String(row["status"] ?? "pending"),
         amountCents: Number(row["amount_cents"] ?? 0),
         feeCents: Number(row["fee_cents"] ?? 0),
         currency: String(row["currency"] ?? "BRL"),
@@ -125,14 +125,14 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
       }));
 
       const aggregated = aggregateObservedCommandMetrics(observedOrders, observedCampaigns);
-      const paidRows = orderRows.filter((row) => PAID_STATUSES.has(String(row["payment_status"] ?? row["status"] ?? "pending").toLowerCase()));
-      const refundedRows = orderRows.filter((row) => ["refunded", "refund"].includes(String(row["payment_status"] ?? row["status"] ?? "").toLowerCase()));
+      const paidRows = orderRows.filter((row) => PAID_STATUSES.has(String(row["status"] ?? "pending").toLowerCase()));
+      const refundedRows = orderRows.filter((row) => ["refunded", "refund"].includes(String(row["status"] ?? "").toLowerCase()));
       const revenueCents = aggregated.revenueCents;
       const refundedCents = refundedRows.reduce((total, row) => total + Math.max(0, Number(row["amount_cents"] ?? 0)), 0);
       const netRevenueCents = Math.max(0, revenueCents - refundedCents);
       const paymentStatus = { paid: paidRows.length, pending: 0, failed: 0, canceled: 0 };
       for (const row of orderRows) {
-        const status = String(row["payment_status"] ?? row["status"] ?? "pending").toLowerCase();
+        const status = String(row["status"] ?? "pending").toLowerCase();
         if (status.includes("pending")) paymentStatus.pending++;
         else if (status.includes("fail")) paymentStatus.failed++;
         else if (status.includes("cancel")) paymentStatus.canceled++;
