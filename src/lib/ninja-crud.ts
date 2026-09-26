@@ -192,3 +192,133 @@ export function useDeleteLead(projectId?: string) {
     onSuccess: invalidate,
   });
 }
+
+
+export type AutomationWorkflowRow = {
+  id: string; project_id: string; name: string; enabled: boolean;
+  trigger: unknown; conditions: unknown[]; wait_minutes: number; actions: unknown[];
+  created_at: string; updated_at: string;
+};
+
+export function useAutomationWorkflows(projectId?: string) {
+  return useQuery({
+    enabled: Boolean(projectId),
+    queryKey: ["automation-workflows", projectId],
+    queryFn: async (): Promise<AutomationWorkflowRow[]> => {
+      const { data, error } = await supabase.from("automation_workflows" as never)
+        .select("id, project_id, name, enabled, trigger, conditions, wait_minutes, actions, created_at, updated_at" as never)
+        .eq("project_id", projectId!).order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return (data ?? []) as unknown as AutomationWorkflowRow[];
+    },
+  });
+}
+
+export function useCreateAutomationWorkflow(projectId?: string) {
+  const invalidate = useInvalidate([["automation-workflows", projectId]]);
+  return useMutation({
+    mutationFn: async (input: { name: string; enabled?: boolean; trigger: unknown; conditions?: unknown[]; wait_minutes?: number; actions: unknown[] }) => {
+      if (!projectId) throw new Error("project_required");
+      if (!input.name.trim() || input.actions.length === 0) throw new Error("invalid_workflow");
+      const { data, error } = await supabase.from("automation_workflows" as never)
+        .insert({ project_id: projectId, name: input.name.trim(), enabled: input.enabled ?? true, trigger: input.trigger, conditions: input.conditions ?? [], wait_minutes: Math.max(0, Math.min(525600, Math.trunc(input.wait_minutes ?? 0))), actions: input.actions } as never)
+        .select("id" as never).single();
+      if (error) throw error;
+      return data as unknown as { id: string };
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateAutomationWorkflow(projectId?: string) {
+  const invalidate = useInvalidate([["automation-workflows", projectId]]);
+  return useMutation({
+    mutationFn: async (input: { id: string; name?: string; enabled?: boolean; trigger?: unknown; conditions?: unknown[]; wait_minutes?: number; actions?: unknown[] }) => {
+      if (!projectId) throw new Error("project_required");
+      const { id, ...patch } = input;
+      if (patch.name !== undefined && !patch.name.trim()) throw new Error("invalid_workflow_name");
+      const normalized = { ...patch, ...(patch.wait_minutes === undefined ? {} : { wait_minutes: Math.max(0, Math.min(525600, Math.trunc(patch.wait_minutes))) }) };
+      const { error } = await supabase.from("automation_workflows" as never).update(normalized as never).eq("id", id).eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteAutomationWorkflow(projectId?: string) {
+  const invalidate = useInvalidate([["automation-workflows", projectId]]);
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (!projectId) throw new Error("project_required");
+      const { error } = await supabase.from("automation_workflows" as never).delete().eq("id", id).eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export type AutomationExecutionRow = {
+  id: string; workflow_id: string; event_id: string; status: string; matched: boolean;
+  actions: unknown[]; scheduled_for: string | null; started_at: string | null;
+  finished_at: string | null; error: string | null; created_at: string;
+};
+
+export function useAutomationExecutions(projectId?: string) {
+  return useQuery({
+    enabled: Boolean(projectId),
+    queryKey: ["automation-executions", projectId],
+    queryFn: async (): Promise<AutomationExecutionRow[]> => {
+      const { data, error } = await supabase.from("automation_executions" as never)
+        .select("id, workflow_id, event_id, status, matched, actions, scheduled_for, started_at, finished_at, error, created_at" as never)
+        .eq("project_id", projectId!).order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return (data ?? []) as unknown as AutomationExecutionRow[];
+    },
+  });
+}
+
+export function useCreateAutomationExecution(projectId?: string) {
+  const invalidate = useInvalidate([["automation-executions", projectId]]);
+  return useMutation({
+    mutationFn: async (input: { workflow_id: string; event_id: string; status?: string; matched?: boolean; actions?: unknown[]; scheduled_for?: string | null; error?: string | null }) => {
+      if (!projectId) throw new Error("project_required");
+      const { data, error } = await supabase.from("automation_executions" as never)
+        .insert({ project_id: projectId, ...input, status: input.status ?? "pending", matched: input.matched ?? false, actions: input.actions ?? [] } as never)
+        .select("id" as never).single();
+      if (error) throw error;
+      return data as unknown as { id: string };
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export type AlertRow = {
+  id: string; project_id: string; title: string; detail: string | null; severity: string;
+  resolved: boolean; created_at: string;
+};
+
+export function useAlerts(projectId?: string) {
+  return useQuery({
+    enabled: Boolean(projectId),
+    queryKey: ["alerts", projectId],
+    queryFn: async (): Promise<AlertRow[]> => {
+      const { data, error } = await supabase.from("alerts" as never)
+        .select("id, project_id, title, detail, severity, resolved, created_at" as never)
+        .eq("project_id", projectId!).order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return (data ?? []) as unknown as AlertRow[];
+    },
+  });
+}
+
+export function useResolveAlert(projectId?: string) {
+  const invalidate = useInvalidate([["alerts", projectId]]);
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (!projectId) throw new Error("project_required");
+      const { error } = await supabase.from("alerts" as never).update({ resolved: true } as never).eq("id", id).eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
