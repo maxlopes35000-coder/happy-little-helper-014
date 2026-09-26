@@ -50,9 +50,14 @@ function AutomationPage() {
     source: eventSource,
     ...(workflow.trigger.type === "lead_stage_changed" ? { to: workflow.trigger.to ?? "qualified" } : {}),
   };
+  const persistedWorkflow = workflows.data?.find((item) => item.name === workflow.name);
   const execution = useMemo(
-    () => executeNinjaAutomation([workflow], event, { eventId: "runtime-simulation", occurredAt: new Date().toISOString() })[0],
-    [workflow, eventScore, eventSource],
+    () => executeNinjaAutomation(
+      [{ ...workflow, id: persistedWorkflow?.id ?? workflow.id }],
+      event,
+      { eventId: "runtime-simulation", occurredAt: new Date().toISOString() },
+    )[0],
+    [workflow, persistedWorkflow?.id, eventScore, eventSource],
   );
   const valid = validateNinjaWorkflow(workflow);
 
@@ -82,7 +87,7 @@ function AutomationPage() {
     if (!projectId || !execution) return;
     try {
       const stored = await createExecution.mutateAsync({
-        workflow_id: workflows.data?.[0]?.id ?? "00000000-0000-0000-0000-000000000000",
+        workflow_id: execution.workflowId,
         event_id: execution.eventId,
         status: execution.status === "prepared" ? "pending" : "skipped",
         matched: execution.matched,
@@ -123,9 +128,9 @@ function AutomationPage() {
             <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">WAIT · minutes<input type="number" min="0" max="525600" value={workflow.wait?.minutes ?? 0} onChange={(e) => setWorkflow({ ...workflow, wait: { minutes: Number(e.target.value) } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
             <div className="mt-5 flex flex-wrap gap-3">
               <button onClick={persist} disabled={!valid || createWorkflow.isPending} className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-100 disabled:opacity-40">{createWorkflow.isPending ? "SALVANDO…" : "SALVAR WORKFLOW"}</button>
-              <button onClick={recordSimulation} disabled={!projectId || !execution || createExecution.isPending} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 disabled:opacity-40">REGISTRAR SIMULAÇÃO</button>
+              <button onClick={recordSimulation} disabled={!projectId || !execution || execution.workflowId === workflow.id || createExecution.isPending} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 disabled:opacity-40">REGISTRAR EXECUÇÃO</button>
             </div>
-            <p className="mt-3 text-xs text-slate-500">Persistência real. Ações externas continuam protegidas: registrar/preparar não significa que uma API externa foi executada.</p>
+            <p className="mt-3 text-xs text-slate-500">{persistedWorkflow ? "Workflow persistido selecionado para o runtime." : "Salve este workflow antes de registrar uma execução."} Ações externas continuam protegidas: preparar/registrar não significa que uma API externa foi executada.</p>
             {message && <p className="mt-3 text-xs text-red-200">{message}</p>}
           </article>
 
