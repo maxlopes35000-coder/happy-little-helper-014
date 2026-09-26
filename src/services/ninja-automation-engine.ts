@@ -132,3 +132,62 @@ export function executeNinjaAutomation(
       };
     });
 }
+
+
+export type NinjaAutomationRuntimeStatus = "pending" | "running" | "success" | "failed" | "retrying";
+
+export type NinjaAutomationActionAdapter = {
+  type: NinjaAutomationAction["type"];
+  execute: (action: NinjaAutomationAction, context: {
+    workflowId: string;
+    eventId: string;
+  }) => Promise<void>;
+};
+
+export type NinjaAutomationRuntimeResult = {
+  status: NinjaAutomationRuntimeStatus;
+  executedActions: number;
+  failedAction?: NinjaAutomationAction;
+  error?: string;
+};
+
+/**
+ * Executes only through explicitly supplied adapters.
+ * No adapter means the action cannot be reported as executed.
+ */
+export async function runNinjaAutomationActions(
+  execution: NinjaAutomationExecution,
+  adapters: NinjaAutomationActionAdapter[],
+): Promise<NinjaAutomationRuntimeResult> {
+  if (execution.status !== "prepared" || !execution.matched) {
+    return { status: "success", executedActions: 0 };
+  }
+
+  const adapterMap = new Map(adapters.map((adapter) => [adapter.type, adapter]));
+  let executedActions = 0;
+
+  for (const action of execution.actions) {
+    const adapter = adapterMap.get(action.type);
+    if (!adapter) {
+      return {
+        status: executedActions > 0 ? "failed" : "failed",
+        executedActions,
+        failedAction: action,
+        error: `No executor configured for action type: ${action.type}`,
+      };
+    }
+    try {
+      await adapter.execute(action, { workflowId: execution.workflowId, eventId: execution.eventId });
+      executedActions += 1;
+    } catch (error) {
+      return {
+        status: "failed",
+        executedActions,
+        failedAction: action,
+        error: error instanceof Error ? error.message : "automation_action_failed",
+      };
+    }
+  }
+
+  return { status: "success", executedActions };
+}
