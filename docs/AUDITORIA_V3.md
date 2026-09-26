@@ -1,6 +1,6 @@
 # NINJA PROMAX — Auditoria completa V3 (código real)
 
-Data: 2026-09-22. Método: leitura do código-fonte real (rotas, serviços, migrations), não de nomes de arquivo.
+Data: 2026-09-25. Método: leitura do código-fonte real (rotas, serviços, migrations), não de nomes de arquivo.
 
 Legenda: 🟢 completo e funcional · 🟡 parcial · 🔴 ausente / apenas esqueleto
 
@@ -106,13 +106,13 @@ Responsividade 🟢 · A11y 🟢 · Error pages 🟢 · Empty states 🟢 · Toa
 Testes 🟢 (arquivos existentes; execução CI ainda precisa ser confirmada) · Deploy 🟢 · Documentação 🟢 · Migration safety 🟢 · API versioning 🟢 · Backups 🟡 (sem rotina) · Rollback 🟡 · Testes E2E de compra/webhook em produção 🔴 (bloqueado por credencial).
 
 ## TOP 10 ANTES DE PUBLICAR
-1. Endpoint público de tracking real (hoje a ingestão externa não grava nada).
-2. Globo 3D real (WebGL/R3F) — o menu anuncia "Global Globe" e entrega 2D.
-3. Páginas legais: Termos, Privacidade e LGPD.
-4. Ninja AI real via gateway (hoje "AI Strategist" não chama nenhum LLM) + guardrails e controle de custo.
-5. Ligar adapters Meta/Google Ads a um cron real que persiste `daily_metrics`.
-6. CRM/Leads: criar tabela e ligar a tela (hoje motor puro sem dado).
-7. Automação persistida no banco com execução server-side e confirmação humana.
-8. Alertas: tela ligada à tabela existente.
-9. Pagamento real ponta a ponta no checkout (credenciais Stripe/Mercado Pago).
-10. Retirar do menu/descrições tudo que ainda não existe, ou marcar explicitamente como pendente (Members, Afiliados, Ninja Agent, Autopilot).
+1. Globo 3D real (Three.js/R3F) com geometria geográfica e fallback 2D.
+2. Páginas legais: Termos, Privacidade e LGPD.
+3. Ninja AI real via gateway (hoje "AI Strategist" não chama nenhum LLM) + guardrails e controle de custo.
+4. Ligar adapters Meta/Google Ads a um cron real que persiste `daily_metrics`.
+5. CRM/Leads: criar tabela e ligar a tela (hoje motor puro sem dado).
+6. Automação persistida no banco com execução server-side e confirmação humana.
+7. Alertas: tela ligada à tabela existente.
+8. Pagamento real ponta a ponta no checkout (credenciais Stripe/Mercado Pago).
+9. Ninja Trust / E-commerce / Tax / Shipping e demais módulos comerciais ainda ausentes.
+10. Verificar CI/Vercel e fechar build/typecheck/tests/lint/deploy com evidência real.
