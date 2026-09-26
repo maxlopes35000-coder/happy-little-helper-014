@@ -8,9 +8,6 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
 export default defineConfig({
-  // Keep Lovable preview behavior, but emit a Vercel-compatible Nitro target on Vercel CI.
-  // This is conditional so the editor/sandbox is not forced onto the Vercel runtime.
-  nitro: process.env.VERCEL ? { preset: "vercel" } : true,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
