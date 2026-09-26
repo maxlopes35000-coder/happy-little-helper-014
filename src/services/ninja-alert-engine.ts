@@ -37,3 +37,12 @@ export function evaluateNinjaAlertRules(current: NinjaAlertMetrics, previous?: N
   }
   return alerts;
 }
+
+
+export function buildNinjaAlertFingerprint(input: {
+  projectId: string;
+  ruleId: NinjaAlertRule["id"];
+  windowKey: string;
+}): string {
+  return [input.projectId, input.ruleId, input.windowKey].join(":");
+}
