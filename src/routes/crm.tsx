@@ -4,7 +4,8 @@ import { getTrackingIdentifiers, getUtmContext } from "../lib/ninja-track";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { formatMoney, useCurrentProject } from "../lib/ninja-data";
-import { useCreateLead, useDeleteLead, useLeads, useUpdateLead } from "../lib/ninja-crud";
+import { useAutomationWorkflows, useCreateAutomationExecution, useCreateLead, useDeleteLead, useLeads, useUpdateLead } from "../lib/ninja-crud";
+import { executeNinjaAutomation, type NinjaAutomationWorkflow } from "../services/ninja-automation-engine";
 
 export const Route = createFileRoute("/crm")({ component: CrmPage });
 
@@ -17,6 +18,8 @@ function CrmPage() {
   const leads = useLeads(project.data?.projectId);
   const createLead = useCreateLead(project.data?.projectId);
   const updateLead = useUpdateLead(project.data?.projectId);
+  const workflows = useAutomationWorkflows(project.data?.projectId);
+  const createExecution = useCreateAutomationExecution(project.data?.projectId);
   const deleteLead = useDeleteLead(project.data?.projectId);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -80,7 +83,26 @@ function CrmPage() {
             {rows.length ? <div className="mt-5 space-y-2">{rows.map((lead) => (
               <div key={lead.id} className="grid gap-3 rounded-xl border border-white/8 bg-black/20 p-4 md:grid-cols-[1fr_150px_120px_110px_auto] md:items-center">
                 <div><p className="font-medium text-white">{lead.name}</p><p className="text-xs text-slate-500">{lead.email ?? "Sem e-mail"} {lead.source ? `· ${lead.source}` : ""}</p></div>
-                <select value={lead.stage} onChange={(e) => updateLead.mutate({ id: lead.id, stage: e.target.value as typeof lead.stage })} className="rounded-lg border border-white/10 bg-black/30 px-2 py-2 text-xs text-white">
+                <select value={lead.stage} onChange={async (e) => {
+                  const next = e.target.value as typeof lead.stage;
+                  const eventId = crypto.randomUUID();
+                  await updateLead.mutateAsync({ id: lead.id, stage: next });
+                  const prepared = executeNinjaAutomation(
+                    (workflows.data ?? []) as unknown as NinjaAutomationWorkflow[],
+                    { type: "lead_stage_changed", from: lead.stage, to: next, score: lead.score, source: lead.source ?? undefined },
+                    { eventId, occurredAt: new Date().toISOString() },
+                  );
+                  for (const execution of prepared) {
+                    await createExecution.mutateAsync({
+                      workflow_id: execution.workflowId,
+                      event_id: execution.eventId,
+                      status: execution.status,
+                      matched: execution.matched,
+                      actions: execution.actions,
+                      scheduled_for: execution.scheduledFor ?? null,
+                    });
+                  }
+                }} className="rounded-lg border border-white/10 bg-black/30 px-2 py-2 text-xs text-white">
                   {stages.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
                 <span className="text-xs text-cyan-300">SCORE {lead.score}/100</span>
