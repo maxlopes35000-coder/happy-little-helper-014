@@ -1,13 +1,12 @@
 # NINJA PROMAX — Progresso
-## Última atualização: 2026-09-26
+## Última atualização: 2026-09-27
 ## Fase atual: Fase 14 — Auditoria final / Release Gate
 
 ## Feito nesta sessão:
-- Mantido `/PROGRESS.md` como estado persistente oficial.
-- CI #717 confirmou que o bloqueio atual mudou: o build falha ao transformar `src/routes/crm.tsx` por sequências de escape inválidas inseridas na edição anterior.
-- Corrigido `src/routes/crm.tsx` removendo as sequências literais inválidas e preservando o código TypeScript.
-- Nova execução CI foi disparada pelo commit `e9c65224bf31dd967210419de0b05039e830d34b`; aguardar resultado real.
-- O erro de schema de `orders` e os opcionais estritos de CRM continuam corrigidos.
+- CI #719 confirmou: build 🟢 e TypeScript 🟢; 49 arquivos de teste passaram e 1 falhou.
+- Identificado o único teste quebrado: `ninja-alert-engine.test.ts`, cuja fixture também acionava corretamente `revenue_drop`.
+- Corrigida a fixture para isolar ROAS/CTR sem disparar receita -20%.
+- Commit: `93ad6ac4e6cf8e3639f077f4eabb5c3b673f7fcf`.
 
 ## Status por módulo tocado:
 - Estado persistente: 🟢 — arquivo atualizado nesta rodada.
@@ -23,4 +22,4 @@
 - Rotas legais: 🟡 — arquivos existem e a geração automática precisa ser validada no build.
 
 ## Próximo passo exato:
-- Verificar CI do commit `e9c65224bf31dd967210419de0b05039e830d34b`. Se o build passar, corrigir o primeiro erro seguinte (TypeScript/testes/lint) e repetir até todos os gates avançarem. Depois atacar runtime de alertas/scheduler, integrações/checkout e Globe R3F.
+- Verificar o CI disparado pelo commit `93ad6ac4e6cf8e3639f077f4eabb5c3b673f7fcf`; se Unit tests passar, corrigir o primeiro gate seguinte sem mascarar falhas.
