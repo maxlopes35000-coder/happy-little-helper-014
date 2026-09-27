@@ -3,23 +3,28 @@
 ## Fase atual: Fase 14 — Auditoria final / Release Gate
 
 ## Feito nesta sessão:
-- CI #719 confirmou: build 🟢 e TypeScript 🟢; 49 arquivos de teste passaram e 1 falhou.
-- Identificado o único teste quebrado: `ninja-alert-engine.test.ts`, cuja fixture também acionava corretamente `revenue_drop`.
-- Corrigida a fixture para isolar ROAS/CTR sem disparar receita -20%.
-- Commit: `93ad6ac4e6cf8e3639f077f4eabb5c3b673f7fcf`.
+- Lido o `PROGRESS.md` antes da auditoria.
+- Executado o V3 contra o código real do repositório, usando rotas, serviços, migrations, assets, CI e documentação como evidência; presença de arquivo não foi tratada como funcionalidade.
+- CI #722 no commit `1f1f3b98e9dd700813c6678566ebe4a899b186f1`: build 🟢, TypeScript 🟢, testes 🟢 e todos os gates de Stage 5–14/Growth Engine 🟢; falha final exclusivamente no ESLint.
+- Corrigido `prefer-const` em `src/integrations/supabase/previewAuthStorage.ts`. Commit: `b215412d4fe487deba9b559c87ac1ef08eae1b12`.
+- Corrigido `no-explicit-any` em `src/routes/[.]lovable.oauth.consent.tsx` com tipo explícito para o payload OAuth. Commit: `6e130ad56f1adb55f2a5a11041cf48f6d6198643`.
+- Novo CI #724 está em execução no commit `6e130ad56f1adb55f2a5a11041cf48f6d6198643`; build, TypeScript, testes e gates iniciais já aparecem como concluídos com sucesso, mas o run completo ainda não terminou.
+- Auditoria V3 item-a-item dos 169 módulos das Fases 1–16 consolidada: 54 🟢, 77 🟡, 38 🔴. Este número é uma medida de completude por módulo do checklist V3, não uma promessa de percentual comercial.
+- Principais lacunas confirmadas: R3F/globo geográfico real, módulos comerciais ausentes, AI provider/guardrails, OAuth/sync real de Ads, automação externa/scheduler, retention/cleanup, Agent/extension, i18n/timezone, PWA/dashboard configurável, E2E de compra/pagamento e evidência de produção.
 
 ## Status por módulo tocado:
-- Estado persistente: 🟢 — arquivo atualizado nesta rodada.
-- Build / CI: 🟡 — build ainda não verde; bloqueio sintático do CRM foi corrigido e nova execução está pendente.
-- Live Metrics: 🟡 — schema corrigido; ainda depende de CI.
-- CRM + Tracking/UTM: 🟡 — código agora sem o escape inválido; persistência/RLS/atribuição/automação já implementadas anteriormente.
-- Automação: 🟡 — engine + adapters explícitos existem; execução externa real ainda depende de adapters/conexões verificadas.
-- Alertas: 🟡 — avaliação/persistência/deduplicação existem; scheduler/background ainda não verificado.
-- Pagamentos/Checkout: 🟡 — roteamento por disponibilidade verificada existe; sandbox/credenciais/webhooks reais pendentes.
-- Globe 3D: 🟡 — WebGL real existe; Three.js/R3F + geometria geográfica ainda pendentes.
-- Integrações externas: 🟡 — contratos/UI existem; conexões reais pendentes.
-- IA: 🟡 — gateway fail-closed existe; provedor LLM real pendente.
-- Rotas legais: 🟡 — arquivos existem e a geração automática precisa ser validada no build.
+- CI / lint: 🟡 — erros de lint corrigidos; run #724 ainda em andamento.
+- Auditoria V3: 🟡 — 54/169 módulos verdes; 77 parciais e 38 ausentes/incompletos.
+- CRM + Tracking/UTM: 🟢/🟡 — persistência/RLS/atribuição/automação existem; release/E2E ainda pendentes.
+- Automação: 🟡 — persistência, idempotência, engine e adapters fail-closed existem; executor externo/background ainda pendente.
+- Alertas: 🟡 — avaliação, persistência e deduplicação existem; scheduler/background automático ainda pendente.
+- Pagamentos/Checkout: 🟡 — adapters, webhook/reconciliação e roteamento existem; sandbox/credenciais/E2E reais pendentes.
+- Ads: 🟡 — providers oficiais existem; OAuth/lifecycle/sync agendado/E2E ainda não verificados.
+- Globe 3D: 🟡 — WebGL vivo existe; requisito específico Three.js/React Three Fiber + geometria geográfica continua pendente.
+- IA: 🟡 — strategist/gateway fail-closed existem; LLM real, function calling, guardrails, permissões, auditoria e custo ainda pendentes.
+- Segurança: 🟡 — RLS, secrets, webhook/API security e headers existem; configuração/validação de produção, MFA, rate-limit store e abuse testing ainda pendentes.
+- Globalização: 🔴/🟡 — i18n/timezone ausentes; moeda/routing parcialmente implementados.
+- Production: 🟡 — CI automatizado forte; deployment/provider/database/E2E/backup/rollback reais ainda bloqueiam release.
 
 ## Próximo passo exato:
-- Verificar o CI disparado pelo commit `93ad6ac4e6cf8e3639f077f4eabb5c3b673f7fcf`; se Unit tests passar, corrigir o primeiro gate seguinte sem mascarar falhas.
+- Aguardar e verificar o CI #724 do commit `6e130ad56f1adb55f2a5a11041cf48f6d6198643`. Se passar, seguir pela primeira lacuna de maior risco: evidência de produção/segurança e integrações reais; se falhar, corrigir somente o primeiro erro real e repetir o gate. Depois continuar a implementação dos módulos V3 amarelos/vermelhos sem declarar nenhum como 🟢 sem evidência.
