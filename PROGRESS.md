@@ -1,8 +1,9 @@
 # NINJA PROMAX — Progresso
 ## Última atualização: 2026-09-27
-## Fase atual: Fase 14 — Auditoria final / Release Gate
+## Fase atual: Fase 14 — Auditoria final / Release Gate — Bloco Vendas e Pagamento
 
 ## Feito nesta sessão:
+- Iniciado o trabalho isolado do bloco **Vendas e Pagamento**, conforme a regra parte por parte; não foram alterados módulos fora deste escopo.
 - Lido o `PROGRESS.md` antes da auditoria.
 - Executado o V3 contra o código real do repositório, usando rotas, serviços, migrations, assets, CI e documentação como evidência; presença de arquivo não foi tratada como funcionalidade.
 - CI #722 no commit `1f1f3b98e9dd700813c6678566ebe4a899b186f1`: build 🟢, TypeScript 🟢, testes 🟢 e todos os gates de Stage 5–14/Growth Engine 🟢; falha final exclusivamente no ESLint.
@@ -10,6 +11,13 @@
 - Corrigido `no-explicit-any` em `src/routes/[.]lovable.oauth.consent.tsx` com tipo explícito para o payload OAuth. Commit: `6e130ad56f1adb55f2a5a11041cf48f6d6198643`.
 - Novo CI #724 está em execução no commit `6e130ad56f1adb55f2a5a11041cf48f6d6198643`; build, TypeScript, testes e gates iniciais já aparecem como concluídos com sucesso, mas o run completo ainda não terminou.
 - Auditoria V3 item-a-item dos 169 módulos das Fases 1–16 consolidada: 54 🟢, 77 🟡, 38 🔴. Este número é uma medida de completude por módulo do checklist V3, não uma promessa de percentual comercial.
+- Criada `drizzle/migrations/0014_ninja_sales_payment_suite.sql` com checkout sessions, carrinhos abandonados, assinaturas, memberships, afiliados/conversões e upsell/downsell persistidos, além de metadados de pagamento nos pedidos.
+- Criado `src/services/ninja-sales-payment-suite.ts` com roteamento por país, métodos de pagamento, validação de recorrência, comissão de afiliado, recuperação de carrinho e validação de upsell/downsell.
+- Criado `src/services/ninja-sales-payment-suite.test.ts` cobrindo as regras do novo núcleo comercial.
+- Criado `src/lib/ninja-sales-crud.ts` com CRUD/query hooks reais para afiliados, assinaturas, memberships, carrinhos, checkout sessions e steps de pós-checkout.
+- Criadas as rotas `src/routes/sales.tsx` e `src/routes/members.tsx` para operação de vendas e área do cliente baseada em memberships persistidos.
+- Atualizado `src/routes/_authenticated/checkout.tsx` para país → moeda → provider, PIX/boleto/cartão conforme rota, recorrência, afiliado, sessão de checkout e persistência de carrinho abandonado.
+- CI #733 encontrou apenas dois erros TypeScript de `exactOptionalPropertyTypes` no novo checkout; ambos foram corrigidos no commit `b81dadff6e56b47b097d584c652d82d6b5addc14`. CI #734 está em execução.
 - Principais lacunas confirmadas: R3F/globo geográfico real, módulos comerciais ausentes, AI provider/guardrails, OAuth/sync real de Ads, automação externa/scheduler, retention/cleanup, Agent/extension, i18n/timezone, PWA/dashboard configurável, E2E de compra/pagamento e evidência de produção.
 
 ## Status por módulo tocado:
@@ -18,7 +26,8 @@
 - CRM + Tracking/UTM: 🟢/🟡 — persistência/RLS/atribuição/automação existem; release/E2E ainda pendentes.
 - Automação: 🟡 — persistência, idempotência, engine e adapters fail-closed existem; executor externo/background ainda pendente.
 - Alertas: 🟡 — avaliação, persistência e deduplicação existem; scheduler/background automático ainda pendente.
-- Pagamentos/Checkout: 🟡 — adapters, webhook/reconciliação e roteamento existem; sandbox/credenciais/E2E reais pendentes.
+- Pagamentos/Checkout: 🟡 — adapters, webhook/reconciliação, roteamento, checkout session e métodos comerciais existem; execução E2E com credenciais/provider SDK ainda pendente.
+- Vendas e Pagamento (bloco atual): 🟡 — persistência e UI dos 7 requisitos foram ampliadas; ainda faltam execução real do cartão/PIX/boleto no checkout, criação/reconciliação de assinatura via provider, geração automática de comissão/conversão, execução real de upsell/downsell e scheduler/canal de recuperação de carrinho.
 - Ads: 🟡 — providers oficiais existem; OAuth/lifecycle/sync agendado/E2E ainda não verificados.
 - Globe 3D: 🟡 — WebGL vivo existe; requisito específico Three.js/React Three Fiber + geometria geográfica continua pendente.
 - IA: 🟡 — strategist/gateway fail-closed existem; LLM real, function calling, guardrails, permissões, auditoria e custo ainda pendentes.
@@ -27,4 +36,4 @@
 - Production: 🟡 — CI automatizado forte; deployment/provider/database/E2E/backup/rollback reais ainda bloqueiam release.
 
 ## Próximo passo exato:
-- Aguardar e verificar o CI #724 do commit `6e130ad56f1adb55f2a5a11041cf48f6d6198643`. Se passar, seguir pela primeira lacuna de maior risco: evidência de produção/segurança e integrações reais; se falhar, corrigir somente o primeiro erro real e repetir o gate. Depois continuar a implementação dos módulos V3 amarelos/vermelhos sem declarar nenhum como 🟢 sem evidência.
+- Verificar o CI #734 do commit `b81dadff6e56b47b097d584c652d82d6b5addc14`. Se passar, continuar **somente neste bloco** implementando o primeiro gap: execução real do pagamento no checkout (sem expor dados de cartão), depois recorrência/provider, afiliados, upsell/downsell e recuperação automática. Se falhar, corrigir somente o primeiro erro real e repetir o gate. do commit `6e130ad56f1adb55f2a5a11041cf48f6d6198643`. Se passar, seguir pela primeira lacuna de maior risco: evidência de produção/segurança e integrações reais; se falhar, corrigir somente o primeiro erro real e repetir o gate. Depois continuar a implementação dos módulos V3 amarelos/vermelhos sem declarar nenhum como 🟢 sem evidência.
