@@ -20,7 +20,7 @@ export class StripePaymentAdapter implements PaymentAdapter {
       headers: { "Idempotency-Key": request.idempotencyKey },
       body: formEncode({
         mode,
-        success_url: `${origin}/checkout?payment=success&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
+        success_url: `${origin}/checkout?payment=success&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}&offer_id=${encodeURIComponent(metadata["offer_id"] ?? "")}`,
         cancel_url: `${origin}/checkout?payment=cancelled&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
         "line_items[0][quantity]": 1,
         "line_items[0][price_data][currency]": request.currency.toLowerCase(),
