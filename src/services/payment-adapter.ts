@@ -19,6 +19,8 @@ export type PaymentRecord = {
   status: PaymentStatus;
   amount: number;
   currency: string;
+  checkoutUrl?: string;
+  clientSecret?: string;
   raw?: unknown;
 };
 
