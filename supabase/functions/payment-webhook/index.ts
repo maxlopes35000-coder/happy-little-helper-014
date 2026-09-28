@@ -177,7 +177,7 @@ async function processPayment(
 
   if (orderId && (paid || refunded || cancelled)) {
     const rows = await supabaseRequest(
-      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status,paid_at`,
+      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,customer_id,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status,paid_at`,
     );
 
     if (Array.isArray(rows) && rows.length === 1) {
@@ -259,7 +259,12 @@ async function processPayment(
           }
         }
 
-        const affiliateCode = typeof order.affiliate_code === "string" ? order.affiliate_code : null;
+        const checkoutSessions = await supabaseRequest(
+          `checkout_sessions?order_id=eq.${encodeURIComponent(String(order.id))}&select=affiliate_code&limit=1`,
+        );
+        const affiliateCode = Array.isArray(checkoutSessions) && checkoutSessions.length === 1
+          ? (typeof (checkoutSessions[0] as JsonRecord).affiliate_code === "string" ? String((checkoutSessions[0] as JsonRecord).affiliate_code) : null)
+          : null;
         if (affiliateCode) {
           const affiliates = await supabaseRequest(
             `affiliate_partners?project_id=eq.${encodeURIComponent(String(order.project_id))}&code=eq.${encodeURIComponent(affiliateCode)}&status=eq.active&select=id,commission_type,commission_value&limit=1`,
