@@ -46,7 +46,7 @@ function CheckoutPage() {
         utm_term: utm.utmTerm ?? null, utm_content: utm.utmContent ?? null,
       });
       const createdId = String((order as { id?: string } | null)?.id ?? "");
-      await createSession.mutateAsync({ offer_id: offer.id, ...(identifiers.visitorId ? { visitor_id: identifiers.visitorId } : {}), ...(identifiers.sessionId ? { session_id: identifiers.sessionId } : {}), ...(affiliateCode ? { affiliate_code: affiliateCode } : {}), country_code: countryCode, currency: route.currency, payment_method: paymentMethod, idempotency_key: idempotencyKey });
+      await createSession.mutateAsync({ offer_id: offer.id, order_id: createdId || undefined, ...(identifiers.visitorId ? { visitor_id: identifiers.visitorId } : {}), ...(identifiers.sessionId ? { session_id: identifiers.sessionId } : {}), ...(affiliateCode ? { affiliate_code: affiliateCode } : {}), country_code: countryCode, currency: route.currency, payment_method: paymentMethod, idempotency_key: idempotencyKey });
       setOrderId(createdId || null);
       setStatus("Sessão criada. A confirmação depende do provider e webhook real.");
       await captureTrackingEvent({ projectId, eventName: "checkout_start", properties: { offer_id: offer.id, order_id: createdId || null, country_code: countryCode, payment_method: paymentMethod, billing_interval: billingInterval } });
