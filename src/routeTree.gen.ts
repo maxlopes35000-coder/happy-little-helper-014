@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdLibraryRouteImport } from './routes/ad-library'
+import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -28,16 +29,25 @@ import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
+import { Route as MembersRouteImport } from './routes/members'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SalesRouteImport } from './routes/sales'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as ApiAdsCommandRouteImport } from './routes/api/ads/command'
+import { Route as ApiAdsStatusRouteImport } from './routes/api/ads/status'
+import { Route as ApiAdsSyncRouteImport } from './routes/api/ads/sync'
+import { Route as ApiCheckoutPaymentRouteImport } from './routes/api/checkout/payment'
+import { Route as ApiCronAdsControlRouteImport } from './routes/api/cron/ads-control'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -52,6 +62,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AdLibraryRoute = AdLibraryRouteImport.update({
   id: '/ad-library',
   path: '/ad-library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertsRoute = AlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
@@ -134,9 +149,19 @@ const MediaAmplifierRoute = MediaAmplifierRouteImport.update({
   path: '/media-amplifier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MembersRoute = MembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OfferMiningRoute = OfferMiningRouteImport.update({
   id: '/offer-mining',
   path: '/offer-mining',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RadarRoute = RadarRouteImport.update({
@@ -149,9 +174,19 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SalesRoute = SalesRouteImport.update({
+  id: '/sales',
+  path: '/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SeoAutoRoute = SeoAutoRouteImport.update({
   id: '/seo-auto',
   path: '/seo-auto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackRoute = TrackRouteImport.update({
@@ -185,6 +220,31 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdsCommandRoute = ApiAdsCommandRouteImport.update({
+  id: '/api/ads/command',
+  path: '/api/ads/command',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdsStatusRoute = ApiAdsStatusRouteImport.update({
+  id: '/api/ads/status',
+  path: '/api/ads/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdsSyncRoute = ApiAdsSyncRouteImport.update({
+  id: '/api/ads/sync',
+  path: '/api/ads/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCheckoutPaymentRoute = ApiCheckoutPaymentRouteImport.update({
+  id: '/api/checkout/payment',
+  path: '/api/checkout/payment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCronAdsControlRoute = ApiCronAdsControlRouteImport.update({
+  id: '/api/cron/ads-control',
+  path: '/api/cron/ads-control',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
   id: '/api/v1/$',
   path: '/api/v1/$',
@@ -194,6 +254,7 @@ const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ad-library': typeof AdLibraryRoute
+  '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/auth': typeof AuthRoute
@@ -210,21 +271,31 @@ export interface FileRoutesByFullPath {
   '/intelligence': typeof IntelligenceRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
+  '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/ads/command': typeof ApiAdsCommandRoute
+  '/api/ads/status': typeof ApiAdsStatusRoute
+  '/api/ads/sync': typeof ApiAdsSyncRoute
+  '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
+  '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/v1/$': typeof ApiV1SplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ad-library': typeof AdLibraryRoute
+  '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/auth': typeof AuthRoute
@@ -241,16 +312,25 @@ export interface FileRoutesByTo {
   '/intelligence': typeof IntelligenceRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
+  '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/ads/command': typeof ApiAdsCommandRoute
+  '/api/ads/status': typeof ApiAdsStatusRoute
+  '/api/ads/sync': typeof ApiAdsSyncRoute
+  '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
+  '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/v1/$': typeof ApiV1SplatRoute
 }
 export interface FileRoutesById {
@@ -258,6 +338,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ad-library': typeof AdLibraryRoute
+  '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/auth': typeof AuthRoute
@@ -274,16 +355,25 @@ export interface FileRoutesById {
   '/intelligence': typeof IntelligenceRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
+  '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
+  '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/ads/command': typeof ApiAdsCommandRoute
+  '/api/ads/status': typeof ApiAdsStatusRoute
+  '/api/ads/sync': typeof ApiAdsSyncRoute
+  '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
+  '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/v1/$': typeof ApiV1SplatRoute
 }
 export interface FileRouteTypes {
@@ -291,6 +381,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ad-library'
+    | '/alerts'
     | '/analytics'
     | '/api-keys'
     | '/auth'
@@ -307,21 +398,31 @@ export interface FileRouteTypes {
     | '/intelligence'
     | '/mcp'
     | '/media-amplifier'
+    | '/members'
     | '/offer-mining'
+    | '/privacy'
     | '/radar'
     | '/reports'
+    | '/sales'
     | '/seo-auto'
+    | '/terms'
     | '/track'
     | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
     | '/.lovable/oauth/consent'
+    | '/api/ads/command'
+    | '/api/ads/status'
+    | '/api/ads/sync'
+    | '/api/checkout/payment'
+    | '/api/cron/ads-control'
     | '/api/v1/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ad-library'
+    | '/alerts'
     | '/analytics'
     | '/api-keys'
     | '/auth'
@@ -338,22 +439,32 @@ export interface FileRouteTypes {
     | '/intelligence'
     | '/mcp'
     | '/media-amplifier'
+    | '/members'
     | '/offer-mining'
+    | '/privacy'
     | '/radar'
     | '/reports'
+    | '/sales'
     | '/seo-auto'
+    | '/terms'
     | '/track'
     | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
     | '/.lovable/oauth/consent'
+    | '/api/ads/command'
+    | '/api/ads/status'
+    | '/api/ads/sync'
+    | '/api/checkout/payment'
+    | '/api/cron/ads-control'
     | '/api/v1/$'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/ad-library'
+    | '/alerts'
     | '/analytics'
     | '/api-keys'
     | '/auth'
@@ -370,16 +481,25 @@ export interface FileRouteTypes {
     | '/intelligence'
     | '/mcp'
     | '/media-amplifier'
+    | '/members'
     | '/offer-mining'
+    | '/privacy'
     | '/radar'
     | '/reports'
+    | '/sales'
     | '/seo-auto'
+    | '/terms'
     | '/track'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/.lovable/oauth/consent'
+    | '/api/ads/command'
+    | '/api/ads/status'
+    | '/api/ads/sync'
+    | '/api/checkout/payment'
+    | '/api/cron/ads-control'
     | '/api/v1/$'
   fileRoutesById: FileRoutesById
 }
@@ -387,6 +507,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdLibraryRoute: typeof AdLibraryRoute
+  AlertsRoute: typeof AlertsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
   AuthRoute: typeof AuthRoute
@@ -403,13 +524,22 @@ export interface RootRouteChildren {
   IntelligenceRoute: typeof IntelligenceRoute
   McpRoute: typeof McpRoute
   MediaAmplifierRoute: typeof MediaAmplifierRoute
+  MembersRoute: typeof MembersRoute
   OfferMiningRoute: typeof OfferMiningRoute
+  PrivacyRoute: typeof PrivacyRoute
   RadarRoute: typeof RadarRoute
   ReportsRoute: typeof ReportsRoute
+  SalesRoute: typeof SalesRoute
   SeoAutoRoute: typeof SeoAutoRoute
+  TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiAdsCommandRoute: typeof ApiAdsCommandRoute
+  ApiAdsStatusRoute: typeof ApiAdsStatusRoute
+  ApiAdsSyncRoute: typeof ApiAdsSyncRoute
+  ApiCheckoutPaymentRoute: typeof ApiCheckoutPaymentRoute
+  ApiCronAdsControlRoute: typeof ApiCronAdsControlRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
 }
 
@@ -434,6 +564,13 @@ declare module '@tanstack/react-router' {
       path: '/ad-library'
       fullPath: '/ad-library'
       preLoaderRoute: typeof AdLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alerts': {
+      id: '/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AlertsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analytics': {
@@ -548,11 +685,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaAmplifierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/members': {
+      id: '/members'
+      path: '/members'
+      fullPath: '/members'
+      preLoaderRoute: typeof MembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/offer-mining': {
       id: '/offer-mining'
       path: '/offer-mining'
       fullPath: '/offer-mining'
       preLoaderRoute: typeof OfferMiningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/radar': {
@@ -569,11 +720,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sales': {
+      id: '/sales'
+      path: '/sales'
+      fullPath: '/sales'
+      preLoaderRoute: typeof SalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/seo-auto': {
       id: '/seo-auto'
       path: '/seo-auto'
       fullPath: '/seo-auto'
       preLoaderRoute: typeof SeoAutoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/track': {
@@ -618,6 +783,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ads/command': {
+      id: '/api/ads/command'
+      path: '/api/ads/command'
+      fullPath: '/api/ads/command'
+      preLoaderRoute: typeof ApiAdsCommandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ads/status': {
+      id: '/api/ads/status'
+      path: '/api/ads/status'
+      fullPath: '/api/ads/status'
+      preLoaderRoute: typeof ApiAdsStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ads/sync': {
+      id: '/api/ads/sync'
+      path: '/api/ads/sync'
+      fullPath: '/api/ads/sync'
+      preLoaderRoute: typeof ApiAdsSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/checkout/payment': {
+      id: '/api/checkout/payment'
+      path: '/api/checkout/payment'
+      fullPath: '/api/checkout/payment'
+      preLoaderRoute: typeof ApiCheckoutPaymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cron/ads-control': {
+      id: '/api/cron/ads-control'
+      path: '/api/cron/ads-control'
+      fullPath: '/api/cron/ads-control'
+      preLoaderRoute: typeof ApiCronAdsControlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/$': {
       id: '/api/v1/$'
       path: '/api/v1/$'
@@ -647,6 +847,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdLibraryRoute: AdLibraryRoute,
+  AlertsRoute: AlertsRoute,
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,
   AuthRoute: AuthRoute,
@@ -663,14 +864,23 @@ const rootRouteChildren: RootRouteChildren = {
   IntelligenceRoute: IntelligenceRoute,
   McpRoute: McpRoute,
   MediaAmplifierRoute: MediaAmplifierRoute,
+  MembersRoute: MembersRoute,
   OfferMiningRoute: OfferMiningRoute,
+  PrivacyRoute: PrivacyRoute,
   RadarRoute: RadarRoute,
   ReportsRoute: ReportsRoute,
+  SalesRoute: SalesRoute,
   SeoAutoRoute: SeoAutoRoute,
+  TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiAdsCommandRoute: ApiAdsCommandRoute,
+  ApiAdsStatusRoute: ApiAdsStatusRoute,
+  ApiAdsSyncRoute: ApiAdsSyncRoute,
+  ApiCheckoutPaymentRoute: ApiCheckoutPaymentRoute,
+  ApiCronAdsControlRoute: ApiCronAdsControlRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
 }
 export const routeTree = rootRouteImport
