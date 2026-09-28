@@ -35,5 +35,19 @@
 - Globalização: 🔴/🟡 — i18n/timezone ausentes; moeda/routing parcialmente implementados.
 - Production: 🟡 — CI automatizado forte; deployment/provider/database/E2E/backup/rollback reais ainda bloqueiam release.
 
+## Reforma total do Command Center — B0 (i18n pt-BR)
+- Iniciado conforme o novo prompt, após leitura do `PROGRESS.md`.
+- Criada a camada `src/i18n/pt-BR.ts` como dicionário central de textos visíveis.
+- Traduzidos estados compartilhados, indicadores de saúde, expansão de plataforma, navegação principal, autenticação, gerenciamento de API, Command Center e textos visíveis dos módulos Core/Data/Track.
+- Rótulos de origem permanecem semanticamente controlados pelo dicionário: OBSERVADO, ESTIMADO e DEMONSTRAÇÃO.
+- Não foi iniciado B1/B2/B3/B4/B5; o trabalho permanece isolado no B0.
+- Auditoria automática por buscas no código encontrou outras ocorrências em telas que ainda precisam ser migradas para o dicionário antes de declarar B0 100%.
+
+## Status do B0:
+- Camada i18n pt-BR: 🟢 criada e utilizada em áreas centrais.
+- Tradução das telas atuais: 🟡 avançada, mas não 100%; ainda existem textos fixos em inglês em outras telas/áreas.
+- Critério de zero inglês visível: 🔴 ainda não comprovado.
+- Próxima ação: concluir a varredura/migração de todos os textos visíveis para pt-BR, depois validar CI e só então fechar B0.
+
 ## Próximo passo exato:
 - Verificar o CI #734 do commit `b81dadff6e56b47b097d584c652d82d6b5addc14`. Se passar, continuar **somente neste bloco** implementando o primeiro gap: execução real do pagamento no checkout (sem expor dados de cartão), depois recorrência/provider, afiliados, upsell/downsell e recuperação automática. Se falhar, corrigir somente o primeiro erro real e repetir o gate. do commit `6e130ad56f1adb55f2a5a11041cf48f6d6198643`. Se passar, seguir pela primeira lacuna de maior risco: evidência de produção/segurança e integrações reais; se falhar, corrigir somente o primeiro erro real e repetir o gate. Depois continuar a implementação dos módulos V3 amarelos/vermelhos sem declarar nenhum como 🟢 sem evidência.
