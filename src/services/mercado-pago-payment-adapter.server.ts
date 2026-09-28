@@ -41,7 +41,7 @@ export class MercadoPagoPaymentAdapter implements PaymentAdapter {
     });
     return {
       ...toRecord({ id: String(preference.id ?? ""), status: "pending", transaction_amount: request.amount / 100, currency_id: request.currency }),
-      checkoutUrl: typeof preference.init_point === "string" ? preference.init_point : (typeof preference.sandbox_init_point === "string" ? preference.sandbox_init_point : undefined),
+      ...(typeof preference.init_point === "string" ? { checkoutUrl: preference.init_point } : typeof preference.sandbox_init_point === "string" ? { checkoutUrl: preference.sandbox_init_point } : {}),
       raw: preference,
     };
   }
