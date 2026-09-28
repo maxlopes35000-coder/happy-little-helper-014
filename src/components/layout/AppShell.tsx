@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { setActiveProjectId, useCurrentProject, useProjects } from "@/lib/ninja-data";
+import { ptBR } from "@/i18n/pt-BR";
 
 const sections = [
   { title: "VENDAS / FINANCEIRO", items: [
@@ -34,8 +35,8 @@ const sections = [
     ["/reports", "Relatórios", AlertTriangle],
   ] },
   { title: "INTELIGÊNCIA DE MERCADO", items: [
-    ["/intelligence", "Intelligence / NINJA AI", Bot],
-    ["/radar", "Global Globe / Market Radar", Radar],
+    ["/intelligence", "Inteligência / NINJA AI", Bot],
+    ["/radar", "Globo Global / Radar de Mercado", Radar],
     ["/offer-mining", "Radar de Ofertas", Globe],
     ["/demand-finder", "NINJA Demand Finder", Globe],
   ] },
@@ -47,13 +48,13 @@ const sections = [
   { title: "DISTRIBUIÇÃO / TRÁFEGO", items: [
     ["/track", "NINJA Track", Activity],
     ["/data", "NINJA Data", Database],
-    ["/campaigns", "Ads / Campanhas", Funnel],
-    ["/automation", "Distribution / Automação", Zap],
+    ["/campaigns", "Anúncios / Campanhas", Funnel],
+    ["/automation", "Distribuição / Automação", Zap],
     ["/media-amplifier", "NINJA Media Amplifier", Megaphone],
   ] },
   { title: "CONFIGURAÇÕES / INTEGRAÇÕES", items: [
     ["/integrations", "Plugins / Integrações", Zap],
-    ["/core", "Conta / Organização / RBAC", ShieldCheck],
+    ["/core", "Conta / Organização / Permissões", ShieldCheck],
   ] },
 ] as const;
 
@@ -173,7 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="absolute inset-x-0 top-0 max-h-[85vh] overflow-y-auto border-b border-red-400/20 bg-[#08090e]/98 p-5 shadow-[0_20px_80px_rgba(0,0,0,.6)]">
             <div className="mb-5 flex items-center justify-between">
               <div><p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p><h2 className="mt-1 font-semibold text-white">COMMAND MENU</h2></div>
-              <button type="button" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20}/></button>
+              <button type="button" aria-label={ptBR.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20}/></button>
             </div>
             <div className="space-y-5">
               {sections.map((section) => (
@@ -193,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
 
-      <button type="button" aria-label="Abrir menu de comandos" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
+      <button type="button" aria-label={ptBR.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
         <Menu size={20}/>
       </button>
 
