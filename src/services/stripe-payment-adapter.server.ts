@@ -41,7 +41,7 @@ export class StripePaymentAdapter implements PaymentAdapter {
     });
     return {
       ...toRecord({ id: String(session.id ?? ""), status: "open", amount: request.amount, currency: request.currency }),
-      checkoutUrl: typeof session.url === "string" ? session.url : undefined,
+      ...(typeof session.url === "string" ? { checkoutUrl: session.url } : {}),
       raw: session,
     };
   }
