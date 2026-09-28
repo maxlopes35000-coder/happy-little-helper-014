@@ -7,8 +7,6 @@ type Body = {
   orderId?: string;
   projectId?: string;
   offerId?: string;
-  amountCents?: number;
-  currency?: string;
   countryCode?: string;
   paymentMethod?: SalesPaymentMethod;
   billingInterval?: BillingInterval;
@@ -29,7 +27,8 @@ async function handler({ request }: { request: Request }) {
     const body = (await request.json()) as Body;
     const orderId = body.orderId?.trim();
     const projectId = body.projectId?.trim();
-    if (!orderId || !projectId || !body.offerId || !body.paymentMethod) {
+    const offerId = body.offerId?.trim();
+    if (!orderId || !projectId || !offerId || !body.paymentMethod) {
       return Response.json({ error: "checkout_payment_fields_required" }, { status: 400 });
     }
 
@@ -39,11 +38,16 @@ async function handler({ request }: { request: Request }) {
     if (!membership) return Response.json({ error: "project_access_denied" }, { status: 403 });
 
     const { data: order, error: orderError } = await supabaseAdmin.from("orders")
-      .select("id, project_id, offer_id, amount_cents, currency, status")
+      .select("id, project_id, amount_cents, currency, status")
       .eq("id", orderId).eq("project_id", projectId).maybeSingle();
     if (orderError) throw orderError;
-    if (!order || order.offer_id !== body.offerId) return Response.json({ error: "order_not_found" }, { status: 404 });
+    if (!order) return Response.json({ error: "order_not_found" }, { status: 404 });
     if (String(order.status) === "paid") return Response.json({ error: "order_already_paid" }, { status: 409 });
+
+    const { data: checkoutSession } = await supabaseAdmin.from("checkout_sessions")
+      .select("id, offer_id")
+      .eq("project_id", projectId).eq("order_id", orderId).eq("offer_id", offerId).maybeSingle();
+    if (!checkoutSession) return Response.json({ error: "checkout_session_not_found" }, { status: 404 });
 
     const email = authData.user.email?.trim().toLowerCase() ?? null;
     if (email) {
@@ -60,29 +64,33 @@ async function handler({ request }: { request: Request }) {
       if (customerLinkError) throw customerLinkError;
     }
 
-    const route = resolveSalesCheckoutRoute({ countryCode: body.countryCode, currency: body.currency ?? String(order.currency), paymentMethod: body.paymentMethod, billingInterval: body.billingInterval ?? "one_time" });
-    const validation = validateSalesCheckout({ countryCode: body.countryCode, currency: body.currency ?? String(order.currency), paymentMethod: body.paymentMethod, billingInterval: body.billingInterval ?? "one_time" });
+    const currency = String(order.currency);
+    const countryCode = body.countryCode?.trim().toUpperCase() || null;
+    const billingInterval = body.billingInterval ?? "one_time";
+    const context = { countryCode, currency, paymentMethod: body.paymentMethod, billingInterval };
+    const route = resolveSalesCheckoutRoute(context);
+    const validation = validateSalesCheckout(context);
     if (validation.length) return Response.json({ error: validation[0] }, { status: 422 });
 
     const amountCents = Number(order.amount_cents);
     if (!Number.isInteger(amountCents) || amountCents <= 0) return Response.json({ error: "invalid_order_amount" }, { status: 422 });
 
     const origin = request.headers.get("origin") ?? process.env["PUBLIC_APP_URL"] ?? "http://localhost:3000";
-    const idempotencyKey = `payment:${orderId}:${body.billingInterval ?? "one_time"}:${body.paymentMethod}`;
+    const idempotencyKey = `payment:${orderId}:${billingInterval}:${body.paymentMethod}`;
     const result = await createCheckoutPayment({
       amountCents,
       currency: route.currency,
       idempotencyKey,
       description: body.description ?? "NINJA PROMAX — compra",
-      countryCode: body.countryCode,
-      paymentMethod: body.paymentMethod,
+      countryCode,
+      preferredMethod: body.paymentMethod,
       metadata: {
         order_id: orderId,
-        offer_id: body.offerId,
+        offer_id: offerId,
         project_id: projectId,
         payment_method: body.paymentMethod,
-        billing_interval: body.billingInterval ?? "one_time",
-        country_code: body.countryCode ?? "",
+        billing_interval: billingInterval,
+        country_code: countryCode ?? "",
         affiliate_code: body.affiliateCode ?? "",
         checkout_origin: origin,
       },
@@ -93,7 +101,7 @@ async function handler({ request }: { request: Request }) {
       payment_provider: result.route.provider,
       provider_payment_id: providerPaymentId,
       payment_method: body.paymentMethod,
-      billing_interval: body.billingInterval ?? "one_time",
+      billing_interval: billingInterval,
       status: "pending",
     }).eq("id", orderId).eq("project_id", projectId);
     if (updateError) throw updateError;
@@ -114,7 +122,5 @@ async function handler({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/checkout/payment")({
-  server: {
-    handlers: { POST: handler },
-  },
+  server: { handlers: { POST: handler } },
 });
