@@ -93,3 +93,12 @@ Continuar somente B0: concluir a auditoria de textos visíveis e migrar os resta
 
 ## Próximo passo exato
 Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeholders, aria-labels, títulos/meta e assets; obter evidência real de typecheck/testes/lint/build; somente então registrar B0 🟢 e iniciar B1.
+
+## B0 — fechamento da auditoria de interface, rodada atual
+- Mantido o escopo exclusivamente no B0.
+- Ampliado o dicionário src/i18n/pt-BR.ts para rótulos estruturais do shell e da navegação.
+- Removidos textos visíveis em inglês identificados na paleta de comandos e no shell principal, incluindo ações de navegação, estado do sistema, menu mobile e subtítulo operacional.
+- Validado diretamente no conteúdo atual do GitHub que o AppShell não contém mais os literais SYSTEM ONLINE, COMMAND MENU ou DIGITAL BUSINESS OS.
+- Paleta de comandos agora usa ações em pt-BR.
+- Ainda não declarar B0 verde: a auditoria precisa continuar cobrindo todos os placeholders/aria-labels/títulos/meta e assets, e os gates de typecheck/testes/lint/build precisam ter evidência de execução.
+- B1 continua bloqueado até esses critérios.
