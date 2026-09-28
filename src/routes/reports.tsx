@@ -27,7 +27,7 @@ function ReportsPage() {
       <main className="ninja-system-init mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <PageHeader
           eyebrow="NINJA REPORTS"
-          title="Reporting Command"
+          title="Central de Relatórios"
           description="Relatórios calculados a partir dos dados observados no projeto atual. Nenhum resultado é inventado quando a fonte está vazia."
         />
 
@@ -65,7 +65,7 @@ function ReportsPage() {
                   </p>
                 </div>
                 <span className="rounded-full border border-white/10 px-3 py-1 font-mono text-[10px] text-slate-300">
-                  {hasData ? "SOURCE: PROJECT DATA" : "SOURCE: NONE"}
+                  {hasData ? "FONTE: DADOS DO PROJETO" : "FONTE: NENHUMA"}
                 </span>
               </div>
             </section>
