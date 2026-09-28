@@ -7,7 +7,13 @@ async function handler({ request }: { request: Request }) {
   try {
     const providers = createConfiguredAdsProviders();
     const readiness = await checkCampaignProviderReadiness(providers);
-    const byChannel = Object.fromEntries(readiness.map((item) => [item.channel, item]));\n    if (!byChannel.meta) {\n      byChannel.meta = assessMetaAdsReadiness({\n        accessTokenConfigured: Boolean(process.env.NINJA_META_ACCESS_TOKEN),\n        adAccountIdConfigured: Boolean(process.env.NINJA_META_AD_ACCOUNT_ID),\n      });\n    }
+    const byChannel = Object.fromEntries(readiness.map((item) => [item.channel, item]));
+    if (!byChannel.meta) {
+      byChannel.meta = assessMetaAdsReadiness({
+        accessTokenConfigured: Boolean(process.env.NINJA_META_ACCESS_TOKEN),
+        adAccountIdConfigured: Boolean(process.env.NINJA_META_AD_ACCOUNT_ID),
+      });
+    }
     return Response.json({ evidenceStatus: "observed", configured: providerEnvStatus(), readiness: byChannel });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "ads_status_failed" }, { status: 500 });
