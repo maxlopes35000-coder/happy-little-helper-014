@@ -100,8 +100,8 @@ async function handler({ request }: { request: Request }) {
     const { error: updateError } = await supabaseAdmin.from("orders").update({
       payment_provider: result.route.provider,
       provider_payment_id: providerPaymentId,
-      payment_method: body.paymentMethod,
-      billing_interval: billingInterval,
+      payment_method: body.paymentMethod as never,
+      billing_interval: billingInterval as never,
       status: "pending",
     }).eq("id", orderId).eq("project_id", projectId);
     if (updateError) throw updateError;

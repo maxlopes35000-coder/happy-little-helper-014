@@ -28,7 +28,7 @@ export function createConfiguredAdsProviders() {
       developerToken: env("NINJA_GOOGLE_ADS_DEVELOPER_TOKEN"),
       customerId: env("NINJA_GOOGLE_ADS_CUSTOMER_ID"),
       accessToken: env("NINJA_GOOGLE_ADS_ACCESS_TOKEN"),
-      loginCustomerId: optionalEnv("NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID") || undefined,
+      loginCustomerId: optionalEnv("NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID") || "",
       apiVersion: optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v20",
     }));
   }
