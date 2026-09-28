@@ -109,8 +109,14 @@ async function handler({ request }: { request: Request }) {
     const revenueTodayCents = rows.reduce((sum, row) => sum + Number(row.revenue_cents ?? 0), 0);
     const roas = spendTodayCents > 0 ? revenueTodayCents / spendTodayCents : null;
 
+    const { data: lifetimeMetrics } = await supabaseAdmin.from("daily_metrics").select("spend_cents").eq("project_id", body.projectId).eq("campaign_id", body.campaignId);
+    const lifetimeRows = Array.isArray(lifetimeMetrics) ? lifetimeMetrics as Array<Record<string, unknown>> : [];
+    const spendTotalCents = lifetimeRows.reduce((sum, row) => sum + Number(row.spend_cents ?? 0), 0);
+
     const decision = decideAdsControl({
       spendTodayCents,
+      maxTotalSpendCents: guardrail.max_total_spend_cents == null ? null : Number(guardrail.max_total_spend_cents),
+      spendTotalCents,
       maxDailySpendCents: Number(guardrail.max_daily_spend_cents ?? 0) || null,
       autoPauseOnLimit: Boolean(guardrail.auto_pause_on_limit),
       autoScaleEnabled: Boolean(guardrail.auto_scale_enabled),
@@ -141,7 +147,7 @@ async function handler({ request }: { request: Request }) {
       action: decision.action,
       reason: decision.reason,
       provider_campaign_id: providerCampaignId,
-      evidence: { spendTodayCents, revenueTodayCents, roas, previousDailyBudgetCents: Number(campaign.daily_budget_cents ?? 0), nextDailyBudgetCents: decision.nextDailyBudgetCents ?? null },
+      evidence: { spendTodayCents, spendTotalCents, revenueTodayCents, roas, previousDailyBudgetCents: Number(campaign.daily_budget_cents ?? 0), nextDailyBudgetCents: decision.nextDailyBudgetCents ?? null },
       status: "executed",
     });
 
