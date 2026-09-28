@@ -10,7 +10,34 @@ function toRecord(payment: JsonRecord): PaymentRecord { return { provider: "stri
 function parseSignature(signature: string) { const values = new Map<string, string[]>(); for (const part of signature.split(",")) { const [key, value] = part.trim().split("=", 2); if (!key || !value) continue; values.set(key, [...(values.get(key) ?? []), value]); } return { timestamp: values.get("t")?.[0], signatures: values.get("v1") ?? [] }; }
 export class StripePaymentAdapter implements PaymentAdapter {
   readonly provider = "stripe"; async connect() { await stripeRequest("/payment_intents?limit=1", { method: "GET" }); } async authenticate() { await this.connect(); }
-  async createPayment(request: PaymentRequest): Promise<PaymentRecord> { const payment = await stripeRequest("/payment_intents", { method: "POST", headers: { "Idempotency-Key": request.idempotencyKey }, body: formEncode({ amount: request.amount, currency: request.currency.toLowerCase(), description: request.description, "metadata[ninja_idempotency_key]": request.idempotencyKey, ...Object.fromEntries(Object.entries(request.metadata ?? {}).map(([key, value]) => [`metadata[${key}]`, value])) }) }); return toRecord(payment); }
+  async createPayment(request: PaymentRequest): Promise<PaymentRecord> {
+    const metadata = request.metadata ?? {};
+    const origin = metadata["checkout_origin"] ?? process.env["PUBLIC_APP_URL"] ?? "http://localhost:3000";
+    const mode = metadata["billing_interval"] && metadata["billing_interval"] !== "one_time" ? "subscription" : "payment";
+    const interval = metadata["billing_interval"] === "year" ? "year" : "month";
+    const session = await stripeRequest("/checkout/sessions", {
+      method: "POST",
+      headers: { "Idempotency-Key": request.idempotencyKey },
+      body: formEncode({
+        mode,
+        success_url: `${origin}/checkout?payment=success&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
+        cancel_url: `${origin}/checkout?payment=cancelled&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
+        "line_items[0][quantity]": 1,
+        "line_items[0][price_data][currency]": request.currency.toLowerCase(),
+        "line_items[0][price_data][unit_amount]": request.amount,
+        "line_items[0][price_data][product_data][name]": request.description ?? "NINJA PROMAX",
+        ...(mode === "subscription" ? { "line_items[0][price_data][recurring][interval]": interval } : {}),
+        "metadata[ninja_idempotency_key]": request.idempotencyKey,
+        "metadata[order_id]": metadata["order_id"],
+        ...Object.fromEntries(Object.entries(metadata).map(([key, value]) => [`metadata[${key}]`, value])),
+      }),
+    });
+    return {
+      ...toRecord({ id: String(session.id ?? ""), status: "open", amount: request.amount, currency: request.currency }),
+      checkoutUrl: typeof session.url === "string" ? session.url : undefined,
+      raw: session,
+    };
+  }
   async refundPayment(request: RefundRequest): Promise<PaymentRecord> { const refund = await stripeRequest("/refunds", { method: "POST", body: formEncode({ payment_intent: request.providerPaymentId, amount: request.amount, reason: request.reason }) }); return { provider: "stripe", providerPaymentId: String(refund.payment_intent ?? request.providerPaymentId), status: refund.status === "succeeded" ? "refunded" : "processing", amount: Number(refund.amount ?? 0), currency: String(refund.currency ?? "").toUpperCase(), raw: refund }; }
   async getPayment(providerPaymentId: string): Promise<PaymentRecord> { return toRecord(await stripeRequest(`/payment_intents/${encodeURIComponent(providerPaymentId)}`, { method: "GET" })); } async getStatus(providerPaymentId: string) { return (await this.getPayment(providerPaymentId)).status; }
   verifyWebhookSignature(payload: string, signature: string) { const secret = requiredEnv("STRIPE_WEBHOOK_SECRET"); const { timestamp, signatures } = parseSignature(signature); if (!timestamp || signatures.length === 0) return false; const timestampNumber = Number(timestamp); if (!Number.isFinite(timestampNumber) || Math.abs(Math.floor(Date.now() / 1000) - timestampNumber) > SIGNATURE_TOLERANCE_SECONDS) return false; const digest = createHmac("sha256", secret).update(`${timestamp}.${payload}`).digest("hex"); return signatures.some((candidate) => candidate.length === digest.length && timingSafeEqual(Buffer.from(digest), Buffer.from(candidate))); }
