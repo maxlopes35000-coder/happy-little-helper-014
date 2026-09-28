@@ -15,7 +15,36 @@ export class MercadoPagoPaymentAdapter implements PaymentAdapter {
   readonly provider = "mercado_pago";
   async connect() { await mercadoPagoRequest("/v1/payment_methods", { method: "GET" }); }
   async authenticate() { await this.connect(); }
-  async createPayment(request: PaymentRequest): Promise<PaymentRecord> { const metadata = request.metadata ?? {}; const payerEmail = metadata["payer_email"]; const token = metadata["card_token"]; const paymentMethodId = metadata["payment_method_id"]; if (!token || !paymentMethodId || !payerEmail) throw new Error("Mercado Pago payment requires metadata: card_token, payment_method_id and payer_email"); const payment = await mercadoPagoRequest("/v1/payments", { method: "POST", headers: { "X-Idempotency-Key": request.idempotencyKey }, body: JSON.stringify({ transaction_amount: request.amount / 100, description: request.description ?? "NINJA PROMAX payment", payment_method_id: paymentMethodId, token, installments: Number(metadata["installments"] ?? 1), payer: { email: payerEmail }, external_reference: request.idempotencyKey, metadata }) }); return toRecord(payment); }
+  async createPayment(request: PaymentRequest): Promise<PaymentRecord> {
+    const metadata = request.metadata ?? {};
+    const origin = metadata["checkout_origin"] ?? process.env["PUBLIC_APP_URL"] ?? "http://localhost:3000";
+    const preference = await mercadoPagoRequest("/checkout/preferences", {
+      method: "POST",
+      headers: { "X-Idempotency-Key": request.idempotencyKey },
+      body: JSON.stringify({
+        items: [{
+          id: metadata["offer_id"] ?? metadata["order_id"] ?? request.idempotencyKey,
+          title: request.description ?? "NINJA PROMAX",
+          quantity: 1,
+          currency_id: request.currency,
+          unit_price: request.amount / 100,
+        }],
+        external_reference: request.idempotencyKey,
+        metadata,
+        back_urls: {
+          success: `${origin}/checkout?payment=success&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
+          failure: `${origin}/checkout?payment=failed&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
+          pending: `${origin}/checkout?payment=pending&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
+        },
+        auto_return: "approved",
+      }),
+    });
+    return {
+      ...toRecord({ id: String(preference.id ?? ""), status: "pending", transaction_amount: request.amount / 100, currency_id: request.currency }),
+      checkoutUrl: typeof preference.init_point === "string" ? preference.init_point : (typeof preference.sandbox_init_point === "string" ? preference.sandbox_init_point : undefined),
+      raw: preference,
+    };
+  }
   async refundPayment(request: RefundRequest): Promise<PaymentRecord> { const headers = { "X-Idempotency-Key": `refund-${request.providerPaymentId}-${request.amount ?? "full"}` }; const init: RequestInit = { method: "POST", headers, ...(request.amount === undefined ? {} : { body: JSON.stringify({ amount: request.amount / 100 }) }) }; const refund = await mercadoPagoRequest(`/v1/payments/${encodeURIComponent(request.providerPaymentId)}/refunds`, init); return { provider: "mercado_pago", providerPaymentId: request.providerPaymentId, status: "refunded", amount: Math.round(Number(refund.amount ?? (request.amount ?? 0) / 100) * 100), currency: String(refund.currency_id ?? "").toUpperCase(), raw: refund }; }
   async getPayment(providerPaymentId: string): Promise<PaymentRecord> { return toRecord(await mercadoPagoRequest(`/v1/payments/${encodeURIComponent(providerPaymentId)}`, { method: "GET" })); }
   async getStatus(providerPaymentId: string) { return (await this.getPayment(providerPaymentId)).status; }
