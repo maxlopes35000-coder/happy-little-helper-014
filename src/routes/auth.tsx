@@ -105,7 +105,7 @@ function AuthPage() {
           <div className="grid h-11 w-11 place-items-center rounded-full border border-primary/60 bg-primary/10 font-black text-primary">N</div>
           <div>
             <h1 className="text-lg font-semibold tracking-[.12em]">NINJA PROMAX</h1>
-            <p className="text-xs text-muted-foreground">Your Digital Business Command Center</p>
+            <p className="text-xs text-muted-foreground">Seu centro de comando para negócios digitais</p>
           </div>
         </div>
 
