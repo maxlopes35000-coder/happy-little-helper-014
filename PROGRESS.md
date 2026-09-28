@@ -102,3 +102,11 @@ Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeh
 - Paleta de comandos agora usa ações em pt-BR.
 - Ainda não declarar B0 verde: a auditoria precisa continuar cobrindo todos os placeholders/aria-labels/títulos/meta e assets, e os gates de typecheck/testes/lint/build precisam ter evidência de execução.
 - B1 continua bloqueado até esses critérios.
+
+
+### B0 — rodada de localização de componentes compartilhados e CRM
+- Corrigidos rótulos visíveis em inglês encontrados em componentes compartilhados: paginação e estados do ModuleBoard.
+- Corrigida a interface do CRM para pt-BR, incluindo cabeçalhos e pontuação.
+- Corrigida a identificação visual da configuração inicial.
+- A busca continua mostrando ocorrências históricas/identificadores e referências em documentação; isso não é prova de que sejam texto visível atual. A validação final deve continuar separando UI real de identificadores técnicos.
+- B0 permanece 🟡 até concluir auditoria de atributos acessíveis/metadados/assets e obter execução real dos gates de qualidade.
