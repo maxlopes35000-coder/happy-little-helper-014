@@ -51,3 +51,20 @@
 
 ## Próximo passo exato:
 - Verificar o CI #734 do commit `b81dadff6e56b47b097d584c652d82d6b5addc14`. Se passar, continuar **somente neste bloco** implementando o primeiro gap: execução real do pagamento no checkout (sem expor dados de cartão), depois recorrência/provider, afiliados, upsell/downsell e recuperação automática. Se falhar, corrigir somente o primeiro erro real e repetir o gate. do commit `6e130ad56f1adb55f2a5a11041cf48f6d6198643`. Se passar, seguir pela primeira lacuna de maior risco: evidência de produção/segurança e integrações reais; se falhar, corrigir somente o primeiro erro real e repetir o gate. Depois continuar a implementação dos módulos V3 amarelos/vermelhos sem declarar nenhum como 🟢 sem evidência.
+
+
+## Reforma consolidada — B0 (atualização 2026-09-27)
+- Salvo o prompt consolidado permanente em `docs/REFORMA.md` no commit `e2549144e52cf3fb69809023f054748440595e06`.
+- O B0 permanece isolado; B1 ainda não foi iniciado.
+- Auditoria de busca confirmou que ainda existem termos em inglês no código, inclusive textos visíveis e estados técnicos que precisam ser separados entre identificadores internos e interface.
+- O commit do documento ainda não possui execução de workflow associada (`workflow_runs: []`); portanto CI não foi declarado verde.
+
+### Status Real B0
+- Camada i18n pt-BR: 🟢 existente e usada em áreas centrais.
+- Tradução integral das telas atuais: 🟡 ainda em auditoria/migração.
+- Zero inglês visível: 🔴 não comprovado.
+- Imagens com texto em inglês: 🟡 auditoria de assets ainda pendente.
+- Validação CI do estado consolidado: 🟡 sem workflow associado ao último commit verificado.
+
+### Próximo passo exato
+Continuar somente B0: concluir a auditoria de textos visíveis e migrar os restantes para o dicionário pt-BR; depois executar os gates reais e somente então fechar B0 e registrar B1 como próximo bloco. Nenhum módulo de B1 será iniciado antes disso.
