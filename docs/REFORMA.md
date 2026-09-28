@@ -88,3 +88,23 @@ B6: espaços nesta ordem: Ninja AI, Radar, Biblioteca, Campanhas (com Publicaç�
 
 ## RELATÓRIO POR BLOCO
 Status Real 🟢/🟡/🔴 por item, o que falta, prints das telas alteradas, lista de imagens com texto em inglês no B0 e próximo passo exato registrado em `/PROGRESS.md`.
+
+
+## REFERÊNCIA DE ARQUITETURA — GOOGLE ADS (BENCHMARK, NÃO CÓPIA)
+
+A plataforma NINJA PROMAX deve usar a estrutura operacional do Google Ads como **referência de profundidade e organização**, sem copiar marca, interface, textos ou elementos protegidos. A documentação oficial do Google Ads descreve uma arquitetura com navegação hierárquica, gerenciamento de campanhas, públicos/palavras-chave/conteúdo, medição, planejamento, relatórios/análise, lances, públicos, segurança de marca e faturamento. Também há busca global, filtros, criação, experimentos, insights, editor de relatórios, painéis, diagnóstico e ferramentas de planejamento. A PROMAX deve absorver esse princípio de profundidade e elevar para um Command Center unificado de marketing, vendas, dados, IA, comércio, automação e inteligência global.
+
+### Padrão PROMAX 1000x
+- Cada área deve ser um espaço operacional próprio, com navegação clara e funções executáveis — não apenas cards decorativos.
+- Campanhas devem ter ciclo completo: objetivo → tipo → orçamento → estratégia → segmentação → grupos/conjuntos → criativos → publicação → monitoramento → diagnóstico → otimização → histórico.
+- Métricas devem permitir filtros, comparação de períodos, detalhamento e rastreabilidade da origem do número.
+- Planejamento deve incluir palavras-chave, mercado, oportunidades, orçamento, cenários e previsões apenas quando houver dados suficientes, sempre separando OBSERVADO/ESTIMADO/DEMONSTRAÇÃO.
+- Relatórios devem permitir visão executiva, análise detalhada, painéis configuráveis, exportação e drill-down.
+- Públicos, tracking, atribuição, conversões e CRM devem conversar com campanhas e vendas em vez de ficarem isolados.
+- IA deve atuar como camada operacional sobre dados reais, com recomendações, diagnóstico e ações confirmáveis — nunca inventar métricas.
+- Orçamento, pagamentos, limites de gasto, segurança e ações externas devem possuir controles e confirmações próprios.
+- O diferencial da PROMAX será integrar o que no Google Ads é centrado em mídia paga com vendas, checkout, produtos, afiliados, CRM, conteúdo, SEO, distribuição orgânica, inteligência de mercado, lucro e automação em uma única arquitetura.
+- “1000x” significa **muito mais abrangente e integrado em escopo e operação**, não prometer superioridade objetiva de performance sobre outra plataforma.
+
+### Benchmark funcional adotado
+A referência oficial consultada em 27/09/2026 confirma a existência de gerenciamento de campanhas, seleção/gerenciamento de público, medição, planejamento, relatórios/análise, lances, gerenciamento de públicos, brand safety e faturamento, além de busca, filtros e criação. A estrutura de campanhas também varia por objetivos e tipos, incluindo Pesquisa, Performance Max, Geração de Demanda, Vídeo e Shopping. Essas referências serão usadas para enriquecer o desenho da PROMAX, preservando sua arquitetura própria. 
