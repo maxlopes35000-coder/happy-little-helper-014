@@ -59,7 +59,7 @@ function CrmPage() {
             <article key={key} className="ninja-panel rounded-2xl p-5">
               <p className="text-xs tracking-[.16em] text-slate-500">{label}</p>
               <p className="mt-3 text-3xl font-semibold text-white">{count(key)}</p>
-              <p className="mt-2 text-xs text-cyan-300">{leads.isLoading ? "CARREGANDO" : "OBSERVED"}</p>
+              <p className="mt-2 text-xs text-cyan-300">{leads.isLoading ? "CARREGANDO" : "OBSERVADO"}</p>
             </article>
           ))}
         </section>
