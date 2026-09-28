@@ -190,6 +190,25 @@ export async function updateRemoteCampaignBudget(channel: AdsChannel, providerCa
       body: JSON.stringify({ advertiser_id: env("NINJA_TIKTOK_ADVERTISER_ID"), campaign_id: providerCampaignId, budget: dailyBudgetCents / 100 }),
     });
   }
-  throw new Error("google_budget_update_requires_campaign_budget_resource");
+  const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");
+  const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v25";
+  const headers: Record<string, string> = {
+    Authorization: "Bearer " + env("NINJA_GOOGLE_ADS_ACCESS_TOKEN"),
+    "developer-token": env("NINJA_GOOGLE_ADS_DEVELOPER_TOKEN"),
+    "Content-Type": "application/json",
+  };
+  if (process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID) headers["login-customer-id"] = process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
+  const lookup = await requestJson<Array<{ results?: Array<{ campaign?: { campaignBudget?: string } }> }>>("https://googleads.googleapis.com/" + apiVersion + "/customers/" + customerId + "/googleAds:searchStream", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ query: "SELECT campaign.campaign_budget FROM campaign WHERE campaign.id = " + providerCampaignId + " LIMIT 1" }),
+  });
+  const budgetResource = lookup[0]?.results?.[0]?.campaign?.campaignBudget;
+  if (!budgetResource) throw new Error("google_campaign_budget_resource_missing");
+  return requestJson<unknown>("https://googleads.googleapis.com/" + apiVersion + "/customers/" + customerId + "/campaignBudgets:mutate", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ operations: [{ update: { resourceName: budgetResource, amountMicros: dailyBudgetCents * 10000 }, updateMask: "amount_micros" }] }),
+  });
 }
 
