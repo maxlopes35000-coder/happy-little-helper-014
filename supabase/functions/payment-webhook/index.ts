@@ -234,6 +234,74 @@ async function processPayment(
       };
 
       if (paid && !refunded && !cancelled) {
+        // Fulfill the commercial side effects only after a verified provider webhook.
+        // Webhook retries are idempotent: membership/affiliate/cart updates are guarded by provider/order identity.
+        if (order.product_id) {
+          const existingMembership = await supabaseRequest(
+            `customer_memberships?order_id=eq.${encodeURIComponent(String(order.id))}&select=id&limit=1`,
+          );
+          if (!Array.isArray(existingMembership) || existingMembership.length === 0) {
+            const customerId = order.customer_id ? String(order.customer_id) : null;
+            if (customerId) {
+              await supabaseRequest("customer_memberships", {
+                method: "POST",
+                headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+                body: JSON.stringify({
+                  project_id: order.project_id,
+                  customer_id: customerId,
+                  product_id: order.product_id,
+                  order_id: order.id,
+                  status: "active",
+                  access_starts_at: receivedAt,
+                }),
+              });
+            }
+          }
+        }
+
+        const affiliateCode = typeof order.affiliate_code === "string" ? order.affiliate_code : null;
+        if (affiliateCode) {
+          const affiliates = await supabaseRequest(
+            `affiliate_partners?project_id=eq.${encodeURIComponent(String(order.project_id))}&code=eq.${encodeURIComponent(affiliateCode)}&status=eq.active&select=id,commission_type,commission_value&limit=1`,
+          );
+          if (Array.isArray(affiliates) && affiliates.length === 1) {
+            const affiliate = affiliates[0] as JsonRecord;
+            const existingConversion = await supabaseRequest(
+              `affiliate_conversions?order_id=eq.${encodeURIComponent(String(order.id))}&affiliate_id=eq.${encodeURIComponent(String(affiliate.id))}&select=id&limit=1`,
+            );
+            if (!Array.isArray(existingConversion) || existingConversion.length === 0) {
+              const type = String(affiliate.commission_type ?? "percentage");
+              const value = Number(affiliate.commission_value ?? 0);
+              const commissionCents = type === "fixed"
+                ? Math.min(Number(order.amount_cents), Math.max(0, Math.trunc(value)))
+                : Math.min(Number(order.amount_cents), Math.max(0, Math.floor(Number(order.amount_cents) * value / 100)));
+              await supabaseRequest("affiliate_conversions", {
+                method: "POST",
+                headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+                body: JSON.stringify({
+                  project_id: order.project_id,
+                  affiliate_id: affiliate.id,
+                  order_id: order.id,
+                  commission_cents: commissionCents,
+                  status: "pending",
+                }),
+              });
+            }
+          }
+        }
+
+        const carts = await supabaseRequest(
+          `abandoned_carts?project_id=eq.${encodeURIComponent(String(order.project_id))}&status=eq.open&offer_id=eq.${encodeURIComponent(String(order.offer_id ?? ""))}&select=id&limit=100`,
+        );
+        if (Array.isArray(carts)) {
+          for (const cart of carts as JsonRecord[]) {
+            await supabaseRequest(`abandoned_carts?id=eq.${encodeURIComponent(String(cart.id))}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: "recovered", recovered_order_id: order.id, updated_at: receivedAt }),
+            });
+          }
+        }
+
         await supabaseRequest("tracking_events", {
           method: "POST",
           headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
