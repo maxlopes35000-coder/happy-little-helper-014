@@ -24,7 +24,7 @@ function CorePage() {
   return (
     <AppShell>
       <main className="mx-auto max-w-[1600px] p-6 sm:p-8">
-        <PageHeader eyebrow="NINJA CORE" title="Comando, organização e segurança" description="Base para organizações, workspaces, projetos e limites de papéis em toda a plataforma." />
+        <PageHeader eyebrow="NINJA CORE" title="Comando, organização e segurança" description="Base para organizações, áreas de trabalho, projetos e limites de papéis em toda a plataforma." />
         <div className="grid gap-6 xl:grid-cols-2">
           <ModuleVisual src={architectureAsset.url} alt="Arquitetura integrada do NINJA PROMAX entre tráfego, dados, inteligência e segurança" eyebrow="ARQUITETURA NINJA PROMAX" title="Uma base única para todos os módulos" description="A visão integrada acompanha a arquitetura modular definida no PDF." loading="eager" />
           <ModuleVisual src={shieldAsset.url} alt="NINJA Shield protegendo usuários, APIs, webhooks, dados e integrações" eyebrow="NINJA SHIELD" title="Segurança em todas as camadas" description="Autenticação, autorização, validação e monitoramento cercam os pontos críticos da operação." loading="eager" />
