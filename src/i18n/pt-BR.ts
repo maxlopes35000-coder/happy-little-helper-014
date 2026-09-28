@@ -7,6 +7,11 @@ export const ptBR = {
     abrirMenu: "Abrir menu de comandos",
     sair: "Sair da conta",
     status: "STATUS",
+    commandCenter: "CENTRAL DE COMANDO",
+    commandMenu: "MENU DE COMANDOS",
+    commerce: "Comércio",
+    checkout: "Checkout / Ninja Pay",
+    digitalBusinessOs: "SISTEMA OPERACIONAL DE NEGÓCIOS DIGITAIS",
   },
   data: {
     observed: "OBSERVADO",
