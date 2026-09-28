@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, CreditCard, LockKeyhole, ShoppingBag } from "lucide-react";
 import { AppShell } from "../../components/layout/AppShell";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatMoney, useCurrentProject } from "../../lib/ninja-data";
 import { useCreateOrder, useOffers, type OfferRow } from "../../lib/ninja-crud";
-import { useCreateAbandonedCart, useCreateCheckoutSession } from "../../lib/ninja-sales-crud";
+import { useCreateAbandonedCart, useCreateCheckoutSession, usePostCheckoutSteps } from "../../lib/ninja-sales-crud";
 import { captureTrackingEvent, getTrackingIdentifiers, getUtmContext } from "../../lib/ninja-track";
 import { resolveSalesCheckoutRoute, validateSalesCheckout, type BillingInterval, type SalesPaymentMethod } from "../../services/ninja-sales-payment-suite";
 import { supabase } from "../../integrations/supabase/client";
@@ -26,6 +26,17 @@ function CheckoutPage() {
   const [affiliateCode, setAffiliateCode] = useState("");
   const [status, setStatus] = useState("Selecione uma oferta ativa.");
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [returnedFromPayment, setReturnedFromPayment] = useState(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const returnedOffer = params.get("offer_id");
+    const returnedOrder = params.get("order_id");
+    const paymentState = params.get("payment");
+    if (returnedOffer) setSelectedId(returnedOffer);
+    if (returnedOrder) setOrderId(returnedOrder);
+    setReturnedFromPayment(paymentState === "success");
+  }, []);
+  const postCheckoutSteps = usePostCheckoutSteps(projectId, returnedFromPayment ? selectedId : undefined);
   const activeOffers = useMemo(() => (offers.data ?? []).filter((offer) => offer.status === "active"), [offers.data]);
   const selected = activeOffers.find((offer) => offer.id === selectedId) ?? null;
   const route = resolveSalesCheckoutRoute({ countryCode, paymentMethod, billingInterval });
@@ -109,6 +120,22 @@ function CheckoutPage() {
         <div className="mt-6 grid gap-3">{activeOffers.map((offer)=><button type="button" key={offer.id} onClick={()=>setSelectedId(offer.id)} className={`w-full rounded-2xl border p-5 text-left ${selectedId===offer.id?"border-cyan-300/40 bg-cyan-300/[.06]":"border-white/10 bg-black/20"}`}><div className="flex justify-between gap-4"><div><p className="text-sm font-semibold text-white">{offer.name}</p><p className="text-xs text-slate-500">/{offer.slug}</p></div><p className="text-lg font-semibold text-cyan-200">{formatMoney(offer.price_cents, route.currency)}</p></div></button>)}</div>
         {selected ? <div className="mt-5 grid gap-2 sm:grid-cols-2"><button type="button" disabled={createOrder.isPending||createSession.isPending||errors.length>0} onClick={()=>prepareCheckout(selected)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-black disabled:opacity-50"><CreditCard size={17}/>Continuar</button><button type="button" disabled={createCart.isPending} onClick={registerAbandonedCart} className="min-h-12 rounded-xl border border-white/10 px-5 py-3 text-sm text-slate-300">Salvar carrinho</button></div> : null}
       </section>
+      {returnedFromPayment && postCheckoutSteps.data?.length ? <section className="mt-6 rounded-3xl border border-cyan-300/20 bg-cyan-300/[.03] p-5 sm:p-7">
+        <p className="text-xs tracking-[.18em] text-cyan-300">PÓS-COMPRA</p>
+        <h2 className="mt-2 text-xl font-semibold text-white">Oferta especial disponível</h2>
+        <p className="mt-2 text-sm text-slate-400">Sua compra foi confirmada. Escolha uma oferta complementar configurada para este checkout.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {postCheckoutSteps.data.map((step) => {
+            const target = activeOffers.find((offer) => offer.id === String(step.target_offer_id));
+            if (!target) return null;
+            return <button key={String(step.id)} type="button" onClick={() => { setSelectedId(target.id); setReturnedFromPayment(false); }} className="rounded-2xl border border-white/10 bg-black/20 p-4 text-left hover:border-cyan-300/30">
+              <p className="text-xs text-cyan-300">{String(step.step_type).toUpperCase()}</p>
+              <p className="mt-1 font-semibold text-white">{target.name}</p>
+              <p className="mt-1 text-sm text-slate-400">{formatMoney(target.price_cents, route.currency)}</p>
+            </button>;
+          })}
+        </div>
+      </section> : null}
       <aside className="space-y-4"><section className="rounded-3xl border border-emerald-400/15 bg-emerald-400/[.03] p-6"><div className="flex items-center gap-2 text-emerald-300"><LockKeyhole size={17}/><span className="text-xs tracking-[.18em]">INTEGRITY</span></div><ul className="mt-5 space-y-3 text-xs text-slate-400"><li>✓ Pedido idempotente</li><li>✓ País → moeda → provider</li><li>✓ Método validado</li><li>✓ Sessão persistida</li><li>✓ Carrinho recuperável</li><li>✓ Webhook necessário para confirmação</li></ul></section><section className="rounded-3xl border border-white/10 bg-black/20 p-6"><p className="text-xs tracking-[.18em] text-slate-500">STATUS</p><p className="mt-3 text-sm text-slate-300">{status}</p>{errors.length?<p className="mt-3 text-xs text-amber-300">{errors[0]}</p>:null}{orderId?<div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/20 p-3 text-xs text-emerald-200"><CheckCircle2 size={15}/>Pedido {orderId}</div>:null}</section></aside>
     </div>
   </main></AppShell>;
