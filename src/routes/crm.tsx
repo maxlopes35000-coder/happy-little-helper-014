@@ -43,9 +43,9 @@ function CrmPage() {
         ...(utm.utmTerm ? { utm_term: utm.utmTerm } : {}),
         ...(utm.utmContent ? { utm_content: utm.utmContent } : {}),
       });
-      setName(""); setEmail(""); setSource(""); setMessage("Lead criado com dados observados.");
+      setName(""); setEmail(""); setSource(""); setMessage("Contato criado com dados observados.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Não foi possível criar o lead.");
+      setMessage(error instanceof Error ? error.message : "Não foi possível criar o contato.");
     }
   };
 
@@ -67,7 +67,7 @@ function CrmPage() {
         <section className="mt-6 grid gap-5 xl:grid-cols-[420px_1fr]">
           <article className="ninja-metric-panel rounded-2xl p-6">
             <p className="ninja-section-label">NOVO LEAD</p>
-            <h2 className="mt-3 text-xl font-semibold text-white">Adicionar lead real</h2>
+            <h2 className="mt-3 text-xl font-semibold text-white">Adicionar contato real</h2>
             <div className="mt-5 space-y-3">
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome *" className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none" />
               <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none" />
@@ -84,8 +84,8 @@ function CrmPage() {
 
           <article className="ninja-panel rounded-2xl p-6 overflow-hidden">
             <div className="flex items-center justify-between gap-4">
-              <div><p className="ninja-section-label">CUSTOMER 360</p><h2 className="mt-3 text-xl font-semibold text-white">Pipeline de clientes observado</h2></div>
-              <span className="font-mono text-[10px] text-cyan-300">{rows.length} LEADS</span>
+              <div><p className="ninja-section-label">CENTRAL 360 DE CLIENTES</p><h2 className="mt-3 text-xl font-semibold text-white">Pipeline de clientes observado</h2></div>
+              <span className="font-mono text-[10px] text-cyan-300">{rows.length} CONTATOS</span>
             </div>
             {leads.isError ? <p className="mt-5 rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-sm text-red-200">Não foi possível carregar os leads.</p> : null}
             {!leads.isLoading && !rows.length && !leads.isError ? <p className="mt-6 rounded-xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">Dados insuficientes para conclusão. Cadastre o primeiro lead para iniciar o pipeline.</p> : null}
@@ -114,7 +114,7 @@ function CrmPage() {
                 }} className="rounded-lg border border-white/10 bg-black/30 px-2 py-2 text-xs text-white">
                   {stages.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
-                <span className="text-xs text-cyan-300">SCORE {lead.score}/100</span>
+                <span className="text-xs text-cyan-300">PONTUAÇÃO {lead.score}/100</span>
                 <span className="text-xs text-slate-300">{formatMoney(lead.value_cents)}</span>
                 <button onClick={() => deleteLead.mutate(lead.id)} className="text-xs text-red-300 hover:text-red-200">EXCLUIR</button>
               </div>
