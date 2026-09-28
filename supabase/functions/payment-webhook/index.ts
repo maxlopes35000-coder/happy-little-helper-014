@@ -234,6 +234,48 @@ async function processPayment(
       };
 
       if (paid && !refunded && !cancelled) {
+        const metadata = provider === "stripe"
+          ? ((stripeObject(payload).metadata as JsonRecord | undefined) ?? {})
+          : ((payload.metadata as JsonRecord | undefined) ?? {});
+        const billingInterval = String(metadata.billing_interval ?? "one_time");
+        let subscriptionId: string | null = null;
+        if (billingInterval !== "one_time" && order.customer_id) {
+          const stripeObjectData = stripeObject(payload);
+          const providerSubscriptionId = provider === "stripe"
+            ? String(stripeObjectData.subscription ?? "")
+            : "";
+          if (providerSubscriptionId) {
+            const subscriptions = await supabaseRequest(
+              `customer_subscriptions?project_id=eq.${encodeURIComponent(String(order.project_id))}&provider=eq.${encodeURIComponent(provider)}&provider_subscription_id=eq.${encodeURIComponent(providerSubscriptionId)}&select=id&limit=1`,
+            );
+            if (Array.isArray(subscriptions) && subscriptions.length > 0) {
+              subscriptionId = String((subscriptions[0] as JsonRecord).id);
+            } else {
+              const createdSubscription = await supabaseRequest("customer_subscriptions", {
+                method: "POST",
+                headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+                body: JSON.stringify({
+                  project_id: order.project_id,
+                  customer_id: order.customer_id,
+                  offer_id: order.offer_id ?? null,
+                  provider,
+                  provider_subscription_id: providerSubscriptionId,
+                  status: "active",
+                  currency: order.currency,
+                  amount_cents: order.amount_cents,
+                  interval: billingInterval,
+                  interval_count: 1,
+                  current_period_start: receivedAt,
+                  metadata: { order_id: order.id, source: "verified_webhook" },
+                }),
+              });
+              if (Array.isArray(createdSubscription) && createdSubscription.length > 0) {
+                subscriptionId = String((createdSubscription[0] as JsonRecord).id);
+              }
+            }
+          }
+        }
+
         // Fulfill the commercial side effects only after a verified provider webhook.
         // Webhook retries are idempotent: membership/affiliate/cart updates are guarded by provider/order identity.
         if (order.product_id) {
@@ -251,6 +293,7 @@ async function processPayment(
                   customer_id: customerId,
                   product_id: order.product_id,
                   order_id: order.id,
+                  subscription_id: subscriptionId,
                   status: "active",
                   access_starts_at: receivedAt,
                 }),
