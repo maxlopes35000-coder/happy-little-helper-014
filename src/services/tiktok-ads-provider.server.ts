@@ -66,10 +66,7 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
     },
     async readiness(): Promise<CampaignProviderReadiness> {
       try {
-        await request<{ data?: unknown }>("advertiser/info/", {
-          method: "GET",
-          headers: {},
-        });
+        await request<{ data?: unknown }>("campaign/get/", { method: "GET" }, { advertiser_id: config.advertiserId, page: "1", page_size: "1" });
         return { channel: "tiktok", configured: true, connected: true };
       } catch (error) {
         return { channel: "tiktok", configured: true, connected: false, lastError: error instanceof Error ? error.message : "TikTok authorization failed" };
