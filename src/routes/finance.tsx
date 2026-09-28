@@ -30,7 +30,7 @@ function FinancePage() {
 
   return <AppShell><main className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
     <PageHeader eyebrow="NINJA FINANCE" title="Finance & Profit Intelligence" description="Receita, investimento, custos e resultado calculados a partir dos dados reais disponíveis no projeto." />
-    <div className="ninja-panel mt-4 flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm text-slate-300"><span>Status financeiro: <strong className="text-white">{dataStatus}</strong>. Valores ausentes não são inventados.</span><span className="ninja-live">FINANCE LIVE</span></div>
+    <div className="ninja-panel mt-4 flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm text-slate-300"><span>Status financeiro: <strong className="text-white">{dataStatus}</strong>. Valores ausentes não são inventados.</span><span className="ninja-live">FINANÇAS AO VIVO</span></div>
     {metrics.isLoading || project.isLoading ? <p className="mt-6 text-slate-400">Calculando resultados...</p> : null}
     {metrics.isError ? <p className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-red-200">Não foi possível calcular os resultados financeiros com os dados atuais.</p> : null}
     <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map(([label, value]) => <article key={label} className="ninja-panel ninja-action rounded-2xl p-5"><p className="text-sm text-slate-400">{label}</p><p className="ninja-metric-value mt-3 text-2xl font-semibold text-white">{value}</p></article>)}</section>
