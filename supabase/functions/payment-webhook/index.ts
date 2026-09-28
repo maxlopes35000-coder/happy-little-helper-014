@@ -205,6 +205,11 @@ async function processPayment(
         method: "PATCH",
         body: JSON.stringify(orderPatch),
       });
+      const checkoutStatus = refunded ? "cancelled" : cancelled ? "cancelled" : paid ? "paid" : "payment_pending";
+      await supabaseRequest(`checkout_sessions?order_id=eq.${encodeURIComponent(orderId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: checkoutStatus, updated_at: receivedAt }),
+      });
       orderUpdated = true;
 
       const commonEvent = {
