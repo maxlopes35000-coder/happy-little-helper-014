@@ -68,3 +68,22 @@
 
 ### Próximo passo exato
 Continuar somente B0: concluir a auditoria de textos visíveis e migrar os restantes para o dicionário pt-BR; depois executar os gates reais e somente então fechar B0 e registrar B1 como próximo bloco. Nenhum módulo de B1 será iniciado antes disso.
+
+## Reforma consolidada — B0 fechamento da rodada 2026-09-27
+- Mantido o escopo exclusivamente no B0; nenhum código de B1 foi iniciado.
+- Corrigidos textos visíveis adicionais em Alertas, Automações, Radar, Amplificador de Mídia, API Keys, SEO Auto, Comparador de Mercados, AppShell, página inicial e Paleta de Comandos.
+- Estados de origem visíveis do comparador foram normalizados para OBSERVADO / ESTIMADO / DEMONSTRAÇÃO.
+- Foram encontrados ainda muitos termos em inglês que são identificadores internos, estados técnicos, valores de API, nomes de propriedades ou dependências. Eles não podem ser traduzidos cegamente sem quebrar contratos. Ainda há candidatos de UI em outras rotas (placeholders, títulos/meta, labels e textos de módulos) que exigem auditoria tela a tela.
+- Não foi possível executar TypeScript/testes/build neste ambiente porque o repositório não está materializado localmente e os workflows do GitHub para o último commit verificado retornaram workflow_runs vazio.
+
+### Status Real B0 — fechamento desta rodada
+- i18n pt-BR central: 🟢
+- Correções adicionais de interface: 🟢
+- Auditoria completa de toda interface visível: 🟡 ainda não comprovada
+- Zero inglês visível: 🔴 ainda não comprovado
+- Imagens com texto em inglês: 🟡 ainda requer inventário visual
+- Typecheck/testes/lint/build: 🟡 não executados neste ambiente
+- B1: ⏸️ bloqueado até B0 atingir os critérios de aceitação
+
+### Próximo passo exato
+Concluir a última varredura de B0 em todas as rotas/componentes visíveis, incluindo placeholders, aria-labels, títulos/meta e textos de estados; inventariar imagens com texto; depois validar typecheck/testes/lint/build por execução real. Somente com essas evidências fechar B0 como 🟢 e iniciar B1.
