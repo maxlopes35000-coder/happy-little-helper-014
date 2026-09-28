@@ -45,6 +45,21 @@ async function handler({ request }: { request: Request }) {
     if (!order || order.offer_id !== body.offerId) return Response.json({ error: "order_not_found" }, { status: 404 });
     if (String(order.status) === "paid") return Response.json({ error: "order_already_paid" }, { status: 409 });
 
+    const email = authData.user.email?.trim().toLowerCase() ?? null;
+    if (email) {
+      const { data: existingCustomer } = await supabaseAdmin.from("customers").select("id").eq("project_id", projectId).eq("email", email).maybeSingle();
+      let customerId = existingCustomer?.id ?? null;
+      if (!customerId) {
+        const { data: createdCustomer, error: customerError } = await supabaseAdmin.from("customers")
+          .insert({ project_id: projectId, email, name: String(authData.user.user_metadata?.full_name ?? email.split("@")[0]) })
+          .select("id").single();
+        if (customerError) throw customerError;
+        customerId = createdCustomer.id;
+      }
+      const { error: customerLinkError } = await supabaseAdmin.from("orders").update({ customer_id: customerId }).eq("id", orderId).eq("project_id", projectId);
+      if (customerLinkError) throw customerLinkError;
+    }
+
     const route = resolveSalesCheckoutRoute({ countryCode: body.countryCode, currency: body.currency ?? String(order.currency), paymentMethod: body.paymentMethod, billingInterval: body.billingInterval ?? "one_time" });
     const validation = validateSalesCheckout({ countryCode: body.countryCode, currency: body.currency ?? String(order.currency), paymentMethod: body.paymentMethod, billingInterval: body.billingInterval ?? "one_time" });
     if (validation.length) return Response.json({ error: validation[0] }, { status: 422 });
