@@ -48,7 +48,7 @@ const showcase = [
   [dataAsset.url, "NINJA DATA", "Todas as fontes normalizadas em um padrão único, com qualidade do dado sempre à vista."],
   [attributionAsset.url, "NINJA ATTRIBUTION", "A jornada completa do cliente e o crédito de cada canal na receita."],
   [funnelAsset.url, "NINJA FUNNEL", "Onde o funil vaza, com diagnóstico do gargalo e próximo teste sugerido."],
-  [aiAsset.url, "NINJA AI CORE", "Diagnóstico, previsão e recomendação — sempre a partir dos seus números reais."],
+  [aiAsset.url, "NINJA NÚCLEO DE IA", "Diagnóstico, previsão e recomendação — sempre a partir dos seus números reais."],
   [shieldAsset.url, "NINJA SHIELD", "Autenticação, autorização, validação e monitoramento protegendo cada camada da operação."],
 ] as const;
 
@@ -78,7 +78,7 @@ function Landing() {
             <div className="ninja-hero-grid" />
             <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-24 pt-24 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:pt-32">
               <div className="ninja-hero-copy">
-                <div className="ninja-kicker"><span className="ninja-live-dot" /> NINJA CORE // SYSTEM ONLINE // 2026</div>
+                <div className="ninja-kicker"><span className="ninja-live-dot" /> NINJA CORE // SISTEMA ONLINE // 2026</div>
                 <h1>O <em>command center</em> que transforma dados em domínio.</h1>
                 <p>Uma experiência operacional criada para quem quer enxergar tráfego, vendas, lucro, mercado e inteligência em uma única interface — com precisão, movimento e controle.</p>
                 <div className="mt-8 flex flex-wrap gap-3">
@@ -90,9 +90,9 @@ function Landing() {
                 </div>
               </div>
               <div className="ninja-holo-console" aria-label="Prévia visual do command center">
-                <div className="ninja-holo-top"><span>LIVE COMMAND</span><span>ROAS // PROFIT // MARKET</span></div>
+                <div className="ninja-holo-top"><span>COMANDO AO VIVO</span><span>ROAS // PROFIT // MARKET</span></div>
                 <div className="ninja-radar-orb"><div className="ninja-orb-core" /><div className="ninja-orb-ring r1" /><div className="ninja-orb-ring r2" /><div className="ninja-orb-ring r3" /></div>
-                <div className="ninja-holo-metrics"><div><small>REVENUE</small><strong>OBSERVED</strong></div><div><small>MARKET</small><strong>RADAR</strong></div><div><small>AI CORE</small><strong>READY</strong></div></div>
+                <div className="ninja-holo-metrics"><div><small>RECEITA</small><strong>OBSERVED</strong></div><div><small>MARKET</small><strong>RADAR</strong></div><div><small>NÚCLEO DE IA</small><strong>PRONTO</strong></div></div>
                 <div className="ninja-holo-footer"><span>● SIGNAL LOCKED</span><span>LATENCY &lt; 40MS</span></div>
               </div>
             </div>
@@ -103,7 +103,7 @@ function Landing() {
           <section data-ninja-reveal className="border-y border-border bg-card/30" id="arquitetura">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
               <div className="ninja-section-copy"><div className="ninja-kicker">01 // ARCHITECTURE</div><h2>Uma máquina digital, não apenas um dashboard.</h2><p>Tráfego → tracking → dados → atribuição → analytics → inteligência → ação → resultado. Cada camada sabe de onde veio o dado e qual é a sua confiança.</p><div className="ninja-data-line"><span /><span /><span /><span /><span /><b>PIPELINE ATIVO</b></div></div>
-              <div className="ninja-image-frame"><img src={operatorAsset.url} alt="Operador no command center" loading="lazy" /><div className="ninja-image-hud">NINJA // OPERATOR VIEW<br /><span>SECURE CHANNEL</span></div></div>
+              <div className="ninja-image-frame"><img src={operatorAsset.url} alt="Operador no command center" loading="lazy" /><div className="ninja-image-hud">NINJA // VISÃO DO OPERADOR<br /><span>CANAL SEGURO</span></div></div>
             </div>
           </section>
 
@@ -122,7 +122,7 @@ function Landing() {
 
           <section data-ninja-reveal className="ninja-final-cta"><div className="ninja-final-grid" /><div className="relative mx-auto max-w-4xl px-4 py-28 text-center"><div className="ninja-kicker justify-center">03 // TAKE CONTROL</div><h2>Entre no sistema.<br /><em>Assuma o comando.</em></h2><p>Uma experiência digital feita para parecer menos uma ferramenta e mais uma central operacional do futuro.</p><Link to="/auth" className="ninja-button ninja-button-primary ninja-button-large">ATIVAR ACESSO <span>↗</span></Link></div></section>
         </main>
-        <footer className="border-t border-border py-10 text-center text-xs tracking-[.2em] text-muted-foreground">NINJA PROMAX // DIGITAL BUSINESS COMMAND CENTER // SYSTEM ONLINE</footer>
+        <footer className="border-t border-border py-10 text-center text-xs tracking-[.2em] text-muted-foreground">NINJA PROMAX // CENTRO DE COMANDO PARA NEGÓCIOS DIGITAIS // SISTEMA ONLINE</footer>
       </div>
     </NinjaImmersiveShell>
   );
