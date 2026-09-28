@@ -7,7 +7,8 @@ import {
 import { formatMoney } from "../../lib/ninja-data";
 import {
   useAbandonedCarts, useAffiliatePartners, useCreateAffiliatePartner,
-  useCreateAbandonedCart, useMarkCartRecovered, useMemberships, useSubscriptions,\n  type AffiliatePartnerRow, type SubscriptionRow, type AbandonedCartRow
+  useCreateAbandonedCart, useMarkCartRecovered, useMemberships, useSubscriptions,
+  type AffiliatePartnerRow, type SubscriptionRow, type AbandonedCartRow
 } from "../../lib/ninja-sales-crud";
 
 type SalesTab = "overview" | "checkout" | "orders" | "customers" | "subscriptions" | "affiliates" | "offers" | "recovery" | "global";
@@ -212,7 +213,15 @@ function SubscriptionsStructure({ subscriptions }: { subscriptions: Subscription
   </Panel>;
 }
 
-function AffiliatesStructure({\n  affiliates, form, setForm, onSave, saving,\n}: {\n  affiliates: AffiliatePartnerRow[];\n  form: { name: string; email: string; code: string; commission: string };\n  setForm: (value: { name: string; email: string; code: string; commission: string }) => void;\n  onSave: () => Promise<void>;\n  saving: boolean;\n}) {
+function AffiliatesStructure({
+  affiliates, form, setForm, onSave, saving,
+}: {
+  affiliates: AffiliatePartnerRow[];
+  form: { name: string; email: string; code: string; commission: string };
+  setForm: (value: { name: string; email: string; code: string; commission: string }) => void;
+  onSave: () => Promise<void>;
+  saving: boolean;
+}) {
   return <div className="grid gap-5 xl:grid-cols-[.9fr_1.1fr]">
     <Panel title="Affiliate Center" kicker="PARTNER NETWORK" icon={Link2}>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -245,7 +254,16 @@ function OffersStructure() {
   </div>;
 }
 
-function RecoveryStructure({\n  carts, form, setForm, onSave, saving, onRecover,\n}: {\n  carts: AbandonedCartRow[];\n  form: { email: string; amount: string; currency: string };\n  setForm: (value: { email: string; amount: string; currency: string }) => void;\n  onSave: () => Promise<void>;\n  saving: boolean;\n  onRecover: (id: string) => void;\n}) {
+function RecoveryStructure({
+  carts, form, setForm, onSave, saving, onRecover,
+}: {
+  carts: AbandonedCartRow[];
+  form: { email: string; amount: string; currency: string };
+  setForm: (value: { email: string; amount: string; currency: string }) => void;
+  onSave: () => Promise<void>;
+  saving: boolean;
+  onRecover: (id: string) => void;
+}) {
   return <div className="grid gap-5 xl:grid-cols-[.9fr_1.1fr]">
     <Panel title="Recovery Center" kicker="CART ABANDONMENT" icon={Mail}>
       <div className="grid gap-2 sm:grid-cols-2"><StructureTile title="Carrinhos abertos" value={String(carts.length)} /><StructureTile title="Recuperados" value="—" /><StructureTile title="Taxa" value="—" /><StructureTile title="Valor" value="—" /></div>
