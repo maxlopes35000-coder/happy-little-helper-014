@@ -1,6 +1,4 @@
 import type { DataState } from "../../lib/ui-state";
-import { ptBR } from "../../i18n/pt-BR";
-
 export function ModuleState({state,title,onRetry}:{state:DataState;title:string;onRetry?:()=>void}){
   if(state==="success")return null;
   const message=state==="loading"?"Preparando este módulo…":state==="empty"?"Conecte uma fonte ou crie seu primeiro item para começar.":"Algo precisa de atenção antes que este módulo possa continuar.";
