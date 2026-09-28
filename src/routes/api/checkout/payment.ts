@@ -44,8 +44,8 @@ async function handler({ request }: { request: Request }) {
     if (!order) return Response.json({ error: "order_not_found" }, { status: 404 });
     if (String(order.status) === "paid") return Response.json({ error: "order_already_paid" }, { status: 409 });
 
-    const { data: checkoutSession } = await supabaseAdmin.from("checkout_sessions" as never)
-      .select("id, offer_id" as never)
+    const { data: checkoutSession } = await supabaseAdmin.from("checkout_sessions")
+      .select("id, offer_id")
       .eq("project_id", projectId).eq("order_id", orderId).eq("offer_id", offerId).maybeSingle();
     if (!checkoutSession) return Response.json({ error: "checkout_session_not_found" }, { status: 404 });
 
@@ -103,7 +103,7 @@ async function handler({ request }: { request: Request }) {
       payment_method: body.paymentMethod,
       billing_interval: billingInterval,
       status: "pending",
-    } as never).eq("id", orderId).eq("project_id", projectId);
+    }).eq("id", orderId).eq("project_id", projectId);
     if (updateError) throw updateError;
 
     return Response.json({
