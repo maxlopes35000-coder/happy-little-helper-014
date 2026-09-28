@@ -19,8 +19,8 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
   requireConfig(config);
   const baseUrl = `https://business-api.tiktok.com/open_api/${config.apiVersion ?? "v1.3"}`;
 
-  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const response = await fetch(`${baseUrl}/${path}`, {
+  async function request<T>(path: string, init: RequestInit = {}, query: Record<string, string> = {}): Promise<T> {
+    const url = new URL(`${baseUrl}/${path}`);\n    Object.entries(query).forEach(([key, value]) => url.searchParams.set(key, value));\n    const response = await fetch(url, {
       ...init,
       headers: {
         "Access-Token": config.accessToken,
