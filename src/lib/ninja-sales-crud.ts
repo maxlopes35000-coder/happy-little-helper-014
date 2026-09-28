@@ -109,7 +109,7 @@ export function useMarkCartRecovered(projectId?: string) {
 
 export function useCreateCheckoutSession(projectId?: string) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn: async (input: { offer_id: string; visitor_id?: string; session_id?: string; affiliate_code?: string; country_code?: string; currency?: string; payment_method?: string; idempotency_key: string }) => {
+  return useMutation({ mutationFn: async (input: { offer_id: string; order_id?: string; visitor_id?: string; session_id?: string; affiliate_code?: string; country_code?: string; currency?: string; payment_method?: string; idempotency_key: string }) => {
     if (!projectId) throw new Error("project_required");
     if (!input.offer_id || !input.idempotency_key) throw new Error("checkout_session_identity_required");
     const { data, error } = await supabase.from("checkout_sessions" as never).insert({ project_id: projectId, ...input, status: "started" } as never).select("id" as never).single();
