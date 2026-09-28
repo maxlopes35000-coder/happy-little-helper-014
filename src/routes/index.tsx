@@ -102,7 +102,7 @@ function Landing() {
 
           <section data-ninja-reveal className="border-y border-border bg-card/30" id="arquitetura">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
-              <div className="ninja-section-copy"><div className="ninja-kicker">01 // ARCHITECTURE</div><h2>Uma máquina digital, não apenas um dashboard.</h2><p>Tráfego → tracking → dados → atribuição → analytics → inteligência → ação → resultado. Cada camada sabe de onde veio o dado e qual é a sua confiança.</p><div className="ninja-data-line"><span /><span /><span /><span /><span /><b>PIPELINE ACTIVE</b></div></div>
+              <div className="ninja-section-copy"><div className="ninja-kicker">01 // ARCHITECTURE</div><h2>Uma máquina digital, não apenas um dashboard.</h2><p>Tráfego → tracking → dados → atribuição → analytics → inteligência → ação → resultado. Cada camada sabe de onde veio o dado e qual é a sua confiança.</p><div className="ninja-data-line"><span /><span /><span /><span /><span /><b>PIPELINE ATIVO</b></div></div>
               <div className="ninja-image-frame"><img src={operatorAsset.url} alt="Operador no command center" loading="lazy" /><div className="ninja-image-hud">NINJA // OPERATOR VIEW<br /><span>SECURE CHANNEL</span></div></div>
             </div>
           </section>
@@ -115,7 +115,7 @@ function Landing() {
           </section>
 
           <section data-ninja-reveal className="mx-auto max-w-7xl space-y-12 px-4 pb-20 sm:px-6">
-            {showcase.map(([url, title, text], index) => <article key={title} className={`ninja-showcase ${index % 2 ? "md:[&>img]:order-2" : ""}`}><div className="ninja-image-frame"><img src={url} alt={`Visão do módulo ${title}`} loading="lazy" /><span className="ninja-frame-code">NPMX // {String(index + 1).padStart(2, "0")}</span></div><div className="ninja-showcase-copy"><div className="ninja-kicker">MODULE {String(index + 1).padStart(2, "0")}</div><h2>{title}</h2><p>{text}</p><div className="ninja-detail-line">SYSTEM DETAIL <span>────────────────</span> ACTIVE</div></div></article>)}
+            {showcase.map(([url, title, text], index) => <article key={title} className={`ninja-showcase ${index % 2 ? "md:[&>img]:order-2" : ""}`}><div className="ninja-image-frame"><img src={url} alt={`Visão do módulo ${title}`} loading="lazy" /><span className="ninja-frame-code">NPMX // {String(index + 1).padStart(2, "0")}</span></div><div className="ninja-showcase-copy"><div className="ninja-kicker">MÓDULO {String(index + 1).padStart(2, "0")}</div><h2>{title}</h2><p>{text}</p><div className="ninja-detail-line">DETALHE DO SISTEMA <span>────────────────</span> ATIVO</div></div></article>)}
           </section>
 
           <section data-ninja-reveal className="border-y border-border bg-card/40"><div className="mx-auto grid max-w-7xl gap-px bg-border px-4 py-20 sm:px-6 md:grid-cols-3"><Highlight icon={<Globe2 size={18} />} title="RADAR GLOBAL" text="Mercados, nichos, calor e oportunidades com fonte, data e confiança." /><Highlight icon={<Lock size={18} />} title="NINJA SHIELD" text="Permissões, auditoria e confirmação para ações críticas." /><Highlight icon={<LineChart size={18} />} title="PROFIT ENGINE" text="Receita menos taxas, mídia, comissões, reembolsos e custos reais." /></div></section>
