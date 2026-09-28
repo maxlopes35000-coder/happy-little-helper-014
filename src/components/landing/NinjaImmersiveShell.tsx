@@ -120,9 +120,9 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       <div className="ninja-corner ninja-corner-br" aria-hidden="true" />
 
       <div className="ninja-system-status" aria-hidden="true">
-        <span><Activity size={12} /> SYSTEM ONLINE</span>
+        <span><Activity size={12} /> SISTEMA ONLINE</span>
         <span><Cpu size={12} /> CORE 01</span>
-        <span><Radar size={12} /> RADAR ACTIVE</span>
+        <span><Radar size={12} /> RADAR ATIVO</span>
         <span><ShieldCheck size={12} /> SECURE</span>
       </div>
 
