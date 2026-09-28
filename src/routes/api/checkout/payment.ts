@@ -60,7 +60,6 @@ async function handler({ request }: { request: Request }) {
       idempotencyKey,
       description: body.description ?? "NINJA PROMAX — compra",
       countryCode: body.countryCode,
-      currency: route.currency,
       paymentMethod: body.paymentMethod,
       metadata: {
         order_id: orderId,
