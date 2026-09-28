@@ -114,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="mt-4 rounded-lg border border-red-400/10 bg-red-500/[.025] p-2">
-              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">ACTIVE PROJECT</label>
+              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">PROJETO ATIVO</label>
               <select
                 aria-label="Projeto ativo"
                 value={currentProject.data?.projectId ?? ""}
