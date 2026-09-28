@@ -32,7 +32,7 @@ export class MercadoPagoPaymentAdapter implements PaymentAdapter {
         external_reference: request.idempotencyKey,
         metadata,
         back_urls: {
-          success: `${origin}/checkout?payment=success&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
+          success: `${origin}/checkout?payment=success&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}&offer_id=${encodeURIComponent(metadata["offer_id"] ?? "")}`,
           failure: `${origin}/checkout?payment=failed&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
           pending: `${origin}/checkout?payment=pending&order_id=${encodeURIComponent(metadata["order_id"] ?? "")}`,
         },
