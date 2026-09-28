@@ -27,9 +27,9 @@ import { ptBR } from "@/i18n/pt-BR";
 
 const sections = [
   { title: "VENDAS / FINANCEIRO", items: [
-    ["/dashboard", "Command Center", LayoutDashboard],
-    ["/commerce", "Commerce", ShoppingCart],
-    ["/checkout", "Checkout / Ninja Pay", ShoppingCart],
+    ["/dashboard", ptBR.app.commandCenter, LayoutDashboard],
+    ["/commerce", ptBR.app.commerce, ShoppingCart],
+    ["/checkout", ptBR.app.checkout, ShoppingCart],
     ["/crm", "CRM", Users],
     ["/finance", "NINJA Profit", CircleDollarSign],
     ["/reports", "Relatórios", AlertTriangle],
@@ -110,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="min-w-0">
                 <b className="block truncate tracking-[.13em]">NINJA PROMAX</b>
-                <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">DIGITAL BUSINESS OS</p>
+                <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">{ptBR.app.digitalBusinessOs}</p>
               </div>
             </div>
             <div className="mt-4 rounded-lg border border-red-400/10 bg-red-500/[.025] p-2">
@@ -130,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </select>
             </div>
             <div className="mt-2 flex items-center justify-between rounded-lg border border-red-400/10 bg-red-500/[.025] px-3 py-2">
-              <span className="flex items-center gap-2 font-mono text-[9px] tracking-[.18em] text-red-200/80"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />SYSTEM ONLINE</span>
+              <span className="flex items-center gap-2 font-mono text-[9px] tracking-[.18em] text-red-200/80"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />{ptBR.app.sistemaOnline}</span>
               <span className="font-mono text-[9px] text-slate-600">PROMAX/OS</span>
             </div>
           </div>
@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-[60] bg-[#050508]/90 backdrop-blur-xl lg:hidden">
           <div className="absolute inset-x-0 top-0 max-h-[85vh] overflow-y-auto border-b border-red-400/20 bg-[#08090e]/98 p-5 shadow-[0_20px_80px_rgba(0,0,0,.6)]">
             <div className="mb-5 flex items-center justify-between">
-              <div><p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p><h2 className="mt-1 font-semibold text-white">COMMAND MENU</h2></div>
+              <div><p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p><h2 className="mt-1 font-semibold text-white">{ptBR.app.commandMenu}</h2></div>
               <button type="button" aria-label={ptBR.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20}/></button>
             </div>
             <div className="space-y-5">
