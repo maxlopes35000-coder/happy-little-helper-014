@@ -23,7 +23,21 @@ export function normalizeAdMetrics(snapshot: CampaignMetricSnapshot): Normalized
 
 export type GoogleAdsSyncWindow = { since: Date; until: Date };
 export function normalizeGoogleAdsSyncWindow(window: GoogleAdsSyncWindow): GoogleAdsSyncWindow { if (!(window.since instanceof Date) || !(window.until instanceof Date) || Number.isNaN(window.since.getTime()) || Number.isNaN(window.until.getTime())) throw new Error("Google Ads sync window contains an invalid date"); if (window.until < window.since) throw new Error("Google Ads sync window is invalid"); return { since: new Date(window.since.getTime()), until: new Date(window.until.getTime()) }; }
-export type MetaAdsConnectionConfig = { accessTokenConfigured: boolean; adAccountIdConfigured: boolean };\nexport function missingMetaAdsRequirements(config: MetaAdsConnectionConfig): string[] {\n  const missing: string[] = [];\n  if (!config.accessTokenConfigured) missing.push("accessToken");\n  if (!config.adAccountIdConfigured) missing.push("adAccountId");\n  return missing;\n}\nexport function assessMetaAdsReadiness(config: MetaAdsConnectionConfig): CampaignProviderReadiness {\n  const missing = missingMetaAdsRequirements(config);\n  const configured = missing.length === 0;\n  return configured\n    ? { channel: "meta", configured: true, connected: false, lastError: "Meta connection not verified" }\n    : { channel: "meta", configured: false, connected: false, lastError: "Meta Ads requirements missing: " + missing.join(", ") };\n}\nexport type GoogleAdsConnectionConfig = { developerTokenConfigured: boolean; customerIdConfigured: boolean; oauthAuthorized: boolean };
+export type MetaAdsConnectionConfig = { accessTokenConfigured: boolean; adAccountIdConfigured: boolean };
+export function missingMetaAdsRequirements(config: MetaAdsConnectionConfig): string[] {
+  const missing: string[] = [];
+  if (!config.accessTokenConfigured) missing.push("accessToken");
+  if (!config.adAccountIdConfigured) missing.push("adAccountId");
+  return missing;
+}
+export function assessMetaAdsReadiness(config: MetaAdsConnectionConfig): CampaignProviderReadiness {
+  const missing = missingMetaAdsRequirements(config);
+  const configured = missing.length === 0;
+  return configured
+    ? { channel: "meta", configured: true, connected: false, lastError: "Meta connection not verified" }
+    : { channel: "meta", configured: false, connected: false, lastError: "Meta Ads requirements missing: " + missing.join(", ") };
+}
+export type GoogleAdsConnectionConfig = { developerTokenConfigured: boolean; customerIdConfigured: boolean; oauthAuthorized: boolean };
 export function missingGoogleAdsRequirements(config: GoogleAdsConnectionConfig): string[] { const missing: string[] = []; if (!config.developerTokenConfigured) missing.push("developerToken"); if (!config.customerIdConfigured) missing.push("customerId"); if (!config.oauthAuthorized) missing.push("oauthAuthorization"); return missing; }
 export type CampaignProviderReadiness = { channel: AdChannel; configured: boolean; connected: boolean; lastError?: string };
 export function assessGoogleAdsReadiness(config: GoogleAdsConnectionConfig): CampaignProviderReadiness { const missing = missingGoogleAdsRequirements(config); const configured = !missing.includes("developerToken") && !missing.includes("customerId"); const connected = missing.length === 0; const base = { channel: "google" as const, configured, connected }; return connected ? base : { ...base, lastError: !configured ? "Developer token and Customer ID are required" : "OAuth authorization required" }; }

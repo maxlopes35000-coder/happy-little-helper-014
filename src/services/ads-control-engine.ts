@@ -21,7 +21,10 @@ export type AdsControlInput = {
 };
 
 export function decideAdsControl(input: AdsControlInput): AdsControlDecision {
-  if (input.autoPauseOnLimit && input.maxTotalSpendCents != null && (input.spendTotalCents ?? input.spendTodayCents) >= input.maxTotalSpendCents) {\n    return { action: "pause", reason: "total_spend_limit_reached" };\n  }\n\n  if (input.autoPauseOnLimit && input.maxDailySpendCents != null && input.spendTodayCents >= input.maxDailySpendCents) {
+  if (input.autoPauseOnLimit && input.maxTotalSpendCents != null && (input.spendTotalCents ?? input.spendTodayCents) >= input.maxTotalSpendCents) {
+    return { action: "pause", reason: "total_spend_limit_reached" };
+  }
+  if (input.autoPauseOnLimit && input.maxDailySpendCents != null && input.spendTodayCents >= input.maxDailySpendCents) {
     return { action: "pause", reason: "daily_spend_limit_reached" };
   }
 

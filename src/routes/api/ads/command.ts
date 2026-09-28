@@ -97,7 +97,8 @@ async function handler({ request }: { request: Request }) {
     if (!campaign) return Response.json({ error: "campaign_not_found" }, { status: 404 });
     const { data: guardrail } = await db.from("campaign_guardrails").select("*").eq("project_id", body.projectId).eq("campaign_id", body.campaignId).maybeSingle();
     if (!guardrail) return Response.json({ error: "guardrail_not_configured" }, { status: 409 });
-    const normalizedChannel = String(campaign.channel).toLowerCase().replace(" ads", "") as AdsChannel;\n    const { data: identity } = await db.from("campaign_provider_identities").select("provider_campaign_id").eq("project_id", body.projectId).eq("campaign_id", body.campaignId).eq("channel", normalizedChannel).maybeSingle();
+    const normalizedChannel = String(campaign.channel).toLowerCase().replace(" ads", "") as AdsChannel;
+    const { data: identity } = await db.from("campaign_provider_identities").select("provider_campaign_id").eq("project_id", body.projectId).eq("campaign_id", body.campaignId).eq("channel", normalizedChannel).maybeSingle();
     if (!identity) return Response.json({ error: "provider_identity_not_connected" }, { status: 409 });
 
     const now = new Date();

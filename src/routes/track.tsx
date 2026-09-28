@@ -44,8 +44,8 @@ function TrackPage() {
       ]} />
       <section className="rounded-2xl border border-red-400/20 bg-red-500/[.04] p-6">
         <h2 className="text-lg font-semibold text-white">Teste de integridade</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-400">{project.isCarregando ? "Carregando projeto..." : status}</p>
-        <button type="button" disabled={loading || project.isCarregando} onClick={runTest} className="mt-6 w-full rounded-lg bg-red-500 px-4 py-3 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50">{loading ? "Registrando…" : "Registrar evento de teste"}</button>
+        <p className="mt-3 text-sm leading-6 text-slate-400">{project.isLoading ? "Carregando projeto..." : status}</p>
+        <button type="button" disabled={loading || project.isLoading} onClick={runTest} className="mt-6 w-full rounded-lg bg-red-500 px-4 py-3 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50">{loading ? "Registrando…" : "Registrar evento de teste"}</button>
       </section>
     </div>
     <section className="mt-6 rounded-2xl border border-white/10 bg-white/[.02] p-6">

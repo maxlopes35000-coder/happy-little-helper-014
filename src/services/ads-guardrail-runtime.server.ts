@@ -8,6 +8,8 @@ type QueryBuilder = {
   gte(column: string, value: unknown): QueryBuilder;
   lt(column: string, value: unknown): QueryBuilder;
   insert(value: unknown): QueryBuilder;
+  limit(n: number): QueryBuilder;
+  maybeSingle(): Promise<{ data: Record<string, unknown> | null; error: { message?: string } | null }>;
   then<TResult = { data: unknown; error: { message?: string } | null }>(
     onfulfilled?: ((value: { data: unknown; error: { message?: string } | null }) => TResult | PromiseLike<TResult>) | null,
   ): PromiseLike<TResult>;
@@ -33,10 +35,12 @@ export async function runAdsGuardrails() {
       const { data: identity } = await db.from("campaign_provider_identities").select("provider_campaign_id").eq("project_id", projectId).eq("campaign_id", campaignId).eq("channel", String(campaign.channel).toLowerCase().replace(" ads", "")).maybeSingle();
       if (!identity) continue;
       const today = new Date().toISOString().slice(0, 10);
-      const { data: metrics } = await supabaseAdmin.from("daily_metrics").select("spend_cents, revenue_cents").eq("project_id", projectId).eq("campaign_id", campaignId).eq("metric_date", today);\n      const { data: lifetimeMetrics } = await supabaseAdmin.from("daily_metrics").select("spend_cents").eq("project_id", projectId).eq("campaign_id", campaignId);
+      const { data: metrics } = await supabaseAdmin.from("daily_metrics").select("spend_cents, revenue_cents").eq("project_id", projectId).eq("campaign_id", campaignId).eq("metric_date", today);
+      const { data: lifetimeMetrics } = await supabaseAdmin.from("daily_metrics").select("spend_cents").eq("project_id", projectId).eq("campaign_id", campaignId);
       const metricRows = Array.isArray(metrics) ? metrics as Array<Record<string, unknown>> : [];
       const spendTodayCents = metricRows.reduce((sum, row) => sum + Number(row.spend_cents ?? 0), 0);
-      const revenueTodayCents = metricRows.reduce((sum, row) => sum + Number(row.revenue_cents ?? 0), 0);\n      const spendTotalCents = (Array.isArray(lifetimeMetrics) ? lifetimeMetrics as Array<Record<string, unknown>> : []).reduce((sum, row) => sum + Number(row.spend_cents ?? 0), 0);
+      const revenueTodayCents = metricRows.reduce((sum, row) => sum + Number(row.revenue_cents ?? 0), 0);
+      const spendTotalCents = (Array.isArray(lifetimeMetrics) ? lifetimeMetrics as Array<Record<string, unknown>> : []).reduce((sum, row) => sum + Number(row.spend_cents ?? 0), 0);
       const roas = spendTodayCents > 0 ? revenueTodayCents / spendTodayCents : null;
       const decision = decideAdsControl({
         spendTodayCents,
@@ -50,7 +54,12 @@ export async function runAdsGuardrails() {
         maxDailyBudgetCents: guardrail.max_daily_budget_cents == null ? null : Number(guardrail.max_daily_budget_cents),
         scaleStepPercent: Number(guardrail.scale_step_percent ?? 20),
       });
-      if (decision.action === "none") continue;\n      if (decision.action === "scale") {\n        const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();\n        const { data: recentScale } = await supabaseAdmin.from("ads_control_actions").select("id").eq("campaign_id", campaignId).eq("action", "scale").gte("created_at", since).limit(1);\n        if (Array.isArray(recentScale) && recentScale.length > 0) continue;\n      }
+      if (decision.action === "none") continue;
+      if (decision.action === "scale") {
+        const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const { data: recentScale } = await db.from("ads_control_actions").select("id").eq("campaign_id", campaignId).eq("action", "scale").gte("created_at", since).limit(1);
+        if (Array.isArray(recentScale) && recentScale.length > 0) continue;
+      }
       const channel = String(campaign.channel).toLowerCase().replace(" ads", "") as AdsChannel;
       const providerCampaignId = String(identity.provider_campaign_id);
       if (decision.action === "pause") {

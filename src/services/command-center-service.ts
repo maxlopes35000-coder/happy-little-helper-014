@@ -37,7 +37,7 @@ export const commandCenterService = {
         { id: "revenue", label: "Receita", value: money(observed.revenueCents), status: `${ptBR.data.observed} • fonte: métricas ao vivo`, health: "success", disclosure: dataDisclosure },
         { id: "conversions", label: "Conversões", value: String(observed.conversions), status: `${ptBR.data.observed} • compras/conversões verificadas`, health: "success", disclosure: dataDisclosure },
         { id: "profit", label: "Lucro líquido", value: money(observed.profitCents), status: `${ptBR.data.observed} • receita menos custos conhecidos`, health: observed.profitCents >= 0 ? "success" : "warning", disclosure: dataDisclosure },
-        { id: "ninja_score", label: "NINJA Score", value: score.score === null ? "—" : `${score.score}/100`, status: `${ptBR.data.observed} • ${score.factors.length} fatores explicáveis`, health: score.score !== null && score.score >= 70 ? `success" : "warning", disclosure: dataDisclosure },
+        { id: "ninja_score", label: "NINJA Score", value: score.score === null ? "—" : `${score.score}/100`, status: `${ptBR.data.observed} • ${score.factors.length} fatores explicáveis`, health: score.score !== null && score.score >= 70 ? "success" : "warning", disclosure: dataDisclosure },
       ];
     }
 
