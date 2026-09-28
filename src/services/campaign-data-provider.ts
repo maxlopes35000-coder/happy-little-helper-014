@@ -33,7 +33,8 @@ export function missingMetaAdsRequirements(config: MetaAdsConnectionConfig): str
 export function assessMetaAdsReadiness(config: MetaAdsConnectionConfig): CampaignProviderReadiness {
   const missing = missingMetaAdsRequirements(config);
   const configured = missing.length === 0;
-  return configured\n    ? { channel: "meta", configured: true, connected: false, lastError: "Meta connection not verified" }
+  return configured
+    ? { channel: "meta", configured: true, connected: false, lastError: "Meta connection not verified" }
     : { channel: "meta", configured: false, connected: false, lastError: "Meta Ads requirements missing: " + missing.join(", ") };
 }
 export type GoogleAdsConnectionConfig = { developerTokenConfigured: boolean; customerIdConfigured: boolean; oauthAuthorized: boolean };

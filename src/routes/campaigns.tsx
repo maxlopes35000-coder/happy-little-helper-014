@@ -31,7 +31,7 @@ function CampaignsPage() {
   const [guardrailDailyLimit, setGuardrailDailyLimit] = useState("");
   const [guardrailMinRoas, setGuardrailMinRoas] = useState("");
   const [guardrailScale, setGuardrailScale] = useState(false);
-\n  const syncAds = async () => {
+  const syncAds = async () => {
     if (!project.data?.projectId) return;
     setSyncFeedback("Sincronizando fontes conectadas...");
     try {
@@ -44,7 +44,7 @@ function CampaignsPage() {
       setSyncFeedback("Sincronização concluída: " + (payload.syncedSnapshots ?? 0) + " observações, " + (payload.persisted ?? 0) + " persistidas.");
     } catch (error) { setSyncFeedback(error instanceof Error ? error.message : "ads_sync_failed"); }
   };
-\n  const saveGuardrail = async () => {
+  const saveGuardrail = async () => {
     if (!project.data?.projectId || !guardrailCampaignId) return;
     try {
       const { data: sessionData } = await supabase.auth.getSession();
