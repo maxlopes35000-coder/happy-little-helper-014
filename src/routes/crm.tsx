@@ -52,7 +52,7 @@ function CrmPage() {
   return (
     <AppShell>
       <main className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
-        <PageHeader eyebrow="NINJA CRM" title="Customer 360 & Funnel Command" description="Leads reais, estágios, pontuação e valor por projeto, com isolamento multi-tenant." />
+        <PageHeader eyebrow="NINJA CRM" title="Customer 360 e comando do funil" description="Leads reais, estágios, pontuação e valor por projeto, com isolamento multi-tenant." />
 
         <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {stages.map(([key, label]) => (
@@ -66,7 +66,7 @@ function CrmPage() {
 
         <section className="mt-6 grid gap-5 xl:grid-cols-[420px_1fr]">
           <article className="ninja-metric-panel rounded-2xl p-6">
-            <p className="ninja-section-label">NEW LEAD</p>
+            <p className="ninja-section-label">NOVO LEAD</p>
             <h2 className="mt-3 text-xl font-semibold text-white">Adicionar lead real</h2>
             <div className="mt-5 space-y-3">
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome *" className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none" />
@@ -84,7 +84,7 @@ function CrmPage() {
 
           <article className="ninja-panel rounded-2xl p-6 overflow-hidden">
             <div className="flex items-center justify-between gap-4">
-              <div><p className="ninja-section-label">CUSTOMER 360</p><h2 className="mt-3 text-xl font-semibold text-white">Pipeline observado</h2></div>
+              <div><p className="ninja-section-label">CUSTOMER 360</p><h2 className="mt-3 text-xl font-semibold text-white">Pipeline de clientes observado</h2></div>
               <span className="font-mono text-[10px] text-cyan-300">{rows.length} LEADS</span>
             </div>
             {leads.isError ? <p className="mt-5 rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-sm text-red-200">Não foi possível carregar os leads.</p> : null}
