@@ -14,7 +14,8 @@ export class StripePaymentAdapter implements PaymentAdapter {
     const metadata = request.metadata ?? {};
     const origin = metadata["checkout_origin"] ?? process.env["PUBLIC_APP_URL"] ?? "http://localhost:3000";
     const mode = metadata["billing_interval"] && metadata["billing_interval"] !== "one_time" ? "subscription" : "payment";
-    const interval = metadata["billing_interval"] === "year" ? "year" : "month";
+    const interval = metadata["billing_interval"] === "year" ? "year" : metadata["billing_interval"] === "week" ? "week" : "month";
+    const intervalCount = metadata["billing_interval"] === "quarter" ? 3 : 1;
     const session = await stripeRequest("/checkout/sessions", {
       method: "POST",
       headers: { "Idempotency-Key": request.idempotencyKey },
@@ -29,7 +30,10 @@ export class StripePaymentAdapter implements PaymentAdapter {
         "payment_intent_data[metadata][order_id]": metadata["order_id"],
         "payment_intent_data[metadata][project_id]": metadata["project_id"],
         "payment_intent_data[metadata][offer_id]": metadata["offer_id"],
-        ...(mode === "subscription" ? { "line_items[0][price_data][recurring][interval]": interval } : {}),
+        ...(mode === "subscription" ? {
+          "line_items[0][price_data][recurring][interval]": interval,
+          "line_items[0][price_data][recurring][interval_count]": intervalCount,
+        } : {}),
         "metadata[ninja_idempotency_key]": request.idempotencyKey,
         "metadata[order_id]": metadata["order_id"],
         ...Object.fromEntries(Object.entries(metadata).map(([key, value]) => [`metadata[${key}]`, value])),
