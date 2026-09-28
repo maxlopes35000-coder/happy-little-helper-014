@@ -79,11 +79,17 @@ Continuar somente B0: concluir a auditoria de textos visíveis e migrar os resta
 ### Status Real B0 — fechamento desta rodada
 - i18n pt-BR central: 🟢
 - Correções adicionais de interface: 🟢
-- Auditoria completa de toda interface visível: 🟡 ainda não comprovada
-- Zero inglês visível: 🔴 ainda não comprovado
-- Imagens com texto em inglês: 🟡 ainda requer inventário visual
-- Typecheck/testes/lint/build: 🟡 não executados neste ambiente
-- B1: ⏸️ bloqueado até B0 atingir os critérios de aceitação
+- Auditoria de rotas/componentes: 🟡 — corrigidos novos textos visíveis em Root/404, shell imersivo, Analytics, Reports, página inicial, Offer Mining e CRM.
+- Zero inglês visível: 🔴 ainda não comprovado; permanecem candidatos em assets, metadados e alguns módulos que exigem inspeção completa.
+- Imagens com texto em inglês: 🟡 inventário visual ainda pendente.
+- Typecheck/testes/lint/build: 🟡 não executados localmente neste ambiente; workflows do último estado precisam fornecer evidência.
+- B1: ⏸️ bloqueado até os critérios de aceitação do B0 serem comprovados.
 
-### Próximo passo exato
-Concluir a última varredura de B0 em todas as rotas/componentes visíveis, incluindo placeholders, aria-labels, títulos/meta e textos de estados; inventariar imagens com texto; depois validar typecheck/testes/lint/build por execução real. Somente com essas evidências fechar B0 como 🟢 e iniciar B1.
+## Fechamento técnico da rodada B0 — 2026-09-27
+- Não foram iniciadas alterações de B1/B2/B3/B4/B5.
+- Corrigidos textos de fallback 404/erro, shell imersivo, landing inicial, Analytics, Reports, Offer Mining e CRM.
+- A regra de não traduzir identificadores internos/valores de API foi preservada.
+- O estado permanece 🟡/🔴 porque “100%” exige evidência de auditoria completa e execução dos gates; não será marcado verde apenas pela existência dos arquivos.
+
+## Próximo passo exato
+Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeholders, aria-labels, títulos/meta e assets; obter evidência real de typecheck/testes/lint/build; somente então registrar B0 🟢 e iniciar B1.
