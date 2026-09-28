@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
+import { supabase } from "../integrations/supabase/client";
 import { BarChart3, CircleDollarSign, Eye, MousePointerClick, Play, RefreshCw, Target, TrendingUp, Wallet } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -29,7 +30,19 @@ function CampaignsPage() {
   const submitCampaign = async () => {
     if (!project.data?.projectId || !form.name.trim()) return;
     try {
-      await createCampaign.mutateAsync({ name: form.name.trim(), channel: form.channel, daily_budget_cents: Math.round(Number(form.budget.replace(",", ".")) * 100) || 0 });
+      const dailyBudgetCents = Math.round(Number(form.budget.replace(",", ".")) * 100) || 0;
+      const providerChannel = form.channel.toLowerCase().replace(" ads", "");
+      if (["meta", "google", "tiktok"].includes(providerChannel)) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        if (!accessToken) throw new Error("authentication_required");
+        const response = await fetch("/api/ads/command", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken }, body: JSON.stringify({ action: "create", projectId: project.data?.projectId, name: form.name.trim(), channel: providerChannel, dailyBudgetCents }) });
+        const payload = await response.json() as { error?: string; providerCampaignId?: string };
+        if (!response.ok) throw new Error(payload.error ?? "campaign_create_failed");
+        setFeedback("Campanha criada no " + form.channel + ". ID externo: " + (payload.providerCampaignId ?? "n/a"));
+      } else {
+        await createCampaign.mutateAsync({ name: form.name.trim(), channel: form.channel, daily_budget_cents: dailyBudgetCents });
+      }
       setForm({ name: "", channel: "Meta Ads", budget: "" });
       setFeedback("Campanha criada como dado observado.");
     } catch { setFeedback("Não foi possível criar a campanha. Verifique suas permissões."); }
