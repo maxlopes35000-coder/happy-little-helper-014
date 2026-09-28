@@ -8,6 +8,7 @@ import { useCreateOrder, useOffers, type OfferRow } from "../../lib/ninja-crud";
 import { useCreateAbandonedCart, useCreateCheckoutSession } from "../../lib/ninja-sales-crud";
 import { captureTrackingEvent, getTrackingIdentifiers, getUtmContext } from "../../lib/ninja-track";
 import { resolveSalesCheckoutRoute, validateSalesCheckout, type BillingInterval, type SalesPaymentMethod } from "../../services/ninja-sales-payment-suite";
+import { supabase } from "../../integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/checkout")({ ssr: false, component: CheckoutPage });
 
@@ -47,9 +48,37 @@ function CheckoutPage() {
       });
       const createdId = String((order as { id?: string } | null)?.id ?? "");
       await createSession.mutateAsync({ offer_id: offer.id, ...(createdId ? { order_id: createdId } : {}), ...(identifiers.visitorId ? { visitor_id: identifiers.visitorId } : {}), ...(identifiers.sessionId ? { session_id: identifiers.sessionId } : {}), ...(affiliateCode ? { affiliate_code: affiliateCode } : {}), country_code: countryCode, currency: route.currency, payment_method: paymentMethod, idempotency_key: idempotencyKey });
-      setOrderId(createdId || null);
-      setStatus("Sessão criada. A confirmação depende do provider e webhook real.");
-      await captureTrackingEvent({ projectId, eventName: "checkout_start", properties: { offer_id: offer.id, order_id: createdId || null, country_code: countryCode, payment_method: paymentMethod, billing_interval: billingInterval } });
+      if (!createdId) throw new Error("order_creation_missing_id");
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error("authentication_required");
+      setStatus("Inicializando pagamento seguro...");
+      const paymentResponse = await fetch("/api/checkout/payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({
+          orderId: createdId,
+          projectId,
+          offerId: offer.id,
+          amountCents: offer.price_cents,
+          currency: route.currency,
+          countryCode,
+          paymentMethod,
+          billingInterval,
+          affiliateCode: affiliateCode || undefined,
+          description: offer.name,
+        }),
+      });
+      const paymentPayload = await paymentResponse.json().catch(() => ({}));
+      if (!paymentResponse.ok) throw new Error(String(paymentPayload.error ?? "payment_initialization_failed"));
+      setOrderId(createdId);
+      await captureTrackingEvent({ projectId, eventName: "checkout_start", properties: { offer_id: offer.id, order_id: createdId, country_code: countryCode, payment_method: paymentMethod, billing_interval: billingInterval } });
+      if (paymentPayload.checkoutUrl) {
+        setStatus("Pagamento preparado. Redirecionando para o ambiente seguro do provedor...");
+        window.location.assign(paymentPayload.checkoutUrl);
+        return;
+      }
+      setStatus("Pagamento inicializado. A confirmação será feita pelo webhook assinado.");
     } catch (error) {
       console.error("[NinjaCheckout] preparation failed", error);
       setStatus("Não foi possível preparar o checkout.");
