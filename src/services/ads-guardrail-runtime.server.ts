@@ -8,6 +8,8 @@ type QueryBuilder = {
   gte(column: string, value: unknown): QueryBuilder;
   lt(column: string, value: unknown): QueryBuilder;
   insert(value: unknown): QueryBuilder;
+  limit(n: number): QueryBuilder;
+  maybeSingle(): Promise<{ data: Record<string, unknown> | null; error: { message?: string } | null }>;
   then<TResult = { data: unknown; error: { message?: string } | null }>(
     onfulfilled?: ((value: { data: unknown; error: { message?: string } | null }) => TResult | PromiseLike<TResult>) | null,
   ): PromiseLike<TResult>;
@@ -55,7 +57,7 @@ export async function runAdsGuardrails() {
       if (decision.action === "none") continue;
       if (decision.action === "scale") {
         const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-        const { data: recentScale } = await supabaseAdmin.from("ads_control_actions").select("id").eq("campaign_id", campaignId).eq("action", "scale").gte("created_at", since).limit(1);
+        const { data: recentScale } = await db.from("ads_control_actions").select("id").eq("campaign_id", campaignId).eq("action", "scale").gte("created_at", since).limit(1);
         if (Array.isArray(recentScale) && recentScale.length > 0) continue;
       }
       const channel = String(campaign.channel).toLowerCase().replace(" ads", "") as AdsChannel;
