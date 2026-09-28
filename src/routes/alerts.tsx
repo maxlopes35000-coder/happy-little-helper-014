@@ -45,12 +45,12 @@ function AlertsPage() {
   return (
     <AppShell>
       <main className="ninja-system-init mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8">
-        <PageHeader eyebrow="NINJA ALERTS" title="Operational Alert Center" description="Alertas persistentes baseados em dados observados. Nenhuma métrica é inventada." />
+        <PageHeader eyebrow="NINJA ALERTS" title="Central de Alertas Operacionais" description="Alertas persistentes baseados em dados observados. Nenhuma métrica é inventada." />
         <section className="mt-7 grid gap-4 sm:grid-cols-3">
-          {["critical", "warning", "info"].map((severity) => <article key={severity} className="ninja-metric-panel rounded-2xl p-5"><p className="ninja-section-label">{severity}</p><p className="mt-3 text-3xl font-semibold text-white">{rows.filter((item) => item.severity === severity && !item.resolved).length}</p></article>)}
+          {["crítico", "atenção", "informação"].map((severity) => <article key={severity} className="ninja-metric-panel rounded-2xl p-5"><p className="ninja-section-label">{severity}</p><p className="mt-3 text-3xl font-semibold text-white">{rows.filter((item) => item.severity === severity && !item.resolved).length}</p></article>)}
         </section>
         <section className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-5">
-          <p className="ninja-section-label">LIVE ALERT LOG</p>
+          <p className="ninja-section-label">REGISTRO DE ALERTAS</p>
           <p className="mt-1 text-sm text-slate-500">{alerts.isLoading ? "Carregando…" : rows.length ? "Alertas persistidos no projeto." : "Nenhum alerta persistido."}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button onClick={scan} disabled={!metrics.data || createAlert.isPending} className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-medium text-red-100 disabled:opacity-40">
