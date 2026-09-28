@@ -1,15 +1,8 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createMetaAdsProvider } from "./meta-ads-provider.server";
 import { createGoogleAdsProvider } from "./google-ads-provider.server";
 import { createTikTokAdsProvider } from "./tiktok-ads-provider.server";
 
 export type AdsChannel = "meta" | "google" | "tiktok";
-
-type Db = {
-  from: (table: string) => any;
-};
-
-const db = supabaseAdmin as unknown as Db;
 
 function env(name: string) {
   const value = process.env[name]?.trim();
@@ -200,6 +193,3 @@ export async function updateRemoteCampaignBudget(channel: AdsChannel, providerCa
   throw new Error("google_budget_update_requires_campaign_budget_resource");
 }
 
-export async function adsControlDb() {
-  return db;
-}
