@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity, AlertTriangle, Bot, Database, Funnel, LayoutDashboard, LogOut,
-  Radar, ShieldCheck, ShoppingCart, Users, CircleDollarSign, Zap, Search,
+  Radar, ShieldCheck, ShoppingCart, CircleDollarSign, Zap, Search,
   Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
