@@ -177,3 +177,12 @@ Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeh
 
 ### Próximo passo exato
 Executar os gates de qualidade do repositório e corrigir o primeiro erro real encontrado, sem ampliar o escopo para B2. Depois testar as rotas do registry, Command Palette, Fixados/Recentes e mobile e somente então fechar B1 como 🟢.
+
+
+## 2026-09-29 — B1 hardening: navegação e Command Palette
+- Corrigido import não utilizado no AppShell para reduzir risco de falha no lint.
+- Command Palette agora usa callback memoizado para navegação, limpa a pesquisa ao abrir uma rota e inclui a dependência correta no listener de teclado.
+- Rotas do registry foram conferidas contra a árvore real de `src/routes`; `/checkout` existe em `src/routes/_authenticated/checkout.tsx`.
+- O branch `main` está apontando para os commits desta execução; a consulta de workflow para o HEAD retornou zero runs associados. Portanto CI permanece 🟡 e B1 não é declarado 100% sem evidência de gate.
+- Validação visual do Preview/Lovable continua 🟡 e deve ser feita no ambiente que o usuário está acompanhando.
+- Próximo passo permanece: executar/obter os gates técnicos reais e então validar o comportamento de B1 no Preview, sem iniciar B2 antes do fechamento.
