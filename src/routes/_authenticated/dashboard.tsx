@@ -75,8 +75,8 @@ function Index() {
   const [recommendation, setRecommendation] = useState(false);
   const { data: project } = useCurrentProject();
   const { data: live } = useLiveMetrics(project?.projectId);
-  const observed = live ? { revenueCents: live.revenueCents, conversions: live.conversions, profitCents: live.profitCents, spendCents: live.spendCents, impressions: live.impressions, clicks: live.clicks, hasData: live.hasData, observedAt: new Date().toISOString() } : undefined;
-  const metrics = useMemo(() => commandCenterService.getMetrics(mode, observed), [mode, live]);
+  const observed = useMemo(() => live ? { revenueCents: live.revenueCents, conversions: live.conversions, profitCents: live.profitCents, spendCents: live.spendCents, impressions: live.impressions, clicks: live.clicks, hasData: live.hasData, observedAt: new Date().toISOString() } : undefined, [live]);
+  const metrics = useMemo(() => commandCenterService.getMetrics(mode, observed), [mode, observed]);
   const integrations = useMemo(() => commandCenterService.getIntegrations(mode), [mode]);
   const alerts = useMemo(() => commandCenterService.buildOperationalAlerts(integrations), [integrations]);
   const hasData = Boolean(live?.hasData);
