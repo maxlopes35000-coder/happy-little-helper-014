@@ -16,7 +16,7 @@ function SalesPage() {
           title="Vendas e Pagamento"
           description="Command Center comercial para checkout, pedidos, clientes, recorrência, afiliados, ofertas, recuperação e pagamentos globais."
         />
-        <SalesCommandCenter projectId={project.data?.projectId} />
+        {project.data?.projectId ? <SalesCommandCenter projectId={project.data.projectId} /> : <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">Selecione ou configure um projeto para abrir o centro de vendas.</div>}
       </main>
     </AppShell>
   );
