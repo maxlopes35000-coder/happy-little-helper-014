@@ -301,3 +301,25 @@ Fechar o gate técnico do B2.2; depois completar a camada de criação/configura
 
 ### Próxima pancada
 Fechar o gate de CI quando houver execução observável; em seguida iniciar B2.3 Google Ads, completando a hierarquia necessária para Search Campaign antes de qualquer status de veiculação, mantendo criação inicialmente pausada.
+
+
+## 2026-09-29 — B2.3 Google Ads: hierarquia Search implementada
+- Validada na documentação oficial atual do Google Ads API v25 a hierarquia necessária para Search: CampaignBudget + Campaign + AdGroup + AdGroupAd + AdGroupCriterion. A campanha deve permanecer pausada durante a configuração. citeturn0search1turn0search3
+- O runtime Google foi ampliado de Budget + Campaign para uma mutação única com recursos temporários encadeados: orçamento, campanha Search, grupo de anúncios, Responsive Search Ad e palavras-chave.
+- A criação Google agora falha antes de qualquer chamada externa quando faltam URL final, palavras-chave, pelo menos 3 títulos ou pelo menos 2 descrições.
+- Todos os recursos criados permanecem PAUSED; nenhuma ativação automática foi adicionada.
+- A tela Campanhas agora expõe configuração específica para Google: URL final, palavras-chave, títulos e descrições.
+- Testes de runtime adicionados para hierarquia completa e fail-closed de entrada incompleta.
+- Commits principais: afc354b944fedc7e81af23be437f9236c4dbe6c2, 54e062e20df8dded3c5ee968f172a9efa0a0bc91, b748c195e77cad5217189b26397028b4b25f456e.
+- CI ainda não foi observado no HEAD; não declarar 🟢 até execução real de typecheck/test/build/lint.
+- Google real também não é declarado conectado sem credenciais válidas e resposta real da API.
+
+### Status B2.3
+- Hierarquia Search em código: 🟢.
+- Entrada de configuração na UI: 🟢.
+- Criação pausada/fail-closed: 🟢.
+- Evidência de API externa real: 🟡.
+- CI/release gate: 🟡.
+
+### Próxima pancada
+Validar o gate técnico do B2.3 e endurecer o contrato de métricas Google/ROAS; depois avançar para B2.4 TikTok Ads.
