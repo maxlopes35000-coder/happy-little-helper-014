@@ -22,7 +22,6 @@ import {
   Target,
   Users,
   Workflow,
-  Wrench,
 } from "lucide-react";
 
 export type ModuleStatus = "live" | "beta" | "soon";
@@ -238,9 +237,6 @@ export const NINJA_SPACES: NinjaSpace[] = [
   },
 ];
 
-function ZapIcon(props: React.ComponentProps<LucideIcon>) {
-  return <Wrench {...props} />;
-}
 
 export const NINJA_MODULES = NINJA_SPACES.flatMap((space) => space.modules).sort((a, b) => a.order - b.order);
 
