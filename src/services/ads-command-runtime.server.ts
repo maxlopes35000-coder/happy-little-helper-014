@@ -56,6 +56,10 @@ type CampaignCreateInput = {
   name: string;
   dailyBudgetCents: number;
   objective?: string;
+  landingPageUrl?: string;
+  keywords?: string[];
+  headlines?: string[];
+  descriptions?: string[];
 };
 
 type CommandResult = { channel: AdsChannel; providerCampaignId: string; raw: unknown };
