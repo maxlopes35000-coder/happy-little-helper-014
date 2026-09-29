@@ -267,3 +267,15 @@ B2.2 — Meta Ads: revisar contrato atual da API, completar ciclo criação → 
 
 ### Próximo passo imediato
 Executar/obter o gate técnico do commit e, se verde, avançar para a validação profunda de criação/status/orçamento Meta. Depois fechar Meta e iniciar B2.3 Google.
+
+
+## 2026-09-29 — B2.2 Meta: trilha de auditoria + runtime hardening
+- Criação externa de campanha agora gera evento auditável em `ads_control_actions`, com provedor, ID externo, orçamento, objetivo e estado inicial pausado.
+- Falha ao persistir a identidade local gera evento de rollback solicitado antes de tentar deixar a campanha externa inativa.
+- Adicionado `src/services/ads-command-runtime.server.test.ts` cobrindo criação Meta pausada, unidades de orçamento, atualização de status/orçamento e fail-closed em erro do provedor.
+- A documentação oficial atual do Google Ads foi consultada para manter a implementação alinhada ao fluxo de Search Campaign; ela confirma que uma campanha Search completa precisa de Budget, Campaign, AdGroup, AdGroupAd e AdGroupCriterion. A implementação atual cria Budget + Campaign pausada e, portanto, não é declarada como campanha pronta para veiculação. citeturn0search1turn0search4
+- O runtime permanece conservador: nenhuma campanha é ativada automaticamente durante a criação.
+- CI ainda precisa ser observado no HEAD; não declarar 🟢 até typecheck/test/build/lint comprovarem o conjunto.
+
+### Próxima pancada
+Fechar o gate técnico do B2.2; depois completar a camada de criação/configuração necessária do Google Ads e avançar para TikTok, mantendo cada provedor com evidência real e sem “conectado” fictício.
