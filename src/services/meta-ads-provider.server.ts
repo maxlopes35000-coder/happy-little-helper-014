@@ -1,5 +1,7 @@
 import type { CampaignDataProvider, CampaignMetricSnapshot, CampaignProviderReadiness } from "./campaign-data-provider";
 
+export const DEFAULT_META_GRAPH_API_VERSION = "v23.0";
+
 export type MetaAdsServerConfig = {
   accessToken: string;
   adAccountId: string;
