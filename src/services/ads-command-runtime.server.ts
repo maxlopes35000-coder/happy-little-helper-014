@@ -224,3 +224,123 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
   if (!providerCampaignId) throw new Error("google_campaign_id_missing");
   return { channel: "google", providerCampaignId, raw: response };
 
+export async function updateRemoteCampaignStatus(channel: AdsChannel, providerCampaignId: string, enabled: boolean) {
+  if (channel === "meta") {
+    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || DEFAULT_META_GRAPH_API_VERSION;
+    return requestJson<unknown>(`https://graph.facebook.com/${version}/${encodeURIComponent(providerCampaignId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: enabled ? "ACTIVE" : "PAUSED", access_token: env("NINJA_META_ACCESS_TOKEN") }),
+    });
+  }
+
+  if (channel === "tiktok") {
+    return requestJson<unknown>(`https://business-api.tiktok.com/open_api/${optionalEnv("NINJA_TIKTOK_API_VERSION") || "v1.3"}/campaign/status/update/`, {
+      method: "POST",
+      headers: { "Access-Token": env("NINJA_TIKTOK_ACCESS_TOKEN"), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        advertiser_id: env("NINJA_TIKTOK_ADVERTISER_ID"),
+        campaign_ids: [providerCampaignId],
+        operation_status: enabled ? "ENABLE" : "DISABLE",
+      }),
+    });
+  }
+
+  const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");
+  const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v25";
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${env("NINJA_GOOGLE_ADS_ACCESS_TOKEN")}`,
+    "developer-token": env("NINJA_GOOGLE_ADS_DEVELOPER_TOKEN"),
+    "Content-Type": "application/json",
+  };
+  if (process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID) {
+    headers["login-customer-id"] = process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
+  }
+
+  return requestJson<unknown>(
+    `https://googleads.googleapis.com/${apiVersion}/customers/${customerId}/campaigns:mutate`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        operations: [{
+          update: {
+            resourceName: `customers/${customerId}/campaigns/${providerCampaignId}`,
+            status: enabled ? "ENABLED" : "PAUSED",
+          },
+          updateMask: "status",
+        }],
+      }),
+    },
+  );
+}
+
+export async function updateRemoteCampaignBudget(channel: AdsChannel, providerCampaignId: string, dailyBudgetCents: number) {
+  if (!Number.isInteger(dailyBudgetCents) || dailyBudgetCents <= 0) throw new Error("daily_budget_invalid");
+
+  if (channel === "meta") {
+    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || DEFAULT_META_GRAPH_API_VERSION;
+    return requestJson<unknown>(`https://graph.facebook.com/${version}/${encodeURIComponent(providerCampaignId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        daily_budget: dailyBudgetCents,
+        access_token: env("NINJA_META_ACCESS_TOKEN"),
+      }),
+    });
+  }
+
+  if (channel === "tiktok") {
+    return requestJson<unknown>(`https://business-api.tiktok.com/open_api/${optionalEnv("NINJA_TIKTOK_API_VERSION") || "v1.3"}/campaign/update/`, {
+      method: "POST",
+      headers: { "Access-Token": env("NINJA_TIKTOK_ACCESS_TOKEN"), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        advertiser_id: env("NINJA_TIKTOK_ADVERTISER_ID"),
+        campaign_id: providerCampaignId,
+        budget: dailyBudgetCents / 100,
+      }),
+    });
+  }
+
+  const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");
+  const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v25";
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${env("NINJA_GOOGLE_ADS_ACCESS_TOKEN")}`,
+    "developer-token": env("NINJA_GOOGLE_ADS_DEVELOPER_TOKEN"),
+    "Content-Type": "application/json",
+  };
+  if (process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID) {
+    headers["login-customer-id"] = process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
+  }
+
+  const lookup = await requestJson<Array<{ results?: Array<{ campaign?: { campaignBudget?: string } }> }>>(
+    `https://googleads.googleapis.com/${apiVersion}/customers/${customerId}/googleAds:searchStream`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        query: `SELECT campaign.campaign_budget FROM campaign WHERE campaign.id = ${providerCampaignId} LIMIT 1`,
+      }),
+    },
+  );
+
+  const budgetResource = lookup[0]?.results?.[0]?.campaign?.campaignBudget;
+  if (!budgetResource) throw new Error("google_campaign_budget_resource_missing");
+
+  return requestJson<unknown>(
+    `https://googleads.googleapis.com/${apiVersion}/customers/${customerId}/campaignBudgets:mutate`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        operations: [{
+          update: {
+            resourceName: budgetResource,
+            amountMicros: dailyBudgetCents * 10000,
+          },
+          updateMask: "amount_micros",
+        }],
+      }),
+    },
+  );
+}
