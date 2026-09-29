@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Command as CommandIcon, Search, X } from "lucide-react";
 import { commands } from "../../lib/command-palette";
@@ -18,6 +18,12 @@ export function CommandPalette() {
       command.group.toLowerCase().includes(normalized)
     );
   }, [query]);
+
+  const navigateTo = useCallback(async (to?: string) => {
+    setOpen(false);
+    setQuery("");
+    if (to) await navigate({ to: to as never });
+  }, [navigate]);
 
   useEffect(() => {
     const handle = (event: KeyboardEvent) => {
@@ -43,16 +49,12 @@ export function CommandPalette() {
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
-  }, [open, list, selected]);
+  }, [open, list, selected, navigateTo]);
 
   useEffect(() => {
     setSelected(0);
   }, [query, open]);
 
-  const navigateTo = async (to?: string) => {
-    setOpen(false);
-    if (to) await navigate({ to: to as never });
-  };
 
   if (!open) {
     return (
