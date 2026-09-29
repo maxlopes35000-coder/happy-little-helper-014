@@ -194,3 +194,11 @@ Executar os gates de qualidade do repositório e corrigir o primeiro erro real e
 - Correção aplicada no código real: removido o helper JSX `ZapIcon` e o import `Wrench`; o módulo de Integrações agora usa apenas ícones compatíveis com o registry TypeScript.
 - Commit: c89e539e2cf8d002c3dba07f38c8beb58ed64b44.
 - Próximo gate: aguardar novo CI e Vercel para confirmar typecheck → testes → build → lint/deploy. B1 permanece 🟡 até evidência verde.
+
+
+## 2026-09-29 — B1 ultra-debug: segundo ciclo de erros
+- CI #882 revelou 4 erros de TypeScript após a primeira correção.
+- Corrigidos no código real: referências `Wrench` e `ZapIcon` quebradas no registry; Integrações agora usa `Zap` diretamente.
+- Corrigido `exactOptionalPropertyTypes` em `src/lib/command-palette.ts`: comandos só são construídos quando `to` existe e o tipo exige rota válida.
+- Commits: 9902a0f30c52deac710a6a45f5c92f421a7db86d e 022caaed52eae701f4b46f6f138d2dbd434d919c.
+- CI #883 foi disparado por atualização de documentação e falhou no estado anterior; novo commit de código agora aguarda o próximo CI para validação limpa.
