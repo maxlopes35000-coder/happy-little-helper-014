@@ -186,3 +186,11 @@ Executar os gates de qualidade do repositório e corrigir o primeiro erro real e
 - O branch `main` está apontando para os commits desta execução; a consulta de workflow para o HEAD retornou zero runs associados. Portanto CI permanece 🟡 e B1 não é declarado 100% sem evidência de gate.
 - Validação visual do Preview/Lovable continua 🟡 e deve ser feita no ambiente que o usuário está acompanhando.
 - Próximo passo permanece: executar/obter os gates técnicos reais e então validar o comportamento de B1 no Preview, sem iniciar B2 antes do fechamento.
+
+
+## 2026-09-29 — B1 quality gate: correção do erro real de TypeScript
+- CI run #881 falhou no primeiro gate de TypeScript, antes de testes/build/lint.
+- Erro observado: `src/config/modules.ts(242,18): TS1005 '>' expected`, causado por JSX dentro de arquivo `.ts` em helper não utilizado.
+- Correção aplicada no código real: removido o helper JSX `ZapIcon` e o import `Wrench`; o módulo de Integrações agora usa apenas ícones compatíveis com o registry TypeScript.
+- Commit: c89e539e2cf8d002c3dba07f38c8beb58ed64b44.
+- Próximo gate: aguardar novo CI e Vercel para confirmar typecheck → testes → build → lint/deploy. B1 permanece 🟡 até evidência verde.
