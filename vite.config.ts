@@ -8,12 +8,13 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
 const isVercel = Boolean(process.env.VERCEL && process.env.VERCEL !== "0");
+const isRailway = Boolean(process.env.RAILWAY_ENVIRONMENT);
 
 export default defineConfig({
   // Lovable's wrapper defaults to Cloudflare in its sandbox. Pin Nitro to
   // Vercel only for Vercel builds so the same repository remains compatible
   // with both environments.
-  nitro: isVercel ? { preset: "vercel" } : true,
+  nitro: isVercel ? { preset: "vercel" } : isRailway ? { preset: "node_server" } : true,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     server: { entry: "server" },
