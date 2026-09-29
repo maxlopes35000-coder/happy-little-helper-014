@@ -220,3 +220,24 @@ Executar os gates de qualidade do repositório e corrigir o primeiro erro real e
 - Adicionado `render.yaml` como rota alternativa de produção Node/Nitro, mantendo o mesmo código e comando de start.
 - A documentação oficial atual do TanStack Start confirma Railway, Render, Cloudflare, Vercel, Lovable e Netlify como destinos suportados e reforça que a aplicação pode manter as mesmas rotas enquanto muda o output/host.
 - Próximo gate: obter deployment `SUCCESS/READY` em um host e executar checklist de produção (hostname público, deep-link, asset, SSR/server route e healthcheck). Só depois fechar a trava de infraestrutura e avançar para B2.
+
+
+## 2026-09-29 — B2 iniciado: Tráfego e Anúncios — núcleo de alta performance
+- B1 segue bloqueado somente pela infraestrutura pública; não foram desfeitas as entregas de navegação.
+- B2 foi iniciado em camada de domínio, sem simular conexões externas.
+- Criado `src/config/ads-platform.ts`: canais Meta/Google/TikTok, capacidades por canal, política central de otimização e validação de limites.
+- Criado `src/services/ads-optimization-engine.ts`: motor determinístico de proteção de gasto, pausa por teto diário/total, escala condicionada a ROAS, teto de orçamento e limite de eventos de escala por dia.
+- Criado `src/services/ads-optimization-engine.test.ts`: cobertura dos caminhos de pausa, escala e bloqueio de escala repetida.
+- As integrações existentes já possuem adapters server-side para Meta, Google Ads e TikTok; o B2 deve evoluir sobre esses adapters, nunca inventar conexão.
+- Regra de segurança: credenciais continuam exclusivamente server-side; campanhas externas novas entram pausadas por padrão até a política/ação explícita permitir ativação.
+- Estado B2: 🟡 núcleo de domínio implementado; ainda faltam UI avançada, persistência completa das políticas, auditoria/telemetria, criação/edição por canal, sincronização de métricas e gate CI.
+
+### B2 — sequência operacional
+1. Núcleo unificado de campanhas e políticas.
+2. Meta Ads: conexão, criação, edição, status, orçamento e métricas reais.
+3. Google Ads: conexão, criação, edição, status, orçamento, lances e métricas reais.
+4. TikTok Ads: conexão, criação, edição, status, orçamento e métricas reais.
+5. Tracking/atribuição: CPC, CPA, ROAS, impressões, cliques, conversões e receita observada.
+6. Guardrails: teto diário/total, pausa automática, limites de escala e auditoria de cada ação externa.
+7. Command Center de mídia: visão consolidada, saúde por canal, sincronização, falhas e estados OBSERVADO/ESTIMADO/DEMONSTRAÇÃO.
+8. Gate: typecheck → testes → build → lint → validação visual/funcional. Só então avançar dentro do B2.
