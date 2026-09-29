@@ -1,4 +1,4 @@
-import { createMetaAdsProvider } from "./meta-ads-provider.server";
+import { createMetaAdsProvider, DEFAULT_META_GRAPH_API_VERSION } from "./meta-ads-provider.server";
 import { createGoogleAdsProvider } from "./google-ads-provider.server";
 import { createTikTokAdsProvider } from "./tiktok-ads-provider.server";
 
@@ -20,7 +20,7 @@ export function createConfiguredAdsProviders() {
     providers.push(createMetaAdsProvider({
       accessToken: env("NINJA_META_ACCESS_TOKEN"),
       adAccountId: env("NINJA_META_AD_ACCOUNT_ID"),
-      graphApiVersion: optionalEnv("NINJA_META_GRAPH_API_VERSION") || "v23.0",
+      graphApiVersion: optionalEnv("NINJA_META_GRAPH_API_VERSION") || DEFAULT_META_GRAPH_API_VERSION,
     }));
   }
   if (process.env.NINJA_GOOGLE_ADS_DEVELOPER_TOKEN && process.env.NINJA_GOOGLE_ADS_CUSTOMER_ID && process.env.NINJA_GOOGLE_ADS_ACCESS_TOKEN) {
@@ -74,7 +74,7 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
 
   if (input.channel === "meta") {
     const accountId = env("NINJA_META_AD_ACCOUNT_ID").replace(/^act_/, "");
-    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || "v23.0";
+    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || DEFAULT_META_GRAPH_API_VERSION;
     const token = env("NINJA_META_ACCESS_TOKEN");
     const payload = await requestJson<{ id?: string }>(`https://graph.facebook.com/${version}/act_${accountId}/campaigns`, {
       method: "POST",
@@ -148,7 +148,7 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
 
 export async function updateRemoteCampaignStatus(channel: AdsChannel, providerCampaignId: string, enabled: boolean) {
   if (channel === "meta") {
-    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || "v23.0";
+    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || DEFAULT_META_GRAPH_API_VERSION;
     return requestJson<unknown>(`https://graph.facebook.com/${version}/${encodeURIComponent(providerCampaignId)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -176,7 +176,7 @@ export async function updateRemoteCampaignStatus(channel: AdsChannel, providerCa
 export async function updateRemoteCampaignBudget(channel: AdsChannel, providerCampaignId: string, dailyBudgetCents: number) {
   if (!Number.isInteger(dailyBudgetCents) || dailyBudgetCents <= 0) throw new Error("daily_budget_invalid");
   if (channel === "meta") {
-    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || "v23.0";
+    const version = optionalEnv("NINJA_META_GRAPH_API_VERSION") || DEFAULT_META_GRAPH_API_VERSION;
     return requestJson<unknown>(`https://graph.facebook.com/${version}/${encodeURIComponent(providerCampaignId)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
