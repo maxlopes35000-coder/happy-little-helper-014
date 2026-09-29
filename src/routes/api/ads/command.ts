@@ -71,8 +71,33 @@ async function handler({ request }: { request: Request }) {
       if (identityError) {
         await supabaseAdmin.from("campaigns").delete().eq("id", local.id);
         await updateRemoteCampaignStatus(body.channel, remote.providerCampaignId, false).catch(() => undefined);
+        await db.from("ads_control_actions").insert({
+          project_id: body.projectId,
+          campaign_id: null,
+          channel: body.channel,
+          action: "create",
+          reason: "local_identity_persistence_failed",
+          provider_campaign_id: remote.providerCampaignId,
+          evidence: { providerCampaignId: remote.providerCampaignId, rollbackRequested: true },
+          status: "rollback_requested",
+        });
         throw new Error(identityError.message ?? "campaign_identity_create_failed");
       }
+      await db.from("ads_control_actions").insert({
+        project_id: body.projectId,
+        campaign_id: local.id,
+        channel: body.channel,
+        action: "create",
+        reason: "campaign_created_paused",
+        provider_campaign_id: remote.providerCampaignId,
+        evidence: {
+          providerCampaignId: remote.providerCampaignId,
+          dailyBudgetCents: body.dailyBudgetCents,
+          objective: command.objective,
+          status: "paused",
+        },
+        status: "executed",
+      });
       return Response.json({ ok: true, campaignId: local.id, providerCampaignId: remote.providerCampaignId, channel: body.channel, status: "paused" });
     }
 
