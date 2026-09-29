@@ -1,11 +1,10 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity, AlertTriangle, Bot, Database, Funnel, LayoutDashboard, LogOut,
   Radar, ShieldCheck, ShoppingCart, Users, CircleDollarSign, Zap, Search,
   Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole,
-  Command as CommandIcon
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { setActiveProjectId, useCurrentProject, useProjects } from "@/lib/ninja-data";
