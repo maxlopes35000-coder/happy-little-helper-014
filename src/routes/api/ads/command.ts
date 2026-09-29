@@ -24,7 +24,7 @@ type Db = { from(table: string): QueryBuilder };
 const db = supabaseAdmin as unknown as Db;
 
 type Body =
-  | { action: "create"; projectId: string; name: string; channel: AdsChannel; dailyBudgetCents: number; objective?: string }
+  | { action: "create"; projectId: string; name: string; channel: AdsChannel; dailyBudgetCents: number; objective?: string; landingPageUrl?: string; keywords?: string[]; headlines?: string[]; descriptions?: string[] }
   | { action: "control"; projectId: string; campaignId: string }
   | { action: "set_guardrail"; projectId: string; campaignId: string; maxDailySpendCents?: number | null; maxTotalSpendCents?: number | null; autoPauseOnLimit?: boolean; autoScaleEnabled?: boolean; scaleMinRoas?: number | null; scaleStepPercent?: number; minDailyBudgetCents?: number; maxDailyBudgetCents?: number | null };
 
