@@ -117,3 +117,13 @@ Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeh
 - O documento reforça execução incremental e impede avanço para B1 enquanto B0 não tiver evidência dos critérios de aceitação.
 - Estado real mantido: B0 🟡/🔴; não declarar 100% sem auditoria completa de UI/metadados/assets e gates reais.
 - Próximo passo exato: concluir B0, validar typecheck/testes/lint/build quando houver workflow executável e só então iniciar B1.
+
+
+## 2026-09-29 — Command Center / redesign visual
+- O Preview mostrado pelo usuário foi comparado com a direção visual solicitada: dashboard antigo estava excessivamente textual e dependente de banner estático.
+- Reconstruído o interior da Central de Comando em layout operacional denso: métricas, tendência, conversões, saúde/radar, Ninja Core, terminal IA, integrações, nós globais, alertas e segurança.
+- Removida a dependência do banner JPG/asset na Central de Comando; a composição principal agora é renderizada por componentes HTML/SVG e dados de serviço.
+- Incluído globo/radar operacional em SVG dinâmico com estados explícitos de OBSERVADO/SEM FONTE; não apresenta regiões como conectadas sem dados.
+- Mantida a separação DEMONSTRAÇÃO vs dados observados e o bloqueio de ações externas.
+- Commit: bd0099001cbb4e8c5f4929bfc847ff72520fc303.
+- B0 continua 🟡: esta rodada fecha o redesenho visual da Central de Comando, mas não substitui a auditoria completa de localização/acessibilidade/metadados nem os gates reais de build/typecheck/lint.
