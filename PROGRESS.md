@@ -279,3 +279,25 @@ Executar/obter o gate técnico do commit e, se verde, avançar para a validaçã
 
 ### Próxima pancada
 Fechar o gate técnico do B2.2; depois completar a camada de criação/configuração necessária do Google Ads e avançar para TikTok, mantendo cada provedor com evidência real e sem “conectado” fictício.
+
+
+## 2026-09-29 — B2.2 Meta: fechamento técnico da camada de métricas
+- Reforçado o provider Meta para coletar também `action_values` de compra, além de ações de conversão.
+- `revenueCents` agora é derivado somente do valor observado de `purchase`, permitindo ROAS observado no mesmo pipeline de métricas; valores de lead não são tratados como receita.
+- Teste do provider atualizado para verificar spend, conversions e purchase revenue, além do contrato de URL/campos.
+- Commit do provider: `da6040dcb4d5277438a9fd58306ea993ad8543c5`.
+- Commit do teste: `c81010c8366187c33b2b55c78ebf980fef834aaa`.
+- Consulta do CI para o último commit retornou `workflow_runs: []`; portanto o gate permanece 🟡 e nenhuma aprovação 🟢 foi inventada.
+- Meta continua sem conexão real declarada enquanto não houver credenciais válidas e resposta real do endpoint; testes usam mocks e são evidência de comportamento de código, não de conexão externa.
+
+### Status B2.2
+- Contrato de leitura Meta: 🟢 em código/teste.
+- Spend/impressões/cliques/conversões: 🟢 em código/teste.
+- Receita de compra para ROAS: 🟢 em código/teste.
+- Criação/status/orçamento com fail-closed: 🟢 em código/teste.
+- Auditoria de comandos: 🟢 implementada.
+- CI/release gate: 🟡 sem workflow reportado no HEAD.
+- Conexão Meta real: 🟡 não verificada sem credenciais/resposta externa.
+
+### Próxima pancada
+Fechar o gate de CI quando houver execução observável; em seguida iniciar B2.3 Google Ads, completando a hierarquia necessária para Search Campaign antes de qualquer status de veiculação, mantendo criação inicialmente pausada.
