@@ -8,17 +8,25 @@ export type MetaAdsServerConfig = {
   graphApiVersion: string;
 };
 
+type MetaAction = { action_type?: string; value?: string };
 type MetaInsightsRow = {
   campaign_id?: string;
   date_start?: string;
   spend?: string;
   impressions?: string;
   clicks?: string;
-  actions?: Array<{ action_type?: string; value?: string }>;
+  actions?: MetaAction[];
+  action_values?: MetaAction[];
 };
 
 function accountPath(accountId: string) {
   return accountId.startsWith("act_") ? accountId : `act_${accountId}`;
+}
+
+function actionValue(actions: MetaAction[] | undefined, types: readonly string[]) {
+  return (actions ?? [])
+    .filter((action) => types.includes(action.action_type ?? ""))
+    .reduce((sum, action) => sum + Number(action.value ?? 0), 0);
 }
 
 export function createMetaAdsProvider(config: MetaAdsServerConfig): CampaignDataProvider {
@@ -41,18 +49,14 @@ export function createMetaAdsProvider(config: MetaAdsServerConfig): CampaignData
       const body = await request<{ data?: MetaInsightsRow[] }>(`${accountId}/insights`, {
         level: "campaign",
         time_range: JSON.stringify({ since: since.toISOString().slice(0, 10), until: new Date().toISOString().slice(0, 10) }),
-        fields: "campaign_id,date_start,spend,impressions,clicks,actions",
+        fields: "campaign_id,date_start,spend,impressions,clicks,actions,action_values",
         time_increment: "1",
       });
       return (body.data ?? []).flatMap((row) => {
         if (!row.campaign_id || !row.date_start) return [];
-        const conversions = (row.actions ?? [])
-          .filter((action) => ["purchase", "lead", "complete_registration"].includes(action.action_type ?? ""))
-          .reduce((sum, action) => sum + Number(action.value ?? 0), 0);
+        const conversions = actionValue(row.actions, ["purchase", "lead", "complete_registration"]);
+        const revenue = actionValue(row.action_values, ["purchase"]);
         return [{
-          // Until identity resolution is performed, campaignId retains the
-          // provider value for compatibility; providerCampaignId is the
-          // explicit field used by the persistence/mapping layer.
           campaignId: row.campaign_id,
           providerCampaignId: row.campaign_id,
           channel: "meta" as const,
@@ -61,6 +65,7 @@ export function createMetaAdsProvider(config: MetaAdsServerConfig): CampaignData
           impressions: Number(row.impressions ?? 0),
           clicks: Number(row.clicks ?? 0),
           conversions,
+          revenueCents: Math.round(revenue * 100),
           source: "meta-marketing-api",
         }];
       });
