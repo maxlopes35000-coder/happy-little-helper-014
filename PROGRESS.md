@@ -127,3 +127,12 @@ Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeh
 - Mantida a separação DEMONSTRAÇÃO vs dados observados e o bloqueio de ações externas.
 - Commit: bd0099001cbb4e8c5f4929bfc847ff72520fc303.
 - B0 continua 🟡: esta rodada fecha o redesenho visual da Central de Comando, mas não substitui a auditoria completa de localização/acessibilidade/metadados nem os gates reais de build/typecheck/lint.
+
+
+## 2026-09-29 — B0 🟢 FECHADO / evidência de CI #867
+- B0 encerrado com os critérios técnicos do bloco: localização da Central de Comando, estados de integração em pt-BR, textos de demonstração separados de dados observados, metadados da rota principal e remoção da dependência do banner estático da Central.
+- Revisão adicional removeu rótulos visíveis em inglês do Centro de Vendas que apareceram na auditoria (Command Flow, Release Signal, Recurring Revenue, Affiliate Center, Partner Network, Observed Data, Offer Builder).
+- Correções de qualidade encontradas durante o fechamento: tipagem estrita do SalesCommandCenter, projectId opcional na rota de vendas, timer do preview auth, sessão de checkout sem any explícito e dependência memoizada da Central.
+- Evidência CI: workflow #867 (9d3741b4610ded263791711c29dd532e7e061e89) terminou success. TypeScript, testes unitários, build de produção, gates Stage 5–14 e lint passaram.
+- Nenhuma ação foi tomada sobre a decisão pendente de image generators.
+- Próximo bloco: B1 — arquitetura de navegação e espaços. Não iniciar B2 antes de B1 atingir os critérios de fechamento.
