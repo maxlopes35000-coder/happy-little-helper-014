@@ -1,1 +1,13 @@
-export type Command={id:string;label:string;to?:string;action?:"createProduct"|"aiRecommendation"|"createAutomation"};export const commands:Command[]=[{id:"dashboard",label:"Abrir central de comando",to:"/"},{id:"track",label:"Abrir rastreamento",to:"/track"},{id:"campaigns",label:"Abrir campanhas",to:"/campaigns"},{id:"customer",label:"Pesquisar cliente",to:"/crm"},{id:"product",label:"Criar produto",to:"/commerce",action:"createProduct"},{id:"ai",label:"Gerar recomendação de IA",to:"/intelligence",action:"aiRecommendation"},{id:"radar",label:"Abrir radar de mercado",to:"/radar"},{id:"automation",label:"Criar automação",to:"/automation",action:"createAutomation"}];
+import { navigationRegistry } from "@/config/navigation-registry";
+
+export type Command = { id: string; label: string; group: string; to?: string };
+
+export const commands: Command[] = navigationRegistry.flatMap((item) => [
+  { id: item.id, label: item.label, group: item.group, to: item.to },
+  ...(item.tabs ?? []).map((tab) => ({
+    id: `${item.id}:${tab.id}`,
+    label: `${item.label} / ${tab.label}`,
+    group: item.group,
+    to: tab.to,
+  })),
+]).filter((command) => Boolean(command.to));
