@@ -136,3 +136,44 @@ Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeh
 - Evidência CI: workflow #867 (9d3741b4610ded263791711c29dd532e7e061e89) terminou success. TypeScript, testes unitários, build de produção, gates Stage 5–14 e lint passaram.
 - Nenhuma ação foi tomada sobre a decisão pendente de image generators.
 - Próximo bloco: B1 — arquitetura de navegação e espaços. Não iniciar B2 antes de B1 atingir os critérios de fechamento.
+
+
+## 2026-09-29 — B1 iniciado: Navegação e Arquitetura
+
+### Implementação executada no código real
+- Criado `src/config/navigation-registry.ts) como fonte central da arquitetura de navegação.
+- Registry cobre os 14 espaços principais e abas operacionais já mapeáveis para rotas existentes.
+- Cada módulo possui status `live | beta | soon`, descrição, grupo e abas.
+- `src/lib/command-palette.ts` passou a consumir exclusivamente o registry.
+- `src/components/ui/CommandPalette.tsx` recebeu Ctrl/Cmd+K, pesquisa por módulo/grupo, seleção por teclado (↑/↓/Enter/Esc), foco automático, fechamento por clique externo e estado vazio.
+- `src/components/layout/AppShell.tsx` foi reconstruído em torno do registry: Sidebar por espaços, Fixados, Recentes, estado ativo, breadcrumbs, abas internas, top bar, menu mobile completo, cinco atalhos inferiores e estado honesto de Em Breve.
+- Fixados e Recentes persistem localmente sem armazenar segredos.
+- O quinto atalho mobile agora é Menu; os quatro anteriores são Visão geral, Campanhas, Radar e IA.
+- O menu mobile expõe a árvore completa de espaços e abas.
+- Itens sem rota não são tratados como funcionalidades live; abrem estado EM BREVE.
+- Mantido o projeto ativo e logout existentes.
+- Não foram alteradas as regras de pagamento do B0.
+
+### Commits desta execução
+- `cb95bd5265e5941574d393b75031d4e0f9cf3553` — registry B1.
+- `1e4c07ce0ff863008f4d34e9f54990b01e022535` — rótulos i18n de navegação.
+- `5bb90cbe25d7b97911abf20406e61255528dbfad` — Command Palette consumindo registry.
+- `873c860460ba12a56f8536d60284257fa2e03b08` — AppShell B1.
+- `c38be251349ed19c5fcd378b7fee86843809e35a` — Command Palette completo.
+- `0a3431a80183755eec26c4e2c6436f8f0e42595c` — fechamento dos cinco atalhos mobile.
+
+### Status B1
+- Registry: 🟢 implementado no código.
+- Sidebar por espaços: 🟢 implementado.
+- Abas internas: 🟢 implementado.
+- Command Palette: 🟢 implementado no código.
+- Fixados: 🟢 implementado com persistência local.
+- Recentes: 🟢 implementado com persistência local.
+- Mobile 5 atalhos + menu completo: 🟢 implementado.
+- Estados EM BREVE: 🟢 implementados para módulos sem rota.
+- CI/typecheck/lint/build: 🟡 — não há workflow associado ao último commit no momento desta atualização; portanto não declarar B1 100% ainda.
+- Validação visual no Preview/Lovable: 🟡 — precisa ser confirmada no ambiente de preview após sincronização.
+- B1 geral: 🟡 até os gates técnicos e validação visual passarem.
+
+### Próximo passo exato
+Executar os gates de qualidade do repositório e corrigir o primeiro erro real encontrado, sem ampliar o escopo para B2. Depois testar as rotas do registry, Command Palette, Fixados/Recentes e mobile e somente então fechar B1 como 🟢.
