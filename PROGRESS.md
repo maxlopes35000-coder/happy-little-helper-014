@@ -211,3 +211,12 @@ Executar os gates de qualidade do repositório e corrigir o primeiro erro real e
 - GitHub CI do mesmo estado permanece verde.
 - Investigação direcionada para provisionamento/integrations da Vercel e novo disparo de production após a reconexão.
 - Próximo gate: confirmar uma nova deployment da `main` em `READY`. Se continuar `Resource provisioning failed`, o bloqueio restante é de configuração/recurso da conta/projeto Vercel e não do código B1.
+
+
+## 2026-09-29 — Infra fallback: Railway + Render
+- Vercel continua falhando em `Resource provisioning failed` apesar do código estar com CI verde; não alterar B1 por causa desse bloqueio de infraestrutura.
+- Preparada compatibilidade Node/Nitro para Railway e adicionada configuração `railway.toml` com build/start/healthcheck/restart policy.
+- Projeto Railway `NINJA PROMAX Production` criado e repositório `maxlopes35000-coder/happy-little-helper-014` apontado para `main`. O primeiro deployment via integração MCP não retornou ainda um deployment observável; portanto Railway permanece 🟡, sem declarar produção pronta.
+- Adicionado `render.yaml` como rota alternativa de produção Node/Nitro, mantendo o mesmo código e comando de start.
+- A documentação oficial atual do TanStack Start confirma Railway, Render, Cloudflare, Vercel, Lovable e Netlify como destinos suportados e reforça que a aplicação pode manter as mesmas rotas enquanto muda o output/host.
+- Próximo gate: obter deployment `SUCCESS/READY` em um host e executar checklist de produção (hostname público, deep-link, asset, SSR/server route e healthcheck). Só depois fechar a trava de infraestrutura e avançar para B2.
