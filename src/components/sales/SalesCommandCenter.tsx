@@ -139,7 +139,7 @@ function Overview({ openCarts, recurring, memberships, affiliates }: { openCarts
         ))}
       </div>
       <div className="grid gap-5 xl:grid-cols-[1.35fr_.65fr]">
-        <Panel title="Fluxo comercial" kicker="COMMAND FLOW" icon={Activity}>
+        <Panel title="Fluxo comercial" kicker="FLUXO OPERACIONAL" icon={Activity}>
           <div className="grid gap-2 sm:grid-cols-5">
             {["Visita", "Checkout", "Pagamento", "Compra", "Pós-compra"].map((x, i) => (
               <div key={x} className="relative rounded-xl border border-white/8 bg-black/20 p-4">
@@ -150,7 +150,7 @@ function Overview({ openCarts, recurring, memberships, affiliates }: { openCarts
             ))}
           </div>
         </Panel>
-        <Panel title="Estado do sistema" kicker="RELEASE SIGNAL" icon={LockKeyhole}>
+        <Panel title="Estado do sistema" kicker="SINAL DE PUBLICAÇÃO" icon={LockKeyhole}>
           <div className="space-y-2">
             <Signal label="Banco / RLS" value="Estruturado" ok />
             <Signal label="Checkout" value="Estruturado" ok />
@@ -207,7 +207,7 @@ function CustomersStructure({ memberships }: { memberships: number }) {
 }
 
 function SubscriptionsStructure({ subscriptions }: { subscriptions: SubscriptionRow[] }) {
-  return <Panel title="Assinaturas" kicker="RECURRING REVENUE" icon={RefreshCcw}>
+  return <Panel title="Assinaturas" kicker="RECEITA RECORRENTE" icon={RefreshCcw}>
     <div className="grid gap-2 sm:grid-cols-4">{["Ativas", "Trial", "Pendentes", "Canceladas"].map(x => <StructureTile key={x} title={x} compact />)}</div>
     <div className="mt-4 space-y-2">{subscriptions.length === 0 ? <EmptyRow text="Nenhuma assinatura observada." /> : subscriptions.slice(0, 8).map(s => <div key={s.id} className="flex items-center justify-between rounded-xl border border-white/8 bg-black/20 px-4 py-3"><div><p className="text-sm text-slate-200">{formatMoney(s.amount_cents, s.currency)} / {s.interval}</p><p className="text-[10px] text-slate-600">{s.provider}</p></div><StatusChip label={s.status} ok={s.status === "active"} /></div>)}</div>
   </Panel>;
@@ -223,7 +223,7 @@ function AffiliatesStructure({
   saving: boolean;
 }) {
   return <div className="grid gap-5 xl:grid-cols-[.9fr_1.1fr]">
-    <Panel title="Affiliate Center" kicker="PARTNER NETWORK" icon={Link2}>
+    <Panel title="Central de Afiliados" kicker="REDE DE PARCEIROS" icon={Link2}>
       <div className="grid gap-2 sm:grid-cols-2">
         {["Parceiros", "Links", "Conversões", "Comissões", "Pagamentos", "Antifraude"].map(x => <StructureTile key={x} title={x} compact />)}
       </div>
@@ -234,7 +234,7 @@ function AffiliatesStructure({
         <button type="button" onClick={onSave} disabled={saving} className="ninja-action rounded-xl bg-red-500 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Salvando..." : "Adicionar parceiro"}</button>
       </div>
     </Panel>
-    <Panel title="Rede atual" kicker="OBSERVED DATA" icon={Users}>
+    <Panel title="Rede atual" kicker="DADOS OBSERVADOS" icon={Users}>
       <div className="space-y-2">{affiliates.length === 0 ? <EmptyRow text="Nenhum afiliado observado." /> : affiliates.map((a) => <div key={a.id} className="flex items-center justify-between rounded-xl border border-white/8 bg-black/20 px-4 py-3"><div><p className="text-sm text-slate-200">{a.name}</p><p className="text-[10px] text-slate-600">{a.code} • {a.commission_value}%</p></div><StatusChip label={a.status} ok={a.status === "active"} /></div>)}</div>
     </Panel>
   </div>;
@@ -242,7 +242,7 @@ function AffiliatesStructure({
 
 function OffersStructure() {
   return <div className="grid gap-5 xl:grid-cols-[1.1fr_.9fr]">
-    <Panel title="Offer Builder" kicker="CONVERSION ARCHITECTURE" icon={Layers3}>
+    <Panel title="Construtor de Ofertas" kicker="ARQUITETURA DE CONVERSÃO" icon={Layers3}>
       <div className="flex flex-wrap items-center gap-2">{["Oferta", "Order bump", "Upsell", "Downsell", "Finalização"].map((x,i) => <div key={x} className="flex items-center gap-2"><div className="rounded-xl border border-white/8 bg-black/20 px-3 py-3 text-xs text-slate-200">{x}</div>{i<4 && <ChevronRight size={14} className="text-slate-700" />}</div>)}</div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">{["Preço", "Produto alvo", "Ordem", "Ativo"].map(x => <StructureTile key={x} title={x} />)}</div>
     </Panel>
