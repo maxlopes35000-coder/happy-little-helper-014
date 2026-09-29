@@ -1,2 +1,113 @@
-import { useEffect,useMemo,useState } from "react";import { useNavigate } from "@tanstack/react-router";import { Command as CommandIcon,Search,X } from "lucide-react";import { commands } from "../../lib/command-palette";
-export function CommandPalette(){const [open,setOpen]=useState(false);const [query,setQuery]=useState("");const navigate=useNavigate();useEffect(()=>{const h=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();setOpen(v=>!v)}if(e.key==="Escape")setOpen(false)};window.addEventListener("keydown",h);return()=>window.removeEventListener("keydown",h)},[]);const list=useMemo(()=>commands.filter(c=>c.label.toLowerCase().includes(query.toLowerCase())),[query]);if(!open)return <button onClick={()=>setOpen(true)} aria-label="Abrir paleta de comandos" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400"><CommandIcon size={14}/>Comandos <kbd className="text-slate-600">Ctrl K</kbd></button>;return <div role="dialog" aria-modal="true" className="fixed inset-0 z-[100] grid place-items-start bg-black/70 p-4 pt-[12vh] backdrop-blur-sm"><div className="w-full max-w-xl rounded-2xl border border-red-400/20 bg-[#0a0809] shadow-2xl"><div className="flex items-center gap-3 border-b border-white/10 p-4"><Search size={18} className="text-red-300"/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Pesquisar comandos…" className="flex-1 bg-transparent text-sm outline-none"/><button onClick={()=>setOpen(false)} aria-label="Fechar paleta de comandos"><X size={18}/></button></div><div className="max-h-[50vh] overflow-auto p-2">{list.map(c=><button key={c.id} onClick={()=>{setOpen(false);if(c.to)navigate({to:c.to as never})}} className="block w-full rounded-xl px-4 py-3 text-left text-sm hover:bg-red-500/10">{c.label}</button>)}{!list.length?<p className="p-4 text-sm text-slate-500">Nenhum comando encontrado.</p>:null}</div></div></div>}
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { Command as CommandIcon, Search, X } from "lucide-react";
+import { commands } from "../../lib/command-palette";
+import { ptBR } from "@/i18n/pt-BR";
+
+export function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(0);
+  const navigate = useNavigate();
+
+  const list = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return commands.filter((command) =>
+      !normalized ||
+      command.label.toLowerCase().includes(normalized) ||
+      command.group.toLowerCase().includes(normalized)
+    );
+  }, [query]);
+
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen((value) => !value);
+        return;
+      }
+      if (!open) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setSelected((value) => Math.min(value + 1, Math.max(list.length - 1, 0)));
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setSelected((value) => Math.max(value - 1, 0));
+      } else if (event.key === "Enter" && list[selected]) {
+        event.preventDefault();
+        void navigateTo(list[selected].to);
+      }
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [open, list, selected]);
+
+  useEffect(() => {
+    setSelected(0);
+  }, [query, open]);
+
+  const navigateTo = async (to?: string) => {
+    setOpen(false);
+    if (to) await navigate({ to: to as never });
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={ptBR.app.abrirPaleta}
+        className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400 transition hover:border-red-400/25 hover:text-white"
+      >
+        <CommandIcon size={14} />Comandos <kbd className="text-slate-600">Ctrl/Cmd K</kbd>
+      </button>
+    );
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={ptBR.app.abrirPaleta}
+      className="fixed inset-0 z-[100] grid place-items-start bg-black/70 p-4 pt-[12vh] backdrop-blur-sm"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
+    >
+      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-red-400/20 bg-[#0a0809] shadow-2xl">
+        <div className="flex items-center gap-3 border-b border-white/10 p-4">
+          <Search size={18} className="text-red-300" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={ptBR.app.pesquisar}
+            aria-label={ptBR.app.pesquisar}
+            className="flex-1 bg-transparent text-sm outline-none"
+          />
+          <kbd className="hidden rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-slate-600 sm:block">ESC</kbd>
+          <button type="button" onClick={() => setOpen(false)} aria-label={ptBR.app.fecharMenu}><X size={18} /></button>
+        </div>
+        <div className="max-h-[55vh] overflow-auto p-2">
+          {list.map((command, index) => (
+            <button
+              key={command.id}
+              type="button"
+              onMouseEnter={() => setSelected(index)}
+              onClick={() => void navigateTo(command.to)}
+              className={`block w-full rounded-xl px-4 py-3 text-left transition ${index === selected ? "bg-red-500/[.10] text-white" : "text-slate-300 hover:bg-white/[.04]"}`}
+            >
+              <span className="block text-sm">{command.label}</span>
+              <span className="mt-0.5 block text-[10px] text-slate-600">{command.group}</span>
+            </button>
+          ))}
+          {!list.length && <p className="p-4 text-sm text-slate-500">{ptBR.app.nenhumResultado}</p>}
+        </div>
+        <div className="flex gap-4 border-t border-white/5 px-4 py-2 font-mono text-[9px] text-slate-600">
+          <span>↑↓ navegar</span><span>Enter abrir</span><span>Esc fechar</span>
+        </div>
+      </div>
+    </div>
+  );
+}
