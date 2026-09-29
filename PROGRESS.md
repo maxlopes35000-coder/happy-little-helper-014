@@ -241,3 +241,16 @@ Executar os gates de qualidade do repositório e corrigir o primeiro erro real e
 6. Guardrails: teto diário/total, pausa automática, limites de escala e auditoria de cada ação externa.
 7. Command Center de mídia: visão consolidada, saúde por canal, sincronização, falhas e estados OBSERVADO/ESTIMADO/DEMONSTRAÇÃO.
 8. Gate: typecheck → testes → build → lint → validação visual/funcional. Só então avançar dentro do B2.
+
+
+## 2026-09-29 — B2.1 núcleo unificado de comandos de mídia
+- Implementado `src/services/ads-command-core.server.ts` como camada única de validação/normalização para criação de campanhas, objetivos, canais e políticas de otimização.
+- `src/routes/api/ads/command.ts` passou a validar o comando antes de qualquer mutação externa, normalizar objetivo/canal e manter criação externa explicitamente pausada.
+- Políticas de guardrail agora passam pela validação central antes da persistência.
+- Adicionado `src/services/ads-command-core.server.test.ts` cobrindo validação, normalização, estado pausado e rejeição de canais inválidos.
+- Google Ads runtime alinhado para default v25; a documentação oficial registra v25.2 como versão atual em 23/09/2026 e v25 como major vigente. citeturn0search0turn0search5
+- Segurança: nenhuma credencial foi adicionada ao repositório e nenhuma conexão externa foi marcada como ativa sem credenciais/evidência.
+- Status B2.1: 🟡 implementado no domínio; ainda precisa de gate CI e validação dos adapters/provedores antes de ser considerado fechado.
+
+### Próximo passo exato B2
+B2.2 — Meta Ads: revisar contrato atual da API, completar ciclo criação → identidade → status → orçamento → métricas, adicionar testes de mapeamento e somente então executar o gate. Depois seguir Google e TikTok.
