@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { decideAdsControl } from "@/services/ads-control-engine";
+import { assertSafeExternalCreate, channelFromStoredValue, normalizeOptimizationPolicy, normalizeAdsObjective } from "@/services/ads-command-core.server";
 import { createRemoteCampaign, updateRemoteCampaignBudget, updateRemoteCampaignStatus, type AdsChannel } from "@/services/ads-command-runtime.server";
 
 type QueryBuilder = {
@@ -46,11 +47,12 @@ async function handler({ request }: { request: Request }) {
     await authProject(request, body.projectId);
 
     if (body.action === "create") {
-      if (!body.name.trim() || !body.channel || body.dailyBudgetCents <= 0) return Response.json({ error: "campaign_fields_invalid" }, { status: 422 });
-      const remote = await createRemoteCampaign(body);
+      try { assertSafeExternalCreate(body); } catch (error) { return Response.json({ error: error instanceof Error ? error.message : "campaign_fields_invalid" }, { status: 422 }); }
+      const command = assertSafeExternalCreate(body);
+      const remote = await createRemoteCampaign({ ...body, objective: normalizeAdsObjective(command.objective) });
       const { data: local, error: localError } = await supabaseAdmin.from("campaigns").insert({
         project_id: body.projectId,
-        name: body.name.trim(),
+        name: command.name.trim(),
         channel: body.channel,
         status: "paused",
         daily_budget_cents: body.dailyBudgetCents,
@@ -75,6 +77,19 @@ async function handler({ request }: { request: Request }) {
     }
 
     if (body.action === "set_guardrail") {
+      try {
+        normalizeOptimizationPolicy({
+          autoPauseOnDailyLimit: body.autoPauseOnLimit ?? true,
+          autoPauseOnTotalLimit: true,
+          autoScaleEnabled: body.autoScaleEnabled ?? false,
+          scaleMinRoas: body.scaleMinRoas ?? null,
+          scaleStepPercent: body.scaleStepPercent ?? 20,
+          minDailyBudgetCents: body.minDailyBudgetCents ?? 100,
+          maxDailyBudgetCents: body.maxDailyBudgetCents ?? null,
+          maxTotalSpendCents: body.maxTotalSpendCents ?? body.maxDailySpendCents ?? null,
+          maxScaleEventsPerDay: 1,
+        });
+      } catch (error) { return Response.json({ error: error instanceof Error ? error.message : "guardrail_policy_invalid" }, { status: 422 }); }
       if (body.maxDailySpendCents != null && body.maxDailySpendCents < 0) return Response.json({ error: "max_daily_spend_invalid" }, { status: 422 });
       await db.from("campaign_guardrails").delete().eq("project_id", body.projectId).eq("campaign_id", body.campaignId);
       const { data, error } = await db.from("campaign_guardrails").insert({
@@ -97,7 +112,8 @@ async function handler({ request }: { request: Request }) {
     if (!campaign) return Response.json({ error: "campaign_not_found" }, { status: 404 });
     const { data: guardrail } = await db.from("campaign_guardrails").select("*").eq("project_id", body.projectId).eq("campaign_id", body.campaignId).maybeSingle();
     if (!guardrail) return Response.json({ error: "guardrail_not_configured" }, { status: 409 });
-    const normalizedChannel = String(campaign.channel).toLowerCase().replace(" ads", "") as AdsChannel;
+    let normalizedChannel: AdsChannel;
+    try { normalizedChannel = channelFromStoredValue(campaign.channel); } catch { return Response.json({ error: "campaign_channel_invalid" }, { status: 422 }); }
     const { data: identity } = await db.from("campaign_provider_identities").select("provider_campaign_id").eq("project_id", body.projectId).eq("campaign_id", body.campaignId).eq("channel", normalizedChannel).maybeSingle();
     if (!identity) return Response.json({ error: "provider_identity_not_connected" }, { status: 409 });
 
