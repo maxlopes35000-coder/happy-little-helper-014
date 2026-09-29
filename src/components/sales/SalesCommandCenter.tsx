@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   Activity, ArrowUpRight, BadgeDollarSign, BarChart3, CheckCircle2, ChevronRight,
   CreditCard, Globe2, Layers3, Link2, LockKeyhole, Mail, Package, RefreshCcw,
@@ -150,7 +150,7 @@ function Overview({ openCarts, recurring, memberships, affiliates }: { openCarts
             ))}
           </div>
         </Panel>
-        <Panel title="Estado do sistema" kicker="RELEASE SIGNAL" icon={ShieldIcon}>
+        <Panel title="Estado do sistema" kicker="RELEASE SIGNAL" icon={LockKeyhole}>
           <div className="space-y-2">
             <Signal label="Banco / RLS" value="Estruturado" ok />
             <Signal label="Checkout" value="Estruturado" ok />
@@ -298,4 +298,3 @@ function Device({ label }: { label:string }) { return <div className="rounded-xl
 function Signal({ label, value, ok }: { label:string; value:string; ok:boolean }) { return <div className="flex items-center justify-between rounded-xl border border-white/8 bg-black/20 px-3 py-3"><span className="text-xs text-slate-400">{label}</span><span className={`text-[10px] ${ok ? "text-emerald-300" : "text-amber-300"}`}>{value}</span></div>; }
 function StatusChip({ label, ok }: { label:string; ok:boolean }) { return <span className={`rounded-full border px-2.5 py-1 text-[9px] font-semibold tracking-[.12em] ${ok ? "border-emerald-400/20 bg-emerald-400/5 text-emerald-300" : "border-amber-400/20 bg-amber-400/5 text-amber-300"}`}>{label}</span>; }
 function EmptyRow({ text }: { text:string }) { return <div className="rounded-xl border border-dashed border-white/8 p-5 text-center text-xs text-slate-600">{text}</div>; }
-function ShieldIcon(props: ComponentProps<typeof LockKeyhole>) { return <LockKeyhole {...props} />; }
