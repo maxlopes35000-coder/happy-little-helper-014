@@ -323,3 +323,24 @@ Fechar o gate de CI quando houver execução observável; em seguida iniciar B2.
 
 ### Próxima pancada
 Validar o gate técnico do B2.3 e endurecer o contrato de métricas Google/ROAS; depois avançar para B2.4 TikTok Ads.
+
+
+## 2026-09-29 — B2.3 Google: cobertura do provider de métricas
+- Criado `src/services/google-ads-provider.server.test.ts`.
+- Cobertura adicionada para mapeamento de spend, impressões, cliques, conversões e conversion value → `revenueCents`, incluindo normalização do customer ID e endpoint `v25/googleAds:searchStream`.
+- Cobertura adicionada para `401`/autorização: readiness retorna `connected: false` e preserva o erro sem declarar conexão real.
+- Cobertura adicionada para erro HTTP durante sincronização: o provider falha em vez de fabricar métricas.
+- Commit: `9826eabb4db9d24a52f2dcce567aedee3e95f3ba`.
+- Workflow associado ao commit consultado: nenhum workflow retornado; portanto CI permanece 🟡 e não há evidência para declarar o gate geral 100%.
+- Evidência de API Google real permanece 🟡 enquanto não houver credenciais válidas + resposta real.
+
+### Status atualizado B2.3
+- Hierarquia Search: 🟢 em código/teste.
+- Configuração Google na UI: 🟢 em código.
+- Validação fail-closed + criação PAUSED: 🟢 em código/teste.
+- Métricas Google/ROAS observado: 🟢 em código/teste.
+- Conexão Google real: 🟡 não verificada.
+- CI/release: 🟡 sem workflow observável no commit mais recente.
+
+### Próximo passo exato
+Obter gate real de CI/release para B2.3. Com o gate verde, fechar B2.3 e iniciar **B2.4 — TikTok Ads**.
