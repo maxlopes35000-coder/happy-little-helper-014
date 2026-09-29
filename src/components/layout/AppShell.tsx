@@ -1,90 +1,136 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  Activity,
-  AlertTriangle,
-  Bot,
-  Database,
-  Funnel,
-  LayoutDashboard,
-  LogOut,
-  Radar,
-  ShieldCheck,
-  ShoppingCart,
-  Users,
-  CircleDollarSign,
-  Zap,
-  Search,
-  Megaphone,
-  Globe,
-  Menu,
-  X,
+  Activity, AlertTriangle, Bot, Database, Funnel, LayoutDashboard, LogOut,
+  Radar, ShieldCheck, ShoppingCart, Users, CircleDollarSign, Zap, Search,
+  Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole,
+  Command as CommandIcon
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { setActiveProjectId, useCurrentProject, useProjects } from "@/lib/ninja-data";
 import { ptBR } from "@/i18n/pt-BR";
+import { navigationRegistry, type ModuleItem } from "@/config/navigation-registry";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 
-const sections = [
-  { title: "VENDAS / FINANCEIRO", items: [
-    ["/dashboard", ptBR.app.commandCenter, LayoutDashboard],
-    ["/commerce", ptBR.app.commerce, ShoppingCart],
-    ["/checkout", ptBR.app.checkout, ShoppingCart],
-    ["/crm", "CRM", Users],
-    ["/finance", "NINJA Profit", CircleDollarSign],
-    ["/reports", "Relatórios", AlertTriangle],
-  ] },
-  { title: "INTELIGÊNCIA DE MERCADO", items: [
-    ["/intelligence", "Inteligência / NINJA AI", Bot],
-    ["/radar", "Globo Global / Radar de Mercado", Radar],
-    ["/offer-mining", "Radar de Ofertas", Globe],
-    ["/demand-finder", "NINJA Demand Finder", Globe],
-  ] },
-  { title: "CRIAÇÃO", items: [
-    ["/creator", "NINJA Creator Studio", Zap],
-    ["/ad-library", "Biblioteca de Criativos", Search],
-    ["/seo-auto", "NINJA SEO Auto", Search],
-  ] },
-  { title: "DISTRIBUIÇÃO / TRÁFEGO", items: [
-    ["/track", "NINJA Track", Activity],
-    ["/data", "NINJA Data", Database],
-    ["/campaigns", "Anúncios / Campanhas", Funnel],
-    ["/automation", "Distribuição / Automação", Zap],
-    ["/media-amplifier", "NINJA Media Amplifier", Megaphone],
-  ] },
-  { title: "CONFIGURAÇÕES / INTEGRAÇÕES", items: [
-    ["/integrations", "Plugins / Integrações", Zap],
-    ["/core", "Conta / Organização / Permissões", ShieldCheck],
-  ] },
-] as const;
+const iconByGroup: Record<string, ComponentType<{ size?: number; className?: string }>> = {
+  "Visão Geral": LayoutDashboard,
+  "Ninja AI": Bot,
+  "Radar de Mercado": Radar,
+  "Biblioteca de Anúncios": Search,
+  "Campanhas": Funnel,
+  "Criativos e Editor": Zap,
+  "Sites e SEO": Globe,
+  "Vendas": ShoppingCart,
+  "Dados e Métricas": Database,
+  "Distribuição e Automação": Megaphone,
+  "Integrações": Zap,
+  "Segurança e Auditoria": ShieldCheck,
+  "Configurações": CircleDollarSign,
+  "Ajuda": AlertTriangle,
+};
 
 const mobileItems = [
-  ["/dashboard", "Home", LayoutDashboard],
-  ["/campaigns", "Campanhas", Funnel],
-  ["/data", "Dados", Database],
-  ["/intelligence", "IA", Bot],
-  ["/core", "Core", ShieldCheck],
+  ["overview", "Visão geral", LayoutDashboard],
+  ["campaigns", "Campanhas", Funnel],
+  ["radar", "Radar", Radar],
+  ["ai", "IA", Bot],
 ] as const;
+
+const FAVORITES_KEY = "ninja:pinned-modules:v1";
+const RECENTS_KEY = "ninja:recent-modules:v1";
+
+function readList(key: string): string[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeList(key: string, value: string[]) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage may be unavailable */ }
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const currentProject = useCurrentProject();
   const projects = useProjects();
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [recents, setRecents] = useState<string[]>([]);
+  const [soonModule, setSoonModule] = useState<ModuleItem | null>(null);
+
   useEffect(() => {
-    const handleAction = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      const action = target?.closest("button, a, [role='button']") as HTMLElement | null;
-      if (!action) return;
-      action.classList.remove("ninja-action-hit");
-      void action.offsetWidth;
-      action.classList.add("ninja-action-hit");
-    };
-    document.addEventListener("click", handleAction, { passive: true });
-    return () => document.removeEventListener("click", handleAction);
+    setFavorites(readList(FAVORITES_KEY));
+    setRecents(readList(RECENTS_KEY));
   }, []);
+
+  const currentModule = useMemo(
+    () => navigationRegistry.find((item) =>
+      item.to === location.pathname || item.tabs?.some((tab) => tab.to === location.pathname)
+    ),
+    [location.pathname],
+  );
+
+  const currentTab = useMemo(
+    () => currentModule?.tabs?.find((tab) => tab.to === location.pathname),
+    [currentModule, location.pathname],
+  );
+
+  const favoriteModules = favorites
+    .map((id) => navigationRegistry.find((item) => item.id === id))
+    .filter((item): item is ModuleItem => Boolean(item));
+
+  const recentModules = recents
+    .map((id) => navigationRegistry.find((item) => item.id === id))
+    .filter((item): item is ModuleItem => Boolean(item));
+
+  const recordRecent = (id: string) => {
+    setRecents((current) => {
+      const next = [id, ...current.filter((item) => item !== id)].slice(0, 8);
+      writeList(RECENTS_KEY, next);
+      return next;
+    });
+  };
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((current) => {
+      const next = current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [id, ...current].slice(0, 8);
+      writeList(FAVORITES_KEY, next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (currentModule) recordRecent(currentModule.id);
+  }, [currentModule?.id]);
+
+  const openModule = (module: ModuleItem) => {
+    recordRecent(module.id);
+    setMobileMenuOpen(false);
+    if (module.status === "soon" || !module.to) {
+      setSoonModule(module);
+      return;
+    }
+    void navigate({ to: module.to as never });
+  };
+
+  const openTab = (module: ModuleItem, to?: string) => {
+    recordRecent(module.id);
+    setMobileMenuOpen(false);
+    if (!to) {
+      setSoonModule(module);
+      return;
+    }
+    void navigate({ to: to as never });
+  };
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -98,11 +144,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
-      <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(230,57,70,.12),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(255,0,51,.055),transparent_24%),linear-gradient(rgba(255,255,255,.016)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.016)_1px,transparent_1px)] [background-size:auto,auto,42px_42px,42px_42px]" />
+      <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(230,57,70,.12),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(255,0,51,.055),transparent_24%),linear-gradient(rgba(255,255,255,.016)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.016)_1px,transparent_1px)] [background-size:auto,auto,42px_42px]" />
 
       <div className="relative flex min-h-screen">
-        <aside className="hidden w-72 shrink-0 border-r border-red-400/15 bg-[#08090e]/92 p-5 backdrop-blur-xl lg:block">
-          <div className="border-b border-white/8 px-2 pb-5 pt-3">
+        <aside className="hidden w-80 shrink-0 border-r border-red-400/15 bg-[#08090e]/95 p-4 backdrop-blur-xl lg:flex lg:flex-col">
+          <div className="border-b border-white/8 px-2 pb-4 pt-3">
             <div className="flex items-center gap-3">
               <div className="relative grid h-11 w-11 place-items-center rounded-xl border border-red-400/55 bg-gradient-to-br from-red-500/20 to-red-950/10 font-black text-red-200 shadow-[0_0_34px_rgba(230,57,70,.22)]">
                 <span className="text-lg">N</span>
@@ -114,9 +160,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="mt-4 rounded-lg border border-red-400/10 bg-red-500/[.025] p-2">
-              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">PROJETO ATIVO</label>
+              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">{ptBR.app.projetoAtivo}</label>
               <select
-                aria-label="Projeto ativo"
+                aria-label={ptBR.app.projetoAtivo}
                 value={currentProject.data?.projectId ?? ""}
                 onChange={(event) => {
                   if (!event.target.value) return;
@@ -129,90 +175,207 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {(projects.data ?? []).map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
               </select>
             </div>
-            <div className="mt-2 flex items-center justify-between rounded-lg border border-red-400/10 bg-red-500/[.025] px-3 py-2">
-              <span className="flex items-center gap-2 font-mono text-[9px] tracking-[.18em] text-red-200/80"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />{ptBR.app.sistemaOnline}</span>
-              <span className="font-mono text-[9px] text-slate-600">PROMAX/OS</span>
-            </div>
           </div>
 
-          <nav className="mt-6 space-y-5">
-            {sections.map((section) => (
-              <section key={section.title}>
-                <p className="mb-2 px-3 font-mono text-[9px] tracking-[.18em] text-slate-600">{section.title}</p>
-                <div className="space-y-1">
-                  {section.items.map(([to, label, Icon]) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      onClick={() => setMobileMenuOpen(false)}
-                      activeProps={{ className: "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" }}
-                      className="group flex items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm text-slate-400 transition hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"
-                    >
-                      <Icon size={16} className="transition group-hover:text-red-200" />
-                      <span>{label}</span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
+          <div className="mt-4">
+            <CommandPalette />
+          </div>
+
+          <nav className="mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1" aria-label={ptBR.app.navigation}>
+            {favoriteModules.length > 0 && (
+              <NavGroup title={ptBR.app.favoritos} icon={Star}>
+                {favoriteModules.map((module) => (
+                  <ModuleLink key={module.id} module={module} active={currentModule?.id === module.id} favorite onToggleFavorite={() => toggleFavorite(module.id)} onOpen={() => openModule(module)} />
+                ))}
+              </NavGroup>
+            )}
+
+            {recentModules.length > 0 && (
+              <NavGroup title={ptBR.app.recentes} icon={Clock3}>
+                {recentModules.slice(0, 5).map((module) => (
+                  <ModuleLink key={module.id} module={module} active={currentModule?.id === module.id} onOpen={() => openModule(module)} />
+                ))}
+              </NavGroup>
+            )}
+
+            {navigationRegistry.map((module) => (
+              <NavGroup key={module.id} title={module.label} icon={iconByGroup[module.group] ?? Activity} collapsible>
+                <ModuleLink
+                  module={module}
+                  active={currentModule?.id === module.id}
+                  favorite={favorites.includes(module.id)}
+                  onToggleFavorite={() => toggleFavorite(module.id)}
+                  onOpen={() => openModule(module)}
+                />
+              </NavGroup>
             ))}
           </nav>
 
-          <button
-            onClick={signOut}
-            className="mt-8 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/40 hover:bg-red-500/[.04] hover:text-white"
-          >
-            <LogOut size={17} />
-            Sair da conta
+          <button onClick={signOut} className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/40 hover:bg-red-500/[.04] hover:text-white">
+            <LogOut size={17} />{ptBR.app.sair}
           </button>
         </aside>
 
-        <section className="min-w-0 flex-1">{children}</section>
+        <section className="min-w-0 flex-1">
+          <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-red-400/10 bg-[#07070a]/85 px-4 py-2 backdrop-blur-xl lg:px-6">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.14em] text-slate-500">
+                <span>NINJA PROMAX</span>
+                <ChevronRight size={12} />
+                <span className="truncate text-red-200">{currentModule?.label ?? ptBR.app.commandCenter}</span>
+                {currentTab && <><ChevronRight size={12} /><span className="truncate">{currentTab.label}</span></>}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="hidden sm:block"><CommandPalette /></div>
+              <span className="hidden rounded-full border border-emerald-400/15 bg-emerald-500/[.04] px-2 py-1 font-mono text-[9px] text-emerald-300/80 md:inline-flex">STATUS: OK</span>
+            </div>
+          </header>
+
+          {currentModule?.tabs && currentModule.tabs.length > 0 && (
+            <div className="sticky top-14 z-20 overflow-x-auto border-b border-white/5 bg-[#07070a]/80 px-4 backdrop-blur-xl lg:px-6">
+              <div className="flex min-w-max gap-1 py-2" role="tablist" aria-label={currentModule.label}>
+                {currentModule.tabs.map((tab) => {
+                  const active = tab.to === location.pathname;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => openTab(currentModule, tab.to)}
+                      className={`rounded-lg border px-3 py-2 text-xs transition ${active ? "border-red-400/30 bg-red-500/[.10] text-white" : "border-transparent text-slate-500 hover:border-white/10 hover:text-slate-200"}`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {children}
+        </section>
       </div>
 
-      {mobileMenuOpen ? (
-        <div className="fixed inset-0 z-[60] bg-[#050508]/90 backdrop-blur-xl lg:hidden">
-          <div className="absolute inset-x-0 top-0 max-h-[85vh] overflow-y-auto border-b border-red-400/20 bg-[#08090e]/98 p-5 shadow-[0_20px_80px_rgba(0,0,0,.6)]">
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-[70] bg-[#050508]/92 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label={ptBR.app.menuCompleto}>
+          <div className="absolute inset-x-0 bottom-0 top-0 overflow-y-auto border-b border-red-400/20 bg-[#08090e]/98 p-5">
             <div className="mb-5 flex items-center justify-between">
-              <div><p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p><h2 className="mt-1 font-semibold text-white">{ptBR.app.commandMenu}</h2></div>
-              <button type="button" aria-label={ptBR.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20}/></button>
+              <div>
+                <p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p>
+                <h2 className="mt-1 font-semibold text-white">{ptBR.app.menuCompleto}</h2>
+              </div>
+              <button type="button" aria-label={ptBR.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20} /></button>
             </div>
-            <div className="space-y-5">
-              {sections.map((section) => (
-                <section key={section.title}>
-                  <p className="mb-2 font-mono text-[9px] tracking-[.18em] text-slate-600">{section.title}</p>
-                  <div className="grid gap-1 sm:grid-cols-2">
-                    {section.items.map(([to, label, Icon]) => (
-                      <Link key={to} to={to} onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 rounded-lg border border-white/5 px-3 py-3 text-sm text-slate-300 hover:border-red-400/20 hover:bg-red-500/[.05]">
-                        <Icon size={16} className="text-red-300"/><span>{label}</span>
-                      </Link>
-                    ))}
+            <div className="mb-5"><CommandPalette /></div>
+            <div className="space-y-3">
+              {navigationRegistry.map((module) => (
+                <div key={module.id} className="rounded-xl border border-white/5 bg-white/[.015] p-3">
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => openModule(module)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                      {(() => { const Icon = iconByGroup[module.group] ?? Activity; return <Icon size={17} className="shrink-0 text-red-300" />; })()}
+                      <span className="truncate text-sm text-slate-200">{module.label}</span>
+                      {module.status === "soon" && <LockKeyhole size={13} className="text-slate-600" />}
+                    </button>
+                    <button type="button" aria-label={favorites.includes(module.id) ? `Remover ${module.label} dos fixados` : `Fixar ${module.label}`} onClick={() => toggleFavorite(module.id)} className="rounded-md p-2 text-slate-500 hover:text-red-200">
+                      <Star size={15} fill={favorites.includes(module.id) ? "currentColor" : "none"} />
+                    </button>
                   </div>
-                </section>
+                  {module.tabs?.length ? (
+                    <div className="mt-2 flex flex-wrap gap-1 pl-8">
+                      {module.tabs.map((tab) => (
+                        <button key={tab.id} type="button" onClick={() => openTab(module, tab.to)} className="rounded-md border border-white/5 px-2 py-1.5 text-[10px] text-slate-500 hover:border-red-400/20 hover:text-slate-200">
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               ))}
             </div>
           </div>
         </div>
-      ) : null}
+      )}
 
       <button type="button" aria-label={ptBR.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
-        <Menu size={20}/>
+        <Menu size={20} />
       </button>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/20 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/20 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden" aria-label={ptBR.app.navigation}>
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
-          {mobileItems.map(([to, label, Icon]) => (
-            <Link
-              key={to}
-              to={to}
-              activeProps={{ className: "bg-red-500/[.08] text-red-200" }}
-              className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] text-slate-500 transition hover:bg-red-500/[.06] hover:text-red-200"
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-            </Link>
-          ))}
+          {mobileItems.map(([id, label, Icon]) => {
+            const module = navigationRegistry.find((item) => item.id === id);
+            const active = currentModule?.id === id;
+            return (
+              <button key={id} type="button" onClick={() => module && openModule(module)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
+                <Icon size={18} /><span>{label}</span>
+              </button>
+            );
+          })}
+          <button type="button" onClick={() => setMobileMenuOpen(true)} className="hidden" aria-hidden="true" />
         </div>
       </nav>
+
+      {soonModule && (
+        <div className="fixed inset-0 z-[110] grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ninja-soon-title">
+          <div className="w-full max-w-md rounded-2xl border border-red-400/20 bg-[#0a0809] p-6 shadow-2xl">
+            <div className="mb-4 flex items-center gap-3"><LockKeyhole className="text-red-300" /><div><p className="font-mono text-[9px] tracking-[.18em] text-red-300">{ptBR.app.emBreve}</p><h2 id="ninja-soon-title" className="mt-1 text-lg font-semibold text-white">{soonModule.label}</h2></div></div>
+            <p className="text-sm leading-6 text-slate-400">{soonModule.description}</p>
+            <div className="mt-5 flex justify-end"><button type="button" onClick={() => setSoonModule(null)} className="rounded-lg border border-red-400/20 px-4 py-2 text-sm text-slate-200 hover:bg-red-500/[.06]">Fechar</button></div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NavGroup({ title, icon: Icon, children, collapsible = false }: {
+  title: string;
+  icon: ComponentType<{ size?: number; className?: string }>;
+  children: React.ReactNode;
+  collapsible?: boolean;
+}) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section>
+      <button
+        type="button"
+        onClick={() => collapsible && setOpen((value) => !value)}
+        className="mb-1 flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] tracking-[.16em] text-slate-600 hover:text-slate-300"
+        aria-expanded={open}
+      >
+        <Icon size={12} />
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        {collapsible && <ChevronRight size={12} className={open ? "rotate-90 transition" : "transition"} />}
+      </button>
+      {open && <div className="space-y-1">{children}</div>}
+    </section>
+  );
+}
+
+function ModuleLink({
+  module, active, favorite, onToggleFavorite, onOpen,
+}: {
+  module: ModuleItem;
+  active: boolean;
+  favorite?: boolean;
+  onToggleFavorite?: () => void;
+  onOpen: () => void;
+}) {
+  const Icon = iconByGroup[module.group] ?? Activity;
+  return (
+    <div className={`group flex items-center rounded-lg border transition ${active ? "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" : "border-transparent text-slate-400 hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"}`}>
+      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left text-sm">
+        <Icon size={16} className="shrink-0" />
+        <span className="min-w-0 flex-1 truncate">{module.label}</span>
+        {module.status === "soon" && <LockKeyhole size={12} className="shrink-0 text-slate-600" />}
+      </button>
+      {onToggleFavorite && (
+        <button type="button" aria-label={favorite ? `Remover ${module.label} dos fixados` : `Fixar ${module.label}`} onClick={onToggleFavorite} className="mr-1 rounded-md p-2 text-slate-600 opacity-0 transition hover:text-red-200 group-hover:opacity-100 focus:opacity-100">
+          <Star size={13} fill={favorite ? "currentColor" : "none"} />
+        </button>
+      )}
     </div>
   );
 }
