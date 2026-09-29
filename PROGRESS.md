@@ -110,3 +110,10 @@ Executar a última auditoria B0 por todas as rotas/componentes, incluindo placeh
 - Corrigida a identificação visual da configuração inicial.
 - A busca continua mostrando ocorrências históricas/identificadores e referências em documentação; isso não é prova de que sejam texto visível atual. A validação final deve continuar separando UI real de identificadores técnicos.
 - B0 permanece 🟡 até concluir auditoria de atributos acessíveis/metadados/assets e obter execução real dos gates de qualidade.
+
+
+## 2026-09-28 — Especificação final consolidada
+- A especificação integral enviada pelo dono foi incorporada como regra operacional em `docs/REFORMA.md` (commit `20177e59c57d88f307c760dfd8d664260f5a253c`).
+- O documento reforça execução incremental e impede avanço para B1 enquanto B0 não tiver evidência dos critérios de aceitação.
+- Estado real mantido: B0 🟡/🔴; não declarar 100% sem auditoria completa de UI/metadados/assets e gates reais.
+- Próximo passo exato: concluir B0, validar typecheck/testes/lint/build quando houver workflow executável e só então iniciar B1.
