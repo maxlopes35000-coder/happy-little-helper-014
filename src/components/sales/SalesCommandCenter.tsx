@@ -2,7 +2,7 @@ import { useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import {
   Activity, ArrowUpRight, BadgeDollarSign, BarChart3, CheckCircle2, ChevronRight,
   CreditCard, Globe2, Layers3, Link2, LockKeyhole, Mail, Package, RefreshCcw,
-  ShoppingCart, Sparkles, Users, Wallet, Zap
+  ShoppingCart, Sparkles, Users, Wallet, Zap, type LucideIcon
 } from "lucide-react";
 import { formatMoney } from "../../lib/ninja-data";
 import {
@@ -13,7 +13,7 @@ import {
 
 type SalesTab = "overview" | "checkout" | "orders" | "customers" | "subscriptions" | "affiliates" | "offers" | "recovery" | "global";
 
-const tabs: { id: SalesTab; label: string; icon: typeof Activity }[] = [
+const tabs: { id: SalesTab; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Visão geral", icon: BarChart3 },
   { id: "checkout", label: "Checkout", icon: ShoppingCart },
   { id: "orders", label: "Pedidos", icon: Package },
@@ -52,7 +52,7 @@ export function SalesCommandCenter({ projectId }: { projectId?: string }) {
   const saveCart = async () => {
     const amount = Math.round(Number(cart.amount.replace(",", ".")) * 100);
     if (!Number.isFinite(amount) || amount < 0) return;
-    await createCart.mutateAsync({ email: cart.email.trim() || undefined, amount_cents: amount, currency: cart.currency });
+    await createCart.mutateAsync({ ...(cart.email.trim() ? { email: cart.email.trim() } : {}), amount_cents: amount, currency: cart.currency });
     setCart({ email: "", amount: "", currency: "BRL" });
   };
 
@@ -285,7 +285,7 @@ function GlobalStructure() {
   </Panel>;
 }
 
-function Panel({ title, kicker, icon: Icon, children }: { title:string; kicker:string; icon:typeof Activity; children:ReactNode }) {
+function Panel({ title, kicker, icon: Icon, children }: { title:string; kicker:string; icon:LucideIcon; children:ReactNode }) {
   return <section className="ninja-panel rounded-2xl p-5 sm:p-6"><div className="flex items-start justify-between gap-4"><div><div className="text-[10px] tracking-[.2em] text-slate-600">{kicker}</div><h2 className="mt-2 text-lg font-semibold text-white">{title}</h2></div><Icon size={18} className="text-red-400" /></div><div className="mt-5">{children}</div></section>;
 }
 function StructureTile({ title, value, compact=false }: { title:string; value?:string; compact?:boolean }) {
