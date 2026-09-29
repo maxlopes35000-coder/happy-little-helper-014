@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, CircleDollarSign, Database, Gauge, Globe2, Radar, RefreshCw, ShieldCheck, Target, TrendingUp, Zap } from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, RefreshCw, ShieldCheck, TrendingUp, Zap } from "lucide-react";
 import { AppShell } from "../../components/layout/AppShell";
 import { CommandPalette } from "../../components/ui/CommandPalette";
 import { commandCenterService } from "../../services/command-center-service";
@@ -64,8 +64,8 @@ function NinjaGlobe({ live }: { live: boolean }) {
       <circle cx="180" cy="180" r="7" fill="#fff" filter="url(#nxGlow)"/><circle cx="180" cy="180" r="21" fill="none" stroke="#ff0033" strokeWidth="1.5"/>
       {[{x:98,y:142},{x:252,y:116},{x:271,y:235},{x:120,y:248}].map((p,i)=><g key={i}><circle cx={p.x} cy={p.y} r="4" fill={i===1?"#ff6600":"#ff0033"} filter="url(#nxGlow)"/><circle cx={p.x} cy={p.y} r="11" fill="none" stroke={i===1?"#ff6600":"#ff0033"} strokeOpacity=".35"/></g>)}
     </svg>
-    <div className="absolute left-5 top-5 font-mono text-[9px] tracking-[.18em] text-slate-500">GLOBAL NODES / ${live ? "OBSERVADO" : "AGUARDANDO DADOS"}</div>
-    <div className="absolute bottom-5 left-5 right-5 flex justify-between font-mono text-[9px] text-slate-500"><span>BR • LATAM • GLOBAL</span><span>{live ? "SYNC OK" : "OFFLINE"}</span></div>
+    <div className="absolute left-5 top-5 font-mono text-[9px] tracking-[.18em] text-slate-500">NÓS GLOBAIS / ${live ? "OBSERVADO" : "AGUARDANDO DADOS"}</div>
+    <div className="absolute bottom-5 left-5 right-5 flex justify-between font-mono text-[9px] text-slate-500"><span>BR • LATAM • GLOBAL</span><span>{live ? "SINCRONIZADO" : "OFFLINE"}</span></div>
   </div>;
 }
 
@@ -104,7 +104,7 @@ function Index() {
 
       <section className="mt-3 grid gap-3 xl:grid-cols-[1.45fr_.72fr_.83fr]">
         <article className="ninja-cyber-panel min-h-[300px] rounded-xl p-4">
-          <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">RECEITA / PERFORMANCE</p><h2 className="mt-1 text-sm font-semibold text-white">Tendência operacional</h2></div><div className="text-right"><p className="font-mono text-[8px] text-slate-600">{demo ? "DEMONSTRAÇÃO" : hasData ? "OBSERVADO" : "SEM FONTE"}</p><p className="mt-1 text-xs text-slate-400">{hasData ? formatMoney(live?.revenueCents ?? 0) : "—"}</p></div></div>
+          <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">RECEITA / DESEMPENHO</p><h2 className="mt-1 text-sm font-semibold text-white">Tendência operacional</h2></div><div className="text-right"><p className="font-mono text-[8px] text-slate-600">{demo ? "DEMONSTRAÇÃO" : hasData ? "OBSERVADO" : "SEM FONTE"}</p><p className="mt-1 text-xs text-slate-400">{hasData ? formatMoney(live?.revenueCents ?? 0) : "—"}</p></div></div>
           <div className="mt-6 h-[190px]">{series.length ? <Sparkline points={series} /> : <EmptyViz label="Conecte uma fonte para visualizar receita real" />}</div>
           <div className="mt-3 grid grid-cols-4 gap-2 font-mono text-[8px] text-slate-600"><span>00H</span><span>06H</span><span>12H</span><span className="text-right">AGORA</span></div>
         </article>
@@ -112,13 +112,13 @@ function Index() {
         <article className="ninja-cyber-panel rounded-xl p-4">
           <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">CONVERSÕES</p><h2 className="mt-1 text-sm font-semibold text-white">Fluxo ao vivo</h2></div><Activity size={15} className="text-red-300" /></div>
           <div className="mt-6 h-[190px]">{bars.length ? <BarChart values={bars} /> : <EmptyViz label="Sem eventos observados" />}</div>
-          <div className="mt-3 flex justify-between font-mono text-[8px] text-slate-600"><span>EVENTOS</span><span>{hasData ? live?.events : demo ? "DEMO" : "—"}</span></div>
+          <div className="mt-3 flex justify-between font-mono text-[8px] text-slate-600"><span>EVENTOS</span><span>{hasData ? live?.events : demo ? "DEMONSTRAÇÃO" : "—"}</span></div>
         </article>
 
         <article className="ninja-cyber-panel rounded-xl p-4">
           <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">SAÚDE DO NINJA</p><h2 className="mt-1 text-sm font-semibold text-white">Radar de operação</h2></div><Gauge size={16} className="text-red-300" /></div>
           <div className="relative mx-auto mt-7 h-40 w-40 rounded-full border border-red-400/20 p-4 shadow-[0_0_40px_rgba(255,0,51,.07)]">
-            <div className="grid h-full place-items-center rounded-full border border-red-400/15 bg-red-500/[.025]"><div className="text-center"><p className="font-mono text-[9px] text-slate-600">NINJA SCORE</p><p className="mt-1 text-3xl font-semibold text-white">{demo ? "84" : "—"}</p><p className="font-mono text-[8px] text-red-300">{demo ? "DEMO" : "AGUARDANDO"}</p></div></div>
+            <div className="grid h-full place-items-center rounded-full border border-red-400/15 bg-red-500/[.025]"><div className="text-center"><p className="font-mono text-[9px] text-slate-600">PONTUAÇÃO NINJA</p><p className="mt-1 text-3xl font-semibold text-white">{demo ? "84" : "—"}</p><p className="font-mono text-[8px] text-red-300">{demo ? "DEMO" : "AGUARDANDO DADOS"}</p></div></div>
             <span className="absolute inset-2 rounded-full border border-dashed border-red-400/20" />
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2 text-[9px]"><HealthDot label="Dados" ok={hasData || demo}/><HealthDot label="Tracking" ok={hasData || demo}/><HealthDot label="Pagamentos" ok={demo}/><HealthDot label="Anúncios" ok={demo}/></div>
@@ -127,13 +127,13 @@ function Index() {
 
       <section className="mt-3 grid gap-3 xl:grid-cols-[1.1fr_.9fr]">
         <article className="ninja-cyber-panel rounded-xl p-5">
-          <div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">NINJA CORE</p><h2 className="mt-1 text-lg font-semibold text-white">{demo ? "Simulação operacional ativa" : hasData ? "Operação conectada a dados observados" : "Conecte sua operação para começar"}</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-500">Tracking → Dados → Atribuição → Análise → Inteligência → IA → Ação. Cada estado externo permanece bloqueado até haver configuração real.</p></div><ShieldCheck size={24} className="shrink-0 text-red-300" /></div>
+          <div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">NÚCLEO NINJA</p><h2 className="mt-1 text-lg font-semibold text-white">{demo ? "Simulação operacional ativa" : hasData ? "Operação conectada a dados observados" : "Conecte sua operação para começar"}</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-500">Tracking → Dados → Atribuição → Análise → Inteligência → IA → Ação. Cada estado externo permanece bloqueado até haver configuração real.</p></div><ShieldCheck size={24} className="shrink-0 text-red-300" /></div>
           <div className="mt-5 grid grid-cols-3 gap-2"><CoreState label="SISTEMA" value="PRONTO"/><CoreState label="MÓDULOS" value="ATIVOS"/><CoreState label="PROVEDORES" value={demo ? "DEMO" : hasData ? "OBSERVADOS" : "PENDENTES"}/></div>
           <div className="mt-5 flex flex-wrap gap-2"><button onClick={toggleDemo} className="inline-flex items-center gap-2 rounded-md bg-red-500 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_0_24px_rgba(255,0,51,.18)] hover:bg-red-400">{demo ? <RefreshCw size={14}/> : <Zap size={14}/>} {demo ? "Sair da demonstração" : "Executar demonstração"}</button><button onClick={() => document.getElementById("integracoes")?.scrollIntoView({behavior:"smooth"})} className="inline-flex items-center gap-2 rounded-md border border-red-400/20 px-4 py-2.5 text-xs text-slate-300 hover:border-red-400/40"><ArrowUpRight size={14}/> Configurar fontes</button></div>
         </article>
 
         <article className="ninja-cyber-panel rounded-xl p-5">
-          <div className="flex items-center gap-2"><BrainCircuit size={17} className="text-red-300"/><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">NINJA AI</p><h2 className="text-sm font-semibold text-white">Terminal de inteligência</h2></div></div>
+          <div className="flex items-center gap-2"><BrainCircuit size={17} className="text-red-300"/><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">NINJA IA</p><h2 className="text-sm font-semibold text-white">Terminal de inteligência</h2></div></div>
           <div className="mt-5 rounded-lg border border-white/8 bg-black/25 p-4"><p className="font-mono text-[9px] text-slate-600">&gt; EVIDÊNCIAS DISPONÍVEIS</p><p className="mt-3 text-xs leading-6 text-slate-400">{recommendation ? (demo ? "Demonstração: o primeiro ponto de investigação é a passagem do checkout para a compra." : "Dados insuficientes para uma recomendação confiável.") : "A IA só gera recomendação depois de verificar as evidências disponíveis."}</p></div>
           <button onClick={() => setRecommendation(true)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-red-400/20 bg-red-500/[.06] py-2.5 text-xs text-red-200 hover:bg-red-500/[.12]"><BrainCircuit size={14}/> Gerar diagnóstico</button>
         </article>
@@ -145,7 +145,7 @@ function Index() {
           <div className="mt-4 space-y-2">{integrations.map((item) => <div key={item.name} className="flex items-center justify-between rounded-md border border-white/7 bg-white/[.018] px-3 py-2.5"><div><p className="text-xs font-medium text-slate-200">{item.name}</p><p className="mt-0.5 text-[9px] text-slate-600">{item.category} • {item.message}</p></div><span className="font-mono text-[8px] text-red-300">{item.status === "success" ? ptBR.health.connected.toUpperCase() : item.status === "warning" ? ptBR.health.warning.toUpperCase() : ptBR.health.disconnected.toUpperCase()}</span></div>)}</div>
         </article>
         <article className="ninja-cyber-panel rounded-xl p-4">
-          <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">GLOBAL NODES</p><h2 className="mt-1 text-sm font-semibold text-white">Radar geográfico operacional</h2></div><Globe2 size={16} className="text-red-300"/></div>
+          <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">NÓS GLOBAIS</p><h2 className="mt-1 text-sm font-semibold text-white">Radar geográfico operacional</h2></div><Globe2 size={16} className="text-red-300"/></div>
           <div className="mt-3 grid items-center gap-4 md:grid-cols-[1fr_.7fr]"><NinjaGlobe live={hasData}/><div className="space-y-2">{["BRASIL","LATAM","AMÉRICA DO NORTE","EUROPA","GLOBAL"].map((region,i)=><div key={region} className="rounded-md border border-white/7 bg-black/20 p-3"><div className="flex justify-between font-mono text-[8px]"><span className="text-slate-500">{region}</span><span className={i===0&&hasData?"text-red-300":"text-slate-700"}>{i===0&&hasData?"OBSERVADO":"SEM FONTE"}</span></div><div className="mt-2 h-1 rounded-full bg-white/5"><div className="h-full rounded-full bg-red-500/70" style={{width:`${hasData&&i===0?76:demo?55-i*7:6}%`}}/></div></div>)}</div></div>
         </article>
       </section>
