@@ -202,3 +202,12 @@ Executar os gates de qualidade do repositório e corrigir o primeiro erro real e
 - Corrigido `exactOptionalPropertyTypes` em `src/lib/command-palette.ts`: comandos só são construídos quando `to` existe e o tipo exige rota válida.
 - Commits: 9902a0f30c52deac710a6a45f5c92f421a7db86d e 022caaed52eae701f4b46f6f138d2dbd434d919c.
 - CI #883 foi disparado por atualização de documentação e falhou no estado anterior; novo commit de código agora aguarda o próximo CI para validação limpa.
+
+
+## 2026-09-29 — Vercel production provisioning recovery
+- Vercel access reautorizado e validado: o projeto `happy-little-helper-014` está acessível pela integração.
+- Deployment observado no commit `619ea247e2eb38d10519e4f5dc2a217e6f236cae`: `BUILD_FAILED` com `Resource provisioning failed`.
+- O erro ocorre antes de uma evidência de build de aplicação; portanto não será tratado como erro de TypeScript/React sem evidência.
+- GitHub CI do mesmo estado permanece verde.
+- Investigação direcionada para provisionamento/integrations da Vercel e novo disparo de production após a reconexão.
+- Próximo gate: confirmar uma nova deployment da `main` em `READY`. Se continuar `Resource provisioning failed`, o bloqueio restante é de configuração/recurso da conta/projeto Vercel e não do código B1.
