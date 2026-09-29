@@ -254,3 +254,16 @@ Executar os gates de qualidade do repositório e corrigir o primeiro erro real e
 
 ### Próximo passo exato B2
 B2.2 — Meta Ads: revisar contrato atual da API, completar ciclo criação → identidade → status → orçamento → métricas, adicionar testes de mapeamento e somente então executar o gate. Depois seguir Google e TikTok.
+
+
+## 2026-09-29 — B2.2 Meta Ads hardening
+- Centralizado o default da Graph API Meta em `DEFAULT_META_GRAPH_API_VERSION`; o runtime de comandos e o adapter usam a mesma fonte.
+- Adicionado `src/services/meta-ads-provider.server.test.ts` com testes sem rede para: mapeamento de insights campanha→métricas normalizadas, normalização de `act_` e falha de autorização sem marcar conexão como ativa.
+- O adapter continua tratando dados de métricas como OBSERVADO somente quando retornados pela API; falha de OAuth resulta em `connected: false`.
+- A criação externa continua pausada por padrão e a identidade local só é persistida após retorno de ID do provedor.
+- A tentativa de validar a documentação oficial Meta nesta rodada não retornou fonte pesquisável; portanto nenhum contrato novo da API foi declarado como verificado externamente.
+- Commit desta rodada: `f4c99aa7fd45d2d71974ecabc0817b136376aa9e`.
+- CI associado ao commit ainda não retornou workflow; portanto B2.2 permanece 🟡 e não é declarado fechado.
+
+### Próximo passo imediato
+Executar/obter o gate técnico do commit e, se verde, avançar para a validação profunda de criação/status/orçamento Meta. Depois fechar Meta e iniciar B2.3 Google.
