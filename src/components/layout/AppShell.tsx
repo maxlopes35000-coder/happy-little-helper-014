@@ -35,6 +35,7 @@ const mobileItems = [
   ["campaigns", "Campanhas", Funnel],
   ["radar", "Radar", Radar],
   ["ai", "IA", Bot],
+  ["menu", "Menu", Menu],
 ] as const;
 
 const FAVORITES_KEY = "ninja:pinned-modules:v1";
@@ -228,7 +229,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex items-center gap-2">
               <div className="hidden sm:block"><CommandPalette /></div>
-              <span className="hidden rounded-full border border-emerald-400/15 bg-emerald-500/[.04] px-2 py-1 font-mono text-[9px] text-emerald-300/80 md:inline-flex">STATUS: OK</span>
+              <span className="hidden rounded-full border border-emerald-400/15 bg-emerald-500/[.04] px-2 py-1 font-mono text-[9px] text-emerald-300/80 md:inline-flex">SISTEMA: OK</span>
             </div>
           </header>
 
@@ -308,7 +309,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const module = navigationRegistry.find((item) => item.id === id);
             const active = currentModule?.id === id;
             return (
-              <button key={id} type="button" onClick={() => module && openModule(module)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
+              <button key={id} type="button" onClick={() => id === "menu" ? setMobileMenuOpen(true) : module && openModule(module)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
                 <Icon size={18} /><span>{label}</span>
               </button>
             );
