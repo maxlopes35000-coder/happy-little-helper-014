@@ -108,3 +108,21 @@ A plataforma NINJA PROMAX deve usar a estrutura operacional do Google Ads como *
 
 ### Benchmark funcional adotado
 A referência oficial consultada em 27/09/2026 confirma a existência de gerenciamento de campanhas, seleção/gerenciamento de público, medição, planejamento, relatórios/análise, lances, gerenciamento de públicos, brand safety e faturamento, além de busca, filtros e criação. A estrutura de campanhas também varia por objetivos e tipos, incluindo Pesquisa, Performance Max, Geração de Demanda, Vídeo e Shopping. Essas referências serão usadas para enriquecer o desenho da PROMAX, preservando sua arquitetura própria. 
+
+
+## 2026-09-28 — INSTRUÇÃO CONSOLIDADA DO DONO
+A especificação integral fornecida na conversa em 2026-09-28 é a referência operacional desta reforma. Ela exige execução incremental B0→B1→B2→B3→B4→B5→B6, auditoria real das 210 seções do Master Blueprint e atualizações pós-blueprint, classificação 🟢/🟡/🔴 com evidência, honestidade de dados, pt-BR/i18n, espaços próprios, componentes vivos, integrações transparentes e fechamento por bloco antes de avançar. A execução deve usar o estado real do repositório; nunca declarar funcionalidade apenas pela existência de rota, tela ou arquivo.
+
+### Ordem imediata
+1. Concluir B0 e seus gates.
+2. Registrar em /PROGRESS.md o status real e o próximo passo.
+3. Só então iniciar B1.
+4. Não executar B2+ antecipadamente.
+5. Após cada bloco, validar qualidade/CI disponível e atualizar /PROGRESS.md.
+
+### Regras adicionais confirmadas
+- Não alterar a decisão pendente sobre geradores de imagem até instrução explícita.
+- Não inventar métricas, conexões OAuth, resultados de anúncios, pagamentos ou indexação.
+- Ações financeiras/externas exigem confirmação do usuário.
+- Componentes funcionais devem ser HTML/SVG/Canvas/WebGL/React Three Fiber conforme o caso, nunca imagem estática como substituto.
+- Manter a identidade Cyber-Ninja V2 e acessibilidade/performance/reduced-motion.
