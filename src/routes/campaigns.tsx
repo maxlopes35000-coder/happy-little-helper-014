@@ -24,7 +24,7 @@ function CampaignsPage() {
   const campaigns = useCampaigns(project.data?.projectId);
   const createCampaign = useCreateCampaign(project.data?.projectId);
   const deleteCampaign = useDeleteCampaign(project.data?.projectId);
-  const [form, setForm] = useState({ name: "", channel: "Meta Ads", budget: "" });
+  const [form, setForm] = useState({ name: "", channel: "Meta Ads", budget: "", landingPageUrl: "", keywords: "", headlines: "", descriptions: "" });
   const [feedback, setFeedback] = useState<string | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [guardrailCampaignId, setGuardrailCampaignId] = useState("");
@@ -66,14 +66,26 @@ function CampaignsPage() {
         const { data: sessionData } = await supabase.auth.getSession();
         const accessToken = sessionData.session?.access_token;
         if (!accessToken) throw new Error("authentication_required");
-        const response = await fetch("/api/ads/command", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken }, body: JSON.stringify({ action: "create", projectId: project.data?.projectId, name: form.name.trim(), channel: providerChannel, dailyBudgetCents }) });
+        const response = await fetch("/api/ads/command", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken }, body: JSON.stringify({
+          action: "create",
+          projectId: project.data?.projectId,
+          name: form.name.trim(),
+          channel: providerChannel,
+          dailyBudgetCents,
+          ...(providerChannel === "google" ? {
+            landingPageUrl: form.landingPageUrl.trim(),
+            keywords: form.keywords.split("\n").map((value) => value.trim()).filter(Boolean),
+            headlines: form.headlines.split("\n").map((value) => value.trim()).filter(Boolean),
+            descriptions: form.descriptions.split("\n").map((value) => value.trim()).filter(Boolean),
+          } : {}),
+        }) });
         const payload = await response.json() as { error?: string; providerCampaignId?: string };
         if (!response.ok) throw new Error(payload.error ?? "campaign_create_failed");
         setFeedback("Campanha criada no " + form.channel + ". ID externo: " + (payload.providerCampaignId ?? "n/a"));
       } else {
         await createCampaign.mutateAsync({ name: form.name.trim(), channel: form.channel, daily_budget_cents: dailyBudgetCents });
       }
-      setForm({ name: "", channel: "Meta Ads", budget: "" });
+      setForm({ name: "", channel: "Meta Ads", budget: "", landingPageUrl: "", keywords: "", headlines: "", descriptions: "" });
       setFeedback("Campanha criada como dado observado.");
     } catch { setFeedback("Não foi possível criar a campanha. Verifique suas permissões."); }
   };
@@ -139,6 +151,14 @@ function CampaignsPage() {
                 <select value={form.channel} onChange={(e) => setForm((f) => ({ ...f, channel: e.target.value }))} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"><option>Meta Ads</option><option>Google Ads</option><option>TikTok Ads</option><option>Orgânico</option></select>
                 <input value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))} placeholder="Orçamento diário (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
               </div>
+              {form.channel === "Google Ads" && (
+                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                  <input value={form.landingPageUrl} onChange={(e) => setForm((f) => ({ ...f, landingPageUrl: e.target.value }))} placeholder="URL final da página" type="url" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 md:col-span-2" />
+                  <textarea value={form.keywords} onChange={(e) => setForm((f) => ({ ...f, keywords: e.target.value }))} placeholder="Palavras-chave — uma por linha" rows={4} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                  <textarea value={form.headlines} onChange={(e) => setForm((f) => ({ ...f, headlines: e.target.value }))} placeholder="Títulos RSA — pelo menos 3, um por linha" rows={4} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                  <textarea value={form.descriptions} onChange={(e) => setForm((f) => ({ ...f, descriptions: e.target.value }))} placeholder="Descrições RSA — pelo menos 2, uma por linha" rows={4} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 md:col-span-2" />
+                </div>
+              )}
               <button type="button" onClick={syncAds} className="ml-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-sm text-slate-300"><RefreshCw size={15} />Sincronizar Ads</button>
               <button type="button" onClick={submitCampaign} disabled={createCampaign.isPending || !form.name.trim()} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50"><Plus size={15} />{createCampaign.isPending ? "Criando..." : "Criar campanha"}</button>
               <div className="mt-5 space-y-2">
