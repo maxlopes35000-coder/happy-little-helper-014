@@ -22,6 +22,8 @@ import {
   Target,
   Users,
   Workflow,
+  Wrench,
+  Zap,
 } from "lucide-react";
 
 export type ModuleStatus = "live" | "beta" | "soon";
@@ -194,7 +196,7 @@ export const NINJA_SPACES: NinjaSpace[] = [
     description: "Conexões, contas, sincronização e fontes.",
     order: 11,
     modules: [
-      define("integrations", "integrations", "Integrações", "Integrações", "Provedores e conexões.", "/integrations", ZapIcon, "live", 1),
+      define("integrations", "integrations", "Integrações", "Integrações", "Provedores e conexões.", "/integrations", Zap, "live", 1),
       define("integrations", "api-keys", "Chaves de API", "API", "Credenciais e chaves da operação.", "/api-keys", ShieldCheck, "live", 2),
       define("integrations", "webhooks", "Webhooks", "Webhooks", "Entradas e saídas por webhook.", "/integrations", Workflow, "beta", 3),
     ],
