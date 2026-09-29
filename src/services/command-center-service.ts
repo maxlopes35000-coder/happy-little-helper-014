@@ -23,10 +23,10 @@ function observedDisclosure(input: ObservedCommandInput): NinjaDataDisclosure {
 export const commandCenterService = {
   getMetrics(mode: CommandCenterMode = "empty", observed?: ObservedCommandInput): CommandMetric[] {
     if (mode === "demo") return [
-      { id: "revenue", label: "Receita", value: "R$ 192.453", status: `${ptBR.data.demo} • +18,4% vs. previous period`, health: "success", disclosure },
-      { id: "conversions", label: "Conversões", value: "387", status: `${ptBR.data.demo} • funnel events simulated`, health: "success", disclosure },
-      { id: "profit", label: "Lucro líquido", value: "R$ 74.812", status: `${ptBR.data.demo} • configurable cost model`, health: "success", disclosure },
-      { id: "ninja_score", label: "NINJA Score", value: "84/100", status: `${ptBR.data.demo} • explained health score`, health: "warning", disclosure },
+      { id: "revenue", label: "Receita", value: "R$ 192.453", status: `${ptBR.data.demo} • +18,4% vs. período anterior`, health: "success", disclosure },
+      { id: "conversions", label: "Conversões", value: "387", status: `${ptBR.data.demo} • eventos do funil simulados`, health: "success", disclosure },
+      { id: "profit", label: "Lucro líquido", value: "R$ 74.812", status: `${ptBR.data.demo} • modelo de custos configurável`, health: "success", disclosure },
+      { id: "ninja_score", label: "NINJA Score", value: "84/100", status: `${ptBR.data.demo} • pontuação de saúde explicável`, health: "warning", disclosure },
     ];
 
     if (observed?.hasData) {
@@ -42,8 +42,8 @@ export const commandCenterService = {
     }
 
     return [
-      { id: "revenue", label: "Revenue", value: "—", status: ptBR.data.noSource, health: "disconnected", disclosure: null },
-      { id: "conversions", label: "Conversions", value: "—", status: ptBR.data.trackingDisconnected, health: "disconnected", disclosure: null },
+      { id: "revenue", label: "Receita", value: "—", status: ptBR.data.noSource, health: "disconnected", disclosure: null },
+      { id: "conversions", label: "Conversões", value: "—", status: ptBR.data.trackingDisconnected, health: "disconnected", disclosure: null },
       { id: "profit", label: "Lucro", value: "—", status: ptBR.data.calculationReady, health: "warning", disclosure: null },
       { id: "ninja_score", label: "NINJA Score", value: "—", status: ptBR.data.awaitingObserved, health: "warning", disclosure: null },
     ];
@@ -63,10 +63,10 @@ export const commandCenterService = {
       { name: "Webhooks", category: "Automação", status: "success", message: "Entrega de demonstração verificada" },
     ];
     return [
-      { name: "Meta Ads", category: "Traffic", status: "disconnected", message: ptBR.health.disconnected },
-      { name: "Google Analytics", category: "Analytics", status: "disconnected", message: "Not connected" },
-      { name: "Payment provider", category: "Payments", status: "disconnected", message: "Provedor necessário" },
-      { name: "Webhooks", category: "Automation", status: "warning", message: "Endpoint não configurado" },
+      { name: "Meta Ads", category: "Tráfego", status: "disconnected", message: ptBR.health.disconnected },
+      { name: "Google Analytics", category: "Análises", status: "disconnected", message: ptBR.health.disconnected },
+      { name: "Provedor de pagamento", category: "Pagamentos", status: "disconnected", message: "Provedor necessário" },
+      { name: "Webhooks", category: "Automação", status: "warning", message: "Endpoint não configurado" },
     ];
   },
 };
