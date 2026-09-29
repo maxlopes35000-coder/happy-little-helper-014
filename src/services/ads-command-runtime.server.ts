@@ -29,7 +29,7 @@ export function createConfiguredAdsProviders() {
       customerId: env("NINJA_GOOGLE_ADS_CUSTOMER_ID"),
       accessToken: env("NINJA_GOOGLE_ADS_ACCESS_TOKEN"),
       loginCustomerId: optionalEnv("NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID") || "",
-      apiVersion: optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v20",
+      apiVersion: optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v25",
     }));
   }
   if (process.env.NINJA_TIKTOK_ACCESS_TOKEN && process.env.NINJA_TIKTOK_ADVERTISER_ID) {
@@ -110,7 +110,7 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
   }
 
   const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");
-  const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v20";
+  const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v25";
   const headers: Record<string, string> = {
     Authorization: `Bearer ${env("NINJA_GOOGLE_ADS_ACCESS_TOKEN")}`,
     "developer-token": env("NINJA_GOOGLE_ADS_DEVELOPER_TOKEN"),
@@ -163,7 +163,7 @@ export async function updateRemoteCampaignStatus(channel: AdsChannel, providerCa
     });
   }
   const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");
-  const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v20";
+  const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v25";
   const headers: Record<string, string> = { Authorization: `Bearer ${env("NINJA_GOOGLE_ADS_ACCESS_TOKEN")}`, "developer-token": env("NINJA_GOOGLE_ADS_DEVELOPER_TOKEN"), "Content-Type": "application/json" };
   if (process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID) headers["login-customer-id"] = process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
   return requestJson<unknown>(`https://googleads.googleapis.com/${apiVersion}/customers/${customerId}/campaigns:mutate`, {
