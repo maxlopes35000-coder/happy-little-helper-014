@@ -34,6 +34,9 @@ export const ptBR = {
     webhooks: "Saúde dos webhooks",
     api: "Saúde da API",
     disconnected: "Não conectado",
+    critical: "Crítico",
+    warning: "Atenção",
+    connected: "Conectado",
     connectSource: "Conecte uma fonte verificada para calcular a saúde.",
   },
   expansion: {
