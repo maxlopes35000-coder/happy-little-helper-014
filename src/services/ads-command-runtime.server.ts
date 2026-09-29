@@ -122,13 +122,25 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
   };
   if (process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID) headers["login-customer-id"] = process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
 
-  if (!input.landingPageUrl) throw new Error("google_landing_page_required");
+  const landingPageUrl = input.landingPageUrl?.trim() ?? "";
+  let parsedLandingPage: URL;
+  try {
+    parsedLandingPage = new URL(landingPageUrl);
+  } catch {
+    throw new Error("google_landing_page_invalid");
+  }
+  if (!["http:", "https:"].includes(parsedLandingPage.protocol)) throw new Error("google_landing_page_invalid");
+
   const keywords = input.keywords?.map((keyword) => keyword.trim()).filter(Boolean) ?? [];
   if (!keywords.length) throw new Error("google_keywords_required");
+  if (keywords.some((keyword) => keyword.length > 80)) throw new Error("google_keyword_too_long");
+
   const headlines = (input.headlines?.map((headline) => headline.trim()).filter(Boolean) ?? []).slice(0, 15);
   const descriptions = (input.descriptions?.map((description) => description.trim()).filter(Boolean) ?? []).slice(0, 4);
   if (headlines.length < 3) throw new Error("google_headlines_required");
   if (descriptions.length < 2) throw new Error("google_descriptions_required");
+  if (headlines.some((headline) => headline.length > 30)) throw new Error("google_headline_too_long");
+  if (descriptions.some((description) => description.length > 90)) throw new Error("google_description_too_long");
 
   const budgetTemp = "customers/-1/campaignBudgets/1";
   const campaignTemp = "customers/-1/campaigns/1";
@@ -179,7 +191,7 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
         adGroup: adGroupTemp,
         status: "PAUSED",
         ad: {
-          finalUrls: [input.landingPageUrl],
+          finalUrls: [parsedLandingPage.toString()],
           responsiveSearchAd: {
             headlines: headlines.map((text) => ({ text })),
             descriptions: descriptions.map((text) => ({ text })),
