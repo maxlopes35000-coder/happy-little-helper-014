@@ -387,3 +387,14 @@ Completar o ciclo de sincronização persistida e auditoria operacional do TikTo
 - A regra de release continua conservadora: áreas sem evidência atual continuam incompletas e qualquer estado atual `fail` ou `blocked` mantém a auditoria bloqueada.
 - A alteração é isolada no serviço de auditoria e não transforma implementação, mock ou documentação em evidência de produção.
 - B2.4 continua 🟡 até haver gate técnico observável e evidência de execução externa; o próximo avanço permanece B2.5 após esse fechamento.
+
+## 2026-10-01 — B2.5 iniciado: métricas unificadas de anúncios
+- Criado `src/services/ads-metrics-unification.ts` para consolidar métricas observadas de Meta, Google e TikTok em um contrato comum.
+- A consolidação cobre impressões, cliques, conversões, investimento, receita, CPC, CPA e ROAS.
+- Métricas derivadas retornam `null` quando não existe base suficiente; nenhum valor estimado ou demonstrativo é fabricado.
+- Entradas inválidas são rejeitadas antes da agregação, incluindo contadores negativos, cliques acima de impressões e conversões acima de cliques.
+- Adicionados testes unitários para agregação entre providers, ausência de dados e rejeição de payload inconsistente.
+- B2.5 permanece 🟡: o contrato determinístico está implementado, mas ainda falta conectá-lo ao pipeline persistido de sincronização e à tela consolidada de mídia, além de obter evidência de CI e execução externa.
+
+## Próximo passo exato
+Conectar o contrato unificado ao fluxo existente de sincronização de campanhas sem fabricar dados, preservar a origem OBSERVADO e adicionar cobertura de integração no runtime. Depois atualizar a visão consolidada de mídia e executar o gate typecheck → testes → build → lint.
