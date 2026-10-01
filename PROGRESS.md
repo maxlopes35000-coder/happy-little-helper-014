@@ -676,3 +676,25 @@ Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer div
 
 ### Próximo ataque
 **B2 operacional de mídia:** transformar a camada de leitura em comando real e seguro — criação/edição/status/orçamento por canal, teto diário/total, pausa automática, auditoria de cada mutação e Command Center unificado. Nenhuma ação externa será tratada como concluída sem confirmação/evidência real.
+
+
+## 2026-10-01 — B2 operacional de mídia: núcleo Google Ads + guardrails
+- Iniciado o bloco operacional imediatamente após o fechamento técnico B3.12.
+- Criada migration `0018_media_control_guardrails.sql` com regras por projeto/provedor/conta e trilha de ações de mídia, ambas com RLS de leitura por membership.
+- Criado `src/services/google-ads-operations.server.ts` com:
+  - preview/dry-run antes de qualquer mutação;
+  - criação de campanha Search em estado PAUSED;
+  - alteração de nome/status;
+  - ativação/pausa explícita;
+  - alteração de orçamento diário;
+  - confirmação obrigatória para execução;
+  - validação de conta/projeto/conexão real;
+  - teto diário configurável;
+  - auditoria de sucesso/falha/bloqueio;
+  - nenhum segredo retornado ao cliente.
+- Criado `POST /api/integrations/media-command` como ponto de comando autenticado.
+- Criado teste contratual para criação, validação de Customer ID e bloqueio sem confirmação.
+- A implementação segue o modelo oficial de mutações da Google Ads API v25: campanhas e budgets são alterados por endpoints `:mutate` e updates usam `updateMask`. citeturn0search1turn0search5
+- Estado: B2 operacional Google Ads 🟢 em código; execução externa real 🟡 até conexão OAuth/conta válida e prova de resposta do provider.
+- Vercel/CI continuam separados: não declarar release verde sem evidência observável.
+- Próximo ataque: aplicar o mesmo contrato operacional a Meta Ads e TikTok Ads, depois motor de auto-pause baseado em métricas observadas + teto diário/total + auditoria e Command Center unificado.
