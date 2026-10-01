@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
+
+type ReadinessItem = IntegrationDefinition & { checkedAt: string; source: string; reason?: string };
+
 
 export const Route = createFileRoute("/integrations")({ component: IntegrationsPage });
 
@@ -25,14 +28,35 @@ const statusClass: Record<IntegrationStatus, string> = {
 function IntegrationsPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [category, setCategory] = useState("all");
+  const [readiness, setReadiness] = useState<ReadinessItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refreshReadiness = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/integrations/readiness", { credentials: "include" });
+      if (!response.ok) throw new Error("Não foi possível verificar as integrações.");
+      const payload = (await response.json()) as { integrations?: Array<ReadinessItem> };
+      setReadiness(payload.integrations ?? []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Falha ao verificar integrações.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { void refreshReadiness(); }, []);
 
   const visible = useMemo(
     () => category === "all" ? INTEGRATIONS : INTEGRATIONS.filter((integration) => integration.category === category),
     [category],
   );
 
-  const connected = INTEGRATIONS.filter((integration) => integration.status === "connected").length;
-  const configured = INTEGRATIONS.filter((integration) => integration.status === "configured").length;
+  const effective = readiness.length ? readiness : INTEGRATIONS.map((integration) => ({ ...integration, checkedAt: "", source: "registry" }));
+  const connected = effective.filter((integration) => integration.status === "connected").length;
+  const configured = effective.filter((integration) => integration.status === "configured").length;
 
   return (
     <AppShell>
@@ -44,9 +68,14 @@ function IntegrationsPage() {
         />
 
         <section className="mt-6 grid gap-3 sm:grid-cols-3">
-          <StatusCard label="Conectadas" value={connected} detail="Somente conexão realmente validada." />
+          <StatusCard label="Conectadas" value={connected} detail={loading ? "Verificando providers…" : "Somente conexão realmente validada."} />
           <StatusCard label="Configuradas" value={configured} detail="Credenciais presentes, sem confirmação externa." />
           <StatusCard label="Catálogo" value={INTEGRATIONS.length} detail="Providers registrados no sistema." />
+          <div className="sm:col-span-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3">
+            <button type="button" onClick={() => void refreshReadiness()} disabled={loading} className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 disabled:opacity-50">{loading ? "Verificando…" : "Verificar agora"}</button>
+            {readiness[0]?.checkedAt && <span className="text-xs text-slate-500">Última verificação: {new Date(readiness[0].checkedAt).toLocaleString("pt-BR")}</span>}
+            {error && <span className="text-xs text-amber-300">{error}</span>}
+          </div>
         </section>
 
         <section className="mt-6 rounded-2xl border border-cyan-400/20 bg-cyan-500/[.03] p-5">
