@@ -66,3 +66,11 @@ Nunca marcar CONECTADO somente porque existe arquivo, rota, variável de ambient
 
 ### Próximo checkpoint
 B3.4 — refresh/expiração: refresh server-side, rotação segura de refresh token, marcação EXPIRED/ERROR, backoff e readiness atualizado.
+
+## B3.4/B3.5/B3.6 — implementação fechada
+- Refresh server-side + rotação segura + backoff/retry budget.
+- Cron Vercel `*/15 * * * *` para refresh devido.
+- Auditoria persistida em `integration_audit_logs`.
+- Saúde de sync/refresh persistida em `integration_connections`.
+- Readiness agora consegue expor estado de sincronização, último sync e scopes sem tokens.
+- Próximo checkpoint: gate técnico + integração visual + probes externos reais.
