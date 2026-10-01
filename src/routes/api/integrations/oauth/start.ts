@@ -25,6 +25,7 @@ export const Route = createFileRoute("/api/integrations/oauth/start")({
         try {
           const redirectUri = new URL("/api/integrations/oauth/callback", url.origin).toString();
           const result = await beginOAuth({ projectId, userId: data.user.id, provider, redirectUri });
+          if (url.searchParams.get("mode") === "json") return Response.json({ authorizationUrl: result.authorizationUrl, provider });
           return Response.redirect(result.authorizationUrl, 302);
         } catch (error) {
           const message = error instanceof Error ? error.message : "oauth_start_failed";
