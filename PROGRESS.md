@@ -712,3 +712,12 @@ Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer div
 - Referência oficial TikTok confirma a API de Campaign Management v1.3 com criação, atualização e alteração de status de campanhas. citeturn0search4turn0search6
 - **Regra de avanço:** bloqueios externos difíceis (OAuth, credenciais, Vercel) permanecem registrados e não interrompem a construção das camadas que podem ser fechadas em código.
 - Próximo ataque: **motor de guardrails + auto-pause + Command Center unificado**, depois criação operacional completa por canal onde os contratos oficiais estiverem comprovados.
+
+
+## 2026-10-01 — B2 Command Center operacional
+- 🟢 Central de Campanhas recebeu painel de controle operacional por campanha.
+- 🟢 UI chama o motor existente de controle/guardrails e retorna a decisão observada.
+- 🟢 Ações executadas ficam registradas pelo backend de controle.
+- 🟢 Corrigida declaração quebrada na Central de Integrações.
+- 🟡 Build/CI/deploy continuam sem evidência verde nesta sessão.
+- Próximo ataque: consolidar escala controlada, histórico operacional e fechamento visual/funcional do B2.
