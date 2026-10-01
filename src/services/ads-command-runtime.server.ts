@@ -121,6 +121,8 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
   if (process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID) headers["login-customer-id"] = process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
 
   const landingPageUrl = input.landingPageUrl?.trim() ?? "";
+  if (!landingPageUrl) throw new Error("google_landing_page_required");
+
   let parsedLandingPage: URL;
   try {
     parsedLandingPage = new URL(landingPageUrl);
