@@ -78,8 +78,8 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
     clientIdEnv: "TIKTOK_CLIENT_KEY",
     clientSecretEnv: "TIKTOK_CLIENT_SECRET",
     authorizationEndpoint: "https://www.tiktok.com/v2/auth/authorize/",
-    tokenEndpoint: "https://open.tiktokapis.com/v2/oauth/token/",
-    defaultScopes: ["user.info.basic"],
+    tokenEndpoint: "https://business-api.tiktok.com/open_api/v1.3/oauth2/access_token/",
+    defaultScopes: [],
     scopeSeparator: ",",
     supportsRefresh: true,
     pkce: false,
@@ -198,19 +198,19 @@ export async function beginOAuth(input: {
     expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
   });
 
-  const url = new URL(config.authorizationEndpoint);
+  const authorizationEndpoint = config.id === "tiktok-ads"\n    ? requiredEnv("TIKTOK_ADVERTISER_AUTH_URL")\n    : config.authorizationEndpoint;\n  const url = new URL(authorizationEndpoint);
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("redirect_uri", input.redirectUri);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("state", state);
-  url.searchParams.set("scope", scopes.join(config.scopeSeparator));
+  if (!(config.id === "tiktok-ads" && process.env.TIKTOK_ADVERTISER_AUTH_URL)) {\n    url.searchParams.set("scope", scopes.join(config.scopeSeparator));\n  }
 
   if (config.id.startsWith("google-")) {
     url.searchParams.set("access_type", "offline");
     url.searchParams.set("include_granted_scopes", "true");
     url.searchParams.set("prompt", "consent");
   }
-  if (config.id === "tiktok-ads") url.searchParams.set("disable_auto_auth", "0");
+  if (config.id === "tiktok-ads") {\n    url.searchParams.set("client_id", clientId);\n    url.searchParams.set("response_type", "code");\n  }
 
   return { authorizationUrl: url.toString(), organizationId, scopes };
 }
@@ -243,13 +243,19 @@ function jsonRecord(value: unknown): Record<string, unknown> {
 }
 
 async function exchangeCode(config: OAuthProviderConfig, code: string, redirectUri: string, codeVerifier?: string) {
-  const body = new URLSearchParams({
-    client_id: requiredEnv(config.clientIdEnv),
-    client_secret: requiredEnv(config.clientSecretEnv),
-    code,
-    grant_type: "authorization_code",
-    redirect_uri: redirectUri,
-  });
+  const body = config.id === "tiktok-ads"
+    ? new URLSearchParams({
+        app_id: requiredEnv(config.clientIdEnv),
+        secret: requiredEnv(config.clientSecretEnv),
+        auth_code: code,
+      })
+    : new URLSearchParams({
+        client_id: requiredEnv(config.clientIdEnv),
+        client_secret: requiredEnv(config.clientSecretEnv),
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: redirectUri,
+      });
   if (codeVerifier) body.set("code_verifier", codeVerifier);
 
   const response = await fetch(config.tokenEndpoint, {
@@ -273,7 +279,21 @@ async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: st
     }
   }
   if (provider === "tiktok-ads") {
-    return { id: String(payload.open_id ?? ""), name: undefined };
+    const appId = requiredEnv("TIKTOK_CLIENT_KEY");
+    const secret = requiredEnv("TIKTOK_CLIENT_SECRET");
+    const response = await fetch(`https://business-api.tiktok.com/open_api/v1.3/oauth2/advertiser/get/?app_id=${encodeURIComponent(appId)}&secret=${encodeURIComponent(secret)}`, {
+      headers: { "Access-Token": accessToken },
+    });
+    const data = jsonRecord(await response.json().catch(() => null));
+    const list = Array.isArray(jsonRecord(data.data).list) ? jsonRecord(data.data).list : [];
+    const first = jsonRecord(list[0]);
+    if (!response.ok || Number(data.code ?? 0) !== 0 || !first.advertiser_id) {
+      throw new Error("tiktok_advertiser_identity_missing");
+    }
+    return {
+      id: String(first.advertiser_id),
+      name: typeof first.advertiser_name === "string" ? first.advertiser_name : undefined,
+    };
   }
   if (provider === "meta-ads") {
     return { id: String(payload.user_id ?? ""), name: undefined };
@@ -358,12 +378,19 @@ function backoffMs(attempt: number) {
 }
 
 async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: string) {
-  const body = new URLSearchParams({
-    client_id: requiredEnv(config.clientIdEnv),
-    client_secret: requiredEnv(config.clientSecretEnv),
-    refresh_token: refreshToken,
-    grant_type: "refresh_token",
-  });
+  const body = config.id === "tiktok-ads"
+    ? new URLSearchParams({
+        app_id: requiredEnv(config.clientIdEnv),
+        secret: requiredEnv(config.clientSecretEnv),
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+      })
+    : new URLSearchParams({
+        client_id: requiredEnv(config.clientIdEnv),
+        client_secret: requiredEnv(config.clientSecretEnv),
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+      });
   const response = await fetch(config.tokenEndpoint, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
