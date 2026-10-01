@@ -320,6 +320,137 @@ export type Database = {
           },
         ]
       }
+      integration_connections: {
+        Row: {
+          access_token_ciphertext: string
+          access_token_expires_at: string | null
+          account_name: string | null
+          created_at: string
+          created_by: string
+          id: string
+          last_error: string | null
+          last_verified_at: string | null
+          metadata: Json
+          organization_id: string
+          project_id: string
+          provider_account_id: string
+          provider_id: string
+          refresh_token_ciphertext: string | null
+          refresh_token_expires_at: string | null
+          scopes: string[]
+          status: string
+          token_type: string
+          updated_at: string
+        }
+        Insert: {
+          access_token_ciphertext: string
+          access_token_expires_at?: string | null
+          account_name?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          last_error?: string | null
+          last_verified_at?: string | null
+          metadata?: Json
+          organization_id: string
+          project_id: string
+          provider_account_id: string
+          provider_id: string
+          refresh_token_ciphertext?: string | null
+          refresh_token_expires_at?: string | null
+          scopes?: string[]
+          status?: string
+          token_type?: string
+          updated_at?: string
+        }
+        Update: {
+          access_token_ciphertext?: string
+          access_token_expires_at?: string | null
+          account_name?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          last_error?: string | null
+          last_verified_at?: string | null
+          metadata?: Json
+          organization_id?: string
+          project_id?: string
+          provider_account_id?: string
+          provider_id?: string
+          refresh_token_ciphertext?: string | null
+          refresh_token_expires_at?: string | null
+          scopes?: string[]
+          status?: string
+          token_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_connections_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_connections_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_oauth_states: {
+        Row: {
+          code_verifier_ciphertext: string | null
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          project_id: string
+          provider_id: string
+          redirect_uri: string
+          requested_scopes: string[]
+          state_hash: string
+          user_id: string
+        }
+        Insert: {
+          code_verifier_ciphertext?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          project_id: string
+          provider_id: string
+          redirect_uri: string
+          requested_scopes?: string[]
+          state_hash: string
+          user_id: string
+        }
+        Update: {
+          code_verifier_ciphertext?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          project_id?: string
+          provider_id?: string
+          redirect_uri?: string
+          requested_scopes?: string[]
+          state_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_oauth_states_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integrations: {
         Row: {
           category: string
