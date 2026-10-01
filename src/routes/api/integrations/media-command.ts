@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { executeGoogleAdsMutation, previewGoogleAdsMutation } from "@/services/google-ads-operations.server";
+import { executeMediaOperation, previewMediaOperation } from "@/services/meta-tiktok-operations.server";
 
 type Body = {
-  provider:"google-ads"; mode:"preview"|"execute"; connectionId:string; projectId:string; customerId:string;
+  provider:"google-ads"|"meta-ads"|"tiktok-ads"; mode:"preview"|"execute"; connectionId:string; projectId:string; customerId:string;
   action:"create_campaign"|"update_campaign"|"set_status"|"set_budget"; campaignId?:string; name?:string;
   status?:"ENABLED"|"PAUSED"; dailyBudget?:number; loginCustomerId?:string; confirm?:boolean;
 };
@@ -15,7 +16,9 @@ export const Route=createFileRoute("/api/integrations/media-command")({server:{h
   if(!body?.provider||!body.connectionId||!body.projectId||!body.customerId||!body.action||!body.mode) return Response.json({error:"invalid_media_command"},{status:400});
   try {
     const input={...body,userId:auth.user.id};
-    const result=body.mode==="preview"?await previewGoogleAdsMutation(input):await executeGoogleAdsMutation(input);
+    const result=body.provider==="google-ads"
+      ? (body.mode==="preview"?await previewGoogleAdsMutation(input):await executeGoogleAdsMutation(input))
+      : (body.mode==="preview"?await previewMediaOperation(input):await executeMediaOperation(input));
     return Response.json(result);
   } catch(error) {
     const code=error instanceof Error?error.message:"media_command_failed";
