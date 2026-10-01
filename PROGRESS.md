@@ -504,3 +504,27 @@ Implementar o contrato central de contas/conexões + scopes e o lifecycle OAuth 
 
 ### Próximo passo exato
 Executar o gate técnico do HEAD. Se houver erro, corrigir somente o primeiro erro real. Com o gate verde, iniciar **B3.4 — refresh/expiração**, reutilizando o mesmo vault e contrato de scopes; não marcar B3 inteiro como 🟢 antes de B3.4/B3.5/B3.6.
+
+## 2026-10-01 — B3.4/B3.5/B3.6: fechamento de implementação do lifecycle
+- Corrigido o parser de scopes configuráveis para separar corretamente espaços e vírgulas.
+- B3.4: adicionada rotação server-side de access/refresh tokens, preservando refresh token quando o provider não devolve um novo; expiração antecipada, backoff exponencial limitado, retry budget e transição para EXPIRED após falhas repetidas.
+- Adicionado endpoint autenticado por segredo para o worker de refresh e cron Vercel a cada 15 minutos.
+- B3.5: criada tabela `integration_audit_logs`, com eventos de refresh/sync, metadata sanitizada e leitura protegida por membership do projeto.
+- B3.6: `integration_connections` agora persiste `sync_status`, `last_sync_at`, `last_refresh_at`, `next_refresh_at` e contagem de tentativas; readiness incorpora saúde/última sincronização/scopes observados.
+- Criados testes de contrato para refresh, redaction e retry budget.
+- Nenhum token ou segredo real foi gravado no GitHub.
+- Ainda não foi declarada conexão externa real: isso depende de credenciais válidas, callback efetivo e resposta do provider.
+- CI/release continua separado do estado funcional; a ausência de um workflow observável pelo conector não é convertida em falso 🟢.
+
+### Status B3 após fechamento de implementação
+- B3.1 registry/Central: 🟢
+- B3.3 contas/OAuth/scopes: 🟢 em código
+- B3.4 refresh/expiração/rotação/backoff: 🟢 em código/teste
+- B3.5 auditoria de integração: 🟢 em código/teste
+- B3.6 saúde/última sincronização: 🟢 em código
+- OAuth real por provider: 🟡 credenciais + consentimento externo ainda necessários
+- Sincronização real por provider: 🟡 depende de conexões reais e execução externa
+- CI/release/deploy: 🟡 sem evidência atual observável no HEAD
+
+### Próximo passo exato
+Rodar o gate técnico do HEAD e, se verde, fazer a rodada de integração visual/UX da Central para expor conta, scopes, validade, última sincronização e eventos de auditoria. Depois, somente com credenciais reais, executar probes de cada provider. Não transformar configuração em conexão.
