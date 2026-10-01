@@ -405,3 +405,16 @@ Completar o ciclo de sincronização persistida e auditoria operacional do TikTo
 
 ## Próximo passo exato
 Conectar `unifiedMetrics`, `freshness`, saúde dos providers e falhas parciais à visão consolidada de mídia. Depois executar o gate typecheck → testes → build → lint e registrar somente evidências reais.
+
+
+## 2026-10-01 — B2.5 fechamento de implementação: métricas unificadas conectadas
+- O contrato src/services/ads-metrics-unification.ts agora recebe snapshots do pipeline de campanhas e consolida Meta, Google e TikTok no mesmo formato observado.
+- src/routes/api/ads/sync.ts passou a executar essa consolidação após a sincronização e devolver unifiedMetrics no payload, preservando OBSERVADO e null quando a base de cálculo não existe.
+- src/routes/campaigns.tsx passou a exibir o painel OBSERVADO · MÍDIA UNIFICADA após uma sincronização real, com investimento, receita, ROAS, CPC, CPA, providers e quantidade de campanhas.
+- Testes adicionados para consolidação dos três providers e rejeição de canais fora do escopo Meta/Google/TikTok.
+- Nenhum dado demo/estimado é promovido para observado e nenhuma credencial foi adicionada.
+- Implementação B2.5: 🟢 concluída em código/teste.
+- Gate técnico de release: 🟡. O status combinado disponível para o HEAD continua reportando falha do Vercel por infraestrutura/provisionamento; isso não é tratado como falha de TypeScript sem logs de build, mas impede declarar o release 🟢.
+- Conexões externas reais: 🟡 até credenciais válidas + respostas reais de Meta/Google/TikTok.
+- B2 como escopo funcional: 🟢 implementado; fechamento formal de release permanece condicionado ao gate técnico/infra.
+- Próximo bloco funcional: B3, somente após registrar o gate de B2 e manter a trava de produção separada.
