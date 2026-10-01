@@ -48,7 +48,17 @@ import { Route as ApiAdsStatusRouteImport } from './routes/api/ads/status'
 import { Route as ApiAdsSyncRouteImport } from './routes/api/ads/sync'
 import { Route as ApiCheckoutPaymentRouteImport } from './routes/api/checkout/payment'
 import { Route as ApiCronAdsControlRouteImport } from './routes/api/cron/ads-control'
+import { Route as ApiIntegrationsAuditRouteImport } from './routes/api/integrations/audit'
+import { Route as ApiIntegrationsConnectionsRouteImport } from './routes/api/integrations/connections'
+import { Route as ApiIntegrationsMediaAutoPauseRouteImport } from './routes/api/integrations/media-auto-pause'
+import { Route as ApiIntegrationsMediaCommandRouteImport } from './routes/api/integrations/media-command'
+import { Route as ApiIntegrationsMediaGuardrailsRouteImport } from './routes/api/integrations/media-guardrails'
+import { Route as ApiIntegrationsReadinessRouteImport } from './routes/api/integrations/readiness'
+import { Route as ApiIntegrationsRefreshRouteImport } from './routes/api/integrations/refresh'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
+import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/integrations/google/sync'
+import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
+import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -245,11 +255,69 @@ const ApiCronAdsControlRoute = ApiCronAdsControlRouteImport.update({
   path: '/api/cron/ads-control',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIntegrationsAuditRoute = ApiIntegrationsAuditRouteImport.update({
+  id: '/api/integrations/audit',
+  path: '/api/integrations/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIntegrationsConnectionsRoute =
+  ApiIntegrationsConnectionsRouteImport.update({
+    id: '/api/integrations/connections',
+    path: '/api/integrations/connections',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsMediaAutoPauseRoute =
+  ApiIntegrationsMediaAutoPauseRouteImport.update({
+    id: '/api/integrations/media-auto-pause',
+    path: '/api/integrations/media-auto-pause',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsMediaCommandRoute =
+  ApiIntegrationsMediaCommandRouteImport.update({
+    id: '/api/integrations/media-command',
+    path: '/api/integrations/media-command',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsMediaGuardrailsRoute =
+  ApiIntegrationsMediaGuardrailsRouteImport.update({
+    id: '/api/integrations/media-guardrails',
+    path: '/api/integrations/media-guardrails',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsReadinessRoute =
+  ApiIntegrationsReadinessRouteImport.update({
+    id: '/api/integrations/readiness',
+    path: '/api/integrations/readiness',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsRefreshRoute = ApiIntegrationsRefreshRouteImport.update({
+  id: '/api/integrations/refresh',
+  path: '/api/integrations/refresh',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
   id: '/api/v1/$',
   path: '/api/v1/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIntegrationsGoogleSyncRoute =
+  ApiIntegrationsGoogleSyncRouteImport.update({
+    id: '/api/integrations/google/sync',
+    path: '/api/integrations/google/sync',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsOauthCallbackRoute =
+  ApiIntegrationsOauthCallbackRouteImport.update({
+    id: '/api/integrations/oauth/callback',
+    path: '/api/integrations/oauth/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsOauthStartRoute =
+  ApiIntegrationsOauthStartRouteImport.update({
+    id: '/api/integrations/oauth/start',
+    path: '/api/integrations/oauth/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -290,7 +358,17 @@ export interface FileRoutesByFullPath {
   '/api/ads/sync': typeof ApiAdsSyncRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
+  '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
+  '/api/integrations/connections': typeof ApiIntegrationsConnectionsRoute
+  '/api/integrations/media-auto-pause': typeof ApiIntegrationsMediaAutoPauseRoute
+  '/api/integrations/media-command': typeof ApiIntegrationsMediaCommandRoute
+  '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
+  '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
+  '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
   '/api/v1/$': typeof ApiV1SplatRoute
+  '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
+  '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
+  '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -331,7 +409,17 @@ export interface FileRoutesByTo {
   '/api/ads/sync': typeof ApiAdsSyncRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
+  '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
+  '/api/integrations/connections': typeof ApiIntegrationsConnectionsRoute
+  '/api/integrations/media-auto-pause': typeof ApiIntegrationsMediaAutoPauseRoute
+  '/api/integrations/media-command': typeof ApiIntegrationsMediaCommandRoute
+  '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
+  '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
+  '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
   '/api/v1/$': typeof ApiV1SplatRoute
+  '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
+  '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
+  '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -374,7 +462,17 @@ export interface FileRoutesById {
   '/api/ads/sync': typeof ApiAdsSyncRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
+  '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
+  '/api/integrations/connections': typeof ApiIntegrationsConnectionsRoute
+  '/api/integrations/media-auto-pause': typeof ApiIntegrationsMediaAutoPauseRoute
+  '/api/integrations/media-command': typeof ApiIntegrationsMediaCommandRoute
+  '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
+  '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
+  '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
   '/api/v1/$': typeof ApiV1SplatRoute
+  '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
+  '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
+  '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -417,7 +515,17 @@ export interface FileRouteTypes {
     | '/api/ads/sync'
     | '/api/checkout/payment'
     | '/api/cron/ads-control'
+    | '/api/integrations/audit'
+    | '/api/integrations/connections'
+    | '/api/integrations/media-auto-pause'
+    | '/api/integrations/media-command'
+    | '/api/integrations/media-guardrails'
+    | '/api/integrations/readiness'
+    | '/api/integrations/refresh'
     | '/api/v1/$'
+    | '/api/integrations/google/sync'
+    | '/api/integrations/oauth/callback'
+    | '/api/integrations/oauth/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -458,7 +566,17 @@ export interface FileRouteTypes {
     | '/api/ads/sync'
     | '/api/checkout/payment'
     | '/api/cron/ads-control'
+    | '/api/integrations/audit'
+    | '/api/integrations/connections'
+    | '/api/integrations/media-auto-pause'
+    | '/api/integrations/media-command'
+    | '/api/integrations/media-guardrails'
+    | '/api/integrations/readiness'
+    | '/api/integrations/refresh'
     | '/api/v1/$'
+    | '/api/integrations/google/sync'
+    | '/api/integrations/oauth/callback'
+    | '/api/integrations/oauth/start'
   id:
     | '__root__'
     | '/'
@@ -500,7 +618,17 @@ export interface FileRouteTypes {
     | '/api/ads/sync'
     | '/api/checkout/payment'
     | '/api/cron/ads-control'
+    | '/api/integrations/audit'
+    | '/api/integrations/connections'
+    | '/api/integrations/media-auto-pause'
+    | '/api/integrations/media-command'
+    | '/api/integrations/media-guardrails'
+    | '/api/integrations/readiness'
+    | '/api/integrations/refresh'
     | '/api/v1/$'
+    | '/api/integrations/google/sync'
+    | '/api/integrations/oauth/callback'
+    | '/api/integrations/oauth/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -540,7 +668,17 @@ export interface RootRouteChildren {
   ApiAdsSyncRoute: typeof ApiAdsSyncRoute
   ApiCheckoutPaymentRoute: typeof ApiCheckoutPaymentRoute
   ApiCronAdsControlRoute: typeof ApiCronAdsControlRoute
+  ApiIntegrationsAuditRoute: typeof ApiIntegrationsAuditRoute
+  ApiIntegrationsConnectionsRoute: typeof ApiIntegrationsConnectionsRoute
+  ApiIntegrationsMediaAutoPauseRoute: typeof ApiIntegrationsMediaAutoPauseRoute
+  ApiIntegrationsMediaCommandRoute: typeof ApiIntegrationsMediaCommandRoute
+  ApiIntegrationsMediaGuardrailsRoute: typeof ApiIntegrationsMediaGuardrailsRoute
+  ApiIntegrationsReadinessRoute: typeof ApiIntegrationsReadinessRoute
+  ApiIntegrationsRefreshRoute: typeof ApiIntegrationsRefreshRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
+  ApiIntegrationsGoogleSyncRoute: typeof ApiIntegrationsGoogleSyncRoute
+  ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
+  ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -818,11 +956,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronAdsControlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/integrations/audit': {
+      id: '/api/integrations/audit'
+      path: '/api/integrations/audit'
+      fullPath: '/api/integrations/audit'
+      preLoaderRoute: typeof ApiIntegrationsAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/connections': {
+      id: '/api/integrations/connections'
+      path: '/api/integrations/connections'
+      fullPath: '/api/integrations/connections'
+      preLoaderRoute: typeof ApiIntegrationsConnectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/media-auto-pause': {
+      id: '/api/integrations/media-auto-pause'
+      path: '/api/integrations/media-auto-pause'
+      fullPath: '/api/integrations/media-auto-pause'
+      preLoaderRoute: typeof ApiIntegrationsMediaAutoPauseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/media-command': {
+      id: '/api/integrations/media-command'
+      path: '/api/integrations/media-command'
+      fullPath: '/api/integrations/media-command'
+      preLoaderRoute: typeof ApiIntegrationsMediaCommandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/media-guardrails': {
+      id: '/api/integrations/media-guardrails'
+      path: '/api/integrations/media-guardrails'
+      fullPath: '/api/integrations/media-guardrails'
+      preLoaderRoute: typeof ApiIntegrationsMediaGuardrailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/readiness': {
+      id: '/api/integrations/readiness'
+      path: '/api/integrations/readiness'
+      fullPath: '/api/integrations/readiness'
+      preLoaderRoute: typeof ApiIntegrationsReadinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/refresh': {
+      id: '/api/integrations/refresh'
+      path: '/api/integrations/refresh'
+      fullPath: '/api/integrations/refresh'
+      preLoaderRoute: typeof ApiIntegrationsRefreshRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/$': {
       id: '/api/v1/$'
       path: '/api/v1/$'
       fullPath: '/api/v1/$'
       preLoaderRoute: typeof ApiV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/google/sync': {
+      id: '/api/integrations/google/sync'
+      path: '/api/integrations/google/sync'
+      fullPath: '/api/integrations/google/sync'
+      preLoaderRoute: typeof ApiIntegrationsGoogleSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/oauth/callback': {
+      id: '/api/integrations/oauth/callback'
+      path: '/api/integrations/oauth/callback'
+      fullPath: '/api/integrations/oauth/callback'
+      preLoaderRoute: typeof ApiIntegrationsOauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/oauth/start': {
+      id: '/api/integrations/oauth/start'
+      path: '/api/integrations/oauth/start'
+      fullPath: '/api/integrations/oauth/start'
+      preLoaderRoute: typeof ApiIntegrationsOauthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -881,7 +1089,17 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdsSyncRoute: ApiAdsSyncRoute,
   ApiCheckoutPaymentRoute: ApiCheckoutPaymentRoute,
   ApiCronAdsControlRoute: ApiCronAdsControlRoute,
+  ApiIntegrationsAuditRoute: ApiIntegrationsAuditRoute,
+  ApiIntegrationsConnectionsRoute: ApiIntegrationsConnectionsRoute,
+  ApiIntegrationsMediaAutoPauseRoute: ApiIntegrationsMediaAutoPauseRoute,
+  ApiIntegrationsMediaCommandRoute: ApiIntegrationsMediaCommandRoute,
+  ApiIntegrationsMediaGuardrailsRoute: ApiIntegrationsMediaGuardrailsRoute,
+  ApiIntegrationsReadinessRoute: ApiIntegrationsReadinessRoute,
+  ApiIntegrationsRefreshRoute: ApiIntegrationsRefreshRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
+  ApiIntegrationsGoogleSyncRoute: ApiIntegrationsGoogleSyncRoute,
+  ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,
+  ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
