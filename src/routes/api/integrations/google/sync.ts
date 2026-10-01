@@ -1,0 +1,71 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { runGoogleAnalyticsReport, runSearchConsoleReport } from "@/services/google-analytics-search-console.server";
+
+type Body =
+  | { provider: "google-analytics"; connectionId: string; projectId: string; propertyId: string; days?: number }
+  | { provider: "search-console"; connectionId: string; projectId: string; siteUrl: string; days?: number };
+
+export const Route = createFileRoute("/api/integrations/google/sync")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const authorization = request.headers.get("authorization") ?? "";
+        const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+        if (!token) return Response.json({ error: "authentication_required" }, { status: 401 });
+
+        const { data: auth, error: authError } = await supabaseAdmin.auth.getUser(token);
+        if (authError || !auth.user) return Response.json({ error: "invalid_session" }, { status: 401 });
+
+        const body = await request.json().catch(() => null) as Body | null;
+        if (!body?.provider || !body.connectionId || !body.projectId) {
+          return Response.json({ error: "invalid_sync_request" }, { status: 400 });
+        }
+
+        const { data: project, error: projectError } = await supabaseAdmin
+          .from("projects")
+          .select("organization_id")
+          .eq("id", body.projectId)
+          .maybeSingle();
+        if (projectError || !project) return Response.json({ error: "project_not_found" }, { status: 404 });
+
+        const { data: membership, error: membershipError } = await supabaseAdmin
+          .from("organization_members")
+          .select("role")
+          .eq("organization_id", project.organization_id)
+          .eq("user_id", auth.user.id)
+          .maybeSingle();
+        if (membershipError || !membership || !["Owner", "Admin", "Manager"].includes(String(membership.role))) {
+          return Response.json({ error: "integration_sync_forbidden" }, { status: 403 });
+        }
+
+        try {
+          if (body.provider === "google-analytics") {
+            if (!body.propertyId) return Response.json({ error: "property_id_required" }, { status: 400 });
+            return Response.json(await runGoogleAnalyticsReport({
+              connectionId: body.connectionId,
+              projectId: body.projectId,
+              userId: auth.user.id,
+              propertyId: body.propertyId,
+              days: body.days,
+            }));
+          }
+
+          if (!body.siteUrl) return Response.json({ error: "site_url_required" }, { status: 400 });
+          return Response.json(await runSearchConsoleReport({
+            connectionId: body.connectionId,
+            projectId: body.projectId,
+            userId: auth.user.id,
+            siteUrl: body.siteUrl,
+            days: body.days,
+          }));
+        } catch (error) {
+          return Response.json({
+            error: "google_sync_failed",
+            message: error instanceof Error ? error.message : "sync_failed",
+          }, { status: 502 });
+        }
+      },
+    },
+  },
+});
