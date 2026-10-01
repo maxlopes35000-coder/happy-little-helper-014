@@ -349,3 +349,13 @@ Validar o gate técnico do B2.3 e endurecer o contrato de métricas Google/ROAS;
 
 ### Próximo passo exato
 Foi concluída uma rodada adicional de auditoria da interface pública para remover textos visíveis em inglês identificados na landing page e nos metadados globais, sem alterar integrações, pagamentos ou a decisão pendente sobre geradores de imagem. O próximo passo permanece obter o gate real de CI/release para B2.3. Com o gate verde, fechar B2.3 e iniciar **B2.4 — TikTok Ads**, mantendo criação pausada, credenciais server-side, métricas observadas e falha segura quando não houver conexão externa comprovada.
+
+## 2026-09-29 — B2.4 TikTok Ads: paginação e métricas observadas
+- Reforçada a sincronização de relatórios TikTok Ads com paginação baseada em `page_info.total_page`, limite máximo defensivo de páginas e agregação de todas as páginas retornadas.
+- `fetchMetrics` passou a consultar também `total_complete_payment` e usa esse campo como fallback quando `conversion` não é retornado.
+- Adicionado teste cobrindo múltiplas páginas, parâmetros de paginação e conversões de pagamento observadas.
+- A criação continua explicitamente pausada, sem ativação automática ou credenciais no frontend.
+- Estado B2.4: 🟡 provider endurecido em código e testes; ainda faltam OAuth/lifecycle completo, sincronização agendada observável, validação com conta real e gate CI/release.
+
+### Próximo passo exato B2.4
+Completar o ciclo de sincronização persistida e auditoria operacional do TikTok Ads, depois obter evidência de typecheck, testes, build e lint antes de declarar o bloco fechado.

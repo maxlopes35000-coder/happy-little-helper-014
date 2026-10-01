@@ -117,6 +117,45 @@ describe("TikTok Ads runtime provider", () => {
     });
   });
 
+  it("agrega todas as páginas do relatório e usa pagamentos completos como fallback de conversão", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        code: 0,
+        data: {
+          list: [{
+            dimensions: { campaign_id: "tt-campaign-1" },
+            metrics: { spend: "10.00", impressions: "500", clicks: "20", total_complete_payment: "2" },
+          }],
+          page_info: { total_page: 2 },
+        },
+      }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        code: 0,
+        data: {
+          list: [{
+            dimensions: { campaign_id: "tt-campaign-1" },
+            metrics: { spend: "5.50", impressions: "300", clicks: "10", conversion: "1", complete_payment_value: "25.00" },
+          }],
+          page_info: { total_page: 2 },
+        },
+      }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const provider = createTikTokAdsProvider({
+      accessToken: "tiktok-token",
+      advertiserId: "advertiser-1",
+    });
+
+    const result = await provider.syncCampaignMetrics(new Date("2026-09-01T00:00:00.000Z"));
+
+    expect(result).toHaveLength(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(new URL(String(fetchMock.mock.calls[1]?.[0])).searchParams.get("page")).toBe("2");
+    expect(result[0]).toMatchObject({ conversions: 2, revenueCents: 0 });
+    expect(result[1]).toMatchObject({ conversions: 1, revenueCents: 2500 });
+  });
+
   it("falha sem fabricar sucesso quando a API rejeita a desativação", async () => {
     const fetchMock = vi
       .fn()

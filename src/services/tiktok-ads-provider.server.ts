@@ -30,6 +30,17 @@ type TikTokApiResponse<T> = T & {
   message?: string;
 };
 
+type TikTokReportData = {
+  list?: TikTokReportRow[];
+  page_info?: {
+    page?: number;
+    page_size?: number;
+    total_page?: number;
+  };
+};
+
+const MAX_REPORT_PAGES = 100;
+
 function requireConfig(config: TikTokAdsServerConfig) {
   if (!config.accessToken || !config.advertiserId) {
     throw new Error("TikTok Ads access token and advertiser ID are required");
@@ -67,30 +78,39 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
       const until = new Date();
       const startDate = since.toISOString().slice(0, 10);
       const endDate = until.toISOString().slice(0, 10);
-      const body = await request<{ data?: { list?: TikTokReportRow[] } }>(
-        "report/integrated/get/",
-        { method: "GET" },
-        {
-          advertiser_id: config.advertiserId,
-          report_type: "BASIC",
-          data_level: "AUCTION_CAMPAIGN",
-          dimensions: JSON.stringify(["campaign_id", "stat_time_day"]),
-          metrics: JSON.stringify([
-            "spend",
-            "impressions",
-            "clicks",
-            "conversion",
-            "total_complete_payment",
-            "complete_payment_value",
-          ]),
-          start_date: startDate,
-          end_date: endDate,
-          page: "1",
-          page_size: "1000",
-        },
-      );
+      const rows: TikTokReportRow[] = [];
+      let page = 1;
+      let totalPages = 1;
 
-      const rows = body.data?.list ?? [];
+      while (page <= totalPages && page <= MAX_REPORT_PAGES) {
+        const body = await request<{ data?: TikTokReportData }>(
+          "report/integrated/get/",
+          { method: "GET" },
+          {
+            advertiser_id: config.advertiserId,
+            report_type: "BASIC",
+            data_level: "AUCTION_CAMPAIGN",
+            dimensions: JSON.stringify(["campaign_id", "stat_time_day"]),
+            metrics: JSON.stringify([
+              "spend",
+              "impressions",
+              "clicks",
+              "conversion",
+              "total_complete_payment",
+              "complete_payment_value",
+            ]),
+            start_date: startDate,
+            end_date: endDate,
+            page: String(page),
+            page_size: "1000",
+          },
+        );
+
+        rows.push(...(body.data?.list ?? []));
+        totalPages = Math.min(Math.max(1, body.data?.page_info?.total_page ?? 1), MAX_REPORT_PAGES);
+        page += 1;
+      }
+
       return rows.flatMap((row) => {
         const campaignId = row.dimensions?.campaign_id;
         const date = row.dimensions?.stat_time_day;
@@ -207,31 +227,43 @@ export function createTikTokAdsRuntimeProvider(config: TikTokAdsServerConfig): T
     },
     async fetchMetrics({ advertiserId, campaignId }) {
       const today = new Date().toISOString().slice(0, 10);
-      const payload = await request<{ data?: { list?: TikTokReportRow[] } }>("report/integrated/get/", {
-        advertiser_id: advertiserId,
-        report_type: "BASIC",
-        data_level: "AUCTION_CAMPAIGN",
-        dimensions: JSON.stringify(["campaign_id"]),
-        metrics: JSON.stringify([
-          "spend",
-          "impressions",
-          "clicks",
-          "conversion",
-          "complete_payment_value",
-        ]),
-        start_date: today,
-        end_date: today,
-        ...(campaignId ? { filtering: JSON.stringify([{ field_name: "campaign_ids", filter_type: "IN", filter_value: JSON.stringify([campaignId]) }]) } : {}),
-        page: "1",
-        page_size: "1000",
-      });
-      const row = payload.data?.list?.[0];
+      const rows: TikTokReportRow[] = [];
+      let page = 1;
+      let totalPages = 1;
+
+      while (page <= totalPages && page <= MAX_REPORT_PAGES) {
+        const payload = await request<{ data?: TikTokReportData }>("report/integrated/get/", {
+          advertiser_id: advertiserId,
+          report_type: "BASIC",
+          data_level: "AUCTION_CAMPAIGN",
+          dimensions: JSON.stringify(["campaign_id"]),
+          metrics: JSON.stringify([
+            "spend",
+            "impressions",
+            "clicks",
+            "conversion",
+            "total_complete_payment",
+            "complete_payment_value",
+          ]),
+          start_date: today,
+          end_date: today,
+          ...(campaignId ? { filtering: JSON.stringify([{ field_name: "campaign_ids", filter_type: "IN", filter_value: JSON.stringify([campaignId]) }]) } : {}),
+          page: String(page),
+          page_size: "1000",
+        });
+
+        rows.push(...(payload.data?.list ?? []));
+        totalPages = Math.min(Math.max(1, payload.data?.page_info?.total_page ?? 1), MAX_REPORT_PAGES);
+        page += 1;
+      }
+
+      const row = rows[0];
       const metrics = row?.metrics ?? {};
       const normalized: TikTokMetricsPayload = {
         spend: metrics.spend,
         impressions: metrics.impressions,
         clicks: metrics.clicks,
-        conversions: metrics.conversion,
+        conversions: metrics.conversion ?? metrics.total_complete_payment,
         conversionValue: metrics.complete_payment_value,
       };
       return normalized;
