@@ -6,6 +6,10 @@
     {
       "path": "/api/cron/ads-control",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/integrations/refresh",
+      "schedule": "*/15 * * * *"
     }
   ]
 }
