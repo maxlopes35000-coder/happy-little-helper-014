@@ -221,6 +221,7 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
   const providerCampaignId = campaignResource?.split("/").pop();
   if (!providerCampaignId) throw new Error("google_campaign_id_missing");
   return { channel: "google", providerCampaignId, raw: response };
+}
 
 export async function updateRemoteCampaignStatus(channel: AdsChannel, providerCampaignId: string, enabled: boolean) {
   if (channel === "meta") {
