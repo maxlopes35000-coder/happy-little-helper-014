@@ -403,6 +403,13 @@ Completar o ciclo de sincronização persistida e auditoria operacional do TikTo
 - Falhas parciais de provider e persistência continuam explícitas no resultado do runtime.
 - B2.5 permanece 🟡: ainda falta conectar o resultado à visão consolidada de mídia e obter evidência real dos gates typecheck, testes, build e lint, além da execução externa dos providers.
 
+## 2026-10-01 — Ultra avanço visual / modo cyber operacional
+- Elevada a landing page para uma apresentação mais densa e premium, com uma camada de telemetria visual entre o hero e os módulos.
+- A nova camada separa claramente estados de interface, proteção e pipeline de elementos decorativos, sem promover dados demonstrativos a dados observados.
+- O shell imersivo recebeu HUD lateral de operação, mantendo o canvas, as animações e a adaptação para movimento reduzido.
+- Textos visíveis da prévia principal foram normalizados para pt-BR, incluindo o estado de receita observada.
+- Nenhuma integração externa, credencial ou regra de negócio foi alterada nesta rodada.
+
 ## Próximo passo exato
 Conectar `unifiedMetrics`, `freshness`, saúde dos providers e falhas parciais à visão consolidada de mídia. Depois executar o gate typecheck → testes → build → lint e registrar somente evidências reais.
 

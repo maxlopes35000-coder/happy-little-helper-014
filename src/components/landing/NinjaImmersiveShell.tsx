@@ -114,6 +114,12 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       <canvas ref={canvasRef} aria-hidden="true" className="ninja-ambient-canvas" />
       <div className="ninja-noise" aria-hidden="true" />
       <div className="ninja-scanline" aria-hidden="true" />
+      <div className="pointer-events-none fixed left-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-2 font-mono text-[8px] tracking-[.18em] text-red-300/60 xl:flex" aria-hidden="true">
+        <span className="border-l border-red-500/40 pl-2">NPMX / 01</span>
+        <span className="border-l border-red-500/25 pl-2">NÚCLEO VISUAL</span>
+        <span className="border-l border-red-500/25 pl-2">SINAL SEGURO</span>
+        <span className="mt-1 h-16 w-px bg-gradient-to-b from-red-500/70 via-red-500/20 to-transparent" />
+      </div>
       <div className="ninja-corner ninja-corner-tl" aria-hidden="true" />
       <div className="ninja-corner ninja-corner-tr" aria-hidden="true" />
       <div className="ninja-corner ninja-corner-bl" aria-hidden="true" />

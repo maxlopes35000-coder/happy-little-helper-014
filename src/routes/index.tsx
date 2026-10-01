@@ -92,9 +92,18 @@ function Landing() {
               <div className="ninja-holo-console" aria-label="Prévia visual do command center">
                 <div className="ninja-holo-top"><span>COMANDO AO VIVO</span><span>ROAS // LUCRO // MERCADO</span></div>
                 <div className="ninja-radar-orb"><div className="ninja-orb-core" /><div className="ninja-orb-ring r1" /><div className="ninja-orb-ring r2" /><div className="ninja-orb-ring r3" /></div>
-                <div className="ninja-holo-metrics"><div><small>RECEITA</small><strong>OBSERVED</strong></div><div><small>MARKET</small><strong>RADAR</strong></div><div><small>NÚCLEO DE IA</small><strong>PRONTO</strong></div></div>
+                <div className="ninja-holo-metrics"><div><small>RECEITA</small><strong>OBSERVADA</strong></div><div><small>MERCADO</small><strong>RADAR</strong></div><div><small>NÚCLEO DE IA</small><strong>PRONTO</strong></div></div>
                 <div className="ninja-holo-footer"><span>● SINAL PROTEGIDO</span><span>LATÊNCIA &lt; 40MS</span></div>
               </div>
+            </div>
+          </section>
+
+          <section data-ninja-reveal className="border-y border-red-500/10 bg-black/20 px-4 py-5 sm:px-6" aria-label="Telemetria visual da NINJA PROMAX">
+            <div className="mx-auto grid max-w-7xl gap-3 font-mono text-[9px] tracking-[.16em] text-muted-foreground sm:grid-cols-2 lg:grid-cols-4">
+              <div className="ninja-cyber-panel flex items-center gap-3 rounded-lg px-4 py-3"><span className="ninja-cyber-led is-healthy" /><span><b className="block text-foreground">INTERFACE ATIVA</b><small className="text-muted-foreground">CAMADA VISUAL OPERACIONAL</small></span></div>
+              <div className="ninja-cyber-panel flex items-center gap-3 rounded-lg px-4 py-3"><span className="ninja-cyber-led is-healthy" /><span><b className="block text-foreground">DADOS OBSERVADOS</b><small className="text-muted-foreground">SEM SINAL FABRICADO</small></span></div>
+              <div className="ninja-cyber-panel flex items-center gap-3 rounded-lg px-4 py-3"><span className="ninja-cyber-led is-alert" /><span><b className="block text-foreground">ESCUDO ATIVO</b><small className="text-muted-foreground">AÇÕES CRÍTICAS PROTEGIDAS</small></span></div>
+              <div className="ninja-cyber-panel flex items-center gap-3 rounded-lg px-4 py-3"><span className="ninja-cyber-led is-healthy" /><span><b className="block text-foreground">PIPELINE PRONTO</b><small className="text-muted-foreground">RASTREAMENTO → LUCRO</small></span></div>
             </div>
           </section>
 
