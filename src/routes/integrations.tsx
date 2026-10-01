@@ -57,7 +57,8 @@ function IntegrationsPage() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [googleTarget, setGoogleTarget] = useState("");
   const [googleAdsTarget, setGoogleAdsTarget] = useState("");
-  const [metaAdsTarget, setMetaAdsTarget] = useState("");\n  const [tiktokAdsTarget, setTiktokAdsTarget] = useState("");
+  const [metaAdsTarget, setMetaAdsTarget] = useState("");
+  const [tiktokAdsTarget, setTiktokAdsTarget] = useState("");
   const [syncLoading, setSyncLoading] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
