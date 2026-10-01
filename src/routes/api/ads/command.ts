@@ -155,13 +155,25 @@ async function handler({ request }: { request: Request }) {
     const lifetimeRows = Array.isArray(lifetimeMetrics) ? lifetimeMetrics as Array<Record<string, unknown>> : [];
     const spendTotalCents = lifetimeRows.reduce((sum, row) => sum + Number(row.spend_cents ?? 0), 0);
 
+    const scaleDayStart = new Date(now);
+    scaleDayStart.setUTCHours(0, 0, 0, 0);
+    const { data: scaleActions } = await db
+      .from("ads_control_actions")
+      .select("id")
+      .eq("project_id", body.projectId)
+      .eq("campaign_id", body.campaignId)
+      .eq("action", "scale")
+      .gte("created_at", scaleDayStart.toISOString())
+      .limit(1);
+    const scaleEventsToday = Array.isArray(scaleActions) ? scaleActions.length : 0;
+
     const decision = decideAdsControl({
       spendTodayCents,
       maxTotalSpendCents: guardrail.max_total_spend_cents == null ? null : Number(guardrail.max_total_spend_cents),
       spendTotalCents,
       maxDailySpendCents: Number(guardrail.max_daily_spend_cents ?? 0) || null,
       autoPauseOnLimit: Boolean(guardrail.auto_pause_on_limit),
-      autoScaleEnabled: Boolean(guardrail.auto_scale_enabled),
+      autoScaleEnabled: Boolean(guardrail.auto_scale_enabled) && scaleEventsToday < 1,
       roas,
       scaleMinRoas: guardrail.scale_min_roas == null ? null : Number(guardrail.scale_min_roas),
       currentDailyBudgetCents: Number(campaign.daily_budget_cents ?? 0),
@@ -170,7 +182,7 @@ async function handler({ request }: { request: Request }) {
       scaleStepPercent: Number(guardrail.scale_step_percent ?? 20),
     });
 
-    if (decision.action === "none") return Response.json({ ok: true, decision, spendTodayCents, spendTotalCents, roas });
+    if (decision.action === "none") return Response.json({ ok: true, decision, spendTodayCents, spendTotalCents, roas, scaleEventsToday });
 
     const channel = normalizedChannel;
     const providerCampaignId = String(identity.provider_campaign_id);
