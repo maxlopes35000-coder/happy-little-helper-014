@@ -1,0 +1,52 @@
+# NINJA PROMAX — B3 Central de Integrações — Checkpoint
+
+Data: 2026-10-01
+
+## Ponto exato
+B3 foi iniciada sobre o registry central de integrações e avançou para a primeira camada operacional server-side.
+
+## Implementado
+- `src/config/integrations.ts`: registry único de providers, categoria, autenticação, capacidades, requisitos e estado.
+- `src/routes/integrations.tsx`: Central de Integrações passou a consumir readiness real por API, exibir última verificação, erro seguro e ação de nova verificação.
+- `src/services/integration-readiness.server.ts`: agregador server-side de readiness.
+  - Reutiliza probes reais de Meta Ads, Google Ads e TikTok Ads.
+  - Reutiliza readiness dos adapters Stripe e Mercado Pago.
+  - Providers sem probe não são promovidos para CONECTADO.
+  - Razões de erro são sanitizadas para não expor tokens/segredos.
+- `src/routes/api/integrations/readiness.ts`: endpoint GET observado para a Central.
+- `src/services/integration-readiness.server.test.ts`: cobertura inicial de fail-closed, catálogo e proteção de credenciais.
+
+## Evidência
+- Commits:
+  - `6c741c75c8046192f87ceb28d610078cfa54ffe0` — registry B3.1
+  - `6dfd7247ced84fef51bd5b37860f6fd99f8f4e0b` — Central B3.1
+  - `6e26db6f53fe83be11dc5a8902e93070dd0cf9cc` — readiness aggregator B3.2
+  - `374a8697e38fe1d0ddb541f6f42509f427c42c93` — API readiness B3.2
+  - `4f77a3bc12b35372b78e4d7e473945f4e90cb666` — testes B3.2
+  - `8b95b09e95cb3da8cbe82e22ee9353edef1af41b` — UI ligada ao readiness
+
+## Status real
+- Registry: 🟢
+- Central navegável: 🟢 em código
+- Readiness server-side: 🟢 implementado em código
+- Ads Meta/Google/TikTok: 🟢 probe reutilizado; conexão externa real depende de credenciais/resposta
+- Stripe/Mercado Pago: 🟢 probe reutilizado; conexão externa real depende de credenciais/resposta
+- Analytics/SEO (GA/Search Console): 🟡 catálogo sem OAuth/probe operacional
+- Shopify/WooCommerce/Hotmart/Kiwify: 🟡 catálogo/credenciais parciais; verificação externa ainda não completa
+- Microsoft Ads: 🟡 EM BREVE
+- OAuth lifecycle/scopes/refresh: 🟡 ainda não implementado como camada central
+- Sync agendado: 🟡
+- Logs/auditoria de integração: 🟡
+- Webhooks por provider: 🟡; infraestrutura parcial já existe para pagamentos
+- CI/build/deploy: 🟡; não declarar verde sem evidência atual
+
+## Regra de verdade
+Nunca marcar CONECTADO somente porque existe arquivo, rota, variável de ambiente ou credencial presente. CONECTADO exige probe externo bem-sucedido. CONFIGURADO significa somente configuração/credencial detectada sem validação suficiente.
+
+## Próximo passo exato
+1. Criar contrato central de contas/conexões e escopos sem guardar segredos no cliente.
+2. Implementar lifecycle OAuth para os providers que realmente suportam OAuth, com callback/state/PKCE quando aplicável e armazenamento seguro server-side.
+3. Criar log de integração por projeto/provider com eventos de conexão, refresh, sync, erro e desconexão, sem segredos.
+4. Criar camada de sincronização e última atualização por provider.
+5. Depois conectar GA/Search Console e os demais providers ao mesmo contrato.
+6. Só fechar B3 🟢 quando os providers previstos tiverem fluxo operacional real ou estado EM BREVE honestamente documentado, testes e evidência de execução.
