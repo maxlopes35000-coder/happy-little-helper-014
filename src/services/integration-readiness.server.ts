@@ -83,7 +83,7 @@ export async function getIntegrationReadiness(): Promise<IntegrationReadiness[]>
     }
   }
 
-  const connectionsResult = await (supabaseAdmin as any)
+  const connectionsResult = await supabaseAdmin
     .from("integration_connections")
     .select("provider_id,status,scopes,sync_status,last_sync_at,last_error");
   if (!connectionsResult.error) {
