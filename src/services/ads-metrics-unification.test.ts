@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { unifyObservedAdsMetrics } from "./ads-metrics-unification";
+import { unifyCampaignMetricSnapshots, unifyObservedAdsMetrics } from "./ads-metrics-unification";
 
 describe("unifyObservedAdsMetrics", () => {
   it("agrega métricas observadas de múltiplos providers", () => {
