@@ -50,6 +50,13 @@
       "when": 1789967067549,
       "tag": "0006_create_ninja_organization_rpc",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790891427299,
+      "tag": "0007_ads_control_plane",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      ads_control_actions: {
+        Row: {
+          action: string
+          campaign_id: string | null
+          channel: string
+          created_at: string
+          evidence: Json
+          id: string
+          project_id: string
+          provider_campaign_id: string | null
+          reason: string
+          status: string
+        }
+        Insert: {
+          action: string
+          campaign_id?: string | null
+          channel: string
+          created_at?: string
+          evidence?: Json
+          id?: string
+          project_id: string
+          provider_campaign_id?: string | null
+          reason: string
+          status?: string
+        }
+        Update: {
+          action?: string
+          campaign_id?: string | null
+          channel?: string
+          created_at?: string
+          evidence?: Json
+          id?: string
+          project_id?: string
+          provider_campaign_id?: string | null
+          reason?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ads_control_actions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ads_control_actions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alerts: {
         Row: {
           created_at: string
@@ -45,6 +99,69 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "alerts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_guardrails: {
+        Row: {
+          auto_pause_on_limit: boolean
+          auto_scale_enabled: boolean
+          campaign_id: string
+          created_at: string
+          id: string
+          max_daily_budget_cents: number | null
+          max_daily_spend_cents: number | null
+          max_total_spend_cents: number | null
+          min_daily_budget_cents: number
+          project_id: string
+          scale_min_roas: number | null
+          scale_step_percent: number
+          updated_at: string
+        }
+        Insert: {
+          auto_pause_on_limit?: boolean
+          auto_scale_enabled?: boolean
+          campaign_id: string
+          created_at?: string
+          id?: string
+          max_daily_budget_cents?: number | null
+          max_daily_spend_cents?: number | null
+          max_total_spend_cents?: number | null
+          min_daily_budget_cents?: number
+          project_id: string
+          scale_min_roas?: number | null
+          scale_step_percent?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_pause_on_limit?: boolean
+          auto_scale_enabled?: boolean
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          max_daily_budget_cents?: number | null
+          max_daily_spend_cents?: number | null
+          max_total_spend_cents?: number | null
+          min_daily_budget_cents?: number
+          project_id?: string
+          scale_min_roas?: number | null
+          scale_step_percent?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_guardrails_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_guardrails_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
