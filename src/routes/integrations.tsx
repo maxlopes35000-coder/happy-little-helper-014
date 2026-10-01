@@ -3,9 +3,27 @@ import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
+import { supabase } from "../integrations/supabase/client";
+import { useCurrentProject } from "../lib/ninja-data";
 
-type ReadinessItem = IntegrationDefinition & { checkedAt: string; source: string; reason?: string };
+type ReadinessItem = IntegrationDefinition & {
+  checkedAt: string;
+  source: string;
+  reason?: string;
+  syncStatus?: string;
+  lastSyncAt?: string;
+  scopes?: readonly string[];
+};
 
+type AuditLog = {
+  id: string;
+  connection_id: string | null;
+  provider_id: string;
+  action: string;
+  outcome: "success" | "failure" | "blocked";
+  safe_metadata: Record<string, unknown> | null;
+  created_at: string;
+};
 
 export const Route = createFileRoute("/integrations")({ component: IntegrationsPage });
 
@@ -26,19 +44,30 @@ const statusClass: Record<IntegrationStatus, string> = {
 };
 
 function IntegrationsPage() {
+  const project = useCurrentProject();
+  const projectId = project.data?.projectId;
   const [selected, setSelected] = useState<string | null>(null);
   const [category, setCategory] = useState("all");
   const [readiness, setReadiness] = useState<ReadinessItem[]>([]);
+  const [audit, setAudit] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [auditLoading, setAuditLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refreshReadiness = async () => {
+    if (!projectId) return;
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/integrations/readiness", { credentials: "include" });
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Sessão autenticada necessária.");
+      const response = await fetch("/api/integrations/readiness?projectId=" + encodeURIComponent(projectId), {
+        credentials: "include",
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (!response.ok) throw new Error("Não foi possível verificar as integrações.");
-      const payload = (await response.json()) as { integrations?: Array<ReadinessItem> };
+      const payload = (await response.json()) as { integrations?: ReadinessItem[] };
       setReadiness(payload.integrations ?? []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Falha ao verificar integrações.");
@@ -47,16 +76,58 @@ function IntegrationsPage() {
     }
   };
 
-  useEffect(() => { void refreshReadiness(); }, []);
+  const refreshAudit = async (providerId?: string) => {
+    if (!projectId) return;
+    setAuditLoading(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) return;
+      const response = await fetch("/api/integrations/audit?projectId=" + encodeURIComponent(projectId), {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return;
+      const payload = (await response.json()) as { logs?: AuditLog[] };
+      setAudit(providerId ? (payload.logs ?? []).filter((item) => item.provider_id === providerId) : (payload.logs ?? []));
+    } finally {
+      setAuditLoading(false);
+    }
+  };
 
-  const visible = useMemo(
-    () => category === "all" ? INTEGRATIONS : INTEGRATIONS.filter((integration) => integration.category === category),
-    [category],
+  useEffect(() => { void refreshReadiness(); }, [projectId]);
+  useEffect(() => { if (projectId) void refreshAudit(); }, [projectId]);
+
+  const effective = useMemo(
+    () => INTEGRATIONS.map((integration) => readiness.find((item) => item.id === integration.id) ?? { ...integration, checkedAt: "", source: "registry" }),
+    [readiness],
   );
-
-  const effective = readiness.length ? readiness : INTEGRATIONS.map((integration) => ({ ...integration, checkedAt: "", source: "registry" }));
+  const visible = useMemo(
+    () => category === "all" ? effective : effective.filter((integration) => integration.category === category),
+    [category, effective],
+  );
   const connected = effective.filter((integration) => integration.status === "connected").length;
   const configured = effective.filter((integration) => integration.status === "configured").length;
+  const selectedItem = selected ? effective.find((item) => item.id === selected) : undefined;
+
+  const connect = async (providerId: string) => {
+    if (!projectId) return;
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) {
+      setError("Sessão autenticada necessária.");
+      return;
+    }
+    const response = await fetch(`/api/integrations/oauth/start?projectId=${encodeURIComponent(projectId)}&provider=${encodeURIComponent(providerId)}&mode=json`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      setError(payload.error === "oauth_provider_not_configured" ? "OAuth deste provider ainda não está configurado no servidor." : "Não foi possível iniciar a conexão.");
+      return;
+    }
+    const payload = (await response.json()) as { authorizationUrl?: string };
+    if (payload.authorizationUrl) window.location.assign(payload.authorizationUrl);
+  };
 
   return (
     <AppShell>
@@ -64,16 +135,16 @@ function IntegrationsPage() {
         <PageHeader
           eyebrow="NINJA INTEGRATIONS"
           title="Central de Integrações"
-          description="Um único registry para identidade, autenticação, escopos, sincronização, webhooks e origem dos dados."
+          description="Contas, escopos, validade, sincronização e auditoria por projeto — sem expor segredos no navegador."
         />
 
         <section className="mt-6 grid gap-3 sm:grid-cols-3">
-          <StatusCard label="Conectadas" value={connected} detail={loading ? "Verificando providers…" : "Somente conexão realmente validada."} />
-          <StatusCard label="Configuradas" value={configured} detail="Credenciais presentes, sem confirmação externa." />
-          <StatusCard label="Catálogo" value={INTEGRATIONS.length} detail="Providers registrados no sistema." />
+          <StatusCard label="Conectadas" value={connected} detail="Somente conexões validadas neste projeto." />
+          <StatusCard label="Configuradas" value={configured} detail="Credenciais detectadas sem prova externa suficiente." />
+          <StatusCard label="Catálogo" value={effective.length} detail="Providers registrados no sistema." />
           <div className="sm:col-span-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3">
-            <button type="button" onClick={() => void refreshReadiness()} disabled={loading} className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 disabled:opacity-50">{loading ? "Verificando…" : "Verificar agora"}</button>
-            {readiness[0]?.checkedAt && <span className="text-xs text-slate-500">Última verificação: {new Date(readiness[0].checkedAt).toLocaleString("pt-BR")}</span>}
+            <button type="button" onClick={() => void refreshReadiness()} disabled={loading || !projectId} className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 disabled:opacity-50">{loading ? "Verificando…" : "Verificar agora"}</button>
+            <span className="text-xs text-slate-500">{readiness[0]?.checkedAt ? `Última verificação: ${new Date(readiness[0].checkedAt).toLocaleString("pt-BR")}` : "Aguardando verificação do projeto ativo."}</span>
             {error && <span className="text-xs text-amber-300">{error}</span>}
           </div>
         </section>
@@ -81,7 +152,7 @@ function IntegrationsPage() {
         <section className="mt-6 rounded-2xl border border-cyan-400/20 bg-cyan-500/[.03] p-5">
           <p className="text-xs font-semibold tracking-[.18em] text-cyan-300">REGRA DE EVIDÊNCIA</p>
           <p className="mt-2 text-sm leading-6 text-slate-300">
-            O Ninja só pode mostrar <strong className="text-white">CONECTADO</strong> depois de autenticação válida e uma verificação real do provider. Falha, token expirado ou ausência de credencial nunca vira conexão simulada.
+            <strong className="text-white">CONECTADO</strong> exige autenticação válida e verificação real. <strong className="text-white">CONFIGURADO</strong> significa somente que há configuração detectada. Nenhum estado demonstrativo é promovido a conexão.
           </p>
         </section>
 
@@ -95,14 +166,45 @@ function IntegrationsPage() {
         <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((integration) => {
             const open = selected === integration.id;
-            return <IntegrationCard key={integration.id} integration={integration} open={open} onToggle={() => setSelected(open ? null : integration.id)} />;
+            return <IntegrationCard key={integration.id} integration={integration} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} />;
           })}
         </section>
 
+        {selectedItem && (
+          <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-xs tracking-[.16em] text-slate-500">DETALHE OPERACIONAL · {selectedItem.name.toUpperCase()}</p>
+                <h2 className="mt-1 text-lg font-semibold text-white">Saúde e histórico observado</h2>
+              </div>
+              <button type="button" onClick={() => void refreshAudit(selectedItem.id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">{auditLoading ? "Atualizando…" : "Atualizar auditoria"}</button>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Info label="Estado" value={statusLabel[selectedItem.status]} />
+              <Info label="Sincronização" value={selectedItem.syncStatus ?? "NÃO INICIADA"} />
+              <Info label="Último sync" value={selectedItem.lastSyncAt ? new Date(selectedItem.lastSyncAt).toLocaleString("pt-BR") : "—"} />
+              <Info label="Origem" value={selectedItem.source === "integration-connections" ? "OBSERVADO" : selectedItem.source.toUpperCase()} />
+            </div>
+            {selectedItem.scopes?.length ? <div className="mt-4"><p className="text-xs text-slate-500">ESCOPOS CONCEDIDOS</p><div className="mt-2 flex flex-wrap gap-1.5">{selectedItem.scopes.map((scope) => <span key={scope} className="rounded-md border border-cyan-400/10 px-2 py-1 text-[10px] text-cyan-200">{scope}</span>)}</div></div> : null}
+            <div className="mt-5">
+              <p className="text-xs text-slate-500">AUDITORIA RECENTE</p>
+              <div className="mt-2 space-y-2">
+                {audit.length ? audit.slice(0, 8).map((entry) => (
+                  <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs">
+                    <span className="text-slate-300">{entry.action}</span>
+                    <span className={entry.outcome === "success" ? "text-emerald-300" : entry.outcome === "blocked" ? "text-amber-300" : "text-red-300"}>{entry.outcome.toUpperCase()}</span>
+                    <span className="text-slate-600">{new Date(entry.created_at).toLocaleString("pt-BR")}</span>
+                  </div>
+                )) : <p className="text-xs text-slate-600">Nenhum evento de auditoria observado para este provider.</p>}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="mt-6 rounded-2xl border border-amber-400/20 bg-amber-500/[.04] p-5">
-          <h2 className="font-semibold text-white">Próxima camada operacional</h2>
+          <h2 className="font-semibold text-white">Camada operacional B3</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">
-            O registry agora separa provider, método de autenticação, capacidades e requisitos. A próxima camada da B3 liga cada item aos endpoints server-side de readiness, OAuth, sincronização, webhooks, logs e renovação de credenciais, sem expor segredos no navegador.
+            A Central agora trabalha por projeto ativo e separa conexão, configuração, saúde de sincronização, escopos e auditoria. OAuth continua condicionado às credenciais oficiais do provider; sem elas o sistema permanece EM BREVE/CONFIGURADO, nunca simulado.
           </p>
         </section>
       </main>
@@ -110,7 +212,8 @@ function IntegrationsPage() {
   );
 }
 
-function IntegrationCard({ integration, open, onToggle }: { integration: IntegrationDefinition; open: boolean; onToggle: () => void }) {
+function IntegrationCard({ integration, open, onToggle, onConnect }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void> }) {
+  const oauthSupported = integration.auth === "oauth" && integration.status !== "soon";
   return (
     <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -121,16 +224,16 @@ function IntegrationCard({ integration, open, onToggle }: { integration: Integra
         <span className={"rounded-full border px-2 py-1 text-[10px] font-semibold tracking-wider " + statusClass[integration.status]}>{statusLabel[integration.status]}</span>
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-400">{integration.description}</p>
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{capability}</span>)}
+      <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{capability}</span>)}</div>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {oauthSupported && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar via OAuth</button>}
+        <button type="button" onClick={onToggle} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">{open ? "Ocultar detalhes" : "Ver detalhes"}</button>
       </div>
-      <button type="button" onClick={onToggle} className="mt-5 min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">
-        {open ? "Ocultar detalhes" : "Ver requisitos"}
-      </button>
       {open && (
         <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
           <p className="text-[10px] font-semibold tracking-[.15em] text-slate-500">AUTENTICAÇÃO · {integration.auth.toUpperCase()}</p>
           <ul className="mt-3 space-y-2 text-xs text-slate-400">{integration.requirements.map((item) => <li key={item}>• {item}</li>)}</ul>
+          {integration.reason && <p className="mt-3 text-xs text-amber-300">{integration.reason}</p>}
         </div>
       )}
     </article>
@@ -139,6 +242,10 @@ function IntegrationCard({ integration, open, onToggle }: { integration: Integra
 
 function StatusCard({ label, value, detail }: { label: string; value: number; detail: string }) {
   return <article className="rounded-2xl border border-white/10 bg-black/25 p-5"><p className="text-xs tracking-[.14em] text-slate-500">{label}</p><p className="mt-2 text-3xl font-semibold text-white">{value}</p><p className="mt-1 text-xs text-slate-600">{detail}</p></article>;
+}
+
+function Info({ label, value }: { label: string; value: string }) {
+  return <div className="rounded-lg border border-white/5 bg-black/20 p-3"><p className="text-[10px] tracking-[.12em] text-slate-600">{label}</p><p className="mt-1 text-xs text-slate-300">{value}</p></div>;
 }
 
 function FilterButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
