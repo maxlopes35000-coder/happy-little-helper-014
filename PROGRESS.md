@@ -277,8 +277,13 @@ Executar/obter o gate técnico do commit e, se verde, avançar para a validaçã
 - O runtime permanece conservador: nenhuma campanha é ativada automaticamente durante a criação.
 - CI ainda precisa ser observado no HEAD; não declarar 🟢 até typecheck/test/build/lint comprovarem o conjunto.
 
-### Próxima pancada
-Fechar o gate técnico do B2.2; depois completar a camada de criação/configuração necessária do Google Ads e avançar para TikTok, mantendo cada provedor com evidência real e sem “conectado” fictício.
+### B2.4 — TikTok Ads iniciado
+- Criado `src/services/tiktok-ads-contract.ts` com validação de campanhas, estado inicial PAUSED, prontidão fail-closed da conexão e normalização de métricas observadas.
+- Criado `src/services/tiktok-ads-contract.test.ts` cobrindo entrada inválida, credenciais ausentes, falha do provedor, métricas válidas e payload inválido.
+- Nenhuma conexão externa foi marcada como ativa e nenhuma credencial foi adicionada.
+
+### Próximo passo exato
+Conectar o contrato ao provider TikTok existente e completar o ciclo de OAuth, identidade do anunciante, sincronização de métricas, criação/edição pausada, orçamento, auditoria e validação de CI. Só depois fechar B2.4 e avançar para o próximo bloco.
 
 
 ## 2026-09-29 — B2.2 Meta: fechamento técnico da camada de métricas
