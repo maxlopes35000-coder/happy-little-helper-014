@@ -10,11 +10,12 @@ import {
 } from "@/services/google-analytics-search-console.server";
 import { markIntegrationSyncResult } from "@/services/integration-accounts.server";
 import { listMetaAdAccounts, runMetaAdsCampaignReport } from "@/services/meta-ads.server";
+import { listTikTokAdvertisers, runTikTokAdsCampaignReport } from "@/services/tiktok-ads.server";
 
 type Body =
   | { provider: "google-ads"; connectionId: string; projectId: string; customerId?: string; loginCustomerId?: string; days?: number; discover?: boolean }
   | { provider: "google-analytics"; connectionId: string; projectId: string; propertyId: string; days?: number }
-  | { provider: "meta-ads"; connectionId: string; projectId: string; adAccountId?: string; days?: number; discover?: boolean }
+  | { provider: "meta-ads"; connectionId: string; projectId: string; adAccountId?: string; days?: number; discover?: boolean }\n  | { provider: "tiktok-ads"; connectionId: string; projectId: string; advertiserId?: string; days?: number; discover?: boolean }
   | { provider: "search-console"; connectionId: string; projectId: string; siteUrl: string; days?: number };
 
 export const Route = createFileRoute("/api/integrations/google/sync")({
@@ -61,6 +62,19 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
             return Response.json(await runMetaAdsCampaignReport({
               connectionId: body.connectionId, projectId: body.projectId, userId: auth.user.id,
               adAccountId: body.adAccountId, days: body.days,
+            }));
+          }
+
+          if (body.provider === "tiktok-ads") {
+            if (body.discover) {
+              return Response.json(await listTikTokAdvertisers({
+                connectionId: body.connectionId, projectId: body.projectId, userId: auth.user.id,
+              }));
+            }
+            if (!body.advertiserId) return Response.json({ error: "advertiser_id_required" }, { status: 400 });
+            return Response.json(await runTikTokAdsCampaignReport({
+              connectionId: body.connectionId, projectId: body.projectId, userId: auth.user.id,
+              advertiserId: body.advertiserId, days: body.days,
             }));
           }
 
@@ -111,7 +125,7 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
             error: error instanceof Error ? error.message : "sync_failed",
           }).catch(() => undefined);
           return Response.json({
-            error: "google_sync_failed",
+            error: "integration_sync_failed",
             message: error instanceof Error ? error.message : "sync_failed",
           }, { status: 502 });
         }
