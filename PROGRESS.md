@@ -698,3 +698,17 @@ Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer div
 - Estado: B2 operacional Google Ads 🟢 em código; execução externa real 🟡 até conexão OAuth/conta válida e prova de resposta do provider.
 - Vercel/CI continuam separados: não declarar release verde sem evidência observável.
 - Próximo ataque: aplicar o mesmo contrato operacional a Meta Ads e TikTok Ads, depois motor de auto-pause baseado em métricas observadas + teto diário/total + auditoria e Command Center unificado.
+
+
+## 2026-10-01 — B2 operacional: Meta Ads + TikTok Ads
+- Avanço executado sem esperar o fechamento da infraestrutura Vercel.
+- 🟢 Criado `src/services/meta-tiktok-operations.server.ts`.
+- 🟢 Meta Ads: comandos de status e orçamento de campanha, com confirmação explícita, validação de projeto/conexão e auditoria.
+- 🟢 TikTok Ads: comandos de status e orçamento, utilizando endpoints de Campaign Management v1.3.
+- 🟢 Rota `/api/integrations/media-command` agora aceita Google Ads, Meta Ads e TikTok Ads.
+- 🟢 Testes contratuais de segurança adicionados para Meta/TikTok.
+- 🟡 Criação completa de campanhas Meta/TikTok permanece para a próxima camada porque os campos obrigatórios variam por objetivo/estrutura de campanha e não devem ser inventados.
+- 🟡 Auto-pause ainda será separado em motor de decisão, para que uma leitura observada nunca seja confundida com uma autorização automática de gasto.
+- Referência oficial TikTok confirma a API de Campaign Management v1.3 com criação, atualização e alteração de status de campanhas. citeturn0search4turn0search6
+- **Regra de avanço:** bloqueios externos difíceis (OAuth, credenciais, Vercel) permanecem registrados e não interrompem a construção das camadas que podem ser fechadas em código.
+- Próximo ataque: **motor de guardrails + auto-pause + Command Center unificado**, depois criação operacional completa por canal onde os contratos oficiais estiverem comprovados.
