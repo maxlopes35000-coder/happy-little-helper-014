@@ -12,11 +12,11 @@ export type TikTokConnectionState = {
 };
 
 export type TikTokMetricsPayload = {
-  spend?: string | number | null;
-  impressions?: string | number | null;
-  clicks?: string | number | null;
-  conversions?: string | number | null;
-  conversionValue?: string | number | null;
+  spend?: string | number | null | undefined;
+  impressions?: string | number | null | undefined;
+  clicks?: string | number | null | undefined;
+  conversions?: string | number | null | undefined;
+  conversionValue?: string | number | null | undefined;
 };
 
 export type TikTokObservedMetrics = {

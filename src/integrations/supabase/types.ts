@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      ads_control_actions: {
+        Row: {
+          action: string
+          campaign_id: string | null
+          channel: string
+          created_at: string
+          evidence: Json
+          id: string
+          project_id: string
+          provider_campaign_id: string | null
+          reason: string
+          status: string
+        }
+        Insert: {
+          action: string
+          campaign_id?: string | null
+          channel: string
+          created_at?: string
+          evidence?: Json
+          id?: string
+          project_id: string
+          provider_campaign_id?: string | null
+          reason: string
+          status?: string
+        }
+        Update: {
+          action?: string
+          campaign_id?: string | null
+          channel?: string
+          created_at?: string
+          evidence?: Json
+          id?: string
+          project_id?: string
+          provider_campaign_id?: string | null
+          reason?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ads_control_actions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ads_control_actions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alerts: {
         Row: {
           created_at: string
@@ -45,6 +99,69 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "alerts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_guardrails: {
+        Row: {
+          auto_pause_on_limit: boolean
+          auto_scale_enabled: boolean
+          campaign_id: string
+          created_at: string
+          id: string
+          max_daily_budget_cents: number | null
+          max_daily_spend_cents: number | null
+          max_total_spend_cents: number | null
+          min_daily_budget_cents: number
+          project_id: string
+          scale_min_roas: number | null
+          scale_step_percent: number
+          updated_at: string
+        }
+        Insert: {
+          auto_pause_on_limit?: boolean
+          auto_scale_enabled?: boolean
+          campaign_id: string
+          created_at?: string
+          id?: string
+          max_daily_budget_cents?: number | null
+          max_daily_spend_cents?: number | null
+          max_total_spend_cents?: number | null
+          min_daily_budget_cents?: number
+          project_id: string
+          scale_min_roas?: number | null
+          scale_step_percent?: number
+          updated_at?: string
+        }
+        Update: {
+          auto_pause_on_limit?: boolean
+          auto_scale_enabled?: boolean
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          max_daily_budget_cents?: number | null
+          max_daily_spend_cents?: number | null
+          max_total_spend_cents?: number | null
+          min_daily_budget_cents?: number
+          project_id?: string
+          scale_min_roas?: number | null
+          scale_step_percent?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_guardrails_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_guardrails_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -203,6 +320,213 @@ export type Database = {
           },
         ]
       }
+      integration_audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          connection_id: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          outcome: string
+          project_id: string
+          provider_id: string
+          safe_metadata: Json
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          outcome: string
+          project_id: string
+          provider_id: string
+          safe_metadata?: Json
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          outcome?: string
+          project_id?: string
+          provider_id?: string
+          safe_metadata?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_audit_logs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_audit_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_audit_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_connections: {
+        Row: {
+          access_token_ciphertext: string
+          access_token_expires_at: string | null
+          account_name: string | null
+          created_at: string
+          created_by: string
+          id: string
+          last_error: string | null
+          last_refresh_at: string | null
+          last_sync_at: string | null
+          last_verified_at: string | null
+          metadata: Json
+          next_refresh_at: string | null
+          organization_id: string
+          project_id: string
+          provider_account_id: string
+          provider_id: string
+          refresh_attempts: number
+          refresh_token_ciphertext: string | null
+          refresh_token_expires_at: string | null
+          scopes: string[]
+          status: string
+          sync_status: string
+          token_type: string
+          updated_at: string
+        }
+        Insert: {
+          access_token_ciphertext: string
+          access_token_expires_at?: string | null
+          account_name?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          last_error?: string | null
+          last_refresh_at?: string | null
+          last_sync_at?: string | null
+          last_verified_at?: string | null
+          metadata?: Json
+          next_refresh_at?: string | null
+          organization_id: string
+          project_id: string
+          provider_account_id: string
+          provider_id: string
+          refresh_attempts?: number
+          refresh_token_ciphertext?: string | null
+          refresh_token_expires_at?: string | null
+          scopes?: string[]
+          status?: string
+          sync_status?: string
+          token_type?: string
+          updated_at?: string
+        }
+        Update: {
+          access_token_ciphertext?: string
+          access_token_expires_at?: string | null
+          account_name?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          last_error?: string | null
+          last_refresh_at?: string | null
+          last_sync_at?: string | null
+          last_verified_at?: string | null
+          metadata?: Json
+          next_refresh_at?: string | null
+          organization_id?: string
+          project_id?: string
+          provider_account_id?: string
+          provider_id?: string
+          refresh_attempts?: number
+          refresh_token_ciphertext?: string | null
+          refresh_token_expires_at?: string | null
+          scopes?: string[]
+          status?: string
+          sync_status?: string
+          token_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_connections_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_connections_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_oauth_states: {
+        Row: {
+          code_verifier_ciphertext: string | null
+          consumed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          project_id: string
+          provider_id: string
+          redirect_uri: string
+          requested_scopes: string[]
+          state_hash: string
+          user_id: string
+        }
+        Insert: {
+          code_verifier_ciphertext?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          project_id: string
+          provider_id: string
+          redirect_uri: string
+          requested_scopes?: string[]
+          state_hash: string
+          user_id: string
+        }
+        Update: {
+          code_verifier_ciphertext?: string | null
+          consumed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          project_id?: string
+          provider_id?: string
+          redirect_uri?: string
+          requested_scopes?: string[]
+          state_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_oauth_states_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integrations: {
         Row: {
           category: string
@@ -237,6 +561,153 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "integrations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_action_logs: {
+        Row: {
+          account_id: string
+          action: string
+          campaign_id: string | null
+          connection_id: string
+          created_at: string
+          created_by: string | null
+          error_code: string | null
+          id: string
+          mode: string
+          organization_id: string
+          outcome: string
+          project_id: string
+          provider_id: string
+          request_fingerprint: string | null
+          safe_metadata: Json
+        }
+        Insert: {
+          account_id: string
+          action: string
+          campaign_id?: string | null
+          connection_id: string
+          created_at?: string
+          created_by?: string | null
+          error_code?: string | null
+          id?: string
+          mode: string
+          organization_id: string
+          outcome: string
+          project_id: string
+          provider_id: string
+          request_fingerprint?: string | null
+          safe_metadata?: Json
+        }
+        Update: {
+          account_id?: string
+          action?: string
+          campaign_id?: string | null
+          connection_id?: string
+          created_at?: string
+          created_by?: string | null
+          error_code?: string | null
+          id?: string
+          mode?: string
+          organization_id?: string
+          outcome?: string
+          project_id?: string
+          provider_id?: string
+          request_fingerprint?: string | null
+          safe_metadata?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_action_logs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_action_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_control_rules: {
+        Row: {
+          account_id: string
+          connection_id: string
+          created_at: string
+          created_by: string | null
+          daily_spend_cap: number | null
+          enabled: boolean
+          id: string
+          max_cpa: number | null
+          max_cpc: number | null
+          max_daily_increase_percent: number
+          min_roas: number | null
+          organization_id: string
+          pause_on_cap: boolean
+          project_id: string
+          provider_id: string
+          require_confirmation: boolean
+          total_spend_cap: number | null
+          updated_at: string
+        }
+        Insert: {
+          account_id: string
+          connection_id: string
+          created_at?: string
+          created_by?: string | null
+          daily_spend_cap?: number | null
+          enabled?: boolean
+          id?: string
+          max_cpa?: number | null
+          max_cpc?: number | null
+          max_daily_increase_percent?: number
+          min_roas?: number | null
+          organization_id: string
+          pause_on_cap?: boolean
+          project_id: string
+          provider_id: string
+          require_confirmation?: boolean
+          total_spend_cap?: number | null
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          connection_id?: string
+          created_at?: string
+          created_by?: string | null
+          daily_spend_cap?: number | null
+          enabled?: boolean
+          id?: string
+          max_cpa?: number | null
+          max_cpc?: number | null
+          max_daily_increase_percent?: number
+          min_roas?: number | null
+          organization_id?: string
+          pause_on_cap?: boolean
+          project_id?: string
+          provider_id?: string
+          require_confirmation?: boolean
+          total_spend_cap?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_control_rules_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_control_rules_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"

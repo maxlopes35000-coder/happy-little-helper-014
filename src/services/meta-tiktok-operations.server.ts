@@ -65,10 +65,10 @@ export async function executeMediaOperation(input:{provider:Provider;connectionI
         : await post("https://business-api.tiktok.com/open_api/v1.3/campaign/update/",token,{advertiser_id:account,campaign_id:input.campaignId,budget:money(input.dailyBudget)});
       result=payload;
     }
-    await audit({...c,connectionId:input.connectionId,providerId:input.provider,accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"success",metadata:{status:input.status??null,dailyBudget:input.dailyBudget??null}});
+    await audit({...c,projectId:input.projectId,connectionId:input.connectionId,providerId:input.provider,accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"success",metadata:{status:input.status??null,dailyBudget:input.dailyBudget??null}});
     return {provider:input.provider,accountId:account,campaignId:input.campaignId,action:input.action,source:"OBSERVADO",result};
   }catch(e){
-    await audit({...c,connectionId:input.connectionId,providerId:input.provider,accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"failure",errorCode:e instanceof Error?e.message.slice(0,120):"provider_mutation_failed"});
+    await audit({...c,projectId:input.projectId,connectionId:input.connectionId,providerId:input.provider,accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"failure",errorCode:e instanceof Error?e.message.slice(0,120):"provider_mutation_failed"});
     throw e;
   }
 }

@@ -122,7 +122,7 @@ export function unifyObservedAdsMetrics(
 
 
 export function unifyCampaignMetricSnapshots(
-  snapshots: readonly Array<{
+  snapshots: ReadonlyArray<{
     channel: string;
     campaignId: string;
     providerCampaignId?: string;
