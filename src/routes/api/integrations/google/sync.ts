@@ -9,10 +9,12 @@ import {
   runSearchConsoleReport,
 } from "@/services/google-analytics-search-console.server";
 import { markIntegrationSyncResult } from "@/services/integration-accounts.server";
+import { listMetaAdAccounts, runMetaAdsCampaignReport } from "@/services/meta-ads.server";
 
 type Body =
   | { provider: "google-ads"; connectionId: string; projectId: string; customerId?: string; loginCustomerId?: string; days?: number; discover?: boolean }
   | { provider: "google-analytics"; connectionId: string; projectId: string; propertyId: string; days?: number }
+  | { provider: "meta-ads"; connectionId: string; projectId: string; adAccountId?: string; days?: number; discover?: boolean }
   | { provider: "search-console"; connectionId: string; projectId: string; siteUrl: string; days?: number };
 
 export const Route = createFileRoute("/api/integrations/google/sync")({
@@ -49,6 +51,19 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
         }
 
         try {
+          if (body.provider === "meta-ads") {
+            if (body.discover) {
+              return Response.json(await listMetaAdAccounts({
+                connectionId: body.connectionId, projectId: body.projectId, userId: auth.user.id,
+              }));
+            }
+            if (!body.adAccountId) return Response.json({ error: "ad_account_id_required" }, { status: 400 });
+            return Response.json(await runMetaAdsCampaignReport({
+              connectionId: body.connectionId, projectId: body.projectId, userId: auth.user.id,
+              adAccountId: body.adAccountId, days: body.days,
+            }));
+          }
+
           if (body.provider === "google-ads") {
             const loginCustomerId = body.loginCustomerId ?? process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID;
             if (body.discover) {
