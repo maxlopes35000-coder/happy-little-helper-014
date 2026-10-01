@@ -380,3 +380,10 @@ Completar o ciclo de sincronização persistida e auditoria operacional do TikTo
 1. Obter evidência do gate técnico do commit `dcdf672c4dee59810c609bdde31b73ec41cdb1bb`.
 2. Se verde, fechar B2.4 e iniciar B2.5 — Tracking/Atribuição consolidando CPC, CPA, ROAS, impressões, cliques, conversões e receita observada entre providers.
 3. Em paralelo, manter o bloqueio de publicação separado: o Railway ainda precisa de acesso GitHub ao repositório privado e o Vercel continua com falha de provisionamento; nenhum endereço será declarado publicado sem verificação.
+
+## 2026-10-01 — Auditoria final: evidência mais recente por área
+- Corrigida a decisão da auditoria final para consolidar resultados duplicados por área usando somente o registro com `observedAt` mais recente.
+- Um resultado histórico `blocked` ou `fail` não permanece bloqueando a operação quando existe uma evidência posterior `pass` para a mesma área.
+- A regra de release continua conservadora: áreas sem evidência atual continuam incompletas e qualquer estado atual `fail` ou `blocked` mantém a auditoria bloqueada.
+- A alteração é isolada no serviço de auditoria e não transforma implementação, mock ou documentação em evidência de produção.
+- B2.4 continua 🟡 até haver gate técnico observável e evidência de execução externa; o próximo avanço permanece B2.5 após esse fechamento.

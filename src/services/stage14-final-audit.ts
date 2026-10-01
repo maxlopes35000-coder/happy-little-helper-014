@@ -27,18 +27,35 @@ export type FinalAuditResult = {
   detail?: string;
 };
 
+function latestResultByArea(
+  results: readonly FinalAuditResult[],
+): Map<FinalAuditArea, FinalAuditResult> {
+  const latest = new Map<FinalAuditArea, FinalAuditResult>();
+
+  for (const result of results) {
+    const current = latest.get(result.area);
+    if (!current || result.observedAt >= current.observedAt) {
+      latest.set(result.area, result);
+    }
+  }
+
+  return latest;
+}
+
 export function isFinalAuditComplete(results: readonly FinalAuditResult[]): boolean {
-  return FINAL_AUDIT_AREAS.every((area) =>
-    results.some((result) => result.area === area && result.status === "pass"),
-  );
+  const latest = latestResultByArea(results);
+  return FINAL_AUDIT_AREAS.every((area) => latest.get(area)?.status === "pass");
 }
 
 export function summarizeFinalAudit(results: readonly FinalAuditResult[]) {
+  const latest = latestResultByArea(results);
+  const currentResults = Array.from(latest.values());
+
   return {
-    passed: FINAL_AUDIT_AREAS.filter((area) => results.some((r) => r.area === area && r.status === "pass")),
-    failed: results.filter((r) => r.status === "fail").map((r) => r.area),
-    blocked: results.filter((r) => r.status === "blocked").map((r) => r.area),
-    missing: FINAL_AUDIT_AREAS.filter((area) => !results.some((r) => r.area === area)),
+    passed: FINAL_AUDIT_AREAS.filter((area) => latest.get(area)?.status === "pass"),
+    failed: currentResults.filter((result) => result.status === "fail").map((result) => result.area),
+    blocked: currentResults.filter((result) => result.status === "blocked").map((result) => result.area),
+    missing: FINAL_AUDIT_AREAS.filter((area) => !latest.has(area)),
     complete: isFinalAuditComplete(results),
   };
 }
