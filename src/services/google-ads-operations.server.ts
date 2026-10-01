@@ -62,8 +62,10 @@ async function guardrail(input:{projectId:string;providerId:string;accountId:str
 export async function previewGoogleAdsMutation(input:{connectionId:string;projectId:string;userId:string;customerId:string;action:Action;campaignId?:string;name?:string;status?:"ENABLED"|"PAUSED";dailyBudget?:number;loginCustomerId?:string;guardrails?:MediaGuardrails;}) {
   const ctx=await projectContext(input.projectId,input.userId); const account=customerId(input.customerId); await connectionContext(input.connectionId,input.projectId,"google-ads");
   if(input.action==="create_campaign"&&!input.name?.trim()) throw new Error("campaign_name_required");
-  if(input.action!=="create_campaign"&&input.action!=="set_status"&&!input.campaignId) throw new Error("campaign_id_required");
+  if(input.action!=="create_campaign"&&!input.campaignId) throw new Error("campaign_id_required");
   if((input.action==="create_campaign"||input.action==="set_budget")&&input.dailyBudget==null) throw new Error("daily_budget_required");
+  if(input.action==="update_campaign"&&!input.name?.trim()&&!input.status&&input.dailyBudget==null) throw new Error("campaign_update_fields_required");
+  if(input.action==="update_campaign"&&!input.name?.trim()&&!input.status&&input.dailyBudget==null) throw new Error("campaign_update_fields_required");
   if(input.dailyBudget!=null) await guardrail({projectId:input.projectId,providerId:"google-ads",accountId:account,dailyBudget:positiveMoney(input.dailyBudget,"daily_budget_invalid")});
   const plan={provider:"google-ads",accountId:account,action:input.action,campaignId:input.campaignId??null,name:input.name?.trim()??null,status:input.status??(input.action==="create_campaign"?"PAUSED":null),dailyBudget:input.dailyBudget==null?null:positiveMoney(input.dailyBudget,"daily_budget_invalid"),requiresConfirmation:input.guardrails?.requireConfirmation!==false,source:"DEMONSTRAÇÃO"};
   await logAction({...ctx,connectionId:input.connectionId,providerId:"google-ads",accountId:account,campaignId:input.campaignId,action:input.action,mode:"preview",outcome:"dry_run",metadata:plan});
