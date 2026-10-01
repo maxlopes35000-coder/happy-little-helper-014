@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { listTikTokAdvertisers, runTikTokAdsCampaignReport } from "./tiktok-ads.server";
 
 describe("TikTok Ads B3.11 contract", () => {
-  it("uses the official Marketing API v1.3 reporting surface", async () => {
-    const source = await import("./tiktok-ads.server?contract");
-    expect(source).toBeDefined();
+  it("exports advertiser discovery and campaign reporting adapters", () => {
+    expect(listTikTokAdvertisers).toBeTypeOf("function");
+    expect(runTikTokAdsCampaignReport).toBeTypeOf("function");
   });
 
-  it("validates advertiser ids conservatively", async () => {
-    const source = await import("./tiktok-ads.server?contract");
-    expect(source.runTikTokAdsCampaignReport).toBeTypeOf("function");
+  it("does not accept a malformed advertiser id before provider access", async () => {
+    await expect(runTikTokAdsCampaignReport({
+      connectionId: "test",
+      projectId: "test",
+      userId: "test",
+      advertiserId: "abc",
+    })).rejects.toThrow("invalid_tiktok_advertiser_id");
   });
 });
