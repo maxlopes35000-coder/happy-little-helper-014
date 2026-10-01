@@ -359,3 +359,24 @@ Foi concluída uma rodada adicional de auditoria da interface pública para remo
 
 ### Próximo passo exato B2.4
 Completar o ciclo de sincronização persistida e auditoria operacional do TikTok Ads, depois obter evidência de typecheck, testes, build e lint antes de declarar o bloco fechado.
+
+## 2026-10-01 — B2.4 TikTok / guardrails — auditoria real do HEAD
+- O HEAD atual avançou além do registro anterior: commits recentes cobrem runtime TikTok, criação inicialmente pausada, paginação de métricas, conversões de pagamento, bloqueio de anunciante divergente e correção do fechamento do runtime Google.
+- Auditoria do código confirmou que o provider TikTok já possui contrato, readiness fail-closed, sincronização paginada, métricas observadas, criação pausada, atualização de orçamento/status e testes dedicados.
+- Identificada e corrigida uma lacuna operacional: a rota manual de controle de anúncios podia avaliar escala sem consultar o limite diário de escalas que já era respeitado pelo cron. Agora `src/routes/api/ads/command.ts` consulta `ads_control_actions` do dia e impede nova escala manual após a primeira. Commit: `dcdf672c4dee59810c609bdde31b73ec41cdb1bb`.
+- Nenhuma credencial foi adicionada e nenhuma conexão externa foi marcada como ativa sem evidência.
+- CI do HEAD continua sem evidência observável pelo conector disponível; portanto o gate permanece 🟡 até typecheck, testes, build e lint serem comprovados.
+
+### Status B2.4 após auditoria
+- Contrato TikTok: 🟢 em código/teste.
+- Métricas + paginação: 🟢 em código/teste.
+- Criação pausada/status/orçamento: 🟢 em código/teste.
+- Isolamento por advertiser: 🟢 em código/teste.
+- Guardrail de escala manual/automático: 🟢 regra reforçada no caminho manual; gate de execução externa real ainda 🟡.
+- OAuth/conta TikTok real: 🟡 não verificado sem credenciais/resposta real.
+- CI/release/deploy: 🟡 sem evidência verde no HEAD.
+
+### Próximo passo exato
+1. Obter evidência do gate técnico do commit `dcdf672c4dee59810c609bdde31b73ec41cdb1bb`.
+2. Se verde, fechar B2.4 e iniciar B2.5 — Tracking/Atribuição consolidando CPC, CPA, ROAS, impressões, cliques, conversões e receita observada entre providers.
+3. Em paralelo, manter o bloqueio de publicação separado: o Railway ainda precisa de acesso GitHub ao repositório privado e o Vercel continua com falha de provisionamento; nenhum endereço será declarado publicado sem verificação.
