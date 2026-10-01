@@ -57,7 +57,7 @@ function IntegrationsPage() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [googleTarget, setGoogleTarget] = useState("");
   const [googleAdsTarget, setGoogleAdsTarget] = useState("");
-  const [metaAdsTarget, setMetaAdsTarget] = useState("");
+  const [metaAdsTarget, setMetaAdsTarget] = useState("");\n  const [tiktokAdsTarget, setTiktokAdsTarget] = useState("");
   const [syncLoading, setSyncLoading] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -163,6 +163,33 @@ function IntegrationsPage() {
       await refreshReadiness(); await refreshAudit(selectedItem.id);
     } catch (cause) {
       setSyncMessage(cause instanceof Error ? cause.message : "Sincronização Meta falhou.");
+    } finally { setSyncLoading(false); }
+  };
+
+  const syncTikTokAds = async () => {
+    if (!projectId || !selectedItem?.connectionId || !tiktokAdsTarget.trim()) return;
+    setSyncLoading(true); setSyncMessage(null);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Sessão autenticada necessária.");
+      const response = await fetch("/api/integrations/google/sync", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider: "tiktok-ads",
+          connectionId: selectedItem.connectionId,
+          projectId,
+          advertiserId: tiktokAdsTarget.trim(),
+          days: 7,
+        }),
+      });
+      const payload = await response.json().catch(() => ({})) as { error?: string; message?: string; rows?: unknown[] };
+      if (!response.ok) throw new Error(payload.message ?? payload.error ?? "Sincronização TikTok falhou.");
+      setSyncMessage(`OBSERVADO: ${payload.rows?.length ?? 0} linhas retornadas pelo TikTok Ads.`);
+      await refreshReadiness(); await refreshAudit(selectedItem.id);
+    } catch (cause) {
+      setSyncMessage(cause instanceof Error ? cause.message : "Sincronização TikTok falhou.");
     } finally { setSyncLoading(false); }
   };
 
@@ -280,6 +307,18 @@ function IntegrationsPage() {
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input value={metaAdsTarget} onChange={(event) => setMetaAdsTarget(event.target.value)} placeholder="Ex.: 123456789012345" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-400/40" />
                   <button type="button" onClick={() => void syncMetaAds()} disabled={syncLoading || !metaAdsTarget.trim()} className="min-h-10 rounded-lg border border-cyan-400/30 px-4 text-xs text-cyan-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
+                </div>
+                {syncMessage && <p className="mt-2 text-xs text-slate-400">{syncMessage}</p>}
+              </div>
+            )}
+
+            {selectedItem.id === "tiktok-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
+              <div className="mt-5 rounded-xl border border-cyan-400/15 bg-cyan-500/[.03] p-4">
+                <p className="text-xs font-semibold tracking-[.14em] text-cyan-300">SYNC REAL · SOMENTE LEITURA</p>
+                <p className="mt-1 text-xs text-slate-500">Informe o Advertiser ID autorizado no TikTok for Business.</p>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <input value={tiktokAdsTarget} onChange={(event) => setTiktokAdsTarget(event.target.value)} placeholder="Ex.: 1234567890123456789" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-400/40" />
+                  <button type="button" onClick={() => void syncTikTokAds()} disabled={syncLoading || !tiktokAdsTarget.trim()} className="min-h-10 rounded-lg border border-cyan-400/30 px-4 text-xs text-cyan-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
                 </div>
                 {syncMessage && <p className="mt-2 text-xs text-slate-400">{syncMessage}</p>}
               </div>
