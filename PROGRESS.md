@@ -651,3 +651,28 @@ B3.10 — Meta Ads real: adapter server-side de contas/campanhas/métricas + syn
 
 ### Próximo ataque
 Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer divergência entre registry e implementação, e então avançar para a próxima camada operacional de mídia sem marcar como real aquilo que ainda depende de credenciais externas.
+
+
+## 2026-10-01 — B3.12: fechamento técnico do trio Ads + normalização inteligente
+- 🔧 Auditoria cruzada encontrou e corrigiu um erro de sintaxe na união de tipos da rota compartilhada de sync.
+- 🔧 Auditoria dos três adapters confirmou uso do vault server-side com project/user context em Meta, Google Ads e TikTok.
+- 🔧 TikTok: removido helper de POST não utilizado e alinhado o acesso ao token/lifecycle.
+- 🟢 Criado `src/services/ads-metrics-normalizer.ts`: normalização única de spend, impressions, clicks, conversions, CPC, CPA e CTR.
+- 🟢 ROAS só é calculado quando existe receita observada; sem receita, permanece `null` para impedir ROAS inventado.
+- 🟢 Adicionado teste contratual da normalização e comportamento fail-closed para números inválidos.
+- 🟢 Registry de integrações e descrições dos três canais foram ajustados para refletir exatamente o escopo atual: leitura + sincronização.
+- 🟡 Escrita/criação/edição/pausa externa continua deliberadamente fora desta camada e será executada no B2 operacional com guardrails e confirmação explícita.
+- 🟡 CI/build/deploy: ainda sem nova evidência verde da Vercel; histórico observado continua com `Resource provisioning failed`. Não marcar release como pronto sem novo deployment `READY`.
+
+### B3.12 — status
+- Meta Ads read/sync: 🟢
+- Google Ads read/sync: 🟢
+- TikTok Ads read/sync: 🟢
+- Normalização CPC/CPA/CTR: 🟢
+- ROAS baseado em receita observada: 🟢
+- Segurança de tokens/project isolation: 🟢 em código
+- Criação/edição/pausa de campanhas: 🟡 próximo bloco operacional
+- CI/release/deploy: 🟡 bloqueado por evidência de infraestrutura externa
+
+### Próximo ataque
+**B2 operacional de mídia:** transformar a camada de leitura em comando real e seguro — criação/edição/status/orçamento por canal, teto diário/total, pausa automática, auditoria de cada mutação e Command Center unificado. Nenhuma ação externa será tratada como concluída sem confirmação/evidência real.
