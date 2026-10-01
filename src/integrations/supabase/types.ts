@@ -320,6 +320,67 @@ export type Database = {
           },
         ]
       }
+      integration_audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          connection_id: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          outcome: string
+          project_id: string
+          provider_id: string
+          safe_metadata: Json
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          outcome: string
+          project_id: string
+          provider_id: string
+          safe_metadata?: Json
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          outcome?: string
+          project_id?: string
+          provider_id?: string
+          safe_metadata?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_audit_logs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_audit_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_audit_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_connections: {
         Row: {
           access_token_ciphertext: string
@@ -329,16 +390,21 @@ export type Database = {
           created_by: string
           id: string
           last_error: string | null
+          last_refresh_at: string | null
+          last_sync_at: string | null
           last_verified_at: string | null
           metadata: Json
+          next_refresh_at: string | null
           organization_id: string
           project_id: string
           provider_account_id: string
           provider_id: string
+          refresh_attempts: number
           refresh_token_ciphertext: string | null
           refresh_token_expires_at: string | null
           scopes: string[]
           status: string
+          sync_status: string
           token_type: string
           updated_at: string
         }
@@ -350,16 +416,21 @@ export type Database = {
           created_by: string
           id?: string
           last_error?: string | null
+          last_refresh_at?: string | null
+          last_sync_at?: string | null
           last_verified_at?: string | null
           metadata?: Json
+          next_refresh_at?: string | null
           organization_id: string
           project_id: string
           provider_account_id: string
           provider_id: string
+          refresh_attempts?: number
           refresh_token_ciphertext?: string | null
           refresh_token_expires_at?: string | null
           scopes?: string[]
           status?: string
+          sync_status?: string
           token_type?: string
           updated_at?: string
         }
@@ -371,16 +442,21 @@ export type Database = {
           created_by?: string
           id?: string
           last_error?: string | null
+          last_refresh_at?: string | null
+          last_sync_at?: string | null
           last_verified_at?: string | null
           metadata?: Json
+          next_refresh_at?: string | null
           organization_id?: string
           project_id?: string
           provider_account_id?: string
           provider_id?: string
+          refresh_attempts?: number
           refresh_token_ciphertext?: string | null
           refresh_token_expires_at?: string | null
           scopes?: string[]
           status?: string
+          sync_status?: string
           token_type?: string
           updated_at?: string
         }
