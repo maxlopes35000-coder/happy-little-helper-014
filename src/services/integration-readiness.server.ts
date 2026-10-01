@@ -16,6 +16,9 @@ export type IntegrationReadiness = {
   syncStatus?: string;
   lastSyncAt?: string;
   scopes?: readonly string[];
+  connectionId?: string;
+  providerAccountId?: string;
+  accountName?: string;
 };
 
 function safeReason(input: unknown): string | undefined {
@@ -105,6 +108,9 @@ export async function getIntegrationReadiness(projectId?: string): Promise<Integ
         source: "integration-connections",
         reason: connection.last_error ? safeReason(new Error(String(connection.last_error))) : current.reason,
         syncStatus: connection.sync_status,
+        connectionId: String(connection.id),
+        providerAccountId: String(connection.provider_account_id ?? ""),
+        accountName: typeof connection.account_name === "string" ? connection.account_name : undefined,
         lastSyncAt: connection.last_sync_at ?? undefined,
         scopes: Array.isArray(connection.scopes) ? connection.scopes : undefined,
       });
