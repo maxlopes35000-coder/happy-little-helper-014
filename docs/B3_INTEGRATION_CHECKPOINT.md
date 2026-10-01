@@ -82,3 +82,12 @@ B3.4 — refresh/expiração: refresh server-side, rotação segura de refresh t
 - UI mostra CONECTADO/CONFIGURADO/NÃO CONECTADO/ERRO/EM BREVE, sincronização, último sync, escopos e auditoria recente.
 - OAuth pode entregar a URL oficial em modo JSON para o frontend autenticado iniciar o fluxo sem transportar client secret.
 - Regra de verdade permanece ativa: implementação não é conexão externa.
+
+
+## B3.8 — Google Analytics + Search Console
+- Implementados adapters server-only para GA4 Data API e Search Console Search Analytics API.
+- Ambos usam `getStoredAccessToken`, portanto passam pelo vault/refresh/permissionamento central.
+- Endpoint autenticado: `POST /api/integrations/google/sync`.
+- GA4 exige Property ID; Search Console exige URL exata da propriedade verificada.
+- Somente leitura nesta etapa; resultados são marcados como `OBSERVADO`.
+- Sync bem-sucedido/falho alimenta a saúde e auditoria B3.
