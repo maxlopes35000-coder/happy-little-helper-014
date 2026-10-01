@@ -13,6 +13,9 @@ type ReadinessItem = IntegrationDefinition & {
   syncStatus?: string;
   lastSyncAt?: string;
   scopes?: readonly string[];
+  connectionId?: string;
+  providerAccountId?: string;
+  accountName?: string;
 };
 
 type AuditLog = {
@@ -52,6 +55,9 @@ function IntegrationsPage() {
   const [audit, setAudit] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [auditLoading, setAuditLoading] = useState(false);
+  const [googleTarget, setGoogleTarget] = useState("");
+  const [syncLoading, setSyncLoading] = useState(false);
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refreshReadiness = useCallback(async () => {
@@ -108,6 +114,34 @@ function IntegrationsPage() {
   const connected = effective.filter((integration) => integration.status === "connected").length;
   const configured = effective.filter((integration) => integration.status === "configured").length;
   const selectedItem = selected ? effective.find((item) => item.id === selected) : undefined;
+
+  const syncGoogle = async () => {
+    if (!projectId || !selectedItem?.connectionId || !googleTarget.trim()) return;
+    setSyncLoading(true);
+    setSyncMessage(null);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Sessão autenticada necessária.");
+      const body = selectedItem.id === "google-analytics"
+        ? { provider: "google-analytics" as const, connectionId: selectedItem.connectionId, projectId, propertyId: googleTarget.trim(), days: 7 }
+        : { provider: "search-console" as const, connectionId: selectedItem.connectionId, projectId, siteUrl: googleTarget.trim(), days: 7 };
+      const response = await fetch("/api/integrations/google/sync", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const payload = await response.json().catch(() => ({})) as { error?: string; message?: string; rows?: unknown[] };
+      if (!response.ok) throw new Error(payload.message ?? payload.error ?? "Sincronização falhou.");
+      setSyncMessage(`OBSERVADO: ${payload.rows?.length ?? 0} linhas retornadas pelo provider.`);
+      await refreshReadiness();
+      await refreshAudit(selectedItem.id);
+    } catch (cause) {
+      setSyncMessage(cause instanceof Error ? cause.message : "Sincronização falhou.");
+    } finally {
+      setSyncLoading(false);
+    }
+  };
 
   const connect = async (providerId: string) => {
     if (!projectId) return;
@@ -185,6 +219,17 @@ function IntegrationsPage() {
               <Info label="Último sync" value={selectedItem.lastSyncAt ? new Date(selectedItem.lastSyncAt).toLocaleString("pt-BR") : "—"} />
               <Info label="Origem" value={selectedItem.source === "integration-connections" ? "OBSERVADO" : selectedItem.source.toUpperCase()} />
             </div>
+            {(selectedItem.id === "google-analytics" || selectedItem.id === "search-console") && selectedItem.status === "connected" && selectedItem.connectionId && (
+              <div className="mt-5 rounded-xl border border-cyan-400/15 bg-cyan-500/[.03] p-4">
+                <p className="text-xs font-semibold tracking-[.14em] text-cyan-300">SYNC REAL · SOMENTE LEITURA</p>
+                <p className="mt-1 text-xs text-slate-500">{selectedItem.id === "google-analytics" ? "Informe o Property ID do GA4." : "Informe a URL exata da propriedade verificada no Search Console."}</p>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <input value={googleTarget} onChange={(event) => setGoogleTarget(event.target.value)} placeholder={selectedItem.id === "google-analytics" ? "Ex.: 123456789" : "https://www.exemplo.com/"} className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-400/40" />
+                  <button type="button" onClick={() => void syncGoogle()} disabled={syncLoading || !googleTarget.trim()} className="min-h-10 rounded-lg border border-cyan-400/30 px-4 text-xs text-cyan-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
+                </div>
+                {syncMessage && <p className="mt-2 text-xs text-slate-400">{syncMessage}</p>}
+              </div>
+            )}
             {selectedItem.scopes?.length ? <div className="mt-4"><p className="text-xs text-slate-500">ESCOPOS CONCEDIDOS</p><div className="mt-2 flex flex-wrap gap-1.5">{selectedItem.scopes.map((scope) => <span key={scope} className="rounded-md border border-cyan-400/10 px-2 py-1 text-[10px] text-cyan-200">{scope}</span>)}</div></div> : null}
             <div className="mt-5">
               <p className="text-xs text-slate-500">AUDITORIA RECENTE</p>
