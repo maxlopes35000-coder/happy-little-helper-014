@@ -425,3 +425,32 @@ Conectar `unifiedMetrics`, `freshness`, saúde dos providers e falhas parciais �
 - Conexões externas reais: 🟡 até credenciais válidas + respostas reais de Meta/Google/TikTok.
 - B2 como escopo funcional: 🟢 implementado; fechamento formal de release permanece condicionado ao gate técnico/infra.
 - Próximo bloco funcional: B3, somente após registrar o gate de B2 e manter a trava de produção separada.
+
+
+## 2026-10-01 — B3 avanço extremo: Central de Integrações operacionalizada
+- Releitura do `PROGRESS.md` realizada antes da rodada.
+- B3.1 já possuía registry central e Central de Integrações reconstruída; nesta rodada a camada operacional foi conectada ao código real.
+- Criado `src/services/integration-readiness.server.ts` para consolidar readiness server-side sem expor segredos.
+- Meta Ads, Google Ads e TikTok Ads reutilizam os probes oficiais já existentes no código; Stripe e Mercado Pago reutilizam o registry/readiness dos adapters de pagamento.
+- Criado `src/routes/api/integrations/readiness.ts`, que devolve estado OBSERVADO, timestamp, resumo e detalhes seguros por provider.
+- A Central `src/routes/integrations.tsx` passou a buscar o endpoint, mostrar conectadas/configuradas, última verificação, erro seguro e ação manual de nova verificação.
+- Criado teste inicial `src/services/integration-readiness.server.test.ts` cobrindo fail-closed, presença do catálogo e não exposição de credenciais.
+- Criado `docs/B3_INTEGRATION_CHECKPOINT.md` para preservar o ponto exato entre conversas e orientar a próxima execução.
+
+### Status B3 — rodada atual
+- Registry: 🟢
+- Central navegável: 🟢 em código
+- Readiness server-side: 🟢 implementado em código
+- Ads Meta/Google/TikTok: 🟢 probe reutilizado; conexão real depende de credenciais e resposta externa
+- Stripe/Mercado Pago: 🟢 probe reutilizado; conexão real depende de credenciais e resposta externa
+- GA/Search Console: 🟡 catálogo, OAuth/probe ainda pendentes
+- Shopify/WooCommerce/Hotmart/Kiwify: 🟡 implementação de verificação externa ainda incompleta
+- Microsoft Ads: 🟡 EM BREVE
+- OAuth lifecycle/scopes/refresh: 🟡
+- Sync agendado: 🟡
+- Logs/auditoria de integração: 🟡
+- Webhooks por provider: 🟡, com infraestrutura parcial já existente em pagamentos
+- CI/build/deploy: 🟡 sem evidência atual suficiente para declarar verde
+
+### Próximo passo exato B3
+Implementar o contrato central de contas/conexões + scopes e o lifecycle OAuth server-side, depois logs de integração e sincronização/última atualização. Em seguida ligar GA/Search Console e os demais providers ao mesmo contrato. Não declarar B3 🟢 enquanto esses critérios não tiverem evidência real.
