@@ -1,14 +1,22 @@
 import type { CampaignDataProvider, CampaignMetricSnapshot } from "./campaign-data-provider";
-import { persistCampaignMetrics, type DailyMetricStore } from "./daily-metrics-persistence";
+import {
+  persistCampaignMetrics,
+  summarizeMetricFreshness,
+  type DailyMetricStore,
+  type MetricFreshnessSummary,
+} from "./daily-metrics-persistence";
 import { syncCampaignProviders } from "./campaign-data-provider";
 import {
   unifyObservedAdsMetrics,
   type UnifiedAdsMetrics,
 } from "./ads-metrics-unification";
 
+export const DEFAULT_METRIC_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 export type DailyMetricsSyncResult = {
   snapshots: CampaignMetricSnapshot[];
   unifiedMetrics: UnifiedAdsMetrics;
+  freshness: MetricFreshnessSummary;
   persisted: number;
   failed: number;
   rejectedSnapshots: number;
@@ -48,6 +56,7 @@ export async function syncAndPersistDailyMetrics(
   return {
     snapshots: synced.snapshots,
     unifiedMetrics: toUnifiedMetrics(synced.snapshots),
+    freshness: summarizeMetricFreshness(synced.snapshots, DEFAULT_METRIC_MAX_AGE_MS),
     ...persistedResult,
     rejectedSnapshots: synced.rejectedSnapshots,
     partialFailure: synced.partialFailure || persistedResult.failed > 0,

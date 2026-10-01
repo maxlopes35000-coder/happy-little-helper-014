@@ -396,5 +396,12 @@ Completar o ciclo de sincronização persistida e auditoria operacional do TikTo
 - Adicionados testes unitários para agregação entre providers, ausência de dados e rejeição de payload inconsistente.
 - B2.5 permanece 🟡: o contrato determinístico está implementado, mas ainda falta conectá-lo ao pipeline persistido de sincronização e à tela consolidada de mídia, além de obter evidência de CI e execução externa.
 
+## 2026-10-01 — B2.5: sincronização observada e atualidade operacional
+- O contrato unificado de métricas foi conectado ao fluxo existente de sincronização e persistência de campanhas.
+- O resultado de `syncAndPersistDailyMetrics` agora expõe métricas consolidadas com origem OBSERVADO e um resumo de atualidade dos snapshots.
+- Snapshots são classificados como frescos ou obsoletos usando uma janela operacional de 24 horas; nenhum dado é alterado, estimado ou preenchido artificialmente.
+- Falhas parciais de provider e persistência continuam explícitas no resultado do runtime.
+- B2.5 permanece 🟡: ainda falta conectar o resultado à visão consolidada de mídia e obter evidência real dos gates typecheck, testes, build e lint, além da execução externa dos providers.
+
 ## Próximo passo exato
-Conectar o contrato unificado ao fluxo existente de sincronização de campanhas sem fabricar dados, preservar a origem OBSERVADO e adicionar cobertura de integração no runtime. Depois atualizar a visão consolidada de mídia e executar o gate typecheck → testes → build → lint.
+Conectar `unifiedMetrics`, `freshness`, saúde dos providers e falhas parciais à visão consolidada de mídia. Depois executar o gate typecheck → testes → build → lint e registrar somente evidências reais.
