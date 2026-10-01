@@ -25,25 +25,12 @@ async function tiktokGet(path: string, token: string, params: Record<string, str
   return payload;
 }
 
-async function tiktokPost(path: string, token: string, body: Json) {
-  const response = await fetch(BASE + path, {
-    method: "POST",
-    headers: { "Access-Token": token, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const payload = record(await response.json().catch(() => null));
-  if (!response.ok || Number(payload.code ?? 0) !== 0) {
-    throw new Error(`tiktok_api_failed:${response.status}:${String(payload.message ?? "unknown").slice(0, 120)}`);
-  }
-  return payload;
-}
-
 export async function listTikTokAdvertisers(input: {
   connectionId: string;
   projectId: string;
   userId: string;
 }) {
-  const token = await getStoredAccessToken(input.connectionId);
+  const token = await getStoredAccessToken(input.connectionId, input.projectId, input.userId);
   const payload = await tiktokGet("/oauth2/advertiser/get/", token, {
     app_id: process.env.TIKTOK_CLIENT_KEY?.trim() ?? "",
     secret: process.env.TIKTOK_CLIENT_SECRET?.trim() ?? "",
@@ -79,7 +66,7 @@ export async function runTikTokAdsCampaignReport(input: {
   const start = new Date(end);
   start.setUTCDate(start.getUTCDate() - days + 1);
   const fmt = (d: Date) => d.toISOString().slice(0, 10);
-  const token = await getStoredAccessToken(input.connectionId);
+  const token = await getStoredAccessToken(input.connectionId, input.projectId, input.userId);
 
   const payload = await tiktokGet("/report/integrated/get/", token, {
     advertiser_id: advertiserId,
