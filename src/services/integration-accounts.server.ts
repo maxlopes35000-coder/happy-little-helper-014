@@ -198,19 +198,27 @@ export async function beginOAuth(input: {
     expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
   });
 
-  const authorizationEndpoint = config.id === "tiktok-ads"\n    ? requiredEnv("TIKTOK_ADVERTISER_AUTH_URL")\n    : config.authorizationEndpoint;\n  const url = new URL(authorizationEndpoint);
+  const authorizationEndpoint = config.id === "tiktok-ads"
+    ? requiredEnv("TIKTOK_ADVERTISER_AUTH_URL")
+    : config.authorizationEndpoint;
+  const url = new URL(authorizationEndpoint);
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("redirect_uri", input.redirectUri);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("state", state);
-  if (!(config.id === "tiktok-ads" && process.env.TIKTOK_ADVERTISER_AUTH_URL)) {\n    url.searchParams.set("scope", scopes.join(config.scopeSeparator));\n  }
+  if (!(config.id === "tiktok-ads" && process.env.TIKTOK_ADVERTISER_AUTH_URL)) {
+    url.searchParams.set("scope", scopes.join(config.scopeSeparator));
+  }
 
   if (config.id.startsWith("google-")) {
     url.searchParams.set("access_type", "offline");
     url.searchParams.set("include_granted_scopes", "true");
     url.searchParams.set("prompt", "consent");
   }
-  if (config.id === "tiktok-ads") {\n    url.searchParams.set("client_id", clientId);\n    url.searchParams.set("response_type", "code");\n  }
+  if (config.id === "tiktok-ads") {
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("response_type", "code");
+  }
 
   return { authorizationUrl: url.toString(), organizationId, scopes };
 }
