@@ -468,3 +468,39 @@ Conectar `unifiedMetrics`, `freshness`, saúde dos providers e falhas parciais �
 
 ### Próximo passo exato B3
 Implementar o contrato central de contas/conexões + scopes e o lifecycle OAuth server-side, depois logs de integração e sincronização/última atualização. Em seguida ligar GA/Search Console e os demais providers ao mesmo contrato. Não declarar B3 🟢 enquanto esses critérios não tiverem evidência real.
+
+## 2026-10-01 — B3.3: motor central de contas/OAuth/scopes implementado
+- Criada migration `drizzle/migrations/0016_ninja_integration_accounts.sql` com `integration_connections` e `integration_oauth_states`, isolando estado OAuth e conexões por projeto/organização.
+- Criado `src/services/integration-accounts.server.ts` como motor central:
+  - catálogo de providers OAuth;
+  - escopos explícitos e override server-side controlado;
+  - state aleatório com hash persistido e expiração de 10 minutos;
+  - autorização condicionada a Owner/Admin/Manager do projeto;
+  - troca de code por tokens exclusivamente no servidor;
+  - tokens de acesso/refresh criptografados em repouso com AES-256-GCM;
+  - nenhum segredo retornado pelos DTOs;
+  - identidade de conta, scopes concedidos e expiração persistidos;
+  - desconexão revoga a conexão e destrói os tokens utilizáveis.
+- Criadas rotas:
+  - `/api/integrations/oauth/start` para iniciar o fluxo autenticado;
+  - `/api/integrations/oauth/callback` para validar state e concluir a troca;
+  - `/api/integrations/connections` para listar/desconectar conexões de projeto.
+- Providers centrais cobertos: Meta Ads, Google Ads, Google Analytics, Search Console e TikTok.
+- Google usa OAuth offline + autorização incremental; Google Ads usa o escopo oficial `https://www.googleapis.com/auth/adwords`. Meta usa `ads_read` + `ads_management`. TikTok usa o endpoint OAuth v2 atual e permite override server-side de scopes.
+- Criado `src/services/integration-accounts.server.test.ts` cobrindo hash do state, contrato de scopes e ausência de client secret na URL.
+- Atualizado `.env.example` com variáveis server-only e chave de criptografia; nenhum segredo real foi adicionado.
+- Regra de verdade preservada: implementação do fluxo não equivale a conexão externa real; conexão só pode ser tratada como real após autorização/probe efetivos.
+
+### Status B3.3
+- Contrato central de contas/conexões: 🟢 em código.
+- OAuth state/anti-CSRF: 🟢 em código/teste.
+- Scopes explícitos: 🟢 em código/teste.
+- Tokens server-side + criptografia em repouso: 🟢 em código.
+- Rotas start/callback/list/disconnect: 🟢 em código.
+- Providers OAuth reais: 🟡 — fluxo preparado, mas credenciais/redirect URIs e consentimento externo ainda não foram executados.
+- Refresh automático: 🟡 — armazenamento e expiração existem; execução do refresh fica para B3.4.
+- Logs/auditoria: 🟡 — permanece B3.5.
+- CI/release/deploy: 🟡 — ainda exige evidência observável no HEAD.
+
+### Próximo passo exato
+Executar o gate técnico do HEAD. Se houver erro, corrigir somente o primeiro erro real. Com o gate verde, iniciar **B3.4 — refresh/expiração**, reutilizando o mesmo vault e contrato de scopes; não marcar B3 inteiro como 🟢 antes de B3.4/B3.5/B3.6.
