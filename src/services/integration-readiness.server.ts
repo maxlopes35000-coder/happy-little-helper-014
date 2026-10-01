@@ -86,7 +86,7 @@ export async function getIntegrationReadiness(projectId?: string): Promise<Integ
   const connectionsResult = projectId
     ? await supabaseAdmin
       .from("integration_connections")
-      .select("provider_id,status,scopes,sync_status,last_sync_at,last_error,updated_at")
+      .select("id,provider_id,provider_account_id,account_name,status,scopes,sync_status,last_sync_at,last_error,updated_at")
       .eq("project_id", projectId)
       .order("updated_at", { ascending: false })
     : { data: [], error: null };
