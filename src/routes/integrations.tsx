@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
@@ -54,7 +54,7 @@ function IntegrationsPage() {
   const [auditLoading, setAuditLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const refreshReadiness = async () => {
+  const refreshReadiness = useCallback(async () => {
     if (!projectId) return;
     setLoading(true);
     setError(null);
@@ -95,7 +95,7 @@ function IntegrationsPage() {
   };
 
   useEffect(() => { void refreshReadiness(); }, [projectId]);
-  useEffect(() => { if (projectId) void refreshAudit(); }, [projectId]);
+  useEffect(() => { if (projectId) void refreshAudit(); }, [projectId, refreshAudit]);
 
   const effective = useMemo(
     () => INTEGRATIONS.map((integration) => readiness.find((item) => item.id === integration.id) ?? { ...integration, checkedAt: "", source: "registry" }),
