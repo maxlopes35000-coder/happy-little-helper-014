@@ -528,3 +528,27 @@ Executar o gate técnico do HEAD. Se houver erro, corrigir somente o primeiro er
 
 ### Próximo passo exato
 Rodar o gate técnico do HEAD e, se verde, fazer a rodada de integração visual/UX da Central para expor conta, scopes, validade, última sincronização e eventos de auditoria. Depois, somente com credenciais reais, executar probes de cada provider. Não transformar configuração em conexão.
+
+
+## 2026-10-01 — B3.7: Central de Integrações ligada ao projeto ativo
+- A Central deixou de tratar o catálogo global como estado da conexão: readiness agora é consultado com **projectId** e a leitura das conexões é isolada por projeto, usando a conexão mais recente de cada provider.
+- O endpoint `/api/integrations/readiness` agora exige sessão Bearer válida, projeto existente e membership da organização antes de retornar qualquer estado.
+- A UI `src/routes/integrations.tsx` passou a usar o projeto ativo, mostrar saúde de sincronização, último sync, escopos concedidos e auditoria recente por provider.
+- Adicionado handoff OAuth autenticado em modo JSON para que a Central possa obter a URL oficial de autorização sem expor client secret; o redirect tradicional continua preservado.
+- O estado continua fail-closed: sem prova externa, permanece NÃO CONECTADO/CONFIGURADO/EM BREVE.
+- Nenhum token ou segredo foi adicionado ao repositório.
+
+### Status B3 após B3.7
+- Registry/Central: 🟢
+- Contas/OAuth/scopes: 🟢 em código
+- Refresh/expiração/rotação/backoff: 🟢 em código/teste
+- Auditoria: 🟢 em código/teste + UI
+- Saúde/último sync: 🟢 em código + UI
+- Isolamento por projeto: 🟢 implementado
+- OAuth real Meta/Google/TikTok/GA/Search Console: 🟡 — depende de client IDs/segredos, redirect URI e consentimento real no provider
+- Sync real por provider: 🟡 — depende de conexão externa e execução de sync
+- CI/release/deploy: 🔴 no estado observado do Vercel, a deployment continua falhando com `BUILD_FAILED / Resource provisioning failed`; GitHub workflow associado ao HEAD continua sem execução observável pelo conector.
+- Importante: o bloqueio de deploy observado é de provisionamento da Vercel, não evidência de que o código esteja com erro de TypeScript.
+
+### Próximo passo de fechamento
+Obter novo gate técnico após B3.7. Se o gate de código passar, fechar os itens amarelos que dependem somente de implementação. Os itens que exigem credenciais/consentimento/resposta externa permanecem explicitamente amarelos até haver evidência real; nenhum será falsamente marcado como conectado.
