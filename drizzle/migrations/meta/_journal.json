@@ -71,6 +71,13 @@
       "when": 1790891453850,
       "tag": "0009_integration_lifecycle_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790891469218,
+      "tag": "0010_media_control_guardrails",
+      "breakpoints": true
     }
   ]
 }
