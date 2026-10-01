@@ -1,9 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { runGoogleAnalyticsReport, runSearchConsoleReport } from "@/services/google-analytics-search-console.server";
+import {
+  listGoogleAdsAccessibleCustomers,
+  runGoogleAdsCampaignReport,
+} from "@/services/google-ads.server";
+import {
+  runGoogleAnalyticsReport,
+  runSearchConsoleReport,
+} from "@/services/google-analytics-search-console.server";
 import { markIntegrationSyncResult } from "@/services/integration-accounts.server";
 
 type Body =
+  | { provider: "google-ads"; connectionId: string; projectId: string; customerId?: string; loginCustomerId?: string; days?: number; discover?: boolean }
   | { provider: "google-analytics"; connectionId: string; projectId: string; propertyId: string; days?: number }
   | { provider: "search-console"; connectionId: string; projectId: string; siteUrl: string; days?: number };
 
@@ -41,6 +49,27 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
         }
 
         try {
+          if (body.provider === "google-ads") {
+            const loginCustomerId = body.loginCustomerId ?? process.env.GOOGLE_ADS_LOGIN_CUSTOMER_ID;
+            if (body.discover) {
+              return Response.json(await listGoogleAdsAccessibleCustomers({
+                connectionId: body.connectionId,
+                projectId: body.projectId,
+                userId: auth.user.id,
+                loginCustomerId,
+              }));
+            }
+            if (!body.customerId) return Response.json({ error: "customer_id_required" }, { status: 400 });
+            return Response.json(await runGoogleAdsCampaignReport({
+              connectionId: body.connectionId,
+              projectId: body.projectId,
+              userId: auth.user.id,
+              customerId: body.customerId,
+              loginCustomerId,
+              days: body.days,
+            }));
+          }
+
           if (body.provider === "google-analytics") {
             if (!body.propertyId) return Response.json({ error: "property_id_required" }, { status: 400 });
             return Response.json(await runGoogleAnalyticsReport({
