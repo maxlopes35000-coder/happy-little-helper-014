@@ -168,7 +168,7 @@ async function assertProjectManager(projectId: string, userId: string) {
 
 function buildScopes(config: OAuthProviderConfig) {
   const configured = process.env[`NINJA_OAUTH_SCOPES_${config.id.toUpperCase().replaceAll("-", "_")}`]
-    ?.split(/[s,]+/)
+    ?.split(/[\s,]+/)
     .map((scope) => scope.trim())
     .filter(Boolean);
   return configured?.length ? [...new Set(configured)] : [...config.defaultScopes];
@@ -331,6 +331,171 @@ export async function completeOAuth(input: { state: string; code: string }) {
   return result.data;
 }
 
+async function auditIntegration(input: {
+  projectId: string;
+  organizationId: string;
+  connectionId?: string;
+  userId?: string;
+  providerId: string;
+  action: string;
+  outcome: "success" | "failure" | "blocked";
+  safeMetadata?: Record<string, unknown>;
+}) {
+  await db.from("integration_audit_logs").insert({
+    project_id: input.projectId,
+    organization_id: input.organizationId,
+    connection_id: input.connectionId ?? null,
+    actor_user_id: input.userId ?? null,
+    provider_id: input.providerId,
+    action: input.action,
+    outcome: input.outcome,
+    safe_metadata: input.safeMetadata ?? {},
+  });
+}
+
+function backoffMs(attempt: number) {
+  return Math.min(60 * 60_000, Math.max(30_000, 2 ** Math.min(attempt, 10) * 1_000));
+}
+
+async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: string) {
+  const body = new URLSearchParams({
+    client_id: requiredEnv(config.clientIdEnv),
+    client_secret: requiredEnv(config.clientSecretEnv),
+    refresh_token: refreshToken,
+    grant_type: "refresh_token",
+  });
+  const response = await fetch(config.tokenEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  const payload = jsonRecord(await response.json().catch(() => null));
+  if (!response.ok) {
+    const code = String(payload.error ?? "refresh_failed").slice(0, 80);
+    throw new Error(`oauth_refresh_failed:${code}`);
+  }
+  const accessToken = String(payload.access_token ?? "");
+  if (!accessToken) throw new Error("oauth_refresh_access_token_missing");
+  return payload;
+}
+
+export async function refreshIntegrationConnection(connectionId: string) {
+  const result = await db.from("integration_connections")
+    .select("id,project_id,organization_id,provider_id,created_by,status,refresh_token_ciphertext,refresh_attempts")
+    .eq("id", connectionId).maybeSingle();
+  if (result.error || !result.data) throw new Error("integration_connection_not_found");
+  const row = result.data;
+  if (String(row.status) === "revoked") throw new Error("integration_connection_revoked");
+  const config = providerConfig(String(row.provider_id));
+  if (!config.supportsRefresh || !row.refresh_token_ciphertext) {
+    await db.from("integration_connections").update({
+      status: "expired",
+      sync_status: "stale",
+      last_error: "refresh_not_supported_or_refresh_token_missing",
+      next_refresh_at: null,
+      updated_at: new Date().toISOString(),
+    }).eq("id", connectionId);
+    await auditIntegration({
+      projectId: String(row.project_id), organizationId: String(row.organization_id),
+      connectionId, userId: String(row.created_by), providerId: config.id,
+      action: "token.refresh", outcome: "blocked",
+      safeMetadata: { reason: "refresh_not_supported_or_refresh_token_missing" },
+    });
+    throw new Error("integration_refresh_unavailable");
+  }
+
+  const attempt = Number(row.refresh_attempts ?? 0) + 1;
+  try {
+    const payload = await refreshAccessToken(config, decryptSecret(String(row.refresh_token_ciphertext)));
+    const accessToken = String(payload.access_token);
+    const refreshToken = typeof payload.refresh_token === "string" ? payload.refresh_token : decryptSecret(String(row.refresh_token_ciphertext));
+    const expiresIn = Number(payload.expires_in);
+    const resultUpdate = await db.from("integration_connections").update({
+      status: "connected",
+      access_token_ciphertext: encryptSecret(accessToken),
+      refresh_token_ciphertext: encryptSecret(refreshToken),
+      access_token_expires_at: Number.isFinite(expiresIn) ? new Date(Date.now() + expiresIn * 1000).toISOString() : null,
+      refresh_attempts: 0,
+      next_refresh_at: Number.isFinite(expiresIn) ? new Date(Date.now() + Math.max(30, expiresIn - 300) * 1000).toISOString() : null,
+      last_refresh_at: new Date().toISOString(),
+      last_verified_at: new Date().toISOString(),
+      last_error: null,
+      sync_status: "healthy",
+      updated_at: new Date().toISOString(),
+    }).eq("id", connectionId).select("id,status,last_refresh_at,next_refresh_at,access_token_expires_at").maybeSingle();
+    if (resultUpdate.error || !resultUpdate.data) throw new Error("integration_refresh_persist_failed");
+    await auditIntegration({
+      projectId: String(row.project_id), organizationId: String(row.organization_id),
+      connectionId, userId: String(row.created_by), providerId: config.id,
+      action: "token.refresh", outcome: "success",
+      safeMetadata: { rotatedRefreshToken: typeof payload.refresh_token === "string" },
+    });
+    return resultUpdate.data;
+  } catch (error) {
+    const nextRefresh = new Date(Date.now() + backoffMs(attempt)).toISOString();
+    const message = error instanceof Error ? error.message.slice(0, 180) : "oauth_refresh_failed";
+    await db.from("integration_connections").update({
+      status: attempt >= 3 ? "expired" : "error",
+      refresh_attempts: attempt,
+      next_refresh_at: nextRefresh,
+      last_error: message,
+      sync_status: "error",
+      updated_at: new Date().toISOString(),
+    }).eq("id", connectionId);
+    await auditIntegration({
+      projectId: String(row.project_id), organizationId: String(row.organization_id),
+      connectionId, userId: String(row.created_by), providerId: config.id,
+      action: "token.refresh", outcome: "failure",
+      safeMetadata: { attempt, error: message.split(":")[0] },
+    });
+    throw error;
+  }
+}
+
+export async function refreshDueIntegrationConnections(limit = 25) {
+  const result = await db.from("integration_connections")
+    .select("id,access_token_expires_at,next_refresh_at,status")
+    .eq("status", "connected").limit(limit);
+  if (result.error) throw new Error("integration_connections_read_failed");
+  const rows = result.data ?? [];
+  const due = rows.filter((row) => {
+    const next = row.next_refresh_at ? new Date(String(row.next_refresh_at)).getTime() : 0;
+    const expiry = row.access_token_expires_at ? new Date(String(row.access_token_expires_at)).getTime() : 0;
+    return (next > 0 && next <= Date.now()) || (expiry > 0 && expiry <= Date.now() + 5 * 60_000);
+  });
+  const results = [];
+  for (const row of due) {
+    try { results.push(await refreshIntegrationConnection(String(row.id))); }
+    catch (error) { results.push({ id: row.id, error: error instanceof Error ? error.message : "refresh_failed" }); }
+  }
+  return results;
+}
+
+export async function markIntegrationSyncResult(input: {
+  connectionId: string;
+  ok: boolean;
+  error?: string;
+}) {
+  const result = await db.from("integration_connections")
+    .select("id,project_id,organization_id,provider_id,created_by")
+    .eq("id", input.connectionId).maybeSingle();
+  if (result.error || !result.data) throw new Error("integration_connection_not_found");
+  const status = input.ok ? "healthy" : "error";
+  await db.from("integration_connections").update({
+    sync_status: status,
+    last_sync_at: new Date().toISOString(),
+    last_error: input.ok ? null : String(input.error ?? "integration_sync_failed").slice(0, 180),
+    updated_at: new Date().toISOString(),
+  }).eq("id", input.connectionId);
+  await auditIntegration({
+    projectId: String(result.data.project_id), organizationId: String(result.data.organization_id),
+    connectionId: input.connectionId, userId: String(result.data.created_by),
+    providerId: String(result.data.provider_id), action: "sync",
+    outcome: input.ok ? "success" : "failure",
+    safeMetadata: input.ok ? {} : { error: String(input.error ?? "integration_sync_failed").split(":")[0] },
+  });
+}
+ 
 export async function listIntegrationConnections(projectId: string, userId: string) {
   await assertProjectManager(projectId, userId);
   const result = await db.from("integration_connections")
@@ -345,6 +510,17 @@ export async function getStoredAccessToken(connectionId: string, projectId: stri
   const result = await db.from("integration_connections").select("access_token_ciphertext,status,access_token_expires_at").eq("id", connectionId).eq("project_id", projectId).maybeSingle();
   if (result.error || !result.data) throw new Error("integration_connection_not_found");
   if (String(result.data.status) === "revoked") throw new Error("integration_connection_revoked");
+  const expiresAt = result.data.access_token_expires_at ? new Date(String(result.data.access_token_expires_at)).getTime() : 0;
+  if (expiresAt && expiresAt <= Date.now() + 30_000) {
+    try {
+      const refreshed = await refreshIntegrationConnection(connectionId);
+      const fresh = await db.from("integration_connections").select("access_token_ciphertext").eq("id", connectionId).maybeSingle();
+      if (fresh.data?.access_token_ciphertext) return decryptSecret(String(fresh.data.access_token_ciphertext));
+      if (refreshed) return decryptSecret(String((fresh.data ?? result.data).access_token_ciphertext));
+    } catch {
+      throw new Error("integration_access_token_expired");
+    }
+  }
   return decryptSecret(String(result.data.access_token_ciphertext));
 }
 
