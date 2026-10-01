@@ -195,11 +195,33 @@ function CampaignsPage() {
                 <input value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))} placeholder="Orçamento diário (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
               </div>
               {form.channel === "Google Ads" && (
-                <div className="mt-4 grid gap-3 md:grid-cols-2">
-                  <input value={form.landingPageUrl} onChange={(e) => setForm((f) => ({ ...f, landingPageUrl: e.target.value }))} placeholder="URL final da página" type="url" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 md:col-span-2" />
-                  <textarea value={form.keywords} onChange={(e) => setForm((f) => ({ ...f, keywords: e.target.value }))} placeholder="Palavras-chave — uma por linha" rows={4} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
-                  <textarea value={form.headlines} onChange={(e) => setForm((f) => ({ ...f, headlines: e.target.value }))} placeholder="Títulos RSA — pelo menos 3, um por linha" rows={4} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
-                  <textarea value={form.descriptions} onChange={(e) => setForm((f) => ({ ...f, descriptions: e.target.value }))} placeholder="Descrições RSA — pelo menos 2, uma por linha" rows={4} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 md:col-span-2" />
+                <div className="mt-4 space-y-4">
+                  <div className="rounded-xl border border-red-400/20 bg-red-500/[.045] p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-[10px] font-semibold tracking-[.18em] text-red-300">GOOGLE DEMAND LAB · SEARCH</p>
+                        <h3 className="mt-1 text-sm font-semibold text-white">Estrutura para capturar intenção real</h3>
+                        <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-400">Use termos que alguém pesquisaria para comprar, contratar ou resolver um problema agora. A plataforma não inventa volume: demanda, elegibilidade e créditos promocionais precisam ser confirmados na conta Google Ads.</p>
+                      </div>
+                      <span className="rounded-full border border-amber-400/20 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-amber-200">SEM PROMESSA DE CRÉDITO</span>
+                    </div>
+                    <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                      <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] tracking-wider text-red-300">01 · INTENÇÃO</p><p className="mt-1 text-xs leading-5 text-slate-400">Priorize “comprar”, “preço”, “orçamento”, “perto de mim” e termos específicos do problema.</p></div>
+                      <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] tracking-wider text-red-300">02 · COBERTURA</p><p className="mt-1 text-xs leading-5 text-slate-400">Combine termos de categoria, solução, marca e comparação sem misturar públicos incompatíveis.</p></div>
+                      <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] tracking-wider text-red-300">03 · CONTROLE</p><p className="mt-1 text-xs leading-5 text-slate-400">Revise termos de pesquisa, adicione negativas e só aumente orçamento com ROAS observado.</p></div>
+                    </div>
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <input value={form.landingPageUrl} onChange={(e) => setForm((f) => ({ ...f, landingPageUrl: e.target.value }))} placeholder="URL final da página de conversão" type="url" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 md:col-span-2" />
+                    <textarea value={form.keywords} onChange={(e) => setForm((f) => ({ ...f, keywords: e.target.value }))} placeholder="Palavras-chave de intenção — uma por linha\nEx.: consultoria de tráfego pago\nEx.: contratar gestor de anúncios" rows={5} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                    <textarea value={form.headlines} onChange={(e) => setForm((f) => ({ ...f, headlines: e.target.value }))} placeholder="Títulos RSA — idealmente 10 a 15, um por linha\nMáximo de 30 caracteres por título" rows={5} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                    <textarea value={form.descriptions} onChange={(e) => setForm((f) => ({ ...f, descriptions: e.target.value }))} placeholder="Descrições RSA — idealmente 4, uma por linha\nMáximo de 90 caracteres por descrição" rows={5} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 md:col-span-2" />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] tracking-wider text-slate-500">FONTE PRIORITÁRIA</p><p className="mt-1 text-xs text-slate-300">Planejador de palavras-chave do Google</p></div>
+                    <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] tracking-wider text-slate-500">LANCE INICIAL</p><p className="mt-1 text-xs text-slate-300">Conservador, com teto diário definido</p></div>
+                    <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[10px] tracking-wider text-slate-500">VALIDAÇÃO</p><p className="mt-1 text-xs text-slate-300">Observado após sincronização real</p></div>
+                  </div>
                 </div>
               )}
               <button type="button" onClick={syncAds} className="ml-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-sm text-slate-300"><RefreshCw size={15} />Sincronizar Ads</button>

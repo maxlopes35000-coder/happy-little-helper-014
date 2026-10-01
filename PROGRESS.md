@@ -413,6 +413,20 @@ Completar o ciclo de sincronização persistida e auditoria operacional do TikTo
 ## Próximo passo exato
 Conectar `unifiedMetrics`, `freshness`, saúde dos providers e falhas parciais à visão consolidada de mídia. Depois executar o gate typecheck → testes → build → lint e registrar somente evidências reais.
 
+## 2026-10-01 — Google Ads / Demand Lab reforçado
+- A tela de campanhas recebeu um playbook operacional para Search focado em intenção comercial, cobertura de termos, revisão de pesquisas e escala baseada em ROAS observado.
+- O formulário Google passou a orientar o uso de títulos e descrições RSA completos, URL de conversão e termos de intenção, sem fabricar volume de busca nem prometer créditos promocionais.
+- A criação de palavras-chave Search foi ajustada para correspondência de frase por padrão, reduzindo dispersão inicial e mantendo expansão ampla como decisão posterior baseada em termos de pesquisa reais.
+- A interface informa que Planejador de palavras-chave, elegibilidade promocional, demanda e custos dependem da conta e da resposta real do Google Ads.
+- Nenhuma credencial foi adicionada, nenhuma campanha foi ativada automaticamente e nenhum resultado de mercado foi tratado como observado sem sincronização externa.
+
+### Status atualizado B2.3
+- Playbook de alta intenção na UI: 🟢 implementado.
+- Correspondência de frase inicial: 🟢 implementada.
+- Dados de volume, crédito promocional e demanda real: 🟡 dependem de conta Google Ads, credenciais válidas e resposta externa.
+- Criação e ativação segura: 🟢 permanece pausada por padrão.
+- CI/release: 🟡 aguardando evidência observável no HEAD.
+
 
 ## 2026-10-01 — B2.5 fechamento de implementação: métricas unificadas conectadas
 - O contrato src/services/ads-metrics-unification.ts agora recebe snapshots do pipeline de campanhas e consolida Meta, Google e TikTok no mesmo formato observado.

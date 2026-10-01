@@ -209,7 +209,10 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
         resourceName: criterionTemps[index],
         adGroup: adGroupTemp,
         status: "PAUSED",
-        keyword: { text, matchType: "BROAD" },
+        // Correspondência de frase limita dispersão inicial e preserva intenção.
+        // A expansão para correspondência ampla deve ser uma decisão posterior,
+        // baseada em termos de pesquisa e métricas observadas.
+        keyword: { text, matchType: "PHRASE" },
         negative: false,
       },
     });
