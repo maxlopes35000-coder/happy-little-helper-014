@@ -589,7 +589,7 @@ Obter novo gate técnico após B3.7. Se o gate de código passar, fechar os iten
 - Integrado ao endpoint existente `/api/integrations/google/sync` e à Central de Integrações com controle de sincronização real.
 - Adicionado teste contratual `src/services/google-ads.test.ts`.
 - Nenhuma escrita/mutação de campanha foi habilitada nesta etapa.
-- A API Google Ads atual informa que developer tokens foram descontinuados em 09/09/2026 e são ignorados pelo servidor; portanto não foi criada dependência falsa de `GOOGLE_ADS_DEVELOPER_TOKEN`. citeturn0search2turn0search6
+- A API Google Ads atual informa que developer tokens foram descontinuados em 09/09/2026 e são ignorados pelo servidor; portanto não foi criada dependência falsa de `GOOGLE_ADS_DEVELOPER_TOKEN`.
 - Credenciais OAuth, autorização da conta e customer ID continuam dependências externas/manuals; sem conexão real o estado permanece não conectado/configurado.
 
 ### Status B3.9
