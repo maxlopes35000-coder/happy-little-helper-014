@@ -2,6 +2,7 @@ import { createConfiguredAdsProviders } from "@/services/ads-command-runtime.ser
 import { checkCampaignProviderReadiness } from "@/services/campaign-data-provider";
 import { paymentProviderReadiness } from "@/services/payment-runtime.server";
 import { INTEGRATIONS, type IntegrationStatus } from "@/config/integrations";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export type IntegrationReadiness = {
   id: string;
@@ -12,6 +13,9 @@ export type IntegrationReadiness = {
   capabilities: readonly string[];
   source: string;
   reason?: string;
+  syncStatus?: string;
+  lastSyncAt?: string;
+  scopes?: readonly string[];
 };
 
 function safeReason(input: unknown): string | undefined {
@@ -76,6 +80,26 @@ export async function getIntegrationReadiness(): Promise<IntegrationReadiness[]>
     const current = results.get(id);
     if (current && envConfigured(names)) {
       results.set(id, { ...current, status: "configured", source: "server-environment", reason: "Credenciais presentes; verificação externa ainda não implementada." });
+    }
+  }
+
+  const connectionsResult = await (supabaseAdmin as any)
+    .from("integration_connections")
+    .select("provider_id,status,scopes,sync_status,last_sync_at,last_error");
+  if (!connectionsResult.error) {
+    for (const connection of connectionsResult.data ?? []) {
+      const id = String(connection.provider_id);
+      const current = results.get(id);
+      if (!current) continue;
+      results.set(id, {
+        ...current,
+        status: connection.status === "connected" ? "connected" : connection.status === "expired" ? "error" : current.status,
+        source: "integration-connections",
+        reason: connection.last_error ? safeReason(new Error(String(connection.last_error))) : current.reason,
+        syncStatus: connection.sync_status,
+        lastSyncAt: connection.last_sync_at ?? undefined,
+        scopes: Array.isArray(connection.scopes) ? connection.scopes : undefined,
+      });
     }
   }
 
