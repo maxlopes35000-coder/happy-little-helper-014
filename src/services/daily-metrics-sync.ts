@@ -1,20 +1,41 @@
 import type { CampaignDataProvider, CampaignMetricSnapshot } from "./campaign-data-provider";
 import { persistCampaignMetrics, type DailyMetricStore } from "./daily-metrics-persistence";
 import { syncCampaignProviders } from "./campaign-data-provider";
+import {
+  unifyObservedAdsMetrics,
+  type UnifiedAdsMetrics,
+} from "./ads-metrics-unification";
 
 export type DailyMetricsSyncResult = {
   snapshots: CampaignMetricSnapshot[];
+  unifiedMetrics: UnifiedAdsMetrics;
   persisted: number;
   failed: number;
   rejectedSnapshots: number;
   partialFailure: boolean;
-  providerHealth: Record<"meta" | "google", "healthy" | "failed" | "idle">;
-  lastObservedAt: Partial<Record<"meta" | "google", string>>;
+  providerHealth: Record<"meta" | "google" | "tiktok", "healthy" | "failed" | "idle">;
+  lastObservedAt: Partial<Record<"meta" | "google" | "tiktok", string>>;
 };
+
+function toUnifiedMetrics(snapshots: CampaignMetricSnapshot[]): UnifiedAdsMetrics {
+  return unifyObservedAdsMetrics(
+    snapshots.map((snapshot) => ({
+      provider: snapshot.channel,
+      campaignId: snapshot.campaignId,
+      impressions: snapshot.impressions,
+      clicks: snapshot.clicks,
+      conversions: snapshot.conversions,
+      spendCents: snapshot.spendCents,
+      revenueCents: snapshot.revenueCents ?? 0,
+      observedAt: snapshot.observedAt,
+    })),
+  );
+}
 
 /**
  * Canonical orchestration boundary: official ad-provider observations are
- * validated, then persisted into daily_metrics without replacing prior data.
+ * validated, consolidated and persisted into daily_metrics without replacing
+ * prior data.
  */
 export async function syncAndPersistDailyMetrics(
   providers: CampaignDataProvider[],
@@ -26,10 +47,19 @@ export async function syncAndPersistDailyMetrics(
   const persistedResult = await persistCampaignMetrics(store, projectId, synced.snapshots);
   return {
     snapshots: synced.snapshots,
+    unifiedMetrics: toUnifiedMetrics(synced.snapshots),
     ...persistedResult,
     rejectedSnapshots: synced.rejectedSnapshots,
     partialFailure: synced.partialFailure || persistedResult.failed > 0,
-    providerHealth: synced.providerHealth,
-    lastObservedAt: synced.lastObservedAt,
+    providerHealth: {
+      meta: synced.providerHealth.meta,
+      google: synced.providerHealth.google,
+      tiktok: synced.providerHealth.tiktok,
+    },
+    lastObservedAt: {
+      ...(synced.lastObservedAt.meta ? { meta: synced.lastObservedAt.meta } : {}),
+      ...(synced.lastObservedAt.google ? { google: synced.lastObservedAt.google } : {}),
+      ...(synced.lastObservedAt.tiktok ? { tiktok: synced.lastObservedAt.tiktok } : {}),
+    },
   };
 }

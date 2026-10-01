@@ -54,11 +54,11 @@ function assertValidMetric(metric: ObservedAdsMetrics): void {
   assertNonNegativeInteger(metric.spendCents, "spendCents");
   assertNonNegativeInteger(metric.revenueCents, "revenueCents");
 
-  if (metric.clicks > metric.impressions && metric.impressions > 0) {
+  if (metric.clicks > metric.impressions) {
     throw new Error("clicks cannot exceed impressions");
   }
 
-  if (metric.conversions > metric.clicks && metric.clicks > 0) {
+  if (metric.conversions > metric.clicks) {
     throw new Error("conversions cannot exceed clicks");
   }
 }
