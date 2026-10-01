@@ -119,3 +119,35 @@ export function unifyObservedAdsMetrics(
     observedUntil: new Date(Math.max(...observedTimes)).toISOString(),
   };
 }
+
+
+export function unifyCampaignMetricSnapshots(
+  snapshots: readonly Array<{
+    channel: string;
+    campaignId: string;
+    providerCampaignId?: string;
+    observedAt: string;
+    spendCents: number;
+    impressions: number;
+    clicks: number;
+    conversions: number;
+    revenueCents?: number;
+  }>,
+): UnifiedAdsMetrics {
+  const supported = snapshots
+    .filter((snapshot): snapshot is typeof snapshot & { channel: AdsMetricProvider } =>
+      ADS_METRIC_PROVIDERS.includes(snapshot.channel as AdsMetricProvider),
+    )
+    .map((snapshot) => ({
+      provider: snapshot.channel as AdsMetricProvider,
+      campaignId: snapshot.providerCampaignId ?? snapshot.campaignId,
+      impressions: snapshot.impressions,
+      clicks: snapshot.clicks,
+      conversions: snapshot.conversions,
+      spendCents: snapshot.spendCents,
+      revenueCents: snapshot.revenueCents ?? 0,
+      observedAt: snapshot.observedAt,
+    }));
+
+  return unifyObservedAdsMetrics(supported);
+}
