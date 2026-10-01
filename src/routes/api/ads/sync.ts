@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { syncCampaignProviders } from "@/services/campaign-data-provider";
 import { createConfiguredAdsProviders } from "@/services/ads-command-runtime.server";
+import { unifyCampaignMetricSnapshots } from "@/services/ads-metrics-unification";
 
 type QueryBuilder = {
   select(columns?: string): QueryBuilder;
@@ -77,6 +78,8 @@ async function handler({ request }: { request: Request }) {
       else persisted.push(`${snapshot.channel}:${providerCampaignId}:${metricDate}`);
     }
 
+    const unifiedMetrics = unifyCampaignMetricSnapshots(synced.snapshots);
+
     return Response.json({
       ok: true,
       evidenceStatus: "observed",
@@ -88,6 +91,7 @@ async function handler({ request }: { request: Request }) {
       rejectedSnapshots: synced.rejectedSnapshots,
       providerHealth: synced.providerHealth,
       lastObservedAt: synced.lastObservedAt,
+      unifiedMetrics,
     });
   } catch (error) {
     console.error("[NinjaAdsSync] failed", error);
