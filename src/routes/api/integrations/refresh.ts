@@ -6,8 +6,10 @@ export const Route = createFileRoute("/api/integrations/refresh")({
     handlers: {
       POST: async ({ request }) => {
         const expected = process.env.NINJA_INTEGRATION_CRON_SECRET?.trim();
-        const supplied = request.headers.get("x-ninja-cron-secret")?.trim();
-        if (!expected || !supplied || supplied !== expected) {
+        const supplied = request.headers.get("x-ninja-cron-secret")?.trim()
+          ?? (request.headers.get("authorization")?.startsWith("Bearer ") ? request.headers.get("authorization")!.slice(7).trim() : "");
+        const vercelSecret = process.env.CRON_SECRET?.trim();
+        if ((!expected && !vercelSecret) || !supplied || (supplied !== expected && supplied !== vercelSecret)) {
           return Response.json({ error: "cron_authentication_required" }, { status: 401 });
         }
         try {
