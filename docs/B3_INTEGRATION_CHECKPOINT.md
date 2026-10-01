@@ -74,3 +74,11 @@ B3.4 — refresh/expiração: refresh server-side, rotação segura de refresh t
 - Saúde de sync/refresh persistida em `integration_connections`.
 - Readiness agora consegue expor estado de sincronização, último sync e scopes sem tokens.
 - Próximo checkpoint: gate técnico + integração visual + probes externos reais.
+
+
+## B3.7 — Central por projeto + saúde + auditoria
+- Readiness agora recebe projectId e o endpoint exige sessão + membership do projeto.
+- Conexões persistidas são filtradas por projeto e apenas a versão mais recente por provider é aplicada ao estado da Central.
+- UI mostra CONECTADO/CONFIGURADO/NÃO CONECTADO/ERRO/EM BREVE, sincronização, último sync, escopos e auditoria recente.
+- OAuth pode entregar a URL oficial em modo JSON para o frontend autenticado iniciar o fluxo sem transportar client secret.
+- Regra de verdade permanece ativa: implementação não é conexão externa.
