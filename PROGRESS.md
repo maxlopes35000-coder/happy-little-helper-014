@@ -552,3 +552,30 @@ Rodar o gate técnico do HEAD e, se verde, fazer a rodada de integração visual
 
 ### Próximo passo de fechamento
 Obter novo gate técnico após B3.7. Se o gate de código passar, fechar os itens amarelos que dependem somente de implementação. Os itens que exigem credenciais/consentimento/resposta externa permanecem explicitamente amarelos até haver evidência real; nenhum será falsamente marcado como conectado.
+
+
+## 2026-10-01 — B3.8: Google Analytics + Search Console reais
+- Adicionado `src/services/google-analytics-search-console.server.ts` com chamadas reais, somente leitura, usando o token armazenado e protegido pelo vault central.
+- GA4: `runReport` com janela limitada e métricas activeUsers/sessions/conversions.
+- Search Console: `searchAnalytics/query` com query/cliques/impressões/CTR/posição.
+- Adicionado `POST /api/integrations/google/sync` com sessão, projeto e papel Owner/Admin/Manager.
+- Falhas de sync atualizam `sync_status`, `last_sync_at` e auditoria através do lifecycle B3.
+- A Central de Integrações agora pode iniciar sync real para GA4 e Search Console quando a conexão estiver realmente CONECTADA.
+- Property ID/URL continuam fornecidos pelo operador; nenhum dado é inventado.
+- Adicionado teste contratual dos adapters.
+- `.env.example` documenta `CRON_SECRET`.
+
+### Gate técnico/deploy — evidência atual
+- GitHub Actions: o conector não expõe execução nova para os commits atuais; o workflow existente está configurado para TypeScript + testes + build + gates + lint.
+- Vercel: deployment de produção observado está em `ERROR`, `BUILD_FAILED`, mensagem `Resource provisioning failed`. O erro ocorre antes de haver evidência de falha do código e se repete em vários commits anteriores.
+- Não foi alterado `vercel.json` às cegas: o projeto Vercel reporta framework `tanstack-start-lovable`, enquanto o repositório contém configuração própria; mudar o framework sem evidência poderia criar regressão.
+- Status de deploy permanece 🔴 por bloqueio de provisionamento da Vercel; status de implementação B3.8 fica 🟢 em código.
+
+### B3 — status atualizado
+- Central por projeto: 🟢
+- OAuth/vault/refresh/auditoria: 🟢 em código
+- GA4 adapter + sync real: 🟢 em código
+- Search Console adapter + sync real: 🟢 em código
+- OAuth externo real: 🟡 aguardando credenciais/consentimento
+- Prova real de dados GA4/Search Console: 🟡 aguardando conexão externa + Property ID/site
+- CI/deploy: 🔴 bloqueio Vercel `Resource provisioning failed`
