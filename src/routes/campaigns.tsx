@@ -65,6 +65,28 @@ function CampaignsPage() {
       setSyncFeedback("Sincronização concluída: " + (payload.syncedSnapshots ?? 0) + " observações, " + (payload.persisted ?? 0) + " persistidas.");
     } catch (error) { setSyncFeedback(error instanceof Error ? error.message : "ads_sync_failed"); }
   };
+  const runCampaignControl = async (campaignId: string) => {
+    if (!project.data?.projectId) return;
+    setFeedback("Executando controle operacional...");
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("authentication_required");
+      const response = await fetch("/api/ads/command", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ action: "control", projectId: project.data.projectId, campaignId }),
+      });
+      const payload = await response.json() as { error?: string; decision?: { action?: string; reason?: string } };
+      if (!response.ok) throw new Error(payload.error ?? "campaign_control_failed");
+      const action = payload.decision?.action ?? "none";
+      setFeedback(action === "none" ? "CONTROLE OBSERVADO: nenhuma ação necessária neste momento." : "CONTROLE EXECUTADO: " + action + " · " + (payload.decision?.reason ?? "regra aplicada."));
+      await campaigns.refetch();
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "campaign_control_failed");
+    }
+  };
+
   const saveGuardrail = async () => {
     if (!project.data?.projectId || !guardrailCampaignId) return;
     try {
@@ -242,6 +264,24 @@ function CampaignsPage() {
                   <input value={guardrailMinRoas} onChange={(e) => setGuardrailMinRoas(e.target.value)} placeholder="ROAS mínimo" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-3"><label className="inline-flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" checked={guardrailScale} onChange={(e) => setGuardrailScale(e.target.checked)} /> Escalar automaticamente quando o ROAS atingir o mínimo</label><button type="button" onClick={saveGuardrail} disabled={!guardrailCampaignId} className="rounded-lg bg-red-500 px-4 py-2 text-xs font-medium text-white disabled:opacity-50">Salvar controle</button></div>
+              </section>
+              <section className="mt-6 rounded-xl border border-cyan-400/15 bg-cyan-500/[.025] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-semibold tracking-[.18em] text-cyan-300">COMMAND CENTER · CONTROLE REAL</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">Avalia teto diário/total, ROAS observado e regras de escala. Se uma regra disparar e a identidade externa estiver conectada, a ação é registrada e aplicada pelo provider.</p>
+                  </div>
+                  <span className="rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[10px] text-cyan-200">OBSERVADO</span>
+                </div>
+                <div className="mt-3 grid gap-2">
+                  {(campaigns.data ?? []).map((campaign) => (
+                    <div key={"control-"+campaign.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2">
+                      <div><p className="text-xs font-medium text-white">{campaign.name}</p><p className="text-[10px] text-slate-600">{campaign.channel} · status local: {campaign.status}</p></div>
+                      <button type="button" onClick={() => void runCampaignControl(campaign.id)} className="rounded-lg border border-cyan-400/25 px-3 py-2 text-[10px] text-cyan-100 hover:bg-cyan-500/10">Executar controle agora</button>
+                    </div>
+                  ))}
+                  {(campaigns.data ?? []).length === 0 && <p className="text-xs text-slate-600">Nenhuma campanha disponível para avaliação.</p>}
+                </div>
               </section>
               {syncFeedback && <p className="mt-3 text-xs text-slate-500">{syncFeedback}</p>}
               {feedback && <p className="mt-4 text-xs text-slate-400">{feedback}</p>}
