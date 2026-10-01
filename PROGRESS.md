@@ -602,3 +602,23 @@ Obter novo gate técnico após B3.7. Se o gate de código passar, fechar os iten
 
 ### Próximo ataque
 B3.10 — Meta Ads real: adapter server-side de contas/campanhas/métricas + sync seguro + UI, reutilizando o vault, lifecycle, auditoria e readiness já fechados.
+
+
+## 2026-10-01 — B3.10: Meta Ads real adapter
+- 🟢 `src/services/meta-ads.server.ts`: Graph API real server-side adapter.
+- 🟢 Descoberta real de contas de anúncio via `/me/adaccounts`.
+- 🟢 Relatório real por campanha via Insights API: impressões, cliques, gasto, CTR e compras derivadas de actions.
+- 🟢 Integração com lifecycle/token vault/auditoria/sync health existentes.
+- 🟢 Endpoint de sync existente ampliado para Meta Ads.
+- 🟢 Central de Integrações ganhou controle de sincronização Meta Ads.
+- 🟢 Teste contratual `src/services/meta-ads.test.ts`.
+- 🟡 OAuth real depende das credenciais/app Meta e autorização do usuário; permanece sem falso conectado.
+- ℹ️ Esta etapa é somente leitura; criação/edição/pausa automática de campanhas será construída no bloco operacional de mídia após fechar as leituras e controles seguros.
+
+### Status B3.10
+- Adapter Meta Ads: 🟢 em código
+- Contas: 🟢 em código
+- Métricas/campanhas: 🟢 em código
+- UI sync: 🟢 em código
+- OAuth/conta real: 🟡 externa
+- CI/deploy: não confirmado; Vercel continua pendente de infraestrutura
