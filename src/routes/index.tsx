@@ -109,6 +109,31 @@ function Landing() {
 
           <section data-ninja-reveal className="ninja-marquee" aria-label="Capacidades da NINJA PROMAX"><div>RASTREAMENTO ✦ ATRIBUIÇÃO ✦ COMÉRCIO ✦ LUCRO ✦ RADAR DE MERCADO ✦ IA ✦ ESCUDO ✦ AUTOMAÇÃO ✦</div></section>
 
+          <section data-ninja-reveal className="border-y border-red-500/10 bg-black/25" aria-label="Princípios operacionais da NINJA PROMAX">
+            <div className="mx-auto grid max-w-7xl gap-px bg-red-500/10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+              <article className="ninja-cyber-panel rounded-lg p-5">
+                <span className="font-mono text-[9px] tracking-[.18em] text-red-300">01 // EVIDÊNCIA</span>
+                <h2 className="mt-3 text-sm font-semibold text-foreground">Dados antes de decisões</h2>
+                <p className="mt-2 text-xs leading-6 text-muted-foreground">A operação diferencia dados observados, demonstrações e estados ainda sem fonte verificada.</p>
+              </article>
+              <article className="ninja-cyber-panel rounded-lg p-5">
+                <span className="font-mono text-[9px] tracking-[.18em] text-red-300">02 // PROTEÇÃO</span>
+                <h2 className="mt-3 text-sm font-semibold text-foreground">Guardrails no comando</h2>
+                <p className="mt-2 text-xs leading-6 text-muted-foreground">Limites, confirmações e auditoria reduzem decisões impulsivas e ações externas indevidas.</p>
+              </article>
+              <article className="ninja-cyber-panel rounded-lg p-5">
+                <span className="font-mono text-[9px] tracking-[.18em] text-red-300">03 // CONTROLE</span>
+                <h2 className="mt-3 text-sm font-semibold text-foreground">Humano no circuito</h2>
+                <p className="mt-2 text-xs leading-6 text-muted-foreground">A inteligência recomenda caminhos; a aprovação final continua nas mãos de quem opera o negócio.</p>
+              </article>
+              <article className="ninja-cyber-panel rounded-lg p-5">
+                <span className="font-mono text-[9px] tracking-[.18em] text-red-300">04 // CRESCIMENTO</span>
+                <h2 className="mt-3 text-sm font-semibold text-foreground">Escala com responsabilidade</h2>
+                <p className="mt-2 text-xs leading-6 text-muted-foreground">Mais clareza para encontrar oportunidades, controlar custos e crescer sem depender de promessas vazias.</p>
+              </article>
+            </div>
+          </section>
+
           <section data-ninja-reveal className="border-y border-border bg-card/30" id="arquitetura">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
               <div className="ninja-section-copy"><div className="ninja-kicker">01 // ARQUITETURA</div><h2>Uma máquina digital, não apenas um dashboard.</h2><p>Tráfego → tracking → dados → atribuição → analytics → inteligência → ação → resultado. Cada camada sabe de onde veio o dado e qual é a sua confiança.</p><div className="ninja-data-line"><span /><span /><span /><span /><span /><b>PIPELINE ATIVO</b></div></div>
