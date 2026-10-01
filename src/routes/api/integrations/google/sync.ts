@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { runGoogleAnalyticsReport, runSearchConsoleReport } from "@/services/google-analytics-search-console.server";
+import { markIntegrationSyncResult } from "@/services/integration-accounts.server";
 
 type Body =
   | { provider: "google-analytics"; connectionId: string; projectId: string; propertyId: string; days?: number }
@@ -60,6 +61,11 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
             days: body.days,
           }));
         } catch (error) {
+          await markIntegrationSyncResult({
+            connectionId: body.connectionId,
+            ok: false,
+            error: error instanceof Error ? error.message : "sync_failed",
+          }).catch(() => undefined);
           return Response.json({
             error: "google_sync_failed",
             message: error instanceof Error ? error.message : "sync_failed",
