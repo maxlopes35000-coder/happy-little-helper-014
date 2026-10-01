@@ -1,0 +1,138 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTikTokAdsRuntimeProvider } from "./tiktok-ads-provider.server";
+
+const originalFetch = globalThis.fetch;
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  vi.restoreAllMocks();
+});
+
+describe("TikTok Ads runtime provider", () => {
+  it("cria a campanha e desativa explicitamente o estado inicial", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { campaign_id: "tt-campaign-1" }, code: 0 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: {}, code: 0 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const provider = createTikTokAdsRuntimeProvider({
+      accessToken: "tiktok-token",
+      advertiserId: "advertiser-1",
+      apiVersion: "v1.3",
+    });
+
+    const result = await provider.createCampaign({
+      advertiserId: "advertiser-1",
+      campaignName: "Ninja Traffic",
+      objective: "TRAFFIC",
+      dailyBudgetCents: 2500,
+    });
+
+    expect(result).toEqual({ id: "tt-campaign-1", status: "PAUSED" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/campaign/create/");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+      advertiser_id: "advertiser-1",
+      campaign_name: "Ninja Traffic",
+      objective_type: "TRAFFIC",
+      budget: 25,
+    });
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("/campaign/status/update/");
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toMatchObject({
+      advertiser_id: "advertiser-1",
+      campaign_ids: ["tt-campaign-1"],
+      operation_status: "DISABLE",
+    });
+  });
+
+  it("pausa uma campanha e atualiza o orçamento em chamadas separadas", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: {}, code: 0 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: {}, code: 0 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const provider = createTikTokAdsRuntimeProvider({
+      accessToken: "tiktok-token",
+      advertiserId: "advertiser-1",
+    });
+
+    const result = await provider.updateCampaign?.({
+      campaignId: "tt-campaign-1",
+      status: "PAUSED",
+      dailyBudgetCents: 4000,
+    });
+
+    expect(result).toEqual({ id: "tt-campaign-1", status: "PAUSED" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+      campaign_ids: ["tt-campaign-1"],
+      operation_status: "DISABLE",
+    });
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toMatchObject({
+      campaign_id: "tt-campaign-1",
+      budget: 40,
+    });
+  });
+
+  it("normaliza métricas observadas do relatório do TikTok", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      code: 0,
+      data: {
+        list: [{
+          dimensions: { campaign_id: "tt-campaign-1" },
+          metrics: {
+            spend: "12.50",
+            impressions: "1000",
+            clicks: "80",
+            conversion: "4",
+            complete_payment_value: "99.90",
+          },
+        }],
+      },
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const provider = createTikTokAdsRuntimeProvider({
+      accessToken: "tiktok-token",
+      advertiserId: "advertiser-1",
+    });
+
+    const result = await provider.fetchMetrics?.({
+      advertiserId: "advertiser-1",
+      campaignId: "tt-campaign-1",
+    });
+
+    expect(result).toEqual({
+      spend: "12.50",
+      impressions: "1000",
+      clicks: "80",
+      conversions: "4",
+      conversionValue: "99.90",
+    });
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({
+      advertiser_id: "advertiser-1",
+      data_level: "AUCTION_CAMPAIGN",
+    });
+  });
+
+  it("falha sem fabricar sucesso quando a API rejeita a desativação", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { campaign_id: "tt-campaign-1" }, code: 0 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: 401, message: "Permission denied" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const provider = createTikTokAdsRuntimeProvider({
+      accessToken: "tiktok-token",
+      advertiserId: "advertiser-1",
+    });
+
+    await expect(provider.createCampaign({
+      advertiserId: "advertiser-1",
+      campaignName: "Blocked Campaign",
+      objective: "TRAFFIC",
+    })).rejects.toThrow("Permission denied");
+  });
+});

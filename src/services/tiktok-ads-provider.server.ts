@@ -179,6 +179,13 @@ export function createTikTokAdsRuntimeProvider(config: TikTokAdsServerConfig): T
       });
       const campaignId = payload.data?.campaign_id;
       if (!campaignId) throw new Error("O TikTok Ads não retornou o identificador da campanha.");
+
+      await request("campaign/status/update/", {
+        advertiser_id: command.advertiserId,
+        campaign_ids: [campaignId],
+        operation_status: "DISABLE",
+      });
+
       return { id: campaignId, status: command.status };
     },
     async updateCampaign({ campaignId, status, dailyBudgetCents }) {
