@@ -50,3 +50,19 @@ Nunca marcar CONECTADO somente porque existe arquivo, rota, variável de ambient
 4. Criar camada de sincronização e última atualização por provider.
 5. Depois conectar GA/Search Console e os demais providers ao mesmo contrato.
 6. Só fechar B3 🟢 quando os providers previstos tiverem fluxo operacional real ou estado EM BREVE honestamente documentado, testes e evidência de execução.
+
+## B3.3 — motor central de contas/OAuth/scopes
+- `0016_ninja_integration_accounts.sql`: persistência de conexões e estados OAuth.
+- `integration-accounts.server.ts`: contrato central, autorização por papel, state hash/expiração, scopes, troca server-side e AES-256-GCM.
+- Rotas `/api/integrations/oauth/start`, `/api/integrations/oauth/callback` e `/api/integrations/connections`.
+- Providers preparados: Meta Ads, Google Ads, Google Analytics, Search Console e TikTok.
+- Nenhum token real foi adicionado ao repositório.
+- Conexão externa continua não verificada até execução real com credenciais e resposta do provider.
+
+### Evidência de implementação
+- Teste: `src/services/integration-accounts.server.test.ts`.
+- Configuração documentada em `.env.example`.
+- Tokens nunca são retornados pelos endpoints de conexão.
+
+### Próximo checkpoint
+B3.4 — refresh/expiração: refresh server-side, rotação segura de refresh token, marcação EXPIRED/ERROR, backoff e readiness atualizado.
