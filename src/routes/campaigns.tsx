@@ -27,6 +27,20 @@ function CampaignsPage() {
   const [form, setForm] = useState({ name: "", channel: "Meta Ads", budget: "", landingPageUrl: "", keywords: "", headlines: "", descriptions: "" });
   const [feedback, setFeedback] = useState<string | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
+  const [unifiedAdsMetrics, setUnifiedAdsMetrics] = useState<{
+    campaigns: number;
+    impressions: number;
+    clicks: number;
+    conversions: number;
+    spendCents: number;
+    revenueCents: number;
+    cpcCents: number | null;
+    cpaCents: number | null;
+    roas: number | null;
+    providers: string[];
+    observedFrom: string | null;
+    observedUntil: string | null;
+  } | null>(null);
   const [guardrailCampaignId, setGuardrailCampaignId] = useState("");
   const [guardrailDailyLimit, setGuardrailDailyLimit] = useState("");
   const [guardrailMinRoas, setGuardrailMinRoas] = useState("");
@@ -39,8 +53,15 @@ function CampaignsPage() {
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("authentication_required");
       const response = await fetch("/api/ads/sync", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ projectId: project.data.projectId }) });
-      const payload = await response.json() as { persisted?: number; syncedSnapshots?: number; failures?: Array<{ channel: string; error: string }>; error?: string };
+      const payload = await response.json() as {
+        persisted?: number;
+        syncedSnapshots?: number;
+        failures?: Array<{ channel: string; error: string }>;
+        error?: string;
+        unifiedMetrics?: typeof unifiedAdsMetrics;
+      };
       if (!response.ok) throw new Error(payload.error ?? "ads_sync_failed");
+      setUnifiedAdsMetrics(payload.unifiedMetrics ?? null);
       setSyncFeedback("Sincronização concluída: " + (payload.syncedSnapshots ?? 0) + " observações, " + (payload.persisted ?? 0) + " persistidas.");
     } catch (error) { setSyncFeedback(error instanceof Error ? error.message : "ads_sync_failed"); }
   };
@@ -137,6 +158,28 @@ function CampaignsPage() {
                 <SetupCard title="3. Command Center" detail="Métricas observadas são atualizadas automaticamente." />
               </div>
             </section>
+            {unifiedAdsMetrics && (
+              <section className="ninja-panel mt-6 rounded-2xl border-red-400/20 bg-black/30 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs tracking-[.16em] text-red-300">OBSERVADO · MÍDIA UNIFICADA</p>
+                    <h2 className="mt-1 text-lg font-semibold text-white">Meta + Google + TikTok</h2>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {unifiedAdsMetrics.campaigns} campanhas · {unifiedAdsMetrics.providers.join(", ") || "nenhuma fonte"} · sem dados fabricados
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-red-400/20 bg-red-500/10 px-3 py-1 text-xs text-red-200">DADOS OBSERVADOS</span>
+                </div>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                  <Metric icon={<Wallet size={18} />} label="Investimento Ads" value={formatCurrency(unifiedAdsMetrics.spendCents / 100)} />
+                  <Metric icon={<CircleDollarSign size={18} />} label="Receita Ads" value={formatCurrency(unifiedAdsMetrics.revenueCents / 100)} />
+                  <Metric icon={<TrendingUp size={18} />} label="ROAS Ads" value={unifiedAdsMetrics.roas === null ? "—" : unifiedAdsMetrics.roas.toFixed(2) + "x"} />
+                  <Metric icon={<MousePointerClick size={18} />} label="CPC Ads" value={unifiedAdsMetrics.cpcCents === null ? "—" : formatCurrency(unifiedAdsMetrics.cpcCents / 100)} />
+                  <Metric icon={<Target size={18} />} label="CPA Ads" value={unifiedAdsMetrics.cpaCents === null ? "—" : formatCurrency(unifiedAdsMetrics.cpaCents / 100)} />
+                </div>
+              </section>
+            )}
+
             <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
               <Metric icon={<Wallet size={18} />} label="Investimento" value={formatCurrency(totals?.spend ?? 0)} />
               <Metric icon={<CircleDollarSign size={18} />} label="Receita líquida" value={formatCurrency(totals?.revenue ?? 0)} />
