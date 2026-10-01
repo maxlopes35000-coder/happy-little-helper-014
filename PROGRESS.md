@@ -622,3 +622,32 @@ B3.10 — Meta Ads real: adapter server-side de contas/campanhas/métricas + syn
 - UI sync: 🟢 em código
 - OAuth/conta real: 🟡 externa
 - CI/deploy: não confirmado; Vercel continua pendente de infraestrutura
+
+
+## 2026-10-01 — B3.11: TikTok Ads REAL
+- Implementado `src/services/tiktok-ads.server.ts` com Marketing API v1.3 server-side.
+- 🟢 Descoberta real de advertisers autorizados via `/oauth2/advertiser/get/`.
+- 🟢 Relatório real de campanhas via `/report/integrated/get/`, com spend, impressions, clicks, conversion e CTR, janela limitada a 1–30 dias.
+- 🟢 Adapter reutiliza vault de tokens, refresh/lifecycle, saúde de sync e auditoria existentes.
+- 🟢 Endpoint de sincronização foi ampliado para `provider: tiktok-ads`.
+- 🟢 Central de Integrações ganhou controle de sync real somente leitura e Advertiser ID.
+- 🟢 OAuth TikTok foi alinhado ao fluxo de autorização de anunciante do TikTok for Business: URL oficial gerada no app fica em `TIKTOK_ADVERTISER_AUTH_URL`; troca server-side usa o endpoint oficial Marketing API v1.3.
+- 🟢 Refresh TikTok usa o mesmo endpoint oficial e mantém o token de refresh quando o provider não rotacionar.
+- 🟢 Capacidades do registry foram corrigidas para refletir o que está realmente implementado agora: Meta/Google/TikTok Ads = read + sync; escrita de campanhas permanece fora deste estágio.
+- 🟢 Adicionado `src/services/tiktok-ads.test.ts` com contrato de exports e rejeição fail-closed de Advertiser ID inválido.
+- 🟢 `.env.example` documenta a URL de autorização de anunciante TikTok.
+- 🟡 Conexão externa real depende de app TikTok for Business, URL de autorização de anunciante configurada, redirect URI aprovado, credenciais e consentimento do anunciante.
+- 🟡 CI/build/deploy não foram declarados verdes: Vercel continua com bloqueio de provisionamento observado anteriormente; nenhuma execução local foi inventada.
+
+### Status B3.11
+- TikTok Ads adapter: 🟢 em código
+- Advertiser discovery: 🟢 em código
+- Campaign reporting: 🟢 em código
+- UI sync: 🟢 em código
+- OAuth/lifecycle TikTok: 🟢 preparado em código
+- OAuth/conta externa: 🟡 depende de configuração/consentimento real
+- Escrita/edição/pausa automática: 🟡 será feita no bloco operacional de mídia, depois da camada de leitura/controle seguro
+- CI/release/deploy: 🔴/🟡 separado da implementação funcional
+
+### Próximo ataque
+Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer divergência entre registry e implementação, e então avançar para a próxima camada operacional de mídia sem marcar como real aquilo que ainda depende de credenciais externas.
