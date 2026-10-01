@@ -15,7 +15,8 @@ import { listTikTokAdvertisers, runTikTokAdsCampaignReport } from "@/services/ti
 type Body =
   | { provider: "google-ads"; connectionId: string; projectId: string; customerId?: string; loginCustomerId?: string; days?: number; discover?: boolean }
   | { provider: "google-analytics"; connectionId: string; projectId: string; propertyId: string; days?: number }
-  | { provider: "meta-ads"; connectionId: string; projectId: string; adAccountId?: string; days?: number; discover?: boolean }\n  | { provider: "tiktok-ads"; connectionId: string; projectId: string; advertiserId?: string; days?: number; discover?: boolean }
+  | { provider: "meta-ads"; connectionId: string; projectId: string; adAccountId?: string; days?: number; discover?: boolean }
+  | { provider: "tiktok-ads"; connectionId: string; projectId: string; advertiserId?: string; days?: number; discover?: boolean }
   | { provider: "search-console"; connectionId: string; projectId: string; siteUrl: string; days?: number };
 
 export const Route = createFileRoute("/api/integrations/google/sync")({
