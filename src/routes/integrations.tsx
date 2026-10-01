@@ -83,7 +83,7 @@ function IntegrationsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [projectId]);
 
   const refreshAudit = async (providerId?: string) => {
     if (!projectId) return;
