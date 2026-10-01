@@ -31,7 +31,7 @@ function envConfigured(names: string[]) {
   return names.every((name) => Boolean(process.env[name]?.trim()));
 }
 
-export async function getIntegrationReadiness(): Promise<IntegrationReadiness[]> {
+export async function getIntegrationReadiness(projectId?: string): Promise<IntegrationReadiness[]> {
   const checkedAt = new Date().toISOString();
   const results = new Map<string, IntegrationReadiness>();
 
@@ -83,12 +83,20 @@ export async function getIntegrationReadiness(): Promise<IntegrationReadiness[]>
     }
   }
 
-  const connectionsResult = await supabaseAdmin
-    .from("integration_connections")
-    .select("provider_id,status,scopes,sync_status,last_sync_at,last_error");
+  const connectionsResult = projectId
+    ? await supabaseAdmin
+      .from("integration_connections")
+      .select("provider_id,status,scopes,sync_status,last_sync_at,last_error,updated_at")
+      .eq("project_id", projectId)
+      .order("updated_at", { ascending: false })
+    : { data: [], error: null };
   if (!connectionsResult.error) {
+    const seenProviders = new Set<string>();
     for (const connection of connectionsResult.data ?? []) {
-      const id = String(connection.provider_id);
+      const providerId = String(connection.provider_id);
+      if (seenProviders.has(providerId)) continue;
+      seenProviders.add(providerId);
+      const id = providerId;
       const current = results.get(id);
       if (!current) continue;
       results.set(id, {
