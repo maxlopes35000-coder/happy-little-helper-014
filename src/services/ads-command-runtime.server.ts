@@ -1,6 +1,6 @@
 import { createMetaAdsProvider, DEFAULT_META_GRAPH_API_VERSION } from "./meta-ads-provider.server";
 import { createGoogleAdsProvider } from "./google-ads-provider.server";
-import { createTikTokAdsProvider } from "./tiktok-ads-provider.server";
+import { createTikTokAdsProvider, createTikTokAdsRuntimeProvider } from "./tiktok-ads-provider.server";
 
 export type AdsChannel = "meta" | "google" | "tiktok";
 
@@ -97,20 +97,18 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
   }
 
   if (input.channel === "tiktok") {
-    const payload = await requestJson<{ data?: { campaign_id?: string } }>(`https://business-api.tiktok.com/open_api/${optionalEnv("NINJA_TIKTOK_API_VERSION") || "v1.3"}/campaign/create/`, {
-      method: "POST",
-      headers: { "Access-Token": env("NINJA_TIKTOK_ACCESS_TOKEN"), "Content-Type": "application/json" },
-      body: JSON.stringify({
-        advertiser_id: env("NINJA_TIKTOK_ADVERTISER_ID"),
-        campaign_name: input.name,
-        objective_type: input.objective || "TRAFFIC",
-        budget_mode: "BUDGET_MODE_DAY",
-        budget: input.dailyBudgetCents / 100,
-      }),
+    const provider = createTikTokAdsRuntimeProvider({
+      accessToken: env("NINJA_TIKTOK_ACCESS_TOKEN"),
+      advertiserId: env("NINJA_TIKTOK_ADVERTISER_ID"),
+      apiVersion: optionalEnv("NINJA_TIKTOK_API_VERSION") || "v1.3",
     });
-    const id = payload.data?.campaign_id;
-    if (!id) throw new Error("tiktok_campaign_id_missing");
-    return { channel: "tiktok", providerCampaignId: id, raw: payload };
+    const result = await provider.createCampaign({
+      advertiserId: env("NINJA_TIKTOK_ADVERTISER_ID"),
+      campaignName: input.name,
+      objective: (input.objective || "TRAFFIC").toUpperCase(),
+      dailyBudgetCents: input.dailyBudgetCents,
+    });
+    return { channel: "tiktok", providerCampaignId: result.campaign.id, raw: result };
   }
 
   const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");

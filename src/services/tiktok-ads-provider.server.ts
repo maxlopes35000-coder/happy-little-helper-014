@@ -1,4 +1,11 @@
 import type { CampaignDataProvider, CampaignMetricSnapshot, CampaignProviderReadiness } from "./campaign-data-provider";
+import type { TikTokProvider } from "./tiktok-ads-runtime";
+import {
+  buildTikTokCampaignCommand,
+  normalizeTikTokMetrics,
+  type TikTokCampaignInput,
+  type TikTokMetricsPayload,
+} from "./tiktok-ads-contract";
 
 export type TikTokAdsServerConfig = {
   accessToken: string;
@@ -8,11 +15,25 @@ export type TikTokAdsServerConfig = {
 
 type TikTokReportRow = {
   dimensions?: { campaign_id?: string; stat_time_day?: string };
-  metrics?: { spend?: string; impressions?: string; clicks?: string; conversion?: string; total_complete_payment?: string; complete_payment_value?: string };
+  metrics?: {
+    spend?: string;
+    impressions?: string;
+    clicks?: string;
+    conversion?: string;
+    total_complete_payment?: string;
+    complete_payment_value?: string;
+  };
+};
+
+type TikTokApiResponse<T> = T & {
+  code?: number;
+  message?: string;
 };
 
 function requireConfig(config: TikTokAdsServerConfig) {
-  if (!config.accessToken || !config.advertiserId) throw new Error("TikTok Ads access token and advertiser ID are required");
+  if (!config.accessToken || !config.advertiserId) {
+    throw new Error("TikTok Ads access token and advertiser ID are required");
+  }
 }
 
 export function createTikTokAdsProvider(config: TikTokAdsServerConfig): CampaignDataProvider {
@@ -22,6 +43,7 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
   async function request<T>(path: string, init: RequestInit = {}, query: Record<string, string> = {}): Promise<T> {
     const url = new URL(`${baseUrl}/${path}`);
     Object.entries(query).forEach(([key, value]) => url.searchParams.set(key, value));
+
     const response = await fetch(url, {
       ...init,
       headers: {
@@ -30,10 +52,12 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
         ...(init.headers ?? {}),
       },
     });
-    const payload = (await response.json()) as T & { code?: number; message?: string };
+    const payload = (await response.json()) as TikTokApiResponse<T>;
+
     if (!response.ok || (typeof payload.code === "number" && payload.code !== 0)) {
       throw new Error(payload.message ?? `TikTok Ads API request failed (${response.status})`);
     }
+
     return payload;
   }
 
@@ -41,38 +65,169 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
     channel: "tiktok",
     async syncCampaignMetrics(since: Date): Promise<CampaignMetricSnapshot[]> {
       const until = new Date();
-      const body = await request<{ data?: { list?: TikTokReportRow[] } }>("report/integrated/get/", {
-        method: "GET",
-        headers: {},
-      });
+      const startDate = since.toISOString().slice(0, 10);
+      const endDate = until.toISOString().slice(0, 10);
+      const body = await request<{ data?: { list?: TikTokReportRow[] } }>(
+        "report/integrated/get/",
+        { method: "GET" },
+        {
+          advertiser_id: config.advertiserId,
+          report_type: "BASIC",
+          data_level: "AUCTION_CAMPAIGN",
+          dimensions: JSON.stringify(["campaign_id", "stat_time_day"]),
+          metrics: JSON.stringify([
+            "spend",
+            "impressions",
+            "clicks",
+            "conversion",
+            "total_complete_payment",
+            "complete_payment_value",
+          ]),
+          start_date: startDate,
+          end_date: endDate,
+          page: "1",
+          page_size: "1000",
+        },
+      );
+
       const rows = body.data?.list ?? [];
       return rows.flatMap((row) => {
         const campaignId = row.dimensions?.campaign_id;
         const date = row.dimensions?.stat_time_day;
-        if (!campaignId || !date || date < since.toISOString().slice(0, 10) || date > until.toISOString().slice(0, 10)) return [];
+        if (!campaignId || !date || date < startDate || date > endDate) return [];
+
         const metrics = row.metrics ?? {};
-        const conversionValue = Number(metrics.complete_payment_value);
+        const normalized = normalizeTikTokMetrics({
+          spend: metrics.spend,
+          impressions: metrics.impressions,
+          clicks: metrics.clicks,
+          conversions: metrics.conversion ?? metrics.total_complete_payment,
+          conversionValue: metrics.complete_payment_value,
+        });
+
         return [{
           campaignId,
           providerCampaignId: campaignId,
           channel: "tiktok" as const,
           observedAt: `${date}T23:59:59.000Z`,
-          spendCents: Math.round(Number(metrics.spend ?? 0) * 100),
-          impressions: Number(metrics.impressions ?? 0),
-          clicks: Number(metrics.clicks ?? 0),
-          conversions: Number(metrics.conversion ?? metrics.total_complete_payment ?? 0),
-          ...(Number.isFinite(conversionValue) ? { revenueCents: Math.round(conversionValue * 100) } : {}),
+          spendCents: normalized.spendCents,
+          impressions: normalized.impressions,
+          clicks: normalized.clicks,
+          conversions: normalized.conversions,
+          revenueCents: normalized.revenueCents,
           source: "tiktok-business-api",
         }];
       });
     },
     async readiness(): Promise<CampaignProviderReadiness> {
       try {
-        await request<{ data?: unknown }>("campaign/get/", { method: "GET" }, { advertiser_id: config.advertiserId, page: "1", page_size: "1" });
+        await request<{ data?: unknown }>(
+          "campaign/get/",
+          { method: "GET" },
+          { advertiser_id: config.advertiserId, page: "1", page_size: "1" },
+        );
         return { channel: "tiktok", configured: true, connected: true };
       } catch (error) {
-        return { channel: "tiktok", configured: true, connected: false, lastError: error instanceof Error ? error.message : "TikTok authorization failed" };
+        return {
+          channel: "tiktok",
+          configured: true,
+          connected: false,
+          lastError: error instanceof Error ? error.message : "TikTok authorization failed",
+        };
       }
+    },
+  };
+}
+
+export function createTikTokAdsRuntimeProvider(config: TikTokAdsServerConfig): TikTokProvider {
+  requireConfig(config);
+  const baseUrl = `https://business-api.tiktok.com/open_api/${config.apiVersion ?? "v1.3"}`;
+
+  async function request<T>(path: string, body: unknown): Promise<T> {
+    const response = await fetch(`${baseUrl}/${path}`, {
+      method: "POST",
+      headers: {
+        "Access-Token": config.accessToken,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    const payload = (await response.json()) as TikTokApiResponse<T>;
+
+    if (!response.ok || (typeof payload.code === "number" && payload.code !== 0)) {
+      throw new Error(payload.message ?? `TikTok Ads API request failed (${response.status})`);
+    }
+
+    return payload;
+  }
+
+  return {
+    async createCampaign(input) {
+      const commandInput: TikTokCampaignInput = {
+        advertiserId: config.advertiserId,
+        campaignName: input.campaignName,
+        objective: input.objective,
+        ...(input.dailyBudgetCents === undefined ? {} : { dailyBudgetCents: input.dailyBudgetCents }),
+      };
+      const command = buildTikTokCampaignCommand(commandInput);
+      const payload = await request<{ data?: { campaign_id?: string } }>("campaign/create/", {
+        advertiser_id: command.advertiserId,
+        campaign_name: command.campaignName,
+        objective_type: command.objective,
+        budget_mode: "BUDGET_MODE_DAY",
+        ...(command.dailyBudgetCents === undefined ? {} : { budget: command.dailyBudgetCents / 100 }),
+      });
+      const campaignId = payload.data?.campaign_id;
+      if (!campaignId) throw new Error("O TikTok Ads não retornou o identificador da campanha.");
+      return { id: campaignId, status: command.status };
+    },
+    async updateCampaign({ campaignId, status, dailyBudgetCents }) {
+      if (status === "PAUSED") {
+        await request("campaign/status/update/", {
+          advertiser_id: config.advertiserId,
+          campaign_ids: [campaignId],
+          operation_status: "DISABLE",
+        });
+      }
+      if (dailyBudgetCents !== undefined) {
+        await request("campaign/update/", {
+          advertiser_id: config.advertiserId,
+          campaign_id: campaignId,
+          budget: dailyBudgetCents / 100,
+        });
+      }
+      return { id: campaignId, status: "PAUSED" };
+    },
+    async fetchMetrics({ advertiserId, campaignId }) {
+      const today = new Date().toISOString().slice(0, 10);
+      const payload = await request<{ data?: { list?: TikTokReportRow[] } }>("report/integrated/get/", {
+        advertiser_id: advertiserId,
+        report_type: "BASIC",
+        data_level: "AUCTION_CAMPAIGN",
+        dimensions: JSON.stringify(["campaign_id"]),
+        metrics: JSON.stringify([
+          "spend",
+          "impressions",
+          "clicks",
+          "conversion",
+          "complete_payment_value",
+        ]),
+        start_date: today,
+        end_date: today,
+        ...(campaignId ? { filtering: JSON.stringify([{ field_name: "campaign_ids", filter_type: "IN", filter_value: JSON.stringify([campaignId]) }]) } : {}),
+        page: "1",
+        page_size: "1000",
+      });
+      const row = payload.data?.list?.[0];
+      const metrics = row?.metrics ?? {};
+      const normalized: TikTokMetricsPayload = {
+        spend: metrics.spend,
+        impressions: metrics.impressions,
+        clicks: metrics.clicks,
+        conversions: metrics.conversion,
+        conversionValue: metrics.complete_payment_value,
+      };
+      return normalized;
     },
   };
 }
