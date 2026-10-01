@@ -19,9 +19,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({ meta: [
     { charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { title: "NINJA PROMAX — Centro de Comando para Negócios Digitais" },
-    { name: "description", content: "Professional digital business command platform for tracking, data, intelligence and action." }, { name: "author", content: "NINJA PROMAX" },
+    { name: "description", content: "Plataforma profissional de comando para negócios digitais, com rastreamento, dados, inteligência e ação." }, { name: "author", content: "NINJA PROMAX" },
     { property: "og:title", content: "NINJA PROMAX — Centro de Comando para Negócios Digitais" }, { property: "og:description", content: "Professional digital business command platform for tracking, data, intelligence and action." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:type", content: "website" }, { property: "og:locale", content: "pt_BR" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "stylesheet", href: appCss }, { rel: "icon", href: "/favicon.ico", type: "image/x-icon" }] }),
   shellComponent: RootShell, component: RootComponent, notFoundComponent: NotFoundComponent, errorComponent: ErrorComponent,
 });

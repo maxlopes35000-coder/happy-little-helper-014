@@ -343,4 +343,4 @@ Validar o gate técnico do B2.3 e endurecer o contrato de métricas Google/ROAS;
 - CI/release: 🟡 sem workflow observável no commit mais recente.
 
 ### Próximo passo exato
-Obter gate real de CI/release para B2.3. Com o gate verde, fechar B2.3 e iniciar **B2.4 — TikTok Ads**.
+Foi concluída uma rodada adicional de auditoria da interface pública para remover textos visíveis em inglês identificados na landing page e nos metadados globais, sem alterar integrações, pagamentos ou a decisão pendente sobre geradores de imagem. O próximo passo permanece obter o gate real de CI/release para B2.3. Com o gate verde, fechar B2.3 e iniciar **B2.4 — TikTok Ads**, mantendo criação pausada, credenciais server-side, métricas observadas e falha segura quando não houver conexão externa comprovada.

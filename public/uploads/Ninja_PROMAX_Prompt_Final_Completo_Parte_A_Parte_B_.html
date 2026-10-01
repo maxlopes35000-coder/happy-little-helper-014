@@ -1,0 +1,498 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}</style><style>:root{color-scheme:light dark;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}}:root[data-theme="dark"]{color-scheme:dark;--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}:root[data-theme="light"]{color-scheme:light}@media print{:root,:root[data-theme="dark"]{color-scheme:light;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}}body{background:var(--md-bg);color:var(--md-text);max-width:720px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:10px;font:14px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro','Segoe UI',sans-serif;overflow-wrap:break-word}body>:first-child{margin-top:0}h1,h2,h3,h4,h5,h6{margin:6px 0 0;line-height:1.25;font-weight:600;text-wrap:balance}h1{font-size:1.35em}h2{font-size:1.15em;color:var(--md-muted)}h3,h4,h5,h6{font-size:1em}p,ul,ol,blockquote,table,pre,hr{margin:0}strong{font-weight:600}a{color:var(--md-link);text-decoration:none}a:hover{text-decoration:underline}ul,ol{display:flex;flex-direction:column;gap:6px;padding-left:22px}ul{list-style:disc}ol{list-style:decimal}:is(li,td,th)>*+:is(p,ul,ol,blockquote){margin-top:6px}blockquote{display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--md-rule);padding-left:10px;color:var(--md-muted)}:not(pre)>code{background:var(--md-fill);padding:1px 3px;border-radius:4px;font:.92em 'SF Mono',ui-monospace,Menlo,Consolas,monospace}a>code{background:none;color:inherit}pre{background:var(--md-fill);padding:10px 12px;border-radius:6px;overflow-x:auto;font:12px/1.5 'SF Mono',ui-monospace,Menlo,Consolas,monospace;margin-block:4px}pre code{background:none;padding:0;font:inherit}table{width:100%;border-collapse:separate;border-spacing:2px;font:inherit}th,td{padding:6px 8px;border-radius:3px;text-align:left;vertical-align:top}th{background:var(--md-fill-strong);font-weight:600}td{background:var(--md-fill)}:is(th,td) :not(pre)>code{background:transparent}hr{border:0;border-top:1px solid var(--md-rule-strong);margin-block:10px}img{max-width:100%;height:auto;border-radius:4px}</style>
+</head><body>
+<h1>NINJA PROMAX — PROMPT FINAL COMPLETO (COLAR DE UMA VEZ NO LOVABLE)</h1>
+<h3>Este documento tem DUAS PARTES. Leia as duas antes de agir.</h3>
+<ul>
+<li><strong>PARTE A</strong> — reforma completa de estrutura, navegação, design e regras (o &quot;como construir&quot;).</li>
+<li><strong>PARTE B</strong> — checklist de verificação de TODOS os módulos do Master Blueprint original (210 seções) + tudo que foi decidido depois em conversa (o &quot;o que verificar e o que falta&quot;).</li>
+</ul>
+<p>Este prompt SUBSTITUI qualquer prompt de reforma anterior. Se houver conflito com instrução antiga, este vale.</p>
+<hr>
+<h2>COMO TRABALHAR (leia primeiro, antes de qualquer código)</h2>
+<ul>
+<li>Salve este arquivo inteiro em <code>/docs/REFORMA_COMPLETA.md</code> no repositório. Ele é a referência permanente — não dependa da memória da conversa nem do chat, porque a conversa vai ser limitada e reiniciada várias vezes.</li>
+<li>Leia <code>/PROGRESS.md</code> antes de agir e atualize ao final de cada bloco (feito, status real por item, próximo passo exato).</li>
+<li>Se houver GitHub, plugins ou MCPs conectados a este projeto, use-os para ler o estado real do repositório e do banco antes de responder — não assuma nada pelo nome de arquivo ou texto de tela.</li>
+<li>Trabalhe <strong>UM BLOCO POR VEZ</strong>, na ordem da seção 16 da Parte A. Não tente fazer tudo de uma resposta só. Reporte antes de avançar para o próximo bloco.</li>
+<li>Nada é 🟢 só porque existe rota ou tela. 🟢 = alcançável pelo menu, renderiza sem erro, mostra dado real OU estado vazio honesto.</li>
+<li>Não reescreva o que já está 🟢 sem necessidade.</li>
+</ul>
+<hr>
+<h1>PARTE A — REFORMA TOTAL (ESTRUTURA, NAVEGAÇÃO, DESIGN E REGRAS)</h1>
+<h2>A1) OBJETIVO E DIAGNÓSTICO</h2>
+<p>A versão atual está básica: cards de texto planos, menu inferior com 5 itens, dashboard rasa, globo em fallback 2D, imagens estáticas no lugar de componentes vivos, textos em inglês. Meta: plataforma de nível profissional de gestão de marketing, com estrutura interna organizada, melhor que os painéis profissionais de anúncios usados como referência (padrão de uso apenas; NÃO copiar marca, cores nem elementos protegidos de nenhuma plataforma).</p>
+<h2>A2) IDIOMA: TODA A INTERFACE EM PORTUGUÊS (pt-BR)</h2>
+<ul>
+<li>Traduzir TODO texto visível: títulos, botões, rótulos, placeholders, tooltips, erros, sucessos, estados vazios, aria-labels, título da aba e meta tags. Auditar a plataforma inteira atrás de inglês (ex.: DISCONNECTED, Not connected, Open module workspace, Create organization, ORGANIZATIONS, REVENUE, PROFIT, BLOCKED, Ready).</li>
+<li>Rótulos de origem: OBSERVADO / ESTIMADO / DEMONSTRAÇÃO.</li>
+<li>Podem ficar: marcas e nomes de módulos NINJA, siglas de mercado (ROAS, CPA, CPC, CTR).</li>
+<li>Formatos brasileiros: R$ 1.234,56; dd/mm/aaaa; 24 horas; moeda e formato acompanham o país selecionado.</li>
+<li>Criar camada de i18n com dicionário por chave (pt-BR padrão). Nenhum texto fixo dentro de componente, para entrar inglês/espanhol depois sem refazer tela.</li>
+<li>Textos embutidos em imagens estáticas: listar toda imagem com texto em inglês no relatório (serão refeitas).</li>
+</ul>
+<h2>A3) PRINCÍPIO CENTRAL DA NAVEGAÇÃO: CADA ITEM = UM ESPAÇO PRÓPRIO</h2>
+<ul>
+<li>Clicar num item do menu abre um ESPAÇO dedicado, com abas internas. Nunca despejar módulos diferentes na mesma tela.</li>
+<li>A Visão Geral mostra só resumos curtos com link para o espaço completo.</li>
+<li>Três níveis: (1) barra lateral, (2) abas do espaço, (3) conteúdo. Qualquer função a no máximo 2 cliques do menu.</li>
+<li>Carregar cada espaço sob demanda; lembrar a última aba visitada; seções &quot;Fixados&quot; e &quot;Recentes&quot; no topo do menu.</li>
+</ul>
+<p>TOP BAR fixa: seletor de organização/espaço/conta, seletor de período com comparação, busca global + paleta de comandos (Ctrl/Cmd+K), central de alertas com contador, indicador de sincronização por fonte, botão de efeitos/som e menu do usuário.</p>
+<p>MOBILE: barra inferior com 5 atalhos (Visão geral, Campanhas, Radar, IA, Menu). &quot;Menu&quot; abre a árvore completa em sanfona, mesma hierarquia.</p>
+<h2>A4) ANATOMIA PADRÃO DE UM ESPAÇO</h2>
+<ul>
+<li>Cabeçalho: título, breadcrumb, botão principal (ex.: NOVA CAMPANHA), ajuda &quot;?&quot;.</li>
+<li>Abas do espaço.</li>
+<li>Barra de filtros: &quot;Adicionar filtro&quot;, filtros salvos, período com comparação, &quot;Mudar visualização&quot; (tabela/gráfico/cartões), exportar, notas.</li>
+<li>Corpo: KPIs em cartões com seletor de métrica; gráfico multissérie com séries que ligam/desligam; tabela densa com colunas configuráveis.</li>
+<li>Painel lateral de recomendações: Aplicar, Visualizar, Dispensar. APLICAR SEMPRE PEDE CONFIRMAÇÃO antes de ação com dinheiro ou dado externo.</li>
+<li>Três estados desenhados: aguardando fonte, com dado, com erro.</li>
+<li>Diferenciais: anotações no gráfico, visualizações salvas, atalhos de teclado, explicação ao passar o mouse em TODA métrica (didático) e selo de origem (OBSERVADO/ESTIMADO/DEMONSTRAÇÃO) em todo número.</li>
+</ul>
+<h2>A5) MAPA COMPLETO DO MENU (nível 1 → abas)</h2>
+<ol>
+<li>Visão Geral: Resumo, Alertas, Recomendações, Atividade recente</li>
+<li>Ninja AI: Conversa, Diagnósticos, Recomendações, Histórico, Base de conhecimento, Ajustes da IA</li>
+<li>Radar de Mercado: Globo de mercados, Radar de infoprodutos, Radar de produtos físicos, Ofertas sazonais e datas, Oportunidades, Comparar países, Descoberta de nicho</li>
+<li>Biblioteca de Anúncios: Em alta, Validados, Por país, Por categoria, Coleções salvas, Modelar (referência)</li>
+<li>Campanhas: Visão geral, Meta, Google, TikTok, Bing, Criar campanha, Conjuntos e grupos, Anúncios, Públicos, Orçamento e teto de gasto, Amplificador de mídia, Publicação gratuita, Histórico de alterações</li>
+<li>Criativos e Editor: Editor de vídeo, Editor de imagem, Páginas de venda, Modelos, Biblioteca de arquivos, Projetos</li>
+<li>Sites e SEO: Meus sites, Criar site, Domínios, SEO e indexação, Palavras-chave (volume real), Idiomas</li>
+<li>Vendas: Produtos, Ofertas, Checkout, Pedidos, Clientes, Assinaturas, Reembolsos, Afiliados, Área de membros, Pagamentos globais</li>
+<li>Dados e Métricas: Rastreamento, Eventos, UTMs e pixels, Atribuição, Funil, Lucro, Relatórios, Qualidade dos dados</li>
+<li>Distribuição e Automação: Canais próprios, Fila de publicação, Calendário, CRM, Automações, Mensagens a clientes (só com opt-in)</li>
+<li>Integrações: Todas as fontes, Conectar nova, Contas conectadas, Webhooks, Chaves de API, Plugins, Registros de sincronização</li>
+<li>Segurança e Auditoria: Escudo, Papéis e permissões, Equipe, Auditoria, Antifraude, Sessões</li>
+<li>Configurações (ver A8)</li>
+<li>Ajuda: Primeiros passos, Central de ajuda com glossário, Novidades e Em breve, Suporte</li>
+</ol>
+<h2>A6) REGISTRO DE MÓDULOS E &quot;EM BREVE&quot;</h2>
+<ul>
+<li>UM arquivo de configuração (ex.: <code>/config/modules.ts</code>) com, para cada módulo e aba: id, nome, grupo, status (live | beta | soon), descrição do que fará, ordem prevista e critérios de conclusão.</li>
+<li>Menu, dashboard, busca e rotas leem SOMENTE desse registro.</li>
+<li>Item soon: aparece com cadeado e selo EM BREVE; ao abrir, mostra a página do módulo explicando o que vai entregar. Nunca tela vazia, nunca dado falso.</li>
+<li>Desbloqueio: só muda para beta/live quando os critérios passam, sem mexer no layout.</li>
+</ul>
+<h2>A7) CENTRAL DE INTEGRAÇÕES — TRANSPARENTE FONTE POR FONTE</h2>
+<p>Uma linha por fonte (Meta Ads, Google Ads, TikTok Ads, Bing Ads, Google Analytics, Search Console, Stripe, Mercado Pago, webhooks etc.):</p>
+<ul>
+<li>status: Conectado / Desconectado / Erro / Token expirado</li>
+<li>contas conectadas (várias por organização) e escopos autorizados</li>
+<li>última sincronização, frescor do dado, volume importado</li>
+<li>rótulo por métrica: OBSERVADO / ESTIMADO / DEMONSTRAÇÃO</li>
+<li>botões Conectar (OAuth real), Reautorizar, Desconectar</li>
+<li>registro de sincronização com erros legíveis
+REGRA GLOBAL: todo número em qualquer tela é clicável e abre &quot;De onde vem este número&quot; (fonte, período, data da coleta, rótulo). Nada aparece como conectado sem OAuth concluído de verdade.</li>
+</ul>
+<h2>A8) CONFIGURAÇÕES COMPLETAS (para quem está começando)</h2>
+<p>Cada opção traz &quot;O que é isso?&quot; em linguagem simples, valor recomendado marcado e aviso claro quando afeta dinheiro ou segurança. Busca dentro de Configurações.
+A. Conta e perfil — B. Organização e espaços de trabalho — C. Equipe e permissões — D. Plano e faturamento (separado do pagamento de anúncios, que fica no Google/Meta) — E. Integrações (atalho) — F. Domínios e sites — G. Rastreamento e pixels — H. Financeiro e metas (custos para o lucro, meta de ROAS/CPA, teto de gasto padrão) — I. Alertas e notificações — J. Ninja AI (proatividade, o que pode consultar, ações que exigem confirmação) — K. Aparência e efeitos (Completo/Reduzido/Desligado, som, densidade) — L. Idioma, moeda e formatos — M. Segurança da conta (2FA, sessões, chaves de API) — N. Privacidade e dados (LGPD) — O. Legal — P. Zona avançada (webhooks, modo dev, backup, excluir workspace com confirmação forte).
+ASSISTENTE DE CONFIGURAÇÃO INICIAL: lista de primeiros passos com progresso, visível na Visão Geral até concluir.</p>
+<h2>A9) NINJA AI — MENTOR DE VENDAS EM FORMATO DE CONVERSA</h2>
+<ul>
+<li>Espaço próprio, conversa em tela cheia e painel lateral com os dados e fontes em uso. Botão flutuante em todas as telas, abrindo painel que entende a tela atual.</li>
+<li>Foco em vendas online (oferta, funil, tráfego, preço, copy, mercado) e também outros assuntos de negócio.</li>
+<li>Toda resposta com número cita a fonte, clicável. Sem dado, diz que não tem e o que conectar.</li>
+<li>Ações sugeridas viram cartões APLICAR com confirmação.</li>
+<li>Sem promessa de resultado e sem conselho financeiro/fiscal regulado. Tom direto e confiante dentro dessas regras.</li>
+<li>Histórico, favoritar respostas, exportar. Limite do provedor de IA: mensagem clara e retomada, nunca erro mudo.</li>
+</ul>
+<h2>A10) VISÃO GERAL DENSA E PAINÉIS GRANDES DE VISUALIZAÇÃO</h2>
+<p>Referências de dashboards futuristas enviadas pelo dono são o PISO de qualidade, só de composição (grade assimétrica, cantos diagonais, painéis de tamanhos diferentes). Não copiar textos, números, códigos de cor exibidos, marcas d'água nem elementos. Paleta: vermelho e preto.
+Pelo menos 4 painéis de destaque, TODOS componentes reais (nunca imagem estática):
+a) Globo 3D de mercados (React Three Fiber; arcos de luz; clique em país abre detalhes; fallback 2D só se WebGL falhar)
+b) Núcleo central animado, velocidade ligada à atividade real
+c) Gráfico principal de receita/ROI, linha em brilho vermelho, comparação de período
+d) Feed de conversões ao vivo com pulso a cada evento real
+e) Radar de oportunidades com varredura — f) Anéis de indicadores (ROAS, CPA, conversão) — g) Terminal de missão — h) Painel de alertas por gravidade
+Hierarquia: 2 a 3 painéis de destaque, o resto médio/pequeno. Modo tela cheia nos de destaque. CELULAR PRIMEIRO: painéis em largura total, globo com pinça/arrastar, efeitos reduzidos automaticamente.
+HONESTIDADE: painel grande não autoriza dado inventado. Sem fonte, o componente fica visível e animado em espera (&quot;Aguardando conexão da fonte de dados&quot;). Nunca número de demonstração sem o rótulo DEMONSTRAÇÃO bem visível.</p>
+<h2>A11) REGRAS DOS ESPAÇOS PRINCIPAIS</h2>
+<ul>
+<li><strong>Radar de Mercado</strong>: ofertas sazonais cruzam calendário de datas por país com demanda e sugerem produto low ticket para aquele local/data. Infoprodutos em alta mostram nota, motivo e fonte. Todo dado com rótulo de origem.</li>
+<li><strong>Biblioteca de Anúncios</strong>: só sinais públicos (tempo de veiculação, alcance geográfico). &quot;Modelar&quot; = analisar estrutura/ângulo/formato como REFERÊNCIA e abrir o Editor para criar criativo ORIGINAL. Nunca copiar imagem, vídeo ou texto de terceiros.</li>
+<li><strong>Campanhas pagas</strong>: criar e publicar só pelas APIs oficiais, com conta conectada e confirmação. Automação (pausar ao atingir teto, realocar verba) sempre dentro do teto do usuário. Google Ads é leilão pago: nenhuma tela promete clique grátis ou mais barato.</li>
+<li><strong>PUBLICAÇÃO GRATUITA</strong> (aba dentro de Campanhas), pelas vias oficiais e gratuitas do Google:
+<ol>
+<li>Sites e indexação: SEO Auto publica o site em infraestrutura própria, gera sitemap, envia pelo Search Console e pede indexação pela Indexing API a cada página nova/editada, com status real (enviada/indexada/erro).</li>
+<li>Merchant Center (produto físico): catálogo nas listagens gratuitas de produto via API oficial, com status e motivos de reprovação.</li>
+<li>YouTube: agenda e envia vídeos orgânicos do Editor pela YouTube Data API, no canal do usuário.</li>
+<li>Perfil da Empresa: só para negócio com endereço local.
+Cada via mostra conta, status, última publicação e resultado real (impressões/cliques orgânicos do Search Console) com rótulo de origem. Automação: fila que publica em todas as vias respeitando cotas, reenvio de páginas alteradas, correção sugerida em erro de API; páginas com tração orgânica alimentam o Amplificador de Mídia (verba paga só com aprovação).
+REGRAS: somente ferramentas oficiais; proibido link farm, cloaking, tráfego falso, rede de blogs, scraping do Google. Nunca promete indexação instantânea nem posição. Texto obrigatório na aba: &quot;Publicar é grátis, mas o Google decide quando e onde mostrar. Resultados orgânicos levam tempo.&quot; Indexing API só tem garantia oficial para vagas de emprego e transmissões ao vivo; para outras páginas costuma funcionar, sem garantia (explicar no painel de ajuda). Sem conta conectada: aba completa, em espera, com passo a passo.</li>
+</ol>
+</li>
+<li><strong>Não existe modo treino/rascunho de campanha.</strong> Não implementar.</li>
+</ul>
+<h2>A12) IDENTIDADE CYBER-NINJA VIVA (componentes REAIS, nunca imagem)</h2>
+<p>Paleta: fundo #050508; LEDs #FF0033 e #CC0000; alerta #FF6600; texto crítico em branco; cantos diagonais; tipografia monoespaçada militar.
+Criar UM motor de efeitos reutilizável (LED, fumaça, faíscas, som) e aplicar por função, cada uma com assinatura própria:</p>
+<ul>
+<li>LEDs correndo nas bordas de cards e painéis</li>
+<li>Luzes apagando/acendendo: &quot;boot&quot; ao abrir cada seção e falhas ocasionais, lentas e dramáticas</li>
+<li>Fumaça em partículas, em eventos e seções variadas, com rodízio (não sempre no mesmo lugar)</li>
+<li>Faíscas e choques elétricos em arcos, disparados só por EVENTOS REAIS: venda confirmada, automação ativada, campanha enviada, bloqueio do Escudo, erro crítico</li>
+<li>Assinaturas por módulo: Rastreamento = pulsos de fluxo; Dados = pipeline; Atribuição = grafo de rotas; Radar = varredura circular; Globo = 3D com arcos; Vendas = faísca a cada venda; Escudo = anéis que faíscam ao bloquear; Ninja AI = núcleo neural; Editor = faíscas nos cortes; Campanhas = linhas de laser no envio</li>
+<li>Menu: transição tipo comporta de aço, LED vertical na aba ativa</li>
+<li>Imagens estáticas existentes podem ficar como banner decorativo, mas NUNCA no lugar de componente funcional
+SOM: Web Audio API, DESLIGADO por padrão, botão na top bar com volume; só toca após interação do usuário; sons curtos (estalo, zap, zumbido baixo), nunca em loop nem altos.</li>
+</ul>
+<h2>A13) RESTRIÇÕES OBRIGATÓRIAS</h2>
+<ul>
+<li>HONESTIDADE: efeitos de evento só disparam com evento real; efeitos ambientais nunca simulam venda/métrica/processamento; manter as telas honestas atuais (&quot;não conectado&quot;, &quot;a IA não inventa métrica&quot;).</li>
+<li>ACESSIBILIDADE: máximo 3 flashes/segundo (WCAG 2.3.1); respeitar <code>prefers-reduced-motion</code>; controle Completo/Reduzido/Desligado salvo por usuário.</li>
+<li>PERFORMANCE: 60 FPS; WebGL sob demanda; pausar animações fora da tela/aba oculta; limite de partículas; testar em Android intermediário real.</li>
+<li>Nunca inventar dado para parecer cheio; nunca marcar módulo como live sem critérios; nunca imagem no lugar de componente.</li>
+</ul>
+<h2>A14) DECISÃO PENDENTE DO DONO — NÃO EXECUTAR</h2>
+<p>O dono mencionou &quot;tirar os geradores de imagem&quot; e ainda não esclareceu se é sobre banners decorativos ou sobre uma função de gerar imagem por IA. NÃO mexer em nada relacionado a isso até instrução explícita.</p>
+<h2>A15) CRITÉRIOS DE ACEITAÇÃO DA PARTE A</h2>
+<p>[ ] busca no código por texto fixo em inglês: zero
+[ ] menu completo lido do registro, com status por item; cada item abre espaço próprio
+[ ] busca global acha todos os itens do menu; todo &quot;Em breve&quot; explica o que fará
+[ ] Configurações A–P com &quot;O que é isso?&quot; e assistente inicial persistente
+[ ] Central de Integrações com &quot;De onde vem este número&quot;
+[ ] Ninja AI com espaço próprio, botão flutuante e citação de fonte
+[ ] Visão Geral com 4+ painéis de destaque, todos componentes reais
+[ ] aba &quot;Publicação gratuita&quot; com as 4 vias e o texto obrigatório
+[ ] nenhuma imagem estática no lugar de componente funcional
+[ ] tudo testado no celular, com o menu completo pelo drawer</p>
+<h2>A16) ORDEM DE EXECUÇÃO DA PARTE A (um bloco por vez)</h2>
+<p>B0: i18n pt-BR + tradução de todas as telas atuais
+B1: registro de módulos + menu completo + componente de espaço + drawer
+B2: Configurações A–P + assistente inicial
+B3: Central de Integrações transparente
+B4: motor de efeitos
+B5: Visão Geral densa com painéis de destaque
+B6: espaços, um por vez: Ninja AI, Radar, Biblioteca, Campanhas (com Publicação gratuita), Editor, Vendas, Dados, Sites e SEO, Distribuição, Segurança</p>
+<p>Ao fim de cada bloco: Status Real (🟢/🟡/🔴) por item, o que falta, prints, e o próximo passo exato em <code>/PROGRESS.md</code>. <strong>Só depois de fechar a Parte A, ou em paralelo por bloco, use a Parte B abaixo para conferir módulo por módulo do blueprint original.</strong></p>
+<hr>
+<h1>PARTE B — CHECKLIST DE VERIFICAÇÃO: TODOS OS MÓDULOS DO BLUEPRINT (210 SEÇÕES REAIS) + ATUALIZAÇÕES</h1>
+<h3>Blueprint original (210 seções, extraídas do PDF real) + todas as atualizações definidas nas conversas com Claude</h3>
+<hr>
+<h2>ANTES DE COMEÇAR — leia isto com o ChatGPT</h2>
+<p>Este documento organiza as <strong>210 seções reais do Master Blueprint</strong> (extraídas diretamente do PDF, não resumidas de memória) dentro das <strong>16 Fases de implementação que o próprio blueprint define</strong> (seção 170 do PDF). Ou seja: se o projeto está em &quot;etapa/stage 16&quot;, isso pode significar que passou nominalmente pelas 16 fases do roteiro oficial — o que precisa ser verificado agora é se CADA módulo dentro de cada fase está realmente completo, ou só esqueleto/skeleton, que é o que os prints mostraram até aqui (Globo em fallback 2D, imagem estática no lugar de componente).</p>
+<p>Além do Master Blueprint, o PDF enviado contém um SEGUNDO documento interno: <strong>&quot;NINJA PROMAX — MANUAL OPERACIONAL COMPLETO&quot;</strong>, com mais de 40 seções adicionais (Ninja Autopilot, trava de segurança financeira, Ninja ROI Gate, etc.) — esse é o <strong>manual operacional</strong>, complementar ao arquitetural. Ele não está incluído neste prompt para não deixar isso gigantesco demais para uma única rodada — se quiser, eu monto ele como Parte 2 depois que o ChatGPT responder este.</p>
+<h2>INSTRUÇÃO PARA O CHATGPT (leia antes de responder)</h2>
+<p>Percorra o código real do repositório — não assuma nada pelo nome de arquivo ou texto de tela. Para CADA módulo numerado abaixo, responda:</p>
+<ol>
+<li><strong>Status Real</strong>: 🟢 completo e funcional / 🟡 parcial / 🔴 ausente ou só imagem estática/decorativa no lugar do componente</li>
+<li><strong>O que falta especificamente</strong> (arquivo, função, tela)</li>
+<li><strong>Violação de alguma restrição de honestidade/segurança?</strong> (Sim/Não — ex: dado inventado, promessa de resultado, imagem estática no lugar de componente vivo)</li>
+</ol>
+<p>Ao final de cada Fase, dê um resumo: X de Y módulos 🟢, X 🟡, X 🔴.</p>
+<hr>
+<h2>FASE 1 — FOUNDATION</h2>
+<p><em>Escopo oficial do blueprint: project setup, routes, auth, database, core types, design system, base layout, navigation</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 005 — Arquitetura Geral</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 006 — Módulos Principais</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 007 — Ninja Core</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 008 — Login / Entrada</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 009 — Cadastro</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 010 — Recuperação de Senha</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 055 — Banco de Dados</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 056 — Relacionamentos</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 057 — Idempotência</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 058 — Integração Sync</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 063 — 16 Imagens do Projeto</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 064 — Regra para Recebimento das 16 Imagens</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 065 — Asset Map</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 066 — Animação das 16 Imagens</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 067 — Landing Page</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 068 — Design System</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 069 — Tipografia</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 070 — Estética</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 071 — Sidebar</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 072 — Mobile Navigation</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 089 — GitHub</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 090 — Ambientes</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 163 — TypeScript</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 164 — Componentes</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 165 — Padrão Visual</strong></li>
+</ul>
+<h2>FASE 2 — CORE</h2>
+<p><em>Escopo oficial do blueprint: users, organizations, workspaces, projects, roles, permissions, dashboard</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 011 — Onboarding</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 012 — Permissões</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 013 — Command Center</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 014 — Gráficos</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 137 — Multi-tenancy</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 138 — Authorization</strong></li>
+</ul>
+<h2>FASE 3 — COMMERCE</h2>
+<p><em>Escopo oficial do blueprint: products, offers, orders, customers, checkout, payments abstraction, memberships</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 016 — Ninja Commerce</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 017 — Infoproduct Platform</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 018 — Ninja Checkout</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 019 — Ninja Pay</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 020 — Ninja Trust</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 021 — Ninja Members</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 022 — Ninja Affiliates</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 106 — E-commerce</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 107 — Dropshipping</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 143 — Payment Security</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 149 — Currency</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 150 — Tax</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 151 — Shipping</strong></li>
+</ul>
+<h2>FASE 4 — TRACKING</h2>
+<p><em>Escopo oficial do blueprint: visitor, session, events, clicks, conversions, UTM, pixels, tracking validation</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 023 — Ninja Track</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 024 — UTM Tracking</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 025 — Pixels</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 026 — Ninja Data</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 027 — Ninja Attribution</strong></li>
+</ul>
+<h2>FASE 5 — CAMPAIGNS</h2>
+<p><em>Escopo oficial do blueprint: adapters, campaigns, adsets, ads, creatives, metrics</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 028 — Campanhas</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 029 — Integrações de Ads</strong></li>
+</ul>
+<h2>FASE 6 — ANALYTICS</h2>
+<p><em>Escopo oficial do blueprint: KPIs, charts, funnel, attribution, profit, reports</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 015 — Funil</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 030 — Ninja Profit</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 059 — Relatórios</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 060 — Dashboard Financeiro</strong></li>
+</ul>
+<h2>FASE 7 — GROWTH (CRM / Funnels / Automation / Alerts / Experiments)</h2>
+<p><em>Escopo oficial do blueprint: CRM, funnels, workflows, alerts</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 031 — Ninja CRM</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 032 — Ninja Funnels</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 033 — Ninja Automation</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 034 — Alertas</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 045 — Ninja Distribution</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 046 — Automação Social</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 061 — Experimentos</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 062 — Sistema de Notificações</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 112 — Human Confirmation</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 114 — Distribution Queue</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 152 — Customer Support</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 153 — Knowledge Base</strong></li>
+</ul>
+<h2>FASE 8 — INTELLIGENCE</h2>
+<p><em>Escopo oficial do blueprint: Ninja Score, Anomaly Detection, AI Recommendations, Autopilot</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 035 — Ninja Score</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 036 — Ninja Intelligence</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 037 — Ninja AI</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 038 — Ninja Autopilot</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 101 — Ninja Intelligence Sources</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 102 — Demo Mode</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 103 — Data Quality</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 104 — Data Freshness</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 111 — AI Guardrails</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 154 — Ninja AI Knowledge</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 155 — Prompt Safety</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 156 — Tool Permissions</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 157 — Audit AI</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 158 — AI Cost Control</strong></li>
+</ul>
+<h2>FASE 9 — MARKET RADAR</h2>
+<p><em>Escopo oficial do blueprint: markets, signals, product radar, opportunity engine</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 039 — Ninja Market Radar</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 040 — Product Radar</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 041 — Opportunity Engine</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 108 — Global Intelligence</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 109 — Seasonality</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 110 — Ninja Opportunity Engine</strong></li>
+</ul>
+<h2>FASE 10 — GLOBAL GLOBE</h2>
+<p><em>Escopo oficial do blueprint: 3D globe, market interaction, country analytics</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 042 — Ninja Global Globe</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 043 — País Selecionado</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 044 — Comparação de Mercados</strong></li>
+</ul>
+<h2>FASE 11 — NINJA AGENT</h2>
+<p><em>Escopo oficial do blueprint: extension, tracking debugger, analytics assistant</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 047 — Ninja Agent</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 113 — Extensão</strong></li>
+</ul>
+<h2>FASE 12 — INFRAESTRUTURA</h2>
+<p><em>Escopo oficial do blueprint: domains, hosting, SSL, monitoring</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 048 — API</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 049 — Webhooks</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 050 — Ninja Infra</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 051 — Ninja Host</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 105 — Integration Center</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 115 — Duplicate Prevention</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 116 — Rate Limit / Backoff</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 117 — Sistema de Filas</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 118 — Cron / Schedule</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 119 — Data Retention</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 120 — Cleanup</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 134 — Cache</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 135 — Paginação</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 136 — Database Indexes</strong></li>
+</ul>
+<h2>FASE 13 — SECURITY</h2>
+<p><em>Escopo oficial do blueprint: Shield, Fraud, audit, policies</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 052 — Ninja Shield</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 053 — Ninja Fraud</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 054 — Auditoria</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 085 — Rate Limiting</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 086 — Segredos</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 139 — Security Headers</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 140 — CORS</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 141 — API Security</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 142 — Webhook Security</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 144 — Legal</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 145 — Disclosures</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 146 — Transparência</strong></li>
+</ul>
+<h2>FASE 14 — GLOBALIZATION</h2>
+<p><em>Escopo oficial do blueprint: languages, currencies, countries, payment methods</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 081 — I18N</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 147 — Globalization</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 148 — Timezone</strong></li>
+</ul>
+<h2>FASE 15 — POLISH</h2>
+<p><em>Escopo oficial do blueprint: animations, performance, accessibility, mobile</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 073 — Microinterações</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 074 — Responsividade</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 075 — Accessibility</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 076 — Performance</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 077 — Error Handling</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 078 — Validação</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 079 — Observabilidade</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 080 — Privacidade</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 082 — PWA</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 083 — Ninja System</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 084 — Billing da Plataforma</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 098 — Estados de UI</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 099 — Sistema de Busca</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 100 — Command Palette</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 121 — SEO</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 122 — Páginas Públicas</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 123 — Páginas App</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 124 — Error Pages</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 125 — Empty States</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 126 — Loading</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 127 — Toasts</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 128 — Modais</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 129 — Tabelas</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 130 — Filtros</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 131 — Dashboard Personalizável</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 132 — Widgets</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 133 — Search / Filter State</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 159 — Feature Flags</strong></li>
+</ul>
+<h2>FASE 16 — PRODUCTION</h2>
+<p><em>Escopo oficial do blueprint: tests, deployment, backup, documentation, migration</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Módulo 087 — Backups</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 088 — Migration / Portabilidade</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 091 — Testes</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 092 — Teste de Tracking</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 093 — Teste de Compra</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 094 — Teste de Webhook</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 095 — Teste de Segurança</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 096 — Teste Responsivo</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 097 — Teste de Performance</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 160 — Rollback</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 161 — Deployment</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 162 — Release Checklist</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 190 — Database Migration Safety</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 191 — API Versioning</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 192 — Documentação</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 193 — Assets Documentation</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 194 — Design Documentation</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 195 — Product Documentation</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 205 — Critérios Finais de Conclusão</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Módulo 206 — Final Builder Instruction</strong></li>
+</ul>
+<h2>REGRAS-MESTRE (transversais — aplicam-se a TODAS as fases, sempre)</h2>
+<p><em>Estas não são módulos a &quot;completar&quot; uma vez — são princípios que precisam valer em toda tela nova daqui pra frente.</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Seção 001 — Regra Principal</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 002 — Identidade do Produto</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 003 — Visão</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 004 — Princípios do Projeto</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 166 — Restrição Crítica</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 167 — Regra de Teste</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 168 — Regra de Consistência</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 169 — Logs</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 187 — Regra de Desenvolvimento Incremental</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 188 — Debug Mode</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 189 — Bug Safety</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 196 — User Experience</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 197 — No Dead Ends</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 198 — Premium Experience</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 199 — Mobile Experience</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 200 — Critical Implementation Rules</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 201 — Regra sobre Dados</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 202 — Regra sobre Automação</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 203 — Regra sobre Segurança Bancária</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 204 — Regra sobre Privacidade</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 207 — Ordem Oficial de Construção</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 208 — Regra das 16 Imagens — Final</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 209 — Visão Final</strong></li>
+<li><input disabled="" type="checkbox"> <strong>Seção 210 — Princípio Final</strong></li>
+</ul>
+<hr>
+<h2>PARTE 2 — MÓDULOS E ATUALIZAÇÕES DEFINIDAS NAS CONVERSAS COM CLAUDE</h2>
+<p><em>(fora do PDF original — decisões tomadas depois, complementam ou substituem pontos do blueprint)</em></p>
+<h3>Ninja Growth Engine (pacote pós-blueprint)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Ninja SEO Auto</strong> — site builder próprio (domínio/infra própria, não Google Sites/Lovable), sitemap + Search Console API + Indexing API, schema markup automático, tradução multilíngue com hreflang, monetização integrada ao checkout</li>
+<li><input disabled="" type="checkbox"> <strong>Ninja Demand Finder</strong> — volume real (Google Keyword Planner, Search Console, Bing Webmaster Tools), sinal de tendência rotulado corretamente (Google Trends, Autocomplete, Amazon Suggest), sinal social (YouTube, Reddit, Pinterest Trends, TikTok Creative Center), cruzamento com Market Radar</li>
+<li><input disabled="" type="checkbox"> <strong>Ninja Media Amplifier</strong> — detecção de tração orgânica, sugestão de orçamento pago com aprovação explícita do usuário, alocação automática multi-canal por menor CPA real, proibição de prometer clique abaixo do leilão de mercado</li>
+</ul>
+<h3>Ninja Market Radar / Globo — atualizações específicas</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Globo 3D real via React Three Fiber (substituindo o fallback 2D atual) — CONFIRMADO COMO PENDENTE nos prints mais recentes</li>
+<li><input disabled="" type="checkbox"> Cruzamento de volume por localidade + calendário de datas comemorativas locais, para sugestão de lançamento de produto low ticket direcionado</li>
+</ul>
+<h3>Ninja AI (Módulo 49 — versão mentor estratégico)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Persona especialista, direta, assertiva e proativa (não chatbot genérico)</li>
+<li><input disabled="" type="checkbox"> Acesso real via function calling a: daily_metrics, campaigns, orders, subscriptions, Demand Finder, Market Radar, status do SEO Auto e do Media Amplifier</li>
+<li><input disabled="" type="checkbox"> Alertas proativos automáticos quando detecta dado relevante</li>
+<li><input disabled="" type="checkbox"> Restrição mantida: toda recomendação baseada em dado real; tom assertivo não elimina moderação de conteúdo (sem conselho financeiro/fiscal regulado, sem violar termo de API conectada)</li>
+</ul>
+<h3>Identidade visual V2 — Cyber-Ninja (vermelho sanguíneo &amp; carbono)</h3>
+<p><em>(substitui a paleta ciano/verde da primeira especificação de design)</em></p>
+<ul>
+<li><input disabled="" type="checkbox"> Paleta: fundo #050508, LEDs #FF0033/#CC0000, alerta âmbar #FF6600</li>
+<li><input disabled="" type="checkbox"> Landing: glitch nos títulos, filetes de LED nas bordas, CTAs com glow + flash laser no hover, scroll &quot;downforce&quot;</li>
+<li><input disabled="" type="checkbox"> Área logada: menu com transição &quot;comporta de aço&quot; + LED na aba ativa, gráficos estilo osciloscópio militar, feed de venda estilo Matrix, núcleo pulsante atrelado a dado real, toggles tipo chave disjuntora, loading em blocos de LED, efeito de &quot;fumaça&quot; variando de seção/momento</li>
+<li><input disabled="" type="checkbox"> <strong>RESTRIÇÃO CRÍTICA CONFIRMADA COMO VIOLADA HOJE</strong>: nenhum elemento vivo (radar, núcleo, gráfico, globo) pode ser imagem estática (.jpg/.png) — precisa ser HTML/SVG/Canvas/WebGL real, inspecionável como elemento no DevTools</li>
+<li><input disabled="" type="checkbox"> Acessibilidade: nenhum efeito de piscar pode exceder 3 flashes/segundo (WCAG 2.3.1); suporte a <code>prefers-reduced-motion</code></li>
+<li><input disabled="" type="checkbox"> Performance: 60 FPS testado em Android intermediário real</li>
+</ul>
+<h3>Seção de Plugins</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Arquitetura: plugin isolado (sandbox/container ou webhook), OAuth2, SDK Ninja documentado, permissão granular por plugin</li>
+<li><input disabled="" type="checkbox"> Mínimo viável: GitHub/Code, provedor de nuvem, IA (Claude/ChatGPT via API própria)</li>
+</ul>
+<h3>Navegação e densidade (auditoria de exposição de menu)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Menu principal organizado por seções (Vendas/Financeiro, Inteligência de Mercado, Criação, Distribuição/Tráfego, Configurações/Integrações)</li>
+<li><input disabled="" type="checkbox"> TODOS os módulos das Fases 1-16 e da Parte 2 aparecem como seção clicável, levando a tela real — nunca placeholder</li>
+<li><input disabled="" type="checkbox"> Dashboard inicial denso (múltiplos cards/gráficos simultâneos, nível cockpit/HUD)</li>
+<li><input disabled="" type="checkbox"> Módulo com credencial pendente continua visível no menu com estado vazio explicativo — nunca some</li>
+</ul>
+<hr>
+<h2>FORMATO FINAL DA RESPOSTA ESPERADA</h2>
+<ol>
+<li>Checklist completo (todas as Fases 1-16 + Regras-Mestre + Parte 2), item a item, Status Real 🟢/🟡/🔴 + o que falta + violação sim/não</li>
+<li>Resumo por Fase (X/Y módulos 🟢)</li>
+<li>Inventário de etapas reais: quantas &quot;stages&quot; o projeto tem hoje e o que cada uma entregou de fato</li>
+<li><strong>&quot;TOP 10 antes de publicar&quot;</strong> — os dez pontos mais críticos, em ordem de prioridade, considerando risco de segurança, risco de banimento de conta de anúncio/domínio, ou promessa falsa ao usuário</li>
+</ol>
+
+</body></html>

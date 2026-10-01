@@ -60,7 +60,7 @@ function Landing() {
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
             <div className="flex items-center gap-3">
               <div className="ninja-logo-core"><span>N</span><i /></div>
-              <div><b className="tracking-[.18em]">NINJA PROMAX</b><small>COMMAND SYSTEM</small></div>
+              <div><b className="tracking-[.18em]">NINJA PROMAX</b><small>SISTEMA DE COMANDO</small></div>
             </div>
             <nav className="hidden items-center gap-6 text-xs tracking-[.16em] text-muted-foreground md:flex">
               <a href="#sistema" className="ninja-nav-link">SISTEMA</a>
@@ -78,37 +78,37 @@ function Landing() {
             <div className="ninja-hero-grid" />
             <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-24 pt-24 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:pt-32">
               <div className="ninja-hero-copy">
-                <div className="ninja-kicker"><span className="ninja-live-dot" /> NINJA CORE // SISTEMA ONLINE // 2026</div>
-                <h1>O <em>command center</em> que transforma dados em domínio.</h1>
+                <div className="ninja-kicker"><span className="ninja-live-dot" /> NINJA CORE // SISTEMA ATIVO // 2026</div>
+                <h1>A <em>central de comando</em> que transforma dados em domínio.</h1>
                 <p>Uma experiência operacional criada para quem quer enxergar tráfego, vendas, lucro, mercado e inteligência em uma única interface — com precisão, movimento e controle.</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link to="/auth" className="ninja-button ninja-button-primary ninja-button-large">CRIAR MINHA CONTA <span>→</span></Link>
                   <a href="#recursos" className="ninja-button ninja-button-ghost ninja-button-large">EXPLORAR O SISTEMA</a>
                 </div>
                 <div className="ninja-micro-stats">
-                  <span><b>01</b> DATA</span><span><b>02</b> INTELLIGENCE</span><span><b>03</b> ACTION</span><span><b>04</b> CONTROL</span>
+                  <span><b>01</b> DADOS</span><span><b>02</b> INTELIGÊNCIA</span><span><b>03</b> AÇÃO</span><span><b>04</b> CONTROLE</span>
                 </div>
               </div>
               <div className="ninja-holo-console" aria-label="Prévia visual do command center">
-                <div className="ninja-holo-top"><span>COMANDO AO VIVO</span><span>ROAS // PROFIT // MARKET</span></div>
+                <div className="ninja-holo-top"><span>COMANDO AO VIVO</span><span>ROAS // LUCRO // MERCADO</span></div>
                 <div className="ninja-radar-orb"><div className="ninja-orb-core" /><div className="ninja-orb-ring r1" /><div className="ninja-orb-ring r2" /><div className="ninja-orb-ring r3" /></div>
                 <div className="ninja-holo-metrics"><div><small>RECEITA</small><strong>OBSERVED</strong></div><div><small>MARKET</small><strong>RADAR</strong></div><div><small>NÚCLEO DE IA</small><strong>PRONTO</strong></div></div>
-                <div className="ninja-holo-footer"><span>● SIGNAL LOCKED</span><span>LATENCY &lt; 40MS</span></div>
+                <div className="ninja-holo-footer"><span>● SINAL PROTEGIDO</span><span>LATÊNCIA &lt; 40MS</span></div>
               </div>
             </div>
           </section>
 
-          <section data-ninja-reveal className="ninja-marquee" aria-label="NINJA PROMAX capabilities"><div>TRACKING ✦ ATTRIBUTION ✦ COMMERCE ✦ PROFIT ✦ MARKET RADAR ✦ AI ✦ SHIELD ✦ AUTOMATION ✦</div></section>
+          <section data-ninja-reveal className="ninja-marquee" aria-label="Capacidades da NINJA PROMAX"><div>RASTREAMENTO ✦ ATRIBUIÇÃO ✦ COMÉRCIO ✦ LUCRO ✦ RADAR DE MERCADO ✦ IA ✦ ESCUDO ✦ AUTOMAÇÃO ✦</div></section>
 
           <section data-ninja-reveal className="border-y border-border bg-card/30" id="arquitetura">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
-              <div className="ninja-section-copy"><div className="ninja-kicker">01 // ARCHITECTURE</div><h2>Uma máquina digital, não apenas um dashboard.</h2><p>Tráfego → tracking → dados → atribuição → analytics → inteligência → ação → resultado. Cada camada sabe de onde veio o dado e qual é a sua confiança.</p><div className="ninja-data-line"><span /><span /><span /><span /><span /><b>PIPELINE ATIVO</b></div></div>
+              <div className="ninja-section-copy"><div className="ninja-kicker">01 // ARQUITETURA</div><h2>Uma máquina digital, não apenas um dashboard.</h2><p>Tráfego → tracking → dados → atribuição → analytics → inteligência → ação → resultado. Cada camada sabe de onde veio o dado e qual é a sua confiança.</p><div className="ninja-data-line"><span /><span /><span /><span /><span /><b>PIPELINE ATIVO</b></div></div>
               <div className="ninja-image-frame"><img src={operatorAsset.url} alt="Operador no command center" loading="lazy" /><div className="ninja-image-hud">NINJA // VISÃO DO OPERADOR<br /><span>CANAL SEGURO</span></div></div>
             </div>
           </section>
 
           <section id="recursos" data-ninja-reveal className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-            <div className="ninja-section-head"><div><div className="ninja-kicker">02 // SYSTEM MODULES</div><h2>Todos os instrumentos. Uma linguagem visual.</h2></div><span className="ninja-index">08 MODULES</span></div>
+            <div className="ninja-section-head"><div><div className="ninja-kicker">02 // MÓDULOS DO SISTEMA</div><h2>Todos os instrumentos. Uma linguagem visual.</h2></div><span className="ninja-index">08 MÓDULOS</span></div>
             <div className="mt-10 grid gap-px overflow-hidden border border-border bg-border md:grid-cols-2 lg:grid-cols-4">
               {features.map(([Icon, title, description], index) => <article key={title} className="ninja-module-card"><span className="ninja-module-index">0{index + 1}</span><Icon className="text-primary" size={21} /><h3>{title}</h3><p>{description}</p><span className="ninja-module-arrow">↗</span></article>)}
             </div>
@@ -120,7 +120,7 @@ function Landing() {
 
           <section data-ninja-reveal className="border-y border-border bg-card/40"><div className="mx-auto grid max-w-7xl gap-px bg-border px-4 py-20 sm:px-6 md:grid-cols-3"><Highlight icon={<Globe2 size={18} />} title="RADAR GLOBAL" text="Mercados, nichos, calor e oportunidades com fonte, data e confiança." /><Highlight icon={<Lock size={18} />} title="NINJA SHIELD" text="Permissões, auditoria e confirmação para ações críticas." /><Highlight icon={<LineChart size={18} />} title="PROFIT ENGINE" text="Receita menos taxas, mídia, comissões, reembolsos e custos reais." /></div></section>
 
-          <section data-ninja-reveal className="ninja-final-cta"><div className="ninja-final-grid" /><div className="relative mx-auto max-w-4xl px-4 py-28 text-center"><div className="ninja-kicker justify-center">03 // TAKE CONTROL</div><h2>Entre no sistema.<br /><em>Assuma o comando.</em></h2><p>Uma experiência digital feita para parecer menos uma ferramenta e mais uma central operacional do futuro.</p><Link to="/auth" className="ninja-button ninja-button-primary ninja-button-large">ATIVAR ACESSO <span>↗</span></Link></div></section>
+          <section data-ninja-reveal className="ninja-final-cta"><div className="ninja-final-grid" /><div className="relative mx-auto max-w-4xl px-4 py-28 text-center"><div className="ninja-kicker justify-center">03 // ASSUMA O CONTROLE</div><h2>Entre no sistema.<br /><em>Assuma o comando.</em></h2><p>Uma experiência digital feita para parecer menos uma ferramenta e mais uma central operacional do futuro.</p><Link to="/auth" className="ninja-button ninja-button-primary ninja-button-large">ATIVAR ACESSO <span>↗</span></Link></div></section>
         </main>
         <footer className="border-t border-border py-10 text-center text-xs tracking-[.2em] text-muted-foreground">NINJA PROMAX // CENTRO DE COMANDO PARA NEGÓCIOS DIGITAIS // SISTEMA ONLINE</footer>
       </div>
