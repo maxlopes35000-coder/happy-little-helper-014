@@ -117,6 +117,22 @@ describe("TikTok Ads runtime provider", () => {
     });
   });
 
+  it("bloqueia métricas quando o advertiser ID diverge da configuração", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const provider = createTikTokAdsRuntimeProvider({
+      accessToken: "tiktok-token",
+      advertiserId: "advertiser-1",
+    });
+
+    await expect(provider.fetchMetrics?.({
+      advertiserId: "advertiser-2",
+      campaignId: "tt-campaign-1",
+    })).rejects.toThrow("TikTok Ads advertiser ID does not match the configured provider.");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("agrega todas as páginas do relatório e usa pagamentos completos como fallback de conversão", async () => {
     const fetchMock = vi
       .fn()

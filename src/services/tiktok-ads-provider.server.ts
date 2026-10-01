@@ -47,6 +47,12 @@ function requireConfig(config: TikTokAdsServerConfig) {
   }
 }
 
+function requireConfiguredAdvertiser(requestedAdvertiserId: string, configuredAdvertiserId: string) {
+  if (requestedAdvertiserId.trim() !== configuredAdvertiserId.trim()) {
+    throw new Error("TikTok Ads advertiser ID does not match the configured provider.");
+  }
+}
+
 export function createTikTokAdsProvider(config: TikTokAdsServerConfig): CampaignDataProvider {
   requireConfig(config);
   const baseUrl = `https://business-api.tiktok.com/open_api/${config.apiVersion ?? "v1.3"}`;
@@ -226,6 +232,7 @@ export function createTikTokAdsRuntimeProvider(config: TikTokAdsServerConfig): T
       return { id: campaignId, status: "PAUSED" };
     },
     async fetchMetrics({ advertiserId, campaignId }) {
+      requireConfiguredAdvertiser(advertiserId, config.advertiserId);
       const today = new Date().toISOString().slice(0, 10);
       const rows: TikTokReportRow[] = [];
       let page = 1;
