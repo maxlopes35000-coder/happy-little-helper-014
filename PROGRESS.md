@@ -579,3 +579,26 @@ Obter novo gate técnico após B3.7. Se o gate de código passar, fechar os iten
 - OAuth externo real: 🟡 aguardando credenciais/consentimento
 - Prova real de dados GA4/Search Console: 🟡 aguardando conexão externa + Property ID/site
 - CI/deploy: 🔴 bloqueio Vercel `Resource provisioning failed`
+
+
+## 2026-10-01 — B3.9: Google Ads real adapter
+- Implementado `src/services/google-ads.server.ts` com chamadas reais à Google Ads API v25, server-only e somente leitura.
+- Implementada descoberta de contas acessíveis via `customers:listAccessibleCustomers`.
+- Implementado relatório real de campanhas via Google Ads Query Language, com impressões, cliques, custo, conversões, CTR, status e nome da campanha.
+- O customer ID é validado e normalizado sem hífens; `login-customer-id` pode vir da requisição ou de `GOOGLE_ADS_LOGIN_CUSTOMER_ID`.
+- Integrado ao endpoint existente `/api/integrations/google/sync` e à Central de Integrações com controle de sincronização real.
+- Adicionado teste contratual `src/services/google-ads.test.ts`.
+- Nenhuma escrita/mutação de campanha foi habilitada nesta etapa.
+- A API Google Ads atual informa que developer tokens foram descontinuados em 09/09/2026 e são ignorados pelo servidor; portanto não foi criada dependência falsa de `GOOGLE_ADS_DEVELOPER_TOKEN`. citeturn0search2turn0search6
+- Credenciais OAuth, autorização da conta e customer ID continuam dependências externas/manuals; sem conexão real o estado permanece não conectado/configurado.
+
+### Status B3.9
+- Adapter Google Ads: 🟢 em código
+- Descoberta de contas: 🟢 em código
+- Relatório de campanhas: 🟢 em código
+- UI de sync: 🟢 em código
+- Conexão/credenciais reais: 🟡 externa
+- CI/deploy: 🔴/🟡 separado; Vercel continua sem novo sucesso observável
+
+### Próximo ataque
+B3.10 — Meta Ads real: adapter server-side de contas/campanhas/métricas + sync seguro + UI, reutilizando o vault, lifecycle, auditoria e readiness já fechados.
