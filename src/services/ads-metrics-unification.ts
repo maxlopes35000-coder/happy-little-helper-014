@@ -135,9 +135,7 @@ export function unifyCampaignMetricSnapshots(
   }>,
 ): UnifiedAdsMetrics {
   const supported = snapshots
-    .filter((snapshot): snapshot is typeof snapshot & { channel: AdsMetricProvider } =>
-      ADS_METRIC_PROVIDERS.includes(snapshot.channel as AdsMetricProvider),
-    )
+    .filter((snapshot) => ADS_METRIC_PROVIDERS.includes(snapshot.channel as AdsMetricProvider))
     .map((snapshot) => ({
       provider: snapshot.channel as AdsMetricProvider,
       campaignId: snapshot.providerCampaignId ?? snapshot.campaignId,
