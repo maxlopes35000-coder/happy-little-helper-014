@@ -60,7 +60,7 @@ export type LiveMetrics = {
   revenueCents: number; spendCents: number; profitCents: number; feeCents: number; mediaCostCents: number;
   totalKnownCostsCents: number; roas: number; orders: number; netRevenueCents: number; refundedCents: number;
   paymentStatus: { paid: number; pending: number; failed: number; canceled: number }; clicks: number; impressions: number;
-  conversions: number; events: number; trackedConversions: number; conversionRate: number; campaigns: number;
+  conversions: number; events: number; pageViews: number; trackedConversions: number; conversionRate: number; campaigns: number;
   products: number; margin: number; refundRate: number; costPerConversionCents: number; hasData: boolean;
 };
 
@@ -147,7 +147,7 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
         feeCents: aggregated.feesCents, mediaCostCents: aggregated.spendCents,
         totalKnownCostsCents: aggregated.feesCents + aggregated.productCostCents + aggregated.spendCents,
         roas: aggregated.roas ?? 0, orders: paidRows.length, paymentStatus, clicks: aggregated.clicks,
-        impressions: aggregated.impressions, conversions: aggregated.conversions, events,
+        impressions: aggregated.impressions, conversions: aggregated.conversions, events, pageViews: pageViewCount,
         trackedConversions: trackedConversionCount, conversionRate: pageViewCount > 0 ? (trackedConversionCount / pageViewCount) * 100 : 0,
         campaigns: campaignRows.length, products: productRows.length, margin: aggregated.margin !== null ? aggregated.margin * 100 : 0,
         refundRate: revenueCents > 0 ? (refundedCents / revenueCents) * 100 : 0,
