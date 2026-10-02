@@ -15,9 +15,9 @@ function Sparkline({ values, label }: { values: number[]; label: string }) {
   </svg>;
 }
 
-function Kpi({ label, value, values }: { label: string; value: string; values: number[] }) {
+function Kpi({ label, value, values }: { label: string; value: string; values: number[] }) {\n  const previous = values.at(-2) ?? 0;\n  const current = values.at(-1) ?? 0;\n  const delta = values.length >= 2 && previous > 0 ? ((current - previous) / previous) * 100 : null;
   return <article className="ninja-cyber-panel rounded-xl p-3.5">
-    <div className="flex items-center justify-between gap-2"><span className="font-mono text-[8px] tracking-[.18em] text-slate-600">{label}</span><span className="rounded-full border border-white/8 px-1.5 py-0.5 text-[7px] text-slate-500">{values.length >= 2 ? "SÉRIE OBSERVADA" : "SEM COMPARAÇÃO"}</span></div>
+    <div className="flex items-center justify-between gap-2"><span className="font-mono text-[8px] tracking-[.18em] text-slate-600">{label}</span><span className="rounded-full border border-white/8 px-1.5 py-0.5 text-[7px] text-slate-500">{delta === null ? "SEM COMPARAÇÃO" : (delta >= 0 ? "+" : "") + delta.toFixed(1) + "%"}</span></div>
     <div className="mt-2 grid grid-cols-[1fr_72px] items-end gap-2"><div><p className="text-xl font-semibold text-white">{value}</p><p className="mt-1 text-[8px] text-slate-600">{values.length >= 2 ? "TENDÊNCIA OBSERVADA" : "ESTADO ATUAL"}</p></div><Sparkline values={values} label={"Tendência observada de " + label} /></div>
   </article>;
 }
