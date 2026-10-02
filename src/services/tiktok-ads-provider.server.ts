@@ -120,7 +120,7 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
       return rows.flatMap((row) => {
         const campaignId = row.dimensions?.campaign_id;
         const date = row.dimensions?.stat_time_day;
-        if (!campaignId || !date || date < startDate || date > endDate) return [];
+        if (!campaignId || (date && (date < startDate || date > endDate))) return [];
 
         const metrics = row.metrics ?? {};
         const normalized = normalizeTikTokMetrics({
@@ -135,7 +135,7 @@ export function createTikTokAdsProvider(config: TikTokAdsServerConfig): Campaign
           campaignId,
           providerCampaignId: campaignId,
           channel: "tiktok" as const,
-          observedAt: `${date}T23:59:59.000Z`,
+          observedAt: `${date || endDate}T23:59:59.000Z`,
           spendCents: normalized.spendCents,
           impressions: normalized.impressions,
           clicks: normalized.clicks,
