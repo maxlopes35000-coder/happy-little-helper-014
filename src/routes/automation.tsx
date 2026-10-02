@@ -77,7 +77,7 @@ function AutomationPage() {
         wait_minutes: workflow.wait?.minutes ?? 0,
         actions: workflow.actions,
       });
-      setMessage("Workflow persistido não projeto.");
+      setMessage("Automação persistida no projeto.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Falha ao persistir workflow.");
     }
@@ -104,21 +104,21 @@ function AutomationPage() {
     <AppShell>
       <main className="ninja-system-init ninja-scan ninja-command-surface mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <div className="mb-3"><span className="ninja-live"><span className="ninja-status-lamp" />AUTOMATION CORE</span></div>
-        <PageHeader eyebrow="NINJA AUTOMATION" title="Workflow Command" description="WHEN → IF → THEN → WAIT → ACTION com persistência por projeto e execução explicitamente auditável." />
+        <PageHeader eyebrow="NINJA AUTOMATION" title="Central de Automação" description="QUANDO → SE → ENTÃO → ESPERA → AÇÃO, com persistência por projeto e execução explicitamente auditável." />
 
         <section className="mt-7 grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
           <article className="ninja-data-stream rounded-2xl border border-cyan-300/15 bg-black/25 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><p className="ninja-section-label">WORKFLOW BUILDER</p><h2 className="mt-2 text-2xl font-semibold text-white">{workflow.name}</h2></div>
-              <span className={`rounded-full border px-3 py-1 text-xs ${valid ? "border-emerald-400/30 text-emerald-200" : "border-red-400/30 text-red-200"}`}>{valid ? "VALID WORKFLOW" : "INVALID WORKFLOW"}</span>
+              <span className={`rounded-full border px-3 py-1 text-xs ${valid ? "border-emerald-400/30 text-emerald-200" : "border-red-400/30 text-red-200"}`}>{valid ? "WORKFLOW VÁLIDO" : "WORKFLOW INVÁLIDO"}</span>
             </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <label className="text-xs uppercase tracking-[.14em] text-slate-500">Name<input value={workflow.name} onChange={(e) => setWorkflow({ ...workflow, name: e.target.value })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
-              <label className="text-xs uppercase tracking-[.14em] text-slate-500">Trigger<select value={workflow.trigger.type} onChange={(e) => setWorkflow({ ...workflow, trigger: e.target.value === "lead_stage_changed" ? { type: "lead_stage_changed", to: "qualified" } : { type: "lead_score_reached", minimumScore: 80 } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white"><option value="lead_score_reached">Lead score reached</option><option value="lead_stage_changed">Lead stage changed</option></select></label>
+              <label className="text-xs uppercase tracking-[.14em] text-slate-500">Nome<input value={workflow.name} onChange={(e) => setWorkflow({ ...workflow, name: e.target.value })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
+              <label className="text-xs uppercase tracking-[.14em] text-slate-500">Gatilho<select value={workflow.trigger.type} onChange={(e) => setWorkflow({ ...workflow, trigger: e.target.value === "lead_stage_changed" ? { type: "lead_stage_changed", to: "qualified" } : { type: "lead_score_reached", minimumScore: 80 } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white"><option value="lead_score_reached">Pontuação de lead atingida</option><option value="lead_stage_changed">Etapa do lead alterada</option></select></label>
             </div>
 
-            {workflow.trigger.type === "lead_score_reached" && <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">WHEN · minimum score<input type="number" min="0" max="100" value={workflow.trigger.minimumScore} onChange={(e) => setWorkflow({ ...workflow, trigger: { type: "lead_score_reached", minimumScore: Number(e.target.value) } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>}
+            {workflow.trigger.type === "lead_score_reached" && <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">QUANDO · pontuação mínima<input type="number" min="0" max="100" value={workflow.trigger.minimumScore} onChange={(e) => setWorkflow({ ...workflow, trigger: { type: "lead_score_reached", minimumScore: Number(e.target.value) } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>}
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <div className="rounded-xl border border-white/10 bg-black/25 p-4"><p className="ninja-section-label">IF · CONDITIONS</p><div className="mt-3 space-y-2">{(workflow.conditions ?? []).map((condition, index) => <div key={`${condition.type}-${index}`} className="flex justify-between rounded-lg bg-white/[.03] p-3 text-sm text-slate-300"><span>{condition.type.replaceAll("_", " ")}: {String(condition.value)}</span><button onClick={() => setWorkflow((current) => ({ ...current, conditions: (current.conditions ?? []).filter((_, i) => i !== index) }))} className="text-red-300">remove</button></div>)}</div><div className="mt-3 flex flex-wrap gap-2"><button onClick={() => addCondition({ type: "source_is", value: "meta" })} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">+ Source = meta</button><button onClick={() => addCondition({ type: "score_at_least", value: 90 })} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">+ Score ≥ 90</button></div></div>
@@ -127,7 +127,7 @@ function AutomationPage() {
 
             <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">WAIT · minutes<input type="number" min="0" max="525600" value={workflow.wait?.minutes ?? 0} onChange={(e) => setWorkflow({ ...workflow, wait: { minutes: Number(e.target.value) } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
             <div className="mt-5 flex flex-wrap gap-3">
-              <button onClick={persist} disabled={!valid || createWorkflow.isPending} className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-100 disabled:opacity-40">{createWorkflow.isPending ? "SALVANDO…" : "SALVAR WORKFLOW"}</button>
+              <button onClick={persist} disabled={!valid || createWorkflow.isPending} className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-100 disabled:opacity-40">{createWorkflow.isPending ? "SALVANDO…" : "SALVAR AUTOMAÇÃO"}</button>
               <button onClick={recordSimulation} disabled={!projectId || !execution || execution.workflowId === workflow.id || createExecution.isPending} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 disabled:opacity-40">REGISTRAR EXECUÇÃO</button>
             </div>
             <p className="mt-3 text-xs text-slate-500">{persistedWorkflow ? "Workflow persistido selecionado para o runtime." : "Salve este workflow antes de registrar uma execução."} Ações externas continuam protegidas: preparar/registrar não significa que uma API externa foi executada.</p>
