@@ -147,7 +147,7 @@ function CampaignsPage() {
         <DenseCampaignOperations metrics={liveMetrics.data} campaigns={campaigns.data ?? []} />
       <div className="mt-3"><LiveOperationMapPanel campaigns={campaigns.data ?? []} /></div>
 
-        {mode === "live" && (
+        {true && (
           <>
             <section className="ninja-panel mt-6 rounded-2xl border-red-400/20 bg-gradient-to-br from-red-500/[.08] via-black/35 to-black/25 p-6">
               <p className="text-xs tracking-[.2em] text-red-300">DADOS REAIS E ATRIBUIÇÃO</p>

@@ -95,8 +95,8 @@ function Index() {
 
       <DenseCommandPanels trend={trend} hasData={hasData} />
 
-      <div className="mt-3"><DailyPlanPanel metrics={live} /></div>
-      <div className="mt-3"><FunnelAttributionPanel metrics={live} /></div>
+      <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
+      <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {metrics.map((metric) => <article key={metric.id} className="ninja-cyber-panel rounded-xl p-4">
