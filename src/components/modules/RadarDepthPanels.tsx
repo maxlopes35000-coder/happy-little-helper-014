@@ -1,6 +1,6 @@
 import { Activity, Globe2, Radar, ShieldCheck } from "lucide-react";
 import type { MarketOpportunity } from "@/services/ninja-market-opportunity";
-import { RADAR_MARKET_COVERAGE } from "@/services/ninja-market-radar";
+import { RADAR_MARKET_COVERAGE } from "@/services/ninja-market-opportunity";
 
 export function RadarDepthPanels({ opportunities }: { opportunities: MarketOpportunity[] }) {
   const observed = opportunities.filter((item) => item.evidenceStatus === "observed");
