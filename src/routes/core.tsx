@@ -29,7 +29,7 @@ function CorePage() {
       <PageHeader eyebrow="NINJA CORE · SHIELD" title="Comando, organização e segurança" description="Base operacional compartilhada por todos os espaços, com contexto do projeto e controles de segurança visíveis." />
       <DenseCoreArchitecture project={project.data} />
       <DenseSecurityGovernance />
-      <div className="mt-3"><PlatformStatusPanel /></div>
+      <div className="mt-3"><PlatformStatusPanel organizationId={project.data?.organizationId} /></div>
       <div className="mt-3">
         <CoreManager />
       </div>
