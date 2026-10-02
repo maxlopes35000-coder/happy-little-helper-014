@@ -13,6 +13,7 @@ export type IntegrationReadiness = {
   capabilities: readonly string[];
   source: string;
   reason?: string | undefined;
+  lastError?: string | undefined;
   syncStatus?: string | undefined;
   lastSyncAt?: string | undefined;
   scopes?: readonly string[] | undefined;
@@ -58,6 +59,7 @@ export async function getIntegrationReadiness(projectId?: string): Promise<Integ
       status: result.connected ? "connected" : result.configured ? "configured" : "not_connected",
       source: "ads-provider-readiness",
       reason: safeReason(result.lastError),
+      lastError: safeReason(result.lastError),
     });
   }
 
@@ -107,6 +109,7 @@ export async function getIntegrationReadiness(projectId?: string): Promise<Integ
         status: connection.status === "connected" ? "connected" : connection.status === "expired" ? "error" : current.status,
         source: "integration-connections",
         reason: connection.last_error ? safeReason(new Error(String(connection.last_error))) : current.reason,
+        lastError: connection.last_error ? safeReason(new Error(String(connection.last_error))) : current.lastError,
         syncStatus: connection.sync_status,
         connectionId: String(connection.id),
         providerAccountId: String(connection.provider_account_id ?? ""),
