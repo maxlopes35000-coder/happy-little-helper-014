@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createTikTokAdsRuntimeProvider } from "./tiktok-ads-provider.server";
+import { createTikTokAdsProvider, createTikTokAdsRuntimeProvider } from "./tiktok-ads-provider.server";
 
 const originalFetch = globalThis.fetch;
 
