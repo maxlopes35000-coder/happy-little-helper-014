@@ -867,3 +867,17 @@ A estrutura dos 8 itens do prompt está representada dentro dos espaços existen
 - 🟡 Novos workflows CI foram disparados pelos commits de correção e estavam queued no momento deste registro; não declarar verde antes do resultado final.
 - ⏭️ Próximo ataque B3: fechar o caminho operacional unificado de criação/edição/status/orçamento + guardrails por provider, com execução somente após conexão real, permissão, confirmação e evidência observada.
 - 🔒 Regra mantida: nenhum dado externo, conexão, receita ou ROAS será inventado para liberar o fluxo.
+
+## 2026-10-02 — B3 provider execution gate / rodada operacional
+- 🟢 Retomado o fechamento B3 no checkpoint existente; não foram refeitos B3.3–B3.12.
+- 🟢 Criado no runtime `assertProviderOperational(channel)`: a execução externa agora exige provider configurado e readiness verificado contra a API do provider antes de mutar status/orçamento.
+- 🟢 Aplicado o gate no fluxo de criação de campanha e no fluxo confirmado de controle/guardrail.
+- 🟢 Se o provider não estiver configurado, não responder ou negar autorização, a operação é bloqueada; não é exibida como executada.
+- 🟢 Bloqueios de readiness passam a gerar registro em `ads_control_actions` com `status: blocked`, evidência observada e `actorUserId`.
+- 🟢 Execuções confirmadas passaram a registrar no audit trail a resposta de readiness e o ator da ação, sem persistir tokens.
+- 🟢 Os três providers atualmente presentes no núcleo B3 — Meta Ads, Google Ads e TikTok Ads — usam o mesmo contrato de readiness antes da execução.
+- 🟡 CI do novo estado ainda está em execução/aguardando conclusão; não declarar verde antes do resultado final.
+- 🔒 Regra mantida: nenhuma conexão, métrica, receita, ROAS ou execução é inventada para desbloquear o fluxo.
+
+### Próximo ataque B3
+Fechar provider por provider a matriz **criação → leitura → edição → status → orçamento → guardrail → confirmação → execução → auditoria → erro**, começando pela cobertura de testes do gate de readiness e depois endurecendo as mutações individuais. Providers fora do núcleo atual continuam sem ser declarados live.
