@@ -856,3 +856,14 @@ A estrutura dos 8 itens do prompt está representada dentro dos espaços existen
 - 🟢 Estrutura continua sem abertura de novo espaço de negócio.
 - 🟡 A validação física no Preview/Lovable e o resultado final de CI/build/deploy ainda não podem ser declarados verdes sem evidência externa.
 - ⏸️ B3 continua pausada até o gate visual/técnico ser fechado; o próximo trabalho de produção deve começar do checkpoint B3 já documentado, sem repetir B3.3–B3.12.
+
+
+## 2026-10-02 — Retomada B3 / gate técnico e correções de CI
+- 🟢 B3 retomada a partir do checkpoint existente; B3.3–B3.12 não serão refeitas.
+- 🟢 Auditoria do núcleo operacional confirmou que criação/controle de campanhas, guardrails, identidade de provider e Command Center já estão presentes no HEAD.
+- 🟢 CI do commit anterior confirmou TypeScript, testes, build e todos os gates Stage 5–14 passando; o único bloqueio foi ESLint.
+- 🟢 Corrigido src/integrations/supabase/previewAuthStorage.ts: timer passou a ser const.
+- 🟢 Corrigido src/routes/campaigns.tsx: removido guard constante {true && ...} que quebrava no-constant-binary-expression.
+- 🟡 Novos workflows CI foram disparados pelos commits de correção e estavam queued no momento deste registro; não declarar verde antes do resultado final.
+- ⏭️ Próximo ataque B3: fechar o caminho operacional unificado de criação/edição/status/orçamento + guardrails por provider, com execução somente após conexão real, permissão, confirmação e evidência observada.
+- 🔒 Regra mantida: nenhum dado externo, conexão, receita ou ROAS será inventado para liberar o fluxo.
