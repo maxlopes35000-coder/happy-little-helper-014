@@ -190,7 +190,7 @@ async function handler({ request }: { request: Request }) {
 
     const channel = normalizedChannel;
     const providerCampaignId = String(identity.provider_campaign_id);
-    let readiness;
+    let readiness: Awaited<ReturnType<typeof assertProviderOperational>>;
     try {
       readiness = await assertProviderOperational(channel);
     } catch (error) {
