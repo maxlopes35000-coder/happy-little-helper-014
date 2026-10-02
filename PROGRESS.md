@@ -778,3 +778,15 @@ Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer div
 
 ### Próximo passo exato
 Continuar a estrutura primeiro, sem abrir função nova: aprofundar as salas existentes restantes (Campanhas/Operação, Automação/Distribuição, Dados/Funil, Vendas, Integrações e Segurança) até a arquitetura visual e os estados observados ficarem coerentes. Depois retomar o checkpoint B3 exatamente do ponto documentado, sem repetir trabalho já fechado.
+## 2026-10-01 — Estrutura visual: Data / Core / Radar
+- 🟢 NINJA Data: criado `DenseDataControlRoom` e removida a arte estática do pipeline; o fluxo agora expõe ingestão, validação, normalização, atribuição e decisão com estados baseados em métricas do projeto.
+- 🟢 NINJA Core/Shield: removidas artes estáticas da rota principal; arquitetura de organização/workspace/projeto/segurança agora é composta por painéis vivos e contexto do projeto atual.
+- 🟢 Market Radar: removida arte estática redundante; o globo vivo permanece como peça central e os painéis de profundidade agora ocupam a camada operacional.
+- 🟢 Radar deixou de declarar `ONLINE` sem fonte; estado passa a ser explicitamente aguardando fonte quando não há evidência.
+- 🟢 Identidade visual dessas áreas alinhada ao vermelho `#FF0033` / preto carbono, sem copiar paleta/textos/marca das referências externas.
+- 🟢 Relatórios: corrigida a taxa de conversão para não multiplicar por 100 novamente e normalizados estados visíveis para pt-BR.
+- 🟡 Ainda falta uma rodada equivalente de profundidade em todas as salas restantes antes de declarar a estrutura visual 100% fechada.
+- 🟡 Nenhuma execução local de build/typecheck/testes foi inventada; o status de CI precisa ser obtido por workflow real.
+
+### Próximo ataque de estrutura
+Campanhas/Operação → Distribuição/Automação → Vendas → Integrações → Segurança/Auditoria → fechamento estrutural. Depois disso, retomar o checkpoint B3 já documentado.
