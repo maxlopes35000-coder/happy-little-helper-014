@@ -48,7 +48,7 @@ function ReportsPage() {
                 <article key={label} className="ninja-panel rounded-2xl p-5">
                   <p className="text-xs uppercase tracking-[.16em] text-slate-500">{label}</p>
                   <p className="ninja-metric-value mt-3 text-2xl font-semibold text-white">{value}</p>
-                  <p className="mt-2 text-[10px] text-cyan-300">{hasData ? "OBSERVADO" : "DADOS INSUFICIENTES"}</p>
+                  <p className="mt-2 text-[10px] text-red-300">{hasData ? "OBSERVADO" : "DADOS INSUFICIENTES"}</p>
                 </article>
               ))}
             </section>
@@ -56,7 +56,7 @@ function ReportsPage() {
             <section className="ninja-panel mt-6 rounded-2xl p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[10px] tracking-[.2em] text-cyan-300">EVIDÊNCIA</p>
+                  <p className="font-mono text-[10px] tracking-[.2em] text-red-300">EVIDÊNCIA</p>
                   <h2 className="mt-2 text-lg font-semibold text-white">Integridade do relatório</h2>
                   <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
                     {hasData
