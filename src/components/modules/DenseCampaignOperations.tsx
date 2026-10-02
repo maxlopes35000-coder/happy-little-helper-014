@@ -32,4 +32,7 @@ export function DenseCampaignOperations({ metrics, campaigns }: { metrics: LiveM
     </div>
   </section>;
 }
-\n\nfunction GuardrailState({ label, status, detail }: { label: string; status: "ATIVO" | "PARCIAL"; detail: string }) {\n  return <div className="rounded-lg border border-white/7 bg-black/20 p-3"><div className="flex items-center justify-between gap-2"><span className="text-[9px] text-slate-300">{label}</span><span className={`font-mono text-[7px] ${status === "ATIVO" ? "text-red-300" : "text-amber-300"}`}>{status}</span></div><p className="mt-1 text-[7px] leading-4 text-slate-600">{detail}</p></div>;\n}
+
+
+function GuardrailState({ label, status, detail }: { label: string; status: "ATIVO" | "PARCIAL"; detail: string }) {\n  return <div className="rounded-lg border border-white/7 bg-black/20 p-3"><div className="flex items-center justify-between gap-2"><span className="text-[9px] text-slate-300">{label}</span><span className={`font-mono text-[7px] ${status === "ATIVO" ? "text-red-300" : "text-amber-300"}`}>{status}</span></div><p className="mt-1 text-[7px] leading-4 text-slate-600">{detail}</p></div>;
+}
