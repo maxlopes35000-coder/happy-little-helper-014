@@ -881,3 +881,13 @@ A estrutura dos 8 itens do prompt está representada dentro dos espaços existen
 
 ### Próximo ataque B3
 Fechar provider por provider a matriz **criação → leitura → edição → status → orçamento → guardrail → confirmação → execução → auditoria → erro**, começando pela cobertura de testes do gate de readiness e depois endurecendo as mutações individuais. Providers fora do núcleo atual continuam sem ser declarados live.
+
+
+## 2026-10-02 — B3 provider gate endurecido
+- 🟢 Auditoria do HEAD encontrou o caminho operacional já preparado em `src/routes/api/ads/command.ts`, mas o contrato `assertProviderOperational` não estava disponível no runtime pesquisável do HEAD.
+- 🟢 Restaurado `assertProviderOperational(channel)` em `src/services/ads-command-runtime.server.ts`.
+- 🟢 O gate agora localiza o provider configurado, exige probe de readiness implementado e bloqueia qualquer mutação quando a API externa não confirma conexão.
+- 🟢 Testes adicionados para: credenciais ausentes, readiness negado pela API e readiness confirmado.
+- 🟢 Nenhuma mutação externa é liberada somente por existência de variável de ambiente.
+- 🟡 CI/build ainda precisa de resultado observável após estes commits; não declarar verde.
+- ⏭️ Próximo ataque: matriz provider por provider para Meta → Google → TikTok, cobrindo criação, leitura, edição/status, orçamento, guardrail, confirmação, execução, auditoria e falha.
