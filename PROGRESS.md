@@ -906,3 +906,56 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 Google: criação Search, leitura/metrics, status, orçamento, guardrail, confirmação, readiness e auditoria estão representados no núcleo; falta o gate técnico final e prova com credencial real.
 - 🟡 TikTok: criação pausada, leitura/metrics, status, orçamento, guardrail, confirmação, readiness e auditoria estão representados no núcleo; falta o gate técnico final e prova com credencial real.
 - ⏭️ Próximo passo exato: obter o resultado do CI deste HEAD; se houver erro, corrigir somente o primeiro erro real. Depois executar a matriz de falhas/rollback e fechar Meta → Google → TikTok individualmente sem declarar conexão live sem resposta real.
+
+
+## 2026-10-02 — B3 revisão completa antes da retomada operacional
+
+### Escopo da revisão
+- Releitura do `PROGRESS.md` realizada antes desta auditoria.
+- O documento consolidado equivalente disponível no repositório é `docs/REFORMA.md`; não existe `docs/REFORMA_COMPLETA.md` no tree atual. A Parte A/A7 foi cruzada com o Prompt Final Completo anexado e com o Adendo de Revisão.
+- Nenhum código novo foi escrito nesta revisão. Nenhum item foi marcado como concluído por print; a evidência visual final continua dependente de prints do usuário.
+
+### B3 — Central de Integrações: auditoria item a item
+- Meta Ads — status: 🟡; contas conectadas: 🟢 em código via `/me/adaccounts`; última sincronização: 🟢 persistida no lifecycle; frescor: 🟢 calculável pelo `last_sync_at`; conexão externa real: 🟡 sem credencial/consentimento/resposta real observada.
+- Google Ads — status: 🟡; contas conectadas: 🟢 em código via `customers:listAccessibleCustomers`; última sincronização: 🟢 persistida; frescor: 🟢 calculável pelo `last_sync_at`; conexão externa real: 🟡 sem prova externa.
+- TikTok Ads — status: 🟡; advertisers conectados: 🟢 em código via endpoint oficial; última sincronização: 🟢 persistida; frescor: 🟢 calculável; conexão externa real: 🟡 sem prova externa.
+- Google Analytics — status: 🟡; conta/property: 🟡 depende de OAuth + Property ID; última sincronização: 🟢 estrutura persistida; frescor: 🟢 estrutura pronta; dado real: 🟡 sem conexão externa observada.
+- Search Console — status: 🟡; propriedade: 🟡 depende de OAuth + site verificado; última sincronização: 🟢 estrutura persistida; frescor: 🟢 estrutura pronta; dado real: 🟡 sem conexão externa observada.
+- Stripe — status: 🟡; readiness server-side existe; conexão real depende de credenciais e resposta externa; não há OAuth de usuário porque o adapter usa segredo server-side.
+- Mercado Pago — status: 🟡; readiness server-side existe; conexão real depende de credenciais e resposta externa; não há OAuth de usuário no contrato atual.
+- WooCommerce/Hotmart/Kiwify — 🟡/🔴 para verificação externa completa; há configuração/adapter parcial, mas não existe prova de sync externo real.
+- Microsoft Ads — 🟡/EM BREVE; não deve aparecer como conectado.
+- Webhooks — 🟡; infraestrutura parcial existe, mas o fechamento completo do catálogo/registro por provider ainda não está comprovado.
+
+### Requisitos visíveis da A7
+- Linha por fonte: 🟢 em código.
+- Contas múltiplas por organização/projeto: 🟢 estrutura de `integration_connections` suporta múltiplas conexões por provider/account; descoberta de contas Meta/Google/TikTok existe em código.
+- Escopos autorizados: 🟢 em código.
+- Última sincronização/frescor/saúde: 🟢 em código, com `sync_status`, `last_sync_at`, `last_error` e timestamps de lifecycle.
+- Rótulos OBSERVADO/ESTIMADO/DEMONSTRAÇÃO: 🟡; o B3 já usa OBSERVADO em endpoints/telemetria, mas não foi comprovada a aplicação universal em TODO número da plataforma.
+- Conectar (OAuth real): 🟢 em código para Meta/Google/GA/Search Console/TikTok; 🟡 externamente por falta de credenciais/consentimento real.
+- Reautorizar: 🟡; o fluxo pode ser reiniciado, mas não existe ação/UI explícita chamada “Reautorizar” comprovada na Central.
+- Desconectar: 🟢 endpoint server-side existe; 🟡 UI explícita na Central não foi comprovada.
+- Registro de sincronização com erro legível: 🟢 backend/auditoria e `last_error` existem; 🟡 exposição UX completa e legibilidade por fonte ainda precisa de validação visual.
+- “De onde vem este número” clicável em TODO número: 🔴 não comprovado no código auditado como mecanismo global. A7 exige isso para toda a plataforma; a Central sozinha não satisfaz a regra.
+- Prints: 🔴 não há evidência visual fornecida nesta revisão; portanto nenhum critério visual é declarado fechado.
+
+### Cruzamento com Blueprint + Adendo
+- Checkout/Pay: 🟢 arquitetura de adapters Stripe + Mercado Pago existe; os adapters operam server-side e não recebem dados de cartão no contrato do checkout. Execução E2E real continua 🟡.
+- Ads Integration: 🟢 Meta/Google/TikTok possuem adapters oficiais/readiness/OAuth e estrutura de múltiplas conexões; teto de gasto e mutações pertencem ao caminho operacional B3 atual e permanecem sujeitos a readiness/guardrails/confirmação/evidência real.
+- Biblioteca de Criativos: 🔴 requisito do blueprint NÃO está fechado. O código atual de `src/routes/ad-library.tsx` é uma biblioteca local de uploads de arquivos, enquanto `src/services/meta-offer-mining.server.ts` possui integração Meta Ad Library/ads_archive. A tela `ad-library` ainda não foi comprovada como exclusivamente alimentada pela Meta Ad Library API.
+- Distribution: 🟡 requisito revisado está documentado; não foi encontrada evidência suficiente nesta auditoria para declarar o motor completo com canais próprios via API oficial + fila com confirmação humana para grupos de terceiros. Não considerar esse requisito fechado por documentação.
+- O Adendo também reforça que não pode haver scraping privado, bypass de autenticação ou automação em grupos de terceiros sem API oficial.
+
+### Critérios de acabamento do bloco anterior
+- Responsividade/sem rolagem horizontal: 🟢 estruturalmente registrada no PROGRESS, mas print físico/runtime ainda não obtido.
+- Tradução 100% pt-BR: 🟡; há melhorias registradas, porém “100%” não pode ser declarado sem auditoria/print final.
+- Sem HTML cru: 🟢 no fallback/estrutura registrada; validação visual final ainda pendente.
+- Menu agrupado: 🟢 em código via registry/AppShell.
+- Modo Automático/Celular/Computador: 🟡 não há evidência suficiente no PROGRESS/código auditado para declarar esse critério visual fechado; exige confirmação visual antes de marcar 🟢.
+
+### Regra de passagem
+- Nenhum item visual será promovido a 🟢 sem print do usuário.
+- Nenhuma conexão será chamada de real sem OAuth/credencial + resposta real do provider.
+- Nenhuma métrica será chamada de OBSERVADA sem fonte/resposta real.
+- Próximo trabalho, somente após esta checagem: fechar as lacunas B3 identificadas, começando por ações explícitas Reautorizar/Desconectar, cobertura global de “De onde vem este número” e integração real da Biblioteca de Criativos com Meta Ad Library, sem repetir B3.3–B3.12.
