@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { aggregateObservedCommandMetrics } from "@/services/ninja-command-center-observed";
+import { buildCommandTrend, type CommandTrendPoint } from "@/services/command-center-trend";
 
 export type ProjectContext = { organizationId: string; organizationName: string; workspaceName: string; projectId: string; projectName: string };
 
@@ -152,6 +153,38 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
         refundRate: revenueCents > 0 ? (refundedCents / revenueCents) * 100 : 0,
         costPerConversionCents: aggregated.costPerConversionCents ?? 0, hasData,
       };
+    },
+  });
+}
+
+
+export function useCommandCenterTrend(projectId?: string, period = "Hoje") {
+  return useQuery({
+    enabled: Boolean(projectId),
+    queryKey: ["command-center-trend", projectId, period],
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    queryFn: async (): Promise<CommandTrendPoint[]> => {
+      const now = new Date();
+      const end = new Date(now);
+      const start = new Date(now);
+      const days = period === "30 dias" ? 30 : period === "7 dias" ? 7 : period === "Ontem" ? 1 : 1;
+      start.setDate(start.getDate() - (days - 1));
+      start.setHours(0, 0, 0, 0);
+      end.setDate(end.getDate() + 1);
+      end.setHours(0, 0, 0, 0);
+      const [orders, campaigns] = await Promise.all([
+        supabase.from("orders").select("status, amount_cents, created_at").eq("project_id", projectId!).gte("created_at", start.toISOString()).lt("created_at", end.toISOString()),
+        supabase.from("campaigns").select("spend_cents, clicks, created_at").eq("project_id", projectId!).gte("created_at", start.toISOString()).lt("created_at", end.toISOString()),
+      ]);
+      if (orders.error) throw orders.error;
+      if (campaigns.error) throw campaigns.error;
+      return buildCommandTrend(
+        (orders.data ?? []) as Array<Record<string, unknown>>,
+        (campaigns.data ?? []) as Array<Record<string, unknown>>,
+        start,
+        end,
+      );
     },
   });
 }
