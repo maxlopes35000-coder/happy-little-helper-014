@@ -25,7 +25,7 @@ const db = supabaseAdmin as unknown as Db;
 
 type Body =
   | { action: "create"; projectId: string; name: string; channel: AdsChannel; dailyBudgetCents: number; objective?: string; landingPageUrl?: string; keywords?: string[]; headlines?: string[]; descriptions?: string[] }
-  | { action: "control"; projectId: string; campaignId: string }
+  | { action: "control"; projectId: string; campaignId: string; confirm?: boolean }
   | { action: "set_guardrail"; projectId: string; campaignId: string; maxDailySpendCents?: number | null; maxTotalSpendCents?: number | null; autoPauseOnLimit?: boolean; autoScaleEnabled?: boolean; scaleMinRoas?: number | null; scaleStepPercent?: number; minDailyBudgetCents?: number; maxDailyBudgetCents?: number | null };
 
 async function authProject(request: Request, projectId: string) {
@@ -36,15 +36,16 @@ async function authProject(request: Request, projectId: string) {
   if (authError || !authData.user) throw new Response("invalid_session", { status: 401 });
   const { data: project } = await supabaseAdmin.from("projects").select("id, organization_id").eq("id", projectId).maybeSingle();
   if (!project) throw new Response("project_not_found", { status: 404 });
-  const { data: membership } = await supabaseAdmin.from("organization_members").select("id").eq("organization_id", project.organization_id).eq("user_id", authData.user.id).maybeSingle();
+  const { data: membership } = await supabaseAdmin.from("organization_members").select("id, role").eq("organization_id", project.organization_id).eq("user_id", authData.user.id).maybeSingle();
   if (!membership) throw new Response("project_access_denied", { status: 403 });
+  return { userId: authData.user.id, organizationId: project.organization_id, role: String(membership.role) };
 }
 
 async function handler({ request }: { request: Request }) {
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
   try {
     const body = (await request.json()) as Body;
-    await authProject(request, body.projectId);
+    const actor = await authProject(request, body.projectId);
 
     if (body.action === "create") {
       try { assertSafeExternalCreate(body); } catch (error) { return Response.json({ error: error instanceof Error ? error.message : "campaign_fields_invalid" }, { status: 422 }); }
@@ -102,6 +103,7 @@ async function handler({ request }: { request: Request }) {
     }
 
     if (body.action === "set_guardrail") {
+      if (!["Owner", "Admin", "Manager"].includes(actor.role)) return Response.json({ error: "forbidden" }, { status: 403 });
       try {
         normalizeOptimizationPolicy({
           autoPauseOnDailyLimit: body.autoPauseOnLimit ?? true,
@@ -183,6 +185,7 @@ async function handler({ request }: { request: Request }) {
     });
 
     if (decision.action === "none") return Response.json({ ok: true, decision, spendTodayCents, spendTotalCents, roas, scaleEventsToday });
+    if (body.confirm !== true) return Response.json({ ok: true, decision, spendTodayCents, spendTotalCents, roas, scaleEventsToday, requiresConfirmation: true, source: "OBSERVADO" });
 
     const channel = normalizedChannel;
     const providerCampaignId = String(identity.provider_campaign_id);
