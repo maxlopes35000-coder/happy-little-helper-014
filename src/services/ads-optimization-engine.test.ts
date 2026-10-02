@@ -6,7 +6,7 @@ describe("ads optimization engine", () => {
     expect(decideAdsOptimization(
       { spendTodayCents: 10000, spendTotalCents: 10000, currentDailyBudgetCents: 5000, roas: 5, scaleEventsToday: 0 },
       { autoPauseOnDailyLimit: true, autoPauseOnTotalLimit: true, autoScaleEnabled: true, scaleMinRoas: 2, scaleStepPercent: 20, minDailyBudgetCents: 1000, maxDailyBudgetCents: 20000, maxTotalSpendCents: 50000, maxScaleEventsPerDay: 1 },
-    )).toEqual({ action: "none", reason: "no_trigger" });
+     )).toEqual({ action: "pause", reason: "daily_limit" });
   });
 
   it("pauses when the total ceiling is reached", () => {
