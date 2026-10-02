@@ -744,3 +744,37 @@ Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer div
 - 🟡 CI/build/deploy continuam sem evidência verde.
 ### Regra de sequência
 - Próximo aprofundamento: Ninja AI como sala de controle e Automação como hub, sem abrir novo espaço.
+
+## 2026-10-01 — PAUSA TOTAL / aprofundamento estrutural antes do próximo avanço B3
+### Diretriz aplicada
+- ⏸️ Nenhuma nova funcionalidade de negócio foi aberta nesta rodada.
+- 🟢 O foco voltou para a estrutura interna, densidade visual, estados honestos e profundidade das salas já existentes.
+- 🟡 As referências do Pinterest continuam tratadas como inspiração de composição/densidade; os 8 links não puderam ser abertos pelo navegador nesta sessão (Pinterest retornou cache miss), portanto nenhum detalhe específico de cada Pin foi inventado.
+
+### Correções de integridade visual
+- 🟢 DenseCommandPanels: removida a fórmula arbitrária de “eficiência”; o gauge agora representa somente ROAS observado quando existe receita e investimento observados.
+- 🟢 RadarDepthPanels: removida a série de barras decorativas sem fonte; agora existe estado explícito SEM SÉRIE HISTÓRICA OBSERVADA.
+- 🟢 Cobertura do Radar passa a usar RADAR_MARKET_COVERAGE.length, evitando número estrutural duplicado.
+- 🟢 automation.tsx: acabamento pt-BR ampliado e removido import não utilizado identificado durante a revisão.
+
+### Ninja AI — sala de controle aprofundada
+- 🟢 Criado src/components/modules/DenseNinjaAiControlRoom.tsx.
+- 🟢 KPIs de eventos, conversões, campanhas, execuções e fila usam registros disponíveis do projeto.
+- 🟢 Saúde de módulos usa evidência observada de dados, tracking, vendas e mídia; provedor LLM permanece explicitamente não confirmado.
+- 🟢 Fluxo visual Rastreamento → Dados → Atribuição → Inteligência → IA → Ação preservado como estrutura operacional, sem declarar etapas externas como executadas.
+- 🟢 Log e fila usam automation_executions reais; ausência de registros gera estado vazio.
+- 🟢 src/routes/intelligence.tsx deixou de depender do asset estático como núcleo visual e passou a renderizar a sala operacional por componentes vivos.
+- 🟢 Diagnóstico e recomendações continuam derivados somente das métricas observadas disponíveis.
+- 🟢 Nenhum score arbitrário de saúde é exibido como métrica real.
+
+### Estado da estrutura da plataforma
+- 🟢 Registry central continua cobrindo os 14 espaços principais e suas abas.
+- 🟢 AppShell/Command Palette/mobile continuam sendo a arquitetura única de navegação.
+- 🟢 Módulos sem rota permanecem EM BREVE; não foram falsamente desbloqueados.
+- 🟡 Profundidade visual de todos os espaços ainda não pode ser declarada 100%: ainda faltam rodadas equivalentes de acabamento em várias salas existentes.
+- 🟡 Validação visual física no Preview/Lovable ainda depende de abrir o ambiente real.
+- 🟡 CI/build/deploy não foram declarados verdes nesta rodada.
+- 🟡 B3 funcional permanece implementado em código nas camadas já registradas, mas seu fechamento externo continua dependente de credenciais/consentimento/prova real.
+
+### Próximo passo exato
+Continuar a estrutura primeiro, sem abrir função nova: aprofundar as salas existentes restantes (Campanhas/Operação, Automação/Distribuição, Dados/Funil, Vendas, Integrações e Segurança) até a arquitetura visual e os estados observados ficarem coerentes. Depois retomar o checkpoint B3 exatamente do ponto documentado, sem repetir trabalho já fechado.
