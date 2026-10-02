@@ -5,7 +5,7 @@ describe("media auto-pause safety",()=>{
     expect(["daily_spend_cap_reached","total_spend_cap_reached"]).toContain("daily_spend_cap_reached");
   });
   it("keeps auto-pause as an explicit audited mode",()=>{
-    const mode:"auto_pause"="auto_pause";
+    const mode = "auto_pause" as const;
     expect(mode).toBe("auto_pause");
   });
 });
