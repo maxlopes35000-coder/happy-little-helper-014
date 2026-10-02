@@ -95,8 +95,8 @@ function Index() {
 
       <DenseCommandPanels trend={trend} hasData={hasData} />
 
-      <div className="mt-3"><DailyPlanPanel metrics={live} /></div>
-      <div className="mt-3"><FunnelAttributionPanel metrics={live} /></div>
+      <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
+      <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {metrics.map((metric) => <article key={metric.id} className="ninja-cyber-panel rounded-xl p-4">
@@ -124,7 +124,7 @@ function Index() {
             <div className="grid h-full place-items-center rounded-full border border-red-400/15 bg-red-500/[.025]"><div className="text-center"><p className="font-mono text-[9px] text-slate-600">PONTUAÇÃO NINJA</p><p className="mt-1 text-3xl font-semibold text-white">{"—"}</p><p className="font-mono text-[8px] text-red-300">{"AGUARDANDO DADOS"}</p></div></div>
             <span className="absolute inset-2 rounded-full border border-dashed border-red-400/20" />
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-2 text-[9px]"><HealthDot label="Dados" ok={hasData}/><HealthDot label="Tracking" ok={hasData || demo}/><HealthDot label="Pagamentos" ok={hasData}/><HealthDot label="Anúncios" ok={demo}/></div>
+          <div className="mt-5 grid grid-cols-2 gap-2 text-[9px]"><HealthDot label="Dados" ok={hasData}/><HealthDot label="Tracking" ok={hasData}/><HealthDot label="Pagamentos" ok={hasData}/><HealthDot label="Anúncios" ok={(live?.campaigns ?? 0) > 0}/></div>
         </article>
       </section>
 
