@@ -107,7 +107,7 @@ function AutomationPage() {
         <PageHeader eyebrow="NINJA AUTOMAÇÃO" title="Central de Automação" description="QUANDO → SE → ENTÃO → ESPERA → AÇÃO, com persistência por projeto e execução explicitamente auditável." />
 
         <section className="mt-7 grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
-          <article className="ninja-data-stream rounded-2xl border border-cyan-300/15 bg-black/25 p-6">
+          <article className="ninja-data-stream rounded-2xl border border-red-300/15 bg-black/25 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><p className="ninja-section-label">CONSTRUTOR DE AUTOMAÇÃO</p><h2 className="mt-2 text-2xl font-semibold text-white">{workflow.name}</h2></div>
               <span className={`rounded-full border px-3 py-1 text-xs ${valid ? "border-emerald-400/30 text-emerald-200" : "border-red-400/30 text-red-200"}`}>{valid ? "WORKFLOW VÁLIDO" : "WORKFLOW INVÁLIDO"}</span>
