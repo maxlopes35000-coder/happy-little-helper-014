@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { supabase } from "../integrations/supabase/client";
-import { BarChart3, CircleDollarSign, Eye, MousePointerClick, Play, RefreshCw, Target, TrendingUp, Wallet } from "lucide-react";
+import { CircleDollarSign, MousePointerClick, RefreshCw, Target, TrendingUp, Wallet } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { DenseCampaignOperations } from "../components/modules/DenseCampaignOperations";
@@ -12,14 +12,7 @@ import { Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
 
-const demoCampaigns = [
-  { name: "Campanha Principal", platform: "Meta Ads", spend: 1840, revenue: 7360, impressions: 124000, clicks: 4280, conversions: 126 },
-  { name: "Remarketing", platform: "Meta Ads", spend: 620, revenue: 2790, impressions: 48600, clicks: 1910, conversions: 54 },
-  { name: "Pesquisa de Intenção", platform: "Google Ads", spend: 910, revenue: 3185, impressions: 37100, clicks: 1460, conversions: 61 },
-];
-
 function CampaignsPage() {
-  const [mode, setMode] = useState<"live" | "demo">("live");
   const [period, setPeriod] = useState("Hoje");
   const project = useCurrentProject();
   const liveMetrics = useLiveMetrics(project.data?.projectId, period);
@@ -136,15 +129,9 @@ function CampaignsPage() {
   };
 
   const totals = useMemo(() => {
-    if (mode === "live") {
-      const m = liveMetrics.data;
-      return m ? { spend: m.spendCents / 100, revenue: m.netRevenueCents / 100, impressions: m.impressions, clicks: m.clicks, conversions: m.conversions } : null;
-    }
-    return demoCampaigns.reduce((acc, campaign) => ({
-      spend: acc.spend + campaign.spend, revenue: acc.revenue + campaign.revenue, impressions: acc.impressions + campaign.impressions,
-      clicks: acc.clicks + campaign.clicks, conversions: acc.conversions + campaign.conversions,
-    }), { spend: 0, revenue: 0, impressions: 0, clicks: 0, conversions: 0 });
-  }, [mode, liveMetrics.data]);
+    const m = liveMetrics.data;
+    return m ? { spend: m.spendCents / 100, revenue: m.netRevenueCents / 100, impressions: m.impressions, clicks: m.clicks, conversions: m.conversions } : null;
+  }, [liveMetrics.data]);
 
   const roas = totals && totals.spend > 0 ? totals.revenue / totals.spend : 0;
   const ctr = totals && totals.impressions > 0 ? (totals.clicks / totals.impressions) * 100 : 0;
@@ -155,18 +142,6 @@ function CampaignsPage() {
   return (
     <AppShell>
       <main className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {["Hoje", "Ontem", "7 dias", "30 dias"].map((item) => (
-              <button key={item} onClick={() => setPeriod(item)} className={period === item ? "rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-200" : "rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs text-slate-400"}>{item}</button>
-            ))}
-          </div>
-          <button onClick={() => setMode((current) => current === "live" ? "demo" : "live")} className="ninja-action inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2.5 text-sm font-medium text-white">
-            {mode === "demo" ? <RefreshCw size={16} /> : <Play size={16} />}
-            {mode === "demo" ? "Voltar para dados reais" : "Ver demonstração"}
-          </button>
-        </div>
-
         <div className="mb-3"><span className="ninja-live">CAMPAIGN SIGNAL</span></div>
         <PageHeader eyebrow="NINJA CAMPAIGNS" title="Central de métricas da campanha" description="Acompanhe investimento, receita, ROAS, CTR e conversões com o período selecionado." />
         <DenseCampaignOperations metrics={liveMetrics.data} campaigns={campaigns.data ?? []} />
@@ -269,19 +244,19 @@ function CampaignsPage() {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-3"><label className="inline-flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" checked={guardrailScale} onChange={(e) => setGuardrailScale(e.target.checked)} /> Escalar automaticamente quando o ROAS atingir o mínimo</label><button type="button" onClick={saveGuardrail} disabled={!guardrailCampaignId} className="rounded-lg bg-red-500 px-4 py-2 text-xs font-medium text-white disabled:opacity-50">Salvar controle</button></div>
               </section>
-              <section className="mt-6 rounded-xl border border-cyan-400/15 bg-cyan-500/[.025] p-4">
+              <section className="mt-6 rounded-xl border border-red-400/15 bg-red-500/[.025] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold tracking-[.18em] text-cyan-300">COMMAND CENTER · CONTROLE REAL</p>
+                    <p className="text-[10px] font-semibold tracking-[.18em] text-red-300">COMMAND CENTER · CONTROLE REAL</p>
                     <p className="mt-1 text-xs leading-5 text-slate-500">Avalia teto diário/total, ROAS observado e regras de escala. Se uma regra disparar e a identidade externa estiver conectada, a ação é registrada e aplicada pelo provider.</p>
                   </div>
-                  <span className="rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[10px] text-cyan-200">OBSERVADO</span>
+                  <span className="rounded-full border border-red-400/20 bg-red-500/10 px-2.5 py-1 text-[10px] text-red-200">OBSERVADO</span>
                 </div>
                 <div className="mt-3 grid gap-2">
                   {(campaigns.data ?? []).map((campaign) => (
                     <div key={"control-"+campaign.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2">
                       <div><p className="text-xs font-medium text-white">{campaign.name}</p><p className="text-[10px] text-slate-600">{campaign.channel} · status local: {campaign.status}</p></div>
-                      <button type="button" onClick={() => void runCampaignControl(campaign.id)} className="rounded-lg border border-cyan-400/25 px-3 py-2 text-[10px] text-cyan-100 hover:bg-cyan-500/10">Executar controle agora</button>
+                      <button type="button" onClick={() => void runCampaignControl(campaign.id)} className="rounded-lg border border-red-400/25 px-3 py-2 text-[10px] text-red-100 hover:bg-red-500/10">Executar controle agora</button>
                     </div>
                   ))}
                   {(campaigns.data ?? []).length === 0 && <p className="text-xs text-slate-600">Nenhuma campanha disponível para avaliação.</p>}
@@ -293,17 +268,7 @@ function CampaignsPage() {
           </>
         )}
 
-        {mode === "demo" && (
-          <section className="mt-6 grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
-            <article className="ninja-panel ninja-action rounded-2xl p-5">
-              <div className="flex items-center gap-3"><BarChart3 className="text-red-300" size={20} /><div><p className="text-xs tracking-[.16em] text-slate-500">DEMONSTRAÇÃO</p><h2 className="text-lg font-semibold text-white">Campanhas monitoradas</h2></div></div>
-              <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-500"><tr><th className="pb-3 font-medium">Campanha</th><th className="pb-3 font-medium">Investimento</th><th className="pb-3 font-medium">Receita</th><th className="pb-3 font-medium">ROAS</th><th className="pb-3 font-medium">Conversões</th></tr></thead><tbody>{demoCampaigns.map((campaign) => <tr key={campaign.name} className="border-b border-white/[.06]"><td className="py-4"><p className="font-medium text-white">{campaign.name}</p><p className="mt-1 text-xs text-slate-500">{campaign.platform}</p></td><td className="py-4 text-slate-300">{formatCurrency(campaign.spend)}</td><td className="py-4 text-slate-300">{formatCurrency(campaign.revenue)}</td><td className="py-4 text-red-200">{(campaign.revenue / campaign.spend).toFixed(2)}x</td><td className="py-4 text-slate-300">{campaign.conversions}</td></tr>)}</tbody></table></div>
-            </article>
-            <article className="rounded-2xl border border-white/10 bg-black/30 p-5"><div className="flex items-center gap-3"><Eye className="text-red-300" size={20} /><div><p className="text-xs tracking-[.16em] text-slate-500">NINJA AI STRATEGIST</p><h2 className="text-lg font-semibold text-white">Leitura de demonstração</h2></div></div><div className="mt-5 space-y-3 text-sm leading-6 text-slate-400"><p><span className="font-medium text-white">ROAS:</span> {roas.toFixed(2)}x.</p><p><span className="font-medium text-white">CTR:</span> {ctr.toFixed(2)}%.</p><p><span className="font-medium text-white">CPA:</span> {formatCurrency(cpa)}.</p><p><span className="font-medium text-white">CPC:</span> {formatCurrency(cpc)}.</p><p><span className="font-medium text-white">Conversão:</span> {conversionRate.toFixed(2)}%.</p><p className="rounded-xl border border-red-400/20 bg-red-500/[.06] p-4 text-red-100">Números desta área são demonstração e não representam resultados reais.</p></div></article>
-          </section>
-        )}
-
-        <p className="mt-6 text-center text-xs text-slate-600">Período selecionado: {period} • modo: {mode === "demo" ? "demonstração" : "dados observados"}</p>
+        <p className="mt-6 text-center text-xs text-slate-600">Período selecionado: {period} • estado: dados observados ou aguardando fonte</p>
       </main>
     </AppShell>
   );
