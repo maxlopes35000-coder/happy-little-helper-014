@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, RefreshCw, ShieldCheck, TrendingUp, Zap } from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, ShieldCheck, TrendingUp } from "lucide-react";
 import { AppShell } from "../../components/layout/AppShell";
 import { CommandPalette } from "../../components/ui/CommandPalette";
 import { commandCenterService } from "../../services/command-center-service";
