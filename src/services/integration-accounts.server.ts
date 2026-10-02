@@ -95,7 +95,7 @@ type Db = {
     upsert: (value: unknown, options?: unknown) => Query;
   };
 };
-type Query = {
+type Query = PromiseLike<{ data: unknown; error: { message?: string } | null }> & {
   eq: (column: string, value: unknown) => Query;
   lt: (column: string, value: unknown) => Query;
   is: (column: string, value: unknown) => Query;
@@ -293,7 +293,8 @@ async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: st
       headers: { "Access-Token": accessToken },
     });
     const data = jsonRecord(await response.json().catch(() => null));
-    const list = Array.isArray(jsonRecord(data.data).list) ? jsonRecord(data.data).list : [];
+    const rawList: unknown = jsonRecord(data.data).list;
+    const list = Array.isArray(rawList) ? rawList : [];
     const first = jsonRecord(list[0]);
     if (!response.ok || Number(data.code ?? 0) !== 0 || !first.advertiser_id) {
       throw new Error("tiktok_advertiser_identity_missing");

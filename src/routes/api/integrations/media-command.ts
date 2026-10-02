@@ -18,7 +18,7 @@ export const Route=createFileRoute("/api/integrations/media-command")({server:{h
     const input={...body,userId:auth.user.id};
     const result=body.provider==="google-ads"
       ? (body.mode==="preview"?await previewGoogleAdsMutation(input):await executeGoogleAdsMutation(input))
-      : (body.mode==="preview"?await previewMediaOperation(input):await executeMediaOperation(input));
+      : (body.mode==="preview"?await previewMediaOperation({...input,accountId:body.customerId}):await executeMediaOperation({...input,accountId:body.customerId}));
     return Response.json(result);
   } catch(error) {
     const code=error instanceof Error?error.message:"media_command_failed";

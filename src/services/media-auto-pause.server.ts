@@ -12,7 +12,7 @@ export async function runMediaAutoPause(input:{
  metrics:{spend?:number;impressions?:number;clicks?:number;conversions?:number;revenue?:number|null};
  dailySpend?:number; totalSpend?:number;
 }){
- const decision=await evaluateMediaGuardrails(input);
+ const decision=await evaluateMediaGuardrails({projectId:input.projectId,providerId:input.provider,accountId:input.accountId,campaignId:input.campaignId,metrics:input.metrics,...(input.dailySpend===undefined?{}:{dailySpend:input.dailySpend}),...(input.totalSpend===undefined?{}:{totalSpend:input.totalSpend})});
  if(!decision.shouldPause) return {action:"none",decision,source:"OBSERVADO"};
  try{
    if(input.provider==="google-ads"){
@@ -20,7 +20,7 @@ export async function runMediaAutoPause(input:{
      await executeGoogleAdsMutation({
        connectionId:input.connectionId,projectId:input.projectId,userId:input.userId,
        customerId:input.customerId,action:"set_status",campaignId:input.campaignId,
-       status:"PAUSED",loginCustomerId:input.loginCustomerId,confirm:true
+       status:"PAUSED",...(input.loginCustomerId===undefined?{}:{loginCustomerId:input.loginCustomerId}),confirm:true
      });
    }else{
      await executeMediaOperation({

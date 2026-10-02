@@ -15,7 +15,7 @@ export const Route=createFileRoute("/api/integrations/media-guardrails")({server
     return Response.json(await evaluateMediaGuardrails({
       projectId:body.projectId,providerId:body.providerId,accountId:body.accountId,campaignId:body.campaignId,
       metrics:(body.metrics??{}) as {spend?:number;impressions?:number;clicks?:number;conversions?:number;revenue?:number|null},
-      dailySpend:body.dailySpend,totalSpend:body.totalSpend
+      ...(body.dailySpend===undefined?{}:{dailySpend:body.dailySpend}),...(body.totalSpend===undefined?{}:{totalSpend:body.totalSpend})
     }));
   }catch(e){
     return Response.json({error:"guardrail_evaluation_failed",code:e instanceof Error?e.message:"unknown"},{status:422});

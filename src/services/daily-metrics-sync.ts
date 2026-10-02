@@ -27,7 +27,7 @@ export type DailyMetricsSyncResult = {
 
 function toUnifiedMetrics(snapshots: CampaignMetricSnapshot[]): UnifiedAdsMetrics {
   return unifyObservedAdsMetrics(
-    snapshots.map((snapshot) => ({
+    snapshots.filter((snapshot) => snapshot.channel === "meta" || snapshot.channel === "google" || snapshot.channel === "tiktok").map((snapshot) => ({
       provider: snapshot.channel,
       campaignId: snapshot.campaignId,
       impressions: snapshot.impressions,

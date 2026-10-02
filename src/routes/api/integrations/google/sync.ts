@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
             if (!body.adAccountId) return Response.json({ error: "ad_account_id_required" }, { status: 400 });
             return Response.json(await runMetaAdsCampaignReport({
               connectionId: body.connectionId, projectId: body.projectId, userId: auth.user.id,
-              adAccountId: body.adAccountId, days: body.days,
+              adAccountId: body.adAccountId, ...(body.days === undefined ? {} : { days: body.days }),
             }));
           }
 
@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
             if (!body.advertiserId) return Response.json({ error: "advertiser_id_required" }, { status: 400 });
             return Response.json(await runTikTokAdsCampaignReport({
               connectionId: body.connectionId, projectId: body.projectId, userId: auth.user.id,
-              advertiserId: body.advertiserId, days: body.days,
+              advertiserId: body.advertiserId, ...(body.days === undefined ? {} : { days: body.days }),
             }));
           }
 
@@ -86,7 +86,7 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
                 connectionId: body.connectionId,
                 projectId: body.projectId,
                 userId: auth.user.id,
-                loginCustomerId,
+                ...(loginCustomerId === undefined ? {} : { loginCustomerId }),
               }));
             }
             if (!body.customerId) return Response.json({ error: "customer_id_required" }, { status: 400 });
@@ -95,8 +95,8 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
               projectId: body.projectId,
               userId: auth.user.id,
               customerId: body.customerId,
-              loginCustomerId,
-              days: body.days,
+              ...(loginCustomerId === undefined ? {} : { loginCustomerId }),
+              ...(body.days === undefined ? {} : { days: body.days }),
             }));
           }
 
@@ -107,7 +107,7 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
               projectId: body.projectId,
               userId: auth.user.id,
               propertyId: body.propertyId,
-              days: body.days,
+              ...(body.days === undefined ? {} : { days: body.days }),
             }));
           }
 
@@ -117,7 +117,7 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
             projectId: body.projectId,
             userId: auth.user.id,
             siteUrl: body.siteUrl,
-            days: body.days,
+            ...(body.days === undefined ? {} : { days: body.days }),
           }));
         } catch (error) {
           await markIntegrationSyncResult({

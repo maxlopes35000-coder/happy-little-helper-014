@@ -103,12 +103,11 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
       apiVersion: optionalEnv("NINJA_TIKTOK_API_VERSION") || "v1.3",
     });
     const result = await provider.createCampaign({
-      advertiserId: env("NINJA_TIKTOK_ADVERTISER_ID"),
       campaignName: input.name,
       objective: (input.objective || "TRAFFIC").toUpperCase(),
       dailyBudgetCents: input.dailyBudgetCents,
     });
-    return { channel: "tiktok", providerCampaignId: result.campaign.id, raw: result };
+    return { channel: "tiktok", providerCampaignId: result.id, raw: result };
   }
 
   const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");

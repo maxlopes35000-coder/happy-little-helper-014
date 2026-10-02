@@ -12,13 +12,13 @@ export type IntegrationReadiness = {
   auth: string;
   capabilities: readonly string[];
   source: string;
-  reason?: string;
-  syncStatus?: string;
-  lastSyncAt?: string;
-  scopes?: readonly string[];
-  connectionId?: string;
-  providerAccountId?: string;
-  accountName?: string;
+  reason?: string | undefined;
+  syncStatus?: string | undefined;
+  lastSyncAt?: string | undefined;
+  scopes?: readonly string[] | undefined;
+  connectionId?: string | undefined;
+  providerAccountId?: string | undefined;
+  accountName?: string | undefined;
 };
 
 function safeReason(input: unknown): string | undefined {
