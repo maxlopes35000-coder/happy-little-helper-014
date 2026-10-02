@@ -1,6 +1,7 @@
 import { getStoredAccessToken } from "@/services/integration-accounts.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createHash } from "node:crypto";
+import type { Json } from "@/integrations/supabase/types";
 
 const BASE = "https://googleads.googleapis.com/v25";
 const ROLES = ["Owner", "Admin", "Manager"] as const;
@@ -49,7 +50,7 @@ async function connectionContext(connectionId: string, projectId: string, provid
 }
 async function logAction(input:{projectId:string;organizationId:string;connectionId:string;providerId:string;accountId:string;campaignId?:string;action:Action;mode:"preview"|"execute"|"auto_pause";outcome:"success"|"failure"|"blocked"|"dry_run";metadata?:Record<string,unknown>;errorCode?:string;}) {
   const fingerprint=createHash("sha256").update(JSON.stringify({provider:input.providerId,account:input.accountId,campaign:input.campaignId??null,action:input.action,mode:input.mode,metadata:input.metadata??{}})).digest("hex");
-  await supabaseAdmin.from("media_action_logs").insert({project_id:input.projectId,organization_id:input.organizationId,connection_id:input.connectionId,provider_id:input.providerId,account_id:input.accountId,campaign_id:input.campaignId??null,action:input.action,mode:input.mode,outcome:input.outcome,request_fingerprint:fingerprint,safe_metadata:input.metadata??{},error_code:input.errorCode??null});
+  await supabaseAdmin.from("media_action_logs").insert({project_id:input.projectId,organization_id:input.organizationId,connection_id:input.connectionId,provider_id:input.providerId,account_id:input.accountId,campaign_id:input.campaignId??null,action:input.action,mode:input.mode,outcome:input.outcome,request_fingerprint:fingerprint,safe_metadata:(input.metadata??{}) as Json,error_code:input.errorCode??null});
 }
 async function guardrail(input:{projectId:string;providerId:string;accountId:string;dailyBudget?:number;}) {
   const { data } = await supabaseAdmin.from("media_control_rules").select("daily_spend_cap,pause_on_cap,max_daily_increase_percent,require_confirmation")
@@ -68,7 +69,7 @@ export async function previewGoogleAdsMutation(input:{connectionId:string;projec
   if(input.action==="update_campaign"&&!input.name?.trim()&&!input.status&&input.dailyBudget==null) throw new Error("campaign_update_fields_required");
   if(input.dailyBudget!=null) await guardrail({projectId:input.projectId,providerId:"google-ads",accountId:account,dailyBudget:positiveMoney(input.dailyBudget,"daily_budget_invalid")});
   const plan={provider:"google-ads",accountId:account,action:input.action,campaignId:input.campaignId??null,name:input.name?.trim()??null,status:input.status??(input.action==="create_campaign"?"PAUSED":null),dailyBudget:input.dailyBudget==null?null:positiveMoney(input.dailyBudget,"daily_budget_invalid"),requiresConfirmation:input.guardrails?.requireConfirmation!==false,source:"DEMONSTRAÇÃO"};
-  await logAction({...ctx,connectionId:input.connectionId,providerId:"google-ads",accountId:account,campaignId:input.campaignId,action:input.action,mode:"preview",outcome:"dry_run",metadata:plan});
+  await logAction({projectId:input.projectId,...ctx,connectionId:input.connectionId,providerId:"google-ads",accountId:account,campaignId:input.campaignId,action:input.action,mode:"preview",outcome:"dry_run",metadata:plan});
   return plan;
 }
 export async function executeGoogleAdsMutation(input:{connectionId:string;projectId:string;userId:string;customerId:string;action:Action;campaignId?:string;name?:string;status?:"ENABLED"|"PAUSED";dailyBudget?:number;loginCustomerId?:string;confirm?:boolean;}) {
@@ -83,7 +84,7 @@ export async function executeGoogleAdsMutation(input:{connectionId:string;projec
     if(input.action==="create_campaign"){
       const budget=positiveMoney(input.dailyBudget,"daily_budget_invalid");
       const budgetResult=await googleMutate(`${BASE}/customers/${account}/campaignBudgets:mutate`,token,{operations:[{create:{name:`NINJA ${input.name!.trim()}`,amountMicros:Math.round(budget*1_000_000),explicitlyShared:false,deliveryMethod:"STANDARD"}}]},input.loginCustomerId);
-      const resourceName=String((budgetResult.results?.[0] as {resourceName?:string})?.resourceName??""); if(!resourceName) throw new Error("campaign_budget_creation_failed");
+      const resourceName=String((budgetResult?.results?.[0] as {resourceName?:string} | undefined)?.resourceName??""); if(!resourceName) throw new Error("campaign_budget_creation_failed");
       result=await googleMutate(`${BASE}/customers/${account}/campaigns:mutate`,token,{operations:[{create:{name:`NINJA ${input.name!.trim()}`,status:"PAUSED",advertisingChannelType:"SEARCH",campaignBudget:resourceName,manualCpc:{},networkSettings:{targetGoogleSearch:true,targetSearchNetwork:true,targetContentNetwork:false,targetPartnerSearchNetwork:false}}}]},input.loginCustomerId);
     } else if(input.action==="set_status"){
       result=await googleMutate(`${BASE}/customers/${account}/campaigns:mutate`,token,{operations:[{update:{resourceName:`customers/${account}/campaigns/${input.campaignId}`,status:input.status??"PAUSED"},updateMask:"status"}]},input.loginCustomerId);
@@ -93,9 +94,9 @@ export async function executeGoogleAdsMutation(input:{connectionId:string;projec
       const budgetResource=search.results?.[0]?.campaign?.campaignBudget; if(!budgetResource) throw new Error("campaign_budget_not_found");
       result=await googleMutate(`${BASE}/customers/${account}/campaignBudgets:mutate`,token,{operations:[{update:{resourceName:budgetResource,amountMicros:Math.round(budget*1_000_000)},updateMask:"amount_micros"}]},input.loginCustomerId);
     }
-    await logAction({...ctx,connectionId:input.connectionId,providerId:"google-ads",accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"success",metadata:{dailyBudget:input.dailyBudget??null,status:input.status??null}});
+    await logAction({projectId:input.projectId,...ctx,connectionId:input.connectionId,providerId:"google-ads",accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"success",metadata:{dailyBudget:input.dailyBudget??null,status:input.status??null}});
     return {provider:"google-ads",accountId:account,campaignId:input.campaignId??null,action:input.action,source:"OBSERVADO",result};
   } catch(error) {
-    await logAction({...ctx,connectionId:input.connectionId,providerId:"google-ads",accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"failure",metadata:{},errorCode:error instanceof Error?error.message.slice(0,120):"mutation_failed"}); throw error;
+    await logAction({projectId:input.projectId,...ctx,connectionId:input.connectionId,providerId:"google-ads",accountId:account,campaignId:input.campaignId,action:input.action,mode:"execute",outcome:"failure",metadata:{},errorCode:error instanceof Error?error.message.slice(0,120):"mutation_failed"}); throw error;
   }
 }
