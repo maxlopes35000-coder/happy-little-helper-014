@@ -8,6 +8,7 @@ import { formatMoney, useCurrentProject, useLiveMetrics } from "../../lib/ninja-
 import { ptBR } from "../../i18n/pt-BR";
 import { useCommandCenterTrend } from "../../lib/ninja-data";
 import { DenseCommandPanels } from "../../components/dashboard/DenseCommandPanels";
+import { DailyPlanPanel, FunnelAttributionPanel } from "../../components/modules/DenseStructureDepth";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
