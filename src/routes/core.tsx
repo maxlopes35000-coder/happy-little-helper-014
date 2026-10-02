@@ -3,6 +3,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { CoreManager } from "../components/core/CoreManager";
 import { DenseCoreArchitecture } from "../components/modules/DenseCoreArchitecture";
 import { DenseSecurityGovernance } from "../components/modules/DenseSecurityGovernance";
+import { PlatformStatusPanel } from "../components/modules/DenseStructureDepth";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 
@@ -28,6 +29,7 @@ function CorePage() {
       <PageHeader eyebrow="NINJA CORE · SHIELD" title="Comando, organização e segurança" description="Base operacional compartilhada por todos os espaços, com contexto do projeto e controles de segurança visíveis." />
       <DenseCoreArchitecture project={project.data} />
       <DenseSecurityGovernance />
+      <div className="mt-3"><PlatformStatusPanel /></div>
       <div className="mt-3">
         <CoreManager />
       </div>
