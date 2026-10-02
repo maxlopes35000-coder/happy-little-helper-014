@@ -812,3 +812,13 @@ Somente após validar no Preview/Lovable: navegação completa, responsividade, 
 - 🟡 Validação visual física no Preview/Lovable ainda não foi executada nesta sessão; portanto não declarar fechamento visual 100%.
 - 🟡 CI/build/deploy ainda dependem de execução observável; nenhuma aprovação foi inferida do código.
 - ⏸️ B3 permanece em espera até a conclusão da auditoria visual/estrutural solicitada.
+
+
+## 2026-10-01 — Validação extrema final de navegação estrutural
+- 🟢 Auditoria do registry encontrou abas sem destino navegável em Ninja AI, Biblioteca de Anúncios, Sites e SEO e Distribuição/Automação.
+- 🟢 Todas essas abas agora possuem destino explícito e determinístico, evitando abas que parecem operacionais mas não abrem conteúdo.
+- 🟢 Configurações saiu de beta para live porque já possui rota real /core; isso não desbloqueia funcionalidades inexistentes, apenas corrige o estado de navegação.
+- 🟢 Ajuda continua EM BREVE, preservando o critério de não liberar espaço sem implementação real.
+- 🟢 B3 permanece intacta e aguardando o fechamento desta auditoria.
+- 🟡 Validação física no Preview/Lovable continua sendo o único gate visual que não consigo confirmar por código/GitHub nesta sessão.
+- 🟡 Status Vercel permanece failure no commit de auditoria; não há evidência de build/deploy verde.
