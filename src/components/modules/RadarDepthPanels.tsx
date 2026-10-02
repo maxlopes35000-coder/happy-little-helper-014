@@ -1,5 +1,6 @@
 import { Activity, Globe2, Radar, ShieldCheck } from "lucide-react";
 import type { MarketOpportunity } from "@/services/ninja-market-opportunity";
+import { RADAR_MARKET_COVERAGE } from "@/services/ninja-market-radar";
 
 export function RadarDepthPanels({ opportunities }: { opportunities: MarketOpportunity[] }) {
   const observed = opportunities.filter((item) => item.evidenceStatus === "observed");
@@ -8,7 +9,7 @@ export function RadarDepthPanels({ opportunities }: { opportunities: MarketOppor
   return <section className="mt-6 space-y-3">
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[
-        ["TERRITÓRIOS CONFIGURADOS", "12", "COBERTURA DE CONFIGURAÇÃO"],
+        ["TERRITÓRIOS CONFIGURADOS", String(RADAR_MARKET_COVERAGE.length), "COBERTURA DE CONFIGURAÇÃO"],
         ["SINAIS ATIVOS", String(observed.length), observed.length ? "OBSERVADO" : "AGUARDANDO FONTE"],
         ["MERCADOS COM EVIDÊNCIA", String(new Set(observed.map((item) => item.countryCode)).size), observed.length ? "OBSERVADO" : "SEM EVIDÊNCIA"],
         ["UPTIME DO RADAR", "—", "SEM TELEMETRIA DE SERVIDOR"],
@@ -29,8 +30,7 @@ export function RadarDepthPanels({ opportunities }: { opportunities: MarketOppor
 
       <article className="ninja-cyber-panel rounded-xl p-4">
         <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">ATIVIDADE</p><h2 className="mt-1 text-sm font-semibold text-white">Volume de sinais</h2></div><Activity size={15} className="text-red-300" /></div>
-        <div className="mt-5 flex h-36 items-end gap-1.5 rounded-lg border border-white/6 bg-black/20 p-4">{Array.from({ length: 18 }).map((_, i) => <div key={i} className="h-1.5 flex-1 rounded-t bg-white/8" />)}</div>
-        <p className="mt-3 text-[9px] text-slate-600">A série histórica aparece quando uma fonte de mercado observada estiver conectada.</p>
+        <div className="mt-5 grid min-h-36 place-items-center rounded-lg border border-dashed border-white/8 bg-black/20 p-4"><div className="text-center"><Activity size={18} className="mx-auto text-slate-700"/><p className="mt-2 text-[9px] text-slate-600">SEM SÉRIE HISTÓRICA OBSERVADA</p><p className="mt-1 max-w-[220px] text-[8px] leading-4 text-slate-700">O histórico só aparece quando uma fonte de mercado entregar eventos datados.</p></div></div>
       </article>
     </div>
   </section>;
