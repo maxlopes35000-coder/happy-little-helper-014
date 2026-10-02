@@ -5,6 +5,7 @@ import { BarChart3, CircleDollarSign, Eye, MousePointerClick, Play, RefreshCw, T
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { DenseCampaignOperations } from "../components/modules/DenseCampaignOperations";
+import { LiveOperationMapPanel } from "../components/modules/DenseStructureDepth";
 import { useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 import { useCampaigns, useCreateCampaign, useDeleteCampaign } from "../lib/ninja-crud";
 import { Plus, Trash2 } from "lucide-react";
@@ -169,6 +170,7 @@ function CampaignsPage() {
         <div className="mb-3"><span className="ninja-live">CAMPAIGN SIGNAL</span></div>
         <PageHeader eyebrow="NINJA CAMPAIGNS" title="Central de métricas da campanha" description="Acompanhe investimento, receita, ROAS, CTR e conversões com o período selecionado." />
         <DenseCampaignOperations metrics={liveMetrics.data} campaigns={campaigns.data ?? []} />
+      <div className="mt-3"><LiveOperationMapPanel campaigns={campaigns.data ?? []} /></div>
 
         {mode === "live" && (
           <>
