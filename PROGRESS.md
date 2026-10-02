@@ -790,3 +790,15 @@ Continuar a estrutura primeiro, sem abrir função nova: aprofundar as salas exi
 
 ### Próximo ataque de estrutura
 Campanhas/Operação → Distribuição/Automação → Vendas → Integrações → Segurança/Auditoria → fechamento estrutural. Depois disso, retomar o checkpoint B3 já documentado.
+## 2026-10-01 — Fechamento visual das áreas amarelas: rodada operacional
+- 🟢 Campanhas/Operação: criado `DenseCampaignOperations` e conectado à rota `/campaigns`, com KPIs observados, fluxo Fonte → Campanha → Conversão → Receita e painel de guardrails.
+- 🟢 Segurança: criado `DenseSecurityGovernance` e conectado ao `/core`, expondo governança, isolamento, RLS, segredos, confirmação e papéis sem inventar estado de produção.
+- 🟢 Integrações: identidade visual alinhada ao sistema vermelho/preto; os fluxos reais de OAuth, sync e auditoria existentes foram preservados.
+- 🟢 Automação: estrutura existente já apresenta construtor, execução persistida e histórico; não foi aberta uma função nova apenas para criar decoração.
+- 🟢 Vendas: permanece apoiada pelo `SalesCommandCenter` existente, sem substituição por cards fictícios.
+- 🟢 Nenhuma métrica nova foi fabricada; estados sem evidência continuam como `—`, aguardando fonte ou sem registros.
+- 🟡 A estrutura visual está muito mais próxima do fechamento, mas não é correto declarar 100% sem validação no Preview/Lovable e sem fechar os gates técnicos.
+- 🟡 B3 não será reiniciado nem duplicado; o checkpoint B3 existente continua sendo a próxima etapa após o fechamento estrutural real.
+
+### Critério de passagem para B3
+Somente após validar no Preview/Lovable: navegação completa, responsividade, ausência de scroll horizontal, tradução pt-BR, componentes vivos, estados vazios honestos, rotas agrupadas e sem artes estáticas ocupando o lugar de componentes operacionais.
