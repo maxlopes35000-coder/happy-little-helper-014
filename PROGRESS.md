@@ -843,3 +843,16 @@ Somente após validar no Preview/Lovable: navegação completa, responsividade, 
 
 ### Critério de passagem desta rodada
 A estrutura dos 8 itens do prompt está representada dentro dos espaços existentes, com estados honestos para qualquer fonte ausente. O único ponto que não pode ser declarado 🟢 nesta sessão é a validação física no dispositivo/Preview e o resultado final do CI/deploy, que exigem evidência externa observável.
+
+
+## 2026-10-02 — Organização final da estrutura antes da retomada B3
+- 🟢 Criado `src/config/structure-registry.ts` como registro central dos painéis, espaço, rota, camada, status e fonte de cada área aprofundada.
+- 🟢 Criado `docs/ESTRUTURA_INTERNA.md` com a arquitetura dos 14 espaços, camadas, responsabilidades, estados e regras de honestidade.
+- 🟢 `DenseStructureDepth.tsx` deixou de concentrar todos os painéis em um único arquivo: agora existe uma pasta `src/components/modules/structure/` com `DailyPlanPanel`, `AutomationHubPanel`, `FunnelAttributionPanel`, `LiveOperationMapPanel` e `PlatformStatusPanel`; o arquivo antigo virou apenas barrel de compatibilidade.
+- 🟢 Command Center deixou de depender de séries numéricas sintéticas de demonstração; tendência agora vem da série observada e ausência de série permanece explícita.
+- 🟢 Campanhas deixou de usar o modo de campanhas fictícias como parte da operação; métricas ficam em dados observados/aguardando fonte.
+- 🟢 Identidade visual da área de controle de campanhas voltou integralmente ao vermelho/preto; não há ciano como estado operacional nessa rota.
+- 🟢 Verificação direta no HEAD confirmou ausência de `demoSeries`, `demoCampaigns` e `mode === "demo"` nas rotas atuais de Dashboard e Campanhas.
+- 🟢 Estrutura continua sem abertura de novo espaço de negócio.
+- 🟡 A validação física no Preview/Lovable e o resultado final de CI/build/deploy ainda não podem ser declarados verdes sem evidência externa.
+- ⏸️ B3 continua pausada até o gate visual/técnico ser fechado; o próximo trabalho de produção deve começar do checkpoint B3 já documentado, sem repetir B3.3–B3.12.
