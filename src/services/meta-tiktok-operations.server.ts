@@ -36,9 +36,9 @@ async function post(url:string,token:string,body:Record<string,unknown>){
 }
 
 export async function previewMediaOperation(input:{provider:Provider;connectionId:string;projectId:string;userId:string;accountId:string;campaignId:string;action:Action;status?:Status;dailyBudget?:number;confirm?:boolean}){
-  const c=await ctx(input.projectId,input.userId,input.connectionId,input.provider);
-  id(input.accountId,input.provider==="meta-ads"?"meta_ad_account_id_invalid":"invalid_tiktok_advertiser_id");
+  const account=id(input.accountId,input.provider==="meta-ads"?"meta_ad_account_id_invalid":"invalid_tiktok_advertiser_id");
   if(!input.campaignId.trim()) throw new Error("campaign_id_required");
+  const c=await ctx(input.projectId,input.userId,input.connectionId,input.provider);
   if(input.action==="set_budget"&&input.dailyBudget==null) throw new Error("daily_budget_required");
   const plan={provider:input.provider,accountId:input.accountId.trim(),campaignId:input.campaignId.trim(),action:input.action,status:input.status??null,dailyBudget:input.dailyBudget==null?null:money(input.dailyBudget),requiresConfirmation:true,source:"DEMONSTRAÇÃO"};
   await audit({projectId:input.projectId,...c,connectionId:input.connectionId,providerId:input.provider,accountId:input.accountId,campaignId:input.campaignId,action:input.action,mode:"preview",outcome:"dry_run",metadata:plan});
