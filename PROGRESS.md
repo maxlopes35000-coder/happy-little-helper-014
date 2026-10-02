@@ -802,3 +802,13 @@ Campanhas/Operação → Distribuição/Automação → Vendas → Integrações
 
 ### Critério de passagem para B3
 Somente após validar no Preview/Lovable: navegação completa, responsividade, ausência de scroll horizontal, tradução pt-BR, componentes vivos, estados vazios honestos, rotas agrupadas e sem artes estáticas ocupando o lugar de componentes operacionais.
+
+## 2026-10-01 — Validação extrema visual / integridade da estrutura
+- 🟢 AppShell revisado: o indicador genérico SISTEMA: OK foi removido porque não havia evidência de telemetria de produção; agora a barra superior informa somente CONTEXTO: ATIVO.
+- 🟢 Ícone de Configurações alinhado semanticamente ao espaço, substituindo o ícone monetário.
+- 🟢 Campanhas/Operação: o painel de guardrails deixou de apresentar todos os controles como PROTEGIDO indiscriminadamente.
+- 🟢 Guardrails agora distinguem ATIVO e PARCIAL e explicam a evidência: teto diário/total, pausa automática, limiares CPA/ROAS/CPC e confirmação/auditoria; escala automática permanece parcial.
+- 🟢 Nenhum número, conexão ou estado externo foi inventado nesta rodada.
+- 🟡 Validação visual física no Preview/Lovable ainda não foi executada nesta sessão; portanto não declarar fechamento visual 100%.
+- 🟡 CI/build/deploy ainda dependem de execução observável; nenhuma aprovação foi inferida do código.
+- ⏸️ B3 permanece em espera até a conclusão da auditoria visual/estrutural solicitada.
