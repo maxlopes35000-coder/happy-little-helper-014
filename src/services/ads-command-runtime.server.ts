@@ -19,15 +19,6 @@ export function createConfiguredAdsProviders() {
   return providers;
 }
 
-export async function assertProviderOperational(channel: AdsChannel) {
-  const provider = createConfiguredAdsProviders().find((item) => item.channel === channel);
-  if (!provider) throw new Error(`provider_not_configured:${channel}`);
-  if (!provider.readiness) throw new Error(`provider_readiness_not_implemented:${channel}`);
-  const readiness = await provider.readiness();
-  if (!readiness.connected) throw new Error(readiness.lastError ? `provider_not_ready:${readiness.lastError}` : `provider_not_ready:${channel}`);
-  return readiness;
-}
-
 export function providerEnvStatus() {
   return {
     meta: Boolean(process.env.NINJA_META_ACCESS_TOKEN && process.env.NINJA_META_AD_ACCOUNT_ID),
@@ -37,11 +28,11 @@ export function providerEnvStatus() {
 }
 
 export async function assertProviderOperational(channel: AdsChannel) {
-  if (!providerEnvStatus()[channel]) throw new Error("provider_not_configured");
+  if (!providerEnvStatus()[channel]) throw new Error(`provider_not_configured:${channel}`);
   const provider = createConfiguredAdsProviders().find((candidate) => candidate.channel === channel);
-  if (!provider?.readiness) throw new Error("provider_readiness_unavailable");
+  if (!provider?.readiness) throw new Error(`provider_readiness_unavailable:${channel}`);
   const readiness = await provider.readiness();
-  if (!readiness.connected) throw new Error(readiness.lastError ? `provider_not_connected:${readiness.lastError}` : "provider_not_connected");
+  if (!readiness.connected) throw new Error(readiness.lastError ? `provider_not_connected:${readiness.lastError}` : `provider_not_connected:${channel}`);
   return readiness;
 }
 
