@@ -721,3 +721,26 @@ Fechar a auditoria do trio Meta + Google Ads + TikTok Ads, eliminar qualquer div
 - 🟢 Corrigida declaração quebrada na Central de Integrações.
 - 🟡 Build/CI/deploy continuam sem evidência verde nesta sessão.
 - Próximo ataque: consolidar escala controlada, histórico operacional e fechamento visual/funcional do B2.
+
+
+## 2026-10-01 — Acabamento estrutural + profundidade visual
+### Critérios de acabamento
+- 🟢 Responsividade: novos painéis usam grids responsivos e empilhamento mobile; nenhum novo painel exige rolagem horizontal.
+- 🟢 Tradução: fallback de erro localizado em pt-BR; novos textos do Command Center/Radar permanecem em pt-BR.
+- 🟢 HTML cru: fallback de erro não entrega mais a página em inglês; a camada raiz já usa `lang="pt-BR"`.
+- 🟢 Menu agrupado: registry/AppShell já mantém espaços, grupos, abas, menu mobile e estados Em Breve; não foi criado novo espaço.
+### Command Center
+- 🟢 KPIs densos com mini-tendências alimentadas por pedidos/campanhas observados.
+- 🟢 Variação percentual calculada somente entre pontos observados.
+- 🟢 Núcleo/reator animado, feed de conversões, gauge de eficiência e estados de atenção/segurança.
+- 🟢 Hook de série histórica por período: Hoje, Ontem, 7 dias e 30 dias.
+- 🟢 Sem série real: painel mostra espera explícita em vez de preencher números.
+### Market Radar
+- 🟢 Globo WebGL existente preservado como peça central.
+- 🟢 Faixa de status, mercados ativos, composição e atividade adicionadas dentro do espaço Radar.
+- 🟢 Ranking só usa evidência OBSERVADA; com snapshot vazio, os painéis permanecem honestamente vazios.
+- 🟢 Nenhum número decorativo foi usado para representar oportunidade, uptime ou atividade real.
+- 🟡 Print físico do celular e validação visual em runtime ainda dependem de abrir a aplicação no dispositivo; não há evidência de screenshot de execução nesta sessão.
+- 🟡 CI/build/deploy continuam sem evidência verde.
+### Regra de sequência
+- Próximo aprofundamento: Ninja AI como sala de controle e Automação como hub, sem abrir novo espaço.
