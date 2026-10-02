@@ -1,13 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mockDb = {
-  from: vi.fn(),
-};
-const mockAdmin = {
-  auth: {
-    getUser: vi.fn(),
-  },
-};
+const { mockDb, mockAdmin } = vi.hoisted(() => ({
+  mockDb: { from: vi.fn() },
+  mockAdmin: { auth: { getUser: vi.fn() } },
+}));
 
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: mockAdmin }));
 
