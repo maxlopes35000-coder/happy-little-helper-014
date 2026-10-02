@@ -61,8 +61,9 @@ async function guardrail(input:{projectId:string;providerId:string;accountId:str
   if (input.dailyBudget!=null && data.max_daily_increase_percent!=null && Number(data.max_daily_increase_percent)<0) throw new Error("invalid_budget_guardrail");
 }
 export async function previewGoogleAdsMutation(input:{connectionId:string;projectId:string;userId:string;customerId:string;action:Action;campaignId?:string;name?:string;status?:"ENABLED"|"PAUSED";dailyBudget?:number;loginCustomerId?:string;guardrails?:MediaGuardrails;}) {
-  const ctx=await projectContext(input.projectId,input.userId); const account=customerId(input.customerId); await connectionContext(input.connectionId,input.projectId,"google-ads");
+  const account=customerId(input.customerId);
   if(input.action==="create_campaign"&&!input.name?.trim()) throw new Error("campaign_name_required");
+  const ctx=await projectContext(input.projectId,input.userId); await connectionContext(input.connectionId,input.projectId,"google-ads");
   if(input.action!=="create_campaign"&&!input.campaignId) throw new Error("campaign_id_required");
   if((input.action==="create_campaign"||input.action==="set_budget")&&input.dailyBudget==null) throw new Error("daily_budget_required");
   if(input.action==="update_campaign"&&!input.name?.trim()&&!input.status&&input.dailyBudget==null) throw new Error("campaign_update_fields_required");
