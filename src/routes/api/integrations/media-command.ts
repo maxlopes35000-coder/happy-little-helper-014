@@ -16,9 +16,15 @@ export const Route=createFileRoute("/api/integrations/media-command")({server:{h
   if(!body?.provider||!body.connectionId||!body.projectId||!body.customerId||!body.action||!body.mode) return Response.json({error:"invalid_media_command"},{status:400});
   try {
     const input={...body,userId:auth.user.id};
-    const result=body.provider==="google-ads"
-      ? (body.mode==="preview"?await previewGoogleAdsMutation(input):await executeGoogleAdsMutation(input))
-      : (body.mode==="preview"?await previewMediaOperation({...input,accountId:body.customerId}):await executeMediaOperation({...input,accountId:body.customerId}));
+    let result: unknown;
+    if (body.provider==="google-ads") {
+      result=body.mode==="preview"?await previewGoogleAdsMutation(input):await executeGoogleAdsMutation(input);
+    } else {
+      if (body.action!=="set_status"&&body.action!=="set_budget") return Response.json({error:"unsupported_media_action"},{status:400});
+      if (!body.campaignId) return Response.json({error:"campaign_id_required"},{status:400});
+      const op={provider:body.provider,connectionId:body.connectionId,projectId:body.projectId,userId:auth.user.id,accountId:body.customerId,campaignId:body.campaignId,action:body.action,...(body.status===undefined?{}:{status:body.status==="ENABLED"?"ACTIVE" as const:"PAUSED" as const}),...(body.dailyBudget===undefined?{}:{dailyBudget:body.dailyBudget}),...(body.confirm===undefined?{}:{confirm:body.confirm})};
+      result=body.mode==="preview"?await previewMediaOperation(op):await executeMediaOperation(op);
+    }
     return Response.json(result);
   } catch(error) {
     const code=error instanceof Error?error.message:"media_command_failed";

@@ -493,7 +493,7 @@ export async function refreshDueIntegrationConnections(limit = 25) {
     .select("id,access_token_expires_at,next_refresh_at,status")
     .eq("status", "connected").limit(limit);
   if (result.error) throw new Error("integration_connections_read_failed");
-  const rows = result.data ?? [];
+  const rows = (result.data ?? []) as Record<string, unknown>[];
   const due = rows.filter((row) => {
     const next = row.next_refresh_at ? new Date(String(row.next_refresh_at)).getTime() : 0;
     const expiry = row.access_token_expires_at ? new Date(String(row.access_token_expires_at)).getTime() : 0;

@@ -48,7 +48,7 @@ async function connectionContext(connectionId: string, projectId: string, provid
   if (!data || data.status !== "connected") throw new Error("integration_not_connected");
   return data;
 }
-async function logAction(input:{projectId:string;organizationId:string;connectionId:string;providerId:string;accountId:string;campaignId?:string;action:Action;mode:"preview"|"execute"|"auto_pause";outcome:"success"|"failure"|"blocked"|"dry_run";metadata?:Record<string,unknown>;errorCode?:string;}) {
+async function logAction(input:{projectId:string;organizationId:string;connectionId:string;providerId:string;accountId:string;campaignId?:string|undefined;action:Action;mode:"preview"|"execute"|"auto_pause";outcome:"success"|"failure"|"blocked"|"dry_run";metadata?:Record<string,unknown>;errorCode?:string;}) {
   const fingerprint=createHash("sha256").update(JSON.stringify({provider:input.providerId,account:input.accountId,campaign:input.campaignId??null,action:input.action,mode:input.mode,metadata:input.metadata??{}})).digest("hex");
   await supabaseAdmin.from("media_action_logs").insert({project_id:input.projectId,organization_id:input.organizationId,connection_id:input.connectionId,provider_id:input.providerId,account_id:input.accountId,campaign_id:input.campaignId??null,action:input.action,mode:input.mode,outcome:input.outcome,request_fingerprint:fingerprint,safe_metadata:(input.metadata??{}) as Json,error_code:input.errorCode??null});
 }
