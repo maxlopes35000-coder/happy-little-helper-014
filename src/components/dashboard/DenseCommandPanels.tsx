@@ -35,8 +35,8 @@ export function DenseCommandPanels({ trend, hasData }: { trend: CommandTrendPoin
   const totalRevenue = trend.reduce((s, x) => s + x.revenueCents, 0);
   const totalSpend = trend.reduce((s, x) => s + x.spendCents, 0);
   const totalConversions = trend.reduce((s, x) => s + x.conversions, 0);
-  const efficiency = totalSpend > 0 ? Math.min(100, (totalRevenue / totalSpend) * 25) : 0;
-  const gaugeAngle = Math.max(1, efficiency) * 2.8;
+  const roasObserved = totalSpend > 0 && totalRevenue > 0 ? totalRevenue / totalSpend : null;
+  const gaugeAngle = roasObserved === null ? 0 : Math.min(360, Math.max(1, roasObserved * 90));
 
   return <div className="mt-3 space-y-3">
     <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -59,8 +59,8 @@ export function DenseCommandPanels({ trend, hasData }: { trend: CommandTrendPoin
       </article>
 
       <article className="ninja-cyber-panel rounded-xl p-4">
-        <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">EFICIÊNCIA</p><h2 className="mt-1 text-sm font-semibold text-white">Meta vs. realizado</h2></div><Gauge size={16} className="text-red-300" /></div>
-        <div className="mx-auto mt-5 grid h-40 w-40 place-items-center rounded-full p-2 shadow-[0_0_45px_rgba(255,0,51,.08)]" style={{ background: "conic-gradient(from 220deg, rgba(255,0,51,.9) 0deg, rgba(255,0,51,.9) " + gaugeAngle + "deg, rgba(255,255,255,.04) " + gaugeAngle + "deg, rgba(255,255,255,.04) 360deg)" }}><div className="grid h-full w-full place-items-center rounded-full bg-[#07070a] text-center"><p className="font-mono text-[8px] text-slate-600">EFICIÊNCIA OBSERVADA</p><p className="mt-1 text-2xl font-semibold text-white">{hasData ? efficiency.toFixed(0) + "%" : "—"}</p><p className="font-mono text-[7px] text-red-300">SEM META CONFIGURADA</p></div></div>
+        <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">ROAS</p><h2 className="mt-1 text-sm font-semibold text-white">Receita / investimento</h2></div><Gauge size={16} className="text-red-300" /></div>
+        <div className="mx-auto mt-5 grid h-40 w-40 place-items-center rounded-full p-2 shadow-[0_0_45px_rgba(255,0,51,.08)]" style={{ background: "conic-gradient(from 220deg, rgba(255,0,51,.9) 0deg, rgba(255,0,51,.9) " + gaugeAngle + "deg, rgba(255,255,255,.04) " + gaugeAngle + "deg, rgba(255,255,255,.04) 360deg)" }}><div className="grid h-full w-full place-items-center rounded-full bg-[#07070a] text-center"><p className="font-mono text-[8px] text-slate-600">ROAS OBSERVADO</p><p className="mt-1 text-2xl font-semibold text-white">{roasObserved !== null ? roasObserved.toFixed(2) + "x" : "—"}</p><p className="font-mono text-[7px] text-red-300">{roasObserved !== null ? "RECEITA / INVESTIMENTO" : "SEM RECEITA + INVESTIMENTO"}</p></div></div>
         <div className="mt-4 space-y-2 text-[9px]"><div className="flex justify-between"><span className="text-slate-600">Receita acumulada</span><span className="text-slate-300">{hasData ? formatMoney(totalRevenue) : "—"}</span></div><div className="flex justify-between"><span className="text-slate-600">Investimento acumulado</span><span className="text-slate-300">{hasData ? formatMoney(totalSpend) : "—"}</span></div><div className="flex justify-between"><span className="text-slate-600">Conversões</span><span className="text-slate-300">{hasData ? totalConversions : "—"}</span></div></div>
       </article>
     </section>
