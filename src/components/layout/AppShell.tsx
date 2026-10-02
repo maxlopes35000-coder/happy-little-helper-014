@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity, AlertTriangle, Bot, Database, Funnel, LayoutDashboard, LogOut,
-  Radar, ShieldCheck, ShoppingCart, CircleDollarSign, Zap, Search,
+  Radar, ShieldCheck, ShoppingCart, Settings, Zap, Search,
   Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,7 +25,7 @@ const iconByGroup: Record<string, ComponentType<{ size?: number; className?: str
   "Distribuição e Automação": Megaphone,
   "Integrações": Zap,
   "Segurança e Auditoria": ShieldCheck,
-  "Configurações": CircleDollarSign,
+  "Configurações": Settings,
   "Ajuda": AlertTriangle,
 };
 
@@ -228,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex items-center gap-2">
               <div className="hidden sm:block"><CommandPalette /></div>
-              <span className="hidden rounded-full border border-emerald-400/15 bg-emerald-500/[.04] px-2 py-1 font-mono text-[9px] text-emerald-300/80 md:inline-flex">SISTEMA: OK</span>
+              <span className="hidden rounded-full border border-red-400/15 bg-red-500/[.04] px-2 py-1 font-mono text-[9px] text-red-200/80 md:inline-flex">CONTEXTO: ATIVO</span>
             </div>
           </header>
 
