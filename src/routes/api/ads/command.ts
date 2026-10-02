@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { decideAdsControl } from "@/services/ads-control-engine";
 import { assertSafeExternalCreate, channelFromStoredValue, normalizeOptimizationPolicy, normalizeAdsObjective } from "@/services/ads-command-core.server";
-import { createRemoteCampaign, updateRemoteCampaignBudget, updateRemoteCampaignStatus, type AdsChannel } from "@/services/ads-command-runtime.server";
+import { assertProviderOperational, createRemoteCampaign, updateRemoteCampaignBudget, updateRemoteCampaignStatus, type AdsChannel } from "@/services/ads-command-runtime.server";
 
 type QueryBuilder = {
   select(columns?: string): QueryBuilder;
@@ -50,6 +50,7 @@ async function handler({ request }: { request: Request }) {
     if (body.action === "create") {
       try { assertSafeExternalCreate(body); } catch (error) { return Response.json({ error: error instanceof Error ? error.message : "campaign_fields_invalid" }, { status: 422 }); }
       const command = assertSafeExternalCreate(body);
+      await assertProviderOperational(body.channel);
       const remote = await createRemoteCampaign({ ...body, objective: normalizeAdsObjective(command.objective) });
       const { data: local, error: localError } = await supabaseAdmin.from("campaigns").insert({
         project_id: body.projectId,
@@ -189,6 +190,22 @@ async function handler({ request }: { request: Request }) {
 
     const channel = normalizedChannel;
     const providerCampaignId = String(identity.provider_campaign_id);
+    let readiness;
+    try {
+      readiness = await assertProviderOperational(channel);
+    } catch (error) {
+      await db.from("ads_control_actions").insert({
+        project_id: body.projectId,
+        campaign_id: body.campaignId,
+        channel,
+        action: decision.action,
+        reason: "provider_readiness_failed",
+        provider_campaign_id: providerCampaignId,
+        evidence: { spendTodayCents, spendTotalCents, revenueTodayCents, roas, error: error instanceof Error ? error.message : "provider_readiness_failed", actorUserId: actor.userId },
+        status: "blocked",
+      });
+      return Response.json({ ok: false, decision, error: error instanceof Error ? error.message : "provider_readiness_failed", source: "OBSERVADO" }, { status: 409 });
+    }
     if (decision.action === "pause") {
       await updateRemoteCampaignStatus(channel, providerCampaignId, false);
       await supabaseAdmin.from("campaigns").update({ status: "paused" }).eq("id", body.campaignId).eq("project_id", body.projectId);
@@ -204,7 +221,7 @@ async function handler({ request }: { request: Request }) {
       action: decision.action,
       reason: decision.reason,
       provider_campaign_id: providerCampaignId,
-      evidence: { spendTodayCents, spendTotalCents, revenueTodayCents, roas, previousDailyBudgetCents: Number(campaign.daily_budget_cents ?? 0), nextDailyBudgetCents: decision.nextDailyBudgetCents ?? null },
+      evidence: { spendTodayCents, spendTotalCents, revenueTodayCents, roas, previousDailyBudgetCents: Number(campaign.daily_budget_cents ?? 0), nextDailyBudgetCents: decision.nextDailyBudgetCents ?? null, providerReadiness: readiness, actorUserId: actor.userId },
       status: "executed",
     });
 
