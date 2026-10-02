@@ -40,7 +40,7 @@ const statusLabel: Record<IntegrationStatus, string> = {
 
 const statusClass: Record<IntegrationStatus, string> = {
   connected: "text-emerald-300 border-emerald-400/20 bg-emerald-500/10",
-  configured: "text-cyan-300 border-cyan-400/20 bg-cyan-500/10",
+  configured: "text-red-300 border-red-400/20 bg-red-500/10",
   not_connected: "text-red-300 border-red-400/20 bg-red-500/10",
   error: "text-amber-300 border-amber-400/20 bg-amber-500/10",
   soon: "text-slate-400 border-white/10 bg-white/[.03]",
@@ -265,8 +265,8 @@ function IntegrationsPage() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-2xl border border-cyan-400/20 bg-cyan-500/[.03] p-5">
-          <p className="text-xs font-semibold tracking-[.18em] text-cyan-300">REGRA DE EVIDÊNCIA</p>
+        <section className="mt-6 rounded-2xl border border-red-400/20 bg-red-500/[.03] p-5">
+          <p className="text-xs font-semibold tracking-[.18em] text-red-300">REGRA DE EVIDÊNCIA</p>
           <p className="mt-2 text-sm leading-6 text-slate-300">
             <strong className="text-white">CONECTADO</strong> exige autenticação válida e verificação real. <strong className="text-white">CONFIGURADO</strong> significa somente que há configuração detectada. Nenhum estado demonstrativo é promovido a conexão.
           </p>
@@ -302,47 +302,47 @@ function IntegrationsPage() {
               <Info label="Origem" value={selectedItem.source === "integration-connections" ? "OBSERVADO" : selectedItem.source.toUpperCase()} />
             </div>
             {selectedItem.id === "meta-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
-              <div className="mt-5 rounded-xl border border-cyan-400/15 bg-cyan-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-cyan-300">SYNC REAL · SOMENTE LEITURA</p>
+              <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">Informe o ID da conta de anúncios Meta (com ou sem act_).</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <input value={metaAdsTarget} onChange={(event) => setMetaAdsTarget(event.target.value)} placeholder="Ex.: 123456789012345" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-400/40" />
-                  <button type="button" onClick={() => void syncMetaAds()} disabled={syncLoading || !metaAdsTarget.trim()} className="min-h-10 rounded-lg border border-cyan-400/30 px-4 text-xs text-cyan-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
+                  <input value={metaAdsTarget} onChange={(event) => setMetaAdsTarget(event.target.value)} placeholder="Ex.: 123456789012345" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
+                  <button type="button" onClick={() => void syncMetaAds()} disabled={syncLoading || !metaAdsTarget.trim()} className="min-h-10 rounded-lg border border-red-400/30 px-4 text-xs text-red-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
                 </div>
                 {syncMessage && <p className="mt-2 text-xs text-slate-400">{syncMessage}</p>}
               </div>
             )}
 
             {selectedItem.id === "tiktok-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
-              <div className="mt-5 rounded-xl border border-cyan-400/15 bg-cyan-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-cyan-300">SYNC REAL · SOMENTE LEITURA</p>
+              <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">Informe o Advertiser ID autorizado no TikTok for Business.</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <input value={tiktokAdsTarget} onChange={(event) => setTiktokAdsTarget(event.target.value)} placeholder="Ex.: 1234567890123456789" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-400/40" />
-                  <button type="button" onClick={() => void syncTikTokAds()} disabled={syncLoading || !tiktokAdsTarget.trim()} className="min-h-10 rounded-lg border border-cyan-400/30 px-4 text-xs text-cyan-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
+                  <input value={tiktokAdsTarget} onChange={(event) => setTiktokAdsTarget(event.target.value)} placeholder="Ex.: 1234567890123456789" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
+                  <button type="button" onClick={() => void syncTikTokAds()} disabled={syncLoading || !tiktokAdsTarget.trim()} className="min-h-10 rounded-lg border border-red-400/30 px-4 text-xs text-red-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
                 </div>
                 {syncMessage && <p className="mt-2 text-xs text-slate-400">{syncMessage}</p>}
               </div>
             )}
 
             {selectedItem.id === "google-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
-              <div className="mt-5 rounded-xl border border-cyan-400/15 bg-cyan-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-cyan-300">SYNC REAL · SOMENTE LEITURA</p>
+              <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">Informe o ID de cliente do Google Ads. Pode usar 123-456-7890 ou 1234567890.</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <input value={googleAdsTarget} onChange={(event) => setGoogleAdsTarget(event.target.value)} placeholder="Ex.: 123-456-7890" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-400/40" />
-                  <button type="button" onClick={() => void syncGoogleAds()} disabled={syncLoading || !googleAdsTarget.trim()} className="min-h-10 rounded-lg border border-cyan-400/30 px-4 text-xs text-cyan-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
+                  <input value={googleAdsTarget} onChange={(event) => setGoogleAdsTarget(event.target.value)} placeholder="Ex.: 123-456-7890" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
+                  <button type="button" onClick={() => void syncGoogleAds()} disabled={syncLoading || !googleAdsTarget.trim()} className="min-h-10 rounded-lg border border-red-400/30 px-4 text-xs text-red-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
                 </div>
                 {syncMessage && <p className="mt-2 text-xs text-slate-400">{syncMessage}</p>}
               </div>
             )}
             {(selectedItem.id === "google-analytics" || selectedItem.id === "search-console") && selectedItem.status === "connected" && selectedItem.connectionId && (
-              <div className="mt-5 rounded-xl border border-cyan-400/15 bg-cyan-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-cyan-300">SYNC REAL · SOMENTE LEITURA</p>
+              <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">{selectedItem.id === "google-analytics" ? "Informe o Property ID do GA4." : "Informe a URL exata da propriedade verificada no Search Console."}</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <input value={googleTarget} onChange={(event) => setGoogleTarget(event.target.value)} placeholder={selectedItem.id === "google-analytics" ? "Ex.: 123456789" : "https://www.exemplo.com/"} className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-cyan-400/40" />
-                  <button type="button" onClick={() => void syncGoogle()} disabled={syncLoading || !googleTarget.trim()} className="min-h-10 rounded-lg border border-cyan-400/30 px-4 text-xs text-cyan-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
+                  <input value={googleTarget} onChange={(event) => setGoogleTarget(event.target.value)} placeholder={selectedItem.id === "google-analytics" ? "Ex.: 123456789" : "https://www.exemplo.com/"} className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
+                  <button type="button" onClick={() => void syncGoogle()} disabled={syncLoading || !googleTarget.trim()} className="min-h-10 rounded-lg border border-red-400/30 px-4 text-xs text-red-100 disabled:opacity-50">{syncLoading ? "Sincronizando…" : "Sincronizar agora"}</button>
                 </div>
                 {syncMessage && <p className="mt-2 text-xs text-slate-400">{syncMessage}</p>}
               </div>
