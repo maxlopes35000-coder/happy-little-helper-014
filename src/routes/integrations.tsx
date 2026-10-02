@@ -10,6 +10,7 @@ type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
   source: string;
   reason?: string;
+  lastError?: string;
   syncStatus?: string;
   lastSyncAt?: string;
   scopes?: readonly string[];
@@ -225,6 +226,29 @@ function IntegrationsPage() {
     }
   };
 
+  const disconnect = async (connectionId: string) => {
+    if (!projectId) return;
+    setError(null);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Sessão autenticada necessária.");
+      const response = await fetch("/api/integrations/connections", {
+        method: "DELETE",
+        credentials: "include",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ projectId, connectionId }),
+      });
+      const payload = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Não foi possível desconectar.");
+      setSelected(null);
+      await refreshReadiness();
+      await refreshAudit();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Falha ao desconectar.");
+    }
+  };
+
   const connect = async (providerId: string) => {
     if (!projectId) return;
     const { data: sessionData } = await supabase.auth.getSession();
@@ -282,7 +306,7 @@ function IntegrationsPage() {
         <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((integration) => {
             const open = selected === integration.id;
-            return <IntegrationCard key={integration.id} integration={integration} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} />;
+            return <IntegrationCard key={integration.id} integration={integration} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} onDisconnect={disconnect} />;
           })}
         </section>
 
@@ -374,7 +398,7 @@ function IntegrationsPage() {
   );
 }
 
-function IntegrationCard({ integration, open, onToggle, onConnect }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void> }) {
+function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void> }) {
   const oauthSupported = integration.auth === "oauth" && integration.status !== "soon";
   return (
     <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
@@ -388,7 +412,9 @@ function IntegrationCard({ integration, open, onToggle, onConnect }: { integrati
       <p className="mt-3 text-sm leading-6 text-slate-400">{integration.description}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{capability}</span>)}</div>
       <div className="mt-5 flex flex-wrap gap-2">
+        {oauthSupported && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
         {oauthSupported && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar via OAuth</button>}
+        {integration.connectionId && integration.status === "connected" && <button type="button" onClick={() => void onDisconnect(integration.connectionId!)} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">Desconectar</button>}
         <button type="button" onClick={onToggle} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">{open ? "Ocultar detalhes" : "Ver detalhes"}</button>
       </div>
       {open && (
@@ -396,6 +422,7 @@ function IntegrationCard({ integration, open, onToggle, onConnect }: { integrati
           <p className="text-[10px] font-semibold tracking-[.15em] text-slate-500">AUTENTICAÇÃO · {integration.auth.toUpperCase()}</p>
           <ul className="mt-3 space-y-2 text-xs text-slate-400">{integration.requirements.map((item) => <li key={item}>• {item}</li>)}</ul>
           {integration.reason && <p className="mt-3 text-xs text-amber-300">{integration.reason}</p>}
+          {integration.lastError && <div className="mt-3 rounded-lg border border-amber-400/15 bg-amber-500/[.04] p-2.5"><p className="text-[10px] font-semibold tracking-[.12em] text-amber-300">ÚLTIMO ERRO DE SYNC</p><p className="mt-1 text-xs leading-5 text-slate-400">{integration.lastError}</p></div>}
         </div>
       )}
     </article>
