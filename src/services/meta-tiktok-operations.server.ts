@@ -1,6 +1,7 @@
 import { getStoredAccessToken } from "@/services/integration-accounts.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createHash } from "node:crypto";
+import type { Json } from "@/integrations/supabase/types";
 
 type Provider = "meta-ads" | "tiktok-ads";
 type Status = "ACTIVE" | "PAUSED";
@@ -24,7 +25,7 @@ async function audit(input:{projectId:string;organizationId:string;connectionId:
     project_id:input.projectId,organization_id:input.organizationId,connection_id:input.connectionId,
     provider_id:input.providerId,account_id:input.accountId,campaign_id:input.campaignId,
     action:input.action,mode:input.mode,outcome:input.outcome,request_fingerprint:fingerprint,
-    safe_metadata:input.metadata??{},error_code:input.errorCode??null
+    safe_metadata:(input.metadata??{}) as Json,error_code:input.errorCode??null
   });
 }
 async function post(url:string,token:string,body:Record<string,unknown>){
@@ -40,7 +41,7 @@ export async function previewMediaOperation(input:{provider:Provider;connectionI
   if(!input.campaignId.trim()) throw new Error("campaign_id_required");
   if(input.action==="set_budget"&&input.dailyBudget==null) throw new Error("daily_budget_required");
   const plan={provider:input.provider,accountId:input.accountId.trim(),campaignId:input.campaignId.trim(),action:input.action,status:input.status??null,dailyBudget:input.dailyBudget==null?null:money(input.dailyBudget),requiresConfirmation:true,source:"DEMONSTRAÇÃO"};
-  await audit({...c,connectionId:input.connectionId,providerId:input.provider,accountId:input.accountId,campaignId:input.campaignId,action:input.action,mode:"preview",outcome:"dry_run",metadata:plan});
+  await audit({projectId:input.projectId,...c,connectionId:input.connectionId,providerId:input.provider,accountId:input.accountId,campaignId:input.campaignId,action:input.action,mode:"preview",outcome:"dry_run",metadata:plan});
   return plan;
 }
 

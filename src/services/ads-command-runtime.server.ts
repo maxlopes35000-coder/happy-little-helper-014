@@ -107,8 +107,10 @@ export async function createRemoteCampaign(input: CampaignCreateInput): Promise<
       campaignName: input.name,
       objective: (input.objective || "TRAFFIC").toUpperCase(),
       dailyBudgetCents: input.dailyBudgetCents,
+      status: "PAUSED",
+      sourceLabel: "OBSERVADO",
     });
-    return { channel: "tiktok", providerCampaignId: result.campaign.id, raw: result };
+    return { channel: "tiktok", providerCampaignId: result.id, raw: result };
   }
 
   const customerId = env("NINJA_GOOGLE_ADS_CUSTOMER_ID").replace(/-/g, "");

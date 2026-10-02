@@ -95,7 +95,7 @@ type Db = {
     upsert: (value: unknown, options?: unknown) => Query;
   };
 };
-type Query = {
+type Query = PromiseLike<{ data: unknown; error: { message?: string } | null }> & {
   eq: (column: string, value: unknown) => Query;
   lt: (column: string, value: unknown) => Query;
   is: (column: string, value: unknown) => Query;
@@ -293,7 +293,8 @@ async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: st
       headers: { "Access-Token": accessToken },
     });
     const data = jsonRecord(await response.json().catch(() => null));
-    const list = Array.isArray(jsonRecord(data.data).list) ? jsonRecord(data.data).list : [];
+    const rawList: unknown = jsonRecord(data.data).list;
+    const list = Array.isArray(rawList) ? rawList : [];
     const first = jsonRecord(list[0]);
     if (!response.ok || Number(data.code ?? 0) !== 0 || !first.advertiser_id) {
       throw new Error("tiktok_advertiser_identity_missing");
@@ -492,7 +493,7 @@ export async function refreshDueIntegrationConnections(limit = 25) {
     .select("id,access_token_expires_at,next_refresh_at,status")
     .eq("status", "connected").limit(limit);
   if (result.error) throw new Error("integration_connections_read_failed");
-  const rows = result.data ?? [];
+  const rows = (result.data ?? []) as Record<string, unknown>[];
   const due = rows.filter((row) => {
     const next = row.next_refresh_at ? new Date(String(row.next_refresh_at)).getTime() : 0;
     const expiry = row.access_token_expires_at ? new Date(String(row.access_token_expires_at)).getTime() : 0;
