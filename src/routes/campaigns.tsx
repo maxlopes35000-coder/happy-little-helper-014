@@ -147,8 +147,7 @@ function CampaignsPage() {
         <DenseCampaignOperations metrics={liveMetrics.data} campaigns={campaigns.data ?? []} />
       <div className="mt-3"><LiveOperationMapPanel campaigns={campaigns.data ?? []} /></div>
 
-        {true && (
-          <>
+        <>
             <section className="ninja-panel mt-6 rounded-2xl border-red-400/20 bg-gradient-to-br from-red-500/[.08] via-black/35 to-black/25 p-6">
               <p className="text-xs tracking-[.2em] text-red-300">DADOS REAIS E ATRIBUIÇÃO</p>
               <h2 className="mt-3 text-2xl font-semibold text-white">Dados observados do projeto</h2>
@@ -265,8 +264,7 @@ function CampaignsPage() {
               {syncFeedback && <p className="mt-3 text-xs text-slate-500">{syncFeedback}</p>}
               {feedback && <p className="mt-4 text-xs text-slate-400">{feedback}</p>}
             </section>
-          </>
-        )}
+        </>
 
         <p className="mt-6 text-center text-xs text-slate-600">Período selecionado: {period} • estado: dados observados ou aguardando fonte</p>
       </main>
