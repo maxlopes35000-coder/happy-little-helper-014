@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { CoreManager } from "../components/core/CoreManager";
-import { ModuleVisual } from "../components/modules/ModuleVisual";
+import { DenseCoreArchitecture } from "../components/modules/DenseCoreArchitecture";
 import { PageHeader } from "../components/ui/PageHeader";
-import architectureAsset from "@/assets/ninja-architecture.jpg.asset.json";
-import shieldAsset from "@/assets/ninja-shield.jpg.asset.json";
+import { useCurrentProject } from "../lib/ninja-data";
 
 export const Route = createFileRoute("/core")({
   head: () => ({
@@ -21,16 +20,15 @@ export const Route = createFileRoute("/core")({
 });
 
 function CorePage() {
-  return (
-    <AppShell>
-      <main className="mx-auto max-w-[1600px] p-6 sm:p-8">
-        <PageHeader eyebrow="NINJA CORE" title="Comando, organização e segurança" description="Base para organizações, áreas de trabalho, projetos e limites de papéis em toda a plataforma." />
-        <div className="grid gap-6 xl:grid-cols-2">
-          <ModuleVisual src={architectureAsset.url} alt="Arquitetura integrada do NINJA PROMAX entre tráfego, dados, inteligência e segurança" eyebrow="ARQUITETURA NINJA PROMAX" title="Uma base única para todos os módulos" description="A visão integrada acompanha a arquitetura modular definida no PDF." loading="eager" />
-          <ModuleVisual src={shieldAsset.url} alt="NINJA Shield protegendo usuários, APIs, webhooks, dados e integrações" eyebrow="NINJA SHIELD" title="Segurança em todas as camadas" description="Autenticação, autorização, validação e monitoramento cercam os pontos críticos da operação." loading="eager" />
-        </div>
+  const project = useCurrentProject();
+
+  return <AppShell>
+    <main className="ninja-system-init ninja-command-surface mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+      <PageHeader eyebrow="NINJA CORE · SHIELD" title="Comando, organização e segurança" description="Base operacional compartilhada por todos os espaços, com contexto do projeto e controles de segurança visíveis." />
+      <DenseCoreArchitecture project={project.data} />
+      <div className="mt-3">
         <CoreManager />
-      </main>
-    </AppShell>
-  );
+      </div>
+    </main>
+  </AppShell>;
 }
