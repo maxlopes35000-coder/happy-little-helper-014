@@ -891,3 +891,18 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟢 Nenhuma mutação externa é liberada somente por existência de variável de ambiente.
 - 🟡 CI/build ainda precisa de resultado observável após estes commits; não declarar verde.
 - ⏭️ Próximo ataque: matriz provider por provider para Meta → Google → TikTok, cobrindo criação, leitura, edição/status, orçamento, guardrail, confirmação, execução, auditoria e falha.
+
+
+## 2026-10-02 — B3 matriz operacional Meta → Google → TikTok / endurecimento
+- 🟢 Auditoria do runtime encontrou uma duplicação real de `assertProviderOperational` no mesmo arquivo, risco direto de compilação/contrato ambíguo.
+- 🟢 Removida a duplicação e mantido um único gate de readiness por provider em `src/services/ads-command-runtime.server.ts`. Commit: `6de0dc68cf893d34e4ade3508818c367ca24d186`.
+- 🟢 Ampliada a matriz de testes em `src/services/ads-command-runtime.server.test.ts`: além de Meta, agora há cobertura de status/orçamento para Google e TikTok, verificando customer/advertiser e payloads de mutação. Commit: `0995d2c6495ce169268ccf305f15200562067818`.
+- 🟢 Guardrails automatizados passaram a exigir o mesmo readiness gate antes de qualquer mutação externa em `src/services/ads-guardrail-runtime.server.ts`.
+- 🟢 Se readiness ou mutação externa falhar no guardrail, o banco local não é atualizado como se tivesse executado; a falha é registrada em `ads_control_actions` com `status: failed` e evidência segura. Commit: `c27188de6b7de05bfd6666a3c62c79998210a8ed`.
+- 🟢 Caminho de confirmação manual continua separado: sem `confirm: true`, a decisão retorna `requiresConfirmation`; com confirmação, readiness é revalidado antes da execução.
+- 🟢 Regra de fonte preservada: leitura/métricas continuam derivadas das APIs dos providers ou permanecem sem fonte; nenhuma métrica/conexão é fabricada.
+- 🟡 Fechamento técnico externo ainda não é 🟢: os testes foram reforçados no código, mas CI/build/deploy e resposta real de Meta/Google/TikTok ainda precisam de evidência observável.
+- 🟡 Meta: criação pausada, leitura/metrics, status, orçamento, guardrail, confirmação, readiness e auditoria estão representados no núcleo; falta o gate técnico final e prova com credencial real.
+- 🟡 Google: criação Search, leitura/metrics, status, orçamento, guardrail, confirmação, readiness e auditoria estão representados no núcleo; falta o gate técnico final e prova com credencial real.
+- 🟡 TikTok: criação pausada, leitura/metrics, status, orçamento, guardrail, confirmação, readiness e auditoria estão representados no núcleo; falta o gate técnico final e prova com credencial real.
+- ⏭️ Próximo passo exato: obter o resultado do CI deste HEAD; se houver erro, corrigir somente o primeiro erro real. Depois executar a matriz de falhas/rollback e fechar Meta → Google → TikTok individualmente sem declarar conexão live sem resposta real.
