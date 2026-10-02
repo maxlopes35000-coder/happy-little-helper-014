@@ -959,3 +959,15 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - Nenhuma conexão será chamada de real sem OAuth/credencial + resposta real do provider.
 - Nenhuma métrica será chamada de OBSERVADA sem fonte/resposta real.
 - Próximo trabalho, somente após esta checagem: fechar as lacunas B3 identificadas, começando por ações explícitas Reautorizar/Desconectar, cobertura global de “De onde vem este número” e integração real da Biblioteca de Criativos com Meta Ad Library, sem repetir B3.3–B3.12.
+
+
+## 2026-10-02 — B3 Central de Integrações: controles de lifecycle ajustados
+- 🟢 `src/services/integration-readiness.server.ts` agora expõe `lastError` sanitizado, preservando tokens/segredos fora da UI.
+- 🟢 `src/routes/integrations.tsx` agora exibe **Reautorizar** para OAuth já conectado, **Desconectar** para conexões observadas e **ÚLTIMO ERRO DE SYNC** quando o backend fornece erro.
+- 🟢 Desconexão usa o endpoint real `DELETE /api/integrations/connections`; após sucesso a Central atualiza readiness e auditoria.
+- 🟢 Reautorização reutiliza o fluxo OAuth oficial existente; não cria conexão fictícia.
+- 🟡 Ainda não há prova de OAuth/provider real nesta sessão; nenhum provider foi promovido a conectado por código.
+- 🟡 “De onde vem este número” global e a Biblioteca Meta Ad Library continuam próximos ataques B3; não foram falsamente marcados como concluídos.
+- 🟡 CI/build/deploy ainda precisam de evidência observável após os commits desta rodada.
+- Commits: `a921f62814741268b908ab87c8bee8fed3515c1d` e `798e6fb554d4135f11bc8c8b9f957a0c4eb4c220`.
+- ⏭️ Próximo ataque: fechar a origem dos números globalmente e depois endurecer Meta → Google → TikTok em edição/status/orçamento/guardrail/auditoria, sem inventar conexão ou métrica.
