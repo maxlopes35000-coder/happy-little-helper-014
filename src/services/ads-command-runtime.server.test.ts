@@ -106,6 +106,42 @@ describe("ads command runtime", () => {
     expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toMatchObject({ daily_budget: 4000 });
   });
 
+  it("updates Google status and budget only through the configured customer", async () => {
+    process.env.NINJA_GOOGLE_ADS_ACCESS_TOKEN = "google-token";
+    process.env.NINJA_GOOGLE_ADS_DEVELOPER_TOKEN = "developer-token";
+    process.env.NINJA_GOOGLE_ADS_CUSTOMER_ID = "123-456-7890";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ results: [{ campaign: { status: "PAUSED" } }] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ results: [{ campaign: { campaignBudget: "customers/1234567890/campaignBudgets/9" } }] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ results: [{}] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await updateRemoteCampaignStatus("google", "123", false);
+    await updateRemoteCampaignBudget("google", "123", 4000);
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/customers/1234567890/googleAds:mutate");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).mutateOperations[0].update.status).toBe("PAUSED");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("/customers/1234567890/googleAds:searchStream");
+    expect(String(fetchMock.mock.calls[2]?.[0])).toContain("/customers/1234567890/campaignBudgets:mutate");
+    expect(JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body)).operations[0].update.amountMicros).toBe(40000000);
+  });
+
+  it("updates TikTok status and budget with the configured advertiser", async () => {
+    process.env.NINJA_TIKTOK_ACCESS_TOKEN = "tiktok-token";
+    process.env.NINJA_TIKTOK_ADVERTISER_ID = "advertiser-1";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: {} }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: {} }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await updateRemoteCampaignStatus("tiktok", "tt-campaign-1", false);
+    await updateRemoteCampaignBudget("tiktok", "tt-campaign-1", 4000);
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/campaign/status/update/");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({ advertiser_id: "advertiser-1", campaign_ids: ["tt-campaign-1"], operation_status: "DISABLE" });
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toMatchObject({ advertiser_id: "advertiser-1", campaign_id: "tt-campaign-1", budget: 40 });
+  });
+
   it("fails closed when a provider returns an error", async () => {
     process.env.NINJA_META_ACCESS_TOKEN = "meta-token";
     process.env.NINJA_META_AD_ACCOUNT_ID = "123";
