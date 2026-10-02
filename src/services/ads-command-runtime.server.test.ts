@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRemoteCampaign, updateRemoteCampaignBudget, updateRemoteCampaignStatus } from "./ads-command-runtime.server";
+import { assertProviderOperational, createRemoteCampaign, updateRemoteCampaignBudget, updateRemoteCampaignStatus } from "./ads-command-runtime.server";
 
 const originalEnv = { ...process.env };
 
@@ -116,3 +116,31 @@ describe("ads command runtime", () => {
     await expect(updateRemoteCampaignStatus("meta", "campaign-1", true)).rejects.toThrow("Permission denied");
   });
 });
+  it("blocks provider execution when credentials are missing", async () => {
+    delete process.env.NINJA_META_ACCESS_TOKEN;
+    delete process.env.NINJA_META_AD_ACCOUNT_ID;
+    await expect(assertProviderOperational("meta")).rejects.toThrow("provider_not_configured:meta");
+  });
+
+  it("blocks provider execution when the real readiness probe fails", async () => {
+    process.env.NINJA_META_ACCESS_TOKEN = "meta-token";
+    process.env.NINJA_META_AD_ACCOUNT_ID = "act_123";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      error: { message: "Permission denied" },
+    }), { status: 403 })));
+
+    await expect(assertProviderOperational("meta")).rejects.toThrow("provider_not_ready:Permission denied");
+  });
+
+  it("allows provider execution only after the readiness probe succeeds", async () => {
+    process.env.NINJA_META_ACCESS_TOKEN = "meta-token";
+    process.env.NINJA_META_AD_ACCOUNT_ID = "act_123";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "act_123", name: "Ninja" }), { status: 200 })));
+
+    await expect(assertProviderOperational("meta")).resolves.toMatchObject({
+      channel: "meta",
+      configured: true,
+      connected: true,
+    });
+  });
+
