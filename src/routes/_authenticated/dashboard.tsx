@@ -101,6 +101,9 @@ function Index() {
 
       <DenseCommandPanels trend={trend} hasData={hasData} />
 
+      <div className="mt-3"><DailyPlanPanel metrics={live} /></div>
+      <div className="mt-3"><FunnelAttributionPanel metrics={live} /></div>
+
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {metrics.map((metric) => <article key={metric.id} className="ninja-cyber-panel rounded-xl p-4">
           <div className="flex items-center justify-between"><span className="font-mono text-[8px] tracking-[.16em] text-slate-600">{metric.label.toUpperCase()}</span><span className={metric.health==="success" ? "text-red-300" : "text-amber-400"}>●</span></div>
