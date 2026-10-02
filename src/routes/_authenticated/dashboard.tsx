@@ -6,6 +6,8 @@ import { CommandPalette } from "../../components/ui/CommandPalette";
 import { commandCenterService } from "../../services/command-center-service";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../../lib/ninja-data";
 import { ptBR } from "../../i18n/pt-BR";
+import { useCommandCenterTrend } from "../../lib/ninja-data";
+import { DenseCommandPanels } from "../../components/dashboard/DenseCommandPanels";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -74,7 +76,8 @@ function Index() {
   const [period, setPeriod] = useState("Hoje");
   const [recommendation, setRecommendation] = useState(false);
   const { data: project } = useCurrentProject();
-  const { data: live } = useLiveMetrics(project?.projectId);
+  const { data: live } = useLiveMetrics(project?.projectId, period);
+  const { data: trend = [] } = useCommandCenterTrend(project?.projectId, period);
   const observed = useMemo(() => live ? { revenueCents: live.revenueCents, conversions: live.conversions, profitCents: live.profitCents, spendCents: live.spendCents, impressions: live.impressions, clicks: live.clicks, hasData: live.hasData, observedAt: new Date().toISOString() } : undefined, [live]);
   const metrics = useMemo(() => commandCenterService.getMetrics(mode, observed), [mode, observed]);
   const integrations = useMemo(() => commandCenterService.getIntegrations(mode), [mode]);
@@ -94,6 +97,8 @@ function Index() {
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">{["Hoje","Ontem","7 dias","30 dias"].map((item) => <button key={item} onClick={() => setPeriod(item)} className={`rounded-md border px-3 py-1.5 font-mono text-[9px] tracking-wide ${period===item ? "border-red-400/40 bg-red-500/10 text-red-200" : "border-white/8 text-slate-500 hover:text-white"}`}>{item}</button>)}<span className="ml-auto hidden items-center gap-2 font-mono text-[9px] text-slate-600 md:flex">ATUALIZAÇÃO POR FONTE • {project?.projectName ?? "projeto ativo"}</span></div>
       </header>
+
+      <DenseCommandPanels trend={trend} hasData={hasData} />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
         {metrics.map((metric) => <article key={metric.id} className="ninja-cyber-panel rounded-xl p-4">
