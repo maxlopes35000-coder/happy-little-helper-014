@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { decideAdsControl } from "./ads-control-engine";
-import { updateRemoteCampaignBudget, updateRemoteCampaignStatus, type AdsChannel } from "./ads-command-runtime.server";
+import { assertProviderOperational, updateRemoteCampaignBudget, updateRemoteCampaignStatus, type AdsChannel } from "./ads-command-runtime.server";
 
 type QueryBuilder = {
   select(columns?: string): QueryBuilder;
@@ -62,24 +62,39 @@ export async function runAdsGuardrails() {
       }
       const channel = String(campaign.channel).toLowerCase().replace(" ads", "") as AdsChannel;
       const providerCampaignId = String(identity.provider_campaign_id);
-      if (decision.action === "pause") {
-        await updateRemoteCampaignStatus(channel, providerCampaignId, false);
-        await supabaseAdmin.from("campaigns").update({ status: "paused" }).eq("id", campaignId).eq("project_id", projectId);
-      } else if (decision.nextDailyBudgetCents) {
-        await updateRemoteCampaignBudget(channel, providerCampaignId, decision.nextDailyBudgetCents);
-        await supabaseAdmin.from("campaigns").update({ daily_budget_cents: decision.nextDailyBudgetCents }).eq("id", campaignId).eq("project_id", projectId);
+      try {
+        const readiness = await assertProviderOperational(channel);
+        if (decision.action === "pause") {
+          await updateRemoteCampaignStatus(channel, providerCampaignId, false);
+          await supabaseAdmin.from("campaigns").update({ status: "paused" }).eq("id", campaignId).eq("project_id", projectId);
+        } else if (decision.nextDailyBudgetCents) {
+          await updateRemoteCampaignBudget(channel, providerCampaignId, decision.nextDailyBudgetCents);
+          await supabaseAdmin.from("campaigns").update({ daily_budget_cents: decision.nextDailyBudgetCents }).eq("id", campaignId).eq("project_id", projectId);
+        }
+        await db.from("ads_control_actions").insert({
+          project_id: projectId,
+          campaign_id: campaignId,
+          channel,
+          action: decision.action,
+          reason: decision.reason,
+          provider_campaign_id: providerCampaignId,
+          evidence: { spendTodayCents, spendTotalCents, revenueTodayCents, roas, nextDailyBudgetCents: decision.nextDailyBudgetCents ?? null, providerReadiness: readiness, automated: true },
+          status: "executed",
+        });
+        executed += 1;
+      } catch (error) {
+        await db.from("ads_control_actions").insert({
+          project_id: projectId,
+          campaign_id: campaignId,
+          channel,
+          action: decision.action,
+          reason: "provider_mutation_failed",
+          provider_campaign_id: providerCampaignId,
+          evidence: { spendTodayCents, revenueTodayCents, roas, nextDailyBudgetCents: decision.nextDailyBudgetCents ?? null, error: error instanceof Error ? error.message : "provider_mutation_failed", automated: true },
+          status: "failed",
+        });
+        failures.push(error instanceof Error ? error.message : "provider_mutation_failed");
       }
-      await db.from("ads_control_actions").insert({
-        project_id: projectId,
-        campaign_id: campaignId,
-        channel,
-        action: decision.action,
-        reason: decision.reason,
-        provider_campaign_id: providerCampaignId,
-        evidence: { spendTodayCents, spendTotalCents, revenueTodayCents, roas, nextDailyBudgetCents: decision.nextDailyBudgetCents ?? null, automated: true },
-        status: "executed",
-      });
-      executed += 1;
     } catch (error) {
       failures.push(error instanceof Error ? error.message : "guardrail_execution_failed");
     }
