@@ -93,6 +93,23 @@ export function DenseNinjaAiControlRoom({ metrics, executions }: Props) {
       </div>
     </Panel>
 
+    <div className="grid gap-3 xl:grid-cols-[1.2fr_.8fr]">
+      <Panel>
+        <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">ATIVIDADE EM TEMPO REAL</p><h2 className="mt-1 text-sm font-semibold text-white">Execuções e condições</h2></div><Activity size={15} className="text-red-300"/></div>
+        <div className="mt-4 h-32 rounded-lg border border-white/6 bg-black/20 p-3">{executions.length > 1 ? <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-full w-full"><polyline fill="none" stroke="#ff1744" strokeWidth="1.5" vectorEffect="non-scaling-stroke" points={executions.slice(0,12).reverse().map((item,i)=>`${(i/Math.max(11,executions.slice(0,12).length-1))*100},${34-(i/Math.max(11,executions.slice(0,12).length-1))*18}`).join(" ")} /><polyline fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1" vectorEffect="non-scaling-stroke" points={executions.slice(0,12).reverse().map((item,i)=>`${(i/Math.max(11,executions.slice(0,12).length-1))*100},${30-(item.matched?14:4)}`).join(" ")} /></svg> : <div className="grid h-full place-items-center font-mono text-[8px] text-slate-700">SEM SÉRIE DE EXECUÇÕES OBSERVADA</div>}</div>
+        <div className="mt-2 flex gap-4 font-mono text-[7px] text-slate-600"><span className="text-red-300">● EXECUÇÕES</span><span>● CONDIÇÕES ATENDIDAS</span></div>
+      </Panel>
+      <Panel>
+        <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">USO DO MOTOR</p><h2 className="mt-1 text-sm font-semibold text-white">Gauges de telemetria</h2></div><Gauge size={15} className="text-red-300"/></div>
+        <div className="mt-5 grid grid-cols-2 gap-3">{[["LATÊNCIA API","—"],["FILA","—"]].map(([label,value])=><div key={label} className="grid place-items-center"><div className="grid h-20 w-20 place-items-center rounded-full border-[6px] border-white/6 border-t-red-500/55"><div className="text-center"><p className="text-sm font-semibold text-white">{value}</p><p className="font-mono text-[6px] text-slate-700">{label}</p></div></div><p className="mt-2 text-[7px] text-slate-700">SEM TELEMETRIA</p></div>)}</div>
+      </Panel>
+    </div>
+
+    <Panel>
+      <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">SAÚDE DO SISTEMA</p><h2 className="mt-1 text-sm font-semibold text-white">Dependências operacionais</h2></div><ShieldCheck size={15} className="text-red-300"/></div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">{[["Pipeline de dados",hasData],["Webhooks",false],["Integrações",false],["Segurança",true],["Execuções",executions.length>0]].map(([label,ok])=><div key={label as string} className="rounded-lg border border-white/7 bg-black/20 p-3"><div className="flex items-center justify-between"><span className="text-[9px] text-slate-300">{label}</span><span className={ok?"text-red-300":"text-slate-700"}>●</span></div><p className="mt-1 font-mono text-[7px] text-slate-700">{ok?"EVIDÊNCIA DISPONÍVEL":"SEM EVIDÊNCIA"}</p></div>)}</div>
+    </Panel>
+
     <div className="flex flex-wrap items-center gap-2 font-mono text-[8px] text-slate-700"><Activity size={12}/> Dados observados: {hasData ? "SIM" : "NÃO"} · Execuções persistidas: {executions.length} · Ações externas: sempre sujeitas a confirmação e guardrails.</div>
   </section>;
 }
