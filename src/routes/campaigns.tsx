@@ -62,6 +62,10 @@ function CampaignsPage() {
   };
   const runCampaignControl = async (campaignId: string) => {
     if (!project.data?.projectId) return;
+    if (!window.confirm("Confirmar execução do controle desta campanha? A ação pode pausar ou alterar o orçamento no provedor conectado.")) {
+      setFeedback("Controle cancelado pelo operador.");
+      return;
+    }
     setFeedback("Executando controle operacional...");
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -70,7 +74,7 @@ function CampaignsPage() {
       const response = await fetch("/api/ads/command", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ action: "control", projectId: project.data.projectId, campaignId }),
+        body: JSON.stringify({ action: "control", projectId: project.data.projectId, campaignId, confirm: true }),
       });
       const payload = await response.json() as { error?: string; decision?: { action?: string; reason?: string } };
       if (!response.ok) throw new Error(payload.error ?? "campaign_control_failed");
