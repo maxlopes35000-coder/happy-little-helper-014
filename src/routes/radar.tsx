@@ -5,9 +5,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { ModuleBoard, RunPanel } from "../components/modules/ModuleBoard";
 import { MarketCompare } from "../components/market/MarketCompare";
 import { MarketGlobe } from "../components/modules/MarketGlobe";
-import { ModuleVisual } from "../components/modules/ModuleVisual";
 import { PUBLIC_MARKET_SNAPSHOT, RADAR_MARKET_COVERAGE, rankMarketOpportunities } from "../services/ninja-market-opportunity";
-import radarAsset from "@/assets/ninja-market-radar.jpg.asset.json";
 import { RadarDepthPanels } from "../components/modules/RadarDepthPanels";
 
 export const Route = createFileRoute("/radar")({
@@ -29,7 +27,7 @@ function RadarPage() {
   return (
     <AppShell>
       <div className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-6 sm:p-8">
-        <div className="mb-3 flex items-center justify-between gap-3"><span className="ninja-live">SINAIS GLOBAIS</span><span className="font-mono text-[10px] tracking-[.18em] text-cyan-300/60">NÓ DO RADAR // ONLINE</span></div>
+        <div className="mb-3 flex items-center justify-between gap-3"><span className="ninja-live">SINAIS GLOBAIS</span><span className="font-mono text-[10px] tracking-[.18em] text-cyan-300/60">NÓ DO RADAR // AGUARDANDO FONTE</span></div>
         <PageHeader eyebrow="GLOBAL MARKET RADAR" title="Inteligência de Oportunidades" description="Pesquisa pública alimenta contexto de mercado; dados de contas conectadas só entram quando a fonte estiver realmente autorizada." />
 
         <section className="mb-6 grid gap-3 md:grid-cols-4">
@@ -40,6 +38,7 @@ function RadarPage() {
         </section>
 
         <MarketGlobe opportunities={ranked} />
+        <RadarDepthPanels opportunities={ranked} />
 
         <section className="mt-6 rounded-2xl border border-cyan-300/10 bg-black/25 p-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
@@ -55,8 +54,6 @@ function RadarPage() {
             </article>)}
           </div>
         </section>
-
-        <ModuleVisual src={radarAsset.url} alt="NINJA Market Radar com globo, sinais de demanda, concorrência e oportunidades por mercado" eyebrow="VISÃO DO MÓDULO" title="Inteligência de oportunidades por mercado" description="A camada pública traz contexto pesquisado; sinais reais da operação entram depois das integrações autorizadas." loading="eager" />
 
         <section className="ninja-panel ninja-action mb-6 rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-4"><div><p className="font-mono text-xs tracking-[.18em] text-cyan-300">GRADE GLOBAL DE OPERAÇÃO</p><h2 className="mt-2 text-xl font-semibold text-white">Cobertura preparada para expansão</h2></div><div className="grid grid-cols-3 gap-2 text-center text-xs"><div className="rounded-lg border border-cyan-300/15 bg-cyan-300/[.03] px-4 py-3"><strong className="block text-lg text-cyan-200">{RADAR_MARKET_COVERAGE.length}</strong>MERCADOS</div><div className="rounded-lg border border-cyan-300/15 bg-cyan-300/[.03] px-4 py-3"><strong className="block text-lg text-cyan-200">VARREDURA</strong>SINAIS</div><div className="rounded-lg border border-red-300/15 bg-red-400/[.03] px-4 py-3"><strong className="block text-lg text-red-200">AGUARDANDO</strong>APROVAÇÃO</div></div></div></section>
         <div className="grid gap-6 xl:grid-cols-[1.2fr_.8fr]">
