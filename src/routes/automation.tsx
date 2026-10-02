@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
+import { AutomationHubPanel } from "../components/modules/DenseStructureDepth";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 import {
@@ -105,6 +106,8 @@ function AutomationPage() {
       <main className="ninja-system-init ninja-scan ninja-command-surface mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <div className="mb-3"><span className="ninja-live"><span className="ninja-status-lamp" />NÚCLEO DE AUTOMAÇÃO</span></div>
         <PageHeader eyebrow="NINJA AUTOMAÇÃO" title="Central de Automação" description="QUANDO → SE → ENTÃO → ESPERA → AÇÃO, com persistência por projeto e execução explicitamente auditável." />
+
+        <AutomationHubPanel workflows={workflows.data ?? []} executions={executions.data ?? []} />
 
         <section className="mt-7 grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
           <article className="ninja-data-stream rounded-2xl border border-red-300/15 bg-black/25 p-6">
