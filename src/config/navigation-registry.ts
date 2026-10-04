@@ -11,7 +11,7 @@ export type ModuleItem = {
 
 export const navigationRegistry: ModuleItem[] = [
   { id:"overview", label:"Visão Geral", group:"Visão Geral", status:"live", to:"/dashboard", description:"Resumo operacional, alertas, recomendações e atividade.", tabs:[
-    {id:"resumo",label:"Resumo",to:"/dashboard"},{id:"alertas",label:"Alertas",to:"/alerts"},{id:"atividade",label:"Atividade recente",to:"/reports"}
+    {id:"resumo",label:"Resumo",to:"/dashboard"},{id:"alertas",label:"Alertas",to:"/alerts"},{id:"notificacoes",label:"Notificações",to:"/alerts"},{id:"atividade",label:"Atividade recente",to:"/reports"}
   ]},
   { id:"ai", label:"Ninja AI", group:"Ninja AI", status:"live", to:"/intelligence", description:"Mentor de negócios e inteligência contextual.", tabs:[
     {id:"conversa",label:"Conversa",to:"/intelligence"},{id:"diagnosticos",label:"Diagnósticos",to:"/intelligence"},{id:"recomendacoes",label:"Recomendações",to:"/intelligence"}
@@ -38,7 +38,7 @@ export const navigationRegistry: ModuleItem[] = [
     {id:"dados",label:"Dados",to:"/data"},{id:"rastreamento",label:"Rastreamento",to:"/track"},{id:"funil",label:"Funil",to:"/reports"},{id:"relatorios",label:"Relatórios",to:"/reports"}
   ]},
   { id:"automation", label:"Distribuição e Automação", group:"Distribuição e Automação", status:"live", to:"/automation", description:"Distribuição, CRM e automações.", tabs:[
-    {id:"automacoes",label:"Automações",to:"/automation"},{id:"crm",label:"CRM",to:"/crm"},{id:"fila",label:"Fila de publicação",to:"/automation"}
+    {id:"crm",label:"CRM",to:"/crm"},{id:"funil",label:"Funis",to:"/funnels"},{id:"automacoes",label:"Automações",to:"/automation"},{id:"experimentos",label:"Experimentos",to:"/experiments"},{id:"fila",label:"Fila de publicação",to:"/automation"}
   ]},
   { id:"integrations", label:"Integrações", group:"Integrações", status:"live", to:"/integrations", description:"Fontes, contas, webhooks e sincronização.", tabs:[
     {id:"fontes",label:"Todas as fontes",to:"/integrations"},{id:"contas",label:"Contas conectadas",to:"/integrations"},{id:"registros",label:"Registros de sincronização",to:"/integrations"},{id:"api",label:"Chaves de API",to:"/api-keys"}
