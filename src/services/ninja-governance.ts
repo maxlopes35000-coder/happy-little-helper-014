@@ -18,3 +18,7 @@ export type AiToolName=typeof AI_TOOL_ALLOWLIST[number];
 export function assertAiToolAllowed(tool:string):tool is AiToolName{return (AI_TOOL_ALLOWLIST as readonly string[]).includes(tool);}
 export function canAutopilot(moduleKey:string,config:Record<string,boolean>){return config[moduleKey]===true;}
 export function aiCostStatus(costCents:number,budgetCents:number,thresholdPercent:number){if(budgetCents<=0)return{status:"UNCONFIGURED" as const,percent:0};const percent=(costCents/budgetCents)*100;return{status:percent>=100?"BLOCKED" as const:percent>=thresholdPercent?"WARNING" as const:"OK" as const,percent};}
+
+export type AiToolCallDecision={allowed:boolean;reason:string};
+export function authorizeAiToolCall(tool:string):AiToolCallDecision{return assertAiToolAllowed(tool)?{allowed:true,reason:"tool_allowlisted"}:{allowed:false,reason:"tool_not_allowlisted"};}
+export function guardPromptSafety(prompt:unknown){const sanitized=sanitizePrompt(prompt);return{sanitized,blockedSecrets:sanitized.includes("[REDACTED]")};}
