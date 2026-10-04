@@ -23,7 +23,7 @@ export const navigationRegistry: ModuleItem[] = [
     {id:"em-alta",label:"Em alta",to:"/ad-library"},{id:"salvos",label:"Coleções salvas",to:"/ad-library"},{id:"modelar",label:"Modelar",to:"/ad-library"}
   ]},
   { id:"campaigns", label:"Campanhas", group:"Campanhas", status:"live", to:"/campaigns", description:"Campanhas, canais, anúncios, orçamento e histórico.", tabs:[
-    {id:"visao",label:"Visão geral",to:"/campaigns"},{id:"criar",label:"Criar campanha",to:"/campaigns"},{id:"orcamento",label:"Orçamento e teto",to:"/media-amplifier"},{id:"historico",label:"Histórico",to:"/reports"}
+    {id:"visao",label:"Visão geral",to:"/campaigns"},{id:"criar",label:"Criar campanha",to:"/campaigns"},{id:"orcamento",label:"Orçamento e teto",to:"/media-amplifier"},{id:"publicacao-gratuita",label:"Publicação gratuita",to:"/campaigns?aba=publicacao-gratuita"},{id:"historico",label:"Histórico",to:"/reports"}
   ]},
   { id:"creator", label:"Criativos e Editor", group:"Criativos e Editor", status:"live", to:"/creator", description:"Produção criativa e projetos.", tabs:[
     {id:"editor",label:"Editor",to:"/creator"},{id:"biblioteca",label:"Biblioteca",to:"/ad-library"},{id:"projetos",label:"Projetos",to:"/creator"}
