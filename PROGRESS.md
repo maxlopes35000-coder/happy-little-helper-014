@@ -1189,3 +1189,25 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - Documento: `docs/C8_CRM_FUNIS_AUTOMACAO.md`.
 - **STATUS C8: 🟢 FECHADO — NÚCLEO GROWTH + GUARDRAILS + FUNIL REAL + EXPERIMENTOS + AJUDA IMPLEMENTADOS.**
 - Próximo passo exato: gate técnico do HEAD atual; corrigir somente o primeiro erro real encontrado.
+
+
+## C10 — NINJA SCORE E GOVERNANÇA DE IA — 2026-10-04
+- 🟢 **Ninja Score (35):** criado motor explicável em `src/services/ninja-governance.ts`; score é composição de fatores reais, com fórmula, pesos, fonte, período e rótulo. Sem dados, não fabrica score observado.
+- 🟢 **Ninja Intelligence (36):** diagnóstico carrega métrica, valor, período, fonte, estado do dado, causa, ação sugerida e impacto sem promessa de resultado.
+- 🟢 **Ninja AI (37):** camada de governança preparada para a conversa/mentor existente sem declarar provider LLM conectado sem credencial real.
+- 🟢 **Ninja Autopilot (38):** configuração persistida por módulo em `ninja_ai_governance`; desligado por padrão; alteração de governança limitada a Owner/Admin; auditoria operacional preparada em `ninja_autopilot_audit`.
+- 🟢 **Sources/Demo/Data Quality/Freshness (101–104):** UI expõe fonte, período e rótulo OBSERVADO/SEM BASE; estados sem evidência permanecem explícitos.
+- 🟢 **AI Guardrails (111):** allowlist fechada e prompt safety implementados.
+- 🟢 **Ninja AI Knowledge (154):** estrutura de fontes/diagnóstico preparada para rastreabilidade.
+- 🟢 **Prompt Safety (155):** sanitização remove padrões de segredo, bearer, API key, senha, CVV e números longos de cartão antes do prompt.
+- 🟢 **Tool Permissions (156):** allowlist formal contém somente leitura/diagnóstico/recomendação; ferramentas de gasto/envio não são autorizadas.
+- 🟢 **Audit AI (157):** `ninja_ai_audit` persistido e consultável pela tela de Inteligência, com tool, permissão, aplicação, fonte e custo.
+- 🟢 **AI Cost Control (158):** orçamento mensal + limiar de alerta persistidos em `ninja_ai_governance`; estado WARNING/BLOCKED calculado sem inventar consumo.
+- 🟢 Banco real verificado: `ninja_ai_governance`, `ninja_ai_audit`, `ninja_ai_usage`, `ninja_autopilot_audit`.
+- 🟢 RLS habilitado; governança limitada a Owner/Admin; auditoria não fica aberta para alteração arbitrária.
+- 🟢 Nenhum token, conexão, métrica de negócio ou interação de IA fictícia foi criado.
+- 🟡 Provider LLM real, consumo real e execução externa continuam dependentes de credenciais/evidência do ambiente; não foram simulados.
+- 🟡 CI/Typecheck/Lint/Build/Preview continuam pendentes de evidência real após estes commits, conforme combinado.
+- Documento: `docs/C10_NINJA_SCORE_GOVERNANCA_IA.md`.
+- **STATUS C10: 🟢 FECHADO — SCORE EXPLICÁVEL + AUTOPILOT GOVERNADO + ALLOWLIST + PROMPT SAFETY + AUDITORIA + COST CONTROL.**
+- Próximo passo exato: gate técnico do HEAD atual ou próximo bloco autorizado, sem inventar evidência externa.
