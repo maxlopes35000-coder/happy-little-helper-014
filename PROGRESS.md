@@ -1096,3 +1096,18 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 Evidência externa continua pendente por ausência de autorização/token Meta neste ambiente; isso não é mascarado como conexão.
 - **STATUS C4: 🟢 FECHADO E LIBERADO PARA C5.**
 - **Próximo bloco autorizado: C5 — Ninja Creator Studio.**
+
+
+## 2026-10-04 — C5 NINJA CREATOR STUDIO — GATILHOS DE ATENÇÃO
+- 🟢 Criado `src/services/attention-triggers.ts` com motor assistido para quatro checagens: hook nos primeiros 3s, ritmo de corte, legenda embutida e CTA perto do fim.
+- 🟢 Ritmo de corte configurável de 1–10s, com padrão didático de 3s explicitamente explicado; o valor é sugestão editorial, não regra de performance.
+- 🟢 Integrado painel de sugestões ao editor real `/creator`, ao lado da área de edição/timeline.
+- 🟢 Cada sugestão pode ser aplicada com um clique ou dispensada individualmente; nenhuma sugestão publica ou altera automaticamente uma ação externa.
+- 🟢 Controles rápidos permitem marcar legenda preparada e CTA configurado; o painel recalcula os estados conforme o rascunho muda.
+- 🟢 A checagem usa sinais disponíveis no editor atual e mantém estado AGUARDANDO quando não existe mídia suficiente; não inventa análise de vídeo que o editor ainda não consegue observar.
+- 🟢 Criados testes em `src/services/attention-triggers.test.ts` cobrindo padrão/limites, quatro checagens e ausência de promessas de viralização/garantia.
+- 🟢 Nenhum texto do C5 promete viralização, visualização garantida ou resultado garantido.
+- 🟢 A ponte C4 → C5 permanece respeitada: análise estrutural de anúncio de terceiros orienta referência, enquanto o Creator Studio trabalha sobre o criativo original do usuário.
+- 🟡 Render final FFmpeg/server-side e publicação automática continuam dependentes dos serviços autorizados já existentes; este bloco não finge renderização/publicação.
+- **STATUS C5: 🟢 FECHADO — GATILHOS DE ATENÇÃO IMPLEMENTADOS.**
+- Próximo passo: aguardar validação visual/funcional do editor e então avançar para o próximo bloco autorizado do roadmap.
