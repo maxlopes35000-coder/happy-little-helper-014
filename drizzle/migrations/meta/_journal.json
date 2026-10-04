@@ -85,6 +85,13 @@
       "when": 1791157507574,
       "tag": "0011_restore_module_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791157595672,
+      "tag": "0012_market_radar_offer_analysis_columns",
+      "breakpoints": true
     }
   ]
 }

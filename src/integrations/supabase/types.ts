@@ -842,9 +842,11 @@ export type Database = {
       }
       market_radar_offers: {
         Row: {
+          active_distinct_ads: number | null
           analysis_summary: string | null
           country_code: string | null
           created_by: string | null
+          destination_fingerprint: string | null
           first_seen_at: string
           id: string
           last_seen_at: string
@@ -855,18 +857,22 @@ export type Database = {
           project_id: string
           recommendation: Json
           saturation_index: number | null
+          saturation_label: string | null
           saturation_status: string
           source: string
           source_url: string | null
+          structured_analysis: Json
           trend: string
           trend_basis: string
           trend_score: number | null
           updated_at: string
         }
         Insert: {
+          active_distinct_ads?: number | null
           analysis_summary?: string | null
           country_code?: string | null
           created_by?: string | null
+          destination_fingerprint?: string | null
           first_seen_at?: string
           id?: string
           last_seen_at?: string
@@ -877,18 +883,22 @@ export type Database = {
           project_id: string
           recommendation?: Json
           saturation_index?: number | null
+          saturation_label?: string | null
           saturation_status?: string
           source: string
           source_url?: string | null
+          structured_analysis?: Json
           trend?: string
           trend_basis?: string
           trend_score?: number | null
           updated_at?: string
         }
         Update: {
+          active_distinct_ads?: number | null
           analysis_summary?: string | null
           country_code?: string | null
           created_by?: string | null
+          destination_fingerprint?: string | null
           first_seen_at?: string
           id?: string
           last_seen_at?: string
@@ -899,9 +909,11 @@ export type Database = {
           project_id?: string
           recommendation?: Json
           saturation_index?: number | null
+          saturation_label?: string | null
           saturation_status?: string
           source?: string
           source_url?: string | null
+          structured_analysis?: Json
           trend?: string
           trend_basis?: string
           trend_score?: number | null
