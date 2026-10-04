@@ -982,3 +982,18 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 CI geral ainda falha em dois testes pré-existentes de `ads-command-runtime.server.test.ts` relacionados ao fluxo B3/Ads (`google_campaign_budget_resource_missing` e diferença `provider_not_ready` vs `provider_not_connected`). Não foram alterados porque estão fora da lacuna C1.
 - 🟡 Prova de OAuth/provider real continua dependente de conexão/credencial externa real; portanto não declarar “provider conectado” por código.
 - ⏭️ Próximo passo: somente após resolver/registrar o gate externo de provider quando necessário, seguir para C2. Não reabrir partes C1 já verdes sem evidência nova.
+
+
+## 2026-10-04 — C1 FECHAMENTO FINAL
+- 🟢 Pré-qualificação de campanhas pagas integrada à rota real de Campanhas para Meta Ads, Google Ads e TikTok Ads.
+- 🟢 Publicação de mídia paga fica bloqueada até uma pré-qualificação válida do rascunho atual; qualquer alteração relevante invalida a análise e exige nova execução.
+- 🟢 C1 usa o motor existente `campaign-prequalification.ts`, sem duplicação de lógica: CTR histórico do próprio projeto, estimativa conservadora quando insuficiente, relevância textual, experiência da página, sugestões e disclaimer.
+- 🟢 Página de destino é sondada server-side por `campaign-landing-probe.server.ts`, com HTTPS/host/porta/protocolo validados, limite de redirects e revalidação anti-SSRF a cada destino.
+- 🟢 Canal Orgânico não fica artificialmente bloqueado pelo gate de mídia paga; a pré-qualificação é exigida somente para Meta/Google/TikTok.
+- 🟢 Testes específicos de C1 cobrem fórmula, limiar OBSERVADO/ESTIMADO, ausência honesta de dados, relevância, disclaimer, bloqueio de hosts privados e redirects inseguros.
+- 🟢 Workflow específico `C1 campaign prequalification gate` passou com sucesso no commit `6d752506cb49c62f53e5c489c34eaf7a917cbebc`.
+- 🟢 No CI geral do mesmo commit, TypeScript passou e os testes específicos de landing/prequalificação passaram.
+- 🟡 CI geral continua vermelho por 2 testes preexistentes fora do escopo C1 em `src/services/ads-command-runtime.server.test.ts`: `google_campaign_budget_resource_missing` e expectativa `provider_not_ready` versus `provider_not_connected`. Não foram alterados para mascarar falhas de B3.
+- 🟢 C1 não declara conexão OAuth nem métrica externa inventada. Publicação continua dependente das conexões/providers reais já existentes.
+- **STATUS C1: 🟢 FECHADO.**
+- Próximo bloco autorizado: **C2**, sem reabrir C1 salvo nova evidência de regressão.
