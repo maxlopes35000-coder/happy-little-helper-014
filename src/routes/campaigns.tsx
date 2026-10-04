@@ -105,7 +105,7 @@ function CampaignsPage() {
   };
 
   const runPrequalification = async () => {
-    if (!project.data?.projectId) return;
+    if (!project.data?.projectId || !["Meta Ads", "Google Ads", "TikTok Ads"].includes(form.channel)) return;
     setPrequalLoading(true);
     setFeedback("Executando pré-qualificação interna...");
     try {
@@ -244,7 +244,7 @@ function CampaignsPage() {
                   <input value={form.creativeText} onChange={(e) => { setForm((f) => ({ ...f, creativeText: e.target.value })); setPrequalCheckedKey(null); }} placeholder="Mensagem principal do anúncio/criativo" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
                   <input value={form.landingPageUrl} onChange={(e) => { setForm((f) => ({ ...f, landingPageUrl: e.target.value })); setPrequalCheckedKey(null); }} placeholder="URL pública da página de destino" type="url" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 md:col-span-2" />
                 </div>
-                <button type="button" onClick={runPrequalification} disabled={prequalLoading} className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-100 disabled:opacity-50">{prequalLoading ? "Analisando..." : "Analisar pré-qualificação"}</button>
+                <button type="button" onClick={runPrequalification} disabled={prequalLoading || !["Meta Ads", "Google Ads", "TikTok Ads"].includes(form.channel)} className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-100 disabled:opacity-50">{prequalLoading ? "Analisando..." : "Analisar pré-qualificação"}</button>
                 {prequalPreview && <div className="mt-4 grid gap-3 lg:grid-cols-4">
                   <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[9px] tracking-wider text-slate-500">NOTA PREVISTA</p><p className="mt-1 text-2xl font-semibold text-white">{prequalPreview.score == null ? "Não calculável" : prequalPreview.score + "/100"}</p><p className="mt-1 text-[9px] text-slate-500">Confiança: {prequalPreview.confidence}</p></div>
                   {([["CTR", prequalPreview.ctr], ["RELEVÂNCIA", prequalPreview.relevance], ["PÁGINA", prequalPreview.landing]] as const).map(([label, item]) => <div key={label} className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[9px] tracking-wider text-slate-500">{label}</p><p className="mt-1 text-lg font-semibold text-white">{item.value == null ? "Sem dados" : item.value + (label === "CTR" && item.ctr != null ? " (" + (item.ctr * 100).toFixed(2) + "%)" : "")}</p><p className="mt-1 text-[9px] text-slate-500">{item.origin}</p><p className="mt-1 text-[9px] leading-4 text-slate-600">{item.detail}</p></div>)}
@@ -283,7 +283,7 @@ function CampaignsPage() {
                 </div>
               )}
               <button type="button" onClick={syncAds} className="ml-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-sm text-slate-300"><RefreshCw size={15} />Sincronizar Ads</button>
-              <button type="button" onClick={submitCampaign} disabled={createCampaign.isPending || !form.name.trim() || prequalCheckedKey !== JSON.stringify(form)} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50"><Plus size={15} />{createCampaign.isPending ? "Publicando..." : "Publicar campanha"}</button>
+              <button type="button" onClick={submitCampaign} disabled={createCampaign.isPending || !form.name.trim() || (["Meta Ads", "Google Ads", "TikTok Ads"].includes(form.channel) && prequalCheckedKey !== JSON.stringify(form))} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50"><Plus size={15} />{createCampaign.isPending ? "Publicando..." : "Publicar campanha"}</button>
               <div className="mt-5 space-y-2">
                 {(campaigns.data ?? []).length === 0 ? <p className="rounded-xl border border-dashed border-white/15 px-4 py-6 text-center text-xs text-slate-500">Nenhuma campanha registrada. Crie a primeira acima.</p> : (campaigns.data ?? []).map((campaign) => (
                   <div key={campaign.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
