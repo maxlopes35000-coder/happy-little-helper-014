@@ -79,7 +79,32 @@ function OfferMiningPage() {
         }));
         const { error: upsertError } = await supabase.from("market_radar_offers").upsert(rows, { onConflict: "project_id,offer_key" });
         if (upsertError) setMessage("Sinais observados, mas não foi possível persistir o radar: " + upsertError.message);
-        else {\n          const { data: persistedOffers } = await supabase.from("market_radar_offers").select("id,offer_key").eq("project_id", project.projectId).in("offer_key", offers.map((offer) => offer.offerKey));\n          const ids = new Map((persistedOffers ?? []).map((row) => [row.offer_key, row.id]));\n          await supabase.from("market_radar_observations").insert(offers.flatMap((offer) => { const offerId = ids.get(offer.offerKey); return offerId ? [{ offer_id: offerId, source: offer.source, source_url: offer.sourceUrl, observed_at: offer.observedAt, evidence_status: "OBSERVADO", raw_evidence: { activeDistinctAds: offer.activeDistinctAds, saturationLabel: offer.saturationLabel } }] : []; }));\n        }
+        else {
+          const { data: persistedOffers } = await supabase
+            .from("market_radar_offers")
+            .select("id,offer_key")
+            .eq("project_id", project.projectId)
+            .in("offer_key", offers.map((offer) => offer.offerKey));
+          const ids = new Map((persistedOffers ?? []).map((row) => [row.offer_key, row.id]));
+          await supabase.from("market_radar_observations").insert(
+            offers.flatMap((offer) => {
+              const offerId = ids.get(offer.offerKey);
+              return offerId
+                ? [{
+                    offer_id: offerId,
+                    source: offer.source,
+                    source_url: offer.sourceUrl,
+                    observed_at: offer.observedAt,
+                    evidence_status: "OBSERVADO",
+                    raw_evidence: {
+                      activeDistinctAds: offer.activeDistinctAds,
+                      saturationLabel: offer.saturationLabel,
+                    },
+                  }]
+                : [];
+            }),
+          );
+        }
       }
       setMessage(payload.message ?? ((payload.offers?.length ?? 0) ? "Sinais públicos observados." : "Nenhum anúncio público retornado para os filtros."));
     } catch (error) {
