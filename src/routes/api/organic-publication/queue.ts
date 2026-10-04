@@ -1,0 +1,9 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { enqueueOrganicPublication, listOrganicQueue, type OrganicVia } from "@/services/organic-publication.server";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+async function user(request:Request){const h=request.headers.get("authorization")??"";const token=h.startsWith("Bearer ")?h.slice(7).trim():"";if(!token)return null;const {data,error}=await supabaseAdmin.auth.getUser(token);return error||!data.user?null:data.user;}
+export const Route=createFileRoute("/api/organic-publication/queue")({server:{handlers:{
+GET:async({request})=>{const u=await user(request);if(!u)return Response.json({error:"invalid_session"},{status:401});const projectId=new URL(request.url).searchParams.get("projectId")??"";if(!projectId)return Response.json({error:"project_id_required"},{status:400});try{return Response.json({source:"OBSERVADO",queue:await listOrganicQueue(projectId,u.id)});}catch(e){return Response.json({error:e instanceof Error?e.message:"fila_publicacao_read_failed"},{status:400});}},
+POST:async({request})=>{const u=await user(request);if(!u)return Response.json({error:"invalid_session"},{status:401});const body=await request.json().catch(()=>({})) as {projectId?:string;via?:OrganicVia;connectionId?:string;payload?:Record<string,unknown>;scheduledFor?:string};if(!body.projectId||!body.via||!body.connectionId||!body.payload)return Response.json({error:"dados_obrigatorios"},{status:400});try{return Response.json({source:"OBSERVADO",item:await enqueueOrganicPublication({projectId:body.projectId,userId:u.id,via:body.via,connectionId:body.connectionId,payload:body.payload,scheduledFor:body.scheduledFor})},{status:201});}catch(e){return Response.json({error:e instanceof Error?e.message:"fila_publicacao_insert_failed"},{status:400});}}
+}}});
