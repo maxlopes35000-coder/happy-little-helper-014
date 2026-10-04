@@ -11,6 +11,7 @@ import { useCampaigns, useCreateCampaign, useDeleteCampaign } from "../lib/ninja
 import { runCampaignPrequal } from "../lib/campaign-prequal.functions";
 import type { PrequalResult } from "../services/campaign-prequalification";
 import { Plus, Trash2 } from "lucide-react";
+import { OrganicPublicationPanel } from "../components/modules/OrganicPublicationPanel";
 
 export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
 
@@ -323,6 +324,8 @@ function CampaignsPage() {
               {feedback && <p className="mt-4 text-xs text-slate-400">{feedback}</p>}
             </section>
         </>
+
+        <OrganicPublicationPanel projectId={project.data?.projectId} />
 
         <p className="mt-6 text-center text-xs text-slate-600">Período selecionado: {period} • estado: dados observados ou aguardando fonte</p>
       </main>
