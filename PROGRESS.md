@@ -1024,3 +1024,11 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 O cron do worker foi ajustado para `0 3 * * *` porque o projeto Vercel está no plano Hobby; a documentação atual da Vercel indica execução de Cron do Hobby uma vez por dia. A fila/worker continua pronta para frequência maior quando o ambiente de execução suportar isso.
 - 🟡 O status combinado do commit mais recente ainda não apresenta check concluído; não declarar C2 🟢 sem TypeScript/build/lint e evidência de execução.
 - Referências oficiais usadas para os adapters: Merchant API exige OAuth 2.0 e escopo `content`; YouTube `videos.insert`; Business Profile `localPosts.create`; Search Console/Indexing mantém sem promessa de indexação instantânea.
+
+## 2026-10-04 — C2 banco real verificado
+- 🟢 O projeto Supabase real `NINJA PROMAX` foi verificado como ACTIVE_HEALTHY.
+- 🟢 O contrato central `integration_connections` foi aplicado ao banco real como pré-requisito já previsto no B3, com `access_token_ciphertext`, `refresh_token_ciphertext` e `created_by`; nenhum token foi gravado ou exposto.
+- 🟢 `fila_publicacao_organica`, os enums `status_publicacao`/`via_google`, índices, RLS e policies foram aplicados ao banco real.
+- 🟢 Consulta de verificação confirmou as três tabelas principais e as colunas de segurança/fila esperadas.
+- 🟡 Ainda falta evidência de execução real de uma publicação com OAuth Google concedido; isso não pode ser simulado nem marcado como conectado por código.
+- 🟡 O check Vercel disponível continua apontando falha de cron do ambiente; o link do check aponta para a regra atual da Vercel de que Hobby só aceita Cron diário. O cron novo do C2 já foi reduzido para diário; o `refresh` de B3 existente ainda usa frequência maior e permanece um gate de infraestrutura fora do C2.
