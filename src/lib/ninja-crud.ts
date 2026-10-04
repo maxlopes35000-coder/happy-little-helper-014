@@ -186,7 +186,8 @@ export function useUpdateLead(projectId?: string) {
 
 export type ContactInteractionRow = { id:string; lead_id:string; channel:string; direction:string; event_type:string; summary:string|null; occurred_at:string };
 export function useContactInteractions(projectId?:string){ return useQuery({ enabled:Boolean(projectId), queryKey:["contact-interactions",projectId], queryFn:async():Promise<ContactInteractionRow[]>=>{ const {data,error}=await supabase.from("contact_interactions" as never).select("id,lead_id,channel,direction,event_type,summary,occurred_at" as never).eq("project_id",projectId!).order("occurred_at",{ascending:false}).limit(500); if(error) throw error; return (data??[]) as unknown as ContactInteractionRow[]; }}); }
-\nexport function useDeleteLead(projectId?: string) {
+
+export function useDeleteLead(projectId?: string) {
   const invalidate = useInvalidate([["leads", projectId]]);
   return useMutation({
     mutationFn: async (id: string) => {

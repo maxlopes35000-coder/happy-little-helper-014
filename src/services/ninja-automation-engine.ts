@@ -10,7 +10,9 @@ export type NinjaAutomationCondition =
 export type NinjaAutomationAction =
   | { type: "tag"; value: string }
   | { type: "notify"; value: string }
-  | { type: "move_stage"; value: string }\n  | { type: "send_message"; channel: "email" | "sms" | "whatsapp"; value: string }\n  | { type: "spend_money"; value: string };
+  | { type: "move_stage"; value: string }
+  | { type: "send_message"; channel: "email" | "sms" | "whatsapp"; value: string }
+  | { type: "spend_money"; value: string };
 
 export type NinjaAutomationWait = {
   minutes: number;
@@ -134,7 +136,9 @@ export function executeNinjaAutomation(
 }
 
 
-export type NinjaAutomationRuntimeStatus = "pending" | "running" | "success" | "failed" | "retrying";\n\nexport type NinjaAutomationSafetyContext = { humanConfirmed?: boolean; consent?: { emailOptInAt?: string | null; smsOptInAt?: string | null; whatsappOptInAt?: string | null } };
+export type NinjaAutomationRuntimeStatus = "pending" | "running" | "success" | "failed" | "retrying";
+
+export type NinjaAutomationSafetyContext = { humanConfirmed?: boolean; consent?: { emailOptInAt?: string | null; smsOptInAt?: string | null; whatsappOptInAt?: string | null } };
 
 export type NinjaAutomationActionAdapter = {
   type: NinjaAutomationAction["type"];
