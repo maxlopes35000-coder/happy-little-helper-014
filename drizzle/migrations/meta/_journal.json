@@ -78,6 +78,13 @@
       "when": 1790891469218,
       "tag": "0010_media_control_guardrails",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1791157507574,
+      "tag": "0011_restore_module_tables",
+      "breakpoints": true
     }
   ]
 }
