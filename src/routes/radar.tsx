@@ -7,6 +7,8 @@ import { MarketCompare } from "../components/market/MarketCompare";
 import { MarketGlobe } from "../components/modules/MarketGlobe";
 import { PUBLIC_MARKET_SNAPSHOT, RADAR_MARKET_COVERAGE, rankMarketOpportunities } from "../services/ninja-market-opportunity";
 import { RadarDepthPanels } from "../components/modules/RadarDepthPanels";
+import { RadarOfferTrendPanel } from "../components/modules/RadarOfferTrendPanel";
+import { useCurrentProject } from "../lib/ninja-data";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/radar")({
 });
 
 function RadarPage() {
+  const { data: project } = useCurrentProject();
   const ranked = rankMarketOpportunities(PUBLIC_MARKET_SNAPSHOT);
   return (
     <AppShell>
@@ -39,6 +42,7 @@ function RadarPage() {
 
         <MarketGlobe opportunities={ranked} />
         <RadarDepthPanels opportunities={ranked} />
+        <RadarOfferTrendPanel projectId={project?.projectId} />
 
         <section className="mt-6 rounded-2xl border border-red-300/10 bg-black/25 p-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
