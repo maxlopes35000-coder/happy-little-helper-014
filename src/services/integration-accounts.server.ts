@@ -100,7 +100,7 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
     clientSecretEnv: "GITHUB_OAUTH_CLIENT_SECRET",
     authorizationEndpoint: "https://github.com/login/oauth/authorize",
     tokenEndpoint: "https://github.com/login/oauth/access_token",
-    defaultScopes: ["read:user", "repo"],
+    defaultScopes: ["read:user"],
     scopeSeparator: " ",
     supportsRefresh: false,
     pkce: false,
@@ -300,7 +300,7 @@ async function exchangeCode(config: OAuthProviderConfig, code: string, redirectU
 
   const response = await fetch(config.tokenEndpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
     body,
   });
   const payload = jsonRecord(await response.json().catch(() => null));
@@ -335,6 +335,13 @@ async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: st
       id: String(first.advertiser_id),
       name: typeof first.advertiser_name === "string" ? first.advertiser_name : undefined,
     };
+  }
+  if (provider === "github-code") {
+    const response = await fetch("https://api.github.com/user", { headers: { Authorization: "Bearer " + accessToken, Accept: "application/vnd.github+json" } });
+    if (response.ok) {
+      const profile = jsonRecord(await response.json());
+      return { id: String(profile.id ?? ""), name: typeof profile.login === "string" ? profile.login : undefined };
+    }
   }
   if (provider === "meta-ads") {
     return { id: String(payload.user_id ?? ""), name: undefined };
