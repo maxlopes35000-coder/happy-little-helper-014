@@ -184,8 +184,12 @@ export const NINJA_SPACES: NinjaSpace[] = [
     description: "Fluxos, distribuição e operações recorrentes.",
     order: 10,
     modules: [
-      define("automation", "automation", "Automação", "Automação", "Fluxos e regras operacionais.", "/automation", Workflow, "live", 1),
-      define("automation", "distribution", "Distribuição", "Distribuição", "Distribuição multicanal.", "/automation", Megaphone, "beta", 2),
+      define("automation", "crm", "Ninja CRM", "CRM", "Base unificada de leads e clientes.", "/crm", Users, "live", 1),
+      define("automation", "funnels", "Ninja Funnels", "Funis", "Etapas reais por contato.", "/funnels", Funnel, "live", 2),
+      define("automation", "automation", "Ninja Automation", "Automação", "Regras SE → ENTÃO com guardrails.", "/automation", Workflow, "live", 3),
+      define("automation", "alerts", "Alertas", "Alertas", "Central unificada de sinais.", "/alerts", ShieldCheck, "live", 4),
+      define("automation", "experiments", "Experimentos", "A/B", "Testes com gate estatístico.", "/experiments", Target, "live", 5),
+      define("automation", "distribution", "Distribuição", "Distribuição", "Distribuição multicanal.", "/automation", Megaphone, "beta", 6),
       define("automation", "schedulers", "Agendadores", "Agendadores", "Execução recorrente e controlada.", "/automation", Gauge, "soon", 3),
     ],
   },
@@ -234,8 +238,9 @@ export const NINJA_SPACES: NinjaSpace[] = [
     order: 14,
     modules: [
       define("help", "getting-started", "Primeiros passos", "Primeiros passos", "Guia inicial da plataforma.", "/core", Sparkles, "live", 1),
-      define("help", "support", "Suporte", "Suporte", "Canais e orientações de suporte.", "/core", Users, "soon", 2),
-      define("help", "whats-new", "Novidades", "Novidades", "Histórico de melhorias da plataforma.", "/core", Activity, "soon", 3),
+      define("help", "support", "Suporte interno", "Suporte", "Chamados sobre a própria plataforma.", "/help", Users, "live", 2),
+      define("help", "knowledge-base", "Base de conhecimento", "Base", "Glossário e orientações internas.", "/help", Activity, "live", 3),
+      define("help", "whats-new", "Novidades", "Novidades", "Histórico de melhorias da plataforma.", "/core", Activity, "soon", 4),
     ],
   },
 ];
