@@ -140,7 +140,7 @@ export function useLeads(projectId?: string) {
     enabled: Boolean(projectId),
     queryKey: ["leads", projectId],
     queryFn: async (): Promise<LeadRow[]> => {
-      const { data, error } = await supabase.from("leads" as never)
+      const { data, error } = await supabase.from("crm_leads" as never)
         .select("id, project_id, name, email, phone, source, visitor_id, session_id, utm_source, utm_medium, utm_campaign, utm_term, utm_content, stage, score, value_cents, notes, created_at, updated_at" as never)
         .eq("project_id", projectId!)
         .order("created_at", { ascending: false })
@@ -159,7 +159,7 @@ export function useCreateLead(projectId?: string) {
       if (!input.name.trim()) throw new Error("lead_name_required");
       const score = Math.max(0, Math.min(100, Math.trunc(input.score ?? 0)));
       const value_cents = Math.max(0, Math.trunc(input.value_cents ?? 0));
-      const { data, error } = await supabase.from("leads" as never)
+      const { data, error } = await supabase.from("crm_leads" as never)
         .insert({ project_id: projectId, name: input.name.trim(), email: input.email?.trim() || null, phone: input.phone?.trim() || null, source: input.source?.trim() || input.utm_source?.trim() || null, visitor_id: input.visitor_id ?? null, session_id: input.session_id ?? null, utm_source: input.utm_source?.trim() || null, utm_medium: input.utm_medium?.trim() || null, utm_campaign: input.utm_campaign?.trim() || null, utm_term: input.utm_term?.trim() || null, utm_content: input.utm_content?.trim() || null, stage: input.stage ?? "new", score, value_cents, notes: input.notes?.trim() || null } as never)
         .select("id" as never).single();
       if (error) throw error;
@@ -176,7 +176,7 @@ export function useUpdateLead(projectId?: string) {
       if (!projectId) throw new Error("project_required");
       const patch = { ...input, score: input.score === undefined ? undefined : Math.max(0, Math.min(100, Math.trunc(input.score))), value_cents: input.value_cents === undefined ? undefined : Math.max(0, Math.trunc(input.value_cents)) };
       delete (patch as { id?: string }).id;
-      const { error } = await supabase.from("leads" as never).update(patch as never).eq("id", input.id).eq("project_id", projectId);
+      const { error } = await supabase.from("crm_leads" as never).update(patch as never).eq("id", input.id).eq("project_id", projectId);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -188,7 +188,7 @@ export function useDeleteLead(projectId?: string) {
   return useMutation({
     mutationFn: async (id: string) => {
       if (!projectId) throw new Error("project_required");
-      const { error } = await supabase.from("leads" as never).delete().eq("id", id).eq("project_id", projectId);
+      const { error } = await supabase.from("crm_leads" as never).delete().eq("id", id).eq("project_id", projectId);
       if (error) throw error;
     },
     onSuccess: invalidate,
