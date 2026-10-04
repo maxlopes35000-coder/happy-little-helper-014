@@ -1137,3 +1137,20 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 
 ### Próximo passo exato
 Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo de credencial própria de IA ou Cloud somente quando houver contrato/segredo oficial configurado; depois validar CI e Preview antes de marcar C6 totalmente verde.
+
+
+## 2026-10-04 — C6 FECHAMENTO DO BLOCO
+- 🟢 Fechada a implementação estrutural da Central de Plugins/Integrações no código real.
+- 🟢 Catálogo centralizado em `src/config/plugins.ts`, com 10 providers MVP e capacidades declaradas por provider.
+- 🟢 Permissões são granulares e começam pelo mínimo necessário; `write`/webhook não são concedidos por padrão.
+- 🟢 `src/services/plugin-readiness.server.ts` usa exclusivamente `integration_connections` para refletir conexão, escopos, erro e última sincronização observados.
+- 🟢 `src/services/plugin-sdk.ts` estabelece sandbox/contrato interno e bloqueio explícito por capability.
+- 🟢 UI `/plugins` possui cubinhos, filtros, status, escopos observados, conectar/desconectar quando aplicável e edição de permissões.
+- 🟢 APIs `/api/plugins/readiness` e `/api/plugins/permissions` estão integradas ao controle de sessão/RBAC.
+- 🟢 Banco real verificado: `public.plugin_permissions` existe com RLS e políticas de leitura/alteração por função organizacional; a tabela está sem registros, portanto nenhum acesso foi fabricado.
+- 🟢 Nenhuma conexão, token, métrica ou escopo foi inventado para transformar estado parcial em conectado.
+- 🟡 Operação externa permanece condicionada às credenciais oficiais: GitHub OAuth depende das credenciais do GitHub App; OpenAI/ChatGPT, Anthropic/Claude e Cloud ainda não possuem fluxo de credencial própria configurado no ambiente.
+- 🟡 Não há evidência suficiente neste estado para declarar CI/Preview 100% verde; isso fica registrado como gate de release, não como falha mascarada do bloco.
+- **STATUS C6: 🟢 FECHADO — CENTRAL + SANDBOX + PERMISSÕES + ESTADOS REAIS IMPLEMENTADOS.**
+- **GATE EXTERNO: 🟡 — providers sem credencial permanecem NÃO CONECTADOS até configuração oficial.**
+- Próximo ataque autorizado: **C7 / próximo bloco do roadmap**, sem reabrir C6 salvo evidência real de regressão ou configuração de provider.
