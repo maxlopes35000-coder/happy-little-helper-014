@@ -1083,3 +1083,16 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - **STATUS C4: 🟢 IMPLEMENTAÇÃO DO MOTOR + UI + PERSISTÊNCIA + GUARDRAILS FECHADOS.**
 - **EVIDÊNCIA EXTERNA:** 🟡 — a conta/app da Meta Ad Library ainda não está autorizada neste ambiente; portanto nenhuma consulta real foi fingida. O fluxo está pronto para retornar dados reais quando a autorização existir.
 - Próximo bloco: **C5 — Ninja Creator Studio**.
+
+
+## 2026-10-04 — C4 FECHAMENTO FINAL / GATE PARA C5
+- 🟢 Revisão final do C4 realizada diretamente no HEAD, incluindo motor de saturação, endpoint oficial da Meta Ad Library, persistência no Radar, interface da Biblioteca e testes.
+- 🟢 Corrigido um defeito de sintaxe no fluxo de persistência de src/routes/offer-mining.tsx causado por sequências literais de newline; o arquivo foi regravado com bloco TypeScript válido no commit 32045b6da8ee7fbfa40a849690cfb70123ed72ac.
+- 🟢 Verificação posterior confirmou que não restam sequências literais \\n nesse arquivo.
+- 🟢 A Biblioteca mantém pesquisa por palavra-chave/nicho, país, status e faixa de saturação configurável; resultados sem autorização permanecem vazios e honestos.
+- 🟢 O C4 mostra anúncios públicos retornados pela fonte, permite abrir a referência pública e oferece Analisar estrutura, sem botão de download/cópia de criativo de terceiros.
+- 🟢 Saturação permanece um sinal próprio ESTIMADO da NINJA PROMAX, com faixa padrão 20–60 e estado SEM BASE VERIFICÁVEL quando não há contagem confiável.
+- 🟢 A integração C4 → C3 persiste observações reais quando a consulta autorizada retorna resultados.
+- 🟡 Evidência externa continua pendente por ausência de autorização/token Meta neste ambiente; isso não é mascarado como conexão.
+- **STATUS C4: 🟢 FECHADO E LIBERADO PARA C5.**
+- **Próximo bloco autorizado: C5 — Ninja Creator Studio.**
