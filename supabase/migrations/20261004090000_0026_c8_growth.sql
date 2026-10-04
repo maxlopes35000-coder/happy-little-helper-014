@@ -2,7 +2,7 @@
 create table if not exists public.contact_interactions (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
-  lead_id uuid not null references public.leads(id) on delete cascade,
+  lead_id uuid not null references public.crm_leads(id) on delete cascade,
   channel text not null check (channel in ('email','sms','whatsapp','phone','web','system')),
   direction text not null default 'outbound' check (direction in ('inbound','outbound','system')),
   event_type text not null,
@@ -12,10 +12,10 @@ create table if not exists public.contact_interactions (
 );
 create index if not exists contact_interactions_lead_idx on public.contact_interactions(project_id, lead_id, occurred_at desc);
 
-alter table public.leads add column if not exists email_opt_in_at timestamptz;
-alter table public.leads add column if not exists sms_opt_in_at timestamptz;
-alter table public.leads add column if not exists whatsapp_opt_in_at timestamptz;
-alter table public.leads add column if not exists opt_in_source text;
+alter table public.crm_leads add column if not exists email_opt_in_at timestamptz;
+alter table public.crm_leads add column if not exists sms_opt_in_at timestamptz;
+alter table public.crm_leads add column if not exists whatsapp_opt_in_at timestamptz;
+alter table public.crm_leads add column if not exists opt_in_source text;
 
 create table if not exists public.funnel_definitions (
   id uuid primary key default gen_random_uuid(),
@@ -29,7 +29,7 @@ create table if not exists public.funnel_entries (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   funnel_id uuid not null references public.funnel_definitions(id) on delete cascade,
-  lead_id uuid not null references public.leads(id) on delete cascade,
+  lead_id uuid not null references public.crm_leads(id) on delete cascade,
   stage_id text not null,
   entered_at timestamptz not null default now(),
   exited_at timestamptz
@@ -39,7 +39,7 @@ create index if not exists funnel_entries_project_idx on public.funnel_entries(p
 create table if not exists public.automation_human_confirmations (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
-  workflow_id uuid not null references public.automation_workflows(id) on delete cascade,
+  workflow_id uuid not null references public.crm_automation_workflows(id) on delete cascade,
   confirmation_type text not null check (confirmation_type in ('money','bulk_message')),
   confirmed_by uuid references auth.users(id),
   confirmed_at timestamptz,
@@ -50,10 +50,10 @@ create unique index if not exists automation_human_confirmations_active_idx
   on public.automation_human_confirmations(project_id, workflow_id, confirmation_type)
   where revoked_at is null;
 
-alter table public.automation_workflows add column if not exists requires_human_confirmation boolean not null default false;
-alter table public.automation_workflows add column if not exists confirmation_scope text;
-alter table public.automation_workflows add column if not exists channel text;
-alter table public.automation_workflows add column if not exists consent_required boolean not null default false;
+alter table public.crm_automation_workflows add column if not exists requires_human_confirmation boolean not null default false;
+alter table public.crm_automation_workflows add column if not exists confirmation_scope text;
+alter table public.crm_automation_workflows add column if not exists channel text;
+alter table public.crm_automation_workflows add column if not exists consent_required boolean not null default false;
 
 create table if not exists public.experiments (
   id uuid primary key default gen_random_uuid(),
