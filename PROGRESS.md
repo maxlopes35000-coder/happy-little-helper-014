@@ -997,3 +997,22 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟢 C1 não declara conexão OAuth nem métrica externa inventada. Publicação continua dependente das conexões/providers reais já existentes.
 - **STATUS C1: 🟢 FECHADO.**
 - Próximo bloco autorizado: **C2**, sem reabrir C1 salvo nova evidência de regressão.
+
+## 2026-10-04 — C2 Publicação gratuita: implementação operacional
+- 🟢 Releitura realizada antes da execução. `docs/REFORMA_COMPLETA.md` não existe no HEAD; o equivalente consolidado disponível é `docs/REFORMA.md`, e a seção 11 exige Publicação gratuita com quatro vias e o texto obrigatório.
+- 🟢 Criada migration `drizzle/migrations/0019_organic_publication_queue.sql` com fila persistida, estados aguardando/processando/sucesso/erro, tentativas, backoff, resource ID, `project_id` + `workspace_id`, `criado_por` e RLS.
+- 🟢 O schema foi ajustado ao padrão existente: não foi criada uma segunda tabela de tokens em texto puro. A fila referencia `integration_connections`; os tokens continuam no vault central em `access_token_ciphertext`/`refresh_token_ciphertext` com AES-256-GCM e a conexão possui `created_by` para auditoria/RBAC.
+- 🟢 Criado `src/services/organic-publication.server.ts` com worker assíncrono, claim concorrente, limite configurável, backoff, erros sanitizados e quatro handlers oficiais.
+- 🟢 `search_seo`: envia sitemap pelo Search Console e somente chama Indexing API quando o payload informa tipo elegível; não promete indexação.
+- 🟢 `merchant_shopping`: usa Merchant API `productInputs.insert`.
+- 🟢 `youtube_video`: usa YouTube Data API `videos.insert`, com OAuth dedicado.
+- 🟢 `maps_local`: usa Google Business Profile `localPosts.create` e bloqueia a via sem endereço local.
+- 🟢 Criado OAuth provider `google-organic` com escopos oficiais necessários para Search Console/Indexing/Merchant/YouTube/Business Profile; conexão continua dependente de credenciais e consentimento reais.
+- 🟢 Criadas APIs `/api/organic-publication/queue`, `/status` e `/worker`; worker protegido por `CRON_SECRET`/segredo de cron e agendado no `vercel.json` a cada 5 minutos.
+- 🟢 Criada `OrganicPublicationPanel` e integrada à rota real `/campaigns`; as quatro vias aparecem com status individual, fila e origem OBSERVADO.
+- 🟢 A aba “Publicação gratuita” foi registrada no navigation registry dentro de Campanhas.
+- 🟢 Texto obrigatório preservado literalmente: “Publicar é grátis, mas o Google decide quando e onde mostrar. Resultados orgânicos levam tempo.”
+- 🟡 Validação externa de provider continua não observada: nenhuma conta Google foi marcada como conectada por código. Typecheck/build/CI do HEAD ainda precisam de evidência observável antes de promover o bloco a 🟢 final.
+- 🟡 O fluxo de YouTube exige URL HTTPS acessível pelo servidor e usa upload multipart; credenciais, quota e auditoria do projeto Google permanecem dependências externas reais.
+- **STATUS C2: 🟡 IMPLEMENTADO / GATE TÉCNICO PENDENTE.**
+- Próximo passo: executar/obter CI do HEAD e corrigir somente o primeiro erro real; depois validar a matriz das quatro vias e fechar C2 antes de iniciar C3.
