@@ -6,6 +6,7 @@ export type OAuthProviderId =
   | "google-ads"
   | "google-analytics"
   | "search-console"
+  | "google-organic"
   | "tiktok-ads";
 
 export type OAuthConnectionStatus = "pending" | "connected" | "expired" | "revoked" | "error";
@@ -69,6 +70,25 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
     authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenEndpoint: "https://oauth2.googleapis.com/token",
     defaultScopes: ["openid", "email", "https://www.googleapis.com/auth/webmasters.readonly"],
+    scopeSeparator: " ",
+    supportsRefresh: true,
+    pkce: false,
+  },
+  "google-organic": {
+    id: "google-organic",
+    clientIdEnv: "GOOGLE_OAUTH_CLIENT_ID",
+    clientSecretEnv: "GOOGLE_OAUTH_CLIENT_SECRET",
+    authorizationEndpoint: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenEndpoint: "https://oauth2.googleapis.com/token",
+    defaultScopes: [
+      "openid",
+      "email",
+      "https://www.googleapis.com/auth/webmasters",
+      "https://www.googleapis.com/auth/indexing",
+      "https://www.googleapis.com/auth/content",
+      "https://www.googleapis.com/auth/youtube.upload",
+      "https://www.googleapis.com/auth/business.manage",
+    ],
     scopeSeparator: " ",
     supportsRefresh: true,
     pkce: false,
