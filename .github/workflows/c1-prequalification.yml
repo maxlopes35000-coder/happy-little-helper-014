@@ -1,0 +1,19 @@
+name: C1 campaign prequalification gate
+on:
+  push:
+    paths:
+      - "src/services/campaign-prequalification.ts"
+      - "src/services/campaign-prequalification.test.ts"
+      - "src/lib/campaign-prequal.functions.ts"
+      - "src/routes/campaigns.tsx"
+      - ".github/workflows/c1-prequalification.yml"
+jobs:
+  c1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bunx vitest run src/services/campaign-prequalification.test.ts
