@@ -1,4 +1,5 @@
 import { buildMetaAdLibraryQuery, type MetaOfferCandidate, type MetaOfferMiningFilters } from "./meta-offer-mining";
+import { buildOfferFingerprint, buildStructuredAdAnalysis } from "./meta-ad-library-intelligence";
 
 export type MetaOfferMiningServerConfig = { accessToken: string; graphApiVersion: string };
 
@@ -24,6 +25,7 @@ export function createMetaOfferMiningProvider(config: MetaOfferMiningServerConfi
           ...(typeof row.page_id === "string" ? { pageId: row.page_id } : {}),
           creativeBodies: Array.isArray(row.ad_creative_bodies) ? row.ad_creative_bodies.filter((v): v is string => typeof v === "string") : [],
           captions: Array.isArray(row.ad_creative_link_captions) ? row.ad_creative_link_captions.filter((v): v is string => typeof v === "string") : [],
+          creativeLinkTitles: Array.isArray(row.ad_creative_link_titles) ? row.ad_creative_link_titles.filter((v): v is string => typeof v === "string") : [],
           platforms: Array.isArray(row.publisher_platforms) ? row.publisher_platforms.filter((v): v is string => typeof v === "string") : [],
           ...(typeof row.ad_delivery_start_time === "string" ? { deliveryStart: row.ad_delivery_start_time } : {}),
           ...(typeof row.ad_delivery_stop_time === "string" ? { deliveryStop: row.ad_delivery_stop_time } : {}),
