@@ -42,7 +42,7 @@ async function googleFetch(token: string, url: string, init: RequestInit = {}) {
   const response = await fetch(url, { ...init, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", ...(init.headers ?? {}) } });
   const text = await response.text();
   const body = (() => { try { return JSON.parse(text); } catch { return { raw: text.slice(0, 1000) }; } })();
-  if (!response.ok) throw new Error("google_api_" + response.status + ":" + String(jsonRecord(body).error?.message ?? "request_failed").slice(0, 220));
+  if (!response.ok) { const apiError = jsonRecord(jsonRecord(body).error); throw new Error("google_api_" + response.status + ":" + String(apiError.message ?? "request_failed").slice(0, 220)); }
   return body;
 }
 
@@ -92,7 +92,7 @@ async function publishYoutube(token: string, payload: Record<string, unknown>) {
   const response = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?part=snippet,status&uploadType=multipart", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": `multipart/related; boundary=${boundary}` }, body });
   const text = await response.text();
   const result = (() => { try { return JSON.parse(text); } catch { return {}; } })();
-  if (!response.ok) throw new Error("youtube_api_" + response.status + ":" + String(jsonRecord(result).error?.message ?? "upload_failed").slice(0, 220));
+  if (!response.ok) { const apiError = jsonRecord(jsonRecord(result).error); throw new Error("youtube_api_" + response.status + ":" + String(apiError.message ?? "upload_failed").slice(0, 220)); }
   return { resourceId: String(jsonRecord(result).id ?? "") };
 }
 
