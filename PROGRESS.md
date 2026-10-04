@@ -971,3 +971,14 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 CI/build/deploy ainda precisam de evidência observável após os commits desta rodada.
 - Commits: `a921f62814741268b908ab87c8bee8fed3515c1d` e `798e6fb554d4135f11bc8c8b9f957a0c4eb4c220`.
 - ⏭️ Próximo ataque: fechar a origem dos números globalmente e depois endurecer Meta → Google → TikTok em edição/status/orçamento/guardrail/auditoria, sem inventar conexão ou métrica.
+
+## 2026-10-04 — C1 Campanhas: pré-qualificação antes da publicação
+- 🟢 Auditoria confirmou que o repositório já possuía o núcleo C1 em `src/services/campaign-prequalification.ts` e `src/services/campaign-landing-probe.server.ts`: fórmula ponderada, CTR OBSERVADO/ESTIMADO, relevância, experiência da página, sugestões, disclaimer e proteção anti-SSRF.
+- 🟢 `src/lib/campaign-prequal.functions.ts` foi integrado/corrigido para normalizar objetivo e URL opcional sem fabricar evidência.
+- 🟢 `src/routes/campaigns.tsx` agora expõe a pré-qualificação antes da publicação, mostra nota/confiança/componentes/origem/sugestões/disclaimer e exige nova análise quando os dados do rascunho mudam.
+- 🟢 Publicação oficial existente, OAuth/conexões, confirmação, guardrails e auditoria foram preservados; nenhuma API externa foi simulada.
+- 🟢 Adicionados `src/services/campaign-prequalification.test.ts` e `.github/workflows/c1-prequalification.yml`; gate focado C1 executou com sucesso.
+- 🟢 TypeScript validation do CI geral passou após as correções.
+- 🟡 CI geral ainda falha em dois testes pré-existentes de `ads-command-runtime.server.test.ts` relacionados ao fluxo B3/Ads (`google_campaign_budget_resource_missing` e diferença `provider_not_ready` vs `provider_not_connected`). Não foram alterados porque estão fora da lacuna C1.
+- 🟡 Prova de OAuth/provider real continua dependente de conexão/credencial externa real; portanto não declarar “provider conectado” por código.
+- ⏭️ Próximo passo: somente após resolver/registrar o gate externo de provider quando necessário, seguir para C2. Não reabrir partes C1 já verdes sem evidência nova.
