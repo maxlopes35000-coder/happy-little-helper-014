@@ -1045,3 +1045,19 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 O deploy Vercel atualmente observado no ambiente continua com erro de provisioning anterior; isso não representa ausência da implementação C2. O novo cron C2 foi ajustado para a limitação do plano Hobby.
 - **STATUS C2: 🟢 FECHADO.**
 - Próximo bloco autorizado: **C3**.
+
+
+## 2026-10-04 — C3 RADAR DE OFERTAS
+- Implementado o núcleo temporal de tendência em `src/services/ninja-market-radar-offers.ts`.
+- Tendências suportadas: **EM ALTA / ESTÁVEL / EM BAIXA**.
+- A classificação usa somente observações públicas persistidas; sinais de demanda e idade de anúncio são comparados entre observações. Sem base temporal, o sistema não inventa variação: marca **ESTÁVEL** com `SEM_BASE_TEMPORAL`.
+- Persistência criada no banco real: `market_radar_offers` e `market_radar_observations`, com RLS por organização/projeto.
+- Painel `RadarOfferTrendPanel` integrado à rota `/radar`, com filtro **EM BAIXA**, fonte, data de entrada, base da tendência, resumo e recomendação.
+- Recomendações são condicionadas à existência de evidência `OBSERVADO`; sem evidência, nenhuma recomendação é fabricada.
+- Saturação está explicitamente `AGUARDANDO_C4`; C3 não antecipa nem inventa o índice que será calculado pelo Offer Harvester/Ad Library do C4.
+- Testes unitários adicionados para alta, baixa, ausência de base temporal e filtro.
+- Banco real verificado: tabelas existem e estão vazias; portanto não há ofertas, métricas ou tendências falsas sendo exibidas.
+- Security Advisor do Supabase não apontou novo problema causado por estas tabelas; avisos retornados são preexistentes (`integration_oauth_states` sem policy e proteção contra senhas vazadas desativada).
+- **STATUS C3: 🟢 ESTRUTURA + MOTOR + UI + PERSISTÊNCIA FECHADOS.**
+- **EVIDÊNCIA EXTERNA:** 🟡 — nenhuma fonte externa está conectada/ingerida neste momento; o sistema permanece honestamente vazio até autorização/ingestão real.
+- Próximo bloco: **C4 — Offer Harvester / Ad Library**, que deverá alimentar observações reais e calcular a camada de saturação cruzada.
