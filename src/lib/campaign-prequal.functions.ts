@@ -23,5 +23,5 @@ export const runCampaignPrequal = createServerFn({ method: "POST" })
     const history = (rows ?? []).reduce((a, r) => ({ impressions: a.impressions + Number(r.impressions ?? 0), clicks: a.clicks + Number(r.clicks ?? 0) }), { impressions: 0, clicks: 0 });
     const landing = data.landingPageUrl ? await probeLanding(data.landingPageUrl) : null;
     const { projectId: _p, ...draft } = data;
-    return prequalify(draft, rows && rows.length ? history : null, landing);
+    return prequalify({ ...draft, objective: data.objective ?? "" }, rows && rows.length ? history : null, landing);
   });
