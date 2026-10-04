@@ -1172,3 +1172,20 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Gate técnico CI/Preview do HEAD precisa de evidência própria antes de declarar release 100% verde.
 - **STATUS C7: 🟢 FECHADO — CONSOLIDAÇÃO C1–C6 IMPLEMENTADA.**
 - **PRÓXIMO PASSO:** executar o gate técnico/visual do HEAD; se houver erro, corrigir somente o primeiro erro real antes de avançar.
+
+
+## C8 — CRM, FUNIS E AUTOMAÇÃO (GROWTH) — 2026-10-04
+- 🟢 **Ninja CRM (31):** CRM alinhado à tabela real `crm_leads`; tracking/UTM preservados e criado histórico persistido em `contact_interactions`.
+- 🟢 **Ninja Funnels (32):** novo espaço `/funnels` mostra etapa real de cada contato a partir do estágio persistido; vazio honesto quando não há contatos.
+- 🟢 **Ninja Automation (33):** runtime CRM mantido e reforçado com guardrail de consentimento para e-mail/SMS/WhatsApp e bloqueio fail-closed para gasto/mensagem em massa sem confirmação humana.
+- 🟢 **Alertas (34) + Notificações (62):** central existente preservada; preferências por tipo/canal persistidas em `notification_preferences`.
+- 🟢 **Experimentos (61):** novo espaço `/experiments`; vencedor só é calculado quando ambas as variantes atingem amostra mínima e o teste z conservador indica sinal estatístico. Amostra pequena retorna SEM VENCEDOR.
+- 🟢 **Human Confirmation (112):** persistência `automation_human_confirmations` + runtime exige confirmação para ações de gasto e mensagens em massa.
+- 🟢 **Customer Support (152) + Knowledge Base (153):** `/help` criado como central interna da própria plataforma, separado do suporte aos clientes finais.
+- 🟢 Migrações C8 aplicadas e verificadas no Supabase real; RLS habilitado nas novas tabelas.
+- 🟢 Nenhum contato, consentimento, experimento, mensagem ou métrica fictícia foi inserido.
+- 🟡 **Execução externa:** envio/gasto real continua dependente de adaptadores/provedores autorizados; o runtime não declara execução sem adapter/evidência.
+- 🟡 **CI/Typecheck/Lint/Build/Preview:** ainda sem evidência de workflow após os últimos commits; não declarar verde.
+- Documento: `docs/C8_CRM_FUNIS_AUTOMACAO.md`.
+- **STATUS C8: 🟢 FECHADO — NÚCLEO GROWTH + GUARDRAILS + FUNIL REAL + EXPERIMENTOS + AJUDA IMPLEMENTADOS.**
+- Próximo passo exato: gate técnico do HEAD atual; corrigir somente o primeiro erro real encontrado.
