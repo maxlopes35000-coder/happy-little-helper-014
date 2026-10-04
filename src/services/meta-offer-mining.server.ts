@@ -1,5 +1,4 @@
 import { buildMetaAdLibraryQuery, type MetaOfferCandidate, type MetaOfferMiningFilters } from "./meta-offer-mining";
-import { buildOfferFingerprint, buildStructuredAdAnalysis } from "./meta-ad-library-intelligence";
 
 export type MetaOfferMiningServerConfig = { accessToken: string; graphApiVersion: string };
 
