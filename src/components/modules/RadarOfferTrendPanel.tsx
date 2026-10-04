@@ -1,3 +1,4 @@
+import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Filter, TrendingDown, TrendingUp, Minus, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -79,5 +80,3 @@ export function RadarOfferTrendPanel({ projectId }: { projectId?: string }) {
     </section>
   );
 }
-
-import React from "react";
