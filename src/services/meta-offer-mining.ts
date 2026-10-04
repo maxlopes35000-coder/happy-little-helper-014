@@ -49,7 +49,7 @@ export function buildMetaAdLibraryQuery(filters: MetaOfferMiningFilters): URLSea
   params.set("ad_type", filters.adType);
   if (filters.deliveryDateMin) params.set("ad_delivery_date_min", filters.deliveryDateMin);
   if (filters.deliveryDateMax) params.set("ad_delivery_date_max", filters.deliveryDateMax);
-  params.set("fields", ["id", "page_id", "page_name", "ad_creative_bodies", "ad_creative_link_captions", "publisher_platforms", "ad_delivery_start_time", "ad_delivery_stop_time", "ad_snapshot_url"].join(","));
+  params.set("fields", ["id", "page_id", "page_name", "ad_creative_bodies", "ad_creative_link_captions", "ad_creative_link_titles", "publisher_platforms", "ad_delivery_start_time", "ad_delivery_stop_time", "ad_snapshot_url"].join(","));
   return params;
 }
 
