@@ -9,6 +9,7 @@ import { ptBR } from "../../i18n/pt-BR";
 import { useCommandCenterTrend } from "../../lib/ninja-data";
 import { DenseCommandPanels } from "../../components/dashboard/DenseCommandPanels";
 import { DailyPlanPanel, FunnelAttributionPanel } from "../../components/modules/DenseStructureDepth";
+import { CommandCenterC7Modules } from "../../components/dashboard/CommandCenterC7Modules";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -94,6 +95,7 @@ function Index() {
       </header>
 
       <DenseCommandPanels trend={trend} hasData={hasData} />
+      <CommandCenterC7Modules />
 
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
       <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
