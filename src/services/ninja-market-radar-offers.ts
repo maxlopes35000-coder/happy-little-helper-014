@@ -51,8 +51,8 @@ export function calculateOfferTrend(observations: RadarObservation[]): {
   const ordered = [...observations].sort((a, b) => Date.parse(a.observedAt) - Date.parse(b.observedAt));
   if (ordered.length < 2) return { trend: "ESTÁVEL", score: null, basis: "SEM_BASE_TEMPORAL" };
 
-  const previous = ordered[ordered.length - 2];
-  const current = ordered[ordered.length - 1];
+  const previous = ordered[ordered.length - 2]!;
+  const current = ordered[ordered.length - 1]!;
   const signals: number[] = [];
 
   if (Number.isFinite(previous.demandValue) && Number.isFinite(current.demandValue) && (previous.demandValue ?? 0) !== 0) {

@@ -18,7 +18,8 @@ function CrmPage() {
   const leads = useLeads(project.data?.projectId);
   const createLead = useCreateLead(project.data?.projectId);
   const updateLead = useUpdateLead(project.data?.projectId);
-  const workflows = useAutomationWorkflows(project.data?.projectId);\n  const interactions = useContactInteractions(project.data?.projectId);
+  const workflows = useAutomationWorkflows(project.data?.projectId);
+  const interactions = useContactInteractions(project.data?.projectId);
   const createExecution = useCreateAutomationExecution(project.data?.projectId);
   const deleteLead = useDeleteLead(project.data?.projectId);
   const [name, setName] = useState("");

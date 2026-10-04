@@ -24,13 +24,17 @@ import { Route as CreatorRouteImport } from './routes/creator'
 import { Route as CrmRouteImport } from './routes/crm'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as DemandFinderRouteImport } from './routes/demand-finder'
+import { Route as ExperimentsRouteImport } from './routes/experiments'
 import { Route as FinanceRouteImport } from './routes/finance'
+import { Route as FunnelsRouteImport } from './routes/funnels'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
+import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -55,6 +59,12 @@ import { Route as ApiIntegrationsMediaCommandRouteImport } from './routes/api/in
 import { Route as ApiIntegrationsMediaGuardrailsRouteImport } from './routes/api/integrations/media-guardrails'
 import { Route as ApiIntegrationsReadinessRouteImport } from './routes/api/integrations/readiness'
 import { Route as ApiIntegrationsRefreshRouteImport } from './routes/api/integrations/refresh'
+import { Route as ApiOfferMiningSearchRouteImport } from './routes/api/offer-mining/search'
+import { Route as ApiOrganicPublicationQueueRouteImport } from './routes/api/organic-publication/queue'
+import { Route as ApiOrganicPublicationStatusRouteImport } from './routes/api/organic-publication/status'
+import { Route as ApiOrganicPublicationWorkerRouteImport } from './routes/api/organic-publication/worker'
+import { Route as ApiPluginsPermissionsRouteImport } from './routes/api/plugins/permissions'
+import { Route as ApiPluginsReadinessRouteImport } from './routes/api/plugins/readiness'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/integrations/google/sync'
 import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
@@ -134,9 +144,24 @@ const DemandFinderRoute = DemandFinderRouteImport.update({
   path: '/demand-finder',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperimentsRoute = ExperimentsRouteImport.update({
+  id: '/experiments',
+  path: '/experiments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FinanceRoute = FinanceRouteImport.update({
   id: '/finance',
   path: '/finance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FunnelsRoute = FunnelsRouteImport.update({
+  id: '/funnels',
+  path: '/funnels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
@@ -167,6 +192,11 @@ const MembersRoute = MembersRouteImport.update({
 const OfferMiningRoute = OfferMiningRouteImport.update({
   id: '/offer-mining',
   path: '/offer-mining',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PluginsRoute = PluginsRouteImport.update({
+  id: '/plugins',
+  path: '/plugins',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -295,6 +325,39 @@ const ApiIntegrationsRefreshRoute = ApiIntegrationsRefreshRouteImport.update({
   path: '/api/integrations/refresh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOfferMiningSearchRoute = ApiOfferMiningSearchRouteImport.update({
+  id: '/api/offer-mining/search',
+  path: '/api/offer-mining/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrganicPublicationQueueRoute =
+  ApiOrganicPublicationQueueRouteImport.update({
+    id: '/api/organic-publication/queue',
+    path: '/api/organic-publication/queue',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOrganicPublicationStatusRoute =
+  ApiOrganicPublicationStatusRouteImport.update({
+    id: '/api/organic-publication/status',
+    path: '/api/organic-publication/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOrganicPublicationWorkerRoute =
+  ApiOrganicPublicationWorkerRouteImport.update({
+    id: '/api/organic-publication/worker',
+    path: '/api/organic-publication/worker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPluginsPermissionsRoute = ApiPluginsPermissionsRouteImport.update({
+  id: '/api/plugins/permissions',
+  path: '/api/plugins/permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPluginsReadinessRoute = ApiPluginsReadinessRouteImport.update({
+  id: '/api/plugins/readiness',
+  path: '/api/plugins/readiness',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
   id: '/api/v1/$',
   path: '/api/v1/$',
@@ -334,13 +397,17 @@ export interface FileRoutesByFullPath {
   '/crm': typeof CrmRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
+  '/experiments': typeof ExperimentsRoute
   '/finance': typeof FinanceRoute
+  '/funnels': typeof FunnelsRoute
+  '/help': typeof HelpRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
@@ -365,6 +432,12 @@ export interface FileRoutesByFullPath {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
+  '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
+  '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
+  '/api/organic-publication/worker': typeof ApiOrganicPublicationWorkerRoute
+  '/api/plugins/permissions': typeof ApiPluginsPermissionsRoute
+  '/api/plugins/readiness': typeof ApiPluginsReadinessRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
@@ -385,13 +458,17 @@ export interface FileRoutesByTo {
   '/crm': typeof CrmRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
+  '/experiments': typeof ExperimentsRoute
   '/finance': typeof FinanceRoute
+  '/funnels': typeof FunnelsRoute
+  '/help': typeof HelpRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
@@ -416,6 +493,12 @@ export interface FileRoutesByTo {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
+  '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
+  '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
+  '/api/organic-publication/worker': typeof ApiOrganicPublicationWorkerRoute
+  '/api/plugins/permissions': typeof ApiPluginsPermissionsRoute
+  '/api/plugins/readiness': typeof ApiPluginsReadinessRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
@@ -438,13 +521,17 @@ export interface FileRoutesById {
   '/crm': typeof CrmRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
+  '/experiments': typeof ExperimentsRoute
   '/finance': typeof FinanceRoute
+  '/funnels': typeof FunnelsRoute
+  '/help': typeof HelpRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
@@ -469,6 +556,12 @@ export interface FileRoutesById {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
+  '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
+  '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
+  '/api/organic-publication/worker': typeof ApiOrganicPublicationWorkerRoute
+  '/api/plugins/permissions': typeof ApiPluginsPermissionsRoute
+  '/api/plugins/readiness': typeof ApiPluginsReadinessRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
@@ -491,13 +584,17 @@ export interface FileRouteTypes {
     | '/crm'
     | '/data'
     | '/demand-finder'
+    | '/experiments'
     | '/finance'
+    | '/funnels'
+    | '/help'
     | '/integrations'
     | '/intelligence'
     | '/mcp'
     | '/media-amplifier'
     | '/members'
     | '/offer-mining'
+    | '/plugins'
     | '/privacy'
     | '/radar'
     | '/reports'
@@ -522,6 +619,12 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/offer-mining/search'
+    | '/api/organic-publication/queue'
+    | '/api/organic-publication/status'
+    | '/api/organic-publication/worker'
+    | '/api/plugins/permissions'
+    | '/api/plugins/readiness'
     | '/api/v1/$'
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
@@ -542,13 +645,17 @@ export interface FileRouteTypes {
     | '/crm'
     | '/data'
     | '/demand-finder'
+    | '/experiments'
     | '/finance'
+    | '/funnels'
+    | '/help'
     | '/integrations'
     | '/intelligence'
     | '/mcp'
     | '/media-amplifier'
     | '/members'
     | '/offer-mining'
+    | '/plugins'
     | '/privacy'
     | '/radar'
     | '/reports'
@@ -573,6 +680,12 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/offer-mining/search'
+    | '/api/organic-publication/queue'
+    | '/api/organic-publication/status'
+    | '/api/organic-publication/worker'
+    | '/api/plugins/permissions'
+    | '/api/plugins/readiness'
     | '/api/v1/$'
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
@@ -594,13 +707,17 @@ export interface FileRouteTypes {
     | '/crm'
     | '/data'
     | '/demand-finder'
+    | '/experiments'
     | '/finance'
+    | '/funnels'
+    | '/help'
     | '/integrations'
     | '/intelligence'
     | '/mcp'
     | '/media-amplifier'
     | '/members'
     | '/offer-mining'
+    | '/plugins'
     | '/privacy'
     | '/radar'
     | '/reports'
@@ -625,6 +742,12 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/offer-mining/search'
+    | '/api/organic-publication/queue'
+    | '/api/organic-publication/status'
+    | '/api/organic-publication/worker'
+    | '/api/plugins/permissions'
+    | '/api/plugins/readiness'
     | '/api/v1/$'
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
@@ -647,13 +770,17 @@ export interface RootRouteChildren {
   CrmRoute: typeof CrmRoute
   DataRoute: typeof DataRoute
   DemandFinderRoute: typeof DemandFinderRoute
+  ExperimentsRoute: typeof ExperimentsRoute
   FinanceRoute: typeof FinanceRoute
+  FunnelsRoute: typeof FunnelsRoute
+  HelpRoute: typeof HelpRoute
   IntegrationsRoute: typeof IntegrationsRoute
   IntelligenceRoute: typeof IntelligenceRoute
   McpRoute: typeof McpRoute
   MediaAmplifierRoute: typeof MediaAmplifierRoute
   MembersRoute: typeof MembersRoute
   OfferMiningRoute: typeof OfferMiningRoute
+  PluginsRoute: typeof PluginsRoute
   PrivacyRoute: typeof PrivacyRoute
   RadarRoute: typeof RadarRoute
   ReportsRoute: typeof ReportsRoute
@@ -675,6 +802,12 @@ export interface RootRouteChildren {
   ApiIntegrationsMediaGuardrailsRoute: typeof ApiIntegrationsMediaGuardrailsRoute
   ApiIntegrationsReadinessRoute: typeof ApiIntegrationsReadinessRoute
   ApiIntegrationsRefreshRoute: typeof ApiIntegrationsRefreshRoute
+  ApiOfferMiningSearchRoute: typeof ApiOfferMiningSearchRoute
+  ApiOrganicPublicationQueueRoute: typeof ApiOrganicPublicationQueueRoute
+  ApiOrganicPublicationStatusRoute: typeof ApiOrganicPublicationStatusRoute
+  ApiOrganicPublicationWorkerRoute: typeof ApiOrganicPublicationWorkerRoute
+  ApiPluginsPermissionsRoute: typeof ApiPluginsPermissionsRoute
+  ApiPluginsReadinessRoute: typeof ApiPluginsReadinessRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
   ApiIntegrationsGoogleSyncRoute: typeof ApiIntegrationsGoogleSyncRoute
   ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
@@ -788,11 +921,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemandFinderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/experiments': {
+      id: '/experiments'
+      path: '/experiments'
+      fullPath: '/experiments'
+      preLoaderRoute: typeof ExperimentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/finance': {
       id: '/finance'
       path: '/finance'
       fullPath: '/finance'
       preLoaderRoute: typeof FinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/funnels': {
+      id: '/funnels'
+      path: '/funnels'
+      fullPath: '/funnels'
+      preLoaderRoute: typeof FunnelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrations': {
@@ -835,6 +989,13 @@ declare module '@tanstack/react-router' {
       path: '/offer-mining'
       fullPath: '/offer-mining'
       preLoaderRoute: typeof OfferMiningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plugins': {
+      id: '/plugins'
+      path: '/plugins'
+      fullPath: '/plugins'
+      preLoaderRoute: typeof PluginsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1005,6 +1166,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsRefreshRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/offer-mining/search': {
+      id: '/api/offer-mining/search'
+      path: '/api/offer-mining/search'
+      fullPath: '/api/offer-mining/search'
+      preLoaderRoute: typeof ApiOfferMiningSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/organic-publication/queue': {
+      id: '/api/organic-publication/queue'
+      path: '/api/organic-publication/queue'
+      fullPath: '/api/organic-publication/queue'
+      preLoaderRoute: typeof ApiOrganicPublicationQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/organic-publication/status': {
+      id: '/api/organic-publication/status'
+      path: '/api/organic-publication/status'
+      fullPath: '/api/organic-publication/status'
+      preLoaderRoute: typeof ApiOrganicPublicationStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/organic-publication/worker': {
+      id: '/api/organic-publication/worker'
+      path: '/api/organic-publication/worker'
+      fullPath: '/api/organic-publication/worker'
+      preLoaderRoute: typeof ApiOrganicPublicationWorkerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/plugins/permissions': {
+      id: '/api/plugins/permissions'
+      path: '/api/plugins/permissions'
+      fullPath: '/api/plugins/permissions'
+      preLoaderRoute: typeof ApiPluginsPermissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/plugins/readiness': {
+      id: '/api/plugins/readiness'
+      path: '/api/plugins/readiness'
+      fullPath: '/api/plugins/readiness'
+      preLoaderRoute: typeof ApiPluginsReadinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/$': {
       id: '/api/v1/$'
       path: '/api/v1/$'
@@ -1067,13 +1270,17 @@ const rootRouteChildren: RootRouteChildren = {
   CrmRoute: CrmRoute,
   DataRoute: DataRoute,
   DemandFinderRoute: DemandFinderRoute,
+  ExperimentsRoute: ExperimentsRoute,
   FinanceRoute: FinanceRoute,
+  FunnelsRoute: FunnelsRoute,
+  HelpRoute: HelpRoute,
   IntegrationsRoute: IntegrationsRoute,
   IntelligenceRoute: IntelligenceRoute,
   McpRoute: McpRoute,
   MediaAmplifierRoute: MediaAmplifierRoute,
   MembersRoute: MembersRoute,
   OfferMiningRoute: OfferMiningRoute,
+  PluginsRoute: PluginsRoute,
   PrivacyRoute: PrivacyRoute,
   RadarRoute: RadarRoute,
   ReportsRoute: ReportsRoute,
@@ -1096,6 +1303,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsMediaGuardrailsRoute: ApiIntegrationsMediaGuardrailsRoute,
   ApiIntegrationsReadinessRoute: ApiIntegrationsReadinessRoute,
   ApiIntegrationsRefreshRoute: ApiIntegrationsRefreshRoute,
+  ApiOfferMiningSearchRoute: ApiOfferMiningSearchRoute,
+  ApiOrganicPublicationQueueRoute: ApiOrganicPublicationQueueRoute,
+  ApiOrganicPublicationStatusRoute: ApiOrganicPublicationStatusRoute,
+  ApiOrganicPublicationWorkerRoute: ApiOrganicPublicationWorkerRoute,
+  ApiPluginsPermissionsRoute: ApiPluginsPermissionsRoute,
+  ApiPluginsReadinessRoute: ApiPluginsReadinessRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
   ApiIntegrationsGoogleSyncRoute: ApiIntegrationsGoogleSyncRoute,
   ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,

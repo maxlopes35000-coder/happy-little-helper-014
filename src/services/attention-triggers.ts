@@ -1,6 +1,6 @@
 export type AttentionCheckStatus = "ok" | "suggestion" | "waiting";
 export type AttentionCheck = { id: "hook" | "cut-rhythm" | "captions" | "cta"; title: string; status: AttentionCheckStatus; message: string; actionLabel: string };
-export type AttentionInputs = { mediaCount: number; videoDurationSeconds?: number; firstClipDurationSeconds?: number; hookText: string; captionText: string; hasCaptionTrack: boolean; hasCtaText: boolean; ctaText?: string; cutIntervalSeconds: number; clipCount: number };
+export type AttentionInputs = { mediaCount: number; videoDurationSeconds?: number; firstClipDurationSeconds?: number | undefined; hookText: string; captionText: string; hasCaptionTrack: boolean; hasCtaText: boolean; ctaText?: string; cutIntervalSeconds: number; clipCount: number };
 const CTA_PATTERN = /clique|acesse|saiba mais|compre|comprar|garanta|cadastre|inscreva|chame|envie|confira|comece|teste|conheça|visite|link|agende/i;
 const QUESTION_PATTERN = /\?/;
 export function normalizeCutInterval(value: number | string | undefined) { const parsed = Number(value); if (!Number.isFinite(parsed)) return 3; return Math.min(10, Math.max(1, Math.round(parsed))); }

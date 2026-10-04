@@ -60,7 +60,7 @@ export function CommandCenterC7Modules() {
     queryKey: ["c7-organic-queue", projectId],
     enabled: Boolean(projectId),
     queryFn: async (): Promise<QueueItem[]> => {
-      const { data, error } = await supabase.from("fila_publicacao_organica").select("id,via_utilizada,status,created_at").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(20);
+      const { data, error } = await supabase.from("fila_publicacao_organica").select("id,via_utilizada,status:status_atual,created_at").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(20);
       if (error) throw error;
       return data ?? [];
     },
@@ -104,7 +104,7 @@ export function CommandCenterC7Modules() {
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <MiniCard title="C1 • CAMPANHAS" icon={<Gauge size={14}/>} to="/campaigns">
-          {campaigns.data?.length ? <><p className="text-sm font-semibold text-white">{campaigns.data[0].name}</p><div className="mt-2 flex flex-wrap gap-2"><Status>{campaigns.data[0].channel}</Status><Status>{campaigns.data[0].status}</Status></div><p className="mt-2 text-[10px] text-slate-500">Nota de qualidade prevista: <b className="text-amber-300">AGUARDANDO PRÉ-QUALIFICAÇÃO</b></p></> : <p className="text-[10px] text-slate-500">Nenhuma campanha observada. A nota interna só aparece após análise real do rascunho.</p>}
+          {campaigns.data?.length ? <><p className="text-sm font-semibold text-white">{campaigns.data[0]?.name}</p><div className="mt-2 flex flex-wrap gap-2"><Status>{campaigns.data[0]?.channel}</Status><Status>{campaigns.data[0]?.status}</Status></div><p className="mt-2 text-[10px] text-slate-500">Nota de qualidade prevista: <b className="text-amber-300">AGUARDANDO PRÉ-QUALIFICAÇÃO</b></p></> : <p className="text-[10px] text-slate-500">Nenhuma campanha observada. A nota interna só aparece após análise real do rascunho.</p>}
         </MiniCard>
 
         <MiniCard title="C3 • RADAR" icon={<Radar size={14}/>} to="/radar">
@@ -121,7 +121,7 @@ export function CommandCenterC7Modules() {
         </MiniCard>
 
         <MiniCard title="C5 • CREATOR STUDIO" icon={<Palette size={14}/>} to="/creator">
-          {creator.data?.length ? <><p className="text-sm font-semibold text-white">{creator.data[0].name}</p><p className="mt-1 text-[9px] text-slate-600">Atividade mais recente observada no editor.</p><div className="mt-2 flex items-center gap-2"><Activity size={12} className="text-red-300"/><span className="text-[9px] text-slate-500">{creator.data[0].status}</span></div></> : <p className="text-[10px] text-slate-500">Nenhum projeto do editor observado ainda.</p>}
+          {creator.data?.length ? <><p className="text-sm font-semibold text-white">{creator.data[0]?.name}</p><p className="mt-1 text-[9px] text-slate-600">Atividade mais recente observada no editor.</p><div className="mt-2 flex items-center gap-2"><Activity size={12} className="text-red-300"/><span className="text-[9px] text-slate-500">{creator.data[0]?.status}</span></div></> : <p className="text-[10px] text-slate-500">Nenhum projeto do editor observado ainda.</p>}
         </MiniCard>
 
         <MiniCard title="C6 • PLUGINS" icon={<PlugZap size={14}/>} to="/plugins">

@@ -54,7 +54,7 @@ async function handler({ request }: { request: Request }) {
     }
 
     const offers = [...groups.entries()].map(([fingerprint, group]) => {
-      const representative = group[0];
+      const representative = group[0]!;
       const saturation = classifySaturation(new Set(group.map((item) => item.libraryId)).size, config);
       const analysis = buildStructuredAdAnalysis({
         creativeBodies: representative.creativeBodies,

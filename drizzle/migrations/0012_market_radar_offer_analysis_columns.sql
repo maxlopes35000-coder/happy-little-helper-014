@@ -1,0 +1,4 @@
+alter table public.market_radar_offers add column if not exists active_distinct_ads integer, add column if not exists destination_fingerprint text, add column if not exists saturation_label text, add column if not exists structured_analysis jsonb not null default '{}'::jsonb;
+grant insert, update on public.market_radar_offers to authenticated;
+create policy market_radar_offers_member_write on public.market_radar_offers for insert to authenticated with check (exists (select 1 from public.organization_members om where om.organization_id = market_radar_offers.organization_id and om.user_id = auth.uid()));
+create policy market_radar_offers_member_update on public.market_radar_offers for update to authenticated using (exists (select 1 from public.organization_members om where om.organization_id = market_radar_offers.organization_id and om.user_id = auth.uid()));

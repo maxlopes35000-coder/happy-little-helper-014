@@ -222,6 +222,152 @@ export type Database = {
           },
         ]
       }
+      creator_assets: {
+        Row: {
+          asset_type: string
+          created_at: string
+          creator_project_id: string | null
+          id: string
+          metadata: Json
+          name: string
+          project_id: string
+          source: string
+          storage_path: string | null
+        }
+        Insert: {
+          asset_type: string
+          created_at?: string
+          creator_project_id?: string | null
+          id?: string
+          metadata?: Json
+          name: string
+          project_id: string
+          source?: string
+          storage_path?: string | null
+        }
+        Update: {
+          asset_type?: string
+          created_at?: string
+          creator_project_id?: string | null
+          id?: string
+          metadata?: Json
+          name?: string
+          project_id?: string
+          source?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_assets_creator_project_id_fkey"
+            columns: ["creator_project_id"]
+            isOneToOne: false
+            referencedRelation: "creator_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_assets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_projects: {
+        Row: {
+          created_at: string
+          format: string
+          hook: string
+          id: string
+          name: string
+          preset: string
+          project_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          format?: string
+          hook?: string
+          id?: string
+          name: string
+          preset?: string
+          project_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          format?: string
+          hook?: string
+          id?: string
+          name?: string
+          preset?: string
+          project_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_projects_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_renders: {
+        Row: {
+          created_at: string
+          creator_project_id: string | null
+          error_code: string | null
+          id: string
+          output_url: string | null
+          project_id: string
+          provider: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          creator_project_id?: string | null
+          error_code?: string | null
+          id?: string
+          output_url?: string | null
+          project_id: string
+          provider?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          creator_project_id?: string | null
+          error_code?: string | null
+          id?: string
+          output_url?: string | null
+          project_id?: string
+          provider?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_renders_creator_project_id_fkey"
+            columns: ["creator_project_id"]
+            isOneToOne: false
+            referencedRelation: "creator_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_renders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           created_at: string
@@ -316,6 +462,79 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fila_publicacao_organica: {
+        Row: {
+          agendado_para: string
+          conta_conectada_id: string | null
+          created_at: string
+          criado_por: string
+          google_resource_id: string | null
+          id: string
+          log_erro: string | null
+          payload_dados: Json
+          project_id: string
+          status_atual: Database["public"]["Enums"]["status_publicacao"]
+          tentativas: number
+          ultima_atualizacao: string
+          via_utilizada: Database["public"]["Enums"]["via_google"]
+          workspace_id: string
+        }
+        Insert: {
+          agendado_para: string
+          conta_conectada_id?: string | null
+          created_at?: string
+          criado_por: string
+          google_resource_id?: string | null
+          id?: string
+          log_erro?: string | null
+          payload_dados: Json
+          project_id: string
+          status_atual?: Database["public"]["Enums"]["status_publicacao"]
+          tentativas?: number
+          ultima_atualizacao?: string
+          via_utilizada: Database["public"]["Enums"]["via_google"]
+          workspace_id: string
+        }
+        Update: {
+          agendado_para?: string
+          conta_conectada_id?: string | null
+          created_at?: string
+          criado_por?: string
+          google_resource_id?: string | null
+          id?: string
+          log_erro?: string | null
+          payload_dados?: Json
+          project_id?: string
+          status_atual?: Database["public"]["Enums"]["status_publicacao"]
+          tentativas?: number
+          ultima_atualizacao?: string
+          via_utilizada?: Database["public"]["Enums"]["via_google"]
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fila_publicacao_organica_conta_conectada_id_fkey"
+            columns: ["conta_conectada_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fila_publicacao_organica_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fila_publicacao_organica_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
@@ -568,6 +787,148 @@ export type Database = {
           },
         ]
       }
+      market_radar_observations: {
+        Row: {
+          ad_age_days: number | null
+          ad_delivery_start_at: string | null
+          demand_direction: number | null
+          demand_unit: string | null
+          demand_value: number | null
+          evidence_status: string
+          id: string
+          observed_at: string
+          offer_id: string
+          raw_evidence: Json
+          source: string
+          source_url: string | null
+        }
+        Insert: {
+          ad_age_days?: number | null
+          ad_delivery_start_at?: string | null
+          demand_direction?: number | null
+          demand_unit?: string | null
+          demand_value?: number | null
+          evidence_status: string
+          id?: string
+          observed_at?: string
+          offer_id: string
+          raw_evidence?: Json
+          source: string
+          source_url?: string | null
+        }
+        Update: {
+          ad_age_days?: number | null
+          ad_delivery_start_at?: string | null
+          demand_direction?: number | null
+          demand_unit?: string | null
+          demand_value?: number | null
+          evidence_status?: string
+          id?: string
+          observed_at?: string
+          offer_id?: string
+          raw_evidence?: Json
+          source?: string
+          source_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_radar_observations_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "market_radar_offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_radar_offers: {
+        Row: {
+          active_distinct_ads: number | null
+          analysis_summary: string | null
+          country_code: string | null
+          created_by: string | null
+          destination_fingerprint: string | null
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          offer_key: string
+          offer_name: string
+          offer_type: string
+          organization_id: string
+          project_id: string
+          recommendation: Json
+          saturation_index: number | null
+          saturation_label: string | null
+          saturation_status: string
+          source: string
+          source_url: string | null
+          structured_analysis: Json
+          trend: string
+          trend_basis: string
+          trend_score: number | null
+          updated_at: string
+        }
+        Insert: {
+          active_distinct_ads?: number | null
+          analysis_summary?: string | null
+          country_code?: string | null
+          created_by?: string | null
+          destination_fingerprint?: string | null
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          offer_key: string
+          offer_name: string
+          offer_type: string
+          organization_id: string
+          project_id: string
+          recommendation?: Json
+          saturation_index?: number | null
+          saturation_label?: string | null
+          saturation_status?: string
+          source: string
+          source_url?: string | null
+          structured_analysis?: Json
+          trend?: string
+          trend_basis?: string
+          trend_score?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active_distinct_ads?: number | null
+          analysis_summary?: string | null
+          country_code?: string | null
+          created_by?: string | null
+          destination_fingerprint?: string | null
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          offer_key?: string
+          offer_name?: string
+          offer_type?: string
+          organization_id?: string
+          project_id?: string
+          recommendation?: Json
+          saturation_index?: number | null
+          saturation_label?: string | null
+          saturation_status?: string
+          source?: string
+          source_url?: string | null
+          structured_analysis?: Json
+          trend?: string
+          trend_basis?: string
+          trend_score?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_radar_offers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       media_action_logs: {
         Row: {
           account_id: string
@@ -708,6 +1069,215 @@ export type Database = {
           },
           {
             foreignKeyName: "media_control_rules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_ai_audit: {
+        Row: {
+          applied: boolean
+          cost_cents: number
+          created_at: string
+          id: string
+          interaction_type: string
+          project_id: string
+          prompt_sanitized: string | null
+          provider: string | null
+          response_summary: string | null
+          source_ids: Json
+          suggested_action: string | null
+          tokens_in: number | null
+          tokens_out: number | null
+          tool_allowed: boolean
+          tool_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          applied?: boolean
+          cost_cents?: number
+          created_at?: string
+          id?: string
+          interaction_type: string
+          project_id: string
+          prompt_sanitized?: string | null
+          provider?: string | null
+          response_summary?: string | null
+          source_ids?: Json
+          suggested_action?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+          tool_allowed?: boolean
+          tool_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          applied?: boolean
+          cost_cents?: number
+          created_at?: string
+          id?: string
+          interaction_type?: string
+          project_id?: string
+          prompt_sanitized?: string | null
+          provider?: string | null
+          response_summary?: string | null
+          source_ids?: Json
+          suggested_action?: string | null
+          tokens_in?: number | null
+          tokens_out?: number | null
+          tool_allowed?: boolean
+          tool_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_ai_audit_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_ai_governance: {
+        Row: {
+          alert_threshold_percent: number
+          autopilot_modules: Json
+          created_at: string
+          demo_mode: boolean
+          id: string
+          monthly_budget_cents: number
+          project_id: string
+          provider: string | null
+          updated_at: string
+        }
+        Insert: {
+          alert_threshold_percent?: number
+          autopilot_modules?: Json
+          created_at?: string
+          demo_mode?: boolean
+          id?: string
+          monthly_budget_cents?: number
+          project_id: string
+          provider?: string | null
+          updated_at?: string
+        }
+        Update: {
+          alert_threshold_percent?: number
+          autopilot_modules?: Json
+          created_at?: string
+          demo_mode?: boolean
+          id?: string
+          monthly_budget_cents?: number
+          project_id?: string
+          provider?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_ai_governance_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_ai_usage: {
+        Row: {
+          cost_cents: number
+          id: string
+          period_end: string
+          period_start: string
+          project_id: string
+          provider: string
+          requests: number
+          tokens_in: number
+          tokens_out: number
+          updated_at: string
+        }
+        Insert: {
+          cost_cents?: number
+          id?: string
+          period_end: string
+          period_start: string
+          project_id: string
+          provider: string
+          requests?: number
+          tokens_in?: number
+          tokens_out?: number
+          updated_at?: string
+        }
+        Update: {
+          cost_cents?: number
+          id?: string
+          period_end?: string
+          period_start?: string
+          project_id?: string
+          provider?: string
+          requests?: number
+          tokens_in?: number
+          tokens_out?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_ai_usage_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_autopilot_audit: {
+        Row: {
+          action_name: string
+          action_payload: Json
+          authorized_at: string | null
+          authorized_by: string | null
+          changed_summary: string | null
+          error: string | null
+          executed_at: string
+          id: string
+          module_key: string
+          project_id: string
+          rule_id: string
+          success: boolean
+        }
+        Insert: {
+          action_name: string
+          action_payload?: Json
+          authorized_at?: string | null
+          authorized_by?: string | null
+          changed_summary?: string | null
+          error?: string | null
+          executed_at?: string
+          id?: string
+          module_key: string
+          project_id: string
+          rule_id: string
+          success?: boolean
+        }
+        Update: {
+          action_name?: string
+          action_payload?: Json
+          authorized_at?: string | null
+          authorized_by?: string | null
+          changed_summary?: string | null
+          error?: string | null
+          executed_at?: string
+          id?: string
+          module_key?: string
+          project_id?: string
+          rule_id?: string
+          success?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_autopilot_audit_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -927,6 +1497,54 @@ export type Database = {
           status?: string
         }
         Relationships: []
+      }
+      plugin_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          organization_id: string
+          permissions: string[]
+          plugin_id: string
+          project_id: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          organization_id: string
+          permissions?: string[]
+          plugin_id: string
+          project_id: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          organization_id?: string
+          permissions?: string[]
+          plugin_id?: string
+          project_id?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plugin_permissions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plugin_permissions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -1161,6 +1779,12 @@ export type Database = {
         | "Operator"
         | "Viewer"
       data_kind: "OBSERVED" | "ESTIMATE" | "DEMO"
+      status_publicacao: "aguardando" | "processando" | "sucesso" | "erro"
+      via_google:
+        | "search_seo"
+        | "merchant_shopping"
+        | "youtube_video"
+        | "maps_local"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1290,6 +1914,13 @@ export const Constants = {
     Enums: {
       app_role: ["Owner", "Admin", "Manager", "Analyst", "Operator", "Viewer"],
       data_kind: ["OBSERVED", "ESTIMATE", "DEMO"],
+      status_publicacao: ["aguardando", "processando", "sucesso", "erro"],
+      via_google: [
+        "search_seo",
+        "merchant_shopping",
+        "youtube_video",
+        "maps_local",
+      ],
     },
   },
 } as const
