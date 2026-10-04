@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock3, ExternalLink, Loader2, RefreshCw, Send, ShieldAlert, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import type { OrganicVia } from "@/services/organic-publication.server";
 
+
+type OrganicVia = "search_seo"|"merchant_shopping"|"youtube_video"|"maps_local";
 type Connection = { id:string; name:string|null; scopes:string[]; lastVerifiedAt:string|null };
 type QueueItem = { id:string; via_utilizada:OrganicVia; status_atual:string; agendado_para:string; tentativas:number; log_erro:string|null; google_resource_id:string|null };
 
