@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock3, ExternalLink, Loader2, RefreshCw, Send, ShieldAlert, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -21,8 +21,8 @@ export function OrganicPublicationPanel({ projectId }:{projectId?:string}) {
  const [loading,setLoading]=useState(false);
  const [message,setMessage]=useState<string|null>(null);
 
- const load=async()=>{if(!projectId)return;const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)return;setLoading(true);try{const [s,q]=await Promise.all([fetch("/api/organic-publication/status?projectId="+encodeURIComponent(projectId),{headers:{Authorization:"Bearer "+token}}),fetch("/api/organic-publication/queue?projectId="+encodeURIComponent(projectId),{headers:{Authorization:"Bearer "+token}})]);const sp=await s.json() as {connections?:Connection[]};const qp=await q.json() as {queue?:QueueItem[]};setConnections(sp.connections??[]);setQueue(qp.queue??[]);}finally{setLoading(false);}};
- useEffect(()=>{void load();},[projectId]);
+ const load=useCallback(async()=>{if(!projectId)return;const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)return;setLoading(true);try{const [s,q]=await Promise.all([fetch("/api/organic-publication/status?projectId="+encodeURIComponent(projectId),{headers:{Authorization:"Bearer "+token}}),fetch("/api/organic-publication/queue?projectId="+encodeURIComponent(projectId),{headers:{Authorization:"Bearer "+token}})]);const sp=await s.json() as {connections?:Connection[]};const qp=await q.json() as {queue?:QueueItem[]};setConnections(sp.connections??[]);setQueue(qp.queue??[]);}finally{setLoading(false);}},[projectId]);
+ useEffect(()=>{void load();},[load]);
  const connection=connections[0];
  const grouped=useMemo<Record<string,QueueItem[]>>(()=>Object.fromEntries(VIAS.map(v=>[v.id,queue.filter(q=>q.via_utilizada===v.id).slice(0,5)])),[queue]);
 
