@@ -4,7 +4,7 @@ import { getTrackingIdentifiers, getUtmContext } from "../lib/ninja-track";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { formatMoney, useCurrentProject } from "../lib/ninja-data";
-import { useAutomationWorkflows, useCreateAutomationExecution, useCreateLead, useDeleteLead, useLeads, useUpdateLead } from "../lib/ninja-crud";
+import { useAutomationWorkflows, useCreateAutomationExecution, useCreateLead, useDeleteLead, useLeads, useUpdateLead, useContactInteractions } from "../lib/ninja-crud";
 import { executeNinjaAutomation, type NinjaAutomationWorkflow } from "../services/ninja-automation-engine";
 
 export const Route = createFileRoute("/crm")({ component: CrmPage });
@@ -18,7 +18,7 @@ function CrmPage() {
   const leads = useLeads(project.data?.projectId);
   const createLead = useCreateLead(project.data?.projectId);
   const updateLead = useUpdateLead(project.data?.projectId);
-  const workflows = useAutomationWorkflows(project.data?.projectId);
+  const workflows = useAutomationWorkflows(project.data?.projectId);\n  const interactions = useContactInteractions(project.data?.projectId);
   const createExecution = useCreateAutomationExecution(project.data?.projectId);
   const deleteLead = useDeleteLead(project.data?.projectId);
   const [name, setName] = useState("");
@@ -115,7 +115,7 @@ function CrmPage() {
                   {stages.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
                 <span className="text-xs text-cyan-300">PONTUAÇÃO {lead.score}/100</span>
-                <span className="text-xs text-slate-300">{formatMoney(lead.value_cents)}</span>
+                <span className="text-xs text-slate-300">{formatMoney(lead.value_cents)}</span><span className="text-[10px] text-slate-500">{interactions.data?.filter(i=>i.lead_id===lead.id).length ?? 0} interações</span>
                 <button onClick={() => deleteLead.mutate(lead.id)} className="text-xs text-red-300 hover:text-red-200">EXCLUIR</button>
               </div>
             ))}</div> : null}
