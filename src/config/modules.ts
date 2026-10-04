@@ -227,6 +227,7 @@ export const NINJA_SPACES: NinjaSpace[] = [
     modules: [
       define("settings", "organization", "Organização", "Organização", "Conta, projeto e preferências.", "/core", Settings2, "live", 1),
       define("settings", "preferences", "Preferências", "Preferências", "Preferências da experiência.", "/core", Settings2, "beta", 2),
+      define("settings", "ninja-ai-governance", "Ninja AI", "Ninja AI", "Autopilot, permissões, segurança, fontes e custo da IA.", "/intelligence", Bot, "live", 3),
       define("settings", "billing", "Faturamento", "Faturamento", "Planos e faturamento da plataforma.", "/finance", CircleDollarSign, "soon", 3),
     ],
   },
