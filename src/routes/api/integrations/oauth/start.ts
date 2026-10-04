@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { beginOAuth, type OAuthProviderId } from "@/services/integration-accounts.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const SUPPORTED: OAuthProviderId[] = ["meta-ads","google-ads","google-analytics","search-console","tiktok-ads"];
+const SUPPORTED: OAuthProviderId[] = ["meta-ads","google-ads","google-analytics","search-console","google-organic","tiktok-ads"];
 
 export const Route = createFileRoute("/api/integrations/oauth/start")({
   server: {
