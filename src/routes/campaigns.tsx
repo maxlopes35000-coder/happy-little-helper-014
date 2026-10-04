@@ -8,6 +8,7 @@ import { DenseCampaignOperations } from "../components/modules/DenseCampaignOper
 import { LiveOperationMapPanel } from "../components/modules/DenseStructureDepth";
 import { useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 import { useCampaigns, useCreateCampaign, useDeleteCampaign } from "../lib/ninja-crud";
+import { calculateCampaignQuality, type CampaignQualityResult } from "../services/campaign-quality-preview";
 import { Plus, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
@@ -19,7 +20,7 @@ function CampaignsPage() {
   const campaigns = useCampaigns(project.data?.projectId);
   const createCampaign = useCreateCampaign(project.data?.projectId);
   const deleteCampaign = useDeleteCampaign(project.data?.projectId);
-  const [form, setForm] = useState({ name: "", channel: "Meta Ads", budget: "", landingPageUrl: "", keywords: "", headlines: "", descriptions: "" });
+  const [form, setForm] = useState({ name: "", channel: "Meta Ads", budget: "", audience: "", creativeText: "", landingPageUrl: "", keywords: "", headlines: "", descriptions: "" });
   const [feedback, setFeedback] = useState<string | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [unifiedAdsMetrics, setUnifiedAdsMetrics] = useState<{
@@ -40,6 +41,9 @@ function CampaignsPage() {
   const [guardrailDailyLimit, setGuardrailDailyLimit] = useState("");
   const [guardrailMinRoas, setGuardrailMinRoas] = useState("");
   const [guardrailScale, setGuardrailScale] = useState(false);
+  const [qualityPreview, setQualityPreview] = useState<CampaignQualityResult | null>(null);
+  const [qualityLoading, setQualityLoading] = useState(false);
+  const [qualityCheckedKey, setQualityCheckedKey] = useState<string | null>(null);
   const syncAds = async () => {
     if (!project.data?.projectId) return;
     setSyncFeedback("Sincronizando fontes conectadas...");
@@ -99,8 +103,41 @@ function CampaignsPage() {
     } catch (error) { setFeedback(error instanceof Error ? error.message : "guardrail_save_failed"); }
   };
 
+  const runQualityPreview = async () => {
+    if (!project.data?.projectId) return;
+    setQualityLoading(true);
+    setFeedback("Analisando pré-qualificação interna...");
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("authentication_required");
+      const response = await fetch("/api/ads/quality-preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({
+          projectId: project.data.projectId,
+          channel: form.channel.toLowerCase().replace(" ads", ""),
+          audience: form.audience,
+          creativeText: form.creativeText,
+          keywords: form.keywords.split("\n").map((value) => value.trim()).filter(Boolean),
+          landingPageUrl: form.landingPageUrl.trim() || undefined,
+        }),
+      });
+      const payload = await response.json() as CampaignQualityResult & { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "quality_preview_failed");
+      setQualityPreview(payload);
+      setQualityCheckedKey(JSON.stringify(form));
+      setFeedback("Pré-qualificação concluída. Revise os sinais antes de publicar.");
+    } catch (error) {
+      setQualityPreview(null);
+      setQualityCheckedKey(null);
+      setFeedback(error instanceof Error ? error.message : "quality_preview_failed");
+    } finally { setQualityLoading(false); }
+  };
+
   const submitCampaign = async () => {
     if (!project.data?.projectId || !form.name.trim()) return;
+    if (qualityCheckedKey !== JSON.stringify(form)) { setFeedback("Execute a pré-qualificação antes de publicar."); return; }
     try {
       const dailyBudgetCents = Math.round(Number(form.budget.replace(",", ".")) * 100) || 0;
       const providerChannel = form.channel.toLowerCase().replace(" ads", "");
@@ -127,7 +164,7 @@ function CampaignsPage() {
       } else {
         await createCampaign.mutateAsync({ name: form.name.trim(), channel: form.channel, daily_budget_cents: dailyBudgetCents });
       }
-      setForm({ name: "", channel: "Meta Ads", budget: "", landingPageUrl: "", keywords: "", headlines: "", descriptions: "" });
+      setForm({ name: "", channel: "Meta Ads", budget: "", audience: "", creativeText: "", landingPageUrl: "", keywords: "", headlines: "", descriptions: "" });
       setFeedback("Campanha criada como dado observado.");
     } catch { setFeedback("Não foi possível criar a campanha. Verifique suas permissões."); }
   };
@@ -198,6 +235,27 @@ function CampaignsPage() {
                 <select value={form.channel} onChange={(e) => setForm((f) => ({ ...f, channel: e.target.value }))} className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"><option>Meta Ads</option><option>Google Ads</option><option>TikTok Ads</option><option>Orgânico</option></select>
                 <input value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))} placeholder="Orçamento diário (R$)" inputMode="decimal" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
               </div>
+              <div className="mt-4 rounded-xl border border-red-400/20 bg-red-500/[.045] p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-semibold tracking-[.18em] text-red-300">PRÉ-QUALIFICAÇÃO · ANTES DA PUBLICAÇÃO</p>
+                    <h3 className="mt-1 text-sm font-semibold text-white">Previsão interna de qualidade</h3>
+                    <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-400">Modelo interno de previsão. Não é nota do Google/Meta e não simula o leilão real. Fórmula: CTR estimado 50% + relevância 25% + experiência da página 25%.</p>
+                  </div>
+                  <span className="rounded-full border border-amber-400/20 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-amber-200">PREVISÃO INTERNA</span>
+                </div>
+                <div className="mt-4 grid gap-2 md:grid-cols-2">
+                  <input value={form.audience} onChange={(e) => { setForm((f) => ({ ...f, audience: e.target.value })); setQualityCheckedKey(null); }} placeholder="Público/segmento escolhido" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                  <input value={form.creativeText} onChange={(e) => { setForm((f) => ({ ...f, creativeText: e.target.value })); setQualityCheckedKey(null); }} placeholder="Mensagem principal do criativo/anúncio" className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
+                </div>
+                <button type="button" onClick={runQualityPreview} disabled={qualityLoading} className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-100 disabled:opacity-50">{qualityLoading ? "Analisando..." : "Analisar pré-qualificação"}</button>
+                {qualityPreview && <div className="mt-4 grid gap-3 lg:grid-cols-4">
+                  <div className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[9px] tracking-wider text-slate-500">NOTA PREVISTA</p><p className="mt-1 text-2xl font-semibold text-white">{qualityPreview.score == null ? "Não calculável" : qualityPreview.score + "/100"}</p><p className="mt-1 text-[9px] text-slate-500">Confiança: {qualityPreview.confidence}</p></div>
+                  {([["CTR", qualityPreview.components.ctr], ["RELEVÂNCIA", qualityPreview.components.relevance], ["PÁGINA", qualityPreview.components.landing]] as const).map(([label, item]) => <div key={label} className="rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[9px] tracking-wider text-slate-500">{label}</p><p className="mt-1 text-lg font-semibold text-white">{item.value == null ? "Sem dados" : item.value.toFixed(1)}</p><p className="mt-1 text-[9px] text-slate-500">{item.source}</p><p className="mt-1 text-[9px] leading-4 text-slate-600">{item.detail}</p></div>)}
+                </div>}
+                {qualityPreview && <div className="mt-3 rounded-lg border border-white/10 bg-black/20 p-3"><p className="text-[9px] tracking-wider text-red-300">SUGESTÕES</p>{qualityPreview.suggestions.map((suggestion, index) => <p key={index} className="mt-1 text-xs leading-5 text-slate-400">• {suggestion}</p>)}</div>}
+              </div>
+
               {form.channel === "Google Ads" && (
                 <div className="mt-4 space-y-4">
                   <div className="rounded-xl border border-red-400/20 bg-red-500/[.045] p-4">
@@ -229,7 +287,7 @@ function CampaignsPage() {
                 </div>
               )}
               <button type="button" onClick={syncAds} className="ml-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-sm text-slate-300"><RefreshCw size={15} />Sincronizar Ads</button>
-              <button type="button" onClick={submitCampaign} disabled={createCampaign.isPending || !form.name.trim()} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50"><Plus size={15} />{createCampaign.isPending ? "Criando..." : "Criar campanha"}</button>
+              <button type="button" onClick={submitCampaign} disabled={createCampaign.isPending || !form.name.trim() || qualityCheckedKey !== JSON.stringify(form)} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-400 disabled:opacity-50"><Plus size={15} />{createCampaign.isPending ? "Publicando..." : "Publicar campanha"}</button>
               <div className="mt-5 space-y-2">
                 {(campaigns.data ?? []).length === 0 ? <p className="rounded-xl border border-dashed border-white/15 px-4 py-6 text-center text-xs text-slate-500">Nenhuma campanha registrada. Crie a primeira acima.</p> : (campaigns.data ?? []).map((campaign) => (
                   <div key={campaign.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
