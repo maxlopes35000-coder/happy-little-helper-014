@@ -1016,3 +1016,11 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 O fluxo de YouTube exige URL HTTPS acessível pelo servidor e usa upload multipart; credenciais, quota e auditoria do projeto Google permanecem dependências externas reais.
 - **STATUS C2: 🟡 IMPLEMENTADO / GATE TÉCNICO PENDENTE.**
 - Próximo passo: executar/obter CI do HEAD e corrigir somente o primeiro erro real; depois validar a matriz das quatro vias e fechar C2 antes de iniciar C3.
+
+## 2026-10-04 — C2 hardening pós-gate
+- 🟢 Interface server-only/client-only foi separada: o painel não importa o serviço server-side nem secrets.
+- 🟢 Tipagem da fila foi desacoplada dos tipos Supabase gerados, preservando a migration como fonte do novo contrato até o próximo refresh de tipos.
+- 🟢 O worker mantém claim concorrente, backoff, limite de tentativas e sanitização de erro.
+- 🟡 O cron do worker foi ajustado para `0 3 * * *` porque o projeto Vercel está no plano Hobby; a documentação atual da Vercel indica execução de Cron do Hobby uma vez por dia. A fila/worker continua pronta para frequência maior quando o ambiente de execução suportar isso.
+- 🟡 O status combinado do commit mais recente ainda não apresenta check concluído; não declarar C2 🟢 sem TypeScript/build/lint e evidência de execução.
+- Referências oficiais usadas para os adapters: Merchant API exige OAuth 2.0 e escopo `content`; YouTube `videos.insert`; Business Profile `localPosts.create`; Search Console/Indexing mantém sem promessa de indexação instantânea.
