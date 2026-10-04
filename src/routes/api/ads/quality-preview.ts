@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { promises as dns } from "node:dns";
-import net from "node:net";
+import { isIP } from "node:net";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { calculateCampaignQuality } from "@/services/campaign-quality-preview";
 function privateIp(address: string) {
-  if (net.isIP(address) === 4) { const [a,b,c] = address.split(".").map(Number); return a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a === 0; }
+  if (isIP(address) === 4) { const [a,b,c] = address.split(".").map(Number); return a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a === 0; }
   if (net.isIP(address) === 6) { const value = address.toLowerCase(); return value === "::1" || value.startsWith("fc") || value.startsWith("fd") || value.startsWith("fe8") || value.startsWith("fe9") || value.startsWith("fea") || value.startsWith("feb"); }
   return true;
 }
@@ -25,7 +25,7 @@ async function inspectLandingPage(value: string) {
   }
   if (!response) throw new Error("landing_check_failed");
   const elapsedMs = Date.now() - started; const contentType = response.headers.get("content-type") ?? ""; let title = ""; let description = "";
-  if (contentType.includes("text/html")) { const body = (await response.text()).slice(0, 500_000); title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, "").trim().slice(0, 160) ?? ""; description = body.match(/<meta[^>]+name=["\x27]description["\x27][^>]+content=["\x27]([^"\x27]*)["\x27]/i)?.[1]?.trim().slice(0, 240) ?? ""; }
+  if (contentType.includes("text/html") && Number(response.headers.get("content-length") ?? 0) <= 1_000_000) { const body = (await response.text()).slice(0, 500_000); title = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g, "").trim().slice(0, 160) ?? ""; description = body.match(/<meta[^>]+name=["\x27]description["\x27][^>]+content=["\x27]([^"\x27]*)["\x27]/i)?.[1]?.trim().slice(0, 240) ?? ""; }
   const statusScore = response.ok ? 40 : 0; const latencyScore = elapsedMs <= 800 ? 30 : elapsedMs <= 1500 ? 20 : elapsedMs <= 3000 ? 10 : 0; const clarityScore = title && description ? 30 : title || description ? 15 : 0;
   return { score: statusScore + latencyScore + clarityScore, detail: "HTTP " + response.status + "; resposta em " + elapsedMs + "ms; título/meta descrição " + (title && description ? "presentes" : title || description ? "parciais" : "não observados") + "." };
 }
