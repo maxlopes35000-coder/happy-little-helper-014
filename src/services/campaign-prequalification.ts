@@ -37,7 +37,7 @@ export type LandingSignals = {
 export type DraftInput = {
   channel: Channel;
   objective?: string;
-  landingPageUrl?: string;
+  landingPageUrl: string;
   keywords: string[];
   headlines: string[];
   descriptions: string[];
