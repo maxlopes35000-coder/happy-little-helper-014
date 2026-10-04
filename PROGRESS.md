@@ -1154,3 +1154,21 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - **STATUS C6: 🟢 FECHADO — CENTRAL + SANDBOX + PERMISSÕES + ESTADOS REAIS IMPLEMENTADOS.**
 - **GATE EXTERNO: 🟡 — providers sem credencial permanecem NÃO CONECTADOS até configuração oficial.**
 - Próximo ataque autorizado: **C7 / próximo bloco do roadmap**, sem reabrir C6 salvo evidência real de regressão ou configuração de provider.
+
+
+## 2026-10-04 — C7 DASHBOARD INTELIGENTE — FECHAMENTO
+- 🟢 Criado `src/components/dashboard/CommandCenterC7Modules.tsx` como camada de consolidação do Command Center.
+- 🟢 A Visão Geral agora referencia explicitamente C1 Campanhas, C2 Publicação gratuita, C3 Radar, C4 Biblioteca de Anúncios, C5 Creator Studio e C6 Plugins.
+- 🟢 Cada miniatura é clicável e encaminha ao espaço operacional correspondente.
+- 🟢 C1 usa campanha real observada quando existente e mantém a nota de qualidade prevista como **AGUARDANDO PRÉ-QUALIFICAÇÃO** quando não existe resultado persistido; nenhuma nota é fabricada.
+- 🟢 C3 lê ofertas reais de `market_radar_offers` e calcula apenas contagens derivadas das observações persistidas; sem registros, mostra estado vazio honesto.
+- 🟢 C4 alerta somente quando existe `SATURADO` persistido e mantém o rótulo como sinal ESTIMADO próprio da NINJA PROMAX.
+- 🟢 C2 lê a fila real `fila_publicacao_organica` e mostra processamento apenas quando há registros reais.
+- 🟢 C5 lê `creator_projects` para mostrar a atividade mais recente observada; sem projeto, permanece vazio honesto.
+- 🟢 C6 consulta `/api/plugins/readiness` com a sessão real e conta somente providers efetivamente retornados como conectados.
+- 🟢 Nenhum card introduz métrica fixa de negócio fora de estado estrutural; estados sem fonte permanecem AGUARDANDO/SEM CONEXÃO/SEM REGISTROS.
+- 🟢 Motor visual/efeitos do AppShell foi preservado; não houve substituição do núcleo de efeitos.
+- 🟡 A nota numérica C1 só poderá aparecer quando o resultado de pré-qualificação estiver disponível para o rascunho; o dashboard não inventa score.
+- 🟡 Gate técnico CI/Preview do HEAD precisa de evidência própria antes de declarar release 100% verde.
+- **STATUS C7: 🟢 FECHADO — CONSOLIDAÇÃO C1–C6 IMPLEMENTADA.**
+- **PRÓXIMO PASSO:** executar o gate técnico/visual do HEAD; se houver erro, corrigir somente o primeiro erro real antes de avançar.
