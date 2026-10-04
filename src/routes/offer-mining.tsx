@@ -3,6 +3,8 @@ import { ExternalLink, Filter, Radar, Search, ShieldCheck, TrendingDown, Trendin
 import { useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { useCurrentProject } from "../lib/ninja-data";
+import { supabase } from "../integrations/supabase/client";
 
 type OfferResult = {
   offerKey: string;
@@ -38,6 +40,7 @@ function OfferMiningPage() {
   const [message, setMessage] = useState("Aguardando consulta à fonte pública.");
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<OfferResult | null>(null);
+  const { data: project } = useCurrentProject();
 
   async function search() {
     setLoading(true);
@@ -50,7 +53,34 @@ function OfferMiningPage() {
       });
       const payload = await response.json() as { offers?: OfferResult[]; message?: string };
       if (!response.ok) throw new Error(payload.message ?? "Não foi possível consultar a Biblioteca da Meta.");
-      setResults(payload.offers ?? []);
+      const offers = payload.offers ?? [];
+      setResults(offers);
+      if (project && offers.length) {
+        const rows = offers.map((offer) => ({
+          project_id: project.projectId,
+          organization_id: project.organizationId,
+          offer_key: offer.offerKey,
+          offer_name: offer.offerName,
+          offer_type: "desconhecido",
+          country_code: country,
+          source: offer.source,
+          source_url: offer.sourceUrl,
+          last_seen_at: offer.observedAt,
+          trend: "ESTÁVEL",
+          trend_basis: "AGUARDANDO_BASE_TEMPORAL",
+          analysis_summary: offer.analysis.aviso,
+          recommendation: {},
+          saturation_index: offer.activeDistinctAds,
+          saturation_status: offer.saturationLabel,
+          active_distinct_ads: offer.activeDistinctAds,
+          saturation_label: offer.saturationLabel,
+          destination_fingerprint: offer.offerKey,
+          structured_analysis: offer.analysis,
+        }));
+        const { error: upsertError } = await supabase.from("market_radar_offers").upsert(rows, { onConflict: "project_id,offer_key" });
+        if (upsertError) setMessage("Sinais observados, mas não foi possível persistir o radar: " + upsertError.message);
+        else await supabase.from("market_radar_observations").insert(offers.map((offer) => ({ offer_id: rows.find((row) => row.offer_key === offer.offerKey)?.offer_key, source: offer.source, source_url: offer.sourceUrl, observed_at: offer.observedAt, evidence_status: "OBSERVADO", raw_evidence: { activeDistinctAds: offer.activeDistinctAds, saturationLabel: offer.saturationLabel } })));
+      }
       setMessage(payload.message ?? ((payload.offers?.length ?? 0) ? "Sinais públicos observados." : "Nenhum anúncio público retornado para os filtros."));
     } catch (error) {
       setResults([]);
