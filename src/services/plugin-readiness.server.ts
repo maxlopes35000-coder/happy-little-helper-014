@@ -2,8 +2,8 @@ import { PLUGINS, type PluginCapability } from "@/config/plugins";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 export type PluginReadiness = {
   id:string; status:"connected"|"not_connected"|"error"|"soon"; source:"integration_connections"|"registry";
-  connectionId?:string; accountName?:string; grantedPermissions:PluginCapability[]; grantedScopes:string[];
-  lastError?:string; lastSyncAt?:string;
+  connectionId?:string; accountName?:string|undefined; grantedPermissions:PluginCapability[]; grantedScopes:string[];
+  lastError?:string|undefined; lastSyncAt?:string|undefined;
 };
 export async function getStoredPermissions(projectId:string,pluginId:string,fallback:readonly PluginCapability[]):Promise<PluginCapability[]>{
   const {data}=await supabaseAdmin.from("plugin_permissions").select("permissions").eq("project_id",projectId).eq("plugin_id",pluginId).maybeSingle();

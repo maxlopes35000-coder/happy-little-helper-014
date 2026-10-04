@@ -181,7 +181,7 @@ export async function runNinjaAutomationActions(
       };
     }
     try {
-      await adapter.execute(action, { workflowId: execution.workflowId, eventId: execution.eventId, safety });
+      await adapter.execute(action, { workflowId: execution.workflowId, eventId: execution.eventId });
       executedActions += 1;
     } catch (error) {
       return {

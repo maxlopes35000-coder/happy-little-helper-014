@@ -120,7 +120,7 @@ async function projectForUser(projectId: string, userId: string) {
   return data;
 }
 
-export async function enqueueOrganicPublication(input: { projectId:string; userId:string; via:OrganicVia; connectionId:string; payload:Record<string,unknown>; scheduledFor?:string }) {
+export async function enqueueOrganicPublication(input: { projectId:string; userId:string; via:OrganicVia; connectionId:string; payload:Record<string,unknown>; scheduledFor?:string|undefined }) {
   if (!ORGANIC_VIAS.includes(input.via)) throw new Error("via_invalida");
   const project = await projectForUser(input.projectId, input.userId);
   const scheduled = input.scheduledFor ? new Date(input.scheduledFor) : new Date();
@@ -140,12 +140,12 @@ export async function listOrganicQueue(projectId:string,userId:string) {
   await projectForUser(projectId,userId);
   const { data,error }=await db.from("fila_publicacao_organica").select("id,via_utilizada,status_atual,agendado_para,tentativas,log_erro,google_resource_id,ultima_atualizacao,created_at").eq("project_id",projectId).order("created_at",{ascending:false}).limit(100);
   if(error) throw new Error("fila_publicacao_read_failed");
-  return data ?? [];
+  return (Array.isArray(data) ? data : []) as Array<Record<string, unknown>>;
 }
 
 async function claimNext() {
   const { data,error }=await db.from("fila_publicacao_organica").select("id,project_id,via_utilizada,conta_conectada_id,payload_dados,tentativas").eq("status_atual","aguardando").lte("agendado_para",new Date().toISOString()).order("agendado_para",{ascending:true}).limit(1);
-  if(error || !data?.length) return null;
+  if(error || !Array.isArray(data) || !data.length) return null;
   const row=jsonRecord(data[0]);
   const next=await db.from("fila_publicacao_organica").update({status_atual:"processando",ultima_atualizacao:new Date().toISOString()}).eq("id",row.id).eq("status_atual","aguardando").select("*").maybeSingle();
   return next.data ?? null;

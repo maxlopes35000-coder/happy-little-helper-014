@@ -2,7 +2,7 @@ export type SaturationLabel = "BAIXA CONCORRÊNCIA" | "FAIXA SAUDÁVEL" | "SATUR
 
 export type SaturationConfig = { healthyMin: number; healthyMax: number };
 
-export function normalizeSaturationConfig(config?: Partial<SaturationConfig>): SaturationConfig {
+export function normalizeSaturationConfig(config?: { healthyMin?: number | undefined; healthyMax?: number | undefined }): SaturationConfig {
   const healthyMin = Math.max(1, Math.floor(Number(config?.healthyMin ?? 20)));
   const healthyMax = Math.max(healthyMin, Math.floor(Number(config?.healthyMax ?? 60)));
   return { healthyMin, healthyMax };
@@ -29,8 +29,8 @@ export function classifySaturation(activeDistinctAds: number | null, config?: Pa
 }
 
 export function buildOfferFingerprint(candidate: {
-  pageId?: string;
-  pageName?: string;
+  pageId?: string | undefined;
+  pageName?: string | undefined;
   creativeLinkCaptions: string[];
   creativeLinkTitles?: string[];
   destinationUrl?: string;
@@ -50,7 +50,7 @@ export function buildStructuredAdAnalysis(input: {
   creativeBodies: string[];
   captions: string[];
   platforms: string[];
-  deliveryStart?: string;
+  deliveryStart?: string | undefined;
 }) {
   const text = [...input.creativeBodies, ...input.captions].join(" ").toLowerCase();
   const hooks = [
