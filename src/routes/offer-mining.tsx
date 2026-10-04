@@ -37,6 +37,7 @@ function OfferMiningPage() {
   const [results, setResults] = useState<OfferResult[]>([]);
   const [message, setMessage] = useState("Aguardando consulta à fonte pública.");
   const [loading, setLoading] = useState(false);
+  const [selected, setSelected] = useState<OfferResult | null>(null);
 
   async function search() {
     setLoading(true);
@@ -86,13 +87,13 @@ function OfferMiningPage() {
     <div className="mt-6 rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-slate-400">{message}</div>
 
     <section className="mt-6 grid gap-4 lg:grid-cols-2">
-      {results.map((offer) => <OfferCard key={offer.offerKey} offer={offer}/>)}
+      {results.map((offer) => <OfferCard key={offer.offerKey} offer={offer} onAnalyze={setSelected}/>)}
     </section>
     {!loading && results.length === 0 ? <section className="mt-6 rounded-2xl border border-dashed border-white/10 p-10 text-center"><p className="text-sm text-slate-400">Nenhum dado real retornado.</p><p className="mt-2 text-xs text-slate-600">Sem autorização da fonte, o radar permanece vazio — sem demonstrações mascaradas como dados reais.</p></section> : null}
   </main></AppShell>;
 }
 
-function OfferCard({ offer }: { offer: OfferResult }) {
+function OfferCard({ offer, onAnalyze }: { offer: OfferResult; onAnalyze: (offer: OfferResult) => void }) {
   const saturated = offer.saturationLabel === "SATURADO";
   return <article className="rounded-2xl border border-white/10 bg-[#0D0F16] p-5">
     <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] tracking-[.16em] text-slate-500">{offer.source}</p><h3 className="mt-1 font-semibold text-white">{offer.offerName}</h3></div><span className={`rounded-full border px-3 py-1 text-[10px] ${saturated ? "border-orange-300/30 text-orange-200" : "border-cyan-300/20 text-cyan-200"}`}>{offer.saturationLabel}</span></div>
@@ -102,7 +103,29 @@ function OfferCard({ offer }: { offer: OfferResult }) {
     <div className="mt-4 rounded-xl border border-white/8 bg-black/20 p-4"><p className="text-xs font-semibold text-white">Análise de estrutura</p><div className="mt-3 space-y-2 text-xs text-slate-400"><p><b className="text-slate-200">Gatilhos:</b> {offer.analysis.gatilhos.join(", ")}</p><p><b className="text-slate-200">Formato:</b> {offer.analysis.formatoCriativo}</p><p><b className="text-slate-200">Oferta:</b> {offer.analysis.estruturaOferta}</p><p><b className="text-slate-200">Página:</b> {offer.analysis.estruturaPagina}</p></div><p className="mt-3 text-[10px] text-slate-500">{offer.analysis.aviso}</p></div>
     <div className="mt-4 flex flex-wrap gap-2">
       {offer.sourceUrl ? <a href={offer.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-white">Abrir anúncio público <ExternalLink size={12}/></a> : null}
-      <button onClick={() => window.location.assign("/creator")} className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-3 py-2 text-xs font-semibold text-white">Analisar estrutura → Ninja Creator Studio</button>
+      <button onClick={() => onAnalyze(offer)} className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-3 py-2 text-xs font-semibold text-white">Analisar estrutura</button>
     </div>
   </article>;
+}
+
+
+function StructureReport({ offer, onClose }: { offer: OfferResult; onClose: () => void }) {
+  return <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div className="max-h-[90vh] w-full max-w-3xl overflow-auto rounded-2xl border border-red-300/20 bg-[#08090D] p-6 shadow-2xl">
+      <div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[10px] tracking-[.18em] text-red-300">RELATÓRIO DE ANÁLISE</p><h2 className="mt-2 text-xl font-semibold text-white">{offer.offerName}</h2></div><button onClick={onClose} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400">Fechar</button></div>
+      <div className="mt-5 rounded-xl border border-amber-300/15 bg-amber-300/[.03] p-4 text-xs leading-5 text-amber-100">ESTIMATIVA NINJA — análise estrutural baseada em sinais públicos. Este relatório não disponibiliza o arquivo original do anúncio e não reproduz o texto da página de terceiros.</div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 text-sm text-slate-300">
+        <p><b className="text-white">Gatilhos:</b> {offer.analysis.gatilhos.join(", ")}</p>
+        <p><b className="text-white">Formato:</b> {offer.analysis.formatoCriativo}</p>
+        <p><b className="text-white">Oferta:</b> {offer.analysis.estruturaOferta}</p>
+        <p><b className="text-white">Página:</b> {offer.analysis.estruturaPagina}</p>
+        <p><b className="text-white">Entrega:</b> {offer.analysis.entrega}</p>
+        <p><b className="text-white">Saturação:</b> {offer.saturationLabel} — {offer.activeDistinctAds ?? "—"} anúncios ativos distintos</p>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button onClick={() => window.location.assign("/creator")} className="rounded-lg bg-red-500 px-4 py-3 text-xs font-semibold text-white">Criar original no Ninja Creator Studio</button>
+        {offer.sourceUrl ? <a href={offer.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-3 text-xs text-slate-300">Visualizar fonte pública <ExternalLink size={12}/></a> : null}
+      </div>
+    </div>
+  </div>;
 }
