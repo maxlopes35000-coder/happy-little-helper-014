@@ -4,6 +4,8 @@ on:
     paths:
       - "src/services/campaign-prequalification.ts"
       - "src/services/campaign-prequalification.test.ts"
+      - "src/services/campaign-landing-probe.server.ts"
+      - "src/services/campaign-landing-probe.test.ts"
       - "src/lib/campaign-prequal.functions.ts"
       - "src/routes/campaigns.tsx"
       - ".github/workflows/c1-prequalification.yml"
@@ -16,4 +18,4 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - run: bunx vitest run src/services/campaign-prequalification.test.ts
+      - run: bunx vitest run src/services/campaign-prequalification.test.ts src/services/campaign-landing-probe.test.ts
