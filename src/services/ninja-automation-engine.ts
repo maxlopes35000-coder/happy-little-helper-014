@@ -10,7 +10,7 @@ export type NinjaAutomationCondition =
 export type NinjaAutomationAction =
   | { type: "tag"; value: string }
   | { type: "notify"; value: string }
-  | { type: "move_stage"; value: string };
+  | { type: "move_stage"; value: string }\n  | { type: "send_message"; channel: "email" | "sms" | "whatsapp"; value: string }\n  | { type: "spend_money"; value: string };
 
 export type NinjaAutomationWait = {
   minutes: number;
@@ -134,7 +134,7 @@ export function executeNinjaAutomation(
 }
 
 
-export type NinjaAutomationRuntimeStatus = "pending" | "running" | "success" | "failed" | "retrying";
+export type NinjaAutomationRuntimeStatus = "pending" | "running" | "success" | "failed" | "retrying";\n\nexport type NinjaAutomationSafetyContext = { humanConfirmed?: boolean; consent?: { emailOptInAt?: string | null; smsOptInAt?: string | null; whatsappOptInAt?: string | null } };
 
 export type NinjaAutomationActionAdapter = {
   type: NinjaAutomationAction["type"];
@@ -177,7 +177,7 @@ export async function runNinjaAutomationActions(
       };
     }
     try {
-      await adapter.execute(action, { workflowId: execution.workflowId, eventId: execution.eventId });
+      await adapter.execute(action, { workflowId: execution.workflowId, eventId: execution.eventId, safety });
       executedActions += 1;
     } catch (error) {
       return {
