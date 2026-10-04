@@ -1111,3 +1111,29 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟡 Render final FFmpeg/server-side e publicação automática continuam dependentes dos serviços autorizados já existentes; este bloco não finge renderização/publicação.
 - **STATUS C5: 🟢 FECHADO — GATILHOS DE ATENÇÃO IMPLEMENTADOS.**
 - Próximo passo: aguardar validação visual/funcional do editor e então avançar para o próximo bloco autorizado do roadmap.
+
+
+## 2026-10-04 — C6 Central de Plugins / Integrações
+- Implementada a Central de Plugins em `/plugins`, exposta dentro do espaço Integrações.
+- Catálogo MVP: GitHub / Code, provedor de nuvem, OpenAI / ChatGPT API, Anthropic / Claude API, Meta Ads, Google Ads, Google Analytics, Search Console, Stripe e Mercado Pago.
+- Cada cubinho exibe estado, capacidades, conectar/desconectar quando há conexão real e painel de permissões granulares.
+- Criado `src/config/plugins.ts` como registro central dos plugins e permissões suportadas.
+- Criado `src/services/plugin-readiness.server.ts` para cruzar catálogo com `integration_connections`, sem inventar conexão, escopo ou sincronização.
+- Criado `src/services/plugin-sdk.ts` com contrato sandbox por plugin: manifest, connect, health, read, write, sync, disconnect e audit, incluindo bloqueio por permissão.
+- Criada `public.plugin_permissions` com RLS: leitura por membros da organização e alteração somente Owner/Admin/Manager.
+- Criadas APIs `/api/plugins/readiness` e `/api/plugins/permissions`.
+- OAuth GitHub / Code foi cadastrado no núcleo OAuth existente; o padrão inicial é mínimo e não concede automaticamente acesso amplo a repositórios. O fluxo continua dependente das credenciais oficiais do GitHub App no servidor.
+- OpenAI / ChatGPT API, Anthropic / Claude API e provedor de nuvem ficam catalogados como não conectados até seus fluxos próprios de credencial serem configurados; nenhum segredo ou conexão foi simulado.
+- Migração `0022_c6_plugin_permissions.sql` aplicada ao Supabase real; RLS e as três políticas esperadas foram verificadas.
+
+### Status C6
+- 🟢 Central visual + catálogo + cubinhos: implementados.
+- 🟢 Permissões granulares persistidas + RLS: implementadas.
+- 🟢 SDK/sandbox contratual: implementado.
+- 🟢 Reaproveitamento da central OAuth/conexões existente: implementado.
+- 🟡 GitHub / Code: OAuth cadastrado, mas depende de credenciais oficiais configuradas no servidor para conexão real.
+- 🟡 OpenAI / ChatGPT API, Anthropic / Claude API e provedor de nuvem: catálogo e arquitetura prontos; fluxo de credencial própria ainda pendente.
+- 🟢 Honestidade de estado: nenhuma conexão, métrica ou escopo fictício criado.
+
+### Próximo passo exato
+Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo de credencial própria de IA ou Cloud somente quando houver contrato/segredo oficial configurado; depois validar CI e Preview antes de marcar C6 totalmente verde.
