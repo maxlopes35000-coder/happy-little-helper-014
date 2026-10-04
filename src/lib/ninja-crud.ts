@@ -285,7 +285,7 @@ export function useCreateAutomationExecution(projectId?: string) {
     mutationFn: async (input: { workflow_id: string; event_id: string; status?: string; matched?: boolean; actions?: unknown[]; scheduled_for?: string | null; error?: string | null }) => {
       if (!projectId) throw new Error("project_required");
       const { data, error } = await supabase.from("crm_automation_runs" as never)
-        .insert({ project_id: projectId, ...input, status: input.status ?? "pending", matched: input.matched ?? false, actions: input.actions ?? [] } as never)
+        .insert({ project_id: projectId, workflow_id: input.workflow_id, event_id: input.event_id, status: input.status ?? "pending", scheduled_for: input.scheduled_for ?? null, result: { matched: input.matched ?? false, actions: input.actions ?? [], ...(input.error ? { error: input.error } : {}) } } as never)
         .select("id" as never).single();
       if (error) throw error;
       return data as unknown as { id: string };
