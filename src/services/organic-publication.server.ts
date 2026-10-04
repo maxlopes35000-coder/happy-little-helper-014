@@ -5,8 +5,18 @@ export const ORGANIC_VIAS = ["search_seo","merchant_shopping","youtube_video","m
 export type OrganicVia = typeof ORGANIC_VIAS[number];
 export type OrganicStatus = "aguardando"|"processando"|"sucesso"|"erro";
 
-type Db = typeof supabaseAdmin;
-
+type Query = PromiseLike<{ data: unknown; error: { message?: string } | null }> & {
+  eq: (column:string,value:unknown)=>Query;
+  lte: (column:string,value:unknown)=>Query;
+  order: (column:string,options?:{ascending?:boolean})=>Query;
+  limit: (value:number)=>Query;
+  select: (...args:unknown[])=>Query;
+  insert: (value:unknown)=>Query;
+  update: (value:unknown)=>Query;
+  maybeSingle: ()=>Promise<{data:Record<string,unknown>|null;error:{message?:string}|null}>;
+  single: ()=>Promise<{data:Record<string,unknown>|null;error:{message?:string}|null}>;
+};
+type Db = { from:(table:string)=>Query };
 const db = supabaseAdmin as unknown as Db;
 const MAX_ATTEMPTS = Math.max(1, Number(process.env.NINJA_ORGANIC_MAX_ATTEMPTS ?? 4));
 
