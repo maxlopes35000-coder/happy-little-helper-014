@@ -1061,3 +1061,25 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - **STATUS C3: 🟢 ESTRUTURA + MOTOR + UI + PERSISTÊNCIA FECHADOS.**
 - **EVIDÊNCIA EXTERNA:** 🟡 — nenhuma fonte externa está conectada/ingerida neste momento; o sistema permanece honestamente vazio até autorização/ingestão real.
 - Próximo bloco: **C4 — Offer Harvester / Ad Library**, que deverá alimentar observações reais e calcular a camada de saturação cruzada.
+
+
+## 2026-10-04 — C4 BIBLIOTECA DE ANÚNCIOS INTELIGENTE
+- Implementado o núcleo C4 em `src/services/meta-ad-library-intelligence.ts`.
+- Índice de saturação próprio da NINJA PROMAX: contagem de anúncios ativos distintos retornados pela Meta Ad Library para o mesmo fingerprint público de oferta/página.
+- Rótulos: **BAIXA CONCORRÊNCIA**, **FAIXA SAUDÁVEL** e **SATURADO**.
+- Faixa padrão configurável: **20–60**; a interface permite ajustar mínimo/máximo por projeto.
+- O índice é explicitamente marcado como **ESTIMADO**, não como métrica oficial da Meta.
+- Quando não há contagem verificável, o sistema usa **SEM BASE VERIFICÁVEL**, sem inventar número.
+- Criada persistência `market_radar_settings` e ampliadas `market_radar_offers` com contagem, rótulo, fingerprint e análise estruturada.
+- RLS/policies aplicadas no banco real; banco verificado.
+- `/api/offer-mining/search` consulta a API oficial quando existe autorização server-side. Sem autorização, retorna estado de espera e zero anúncios falsos.
+- A interface de mineração foi corrigida para não exibir o texto original do concorrente como material reutilizável.
+- Não existe botão de “Baixar criativo”; busca no repositório não encontrou botão/ação com esse objetivo.
+- **Analisar estrutura** agora abre relatório estrutural próprio, com gatilhos/formato/oferta/página/entrega/saturação, sem disponibilizar arquivo original ou copiar texto de página de terceiros.
+- Relatório possui CTA para criar um original no Ninja Creator Studio.
+- Resultados reais retornados pela Ad Library são persistidos no Radar e suas observações ficam disponíveis para o C3.
+- Testes unitários adicionados para classificação de saturação, faixa configurável, ausência de base e análise estrutural.
+- Security Advisor do banco continua mostrando somente alertas preexistentes fora do C4.
+- **STATUS C4: 🟢 IMPLEMENTAÇÃO DO MOTOR + UI + PERSISTÊNCIA + GUARDRAILS FECHADOS.**
+- **EVIDÊNCIA EXTERNA:** 🟡 — a conta/app da Meta Ad Library ainda não está autorizada neste ambiente; portanto nenhuma consulta real foi fingida. O fluxo está pronto para retornar dados reais quando a autorização existir.
+- Próximo bloco: **C5 — Ninja Creator Studio**.
