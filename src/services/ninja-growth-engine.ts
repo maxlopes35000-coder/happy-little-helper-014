@@ -42,17 +42,17 @@ export function getLeadFunnelStage(stage: string, stages: FunnelStage[]) {
 export type ExperimentVariantResult = { sampleSize: number; conversions: number };
 export function evaluateExperimentWinner(a: ExperimentVariantResult, b: ExperimentVariantResult, minSamplePerVariant = 100) {
   if (a.sampleSize < minSamplePerVariant || b.sampleSize < minSamplePerVariant) {
-    return { winner: null as const, reason: "amostra_insuficiente" as const };
+    return { winner: null, reason: "amostra_insuficiente" as const };
   }
-  if (a.sampleSize <= 0 || b.sampleSize <= 0) return { winner: null as const, reason: "amostra_insuficiente" as const };
+  if (a.sampleSize <= 0 || b.sampleSize <= 0) return { winner: null, reason: "amostra_insuficiente" as const };
   const rateA = a.conversions / a.sampleSize;
   const rateB = b.conversions / b.sampleSize;
   const pooled = (a.conversions + b.conversions) / (a.sampleSize + b.sampleSize);
   const se = Math.sqrt(Math.max(pooled * (1 - pooled) * (1 / a.sampleSize + 1 / b.sampleSize), 0));
-  if (se === 0) return { winner: null as const, reason: "sem_variacao_estatistica" as const };
+  if (se === 0) return { winner: null, reason: "sem_variacao_estatistica" as const };
   const z = Math.abs(rateA - rateB) / se;
   const significant = z >= 1.96;
-  if (!significant) return { winner: null as const, reason: "sem_significancia" as const };
+  if (!significant) return { winner: null, reason: "sem_significancia" as const };
   return { winner: rateA > rateB ? ("A" as const) : ("B" as const), reason: "diferenca_estatisticamente_significativa" as const };
 }
 

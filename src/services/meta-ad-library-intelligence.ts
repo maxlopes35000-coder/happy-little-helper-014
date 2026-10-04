@@ -60,7 +60,7 @@ export function buildStructuredAdAnalysis(input: {
     ["oferta", /desconto|oferta|grátis|gratuito|condição/],
     ["prova", /depoimento|cliente|resultado|caso|avalia/],
   ];
-  const detected = hooks.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
+  const detected = hooks.filter(([, pattern]) => pattern instanceof RegExp && pattern.test(text)).map(([name]) => name);
   return {
     gatilhos: detected.length ? detected : ["não inferido com segurança"],
     formatoCriativo: input.platforms.length > 1 ? "variações/distribuição multiplataforma observada" : "formato não determinado pela API",

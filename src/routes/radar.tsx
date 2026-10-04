@@ -42,7 +42,7 @@ function RadarPage() {
 
         <MarketGlobe opportunities={ranked} />
         <RadarDepthPanels opportunities={ranked} />
-        <RadarOfferTrendPanel projectId={project?.projectId} />
+        <RadarOfferTrendPanel {...(project?.projectId ? { projectId: project.projectId } : {})} />
 
         <section className="mt-6 rounded-2xl border border-red-300/10 bg-black/25 p-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">

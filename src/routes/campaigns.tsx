@@ -325,7 +325,7 @@ function CampaignsPage() {
             </section>
         </>
 
-        <OrganicPublicationPanel projectId={project.data?.projectId} />
+        <OrganicPublicationPanel {...(project.data?.projectId ? { projectId: project.data.projectId } : {})} />
 
         <p className="mt-6 text-center text-xs text-slate-600">Período selecionado: {period} • estado: dados observados ou aguardando fonte</p>
       </main>
