@@ -207,11 +207,11 @@ export function useAutomationWorkflows(projectId?: string) {
     enabled: Boolean(projectId),
     queryKey: ["automation-workflows", projectId],
     queryFn: async (): Promise<AutomationWorkflowRow[]> => {
-      const { data, error } = await supabase.from("automation_workflows" as never)
-        .select("id, project_id, name, enabled, trigger, conditions, wait_minutes, actions, created_at, updated_at" as never)
+      const { data, error } = await supabase.from("crm_automation_workflows" as never)
+        .select("id, project_id, name, enabled, trigger, conditions, wait_seconds, actions, requires_human_confirmation, confirmation_scope, channel, consent_required, created_at, updated_at" as never)
         .eq("project_id", projectId!).order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
-      return (data ?? []) as unknown as AutomationWorkflowRow[];
+      return (data ?? []).map((row) => { const r = row as unknown as Record<string, unknown>; return { ...r, wait_minutes: Math.floor(Number(r.wait_seconds ?? 0) / 60) } as unknown as AutomationWorkflowRow; });
     },
   });
 }
@@ -222,8 +222,8 @@ export function useCreateAutomationWorkflow(projectId?: string) {
     mutationFn: async (input: { name: string; enabled?: boolean; trigger: unknown; conditions?: unknown[]; wait_minutes?: number; actions: unknown[] }) => {
       if (!projectId) throw new Error("project_required");
       if (!input.name.trim() || input.actions.length === 0) throw new Error("invalid_workflow");
-      const { data, error } = await supabase.from("automation_workflows" as never)
-        .insert({ project_id: projectId, name: input.name.trim(), enabled: input.enabled ?? true, trigger: input.trigger, conditions: input.conditions ?? [], wait_minutes: Math.max(0, Math.min(525600, Math.trunc(input.wait_minutes ?? 0))), actions: input.actions } as never)
+      const { data, error } = await supabase.from("crm_automation_workflows" as never)
+        .insert({ project_id: projectId, name: input.name.trim(), enabled: input.enabled ?? true, trigger: input.trigger, conditions: input.conditions ?? [], wait_seconds: Math.max(0, Math.min(31536000, Math.trunc((input.wait_minutes ?? 0) * 60))), actions: input.actions } as never)
         .select("id" as never).single();
       if (error) throw error;
       return data as unknown as { id: string };
@@ -239,8 +239,8 @@ export function useUpdateAutomationWorkflow(projectId?: string) {
       if (!projectId) throw new Error("project_required");
       const { id, ...patch } = input;
       if (patch.name !== undefined && !patch.name.trim()) throw new Error("invalid_workflow_name");
-      const normalized = { ...patch, ...(patch.wait_minutes === undefined ? {} : { wait_minutes: Math.max(0, Math.min(525600, Math.trunc(patch.wait_minutes))) }) };
-      const { error } = await supabase.from("automation_workflows" as never).update(normalized as never).eq("id", id).eq("project_id", projectId);
+      const normalized = { ...patch, ...(patch.wait_minutes === undefined ? {} : { wait_seconds: Math.max(0, Math.min(31536000, Math.trunc(patch.wait_minutes * 60))) }) }; delete (normalized as { wait_minutes?: unknown }).wait_minutes;
+      const { error } = await supabase.from("crm_automation_workflows" as never).update(normalized as never).eq("id", id).eq("project_id", projectId);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -252,7 +252,7 @@ export function useDeleteAutomationWorkflow(projectId?: string) {
   return useMutation({
     mutationFn: async (id: string) => {
       if (!projectId) throw new Error("project_required");
-      const { error } = await supabase.from("automation_workflows" as never).delete().eq("id", id).eq("project_id", projectId);
+      const { error } = await supabase.from("crm_automation_workflows" as never).delete().eq("id", id).eq("project_id", projectId);
       if (error) throw error;
     },
     onSuccess: invalidate,
@@ -270,11 +270,11 @@ export function useAutomationExecutions(projectId?: string) {
     enabled: Boolean(projectId),
     queryKey: ["automation-executions", projectId],
     queryFn: async (): Promise<AutomationExecutionRow[]> => {
-      const { data, error } = await supabase.from("automation_executions" as never)
-        .select("id, workflow_id, event_id, status, matched, actions, scheduled_for, started_at, finished_at, error, created_at" as never)
+      const { data, error } = await supabase.from("crm_automation_runs" as never)
+        .select("id, workflow_id, event_id, status, scheduled_for, executed_at, result, created_at" as never)
         .eq("project_id", projectId!).order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
-      return (data ?? []) as unknown as AutomationExecutionRow[];
+      return (data ?? []).map((row) => { const r = row as unknown as Record<string, unknown>; const result = (r.result && typeof r.result === "object" ? r.result : {}) as Record<string, unknown>; return { ...r, matched: Boolean(result.matched), actions: Array.isArray(result.actions) ? result.actions : [], started_at: null, finished_at: r.executed_at ?? null, error: typeof result.error === "string" ? result.error : null } as unknown as AutomationExecutionRow; });
     },
   });
 }
@@ -284,7 +284,7 @@ export function useCreateAutomationExecution(projectId?: string) {
   return useMutation({
     mutationFn: async (input: { workflow_id: string; event_id: string; status?: string; matched?: boolean; actions?: unknown[]; scheduled_for?: string | null; error?: string | null }) => {
       if (!projectId) throw new Error("project_required");
-      const { data, error } = await supabase.from("automation_executions" as never)
+      const { data, error } = await supabase.from("crm_automation_runs" as never)
         .insert({ project_id: projectId, ...input, status: input.status ?? "pending", matched: input.matched ?? false, actions: input.actions ?? [] } as never)
         .select("id" as never).single();
       if (error) throw error;
