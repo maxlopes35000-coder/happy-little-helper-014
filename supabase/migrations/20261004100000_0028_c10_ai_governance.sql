@@ -39,3 +39,7 @@ create policy c10_governance_manage on public.ninja_ai_governance for insert to 
 create policy c10_governance_update on public.ninja_ai_governance for update to authenticated using(exists(select 1 from public.projects p join public.organization_members m on m.organization_id=p.organization_id where p.id=project_id and m.user_id=auth.uid() and m.role=any(array['Owner','Admin']::public.app_role[]))) with check(exists(select 1 from public.projects p join public.organization_members m on m.organization_id=p.organization_id where p.id=project_id and m.user_id=auth.uid() and m.role=any(array['Owner','Admin']::public.app_role[])));
 drop policy if exists c10_autopilot_insert on public.ninja_autopilot_audit;
 create policy c10_autopilot_insert on public.ninja_autopilot_audit for insert to authenticated with check(public.can_access_project(project_id) and authorized_by=auth.uid());
+drop policy if exists c10_ai_audit_insert on public.ninja_ai_audit;
+create policy c10_ai_audit_insert on public.ninja_ai_audit for insert to authenticated with check(public.can_access_project(project_id) and (user_id is null or user_id=auth.uid()));
+drop policy if exists c10_ai_audit_select on public.ninja_ai_audit;
+create policy c10_ai_audit_select on public.ninja_ai_audit for select to authenticated using(public.can_access_project(project_id));
