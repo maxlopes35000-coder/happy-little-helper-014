@@ -8,6 +8,10 @@
     {
       "path": "/api/integrations/refresh",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/organic-publication/worker",
+      "schedule": "*/5 * * * *"
     }
   ]
 }
