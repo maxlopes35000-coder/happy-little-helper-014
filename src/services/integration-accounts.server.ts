@@ -7,7 +7,8 @@ export type OAuthProviderId =
   | "google-analytics"
   | "search-console"
   | "google-organic"
-  | "tiktok-ads";
+  | "tiktok-ads"
+  | "github-code";
 
 export type OAuthConnectionStatus = "pending" | "connected" | "expired" | "revoked" | "error";
 
@@ -91,6 +92,17 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
     ],
     scopeSeparator: " ",
     supportsRefresh: true,
+    pkce: false,
+  },
+  "github-code": {
+    id: "github-code",
+    clientIdEnv: "GITHUB_OAUTH_CLIENT_ID",
+    clientSecretEnv: "GITHUB_OAUTH_CLIENT_SECRET",
+    authorizationEndpoint: "https://github.com/login/oauth/authorize",
+    tokenEndpoint: "https://github.com/login/oauth/access_token",
+    defaultScopes: ["read:user", "repo"],
+    scopeSeparator: " ",
+    supportsRefresh: false,
     pkce: false,
   },
   "tiktok-ads": {
