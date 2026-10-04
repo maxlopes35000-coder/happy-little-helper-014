@@ -11,7 +11,7 @@
     },
     {
       "path": "/api/organic-publication/worker",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 3 * * *"
     }
   ]
 }
