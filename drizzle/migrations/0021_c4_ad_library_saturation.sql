@@ -23,3 +23,7 @@ create policy market_radar_settings_member_update on public.market_radar_setting
   using (exists (select 1 from public.organization_members om where om.organization_id = market_radar_settings.organization_id and om.user_id = auth.uid()))
   with check (exists (select 1 from public.organization_members om where om.organization_id = market_radar_settings.organization_id and om.user_id = auth.uid()));
 grant select, update on public.market_radar_settings to authenticated;
+
+drop policy if exists market_radar_settings_member_insert on public.market_radar_settings;
+create policy market_radar_settings_member_insert on public.market_radar_settings for insert to authenticated
+  with check (exists (select 1 from public.organization_members om where om.organization_id = market_radar_settings.organization_id and om.user_id = auth.uid()));
