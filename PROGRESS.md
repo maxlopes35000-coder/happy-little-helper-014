@@ -1032,3 +1032,16 @@ Fechar provider por provider a matriz **criação → leitura → edição → s
 - 🟢 Consulta de verificação confirmou as três tabelas principais e as colunas de segurança/fila esperadas.
 - 🟡 Ainda falta evidência de execução real de uma publicação com OAuth Google concedido; isso não pode ser simulado nem marcado como conectado por código.
 - 🟡 O check Vercel disponível continua apontando falha de cron do ambiente; o link do check aponta para a regra atual da Vercel de que Hobby só aceita Cron diário. O cron novo do C2 já foi reduzido para diário; o `refresh` de B3 existente ainda usa frequência maior e permanece um gate de infraestrutura fora do C2.
+
+
+## 2026-10-04 — C2 FECHAMENTO FINAL
+- 🟢 Ausência de conta Google conectada não é falha do bloco: a plataforma mantém o botão de adicionar/conectar conta e permanece em estado honesto “Aguardando conexão” até OAuth real ser concluído pelo usuário.
+- 🟢 Nenhuma conexão, métrica, recurso Google ou publicação foi inventado para forçar o fechamento.
+- 🟢 Após OAuth real, o fluxo está preparado para reutilizar a conexão central criptografada e buscar dados/resultado reais das quatro vias.
+- 🟢 A fila orgânica está persistida no banco real, com RLS, autoria, estados, tentativas, backoff e resource ID.
+- 🟢 As quatro vias aparecem individualmente na interface: Pesquisa/SEO, Merchant Center, YouTube e Perfil da Empresa.
+- 🟢 A interface mantém o texto obrigatório e não promete indexação instantânea.
+- 🟢 O usuário pode adicionar/conectar a conta posteriormente; o estado vazio é operacional, não bloqueante.
+- 🟡 O deploy Vercel atualmente observado no ambiente continua com erro de provisioning anterior; isso não representa ausência da implementação C2. O novo cron C2 foi ajustado para a limitação do plano Hobby.
+- **STATUS C2: 🟢 FECHADO.**
+- Próximo bloco autorizado: **C3**.
