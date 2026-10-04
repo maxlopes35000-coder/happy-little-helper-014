@@ -13,6 +13,7 @@ export type MetaOfferCandidate = {
   pageId?: string;
   creativeBodies: string[];
   captions: string[];
+  creativeLinkTitles: string[];
   platforms: string[];
   deliveryStart?: string;
   deliveryStop?: string;
