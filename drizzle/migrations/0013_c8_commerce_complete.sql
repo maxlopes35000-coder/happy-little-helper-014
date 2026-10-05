@@ -312,7 +312,7 @@ revoke all on function private.commerce_audit(uuid,text,uuid,text,text,jsonb) fr
 create or replace function private.physical_skus_guard() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if tg_op = 'UPDATE' and new.stock_on_hand <> old.stock_on_hand and current_setting('ninja.stock_rpc', true) is distinct from 'on'
-     and auth.role() = 'authenticated' then
+     and current_user = 'authenticated' then
     raise exception 'stock_changes_require_rpc';
   end if;
   new.updated_at := now();
@@ -415,7 +415,7 @@ create or replace function public.commerce_promote_affiliate_commissions(_projec
 returns integer language plpgsql security definer set search_path = public as $$
 declare n integer;
 begin
-  if auth.role() <> 'service_role' and not private.can_manage_project(_project) then raise exception 'forbidden'; end if;
+  if current_user <> 'service_role' and not private.can_manage_project(_project) then raise exception 'forbidden'; end if;
   with promoted as (
     update public.affiliate_conversions c set status = 'approved', approved_at = now()
     from public.orders o
@@ -424,7 +424,7 @@ begin
       and o.payment_status = 'paid' and o.status not in ('refunded','cancelled')
     returning c.id
   ) select count(*) into n from promoted;
-  perform private.commerce_audit(_project, 'affiliate_conversion', null, 'promote_batch', case when auth.role()='service_role' then 'server_function' else 'manager_rpc' end, jsonb_build_object('promoted', n));
+  perform private.commerce_audit(_project, 'affiliate_conversion', null, 'promote_batch', case when current_user='service_role' then 'server_function' else 'manager_rpc' end, jsonb_build_object('promoted', n));
   return n;
 end $$;
 create or replace function public.commerce_mark_commission_paid(_conversion uuid, _payout_reference text)
