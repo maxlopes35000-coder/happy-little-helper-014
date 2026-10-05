@@ -1274,3 +1274,13 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - Nenhuma conexão externa ou métrica foi inventada; nenhum dado fictício foi criado.
 - Status C4 nesta rodada: 🟡 — código ajustado; CI/preview e ingestão ponta a ponta ainda precisam de evidência.
 - Próximo passo exato: executar o gate real e, se passar, fechar identidade/deduplicação e ingestão ponta a ponta; se falhar, corrigir somente a primeira causa real.
+
+## 2026-10-04 — C5 NINJA CREATOR STUDIO — REVALIDAÇÃO DOS GATILHOS
+- 🟢 Revalidado contra o requisito do bloco e contra o blueprint disponível no Library: painel lateral ao editor/timeline, quatro checagens, aplicação por clique e dispensa individual.
+- 🟢 Corrigido falso positivo de hook: o motor agora exige sinal observável no primeiro trecho de até 3s; mídia simplesmente importada não é tratada como hook.
+- 🟢 Corrigido CTA: o editor agora separa “CTA configurado” de “CTA próximo do fim”, e a sugestão pode marcar ambos explicitamente.
+- 🟢 Mantida a regra de não promessa: nenhuma checagem afirma viralização, retenção garantida, visualizações garantidas ou resultado garantido.
+- 🟢 Testes atualizados para o novo sinal explícito de posição do CTA.
+- 🟡 Não existe workflow GitHub configurado para este repositório e o ambiente atual não conseguiu executar clone/rede; portanto CI/Build/Preview não foram inventados como evidência.
+- **STATUS C5: 🟢 IMPLEMENTAÇÃO DO BLOCO FECHADA; GATE EXTERNO 🟡 — validação CI/Preview permanece pendente.**
+- Próximo bloco autorizado: seguir para o próximo C somente após o usuário considerar o gate externo aceitável; não reabrir C5 sem nova evidência/bug.
