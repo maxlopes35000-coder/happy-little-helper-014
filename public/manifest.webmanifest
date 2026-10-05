@@ -1,0 +1,17 @@
+{
+  "name": "NINJA PROMAX — Centro de Comando",
+  "short_name": "NINJA PROMAX",
+  "description": "Centro de comando operacional para negócios digitais.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050508",
+  "theme_color": "#FF0033",
+  "icons": [
+    { "src": "/pwa/icon.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/pwa/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
