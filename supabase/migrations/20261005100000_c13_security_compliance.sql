@@ -31,3 +31,27 @@ revoke all on function public.ninja_list_user_sessions(uuid) from public,anon,au
 revoke all on function public.ninja_revoke_user_session(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.ninja_list_user_sessions(uuid) to service_role;
 grant execute on function public.ninja_revoke_user_session(uuid,uuid) to service_role;
+
+create or replace function public.ninja_flag_refund_fraud()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public
+as $$
+declare refund_count integer; distinct_buyers integer; fingerprint text;
+begin
+ if lower(coalesce(new.status,new.payment_status,'')) not in ('refunded','refund') then return new; end if;
+ select count(*) into refund_count from public.orders where project_id=new.project_id and customer_id=new.customer_id and lower(coalesce(status,payment_status,'')) in ('refunded','refund');
+ if refund_count >= 2 then
+   fingerprint:=encode(digest(coalesce(new.customer_id::text,''),'sha256'),'hex');
+   insert into public.ninja_fraud_alerts(project_id,buyer_fingerprint,reason_code,evidence,severity,status) values(new.project_id,fingerprint,'REPEATED_REFUNDS',jsonb_build_object('observed_refund_count',refund_count,'source','orders'),'medium','review_required');
+ end if;
+ if new.session_id is not null then
+   select count(distinct customer_id) into distinct_buyers from public.orders where project_id=new.project_id and session_id=new.session_id and customer_id is not null;
+   if distinct_buyers >= 3 then
+     fingerprint:=encode(digest(new.session_id::text,'sha256'),'hex');
+     insert into public.ninja_fraud_alerts(project_id,buyer_fingerprint,reason_code,evidence,severity,status) values(new.project_id,fingerprint,'MULTIPLE_BUYERS_SAME_SESSION',jsonb_build_object('observed_distinct_buyers',distinct_buyers,'source','orders'),'high','review_required');
+   end if;
+ end if;
+ return new;
+end $$;
+revoke all on function public.ninja_flag_refund_fraud() from public,anon,authenticated;
+drop trigger if exists ninja_flag_refund_fraud on public.orders;
+create trigger ninja_flag_refund_fraud after insert or update of status,payment_status,session_id,customer_id on public.orders for each row execute function public.ninja_flag_refund_fraud();
