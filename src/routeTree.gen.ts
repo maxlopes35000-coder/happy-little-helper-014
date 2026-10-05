@@ -52,6 +52,7 @@ import { Route as ApiAdsStatusRouteImport } from './routes/api/ads/status'
 import { Route as ApiAdsSyncRouteImport } from './routes/api/ads/sync'
 import { Route as ApiCheckoutOrderRouteImport } from './routes/api/checkout/order'
 import { Route as ApiCheckoutPaymentRouteImport } from './routes/api/checkout/payment'
+import { Route as ApiCommerceStockRouteImport } from './routes/api/commerce/stock'
 import { Route as ApiCronAdsControlRouteImport } from './routes/api/cron/ads-control'
 import { Route as ApiIntegrationsAuditRouteImport } from './routes/api/integrations/audit'
 import { Route as ApiIntegrationsConnectionsRouteImport } from './routes/api/integrations/connections'
@@ -284,6 +285,11 @@ const ApiCheckoutOrderRoute = ApiCheckoutOrderRouteImport.update({
 const ApiCheckoutPaymentRoute = ApiCheckoutPaymentRouteImport.update({
   id: '/api/checkout/payment',
   path: '/api/checkout/payment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCommerceStockRoute = ApiCommerceStockRouteImport.update({
+  id: '/api/commerce/stock',
+  path: '/api/commerce/stock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCronAdsControlRoute = ApiCronAdsControlRouteImport.update({
@@ -807,6 +813,7 @@ export interface RootRouteChildren {
   ApiAdsSyncRoute: typeof ApiAdsSyncRoute
   ApiCheckoutOrderRoute: typeof ApiCheckoutOrderRoute
   ApiCheckoutPaymentRoute: typeof ApiCheckoutPaymentRoute
+  ApiCommerceStockRoute: typeof ApiCommerceStockRoute
   ApiCronAdsControlRoute: typeof ApiCronAdsControlRoute
   ApiIntegrationsAuditRoute: typeof ApiIntegrationsAuditRoute
   ApiIntegrationsConnectionsRoute: typeof ApiIntegrationsConnectionsRoute
@@ -1130,6 +1137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCheckoutPaymentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/commerce/stock': {
+      id: '/api/commerce/stock'
+      path: '/api/commerce/stock'
+      fullPath: '/api/commerce/stock'
+      preLoaderRoute: typeof ApiCommerceStockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/ads-control': {
       id: '/api/cron/ads-control'
       path: '/api/cron/ads-control'
@@ -1316,6 +1330,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdsSyncRoute: ApiAdsSyncRoute,
   ApiCheckoutOrderRoute: ApiCheckoutOrderRoute,
   ApiCheckoutPaymentRoute: ApiCheckoutPaymentRoute,
+  ApiCommerceStockRoute: ApiCommerceStockRoute,
   ApiCronAdsControlRoute: ApiCronAdsControlRoute,
   ApiIntegrationsAuditRoute: ApiIntegrationsAuditRoute,
   ApiIntegrationsConnectionsRoute: ApiIntegrationsConnectionsRoute,
