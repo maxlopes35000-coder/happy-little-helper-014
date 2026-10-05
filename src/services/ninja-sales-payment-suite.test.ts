@@ -8,8 +8,8 @@ import {
 } from "./ninja-sales-payment-suite";
 
 describe("ninja sales/payment suite", () => {
-  it("routes Brazil to Mercado Pago with PIX, boleto and card", () => {
-    expect(resolveSalesCheckoutRoute({ countryCode: "br" })).toMatchObject({
+  it("routes persisted BRL to Mercado Pago with PIX, boleto and card", () => {
+    expect(resolveSalesCheckoutRoute({ countryCode: "br", currency: "BRL" })).toMatchObject({
       provider: "mercado_pago",
       currency: "BRL",
       methods: ["pix", "boleto", "card"],
@@ -48,4 +48,9 @@ describe("ninja sales/payment suite", () => {
     expect(validatePostCheckoutStep("upsell", 1, "offer-a", "offer-b")).toEqual([]);
     expect(validatePostCheckoutStep("upsell", 0, "offer-a", "offer-a")).toContain("invalid_target_offer");
   });
+});
+
+
+it("fails closed when currency is missing", () => {
+  expect(() => resolveSalesCheckoutRoute({ countryCode: "BR" })).toThrow("currency_required");
 });
