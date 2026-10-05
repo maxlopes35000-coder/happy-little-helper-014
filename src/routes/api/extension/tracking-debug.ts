@@ -31,7 +31,7 @@ async function handler({ request }: { request: Request }) {
 
     const { data: events, error: eventError } = await supabaseAdmin
       .from("tracking_events")
-      .select("id,event_name,event_id,created_at,url,utm_source,utm_medium,utm_campaign,click_id,conversion_id,value_cents")
+      .select("id,event_name,event_id,created_at,url,utm_source,utm_medium,utm_campaign,value_cents")
       .in("project_id", projectIds)
       .eq("url", parsed.toString())
       .order("created_at", { ascending: false })
@@ -56,6 +56,6 @@ async function handler({ request }: { request: Request }) {
   }
 }
 
-export const Route = createFileRoute("/api/extension/tracking-debug")({
+export const Route = createFileRoute("/api/extension/tracking-debug" as never)({
   server: { handlers: { POST: handler } },
 });
