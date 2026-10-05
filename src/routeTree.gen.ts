@@ -1,19 +1,4 @@
 /
-const ApiExtensionAnalyzeRoute = ApiExtensionAnalyzeRouteImport.update({
-  id: '/api/extension/analyze',
-  path: '/api/extension/analyze',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiExtensionTrackingDebugRoute = ApiExtensionTrackingDebugRouteImport.update({
-  id: '/api/extension/tracking-debug',
-  path: '/api/extension/tracking-debug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExtensionReportRoute = ExtensionReportRouteImport.update({
-  id: '/extension-report',
-  path: '/extension-report',
-  getParentRoute: () => rootRouteImport,
-} as any)
 * eslint-disable */
 
 // @ts-nocheck
@@ -412,6 +397,22 @@ const ApiIntegrationsOauthStartRoute =
     path: '/api/integrations/oauth/start',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiExtensionAnalyzeRoute = ApiExtensionAnalyzeRouteImport.update({
+  id: '/api/extension/analyze',
+  path: '/api/extension/analyze',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiExtensionTrackingDebugRoute = ApiExtensionTrackingDebugRouteImport.update({
+  id: '/api/extension/tracking-debug',
+  path: '/api/extension/tracking-debug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtensionReportRoute = ExtensionReportRouteImport.update({
+  id: '/extension-report',
+  path: '/extension-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -474,6 +475,9 @@ export interface FileRoutesByFullPath {
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
+  '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
+  '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
+  '/extension-report': typeof ExtensionReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -536,6 +540,9 @@ export interface FileRoutesByTo {
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
+  '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
+  '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
+  '/extension-report': typeof ExtensionReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1298,6 +1305,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsOauthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/extension/analyze': {
+      id: '/api/extension/analyze'
+      path: '/api/extension/analyze'
+      fullPath: '/api/extension/analyze'
+      preLoaderRoute: typeof ApiExtensionAnalyzeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/extension/tracking-debug': {
+      id: '/api/extension/tracking-debug'
+      path: '/api/extension/tracking-debug'
+      fullPath: '/api/extension/tracking-debug'
+      preLoaderRoute: typeof ApiExtensionTrackingDebugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extension-report': {
+      id: '/extension-report'
+      path: '/extension-report'
+      fullPath: '/extension-report'
+      preLoaderRoute: typeof ExtensionReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1393,25 +1421,4 @@ declare module '@tanstack/react-start' {
     router: Awaited<ReturnType<typeof getRouter>>
     config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
-}    '/api/extension/analyze': {
-      id: '/api/extension/analyze'
-      path: '/api/extension/analyze'
-      fullPath: '/api/extension/analyze'
-      preLoaderRoute: typeof ApiExtensionAnalyzeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/extension/tracking-debug': {
-      id: '/api/extension/tracking-debug'
-      path: '/api/extension/tracking-debug'
-      fullPath: '/api/extension/tracking-debug'
-      preLoaderRoute: typeof ApiExtensionTrackingDebugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/extension-report': {
-      id: '/extension-report'
-      path: '/extension-report'
-      fullPath: '/extension-report'
-      preLoaderRoute: typeof ExtensionReportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-
+}
