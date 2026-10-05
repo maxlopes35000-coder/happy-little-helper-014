@@ -1261,3 +1261,14 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Não houve teste de pagamento real com credencial/sandbox neste ambiente; não vou inventar E2E. O código está preparado para reconciliação real quando provider e secrets oficiais estiverem configurados.
 - **STATUS C3: 🟡 FECHAMENTO FUNCIONAL IMPLEMENTADO + SEGURANÇA/RECONCILIAÇÃO ENDURECIDAS; CI/E2E/Preview AINDA SEM EVIDÊNCIA.**
 - **Próxima etapa liberada após o gate técnico:** C4 — Tracking.
+
+
+## C4 — Tracking — rodada atual 2026-10-04
+- Reencaixado o trabalho atual conforme `docs/C1_C16_MASTER_ROADMAP_CORRIGIDO.md`: C4 é Tracking oficial; trabalho histórico foi preservado.
+- Fechado o primeiro gap estrutural de ingestão: `src/lib/ninja-track.ts` agora normaliza eventos para o contrato real de `tracking_events`, persiste UTMs em colunas estruturadas e extrai click_id/conversion_id/moeda suportada.
+- Eventos fora da lista não são tratados como métricas fictícias: entram como `custom_event` com o nome original preservado em `properties.original_event_name`.
+- Adicionada cobertura unitária em `src/services/ninja-track-engine.test.ts` para a normalização.
+- Criado `docs/C4_TRACKING.md` com o estado e os gates.
+- Nenhuma conexão externa ou métrica foi inventada; nenhum dado fictício foi criado.
+- Status C4 nesta rodada: 🟡 — código ajustado; CI/preview e ingestão ponta a ponta ainda precisam de evidência.
+- Próximo passo exato: executar o gate real e, se passar, fechar identidade/deduplicação e ingestão ponta a ponta; se falhar, corrigir somente a primeira causa real.
