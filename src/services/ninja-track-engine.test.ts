@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createNinjaTrackSignal, extractNinjaUtm } from "./ninja-track-engine";
+import { normalizeTrackingEventName } from "../lib/ninja-track";
 
 describe("Ninja Track Engine", () => {
   it("extracts first-party UTM parameters", () => {
@@ -9,8 +10,9 @@ describe("Ninja Track Engine", () => {
   });
 
   it("normalizes standard event names to the database contract", () => {
-    expect(("PageView" as string).toLowerCase()).toBe("pageview");
-    expect(["page_view", "landing_view", "lead", "checkout_start", "purchase"]).toContain("purchase");
+    expect(normalizeTrackingEventName("PageView")).toBe("page_view");
+    expect(normalizeTrackingEventName("InitiateCheckout")).toBe("checkout_start");
+    expect(normalizeTrackingEventName("custom_business_event")).toBe("custom_event");
   });
 
   it("creates a validated tracking signal without fabricating attribution", () => {
