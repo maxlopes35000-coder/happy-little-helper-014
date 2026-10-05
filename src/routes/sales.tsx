@@ -3,6 +3,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 import { SalesCommandCenter } from "../components/sales/SalesCommandCenter";
+import { CommerceC8Panel } from "../components/sales/CommerceC8Panel";
 
 export const Route = createFileRoute("/sales")({ component: SalesPage });
 
@@ -16,7 +17,7 @@ function SalesPage() {
           title="Vendas e Pagamento"
           description="Command Center comercial para checkout, pedidos, clientes, recorrência, afiliados, ofertas, recuperação e pagamentos globais."
         />
-        {project.data?.projectId ? <SalesCommandCenter projectId={project.data.projectId} /> : <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">Selecione ou configure um projeto para abrir o centro de vendas.</div>}
+        {project.data?.projectId ? <><SalesCommandCenter projectId={project.data.projectId} /><CommerceC8Panel projectId={project.data.projectId} /></> : <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-sm text-slate-500">Selecione ou configure um projeto para abrir o centro de vendas.</div>}
       </main>
     </AppShell>
   );
