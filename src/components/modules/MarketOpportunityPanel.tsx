@@ -1,5 +1,5 @@
 import { ExternalLink, Flame, FileText, GraduationCap, MapPin, Sparkles } from "lucide-react";
-import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
+import { formatDateTimeLocalized } from "@/i18n/runtime";
 import type { MarketOpportunity } from "../../services/ninja-market-opportunity";
 import { buildProductAngles } from "../../services/ninja-market-opportunity";
 
