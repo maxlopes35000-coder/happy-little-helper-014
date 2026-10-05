@@ -2,7 +2,10 @@ name: C10 Governance Gate
 
 on:
   push:
+    branches:
+      - main
     paths:
+      - ".github/workflows/c10-gate.yml"
       - "src/services/ninja-governance.ts"
       - "src/services/ninja-governance.test.ts"
       - "src/services/ninja-automation-engine.ts"
@@ -14,6 +17,7 @@ on:
       - "PROGRESS.md"
   pull_request:
     paths:
+      - ".github/workflows/c10-gate.yml"
       - "src/services/ninja-governance.ts"
       - "src/services/ninja-governance.test.ts"
       - "src/services/ninja-automation-engine.ts"
@@ -21,10 +25,20 @@ on:
       - "src/routes/intelligence.tsx"
       - "src/lib/ninja-data.ts"
       - "supabase/migrations/*c10*"
+      - "docs/C10_NINJA_SCORE_GOVERNANCA_IA.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c10-governance-gate-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
