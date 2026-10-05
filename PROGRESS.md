@@ -1405,3 +1405,22 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟢 Corrected CommerceC8Panel stock adjustment to use the server-side `/api/commerce/stock` boundary instead of browser-side RPC execution.
 - 🟢 Migration applied to the real Supabase project and migration source committed to GitHub.
 - 🟡 Provider transaction verification remains intentionally blocked until the user supplies valid sandbox credentials and performs/authorizes a real test. The UI now exposes the exact preparation state instead of presenting a fake connection.
+
+
+## 2026-10-05 — C10 HARDENING / GATE REAL
+- 🟢 Revalidado o Blueprint oficial no artefato versionado: módulos 035–038, 101–104, 111 e 154–158; **154 = Ninja AI Knowledge**.
+- 🟢 Ninja Score agora recebe rótulo da fonte e expõe período exato + atualização mais recente observada; não usa mais “período selecionado” genérico.
+- 🟢 Ninja Intelligence passou a carregar evidência temporal exata e freshness observada quando existe dado.
+- 🟢 AI Tool Permissions endurecido com dispatcher fechado: tool fora da allowlist falha antes de qualquer handler; nenhuma tool de gasto/envio pertence à allowlist.
+- 🟢 Prompt Safety ampliado para bearer, API key, senha, secret, access token, refresh token, CVV e números longos de cartão; payload é sanitizado antes do handler.
+- 🟢 Autopilot agora falha fechado se o módulo não estiver explicitamente habilitado; em modo Autopilot, um sink de auditoria é obrigatório antes de executar qualquer adapter.
+- 🟢 Ações de envio exigem opt-in persistido no contexto; envio em massa exige confirmação humana; gasto exige confirmação humana.
+- 🟢 Cada ação executada pelo Autopilot produz registro de auditoria via sink obrigatório, inclusive falhas de execução.
+- 🟢 AI Cost Control agora lê o consumo persistido do mês em ninja_ai_usage; orçamento e limiar podem ser configurados na sala de Inteligência e continuam sem consumo inventado.
+- 🟢 Criada e aplicada migration 20261005070000_c10_governance_audit_write_gate: cliente autenticado pode consultar auditorias, mas não pode forjar/alterar/deletar ninja_ai_audit, ninja_ai_usage ou ninja_autopilot_audit.
+- 🟢 Auditoria de Autopilot passou a ser consultável na interface.
+- 🟢 Testes C10 atualizados para allowlist/dispatch, sanitização, custo e gates de Autopilot/auditoria.
+- 🟡 Nenhuma credencial/provider LLM real foi adicionado. Execução real continua deliberadamente bloqueada até o usuário configurar suas credenciais e fontes.
+- 🟡 GitHub Actions: nenhum workflow run observável para o commit atual 51eb634ff2271bccc64b723c48fe23437a077b3d; não declarar typecheck/lint/build verde.
+- **STATUS C10: 🟢 IMPLEMENTAÇÃO E HARDENING FECHADOS; 🟡 GATE TÉCNICO EXTERNO (CI/Preview) PENDENTE.**
+- Próximo passo exato: somente após o gate técnico ou autorização explícita do usuário, avançar para o próximo bloco; não inventar evidência.
