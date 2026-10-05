@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 
-export const Route = createFileRoute("/extension-report" as never)({ component: ExtensionReportPage });
+export const Route = createFileRoute("/extension-report")({ component: ExtensionReportPage });
 
 function ExtensionReportPage() {
   const sourceUrl = typeof window !== "undefined"
