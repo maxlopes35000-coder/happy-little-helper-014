@@ -1265,6 +1265,8 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 
 ## C4 — Tracking — rodada atual 2026-10-04
 - Reencaixado o trabalho atual conforme `docs/C1_C16_MASTER_ROADMAP_CORRIGIDO.md`: C4 é Tracking oficial; trabalho histórico foi preservado.
+- 🟢 Confirmado que `tracking_events` possui, pela migração de hardening, as colunas estruturadas `source`, `click_id`, `conversion_id` e `currency`; a implementação não está inventando colunas.
+- 🟢 Sincronizados `src/integrations/supabase/types.ts` e `src/lib/ninja-track.ts` com esse contrato real.
 - Fechado o primeiro gap estrutural de ingestão: `src/lib/ninja-track.ts` agora normaliza eventos para o contrato real de `tracking_events`, persiste UTMs em colunas estruturadas e extrai click_id/conversion_id/moeda suportada.
 - Eventos fora da lista não são tratados como métricas fictícias: entram como `custom_event` com o nome original preservado em `properties.original_event_name`.
 - Adicionada cobertura unitária em `src/services/ninja-track-engine.test.ts` para a normalização.
