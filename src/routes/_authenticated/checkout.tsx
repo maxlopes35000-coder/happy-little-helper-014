@@ -16,7 +16,6 @@ function CheckoutPage() {
   const project = useCurrentProject();
   const projectId = project.data?.projectId;
   const offers = useOffers(projectId);
-  const createOrder = useCreateOrder(projectId);
   const createSession = useCreateCheckoutSession(projectId);
   const createCart = useCreateAbandonedCart(projectId);
   const [selectedId, setSelectedId] = useState("");
@@ -50,14 +49,27 @@ function CheckoutPage() {
       const identifiers = getTrackingIdentifiers();
       const utm = getUtmContext();
       const idempotencyKey = `checkout:${offer.id}:${crypto.randomUUID()}`;
-      const order = await createOrder.mutateAsync({
-        amount_cents: offer.price_cents, fee_cents: 0, status: "pending", currency: route.currency,
-        product_id: offer.product_id, offer_id: offer.id, visitor_id: identifiers.visitorId ?? null,
-        session_id: identifiers.sessionId ?? null, checkout_idempotency_key: idempotencyKey,
-        utm_source: utm.utmSource ?? null, utm_medium: utm.utmMedium ?? null, utm_campaign: utm.utmCampaign ?? null,
-        utm_term: utm.utmTerm ?? null, utm_content: utm.utmContent ?? null,
+      const orderResponse = await fetch("/api/checkout/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${(await supabase.auth.getSession()).data.session?.access_token ?? ""}` },
+        body: JSON.stringify({
+          projectId,
+          offerId: offer.id,
+          idempotencyKey,
+          visitorId: identifiers.visitorId ?? null,
+          sessionId: identifiers.sessionId ?? null,
+          utmSource: utm.utmSource ?? null,
+          utmMedium: utm.utmMedium ?? null,
+          utmCampaign: utm.utmCampaign ?? null,
+          utmTerm: utm.utmTerm ?? null,
+          utmContent: utm.utmContent ?? null,
+        }),
       });
-      const createdId = String((order as { id?: string } | null)?.id ?? "");
+      const orderPayload = await orderResponse.json().catch(() => ({}));
+      if (!orderResponse.ok) throw new Error(String(orderPayload.error ?? "checkout_order_creation_failed"));
+      const order = orderPayload.order as { id?: string; amount_cents?: number; currency?: string } | undefined;
+      const createdId = String(order?.id ?? "");
+      if (!createdId) throw new Error("order_creation_missing_id");
       await createSession.mutateAsync({ offer_id: offer.id, ...(createdId ? { order_id: createdId } : {}), ...(identifiers.visitorId ? { visitor_id: identifiers.visitorId } : {}), ...(identifiers.sessionId ? { session_id: identifiers.sessionId } : {}), ...(affiliateCode ? { affiliate_code: affiliateCode } : {}), country_code: countryCode, currency: route.currency, payment_method: paymentMethod, idempotency_key: idempotencyKey });
       if (!createdId) throw new Error("order_creation_missing_id");
       const { data: sessionData } = await supabase.auth.getSession();
