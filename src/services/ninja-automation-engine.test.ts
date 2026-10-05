@@ -37,6 +37,13 @@ describe("automation action runtime", () => {
 });
 
 describe("automation safety gates", () => {
+  const execution: NinjaAutomationExecution = {
+    workflowId: "wf-autopilot", eventId: "evt-autopilot", occurredAt: "2026-09-26T00:00:00.000Z",
+    status: "prepared", matched: true, conditionsMatched: true,
+    actions: [{ type: "notify", value: "ops" }, { type: "tag", value: "hot" }], waitMinutes: 0,
+  };
+
+
   const messageExecution: NinjaAutomationExecution = {
     workflowId: "wf-message", eventId: "evt-message", occurredAt: "2026-09-26T00:00:00.000Z",
     status: "prepared", matched: true, conditionsMatched: true,
