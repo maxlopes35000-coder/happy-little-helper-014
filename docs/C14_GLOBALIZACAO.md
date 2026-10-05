@@ -15,6 +15,14 @@ Fase 14 do Master Blueprint: languages, currencies, countries, payment methods. 
 ## Critério de honestidade
 A rota de pagamento exibida é a decisão determinística do adapter. Ela não significa que Stripe/Mercado Pago estejam conectados. Disponibilidade operacional exige conexão verificada e permanece separada.
 
-## Pendências reais
-- migrar todos os componentes restantes que ainda possuem formatação fixa pt-BR ou textos não ligados ao runtime;
-- validar CI e, no fechamento final, E2E visual em dispositivos reais.
+## Fechamento técnico observado
+- 🟢 Runtime de locale, país, moeda e timezone implementado e persistente.
+- 🟢 Navegação principal, abas e estados centrais passam a reagir ao locale selecionado sem recarregar a página.
+- 🟢 Formatadores identificados de moeda/data/hora foram migrados para o runtime central, incluindo segurança, alertas, inteligência, integrações, automação, comércio, campanhas, calendário e painéis de radar.
+- 🟢 CI final observado no commit `4abb9d82ce9ad5afd69f252166e2feb75b486458`: TypeScript, lint e build passaram.
+
+## Gaps que permanecem explicitamente conhecidos
+- 🟡 A auditoria literal de **todos** os textos de todos os componentes ainda não pode ser chamada de 100%; existem telas profundas com strings históricas fora do dicionário central. Não inventamos cobertura total.
+- 🟡 E2E visual/físico de troca de idioma/fuso fica reservado para o gate final, conforme regra do projeto.
+
+**Status C14: 🟢 infraestrutura/runtime e formatação fechados; 🟡 cobertura literal integral de textos de UI e E2E físico.**
