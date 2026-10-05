@@ -58,7 +58,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const queryClient = useQueryClient();
   const locale = useLocaleSettings();
-  const messages = getMessages(locale.locale);\n  const navText = (module: ModuleItem) => (messages.navigation as any)[module.id] ?? { label: module.label, description: module.description, tabs: {} };
+  const messages = getMessages(locale.locale);
+  const navText = (module: ModuleItem) => (messages.navigation as any)[module.id] ?? { label: module.label, description: module.description, tabs: {} };
   const currentProject = useCurrentProject();
   const projects = useProjects();
 
@@ -367,7 +368,9 @@ function ModuleLink({
 }) {
   const locale = useLocaleSettings();
   const messages = getMessages(locale.locale);
-  const translated = (messages.navigation as any)[module.id] ?? { label: module.label, tabs: {} };\n  const moduleLabel = translated.label ?? module.label;\n  const Icon = iconByGroup[module.group] ?? Activity;
+  const translated = (messages.navigation as any)[module.id] ?? { label: module.label, tabs: {} };
+  const moduleLabel = translated.label ?? module.label;
+  const Icon = iconByGroup[module.group] ?? Activity;
   return (
     <div className={`group flex items-center rounded-lg border transition ${active ? "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" : "border-transparent text-slate-400 hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"}`}>
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left text-sm">
