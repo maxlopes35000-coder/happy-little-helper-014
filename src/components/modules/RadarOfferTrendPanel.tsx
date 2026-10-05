@@ -1,4 +1,5 @@
 import React from "react";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { useQuery } from "@tanstack/react-query";
 import { Filter, TrendingDown, TrendingUp, Minus, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +67,7 @@ export function RadarOfferTrendPanel({ projectId }: { projectId?: string }) {
               </div>
               <div className="mt-4 grid gap-2 text-xs text-slate-400 sm:grid-cols-2">
                 <span>Fonte: <strong className="text-slate-200">{offer.source}</strong></span>
-                <span>Entrou: <strong className="text-slate-200">{new Date(offer.firstSeenAt).toLocaleDateString("pt-BR")}</strong></span>
+                <span>Entrou: <strong className="text-slate-200">{formatDateLocalized(offer.firstSeenAt)}</strong></span>
                 <span>Base: <strong className="text-slate-200">{offer.trendBasis}</strong></span>
                 <span>Saturação: <strong className="text-slate-200">{offer.saturationStatus === "AGUARDANDO_C4" ? "Aguardando C4" : offer.saturationIndex ?? "—"}</strong></span>
               </div>
