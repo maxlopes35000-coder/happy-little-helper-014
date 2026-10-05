@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { AppShell } from "../components/layout/AppShell";
 import { ModuleBoard, RunPanel } from "../components/modules/ModuleBoard";
 import { DenseNinjaAiControlRoom } from "../components/modules/DenseNinjaAiControlRoom";
@@ -39,7 +40,7 @@ function IntelligencePage() {
   const aiUsage = useQuery({ enabled: Boolean(projectId), queryKey: ["c10-ai-usage", projectId], queryFn: async () => { const start = new Date(); start.setDate(1); start.setHours(0,0,0,0); const { data, error } = await supabase.from("ninja_ai_usage").select("cost_cents").eq("project_id", projectId!).gte("period_start", start.toISOString().slice(0,10)); if(error) throw error; return (data??[]).reduce((sum,row)=>sum+Number(row.cost_cents??0),0); }});
   const saveGovernance = async (modules:Record<string,boolean>, budgetCents = Number(budgetDraft || governance.data?.monthly_budget_cents || 0), thresholdPercent = Number(thresholdDraft || governance.data?.alert_threshold_percent || 80)) => { if(!projectId) return; const {error}=await supabase.from("ninja_ai_governance").upsert({project_id:projectId,autopilot_modules:modules,demo_mode:governance.data?.demo_mode??false,provider:governance.data?.provider??null,monthly_budget_cents:Math.max(0,budgetCents),alert_threshold_percent:Math.min(100,Math.max(1,thresholdPercent))},{onConflict:"project_id"}); if(!error){setSaved(true);setBudgetDraft("");setThresholdDraft("");void governance.refetch();setTimeout(()=>setSaved(false),1800);} };
 
-  const exactPeriod = m ? `${new Date(m.periodStart).toLocaleString("pt-BR")} → ${new Date(m.periodEnd).toLocaleString("pt-BR")}` : null;
+  const exactPeriod = m ? `${formatDateTimeLocalized(m.periodStart)} → ${formatDateTimeLocalized(m.periodEnd)}` : null;
   const score = m ? buildNinjaScore({revenueCents:m.revenueCents,spendCents:m.spendCents,roas:m.roas,conversionRate:m.conversionRate,refundRate:m.refundRate,events:m.events,periodLabel:exactPeriod!,updatedAt:m.latestObservedAt,dataLabel:governance.data?.demo_mode?"DEMONSTRAÇÃO":"OBSERVADO"}) : null;
   const diagnostic = m ? buildIntelligenceDiagnostic({metric:"ROAS",value:m.roas,period:exactPeriod!,source:"campaigns + orders",label:governance.data?.demo_mode?"DEMONSTRAÇÃO":"OBSERVADO",updatedAt:m.latestObservedAt}) : null;
   const costStatus = aiCostStatus(Number(aiUsage.data ?? 0), Number(governance.data?.monthly_budget_cents ?? 0), Number(governance.data?.alert_threshold_percent ?? 80));
