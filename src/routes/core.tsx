@@ -4,6 +4,7 @@ import { CoreManager } from "../components/core/CoreManager";
 import { DenseCoreArchitecture } from "../components/modules/DenseCoreArchitecture";
 import { DenseSecurityGovernance } from "../components/modules/DenseSecurityGovernance";
 import { NinjaShieldPanel } from "../components/modules/NinjaShieldPanel";
+import { NinjaSecurityAuditPanel } from "../components/modules/NinjaSecurityAuditPanel";
 import { PlatformStatusPanel } from "../components/modules/DenseStructureDepth";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
@@ -30,6 +31,7 @@ function CorePage() {
       <PageHeader eyebrow="NINJA CORE · SHIELD" title="Comando, organização e segurança" description="Base operacional compartilhada por todos os espaços, com contexto do projeto e controles de segurança visíveis." />
       <DenseCoreArchitecture project={project.data} />
       <DenseSecurityGovernance />\n      <NinjaShieldPanel />
+      <NinjaSecurityAuditPanel />
       <div className="mt-3"><PlatformStatusPanel {...(project.data?.organizationId ? { organizationId: project.data.organizationId } : {})} /></div>
       <div className="mt-3">
         <CoreManager />
