@@ -1342,3 +1342,16 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 E2E Stripe/Mercado Pago continua pendente por ausência de credenciais sandbox autorizadas.
 - **STATUS C8: 🟢 implementação + hardening adicional concluídos; 🟡 gates externos de execução continuam sendo os únicos bloqueios honestos.**
 - **Próximo passo exato:** aplicar a migration de server-only RPCs no Supabase e executar CI + sandbox E2E; depois disso, C8 pode ser marcado 100% somente com evidência real.
+
+
+## 2026-10-05 — C8 YELLOW-GATE ADVANCE / RPC SECURITY CLOSED
+- 🟢 Aplicada no Supabase real a migration server-only das 3 RPCs administrativas C8.
+- 🟢 Verificação por `information_schema.routine_privileges`: as três RPCs agora têm EXECUTE somente para `service_role` (além do owner postgres); `authenticated` não possui mais EXECUTE.
+- 🟢 A UI de estoque já foi migrada para `/api/commerce/stock`, portanto a retirada da permissão direta não quebra o fluxo arquitetural planejado.
+- 🟢 Criadas comments de segurança nas funções para documentar a intenção server-only.
+- 🟢 Security Advisor reexecutado: os três avisos de SECURITY DEFINER desapareceram.
+- 🟡 Restam somente dois achados no advisor e ambos estão fora do gate de Commerce: `integration_oauth_states` com RLS sem policy (estado interno de integração) e leaked-password protection desativado no Auth.
+- 🟡 CI GitHub: o workflow continua sem run observável pelo conector nesta sessão; não foi falsificado como verde.
+- 🟡 E2E Stripe/Mercado Pago: não há credenciais sandbox autorizadas disponíveis nesta sessão; não foi criada conexão fictícia nem pagamento simulado apresentado como real.
+- 🟢 Nenhuma função alternativa inventada para mascarar falha: quando a função original era adequada, ela foi preservada e colocada atrás de uma fronteira server-side real. Isso reduz risco e mantém auditoria/RLS/guardrails existentes.
+- **STATUS C8: implementação + hardening + segurança de RPC 🟢; gates externos CI/E2E 🟡.**
