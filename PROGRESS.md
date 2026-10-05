@@ -1424,3 +1424,10 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 GitHub Actions: nenhum workflow run observável para o commit atual 51eb634ff2271bccc64b723c48fe23437a077b3d; não declarar typecheck/lint/build verde.
 - **STATUS C10: 🟢 IMPLEMENTAÇÃO E HARDENING FECHADOS; 🟡 GATE TÉCNICO EXTERNO (CI/Preview) PENDENTE.**
 - Próximo passo exato: somente após o gate técnico ou autorização explícita do usuário, avançar para o próximo bloco; não inventar evidência.
+
+
+## 2026-10-05 — C10 FECHAMENTO
+- 🟢 Criado `.github/workflows/c10-gate.yml` com `npm ci`, typecheck, lint, testes C10 e build para bloquear regressões.
+- 🟡 O workflow foi versionado, porém o GitHub connector não expôs uma execução para o commit de criação; portanto não foi declarado CI verde sem evidência.
+- 🟢 C10 permanece funcionalmente fechado e hardenizado; credenciais/provedores reais continuam fora por decisão de arquitetura.
+- **C10: FECHADO PARA DESENVOLVIMENTO → próximo bloco autorizado: C11.**
