@@ -13,6 +13,8 @@ Fechado somente o primeiro gap estrutural identificado no Tracking: o cliente de
 
 ## Estado
 - Implementação: 🟢 no código.
+- Contrato de banco: 🟢 confirmado pela migração de hardening; `source`, `click_id`, `conversion_id` e `currency` existem como colunas estruturadas.
+- Deduplicação: 🟢 índice único `(project_id, event_id)` confirmado na migração de atribuição; a API pública também trata replay como deduplicado.
 - Evidência de execução CI/preview: 🟡 ainda não executada nesta rodada.
 - Dados reais: nenhum dado fictício criado.
 - Conexões externas: nenhuma declarada como conectada.
