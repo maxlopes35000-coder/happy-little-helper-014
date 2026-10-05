@@ -202,6 +202,55 @@ export function useDeleteLead(projectId?: string) {
 }
 
 
+export type FunnelDefinitionRow = {
+  id: string; project_id: string; name: string; stages: Array<{ id: string; label: string; order: number }>; created_at: string; updated_at: string;
+};
+
+export function useFunnelDefinitions(projectId?: string) {
+  return useQuery({
+    enabled: Boolean(projectId),
+    queryKey: ["funnel-definitions", projectId],
+    queryFn: async (): Promise<FunnelDefinitionRow[]> => {
+      const { data, error } = await supabase.from("funnel_definitions" as never)
+        .select("id,project_id,name,stages,created_at,updated_at" as never)
+        .eq("project_id", projectId!).order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((row) => {
+        const r = row as unknown as FunnelDefinitionRow;
+        return { ...r, stages: Array.isArray(r.stages) ? r.stages : [] };
+      });
+    },
+  });
+}
+
+export function useCreateFunnelDefinition(projectId?: string) {
+  const invalidate = useInvalidate([["funnel-definitions", projectId]]);
+  return useMutation({
+    mutationFn: async (input: { name: string; stages: Array<{ id: string; label: string; order: number }> }) => {
+      if (!projectId) throw new Error("project_required");
+      if (!input.name.trim() || input.stages.length < 2) throw new Error("funnel_requires_stages");
+      const { data, error } = await supabase.from("funnel_definitions" as never)
+        .insert({ project_id: projectId, name: input.name.trim(), stages: input.stages } as never)
+        .select("id" as never).single();
+      if (error) throw error;
+      return data as unknown as { id: string };
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteFunnelDefinition(projectId?: string) {
+  const invalidate = useInvalidate([["funnel-definitions", projectId]]);
+  return useMutation({
+    mutationFn: async (id: string) => {
+      if (!projectId) throw new Error("project_required");
+      const { error } = await supabase.from("funnel_definitions" as never).delete().eq("id", id).eq("project_id", projectId);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
 export type AutomationWorkflowRow = {
   id: string; project_id: string; name: string; enabled: boolean;
   trigger: unknown; conditions: unknown[]; wait_minutes: number; actions: unknown[];
