@@ -18,6 +18,7 @@ export function CommerceC8Panel({ projectId }: { projectId: string }) {
   const [affiliateCode,setAffiliateCode]=useState("");
   const [commission,setCommission]=useState("10");
   const [stock,setStock]=useState("1");
+  const [refundWindow,setRefundWindow]=useState("");
 
   async function load() {
     const [p,s,a,k,sh,t,f]=await Promise.all([
@@ -31,6 +32,8 @@ export function CommerceC8Panel({ projectId }: { projectId: string }) {
     ]);
     setPolicies((p.data ?? []) as Row[]); setSeals((s.data ?? []) as Row[]); setAffiliates((a.data ?? []) as Row[]);
     setSkus((k.data ?? []) as Row[]); setShipping((sh.data ?? []) as Row[]); setTaxes((t.data ?? []) as Row[]); setFx((f.data ?? []) as Row[]);
+    const {data: settings}=await supabase.from("commerce_settings" as never).select("affiliate_refund_window_days").eq("project_id",projectId).maybeSingle();
+    setRefundWindow(settings && typeof (settings as Row).affiliate_refund_window_days === "number" ? String((settings as Row).affiliate_refund_window_days) : "");
   }
   useEffect(()=>{void load()},[projectId]);
 
@@ -48,6 +51,12 @@ export function CommerceC8Panel({ projectId }: { projectId: string }) {
     const {error}=await supabase.from("affiliate_partners" as never).insert({project_id:projectId,name:affiliateName.trim(),code:affiliateCode.trim().toUpperCase(),commission_type:"percentage",commission_value:value,status:"active"} as never);
     setStatus(error ? "Não foi possível cadastrar o afiliado." : "Afiliado cadastrado."); if(!error){setAffiliateName("");setAffiliateCode("");void load();}
   }
+  async function saveRefundWindow() {
+    const days=Number(refundWindow);
+    if(!Number.isInteger(days)||days<0||days>365){setStatus("Janela anti-reembolso inválida.");return;}
+    const {error}=await supabase.from("commerce_settings" as never).upsert({project_id:projectId,affiliate_refund_window_days:days} as never,{onConflict:"project_id"});
+    setStatus(error ? "Não foi possível salvar a janela." : "Janela anti-reembolso salva."); void load();
+  }
   async function adjustStock(id:string,delta:number) {
     if (!Number.isInteger(delta) || delta === 0) { setStatus("Informe um ajuste inteiro diferente de zero."); return; }
     const {error}=await supabase.rpc("commerce_adjust_stock" as never,{_sku:id,_delta:delta,_reason:"ajuste operacional C8"} as never);
@@ -61,6 +70,7 @@ export function CommerceC8Panel({ projectId }: { projectId: string }) {
       <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Físico / estoque</h3><input value={stock} onChange={e=>setStock(e.target.value)} inputMode="numeric" placeholder="Quantidade de ajuste" className="mt-3 w-full rounded-lg bg-black/30 p-2 text-sm text-white"/><div className="mt-3 space-y-2">{skus.slice(0,6).map(k=><div key={String(k.id)} className="rounded-lg border border-white/10 p-2 text-xs text-slate-300 flex justify-between gap-2"><span>{String(k.sku)} · estoque {String(k.stock_on_hand)}</span><button onClick={()=>void adjustStock(String(k.id),Number(stock)||0)} className="text-cyan-300">Ajustar</button></div>)}{skus.length===0?<p className="text-xs text-slate-500">SEM SKU FÍSICO CONFIGURADO</p>:null}</div><p className="mt-3 text-xs text-slate-500">Baixa de venda só ocorre após webhook confirmado.</p></div>
     </div>
     <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Anti-reembolso</h3><p className="mt-2 text-xs text-slate-500">Sem janela configurada, comissão permanece pendente.</p><div className="mt-2 flex gap-2"><input value={refundWindow} onChange={e=>setRefundWindow(e.target.value)} inputMode="numeric" placeholder="dias" className="w-24 rounded-lg bg-black/30 p-2 text-sm text-white"/><button onClick={()=>void saveRefundWindow()} className="rounded-lg border border-cyan-300/30 px-3 py-2 text-xs text-cyan-200">Salvar</button></div></div>
       <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Frete</h3><p className="mt-2 text-xs text-slate-500">{shipping.length ? String(shipping.length)+" regra(s) configurada(s)" : "SEM REGRA DE FRETE — não inventar preço."}</p></div>
       <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Impostos</h3><p className="mt-2 text-xs text-slate-500">{taxes.length ? String(taxes.length)+" regra(s) configurada(s)" : "SEM REGRA FISCAL — não inventar alíquota."}</p></div>
       <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Câmbio</h3><p className="mt-2 text-xs text-slate-500">{fx.length ? String(fx.length)+" taxa(s) observada(s)" : "SEM FONTE DE CÂMBIO — conversão bloqueada."}</p></div>
