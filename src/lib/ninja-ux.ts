@@ -4,6 +4,7 @@ export type DashboardWidgetLayout = { id: string; hidden: boolean };
 
 const FILTER_PREFIX = "ninja:filter-state:";
 const DASHBOARD_LAYOUT_KEY = "ninja:dashboard-layout:v1";
+const UX_METRICS_KEY = "ninja:ux-observability:v1";
 
 export function usePersistedFilter<T>(key: string, initial: T) {
   const storageKey = FILTER_PREFIX + key;
@@ -93,7 +94,7 @@ export function useDashboardLayout(ids: string[]) {
 export function recordUxMetric(name: string, durationMs: number, metadata: Record<string, string | number | boolean> = {}) {
   if (typeof window === "undefined") return;
   try {
-    const key = "ninja:ux-observability:v1";
+    const key = UX_METRICS_KEY;
     const current = JSON.parse(localStorage.getItem(key) ?? "[]") as unknown[];
     current.push({ name, durationMs: Math.round(durationMs), at: new Date().toISOString(), ...metadata });
     localStorage.setItem(key, JSON.stringify(current.slice(-200)));
@@ -103,7 +104,7 @@ export function recordUxMetric(name: string, durationMs: number, metadata: Recor
 export function readUxMetrics() {
   if (typeof window === "undefined") return [];
   try {
-    return JSON.parse(localStorage.getItem("ninja:ux-observability:v1") ?? "[]") as Array<Record<string, unknown>>;
+    return JSON.parse(localStorage.getItem(UX_METRICS_KEY) ?? "[]") as Array<Record<string, unknown>>;
   } catch {
     return [];
   }
