@@ -56,6 +56,6 @@ async function handler({ request }: { request: Request }) {
   }
 }
 
-export const Route = createFileRoute("/api/extension/tracking-debug" as never)({
+export const Route = createFileRoute("/api/extension/tracking-debug")({
   server: { handlers: { POST: handler } },
 });
