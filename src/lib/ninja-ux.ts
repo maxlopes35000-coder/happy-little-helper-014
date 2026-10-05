@@ -70,13 +70,24 @@ export function useDashboardLayout(ids: string[]) {
     update(next);
   }, [layout, update]);
 
+  const reorder = useCallback((fromId: string, toId: string) => {
+    if (fromId === toId) return;
+    const next = layout.slice();
+    const from = next.findIndex((item) => item.id === fromId);
+    const to = next.findIndex((item) => item.id === toId);
+    if (from < 0 || to < 0) return;
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    update(next);
+  }, [layout, update]);
+
   const toggle = useCallback((id: string) => {
     update(layout.map((item) => item.id === id ? { ...item, hidden: !item.hidden } : item));
   }, [layout, update]);
 
   const reset = useCallback(() => update(normalized.map((id) => ({ id, hidden: false }))), [normalized, update]);
 
-  return { layout, move, toggle, reset };
+  return { layout, move, reorder, toggle, reset };
 }
 
 export function recordUxMetric(name: string, durationMs: number, metadata: Record<string, string | number | boolean> = {}) {
