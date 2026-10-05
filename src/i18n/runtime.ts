@@ -71,6 +71,16 @@ export function useLocaleSettings() {
 
 export type NinjaMessages = typeof ptBR;
 
+function deepMerge<T>(base: T, override: Partial<T>): T {
+  if (!base || typeof base !== "object" || !override || typeof override !== "object") return (override ?? base) as T;
+  const result: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  for (const [key, value] of Object.entries(override as Record<string, unknown>)) {
+    const baseValue = result[key];
+    result[key] = baseValue && typeof baseValue === "object" && value && typeof value === "object" ? deepMerge(baseValue, value as Partial<typeof baseValue>) : value;
+  }
+  return result as T;
+}
+
 export function getMessages(locale: NinjaLocale = snapshot.locale): NinjaMessages {
   const source = locale === "en-US" ? enUS : locale === "es-ES" ? esES : ptBR;
   return deepMerge(ptBR, source) as NinjaMessages;
@@ -83,7 +93,7 @@ export function formatNumberLocalized(value: number, options?: Intl.NumberFormat
   return new Intl.NumberFormat(snapshot.locale, options).format(Number(value) || 0);
 }
 export function formatDateLocalized(value: string | Date, options?: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat(snapshot.locale, { dateStyle: "short", ...options }).format(new Date(value));
+  return new Intl.DateTimeFormat(snapshot.locale, { ...(options ?? { dateStyle: "short" }), timeZone: snapshot.timezone }).format(new Date(value));
 }
 export function formatDateTimeLocalized(value: string | Date, options?: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat(snapshot.locale, { dateStyle: "short", timeStyle: "short", timeZone: snapshot.timezone, ...options }).format(new Date(value));
