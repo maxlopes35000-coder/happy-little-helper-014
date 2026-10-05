@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { useState } from "react";
 import { Activity, CreditCard, Package, Plus, RefreshCcw, ShoppingCart, ShieldCheck, Trash2, Wallet } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
@@ -127,7 +128,7 @@ function CommercePage() {
                   <div key={order.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-black/20 px-4 py-3">
                     <div>
                       <p className="text-sm font-medium text-slate-200">{formatMoney(order.amount_cents, order.currency)}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">{new Date(order.created_at).toLocaleString("pt-BR")}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">{formatDateTimeLocalized(order.created_at)}</p>
                     </div>
                     <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide ${["paid", "approved", "succeeded", "completed"].includes(order.status.toLowerCase()) ? "border border-emerald-400/20 bg-emerald-400/5 text-emerald-300" : "border border-amber-400/20 bg-amber-400/5 text-amber-300"}`}>
                       {order.status.toUpperCase()}
