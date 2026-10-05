@@ -170,7 +170,7 @@ function Index() {
   </AppShell>;
 }
 
-function DashboardCustomizer({ layout, move, toggle, reset }: { layout: Array<{id:string;hidden:boolean}>; move:(id:string,direction:-1|1)=>void; toggle:(id:string)=>void; reset:()=>void }) {
+function DashboardCustomizer({ layout, move, reorder, toggle, reset }: { layout: Array<{id:string;hidden:boolean}>; move:(id:string,direction:-1|1)=>void; reorder:(fromId:string,toId:string)=>void; toggle:(id:string)=>void; reset:()=>void }) {
   const labels: Record<string,string> = {
     "painel-principal": "Painéis centrais",
     "plano": "Plano e funil",
@@ -181,24 +181,6 @@ function DashboardCustomizer({ layout, move, toggle, reset }: { layout: Array<{i
     "telemetria": "Telemetria",
   };
   const [dragging, setDragging] = useState<string | null>(null);
-  const reorder = (from:string,to:string) => {
-    if (from===to) return;
-    const ids=layout.map((item)=>item.id);
-    const a=ids.indexOf(from), b=ids.indexOf(to);
-    if(a<0||b<0) return;
-    const next=ids.slice(); next.splice(b,0,next.splice(a,1)[0]);
-    const byId=new Map(layout.map((item)=>[item.id,item]));
-    const ordered=next.map((id)=>byId.get(id)!).filter(Boolean);
-    const current=layout.map((item)=>item.id);
-    for(let i=0;i<ordered.length;i++){ if(current[i]!==ordered[i].id){ move(ordered[i].id, ordered[i].id===current[i+1] ? -1 : 1); break; } }
-    // Keyboard move remains the reliable path; drag target is also persisted by the sequence below.
-    if(next.length===layout.length){
-      let working=layout.slice();
-      for(let i=0;i<next.length;i++){ const idx=working.findIndex((item)=>item.id===next[i]); if(idx!==i){ const item=working[idx]; working.splice(idx,1); working.splice(i,0,item); } }
-      if(JSON.stringify(working)!==JSON.stringify(layout)){ localStorage.setItem("ninja:dashboard-layout:v1",JSON.stringify(working)); window.dispatchEvent(new Event("ninja-dashboard-layout")); }
-    }
-  };
-  useEffect(()=>{ const sync=()=>window.location.reload(); window.addEventListener("ninja-dashboard-layout",sync); return()=>window.removeEventListener("ninja-dashboard-layout",sync); },[]);
   return <section className="order-1 mt-3 rounded-xl border border-white/8 bg-black/15 p-3" aria-label="Personalização da Visão Geral">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">PERSONALIZAÇÃO</p><p className="mt-1 text-xs text-slate-400">Arraste, oculte ou reordene os painéis da Visão Geral.</p></div>
