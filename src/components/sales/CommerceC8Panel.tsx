@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+type Row = Record<string, unknown>;
+
+export function CommerceC8Panel({ projectId }: { projectId: string }) {
+  const [policies,setPolicies]=useState<Row[]>([]);
+  const [seals,setSeals]=useState<Row[]>([]);
+  const [affiliates,setAffiliates]=useState<Row[]>([]);
+  const [skus,setSkus]=useState<Row[]>([]);
+  const [shipping,setShipping]=useState<Row[]>([]);
+  const [taxes,setTaxes]=useState<Row[]>([]);
+  const [fx,setFx]=useState<Row[]>([]);
+  const [status,setStatus]=useState("");
+  const [policyTitle,setPolicyTitle]=useState("");
+  const [policyBody,setPolicyBody]=useState("");
+  const [affiliateName,setAffiliateName]=useState("");
+  const [affiliateCode,setAffiliateCode]=useState("");
+  const [commission,setCommission]=useState("10");
+  const [stock,setStock]=useState("1");
+
+  async function load() {
+    const [p,s,a,k,sh,t,f]=await Promise.all([
+      supabase.from("trust_policies" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
+      supabase.from("trust_seals" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
+      supabase.from("affiliate_partners" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
+      supabase.from("physical_skus" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
+      supabase.from("shipping_rules" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
+      supabase.from("tax_rules" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
+      supabase.from("fx_rates" as never).select("*").eq("project_id",projectId).order("observed_at",{ascending:false}),
+    ]);
+    setPolicies((p.data ?? []) as Row[]); setSeals((s.data ?? []) as Row[]); setAffiliates((a.data ?? []) as Row[]);
+    setSkus((k.data ?? []) as Row[]); setShipping((sh.data ?? []) as Row[]); setTaxes((t.data ?? []) as Row[]); setFx((f.data ?? []) as Row[]);
+  }
+  useEffect(()=>{void load()},[projectId]);
+
+  async function createPolicy() {
+    if (policyBody.trim().length < 40) { setStatus("Política bloqueada: informe pelo menos 40 caracteres de política real."); return; }
+    const { error }=await supabase.from("trust_policies" as never).insert({project_id:projectId,kind:"guarantee",title:policyTitle.trim(),body:policyBody.trim(),status:"draft"} as never);
+    setStatus(error ? "Não foi possível cadastrar a política." : "Política cadastrada como rascunho. Publique-a antes de criar o selo."); if(!error){setPolicyTitle("");setPolicyBody("");void load();}
+  }
+  async function publishPolicy(id:string) {
+    const {error}=await supabase.from("trust_policies" as never).update({status:"published",effective_from:new Date().toISOString()} as never).eq("id",id).eq("project_id",projectId);
+    setStatus(error ? "Não foi possível publicar a política." : "Política publicada."); void load();
+  }
+  async function createAffiliate() {
+    const value=Number(commission); if(!affiliateName.trim()||!affiliateCode.trim()||!Number.isInteger(value)||value<0||value>100){setStatus("Afiliado bloqueado: dados inválidos.");return;}
+    const {error}=await supabase.from("affiliate_partners" as never).insert({project_id:projectId,name:affiliateName.trim(),code:affiliateCode.trim().toUpperCase(),commission_type:"percentage",commission_value:value,status:"active"} as never);
+    setStatus(error ? "Não foi possível cadastrar o afiliado." : "Afiliado cadastrado."); if(!error){setAffiliateName("");setAffiliateCode("");void load();}
+  }
+  async function adjustStock(id:string,delta:number) {
+    if (!Number.isInteger(delta) || delta === 0) { setStatus("Informe um ajuste inteiro diferente de zero."); return; }
+    const {error}=await supabase.rpc("commerce_adjust_stock" as never,{_sku:id,_delta:delta,_reason:"ajuste operacional C8"} as never);
+    setStatus(error ? "Estoque não alterado." : "Estoque atualizado por RPC auditada."); void load();
+  }
+  return <section className="rounded-3xl border border-white/10 bg-black/20 p-5">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs tracking-[.2em] text-cyan-300">C8 / COMMERCE</p><h2 className="mt-1 text-xl font-semibold text-white">Operação comercial protegida</h2><p className="mt-1 text-xs text-slate-500">Somente configuração persistida. Sem moeda, taxa, frete, imposto ou selo inventado.</p></div><span className="text-xs text-slate-500">{status}</span></div>
+    <div className="mt-5 grid gap-4 lg:grid-cols-3">
+      <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Trust / políticas</h3><input value={policyTitle} onChange={e=>setPolicyTitle(e.target.value)} placeholder="Título da política" className="mt-3 w-full rounded-lg bg-black/30 p-2 text-sm text-white"/><textarea value={policyBody} onChange={e=>setPolicyBody(e.target.value)} placeholder="Política real cadastrada pelo vendedor" className="mt-2 h-24 w-full rounded-lg bg-black/30 p-2 text-sm text-white"/><button onClick={()=>void createPolicy()} className="mt-2 rounded-lg border border-cyan-300/30 px-3 py-2 text-xs text-cyan-200">Cadastrar política</button><div className="mt-3 space-y-2">{policies.slice(0,4).map(p=><div key={String(p.id)} className="rounded-lg border border-white/10 p-2 text-xs text-slate-300">{String(p.title)} · {String(p.status)}{p.status==="draft"?<button onClick={()=>void publishPolicy(String(p.id))} className="ml-2 text-cyan-300">Publicar</button>:null}</div>)}{policies.length===0?<p className="text-xs text-slate-500">SEM POLÍTICA CADASTRADA</p>:null}</div><p className="mt-3 text-xs text-slate-500">Selos ativos: {seals.length}. O banco bloqueia selo sem política publicada/vigente.</p></div>
+      <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Afiliados</h3><input value={affiliateName} onChange={e=>setAffiliateName(e.target.value)} placeholder="Nome" className="mt-3 w-full rounded-lg bg-black/30 p-2 text-sm text-white"/><input value={affiliateCode} onChange={e=>setAffiliateCode(e.target.value)} placeholder="Código rastreável" className="mt-2 w-full rounded-lg bg-black/30 p-2 text-sm text-white"/><input value={commission} onChange={e=>setCommission(e.target.value)} inputMode="numeric" placeholder="% comissão" className="mt-2 w-full rounded-lg bg-black/30 p-2 text-sm text-white"/><button onClick={()=>void createAffiliate()} className="mt-2 rounded-lg border border-cyan-300/30 px-3 py-2 text-xs text-cyan-200">Cadastrar afiliado</button><div className="mt-3 space-y-2">{affiliates.slice(0,5).map(a=><div key={String(a.id)} className="rounded-lg border border-white/10 p-2 text-xs text-slate-300">{String(a.code)} · {String(a.commission_value)}% · {String(a.status)}</div>)}{affiliates.length===0?<p className="text-xs text-slate-500">SEM AFILIADOS</p>:null}</div><p className="mt-3 text-xs text-slate-500">Comissão confirmada nasce PENDENTE e só pode ser aprovada após a janela anti-reembolso.</p></div>
+      <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Físico / estoque</h3><input value={stock} onChange={e=>setStock(e.target.value)} inputMode="numeric" placeholder="Quantidade de ajuste" className="mt-3 w-full rounded-lg bg-black/30 p-2 text-sm text-white"/><div className="mt-3 space-y-2">{skus.slice(0,6).map(k=><div key={String(k.id)} className="rounded-lg border border-white/10 p-2 text-xs text-slate-300 flex justify-between gap-2"><span>{String(k.sku)} · estoque {String(k.stock_on_hand)}</span><button onClick={()=>void adjustStock(String(k.id),Number(stock)||0)} className="text-cyan-300">Ajustar</button></div>)}{skus.length===0?<p className="text-xs text-slate-500">SEM SKU FÍSICO CONFIGURADO</p>:null}</div><p className="mt-3 text-xs text-slate-500">Baixa de venda só ocorre após webhook confirmado.</p></div>
+    </div>
+    <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Frete</h3><p className="mt-2 text-xs text-slate-500">{shipping.length ? String(shipping.length)+" regra(s) configurada(s)" : "SEM REGRA DE FRETE — não inventar preço."}</p></div>
+      <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Impostos</h3><p className="mt-2 text-xs text-slate-500">{taxes.length ? String(taxes.length)+" regra(s) configurada(s)" : "SEM REGRA FISCAL — não inventar alíquota."}</p></div>
+      <div className="rounded-2xl border border-white/10 p-4"><h3 className="font-semibold text-white">Câmbio</h3><p className="mt-2 text-xs text-slate-500">{fx.length ? String(fx.length)+" taxa(s) observada(s)" : "SEM FONTE DE CÂMBIO — conversão bloqueada."}</p></div>
+    </div>
+  </section>;
+}
