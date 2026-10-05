@@ -6,10 +6,6 @@
       "schedule": "0 0 * * *"
     },
     {
-      "path": "/api/integrations/refresh",
-      "schedule": "*/15 * * * *"
-    },
-    {
       "path": "/api/organic-publication/worker",
       "schedule": "0 3 * * *"
     }
