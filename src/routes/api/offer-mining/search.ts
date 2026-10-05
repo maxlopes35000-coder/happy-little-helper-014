@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createMetaOfferMiningProvider } from "@/services/meta-offer-mining.server";
 import { buildOfferFingerprint, buildStructuredAdAnalysis, classifySaturation, normalizeSaturationConfig } from "@/services/meta-ad-library-intelligence";
+import { cacheKey, getNinjaCache, setNinjaCache } from "@/services/ninja-cache.server";
 
 async function handler({ request }: { request: Request }) {
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -24,6 +25,10 @@ async function handler({ request }: { request: Request }) {
         offers: [],
       }, { status: 200 });
     }
+
+    const cacheLookupKey = cacheKey({ searchTerms: body.searchTerms ?? "", country: body.country ?? "BR", activeStatus: body.activeStatus ?? "ACTIVE", adType: body.adType ?? "ALL", deliveryDateMin: body.deliveryDateMin ?? null, deliveryDateMax: body.deliveryDateMax ?? null, healthyMin: body.healthyMin ?? null, healthyMax: body.healthyMax ?? null });
+    const cached = await getNinjaCache<{ evidenceStatus:string; connected:boolean; config:unknown; offers:unknown[] }>("global","offer-mining",cacheLookupKey);
+    if (cached) return Response.json({ ...cached, cache: "HIT_OBSERVADO" }, { status: 200 });
 
     const filters = {
       searchTerms: body.searchTerms ?? "",
@@ -78,7 +83,9 @@ async function handler({ request }: { request: Request }) {
       };
     });
 
-    return Response.json({ evidenceStatus: "OBSERVADO", connected: true, config, offers });
+    const responseBody = { evidenceStatus: "OBSERVADO", connected: true, config, offers };
+    await setNinjaCache({ scopeKey: "global", namespace: "offer-mining", key: cacheLookupKey, value: responseBody, ttlSeconds: 300, sourceUpdatedAt: new Date().toISOString() });
+    return Response.json({ ...responseBody, cache: "MISS_OBSERVADO" });
   } catch (error) {
     return Response.json({ evidenceStatus: "OBSERVADO", connected: false, message: error instanceof Error ? error.message : "meta_ad_library_search_failed", offers: [] }, { status: 502 });
   }
