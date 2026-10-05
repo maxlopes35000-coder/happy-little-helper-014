@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { useEffect, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -65,7 +66,7 @@ function AlertsPage() {
             {metrics.isFetching && <span className="text-xs text-slate-600">Atualizando métricas…</span>}
             {scanMessage && <span className="text-xs text-slate-400">{scanMessage}</span>}
           </div>
-          <div className="mt-5 space-y-3">{rows.map((item) => <article key={item.id} className="rounded-xl border border-white/10 bg-white/[.02] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2"><span className="rounded-full border border-white/10 px-2 py-1 text-[10px] uppercase text-slate-400">{item.severity}</span><h3 className="text-sm font-medium text-white">{item.title}</h3></div>{item.detail && <p className="mt-2 text-sm text-slate-400">{item.detail}</p>}<p className="mt-2 text-xs text-slate-600">{new Date(item.created_at).toLocaleString("pt-BR")}</p></div>{!item.resolved && <button onClick={() => resolve.mutate(item.id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">Resolver</button>}</div></article>)}</div>
+          <div className="mt-5 space-y-3">{rows.map((item) => <article key={item.id} className="rounded-xl border border-white/10 bg-white/[.02] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex items-center gap-2"><span className="rounded-full border border-white/10 px-2 py-1 text-[10px] uppercase text-slate-400">{item.severity}</span><h3 className="text-sm font-medium text-white">{item.title}</h3></div>{item.detail && <p className="mt-2 text-sm text-slate-400">{item.detail}</p>}<p className="mt-2 text-xs text-slate-600">{formatDateTimeLocalized(item.created_at)}</p></div>{!item.resolved && <button onClick={() => resolve.mutate(item.id)} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">Resolver</button>}</div></article>)}</div>
         </section>
       </main>
     </AppShell>
