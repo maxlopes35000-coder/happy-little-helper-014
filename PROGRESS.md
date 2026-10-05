@@ -1211,3 +1211,15 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - Documento: `docs/C10_NINJA_SCORE_GOVERNANCA_IA.md`.
 - **STATUS C10: 🟢 FECHADO — SCORE EXPLICÁVEL + AUTOPILOT GOVERNADO + ALLOWLIST + PROMPT SAFETY + AUDITORIA + COST CONTROL.**
 - Próximo passo exato: gate técnico do HEAD atual ou próximo bloco autorizado, sem inventar evidência externa.
+
+
+## 2026-10-04 — CORREÇÃO DO ROADMAP OFICIAL C1–C16
+- 🟢 Releitura do Blueprint confirmou que as **16 fases oficiais** são: Foundation, Core, Commerce, Tracking, Campaigns, Profit, CRM/Funnels/Automation, Intelligence, Market Radar, Global Globe, Agent, Infrastructure, Security, Globalization, Polish e Production.
+- 🟢 Corrigida a interpretação anterior: os C1–C10 históricos usados no desenvolvimento não correspondem automaticamente às 16 fases oficiais. Eles passam a ser tratados como **subentregas** encaixadas na fase oficial correta.
+- 🟢 Criado `docs/C1_C16_MASTER_ROADMAP_CORRIGIDO.md` com o mapa oficial, reaproveitamento do trabalho já feito e gaps prioritários.
+- 🔴 Não será marcado como concluído um C apenas porque existe tela/código. O critério passa a seguir o Blueprint: funcionalidade + build/TypeScript + estados + responsividade + segurança + dependências verificadas.
+- 🟢 Trabalho histórico preservado: C1 prequalificação → C5 Campaigns; C3/C4 Radar/Biblioteca → C9 Market Radar; C8 Growth → C7; C10 IA → C8; C7 Dashboard → C2 Core.
+- 🔴 Gap prioritário identificado na triagem: **C6 Profit** ainda precisa ser fechado de acordo com a fórmula oficial do Blueprint.
+- 🟡 C3 Commerce, C4 Tracking, C10 Globe, C11 Agent, C12 Infrastructure, C13 Security, C14 Globalization, C15 Polish e C16 Production ainda exigem fechamento/validação conforme critérios oficiais.
+- 🟢 Regra operacional reforçada: nenhum dado, conexão, métrica, lucro, venda, ROI ou execução externa será inventado; gasto financeiro exige limite, autorização e auditoria.
+- Próximo ataque: **C1–C5/C6 gap audit em ordem de dependência**, começando pelo primeiro gap real e preservando tudo que já funciona.
