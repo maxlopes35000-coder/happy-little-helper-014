@@ -93,25 +93,30 @@ export async function captureTrackingEvent(input: NinjaTrackEventInput) {
   const eventId = input.eventId ?? safeId("event");
   const rawEventName = input.eventName.trim();
   const canonicalEventNames: Record<string, string> = {
-    PageView: "page_view",
-    ViewContent: "landing_view",
-    Lead: "lead",
-    InitiateCheckout: "checkout_start",
-    Purchase: "purchase",
-    page_view: "page_view",
-    landing_view: "landing_view",
-    button_click: "button_click",
-    lead: "lead",
-    checkout_start: "checkout_start",
-    purchase: "purchase",
-    refund: "refund",
-    subscription: "subscription",
-    download: "download",
-    login: "login",
-    lesson_started: "lesson_started",
-    lesson_completed: "lesson_completed",
-    custom_event: "custom_event",
-  };
+  PageView: "page_view",
+  ViewContent: "landing_view",
+  Lead: "lead",
+  InitiateCheckout: "checkout_start",
+  Purchase: "purchase",
+  page_view: "page_view",
+  landing_view: "landing_view",
+  button_click: "button_click",
+  lead: "lead",
+  checkout_start: "checkout_start",
+  purchase: "purchase",
+  refund: "refund",
+  subscription: "subscription",
+  download: "download",
+  login: "login",
+  lesson_started: "lesson_started",
+  lesson_completed: "lesson_completed",
+  custom_event: "custom_event",
+};
+
+export function normalizeTrackingEventName(eventName: string): string {
+  const normalized = eventName.trim();
+  return canonicalEventNames[normalized] ?? "custom_event";
+}
   const canonicalEventName = canonicalEventNames[rawEventName] ?? "custom_event";
   const properties = { ...input.properties, ...(rawEventName !== canonicalEventName ? { original_event_name: rawEventName } : {}), utm };
   const rawCurrency = typeof properties.currency === "string" ? properties.currency.trim().toUpperCase() : null;
