@@ -111,3 +111,22 @@ Every public request must be traceable by request ID and, where authenticated, p
 ## Operational contract
 
 V1 changes are additive or explicitly versioned. Breaking changes require a new API version. Tests cover the canonical event contract, envelope, key lifecycle and hashing, scope enforcement, rate-limit boundaries, request security, and public-data/evidence invariants. CI is the release gate; no Stage 10 seal is valid while the required checks are failing.
+
+
+## NINJA API v1 — C12
+
+The internal/public contract is versioned under `/api/v1/*`. The canonical registry is `public.ninja_api_endpoint_registry` and the code registry is `src/services/ninja-api-route-map.ts`.
+
+| Method | Endpoint | Status | Evidence |
+|---|---|---|---|
+| POST | /api/v1/events | live | OBSERVADO |
+| GET | /api/v1/metrics | live | OBSERVADO |
+| GET | /api/v1/orders | live | OBSERVADO |
+| GET | /api/v1/campaigns | live | OBSERVADO |
+| GET | /api/v1/attribution | live | OBSERVADO |
+
+Mutating API actions use `Idempotency-Key` where applicable. Rate-limit responses expose standard headers. Endpoint behavior must not be represented as connected/provider-backed unless the underlying provider is actually configured.
+
+## Webhooks
+
+NINJA-managed webhook ingress is `POST /api/webhooks/:provider`. It requires an event id and HMAC-SHA256 signature. Accepted deliveries are persisted in `ninja_webhook_events` and queued through the central job queue. Existing payment webhooks continue to use their native provider signature verification and reconciliation pipeline.
