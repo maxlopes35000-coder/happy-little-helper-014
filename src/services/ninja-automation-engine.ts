@@ -162,6 +162,7 @@ export type NinjaAutomationRuntimeResult = {
 export async function runNinjaAutomationActions(
   execution: NinjaAutomationExecution,
   adapters: NinjaAutomationActionAdapter[],
+  safety: NinjaAutomationSafetyContext = {},
 ): Promise<NinjaAutomationRuntimeResult> {
   if (execution.status !== "prepared" || !execution.matched) {
     return { status: "success", executedActions: 0 };
@@ -171,6 +172,10 @@ export async function runNinjaAutomationActions(
   let executedActions = 0;
 
   for (const action of execution.actions) {
+    const blocked = actionSafetyBlock(action, safety);
+    if (blocked) {
+      return { status: "failed", executedActions, failedAction: action, error: blocked };
+    }
     const adapter = adapterMap.get(action.type);
     if (!adapter) {
       return {
