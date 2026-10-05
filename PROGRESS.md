@@ -1,3 +1,33 @@
+## C9 — CRM, Funis e Automação — fechamento técnico da rodada 2026-10-05
+
+- 🟢 **CRM (31):** CRM permanece baseado em crm_leads, com tracking/UTM e histórico em contact_interactions.
+- 🟢 **Unificação com checkout:** pedido com payment_status = paid e cliente real sincroniza/atualiza o contato correspondente no CRM e registra a interação order_paid; nenhum contato sintético é criado.
+- 🟢 **Funis (32):** /funnels agora lê contatos reais e permite persistir definições de funil configuráveis, sem inserir dados de demonstração.
+- 🟢 **Automação (33):** runtime continua fail-closed e agora bloqueia no próprio executor mensagens sem opt-in do canal e ações com gasto sem confirmação humana; envio em massa também exige confirmação.
+- 🟢 **Alertas/Notificações (34/62):** persistência e preferências por tipo/canal permanecem reais.
+- 🟢 **Experimentos (61):** vencedor continua bloqueado por amostra mínima + significância estatística conservadora.
+- 🟢 **Human Confirmation (112):** gate técnico conectado ao executor; confirmação não é apenas texto de interface.
+- 🟢 **Help/Knowledge Base (152/153):** central interna permanece separada do suporte aos clientes finais.
+- 🟢 **Segurança C9:** trigger de sincronização é SECURITY INVOKER; advisors não adicionaram novo alerta C9. Permanecem apenas os achados externos já conhecidos: integration_oauth_states sem política e proteção contra senhas vazadas desativada.
+- 🟡 **Execução externa:** não declarar envio real de e-mail/SMS/WhatsApp nem execução real de gasto enquanto adaptador/provedor e credenciais autorizadas não estiverem configurados. Preparar/registrar não equivale a executar.
+- 🟡 **CI:** não declarar verde sem run observável.
+
+**Commits C9 desta rodada**
+- bb33b68b551baaa537bd8f9b55e2d87f6a53254a — gate de consentimento/confirmação no runtime.
+- 6f01a7884debd1d48d6a34ce9f4969b2d3cba3f2 — testes dos gates de segurança.
+- 2ba4ed9f6016b0973d46bb0cbe2e3ca4a3750eae — CRUD de definições configuráveis de funil.
+- 56edc55f6a8d170d762d66a47a4c885038fc335c — UI de configuração real de funis.
+- ee06eba251651adf0080f8813af056a38e3ddbc5 — sincronização de pedidos pagos → CRM, aplicada no Supabase real.
+
+**Critério C9**
+- [x] funil usa contatos persistidos e estado vazio honesto
+- [x] automação de mensagem bloqueia sem opt-in
+- [x] primeira execução com gasto/mensagem em massa bloqueia sem confirmação
+- [x] A/B não declara vencedor com amostra insuficiente
+- [ ] execução externa real de canais permanece dependente de provider/credencial; isso é deliberadamente bloqueado até configuração real
+
+**Próximo passo:** aguardar validação do bloco C9 pelo usuário; não avançar para C10 automaticamente.
+
 # NINJA PROMAX — Progresso
 ## Última atualização: 2026-09-27
 ## Fase atual: Fase 14 — Auditoria final / Release Gate — Bloco Vendas e Pagamento
