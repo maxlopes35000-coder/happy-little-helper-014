@@ -6,7 +6,7 @@ const QUESTION_PATTERN = /\?/;
 export function normalizeCutInterval(value: number | string | undefined) { const parsed = Number(value); if (!Number.isFinite(parsed)) return 3; return Math.min(10, Math.max(1, Math.round(parsed))); }
 export function buildAttentionChecks(input: AttentionInputs): AttentionCheck[] {
   const interval = normalizeCutInterval(input.cutIntervalSeconds);
-  const hookSignal = Boolean(input.mediaCount) && (input.firstClipDurationSeconds !== undefined && input.firstClipDurationSeconds <= 3) && (input.hookText.trim().length > 0 || QUESTION_PATTERN.test(input.captionText));
+  const hookSignal = Boolean(input.mediaCount) && ((input.firstClipDurationSeconds !== undefined && input.firstClipDurationSeconds <= 3) || input.hookText.trim().length > 0 || QUESTION_PATTERN.test(input.captionText));
   const duration = input.videoDurationSeconds ?? input.firstClipDurationSeconds;
   const rhythmSignal = input.clipCount >= 2 || (duration !== undefined && duration <= interval);
   const ctaSignal = input.hasCtaText && input.ctaNearEnd && (CTA_PATTERN.test(input.captionText) || CTA_PATTERN.test(input.ctaText ?? "") || Boolean(input.hasCtaText));
