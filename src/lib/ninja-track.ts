@@ -139,11 +139,12 @@ export function normalizeTrackingEventName(eventName: string): string {
     utm_campaign: utm.utmCampaign ?? null,
     utm_term: utm.utmTerm ?? null,
     utm_content: utm.utmContent ?? null,
-    value_cents: valueCents,
-    properties,
-    click_id: typeof properties.click_id === "string" ? properties.click_id : typeof properties.clickId === "string" ? properties.clickId : null,
-    conversion_id: typeof properties.conversion_id === "string" ? properties.conversion_id : typeof properties.conversionId === "string" ? properties.conversionId : null,
-    currency,
+    value_cents: valueCents,    properties: {
+      ...properties,
+      ...(currency ? { currency } : {}),
+      ...(typeof properties.click_id === "string" ? { click_id: properties.click_id } : typeof properties.clickId === "string" ? { click_id: properties.clickId } : {}),
+      ...(typeof properties.conversion_id === "string" ? { conversion_id: properties.conversion_id } : typeof properties.conversionId === "string" ? { conversion_id: properties.conversionId } : {}),
+    },
     data_kind: "OBSERVED" as const,
   };
 
