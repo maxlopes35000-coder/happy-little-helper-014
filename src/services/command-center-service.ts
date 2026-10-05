@@ -1,5 +1,6 @@
 import type { NinjaDataDisclosure, NinjaHealthStatus } from "../lib/domain-contracts";
-import { formatMoneyLocalized, calculateNinjaScore } from "./ninja-score";
+import { calculateNinjaScore } from "./ninja-score";
+import { formatMoneyLocalized } from "../i18n/runtime";
 import { ptBR } from "../i18n/pt-BR";
 
 export type CommandMetric = { id: "revenue" | "conversions" | "profit" | "ninja_score"; label: string; value: string; status: string; health: NinjaHealthStatus; disclosure: NinjaDataDisclosure | null };
