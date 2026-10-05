@@ -71,12 +71,12 @@ export function useLocaleSettings() {
 
 export type NinjaMessages = typeof ptBR;
 
-function deepMerge<T>(base: T, override: Partial<T>): T {
+function deepMerge<T>(base: T, override: unknown): T {
   if (!base || typeof base !== "object" || !override || typeof override !== "object") return (override ?? base) as T;
   const result: Record<string, unknown> = { ...(base as Record<string, unknown>) };
   for (const [key, value] of Object.entries(override as Record<string, unknown>)) {
     const baseValue = result[key];
-    result[key] = baseValue && typeof baseValue === "object" && value && typeof value === "object" ? deepMerge(baseValue, value as Partial<typeof baseValue>) : value;
+    result[key] = baseValue && typeof baseValue === "object" && value && typeof value === "object" ? deepMerge(baseValue, value) : value;
   }
   return result as T;
 }
