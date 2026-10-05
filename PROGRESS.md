@@ -1497,3 +1497,31 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 **Proteção contra senhas vazadas:** configuração do Supabase Auth ainda depende de habilitação no ambiente; não inventar estado.
 - **C13 implementação técnica: 🟢 FECHADA; release/E2E externo: 🟡.**
 - Próximo bloco: **C14**, somente após autorização.
+
+
+## 2026-10-05 — C14 Globalização — fechamento técnico da rodada
+
+- 🟢 Módulo 081 — I18N: adicionados pacotes de mensagens pt-BR, en-US e es-ES para a camada central já existente; runtime de locale persistente criado.
+- 🟢 Módulo 147 — Globalization: criada preferência persistente de idioma, país e moeda de exibição, com Intl centralizado e códigos suportados explícitos.
+- 🟢 Módulo 148 — Timezone: criado runtime de fuso persistente; datas/horários formatados passam pelo timezone configurado, sem apresentar UTC cru.
+- 🟢 Country / Currency: painel operacional em Core permite selecionar país e moeda; troca de país sugere a moeda correspondente sem alterar silenciosamente a moeda dos dados observados.
+- 🟢 Payment methods: painel mostra a rota de pagamento calculada pela arquitetura existente para país/moeda. Isso é roteamento de código, não prova de conexão do provedor.
+- 🟢 Estado honesto: nenhuma conexão, taxa de câmbio, imposto ou método local novo foi inventado. Disponibilidade real continua dependente dos adapters/conexões já verificadas.
+- 🟢 Formatação central: src/lib/ninja-data.ts passou a usar o runtime de globalização para moeda.
+- 🟢 Document runtime: o idioma selecionado atualiza document.documentElement.lang.
+- 🟢 Testes: adicionados testes do runtime para pacotes de idioma, moeda e timezone. Execução CI ainda precisa ser observada antes de declarar o gate verde.
+- 🟡 Cobertura de UI: componentes que ainda usam strings fixas ou Intl.NumberFormat("pt-BR") fora do runtime precisam de migração progressiva para que a troca de idioma afete literalmente toda a interface.
+- 🟡 E2E visual/físico: reservado para o fechamento final conforme regra do projeto.
+
+### C14 — arquivos principais
+- src/i18n/en-US.ts
+- src/i18n/es-ES.ts
+- src/i18n/runtime.ts
+- src/i18n/runtime.test.ts
+- src/components/modules/GlobalizationSettingsPanel.tsx
+- src/routes/__root.tsx
+- src/routes/core.tsx
+- src/lib/ninja-data.ts
+
+### Próximo passo exato
+C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura integral de interface 🟡. Antes de C15, migrar os últimos formatadores/textos de UI identificados para o runtime e observar o CI real; não declarar conexão internacional ou método de pagamento real sem evidência.
