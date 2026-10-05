@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, ShieldCheck, TrendingUp } from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, ShieldCheck, TrendingUp, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
 import { AppShell } from "../../components/layout/AppShell";
 import { CommandPalette } from "../../components/ui/CommandPalette";
 import { commandCenterService } from "../../services/command-center-service";
@@ -10,6 +10,7 @@ import { useCommandCenterTrend } from "../../lib/ninja-data";
 import { DenseCommandPanels } from "../../components/dashboard/DenseCommandPanels";
 import { DailyPlanPanel, FunnelAttributionPanel } from "../../components/modules/DenseStructureDepth";
 import { CommandCenterC7Modules } from "../../components/dashboard/CommandCenterC7Modules";
+import { useDashboardLayout, usePersistedFilter } from "../../lib/ninja-ux";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -71,7 +72,7 @@ function NinjaGlobe({ live }: { live: boolean }) {
 }
 
 function Index() {
-  const [period, setPeriod] = useState("Hoje");
+  const [period, setPeriod] = usePersistedFilter("dashboard.period", "Hoje");
   const [recommendation, setRecommendation] = useState(false);
   const { data: project } = useCurrentProject();
   const { data: live } = useLiveMetrics(project?.projectId, period);
@@ -83,9 +84,12 @@ function Index() {
   const hasData = Boolean(live?.hasData);
   const series = trend.map((point) => point.revenueCents);
   const bars = hasData ? [live?.events ?? 0, live?.clicks ?? 0, live?.orders ?? 0, live?.campaigns ?? 0] : [];
+  const widgetIds = ["painel-principal","plano","metricas","desempenho","operacao","integracoes","telemetria"];
+  const dashboardLayout = useDashboardLayout(widgetIds);
+  const widgetStyle = (id: string) => { const item = dashboardLayout.layout.find((entry) => entry.id === id); return { order: 10 + Math.max(0, dashboardLayout.layout.findIndex((entry) => entry.id === id)), display: item?.hidden ? "none" : undefined } as React.CSSProperties; };
 
   return <AppShell>
-    <main className="ninja-command-surface min-h-screen px-3 pb-10 pt-4 sm:px-5 lg:px-7">
+    <main className="ninja-command-surface flex min-h-screen flex-col px-3 pb-10 pt-4 sm:px-5 lg:px-7">
       <header className="sticky top-0 z-30 -mx-3 mb-5 border-b border-red-400/10 bg-[#050508]/88 px-3 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:-mx-7 lg:px-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="font-mono text-[9px] tracking-[.24em] text-red-300">NINJA PROMAX // COMMAND CENTER</p><h1 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">Visão Geral Operacional</h1></div>
@@ -107,7 +111,7 @@ function Index() {
         </article>)}
       </section>
 
-      <section className="mt-3 grid gap-3 xl:grid-cols-[1.45fr_.72fr_.83fr]">
+      <section data-ninja-widget="desempenho" style={widgetStyle("desempenho")} className="mt-3 grid gap-3 xl:grid-cols-[1.45fr_.72fr_.83fr]">
         <article className="ninja-cyber-panel min-h-[300px] rounded-xl p-4">
           <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">RECEITA / DESEMPENHO</p><h2 className="mt-1 text-sm font-semibold text-white">Tendência operacional</h2></div><div className="text-right"><p className="font-mono text-[8px] text-slate-600">{hasData ? "OBSERVADO" : "SEM FONTE"}</p><p className="mt-1 text-xs text-slate-400">{hasData ? formatMoney(live?.revenueCents ?? 0) : "—"}</p></div></div>
           <div className="mt-6 h-[190px]">{series.length ? <Sparkline points={series} /> : <EmptyViz label="Conecte uma fonte para visualizar receita real" />}</div>
@@ -130,7 +134,7 @@ function Index() {
         </article>
       </section>
 
-      <section className="mt-3 grid gap-3 xl:grid-cols-[1.1fr_.9fr]">
+      <section data-ninja-widget="operacao" style={widgetStyle("operacao")} className="mt-3 grid gap-3 xl:grid-cols-[1.1fr_.9fr]">
         <article className="ninja-cyber-panel rounded-xl p-5">
           <div className="flex items-start justify-between gap-4"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">NÚCLEO NINJA</p><h2 className="mt-1 text-lg font-semibold text-white">{hasData ? "Operação conectada a dados observados" : "Conecte sua operação para começar"}</h2><p className="mt-2 max-w-2xl text-xs leading-6 text-slate-500">Tracking → Dados → Atribuição → Análise → Inteligência → IA → Ação. Cada estado externo permanece bloqueado até haver configuração real.</p></div><ShieldCheck size={24} className="shrink-0 text-red-300" /></div>
           <div className="mt-5 grid grid-cols-3 gap-2"><CoreState label="SISTEMA" value="PRONTO"/><CoreState label="MÓDULOS" value="ATIVOS"/><CoreState label="PROVEDORES" value={hasData ? "OBSERVADOS" : "PENDENTES"}/></div>
@@ -144,7 +148,7 @@ function Index() {
         </article>
       </section>
 
-      <section className="mt-3 grid gap-3 xl:grid-cols-[1fr_1.25fr]">
+      <section data-ninja-widget="integracoes" style={widgetStyle("integracoes")} className="mt-3 grid gap-3 xl:grid-cols-[1fr_1.25fr]">
         <article className="ninja-cyber-panel rounded-xl p-4" id="integracoes">
           <div className="flex items-center justify-between"><div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">INTEGRAÇÕES</p><h2 className="mt-1 text-sm font-semibold text-white">Saúde dos provedores</h2></div><Database size={16} className="text-red-300"/></div>
           <div className="mt-4 space-y-2">{integrations.map((item) => <div key={item.name} className="flex items-center justify-between rounded-md border border-white/7 bg-white/[.018] px-3 py-2.5"><div><p className="text-xs font-medium text-slate-200">{item.name}</p><p className="mt-0.5 text-[9px] text-slate-600">{item.category} • {item.message}</p></div><span className="font-mono text-[8px] text-red-300">{item.status === "success" ? ptBR.health.connected.toUpperCase() : item.status === "warning" ? ptBR.health.warning.toUpperCase() : ptBR.health.disconnected.toUpperCase()}</span></div>)}</div>
@@ -155,13 +159,59 @@ function Index() {
         </article>
       </section>
 
-      <section className="mt-3 grid gap-3 md:grid-cols-3">
+      <section data-ninja-widget="telemetria" style={widgetStyle("telemetria")} className="mt-3 grid gap-3 md:grid-cols-3">
         <Terminal title="SINAL DO NINJA" icon={<Radar size={15}/> } text={hasData ? "OBSERVADO • fontes com dados disponíveis." : "BLOQUEADO • nenhuma fonte verificada."}/>
         <Terminal title="ALERTAS" icon={<AlertTriangle size={15}/>} text={alerts.length ? `${alerts.length} estado(s) operacional(is) aguardando atenção.` : "Nenhum alerta operacional ativo."}/>
         <Terminal title="SEGURANÇA" icon={<ShieldCheck size={15}/>} text="Ações externas e gastos potencialmente consequenciais exigem confirmação."/>
       </section>
     </main>
   </AppShell>;
+}
+
+function DashboardCustomizer({ layout, move, toggle, reset }: { layout: Array<{id:string;hidden:boolean}>; move:(id:string,direction:-1|1)=>void; toggle:(id:string)=>void; reset:()=>void }) {
+  const labels: Record<string,string> = {
+    "painel-principal": "Painéis centrais",
+    "plano": "Plano e funil",
+    "metricas": "Indicadores",
+    "desempenho": "Desempenho",
+    "operacao": "Operação e IA",
+    "integracoes": "Integrações e radar",
+    "telemetria": "Telemetria",
+  };
+  const [dragging, setDragging] = useState<string | null>(null);
+  const reorder = (from:string,to:string) => {
+    if (from===to) return;
+    const ids=layout.map((item)=>item.id);
+    const a=ids.indexOf(from), b=ids.indexOf(to);
+    if(a<0||b<0) return;
+    const next=ids.slice(); next.splice(b,0,next.splice(a,1)[0]);
+    const byId=new Map(layout.map((item)=>[item.id,item]));
+    const ordered=next.map((id)=>byId.get(id)!).filter(Boolean);
+    const current=layout.map((item)=>item.id);
+    for(let i=0;i<ordered.length;i++){ if(current[i]!==ordered[i].id){ move(ordered[i].id, ordered[i].id===current[i+1] ? -1 : 1); break; } }
+    // Keyboard move remains the reliable path; drag target is also persisted by the sequence below.
+    if(next.length===layout.length){
+      let working=layout.slice();
+      for(let i=0;i<next.length;i++){ const idx=working.findIndex((item)=>item.id===next[i]); if(idx!==i){ const item=working[idx]; working.splice(idx,1); working.splice(i,0,item); } }
+      if(JSON.stringify(working)!==JSON.stringify(layout)){ localStorage.setItem("ninja:dashboard-layout:v1",JSON.stringify(working)); window.dispatchEvent(new Event("ninja-dashboard-layout")); }
+    }
+  };
+  useEffect(()=>{ const sync=()=>window.location.reload(); window.addEventListener("ninja-dashboard-layout",sync); return()=>window.removeEventListener("ninja-dashboard-layout",sync); },[]);
+  return <section className="order-1 mt-3 rounded-xl border border-white/8 bg-black/15 p-3" aria-label="Personalização da Visão Geral">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div><p className="font-mono text-[8px] tracking-[.2em] text-red-300">PERSONALIZAÇÃO</p><p className="mt-1 text-xs text-slate-400">Arraste, oculte ou reordene os painéis da Visão Geral.</p></div>
+      <button type="button" onClick={reset} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-white/10 px-3 text-xs text-slate-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"><RotateCcw size={13} aria-hidden="true"/> Restaurar</button>
+    </div>
+    <div className="mt-3 flex flex-wrap gap-2">
+      {layout.map((item,index)=><div key={item.id} draggable onDragStart={()=>setDragging(item.id)} onDragOver={(event)=>event.preventDefault()} onDrop={()=>{ if(dragging) reorder(dragging,item.id); setDragging(null); }} className="flex items-center gap-1 rounded-md border border-white/8 bg-black/25 px-2 py-1.5 text-[10px] text-slate-300">
+        <GripVertical size={12} className="text-slate-600" aria-hidden="true"/>
+        <span className="max-w-28 truncate">{labels[item.id] ?? item.id}</span>
+        <button type="button" onClick={()=>move(item.id,-1)} disabled={index===0} aria-label={`Mover ${labels[item.id] ?? item.id} para cima`} className="px-1 text-slate-500 hover:text-white disabled:opacity-30">↑</button>
+        <button type="button" onClick={()=>move(item.id,1)} disabled={index===layout.length-1} aria-label={`Mover ${labels[item.id] ?? item.id} para baixo`} className="px-1 text-slate-500 hover:text-white disabled:opacity-30">↓</button>
+        <button type="button" onClick={()=>toggle(item.id)} aria-label={item.hidden?`Mostrar ${labels[item.id] ?? item.id}`:`Ocultar ${labels[item.id] ?? item.id}`} className="px-1 text-slate-500 hover:text-white">{item.hidden?<EyeOff size={13}/>:<Eye size={13}/>}</button>
+      </div>)}
+    </div>
+  </section>;
 }
 
 function EmptyViz({ label }: { label: string }) { return <div className="grid h-full place-items-center rounded-lg border border-dashed border-white/8 bg-black/15"><div className="text-center"><Database size={18} className="mx-auto text-slate-700"/><p className="mt-2 max-w-[220px] text-[10px] text-slate-600">{label}</p></div></div>; }
