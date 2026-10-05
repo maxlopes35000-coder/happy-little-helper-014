@@ -5,7 +5,8 @@ type JobRow = { id:string; project_id:string|null; job_type:string; provider_id:
 type Handler = (job: JobRow) => Promise<void>;
 
 export async function enqueueNinjaJob(input:{projectId?:string|null;jobType:string;providerId?:string|null;payload?:Record<string,unknown>;idempotencyKey?:string|null;createdBy?:string|null;maxAttempts?:number;availableAt?:string}) {
-  const db = supabaseAdmin as unknown as { from: (table:string) => any; rpc: (fn:string,args:Record<string,unknown>) => any };\n  const { data, error } = await db.from("ninja_job_queue").insert({
+  const db = supabaseAdmin as unknown as { from: (table:string) => any; rpc: (fn:string,args:Record<string,unknown>) => any };
+  const { data, error } = await db.from("ninja_job_queue").insert({
     project_id: input.projectId ?? null,
     job_type: input.jobType,
     provider_id: input.providerId ?? null,
