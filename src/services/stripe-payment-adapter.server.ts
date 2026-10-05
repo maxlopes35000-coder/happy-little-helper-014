@@ -27,9 +27,17 @@ export class StripePaymentAdapter implements PaymentAdapter {
         "line_items[0][price_data][currency]": request.currency.toLowerCase(),
         "line_items[0][price_data][unit_amount]": request.amount,
         "line_items[0][price_data][product_data][name]": request.description ?? "NINJA PROMAX",
-        "payment_intent_data[metadata][order_id]": metadata["order_id"],
-        "payment_intent_data[metadata][project_id]": metadata["project_id"],
-        "payment_intent_data[metadata][offer_id]": metadata["offer_id"],
+        ...(mode === "subscription"
+          ? {
+              "subscription_data[metadata][order_id]": metadata["order_id"],
+              "subscription_data[metadata][project_id]": metadata["project_id"],
+              "subscription_data[metadata][offer_id]": metadata["offer_id"],
+            }
+          : {
+              "payment_intent_data[metadata][order_id]": metadata["order_id"],
+              "payment_intent_data[metadata][project_id]": metadata["project_id"],
+              "payment_intent_data[metadata][offer_id]": metadata["offer_id"],
+            }),
         ...(mode === "subscription" ? {
           "line_items[0][price_data][recurring][interval]": interval,
           "line_items[0][price_data][recurring][interval_count]": intervalCount,
