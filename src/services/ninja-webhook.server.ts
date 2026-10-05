@@ -39,7 +39,7 @@ export async function handleNinjaWebhook(request:Request, provider:string) {
   const {data,error}=await db.from("ninja_webhook_events").insert({
     provider_id:normalized,event_id:eventId,signature_verified:true,signature_scheme:"hmac-sha256",
     payload,processing_status:"queued"
-  });
+  }).select("id").single();
   if(error && !/duplicate|unique/i.test(error.message)) return Response.json({error:"webhook_persist_failed"},{status:500});
   if(error) return Response.json({ok:true,deduplicated:true,evidence:"OBSERVADO"},{status:200});
   const job=await enqueueNinjaJob({jobType:"webhook.process",providerId:normalized,payload:{webhookEventId:data.id},idempotencyKey:eventId});
