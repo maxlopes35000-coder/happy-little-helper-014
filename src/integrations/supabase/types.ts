@@ -14,6 +14,92 @@ export type Database = {
   }
   public: {
     Tables: {
+      abandoned_carts: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string | null
+          customer_id: string | null
+          email: string | null
+          expires_at: string | null
+          id: string
+          last_recovery_at: string | null
+          offer_id: string | null
+          project_id: string
+          recovered_order_id: string | null
+          recovery_attempts: number
+          session_id: string | null
+          status: string
+          updated_at: string
+          visitor_id: string | null
+        }
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string | null
+          customer_id?: string | null
+          email?: string | null
+          expires_at?: string | null
+          id?: string
+          last_recovery_at?: string | null
+          offer_id?: string | null
+          project_id: string
+          recovered_order_id?: string | null
+          recovery_attempts?: number
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+          visitor_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string | null
+          customer_id?: string | null
+          email?: string | null
+          expires_at?: string | null
+          id?: string
+          last_recovery_at?: string | null
+          offer_id?: string | null
+          project_id?: string
+          recovered_order_id?: string | null
+          recovery_attempts?: number
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abandoned_carts_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "abandoned_carts_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "abandoned_carts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "abandoned_carts_recovered_order_id_fkey"
+            columns: ["recovered_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ads_control_actions: {
         Row: {
           action: string
@@ -61,6 +147,133 @@ export type Database = {
           },
           {
             foreignKeyName: "ads_control_actions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_conversions: {
+        Row: {
+          affiliate_id: string
+          approved_at: string | null
+          commission_cents: number
+          created_at: string
+          currency: string | null
+          eligible_at: string | null
+          id: string
+          order_id: string
+          paid_at: string | null
+          payout_reference: string | null
+          project_id: string
+          reversed_reason: string | null
+          status: string
+        }
+        Insert: {
+          affiliate_id: string
+          approved_at?: string | null
+          commission_cents?: number
+          created_at?: string
+          currency?: string | null
+          eligible_at?: string | null
+          id?: string
+          order_id: string
+          paid_at?: string | null
+          payout_reference?: string | null
+          project_id: string
+          reversed_reason?: string | null
+          status?: string
+        }
+        Update: {
+          affiliate_id?: string
+          approved_at?: string | null
+          commission_cents?: number
+          created_at?: string
+          currency?: string | null
+          eligible_at?: string | null
+          id?: string
+          order_id?: string
+          paid_at?: string | null
+          payout_reference?: string | null
+          project_id?: string
+          reversed_reason?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_conversions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_conversions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_conversions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_partners: {
+        Row: {
+          code: string
+          commission_type: string
+          commission_value: number
+          created_at: string
+          customer_id: string | null
+          email: string | null
+          id: string
+          name: string
+          project_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          commission_type?: string
+          commission_value?: number
+          created_at?: string
+          customer_id?: string | null
+          email?: string | null
+          id?: string
+          name: string
+          project_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          commission_type?: string
+          commission_value?: number
+          created_at?: string
+          customer_id?: string | null
+          email?: string | null
+          id?: string
+          name?: string
+          project_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_partners_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_partners_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -222,6 +435,207 @@ export type Database = {
           },
         ]
       }
+      checkout_offer_steps: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          offer_id: string
+          project_id: string
+          step_order: number
+          step_type: string
+          target_offer_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          offer_id: string
+          project_id: string
+          step_order?: number
+          step_type: string
+          target_offer_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          offer_id?: string
+          project_id?: string
+          step_order?: number
+          step_type?: string
+          target_offer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_offer_steps_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkout_offer_steps_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkout_offer_steps_target_offer_id_fkey"
+            columns: ["target_offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checkout_sessions: {
+        Row: {
+          affiliate_code: string | null
+          country_code: string | null
+          created_at: string
+          currency: string | null
+          id: string
+          idempotency_key: string
+          offer_id: string
+          order_id: string | null
+          payment_method: string | null
+          project_id: string
+          session_id: string | null
+          status: string
+          updated_at: string
+          visitor_id: string | null
+        }
+        Insert: {
+          affiliate_code?: string | null
+          country_code?: string | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          idempotency_key: string
+          offer_id: string
+          order_id?: string | null
+          payment_method?: string | null
+          project_id: string
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+          visitor_id?: string | null
+        }
+        Update: {
+          affiliate_code?: string | null
+          country_code?: string | null
+          created_at?: string
+          currency?: string | null
+          id?: string
+          idempotency_key?: string
+          offer_id?: string
+          order_id?: string | null
+          payment_method?: string | null
+          project_id?: string
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_sessions_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkout_sessions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkout_sessions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      commerce_audit_events: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: string
+          origin: string
+          project_id: string
+          safe_metadata: Json
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: string
+          origin: string
+          project_id: string
+          safe_metadata?: Json
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: string
+          origin?: string
+          project_id?: string
+          safe_metadata?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commerce_audit_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      commerce_settings: {
+        Row: {
+          affiliate_refund_window_days: number | null
+          project_id: string
+          seller_currency: string | null
+          updated_at: string
+        }
+        Insert: {
+          affiliate_refund_window_days?: number | null
+          project_id: string
+          seller_currency?: string | null
+          updated_at?: string
+        }
+        Update: {
+          affiliate_refund_window_days?: number | null
+          project_id?: string
+          seller_currency?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commerce_settings_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       creator_assets: {
         Row: {
           asset_type: string
@@ -361,6 +775,172 @@ export type Database = {
           },
           {
             foreignKeyName: "creator_renders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_memberships: {
+        Row: {
+          access_ends_at: string | null
+          access_starts_at: string
+          created_at: string
+          customer_id: string
+          id: string
+          order_id: string | null
+          product_id: string | null
+          project_id: string
+          revoked_reason: string | null
+          status: string
+          subscription_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_ends_at?: string | null
+          access_starts_at?: string
+          created_at?: string
+          customer_id: string
+          id?: string
+          order_id?: string | null
+          product_id?: string | null
+          project_id: string
+          revoked_reason?: string | null
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_ends_at?: string | null
+          access_starts_at?: string
+          created_at?: string
+          customer_id?: string
+          id?: string
+          order_id?: string | null
+          product_id?: string | null
+          project_id?: string
+          revoked_reason?: string | null
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_memberships_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_memberships_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_memberships_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_memberships_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_memberships_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "customer_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_subscriptions: {
+        Row: {
+          amount_cents: number
+          cancel_at_period_end: boolean
+          cancelled_at: string | null
+          created_at: string
+          currency: string
+          current_period_end: string | null
+          current_period_start: string | null
+          customer_id: string
+          id: string
+          interval: string
+          interval_count: number
+          metadata: Json
+          offer_id: string | null
+          project_id: string
+          provider: string
+          provider_subscription_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          cancel_at_period_end?: boolean
+          cancelled_at?: string | null
+          created_at?: string
+          currency: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          customer_id: string
+          id?: string
+          interval: string
+          interval_count?: number
+          metadata?: Json
+          offer_id?: string | null
+          project_id: string
+          provider: string
+          provider_subscription_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          cancel_at_period_end?: boolean
+          cancelled_at?: string | null
+          created_at?: string
+          currency?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          customer_id?: string
+          id?: string
+          interval?: string
+          interval_count?: number
+          metadata?: Json
+          offer_id?: string | null
+          project_id?: string
+          provider?: string
+          provider_subscription_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_subscriptions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_subscriptions_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_subscriptions_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -535,6 +1115,47 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fx_rates: {
+        Row: {
+          base_currency: string
+          created_at: string
+          id: string
+          observed_at: string
+          project_id: string
+          quote_currency: string
+          rate: number
+          source: string
+        }
+        Insert: {
+          base_currency: string
+          created_at?: string
+          id?: string
+          observed_at: string
+          project_id: string
+          quote_currency: string
+          rate: number
+          source: string
+        }
+        Update: {
+          base_currency?: string
+          created_at?: string
+          id?: string
+          observed_at?: string
+          project_id?: string
+          quote_currency?: string
+          rate?: number
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fx_rates_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1285,6 +1906,69 @@ export type Database = {
           },
         ]
       }
+      offers: {
+        Row: {
+          checkout_path: string | null
+          created_at: string
+          currency: string
+          id: string
+          metadata: Json
+          name: string
+          payment_provider: string | null
+          price_cents: number
+          product_id: string
+          project_id: string
+          slug: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          checkout_path?: string | null
+          created_at?: string
+          currency: string
+          id?: string
+          metadata?: Json
+          name: string
+          payment_provider?: string | null
+          price_cents: number
+          product_id: string
+          project_id: string
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          checkout_path?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          metadata?: Json
+          name?: string
+          payment_provider?: string | null
+          price_cents?: number
+          product_id?: string
+          project_id?: string
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       onboarding_progress: {
         Row: {
           completed: boolean
@@ -1325,64 +2009,118 @@ export type Database = {
       }
       orders: {
         Row: {
+          affiliate_id: string | null
           amount_cents: number
+          billing_interval: string | null
+          buyer_currency: string | null
           campaign_id: string | null
+          checkout_completed_at: string | null
+          checkout_idempotency_key: string | null
+          click_id: string | null
+          conversion_id: string | null
           created_at: string
           currency: string
           customer_id: string | null
           data_kind: Database["public"]["Enums"]["data_kind"]
           fee_cents: number
+          fulfillment_status: string
           id: string
+          offer_id: string | null
+          paid_at: string | null
+          parent_order_id: string | null
+          payment_metadata: Json
+          payment_method: string | null
           payment_provider: string | null
+          payment_status: string
           product_id: string | null
           project_id: string
           provider_payment_id: string | null
+          quantity: number
+          session_id: string | null
+          sku_id: string | null
           status: string
           utm_campaign: string | null
           utm_content: string | null
           utm_medium: string | null
           utm_source: string | null
           utm_term: string | null
+          visitor_id: string | null
         }
         Insert: {
+          affiliate_id?: string | null
           amount_cents?: number
+          billing_interval?: string | null
+          buyer_currency?: string | null
           campaign_id?: string | null
+          checkout_completed_at?: string | null
+          checkout_idempotency_key?: string | null
+          click_id?: string | null
+          conversion_id?: string | null
           created_at?: string
           currency?: string
           customer_id?: string | null
           data_kind?: Database["public"]["Enums"]["data_kind"]
           fee_cents?: number
+          fulfillment_status?: string
           id?: string
+          offer_id?: string | null
+          paid_at?: string | null
+          parent_order_id?: string | null
+          payment_metadata?: Json
+          payment_method?: string | null
           payment_provider?: string | null
+          payment_status?: string
           product_id?: string | null
           project_id: string
           provider_payment_id?: string | null
+          quantity?: number
+          session_id?: string | null
+          sku_id?: string | null
           status?: string
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          visitor_id?: string | null
         }
         Update: {
+          affiliate_id?: string | null
           amount_cents?: number
+          billing_interval?: string | null
+          buyer_currency?: string | null
           campaign_id?: string | null
+          checkout_completed_at?: string | null
+          checkout_idempotency_key?: string | null
+          click_id?: string | null
+          conversion_id?: string | null
           created_at?: string
           currency?: string
           customer_id?: string | null
           data_kind?: Database["public"]["Enums"]["data_kind"]
           fee_cents?: number
+          fulfillment_status?: string
           id?: string
+          offer_id?: string | null
+          paid_at?: string | null
+          parent_order_id?: string | null
+          payment_metadata?: Json
+          payment_method?: string | null
           payment_provider?: string | null
+          payment_status?: string
           product_id?: string | null
           project_id?: string
           provider_payment_id?: string | null
+          quantity?: number
+          session_id?: string | null
+          sku_id?: string | null
           status?: string
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
           utm_source?: string | null
           utm_term?: string | null
+          visitor_id?: string | null
         }
         Relationships: [
           {
@@ -1400,6 +2138,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "orders_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_parent_order_id_fkey"
+            columns: ["parent_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "orders_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
@@ -1411,6 +2163,13 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_sku_fk"
+            columns: ["sku_id"]
+            isOneToOne: false
+            referencedRelation: "physical_skus"
             referencedColumns: ["id"]
           },
         ]
@@ -1498,6 +2257,63 @@ export type Database = {
         }
         Relationships: []
       }
+      physical_skus: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          price_cents: number
+          product_id: string
+          project_id: string
+          sku: string
+          status: string
+          stock_on_hand: number
+          updated_at: string
+          weight_grams: number | null
+        }
+        Insert: {
+          created_at?: string
+          currency: string
+          id?: string
+          price_cents: number
+          product_id: string
+          project_id: string
+          sku: string
+          status?: string
+          stock_on_hand?: number
+          updated_at?: string
+          weight_grams?: number | null
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          price_cents?: number
+          product_id?: string
+          project_id?: string
+          sku?: string
+          status?: string
+          stock_on_hand?: number
+          updated_at?: string
+          weight_grams?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "physical_skus_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "physical_skus_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plugin_permissions: {
         Row: {
           created_at: string
@@ -1548,6 +2364,7 @@ export type Database = {
       }
       products: {
         Row: {
+          affiliate_refund_window_days: number | null
           cost_cents: number
           created_at: string
           currency: string
@@ -1560,6 +2377,7 @@ export type Database = {
           type: string
         }
         Insert: {
+          affiliate_refund_window_days?: number | null
           cost_cents?: number
           created_at?: string
           currency?: string
@@ -1572,6 +2390,7 @@ export type Database = {
           type?: string
         }
         Update: {
+          affiliate_refund_window_days?: number | null
           cost_cents?: number
           created_at?: string
           currency?: string
@@ -1653,12 +2472,193 @@ export type Database = {
           },
         ]
       }
+      shipping_rules: {
+        Row: {
+          active: boolean
+          country_code: string
+          created_at: string
+          currency: string
+          id: string
+          max_order_cents: number | null
+          max_weight_grams: number | null
+          method: string
+          min_order_cents: number
+          min_weight_grams: number
+          postal_prefix: string | null
+          price_cents: number
+          project_id: string
+          region: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          country_code: string
+          created_at?: string
+          currency: string
+          id?: string
+          max_order_cents?: number | null
+          max_weight_grams?: number | null
+          method: string
+          min_order_cents?: number
+          min_weight_grams?: number
+          postal_prefix?: string | null
+          price_cents: number
+          project_id: string
+          region?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          country_code?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          max_order_cents?: number | null
+          max_weight_grams?: number | null
+          method?: string
+          min_order_cents?: number
+          min_weight_grams?: number
+          postal_prefix?: string | null
+          price_cents?: number
+          project_id?: string
+          region?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipping_rules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          actor_user_id: string | null
+          created_at: string
+          delta: number
+          id: string
+          kind: string
+          order_id: string | null
+          project_id: string
+          reason: string | null
+          sku_id: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          delta: number
+          id?: string
+          kind: string
+          order_id?: string | null
+          project_id: string
+          reason?: string | null
+          sku_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          delta?: number
+          id?: string
+          kind?: string
+          order_id?: string | null
+          project_id?: string
+          reason?: string | null
+          sku_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_sku_id_fkey"
+            columns: ["sku_id"]
+            isOneToOne: false
+            referencedRelation: "physical_skus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tax_rules: {
+        Row: {
+          active: boolean
+          country_code: string
+          created_at: string
+          currency: string | null
+          fixed_cents: number | null
+          id: string
+          max_order_cents: number | null
+          min_order_cents: number
+          name: string
+          project_id: string
+          rate_bps: number | null
+          region: string | null
+          source_note: string
+          updated_at: string
+          valid_from: string
+          valid_until: string | null
+        }
+        Insert: {
+          active?: boolean
+          country_code: string
+          created_at?: string
+          currency?: string | null
+          fixed_cents?: number | null
+          id?: string
+          max_order_cents?: number | null
+          min_order_cents?: number
+          name: string
+          project_id: string
+          rate_bps?: number | null
+          region?: string | null
+          source_note: string
+          updated_at?: string
+          valid_from: string
+          valid_until?: string | null
+        }
+        Update: {
+          active?: boolean
+          country_code?: string
+          created_at?: string
+          currency?: string | null
+          fixed_cents?: number | null
+          id?: string
+          max_order_cents?: number | null
+          min_order_cents?: number
+          name?: string
+          project_id?: string
+          rate_bps?: number | null
+          region?: string | null
+          source_note?: string
+          updated_at?: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tax_rules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tracking_events: {
         Row: {
-          click_id: string | null
-          source: string | null
-          conversion_id: string | null
-          currency: string | null
           created_at: string
           data_kind: Database["public"]["Enums"]["data_kind"]
           event_id: string | null
@@ -1677,10 +2677,6 @@ export type Database = {
           visitor_id: string | null
         }
         Insert: {
-          click_id?: string | null
-          source?: string | null
-          conversion_id?: string | null
-          currency?: string | null
           created_at?: string
           data_kind?: Database["public"]["Enums"]["data_kind"]
           event_id?: string | null
@@ -1699,9 +2695,6 @@ export type Database = {
           visitor_id?: string | null
         }
         Update: {
-          click_id?: string | null
-          conversion_id?: string | null
-          currency?: string | null
           created_at?: string
           data_kind?: Database["public"]["Enums"]["data_kind"]
           event_id?: string | null
@@ -1722,6 +2715,114 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "tracking_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trust_policies: {
+        Row: {
+          body: string
+          created_at: string
+          effective_from: string | null
+          effective_until: string | null
+          id: string
+          kind: string
+          period_days: number | null
+          project_id: string
+          published_at: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          effective_from?: string | null
+          effective_until?: string | null
+          id?: string
+          kind: string
+          period_days?: number | null
+          project_id: string
+          published_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          effective_from?: string | null
+          effective_until?: string | null
+          id?: string
+          kind?: string
+          period_days?: number | null
+          project_id?: string
+          published_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trust_policies_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trust_seals: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          policy_id: string
+          product_id: string | null
+          project_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          policy_id: string
+          product_id?: string | null
+          project_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          policy_id?: string
+          product_id?: string | null
+          project_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trust_seals_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "trust_policies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trust_seals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trust_seals_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -1764,6 +2865,23 @@ export type Database = {
     }
     Functions: {
       can_access_project: { Args: { _project: string }; Returns: boolean }
+      commerce_adjust_stock: {
+        Args: { _delta: number; _reason: string; _sku: string }
+        Returns: number
+      }
+      commerce_commit_order_stock: { Args: { _order: string }; Returns: string }
+      commerce_mark_commission_paid: {
+        Args: { _conversion: string; _payout_reference: string }
+        Returns: undefined
+      }
+      commerce_promote_affiliate_commissions: {
+        Args: { _project: string }
+        Returns: number
+      }
+      commerce_release_order_stock: {
+        Args: { _order: string }
+        Returns: string
+      }
       create_ninja_organization: {
         Args: {
           p_name: string

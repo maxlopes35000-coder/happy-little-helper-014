@@ -111,7 +111,6 @@ async function handler({ request }: { request: Request }) {
       paymentId: providerPaymentId,
       status: result.payment.status,
       checkoutUrl: result.payment.checkoutUrl ?? null,
-      clientSecret: result.payment.clientSecret ?? null,
       currency: result.route.currency,
       amountCents,
     });

@@ -1284,3 +1284,14 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Não existe workflow GitHub configurado para este repositório e o ambiente atual não conseguiu executar clone/rede; portanto CI/Build/Preview não foram inventados como evidência.
 - **STATUS C5: 🟢 IMPLEMENTAÇÃO DO BLOCO FECHADA; GATE EXTERNO 🟡 — validação CI/Preview permanece pendente.**
 - Próximo bloco autorizado: seguir para o próximo C somente após o usuário considerar o gate externo aceitável; não reabrir C5 sem nova evidência/bug.
+
+## C8 COMMERCE COMPLETO — 2026-10-05 (PARCIAL)
+- 🟢 Migration `drizzle/migrations/0013_c8_commerce_complete.sql` aplicada no banco real: tabelas de ofertas, checkout_sessions, assinaturas, memberships, afiliados (eligible_at/approved/paid com payout_reference obrigatório), commerce_settings (janela anti-refund configurável, sem padrão), trust_policies + trust_seals (trigger bloqueia selo sem política publicada/vigente), physical_skus + stock_movements (baixa/estorno idempotentes via RPC service-role, sem estoque negativo), shipping_rules, tax_rules (fonte obrigatória), fx_rates (fonte obrigatória), commerce_audit_events. RLS + grants; cliente não escreve orders/memberships/conversões/estoque.
+- 🟢 Índices únicos: provider+event (webhook) e provider+provider_payment_id (pedido).
+- 🟢 `clientSecret` removido da resposta de `/api/checkout/payment` (somente checkout hospedado).
+- 🔴 Webhook ainda grava payload bruto, não preenche eligible_at, não revoga membership no reembolso, não chama baixa de estoque, e Stripe Checkout Session (cs_) × payment_intent (pi_) ainda diverge.
+- 🔴 `resolveSalesCheckoutRoute` ainda assume BRL/USD por padrão e força BRL para comprador BR.
+- 🔴 UI de Trust/estoque/frete/imposto/afiliados e testes C8 não criados.
+- 🟡 E2E sandbox Stripe/Mercado Pago: sem credenciais.
+- 🔴 Build com erros de tipagem prévios em `src/lib/ninja-track.ts` e `src/routes/_authenticated/checkout.tsx`.
+- **Próximo passo exato:** corrigir esses erros de build; depois `supabase/functions/payment-webhook/index.ts` (redação, cs_/pi_, revogação, eligible_at, RPC de estoque) com testes.

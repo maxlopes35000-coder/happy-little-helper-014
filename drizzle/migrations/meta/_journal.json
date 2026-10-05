@@ -92,6 +92,13 @@
       "when": 1791157595672,
       "tag": "0012_market_radar_offer_analysis_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1791164695495,
+      "tag": "0013_c8_commerce_complete",
+      "breakpoints": true
     }
   ]
 }
