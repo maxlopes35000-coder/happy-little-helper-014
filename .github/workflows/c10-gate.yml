@@ -1,4 +1,5 @@
 name: C10 Governance Gate
+# Validated against the repository Bun toolchain and shared CI gates.
 
 on:
   push:
