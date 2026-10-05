@@ -56,7 +56,9 @@ function writeList(key: string, value: string[]) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();\n  const locale = useLocaleSettings();\n  const messages = getMessages(locale.locale);\n  const navText = (module: ModuleItem) => (messages.navigation as any)[module.id] ?? { label: module.label, description: module.description, tabs: {} };
+  const queryClient = useQueryClient();
+  const locale = useLocaleSettings();
+  const messages = getMessages(locale.locale);\n  const navText = (module: ModuleItem) => (messages.navigation as any)[module.id] ?? { label: module.label, description: module.description, tabs: {} };
   const currentProject = useCurrentProject();
   const projects = useProjects();
 
@@ -302,14 +304,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Menu size={20} />
       </button>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/20 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden" aria-label={ptBR.app.navigation}>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/20 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden" aria-label={messages.app.navigation}>
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
           {mobileItems.map(([id, label, Icon]) => {
             const module = navigationRegistry.find((item) => item.id === id);
             const active = currentModule?.id === id;
             return (
               <button key={id} type="button" onClick={() => id === "menu" ? setMobileMenuOpen(true) : module && openModule(module)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
-                <Icon size={18} /><span>{label}</span>
+                <Icon size={18} /><span>{module ? navText(module).label : messages.app.commandMenu}</span>
               </button>
             );
           })}
@@ -363,7 +365,9 @@ function ModuleLink({
   onToggleFavorite?: () => void;
   onOpen: () => void;
 }) {
-  const locale = useLocaleSettings();\n  const messages = getMessages(locale.locale);\n  const translated = (messages.navigation as any)[module.id] ?? { label: module.label, tabs: {} };\n  const moduleLabel = translated.label ?? module.label;\n  const Icon = iconByGroup[module.group] ?? Activity;
+  const locale = useLocaleSettings();
+  const messages = getMessages(locale.locale);
+  const translated = (messages.navigation as any)[module.id] ?? { label: module.label, tabs: {} };\n  const moduleLabel = translated.label ?? module.label;\n  const Icon = iconByGroup[module.group] ?? Activity;
   return (
     <div className={`group flex items-center rounded-lg border transition ${active ? "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" : "border-transparent text-slate-400 hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"}`}>
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left text-sm">
@@ -372,7 +376,7 @@ function ModuleLink({
         {module.status === "soon" && <LockKeyhole size={12} className="shrink-0 text-slate-600" />}
       </button>
       {onToggleFavorite && (
-        <button type="button" aria-label={favorite ? `Remover ${module.label} dos fixados` : `Fixar ${module.label}`} onClick={onToggleFavorite} className="mr-1 rounded-md p-2 text-slate-600 opacity-0 transition hover:text-red-200 group-hover:opacity-100 focus:opacity-100">
+        <button type="button" aria-label={favorite ? `Remover ${moduleLabel} dos fixados` : `Fixar ${moduleLabel}`} onClick={onToggleFavorite} className="mr-1 rounded-md p-2 text-slate-600 opacity-0 transition hover:text-red-200 group-hover:opacity-100 focus:opacity-100">
           <Star size={13} fill={favorite ? "currentColor" : "none"} />
         </button>
       )}
