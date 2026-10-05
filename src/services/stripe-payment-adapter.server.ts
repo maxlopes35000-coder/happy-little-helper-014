@@ -42,6 +42,7 @@ export class StripePaymentAdapter implements PaymentAdapter {
           "line_items[0][price_data][recurring][interval]": interval,
           "line_items[0][price_data][recurring][interval_count]": intervalCount,
         } : {}),
+        "integration_identifier": `ninja_promax_${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`,
         "metadata[ninja_idempotency_key]": request.idempotencyKey,
         "metadata[order_id]": metadata["order_id"],
         ...Object.fromEntries(Object.entries(metadata).map(([key, value]) => [`metadata[${key}]`, value])),
