@@ -38,12 +38,15 @@ function CheckoutPage() {
   const postCheckoutSteps = usePostCheckoutSteps(projectId, returnedFromPayment ? selectedId : undefined);
   const activeOffers = useMemo(() => (offers.data ?? []).filter((offer) => offer.status === "active"), [offers.data]);
   const selected = activeOffers.find((offer) => offer.id === selectedId) ?? null;
-  const route = resolveSalesCheckoutRoute({ countryCode, paymentMethod, billingInterval });
-  const errors = validateSalesCheckout({ countryCode, paymentMethod, billingInterval });
+  const selectedCurrency = selected?.currency ?? null;
+  const route = selectedCurrency ? resolveSalesCheckoutRoute({ countryCode, currency: selectedCurrency, paymentMethod, billingInterval }) : null;
+  const errors = selectedCurrency ? validateSalesCheckout({ countryCode, currency: selectedCurrency, paymentMethod, billingInterval }) : ["currency_required"];
 
   const prepareCheckout = async (offer: OfferRow) => {
     if (!projectId) { setStatus("Projeto não disponível."); return; }
-    if (errors.length) { setStatus(`Checkout bloqueado: ${errors[0]}`); return; }
+    const checkoutRoute = resolveSalesCheckoutRoute({ countryCode, currency: offer.currency, paymentMethod, billingInterval });
+    const checkoutErrors = validateSalesCheckout({ countryCode, currency: offer.currency, paymentMethod, billingInterval });
+    if (checkoutErrors.length) { setStatus(`Checkout bloqueado: ${checkoutErrors[0]}`); return; }
     setStatus("Preparando sessão comercial...");
     try {
       const identifiers = getTrackingIdentifiers();
@@ -70,7 +73,7 @@ function CheckoutPage() {
       const order = orderPayload.order as { id?: string; amount_cents?: number; currency?: string } | undefined;
       const createdId = String(order?.id ?? "");
       if (!createdId) throw new Error("order_creation_missing_id");
-      await createSession.mutateAsync({ offer_id: offer.id, ...(createdId ? { order_id: createdId } : {}), ...(identifiers.visitorId ? { visitor_id: identifiers.visitorId } : {}), ...(identifiers.sessionId ? { session_id: identifiers.sessionId } : {}), ...(affiliateCode ? { affiliate_code: affiliateCode } : {}), country_code: countryCode, currency: route.currency, payment_method: paymentMethod, idempotency_key: idempotencyKey });
+      await createSession.mutateAsync({ offer_id: offer.id, ...(createdId ? { order_id: createdId } : {}), ...(identifiers.visitorId ? { visitor_id: identifiers.visitorId } : {}), ...(identifiers.sessionId ? { session_id: identifiers.sessionId } : {}), ...(affiliateCode ? { affiliate_code: affiliateCode } : {}), country_code: countryCode, currency: checkoutRoute.currency, payment_method: paymentMethod, idempotency_key: idempotencyKey });
       if (!createdId) throw new Error("order_creation_missing_id");
       const { data: sessionData } = await supabase.auth.getSession();
       const accessToken = sessionData.session?.access_token;
@@ -84,7 +87,7 @@ function CheckoutPage() {
           projectId,
           offerId: offer.id,
           amountCents: offer.price_cents,
-          currency: route.currency,
+          currency: checkoutRoute.currency,
           countryCode,
           paymentMethod,
           billingInterval,
@@ -112,6 +115,7 @@ function CheckoutPage() {
     if (!projectId || !selected) return;
     try {
       const ids = getTrackingIdentifiers();
+      if (!route) { setStatus("Carrinho bloqueado: moeda da oferta não configurada."); return; }
       await createCart.mutateAsync({ offer_id: selected.id, ...(ids.visitorId ? { visitor_id: ids.visitorId } : {}), ...(ids.sessionId ? { session_id: ids.sessionId } : {}), amount_cents: selected.price_cents, currency: route.currency });
       setStatus("Carrinho salvo para recuperação.");
     } catch { setStatus("Não foi possível salvar o carrinho."); }
@@ -127,10 +131,10 @@ function CheckoutPage() {
           <label className="text-xs text-slate-500">Pagamento<select value={paymentMethod} onChange={(e)=>setPaymentMethod(e.target.value as SalesPaymentMethod)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white">{route.methods.map((m)=><option key={m} value={m}>{m==="pix"?"PIX":m==="boleto"?"Boleto":"Cartão"}</option>)}</select></label>
           <label className="text-xs text-slate-500">Cobrança<select value={billingInterval} onChange={(e)=>setBillingInterval(e.target.value as BillingInterval)} className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"><option value="one_time">Única</option><option value="month">Mensal</option><option value="year">Anual</option></select></label>
         </div>
-        <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-slate-400">Rota: <strong className="text-white">{route.provider}</strong> • {route.currency} • {route.methods.join(", ")}</div>
+        <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-slate-400">{route ? <>Rota: <strong className="text-white">{route.provider}</strong> • {route.currency} • {route.methods.join(", ")}</> : "Rota bloqueada: a oferta precisa ter moeda persistida."}</div>
         <input value={affiliateCode} onChange={(e)=>setAffiliateCode(e.target.value)} placeholder="Código de afiliado (opcional)" className="mt-3 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600" />
         <div className="mt-6 grid gap-3">{activeOffers.map((offer)=><button type="button" key={offer.id} onClick={()=>setSelectedId(offer.id)} className={`w-full rounded-2xl border p-5 text-left ${selectedId===offer.id?"border-cyan-300/40 bg-cyan-300/[.06]":"border-white/10 bg-black/20"}`}><div className="flex justify-between gap-4"><div><p className="text-sm font-semibold text-white">{offer.name}</p><p className="text-xs text-slate-500">/{offer.slug}</p></div><p className="text-lg font-semibold text-cyan-200">{formatMoney(offer.price_cents, route.currency)}</p></div></button>)}</div>
-        {selected ? <div className="mt-5 grid gap-2 sm:grid-cols-2"><button type="button" disabled={createOrder.isPending||createSession.isPending||errors.length>0} onClick={()=>prepareCheckout(selected)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-black disabled:opacity-50"><CreditCard size={17}/>Continuar</button><button type="button" disabled={createCart.isPending} onClick={registerAbandonedCart} className="min-h-12 rounded-xl border border-white/10 px-5 py-3 text-sm text-slate-300">Salvar carrinho</button></div> : null}
+        {selected ? <div className="mt-5 grid gap-2 sm:grid-cols-2"><button type="button" disabled={createSession.isPending||errors.length>0} onClick={()=>prepareCheckout(selected)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-black disabled:opacity-50"><CreditCard size={17}/>Continuar</button><button type="button" disabled={createCart.isPending} onClick={registerAbandonedCart} className="min-h-12 rounded-xl border border-white/10 px-5 py-3 text-sm text-slate-300">Salvar carrinho</button></div> : null}
       </section>
       {returnedFromPayment && postCheckoutSteps.data?.length ? <section className="mt-6 rounded-3xl border border-cyan-300/20 bg-cyan-300/[.03] p-5 sm:p-7">
         <p className="text-xs tracking-[.18em] text-cyan-300">PÓS-COMPRA</p>
@@ -143,7 +147,7 @@ function CheckoutPage() {
             return <button key={String(step.id)} type="button" onClick={() => { setSelectedId(target.id); setReturnedFromPayment(false); }} className="rounded-2xl border border-white/10 bg-black/20 p-4 text-left hover:border-cyan-300/30">
               <p className="text-xs text-cyan-300">{String(step.step_type).toUpperCase()}</p>
               <p className="mt-1 font-semibold text-white">{target.name}</p>
-              <p className="mt-1 text-sm text-slate-400">{formatMoney(target.price_cents, route.currency)}</p>
+              <p className="mt-1 text-sm text-slate-400">{formatMoney(target.price_cents, route?.currency ?? target.currency)}</p>
             </button>;
           })}
         </div>
