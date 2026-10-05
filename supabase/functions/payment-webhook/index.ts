@@ -85,7 +85,62 @@ function orderIdFor(provider: string, payload: JsonRecord): string | null {
     return String(metadata?.order_id ?? "") || null;
   }
   const metadata = payload.metadata as JsonRecord | undefined;
-  return String(metadata?.order_id ?? "") || null;
+  const direct = String(metadata?.order_id ?? "");
+  if (direct) return direct;
+  const externalReference = String(payload.external_reference ?? "");
+  const match = /^payment:([^:]+):/.exec(externalReference);
+  return match?.[1] ?? null;
+}
+
+async function fetchMercadoPagoPayment(paymentId: string): Promise<JsonRecord> {
+  const token = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") ?? "";
+  if (!token) throw new Error("mercadopago_access_token_missing_for_reconciliation");
+  const response = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+    headers: { Authorization: `Bearer ${token}`, accept: "application/json" },
+  });
+  const payload: unknown = await response.json().catch(() => null);
+  if (!response.ok || typeof payload !== "object" || payload === null) {
+    throw new Error(`mercadopago_payment_lookup_failed:${response.status}`);
+  }
+  return payload as JsonRecord;
+}
+
+function providerAmountCents(provider: string, payload: JsonRecord): number | null {
+  if (provider === "stripe") {
+    const object = stripeObject(payload);
+    const eventType = String(payload.type ?? "");
+    const raw = eventType === "checkout.session.completed"
+      ? object.amount_total
+      : eventType === "charge.refunded"
+        ? object.amount
+        : object.amount_received ?? object.amount;
+    const amount = Number(raw);
+    return Number.isFinite(amount) ? Math.trunc(amount) : null;
+  }
+  const snapshot = payload.provider_payment as JsonRecord | undefined;
+  const amount = Number(snapshot?.transaction_amount);
+  return Number.isFinite(amount) ? Math.round(amount * 100) : null;
+}
+
+function providerCurrency(provider: string, payload: JsonRecord): string | null {
+  if (provider === "stripe") {
+    const object = stripeObject(payload);
+    const currency = String(object.currency ?? "").toUpperCase();
+    return currency || null;
+  }
+  const snapshot = payload.provider_payment as JsonRecord | undefined;
+  const currency = String(snapshot?.currency_id ?? "").toUpperCase();
+  return currency || null;
+}
+
+function providerPaymentMatchesOrder(provider: string, payload: JsonRecord, order: JsonRecord): boolean {
+  const amount = providerAmountCents(provider, payload);
+  const currency = providerCurrency(provider, payload);
+  if (amount === null || amount !== Number(order.amount_cents)) return false;
+  if (!currency || currency !== String(order.currency ?? "").toUpperCase()) return false;
+  const storedProviderId = String(order.provider_payment_id ?? "");
+  const paymentId = paymentIdFor(provider, payload, "");
+  return !storedProviderId || storedProviderId === paymentId;
 }
 
 function paymentIdFor(provider: string, payload: JsonRecord, eventId: string): string {
@@ -166,11 +221,25 @@ async function processPayment(
     }
   }
 
-  const orderId = orderIdFor(provider, payload);
-  const paymentId = paymentIdFor(provider, payload, eventId);
-  const paid = paymentIsPaid(provider, payload);
-  const refunded = paymentIsRefunded(provider, payload);
-  const cancelled = paymentIsCancelled(provider, payload);
+  let effectivePayload = payload;
+  if (provider === "mercado_pago") {
+    const paymentId = String((payload.data as JsonRecord | undefined)?.id ?? "");
+    if (!paymentId) throw new Error("mercadopago_payment_id_missing");
+    const providerPayment = await fetchMercadoPagoPayment(paymentId);
+    effectivePayload = {
+      ...payload,
+      status: providerPayment.status,
+      metadata: providerPayment.metadata ?? {},
+      external_reference: providerPayment.external_reference ?? "",
+      provider_payment: providerPayment,
+    };
+  }
+
+  const orderId = orderIdFor(provider, effectivePayload);
+  const paymentId = paymentIdFor(provider, effectivePayload, eventId);
+  const paid = paymentIsPaid(provider, effectivePayload);
+  const refunded = paymentIsRefunded(provider, effectivePayload);
+  const cancelled = paymentIsCancelled(provider, effectivePayload);
   let orderUpdated = false;
   let purchaseRecorded = false;
   let attribution: unknown = null;
@@ -182,6 +251,14 @@ async function processPayment(
 
     if (Array.isArray(rows) && rows.length === 1) {
       const order = rows[0] as JsonRecord;
+      if (!providerPaymentMatchesOrder(provider, effectivePayload, order)) {
+        await supabaseRequest(
+          `payment_webhook_events?provider=eq.${encodeURIComponent(provider)}&provider_event_id=eq.${encodeURIComponent(eventId)}`,
+          { method: "PATCH", body: JSON.stringify({ status: "rejected", processed_at: receivedAt }) },
+        );
+        return { duplicate: false, orderUpdated: false, purchaseRecorded: false, attribution: null, rejected: "provider_order_mismatch" };
+      }
+
       const nextStatus = refunded ? "refunded" : cancelled ? "cancelled" : "paid";
       const nextPaymentStatus = refunded ? "refunded" : cancelled ? "cancelled" : "paid";
       const orderPatch: JsonRecord = {
