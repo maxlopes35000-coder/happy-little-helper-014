@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 type RecordResult = { data: Record<string, unknown> | null; error: { message?: string } | null };
 type Query = PromiseLike<{data:unknown;error:{message?:string}|null}> & {
   select: (...args: unknown[]) => Query; insert: (value:unknown) => Query; update:(value:unknown)=>Query;
-  eq:(column:string,value:unknown)=>Query; maybeSingle:()=>Promise<RecordResult>; single:()=>Promise<RecordResult>;
+  eq:(column:string,value:unknown)=>Query; delete:()=>Query; maybeSingle:()=>Promise<RecordResult>; single:()=>Promise<RecordResult>;
 };
 type Db={from:(table:string)=>Query};
 const db=supabaseAdmin as unknown as Db;
@@ -15,7 +15,7 @@ export async function getNinjaCache<T>(scopeKey:string,namespace:string,key:stri
   const {data,error}=await db.from("ninja_cache").select("value,expires_at").eq("scope_key",scopeKey).eq("namespace",namespace).eq("cache_key",key).maybeSingle();
   if(error || !data) return null;
   if(new Date(String(data.expires_at)).getTime()<=Date.now()){
-    await db.from("ninja_cache").delete?.();
+    await db.from("ninja_cache").delete().eq("scope_key",scopeKey).eq("namespace",namespace).eq("cache_key",key);
     return null;
   }
   return data.value as T;
