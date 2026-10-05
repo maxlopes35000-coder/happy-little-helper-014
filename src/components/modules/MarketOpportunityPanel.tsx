@@ -1,4 +1,5 @@
 import { ExternalLink, Flame, FileText, GraduationCap, MapPin, Sparkles } from "lucide-react";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import type { MarketOpportunity } from "../../services/ninja-market-opportunity";
 import { buildProductAngles } from "../../services/ninja-market-opportunity";
 
@@ -8,7 +9,7 @@ function formatEvidenceDate(value?: string) {
   if (!value) return "Não informado";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return formatDateTimeLocalized(date);
 }
 
 export function MarketOpportunityPanel({ opportunity, onClose }: Props) {
