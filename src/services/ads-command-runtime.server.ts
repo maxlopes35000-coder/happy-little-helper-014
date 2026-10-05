@@ -32,7 +32,7 @@ export async function assertProviderOperational(channel: AdsChannel) {
   const provider = createConfiguredAdsProviders().find((candidate) => candidate.channel === channel);
   if (!provider?.readiness) throw new Error(`provider_readiness_unavailable:${channel}`);
   const readiness = await provider.readiness();
-  if (!readiness.connected) throw new Error(readiness.lastError ? `provider_not_connected:${readiness.lastError}` : `provider_not_connected:${channel}`);
+  if (!readiness.connected) throw new Error(readiness.lastError ? `provider_not_ready:${readiness.lastError}` : `provider_not_ready:${channel}`);
   return readiness;
 }
 
@@ -112,8 +112,8 @@ export async function updateRemoteCampaignBudget(channel: AdsChannel, providerCa
   const apiVersion = optionalEnv("NINJA_GOOGLE_ADS_API_VERSION") || "v25";
   const headers: Record<string, string> = { Authorization: `Bearer ${env("NINJA_GOOGLE_ADS_ACCESS_TOKEN")}`, "developer-token": env("NINJA_GOOGLE_ADS_DEVELOPER_TOKEN"), "Content-Type": "application/json" };
   if (process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID) headers["login-customer-id"] = process.env.NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
-  const lookup = await requestJson<Array<{ results?: Array<{ campaign?: { campaignBudget?: string } }> }>>(`https://googleads.googleapis.com/${apiVersion}/customers/${customerId}/googleAds:searchStream`, { method: "POST", headers, body: JSON.stringify({ query: `SELECT campaign.campaign_budget FROM campaign WHERE campaign.id = ${providerCampaignId} LIMIT 1` }) });
-  const budgetResource = lookup[0]?.results?.[0]?.campaign?.campaignBudget;
+  const lookup = await requestJson<Array<{ results?: Array<{ campaign?: { campaignBudget?: string } }> }> | { results?: Array<{ campaign?: { campaignBudget?: string } }> }>(`https://googleads.googleapis.com/${apiVersion}/customers/${customerId}/googleAds:searchStream`, { method: "POST", headers, body: JSON.stringify({ query: `SELECT campaign.campaign_budget FROM campaign WHERE campaign.id = ${providerCampaignId} LIMIT 1` }) });
+  const budgetResource = Array.isArray(lookup) ? lookup[0]?.results?.[0]?.campaign?.campaignBudget : lookup.results?.[0]?.campaign?.campaignBudget;
   if (!budgetResource) throw new Error("google_campaign_budget_resource_missing");
   return requestJson<unknown>(`https://googleads.googleapis.com/${apiVersion}/customers/${customerId}/campaignBudgets:mutate`, { method: "POST", headers, body: JSON.stringify({ operations: [{ update: { resourceName: budgetResource, amountMicros: dailyBudgetCents * 10000 }, updateMask: "amount_micros" }] }) });
 }
