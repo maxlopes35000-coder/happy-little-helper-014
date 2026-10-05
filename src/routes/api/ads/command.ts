@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { decideAdsControl } from "@/services/ads-control-engine";
 import { assertSafeExternalCreate, channelFromStoredValue, normalizeOptimizationPolicy, normalizeAdsObjective } from "@/services/ads-command-core.server";
 import { assertProviderOperational, createRemoteCampaign, updateRemoteCampaignBudget, updateRemoteCampaignStatus, type AdsChannel } from "@/services/ads-command-runtime.server";
+import { completeNinjaAction, hashActionBody, reserveNinjaAction } from "@/services/ninja-action-idempotency.server";
 
 type QueryBuilder = {
   select(columns?: string): QueryBuilder;
@@ -50,6 +51,17 @@ async function handler({ request }: { request: Request }) {
     if (body.action === "create") {
       try { assertSafeExternalCreate(body); } catch (error) { return Response.json({ error: error instanceof Error ? error.message : "campaign_fields_invalid" }, { status: 422 }); }
       const command = assertSafeExternalCreate(body);
+      const idempotencyKey = request.headers.get("idempotency-key")?.trim();
+      if (!idempotencyKey) return Response.json({ error: "idempotency_key_required" }, { status: 400 });
+      const idem = await reserveNinjaAction({
+        projectId: body.projectId,
+        actionType: "ads.campaign.create",
+        idempotencyKey,
+        requestHash: hashActionBody(body),
+      });
+      if (idem.state === "conflict") return Response.json({ error: "idempotency_conflict" }, { status: 409 });
+      if (idem.state === "processing") return Response.json({ error: "action_already_processing" }, { status: 409 });
+      if (idem.state === "replay") return Response.json(idem.response, { status: idem.status ?? 200 });
       await assertProviderOperational(body.channel);
       const remote = await createRemoteCampaign({ ...body, objective: normalizeAdsObjective(command.objective) });
       const { data: local, error: localError } = await supabaseAdmin.from("campaigns").insert({
@@ -85,6 +97,15 @@ async function handler({ request }: { request: Request }) {
         });
         throw new Error(identityError.message ?? "campaign_identity_create_failed");
       }
+      const responseBody = { ok: true, campaignId: local.id, providerCampaignId: remote.providerCampaignId, channel: body.channel, status: "paused" };
+      await completeNinjaAction({
+        projectId: body.projectId,
+        actionType: "ads.campaign.create",
+        idempotencyKey: request.headers.get("idempotency-key")!.trim(),
+        status: 200,
+        response: responseBody,
+        resourceId: String(local.id),
+      });
       await db.from("ads_control_actions").insert({
         project_id: body.projectId,
         campaign_id: local.id,
@@ -100,7 +121,7 @@ async function handler({ request }: { request: Request }) {
         },
         status: "executed",
       });
-      return Response.json({ ok: true, campaignId: local.id, providerCampaignId: remote.providerCampaignId, channel: body.channel, status: "paused" });
+      return Response.json(responseBody);
     }
 
     if (body.action === "set_guardrail") {
