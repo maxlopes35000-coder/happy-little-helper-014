@@ -1,4 +1,5 @@
-const status=document.getElementById("status"),login=document.getElementById("login"),logout=document.getElementById("logout");
+const status=document.getElementById("status"),login=document.getElementById("login"),activate=document.getElementById("activate"),logout=document.getElementById("logout");
 async function refresh(){const r=await chrome.runtime.sendMessage({type:"session"});status.textContent=r?.session?.access_token?"Autenticado com a sessão NINJA PROMAX.":"Não autenticado."}
 login.onclick=async()=>{status.textContent="Abrindo autenticação…";const r=await chrome.runtime.sendMessage({type:"login"});status.textContent=r?.ok?"Autenticado.":"Falha: "+(r?.error||"desconhecida")}
+activate.onclick=async()=>{status.textContent="Ativando nesta página…";const r=await chrome.runtime.sendMessage({type:"activate-current-tab"});status.textContent=r?.ok?"Painel ativado nesta página.":"Não foi possível ativar: "+(r?.error||"bloqueado pelo navegador")};
 logout.onclick=async()=>{await chrome.runtime.sendMessage({type:"logout"});await refresh()}; void refresh();
