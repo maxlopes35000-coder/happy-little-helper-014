@@ -1,0 +1,38 @@
+name: C10 Governance Gate
+
+on:
+  push:
+    paths:
+      - "src/services/ninja-governance.ts"
+      - "src/services/ninja-governance.test.ts"
+      - "src/services/ninja-automation-engine.ts"
+      - "src/services/ninja-automation-engine.test.ts"
+      - "src/routes/intelligence.tsx"
+      - "src/lib/ninja-data.ts"
+      - "supabase/migrations/*c10*"
+      - "docs/C10_NINJA_SCORE_GOVERNANCA_IA.md"
+      - "PROGRESS.md"
+  pull_request:
+    paths:
+      - "src/services/ninja-governance.ts"
+      - "src/services/ninja-governance.test.ts"
+      - "src/services/ninja-automation-engine.ts"
+      - "src/services/ninja-automation-engine.test.ts"
+      - "src/routes/intelligence.tsx"
+      - "src/lib/ninja-data.ts"
+      - "supabase/migrations/*c10*"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx vitest run src/services/ninja-governance.test.ts src/services/ninja-automation-engine.test.ts
+      - run: npm run build
