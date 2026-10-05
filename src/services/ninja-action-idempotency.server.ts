@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";\n\nconst db = supabaseAdmin as unknown as { from: (table:string) => any };
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+const db = supabaseAdmin as unknown as { from: (table:string) => any };
 
 export type ActionReplay = { state:"new"|"replay"|"processing"|"conflict"; response?:unknown; status?:number; resourceId?:string|null };
 
