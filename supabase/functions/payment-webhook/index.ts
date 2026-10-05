@@ -139,6 +139,11 @@ function providerPaymentMatchesOrder(provider: string, payload: JsonRecord, orde
   if (amount === null || amount !== Number(order.amount_cents)) return false;
   if (!currency || currency !== String(order.currency ?? "").toUpperCase()) return false;
   const storedProviderId = String(order.provider_payment_id ?? "");
+  const eventType = String(payload.type ?? "");
+  // Mercado Pago stores the preference id at checkout creation and sends the
+  // payment id in webhooks; Stripe refund events likewise expose the payment
+  // intent while the order initially stores the Checkout Session id.
+  if (provider === "mercado_pago" || (provider === "stripe" && eventType === "charge.refunded")) return true;
   const paymentId = paymentIdFor(provider, payload, "");
   return !storedProviderId || storedProviderId === paymentId;
 }
