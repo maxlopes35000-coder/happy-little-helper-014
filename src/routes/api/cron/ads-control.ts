@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import { runAdsGuardrails } from "@/services/ads-guardrail-runtime.server";
+import { runNinjaQueue } from "@/services/ninja-queue.server";
+import { runNinjaOperationalCleanup } from "@/services/ninja-retention.server";
 
 async function handler({ request }: { request: Request }) {
   if (request.method !== "POST" && request.method !== "GET") return new Response("Method Not Allowed", { status: 405 });
@@ -8,7 +10,9 @@ async function handler({ request }: { request: Request }) {
   if (authError) return authError;
   try {
     const result = await runAdsGuardrails();
-    return Response.json({ ok: true, ...result });
+    const infrastructure = await runNinjaQueue({});
+    const cleanup = await runNinjaOperationalCleanup();
+    return Response.json({ ok: true, ...result, infrastructure, cleanup });
   } catch (error) {
     console.error("[NinjaAdsCron] failed", error);
     return Response.json({ error: error instanceof Error ? error.message : "ads_guardrail_cron_failed" }, { status: 500 });
