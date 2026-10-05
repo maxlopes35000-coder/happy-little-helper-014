@@ -1330,3 +1330,15 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Supabase also reports `integration_oauth_states` with RLS and no policy (service-side state table) and leaked-password protection disabled; these are outside the C8 commerce acceptance path.
 - 🟡 Latest Vercel production deployment observed for HEAD lineage failed with `BUILD_FAILED / Resource provisioning failed`; this is an infrastructure provisioning failure, not evidence of a C8 code failure, and no retry/deploy control is exposed in the current connector.
 - 🟢 No fake sandbox transaction, provider connection, metric, or CI result was created.
+
+
+## 2026-10-04 — C8 MAINTENANCE EXTREMA / SERVER-SIDE HARDENING
+- 🟢 Criado `src/routes/api/commerce/stock.ts`: ajuste operacional de estoque agora passa por endpoint server-side autenticado, valida sessão, papel de gestão e pertencimento do projeto à organização antes de chamar a RPC auditada.
+- 🟢 `CommerceC8Panel.tsx` deixou de chamar `commerce_adjust_stock` diretamente do browser; agora envia o ajuste para o endpoint server-side.
+- 🟢 A rota não aceita razão arbitrária do cliente e limita o delta operacional; erros não expõem detalhes do banco.
+- 🟢 Criada migration versionada `supabase/migrations/20261005013000_c8_server_only_commerce_rpcs.sql` para remover EXECUTE de `authenticated` das três RPCs administrativas C8 e manter somente `service_role`.
+- 🟡 Essa migration foi commitada no GitHub, mas a execução DCL no Supabase real foi bloqueada pelo controle de segurança desta sessão; portanto a revogação ainda não é declarada como aplicada no banco.
+- 🟡 Workflow GitHub C8 ainda não possui run observável; Vercel continua com falha de provisionamento. Não declarar CI/build verde.
+- 🟡 E2E Stripe/Mercado Pago continua pendente por ausência de credenciais sandbox autorizadas.
+- **STATUS C8: 🟢 implementação + hardening adicional concluídos; 🟡 gates externos de execução continuam sendo os únicos bloqueios honestos.**
+- **Próximo passo exato:** aplicar a migration de server-only RPCs no Supabase e executar CI + sandbox E2E; depois disso, C8 pode ser marcado 100% somente com evidência real.
