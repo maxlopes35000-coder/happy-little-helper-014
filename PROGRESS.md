@@ -1313,3 +1313,12 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 CI/build/lint: commits diretos foram realizados, mas não há workflow run observável associado ao HEAD pelo conector; portanto não inventar gate verde.
 - STATUS C8: 🟢 IMPLEMENTAÇÃO DO BLOCO FECHADA; 🟡 GATE EXTERNO (sandbox + CI).
 - Próximo passo exato: aguardar/obter evidência real do E2E sandbox e do gate técnico; não iniciar C9 automaticamente.
+
+
+## 2026-10-04 — C8 GITHUB FINALIZATION GATE
+- 🟢 Lovable removida do fluxo de finalização deste bloco; o repositório GitHub permanece como fonte de verdade.
+- 🟢 Criado `.github/workflows/c8-commerce-gate.yml` no commit `82a9eb646536c9511f96cd2f19f96f1662133626`, com gates automáticos de `npm ci`, typecheck, lint e build para `main`, PRs e execução manual.
+- 🟡 O commit do workflow não possui workflow run retornado pelo conector GitHub neste momento; portanto não declarar CI verde.
+- 🟡 O status externo observado no commit é Vercel = failure, sem deployment associado ao novo commit; não há evidência suficiente para atribuir causa sem logs do deployment.
+- 🟡 C8 permanece **IMPLEMENTAÇÃO 🟢 / GATE EXTERNO 🟡**: sandbox Stripe/Mercado Pago ainda não foi executado com credenciais autorizadas e o novo gate GitHub ainda não produziu run observável.
+- 🔒 Nenhuma conexão, pagamento, métrica ou CI foi inventado. C9 permanece bloqueado até evidência real.
