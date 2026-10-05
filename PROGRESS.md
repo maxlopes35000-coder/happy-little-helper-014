@@ -1431,3 +1431,18 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 O workflow foi versionado, porém o GitHub connector não expôs uma execução para o commit de criação; portanto não foi declarado CI verde sem evidência.
 - 🟢 C10 permanece funcionalmente fechado e hardenizado; credenciais/provedores reais continuam fora por decisão de arquitetura.
 - **C10: FECHADO PARA DESENVOLVIMENTO → próximo bloco autorizado: C11.**
+
+
+## 2026-10-05 — C11 NINJA AGENT (EXTENSÃO DE NAVEGADOR)
+- 🟢 Criada extensão separada Chrome/Edge Manifest V3 em `extension/ninja-agent`.
+- 🟢 Módulos C11 registrados como 047 e 113, conforme bloco autorizado.
+- 🟢 OAuth/PKCE usa o mesmo projeto Supabase/Google da plataforma; a extensão não pede senha separada.
+- 🟢 “Analisar estrutura” envia somente a URL para API autenticada; a extensão não baixa conteúdo de terceiros.
+- 🟢 Painel flutuante + atalho Demand Finder/Market Radar + debugger de tracking implementados.
+- 🟢 Debugger lê somente `tracking_events` persistidos e diferencia `ATIVO_OBSERVADO` de `SEM_EVENTO_OBSERVADO`; ausência de evento não é tratada como prova de erro.
+- 🟢 Permissões permanentes restritas a Meta, Google e domínio atual da plataforma; páginas de terceiros usam `activeTab` após ação explícita, sem `<all_urls>`.
+- 🟡 E2E real Chrome/Edge e OAuth dependem de carregar a extensão e cadastrar o redirect gerado pelo navegador no Supabase Auth.
+- 🟡 Domínio Vercel atual deve ser substituído pelo domínio final da plataforma antes da distribuição pública.
+- 🟡 Relatório C11 ainda recebe/processa a URL sem baixar conteúdo de terceiro; não inventa análise quando não há backend de análise habilitado.
+- **STATUS C11: 🟢 IMPLEMENTAÇÃO BASE FECHADA; 🟡 GATES EXTERNOS DE INSTALAÇÃO/OAUTH E PROCESSAMENTO PROFUNDO.**
+- Próximo passo exato: validar extensão no Chrome/Edge e depois endurecer o backend de análise somente com fontes reais.
