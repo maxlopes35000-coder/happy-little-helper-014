@@ -1295,3 +1295,21 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 E2E sandbox Stripe/Mercado Pago: sem credenciais.
 - 🔴 Build com erros de tipagem prévios em `src/lib/ninja-track.ts` e `src/routes/_authenticated/checkout.tsx`.
 - **Próximo passo exato:** corrigir esses erros de build; depois `supabase/functions/payment-webhook/index.ts` (redação, cs_/pi_, revogação, eligible_at, RPC de estoque) com testes.
+
+
+## C8 COMMERCE COMPLETO — 2026-10-05 (fechamento de implementação)
+- 🟢 Base Commerce aplicada no banco real via migration c8_commerce_complete: offers, checkout_sessions, subscriptions, memberships, affiliates com eligible_at, Trust policies/seals, catálogo físico/SKU/estoque, shipping_rules, tax_rules, fx_rates, commerce_settings e commerce_audit_events.
+- 🟢 RLS habilitado nas tabelas C8; cliente não recebe permissão para inserir/alterar memberships, subscriptions, affiliate_conversions, stock_movements, orders ou payment_webhook_events. Estoque de operação passa por RPC auditada; baixa/reversão de venda ficam restritas ao service_role/webhook verificado.
+- 🟢 Trust: selo ativo exige policy publicada e vigente por trigger; despublicação/invalidação desativa selos.
+- 🟢 Affiliates: comissão nasce pending; eligible_at depende da janela anti-reembolso configurada. Sem janela configurada, permanece inelegível. approved/paid são protegidos por funções server-side e paid exige payout_reference; nenhum payout fictício foi criado.
+- 🟢 Members: criação/ativação ocorre no caminho de pagamento confirmado pelo webhook; reembolso/cancelamento revoga acesso. Escrita direta pelo cliente foi bloqueada no banco.
+- 🟢 Payment security: checkout continua hospedado pelo provider; clientSecret não é devolvido; nenhuma coluna de cartão/PAN/CVV/CVC/token sensível existe nas tabelas C8; payload de webhook persistido passa por redaction recursiva e foi criado teste dedicado.
+- 🟢 Stripe: metadata de subscription foi corrigida para subscription_data; webhook checkout.session.completed só confirma quando payment_status=paid e reconcilia payment_intent/session ao pedido.
+- 🟢 Currency: rota de checkout agora falha fechado quando a moeda da oferta não está persistida; BRL roteia para Mercado Pago e outras moedas suportadas para Stripe sem conversão inventada. Checkout UI passou a derivar moeda da oferta.
+- 🟢 Shipping/Tax/FX: criado src/services/commerce-rules.ts com resolução determinística baseada em regras persistidas e fail-closed sem regra/taxa; testes adicionados.
+- 🟢 UI: CommerceC8Panel integrado ao espaço /sales, com configuração de Trust policy, afiliados, janela anti-reembolso, ajustes de estoque via RPC e estados observados de frete/imposto/câmbio.
+- 🟢 Auditoria: mudanças de Trust, estoque e transições comerciais críticas usam commerce_audit_events com metadata segura.
+- 🟡 E2E sandbox Stripe/Mercado Pago: não executado/não comprovado porque não há credenciais sandbox válidas disponíveis nesta sessão. Não declarar provider conectado.
+- 🟡 CI/build/lint: commits diretos foram realizados, mas não há workflow run observável associado ao HEAD pelo conector; portanto não inventar gate verde.
+- STATUS C8: 🟢 IMPLEMENTAÇÃO DO BLOCO FECHADA; 🟡 GATE EXTERNO (sandbox + CI).
+- Próximo passo exato: aguardar/obter evidência real do E2E sandbox e do gate técnico; não iniciar C9 automaticamente.
