@@ -68,6 +68,6 @@ async function handler({ request }: { request: Request }) {
   }
 }
 
-export const Route = createFileRoute("/api/commerce/stock")({
+export const Route = createFileRoute("/api/commerce/stock" as never)({
   server: { handlers: { POST: handler } },
 });
