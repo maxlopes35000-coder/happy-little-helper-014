@@ -59,7 +59,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message.type === "login") sendResponse({ok: true, session: await login()});
       else if (message.type === "session") sendResponse({ok: true, session: await getSession()});
       else if (message.type === "logout") { await chrome.storage.local.remove(AUTH_KEY); sendResponse({ok: true}); }
-      else if (message.type === "analyze") sendResponse({ok: true, result: await api("/api/extension/analyze", {method: "POST", body: JSON.stringify({url: message.url})})});
+      else if (message.type === "activate-current-tab") {
+        const tabs = await chrome.tabs.query({active: true, currentWindow: true});
+        const tabId = tabs[0]?.id;
+        if (!tabId) throw new Error("NO_ACTIVE_TAB");
+        await chrome.scripting.insertCSS({target: {tabId}, files: ["src/content.css"]});
+        await chrome.scripting.executeScript({target: {tabId}, files: ["src/content.js"]});
+        sendResponse({ok: true});
+      } else if (message.type === "analyze") sendResponse({ok: true, result: await api("/api/extension/analyze", {method: "POST", body: JSON.stringify({url: message.url})})});
       else if (message.type === "tracking") sendResponse({ok: true, result: await api("/api/extension/tracking-debug", {method: "POST", body: JSON.stringify({pageUrl: message.url})})});
       else sendResponse({ok: false, error: "UNKNOWN_MESSAGE"});
     } catch (error) { sendResponse({ok: false, error: error instanceof Error ? error.message : "UNKNOWN_ERROR"}); }
