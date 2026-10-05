@@ -118,13 +118,15 @@ export type CreateOrderInput = {
 
 export function useCreateOrder(projectId?: string) {
   const invalidate = useInvalidate([["orders", projectId], ["live-metrics", projectId]]);
-  return useMutation({ mutationFn: async (input: CreateOrderInput) => {
-    if (!projectId) throw new Error("project_required");
-    if (!Number.isInteger(input.amount_cents) || input.amount_cents < 0) throw new Error("invalid_amount");
-    const payload: CheckoutOrderInsert = { project_id: projectId, fee_cents: 0, status: "pending", currency: "BRL", ...input };
-    const { data, error } = await supabase.from("orders").upsert(payload as unknown as never, { onConflict: "project_id,checkout_idempotency_key", ignoreDuplicates: false }).select("id").single();
-    if (error) throw error; return data;
-  }, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: async (_input: CreateOrderInput) => {
+      void invalidate;
+      if (!projectId) throw new Error("project_required");
+      // Orders are server-authoritative: price, currency, product and offer are
+      // derived from the persisted offer by /api/checkout/order.
+      throw new Error("server_checkout_required");
+    },
+  });
 }
 
 export type LeadRow = {
