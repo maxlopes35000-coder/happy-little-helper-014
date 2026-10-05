@@ -28,21 +28,25 @@ export async function handleNinjaWebhook(request:Request, provider:string) {
   const eventId=request.headers.get("x-ninja-event-id")?.trim() || request.headers.get("x-webhook-id")?.trim();
   const signature=request.headers.get("x-ninja-webhook-signature")?.trim();
   if(!eventId || !signature) return Response.json({error:"signature_and_event_id_required"},{status:401});
+  const safeEventId = eventId ?? "";
+  const safeSignature = signature ?? "";
   const raw=await request.text();
   let payload:unknown;
   try { payload=JSON.parse(raw); } catch { return Response.json({error:"invalid_json"},{status:400}); }
   try {
-    if(!verifySignature(raw,signature,secretFor(normalized))) return Response.json({error:"invalid_signature"},{status:401});
+    if(!verifySignature(raw,safeSignature,secretFor(normalized))) return Response.json({error:"invalid_signature"},{status:401});
   } catch(error) {
     return Response.json({error:error instanceof Error?error.message:"webhook_not_configured"},{status:503});
   }
   const {data,error}=await db.from("ninja_webhook_events").insert({
-    provider_id:normalized,event_id:eventId,signature_verified:true,signature_scheme:"hmac-sha256",
+    provider_id:normalized,event_id:safeEventId,signature_verified:true,signature_scheme:"hmac-sha256",
     payload,processing_status:"queued"
   }).select("id").single();
-  if(error && !/duplicate|unique/i.test(error.message)) return Response.json({error:"webhook_persist_failed"},{status:500});
+  if(error && !/duplicate|unique/i.test(error.message ?? "")) return Response.json({error:"webhook_persist_failed"},{status:500});
   if(error) return Response.json({ok:true,deduplicated:true,evidence:"OBSERVADO"},{status:200});
-  const job=await enqueueNinjaJob({jobType:"webhook.process",providerId:normalized,payload:{webhookEventId:data.id},idempotencyKey:eventId});
+  if(!data?.id) return Response.json({error:"webhook_persist_failed"},{status:500});
+  const job=await enqueueNinjaJob({jobType:"webhook.process",providerId:normalized,payload:{webhookEventId:data.id},idempotencyKey:safeEventId});
+  if(!job) return Response.json({error:"webhook_queue_failed"},{status:500});
   return Response.json({ok:true,queued:true,jobId:job.id,evidence:"OBSERVADO"},{status:202});
 }
 
