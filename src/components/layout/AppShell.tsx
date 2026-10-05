@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { setActiveProjectId, useCurrentProject, useProjects } from "@/lib/ninja-data";
-import { ptBR } from "@/i18n/pt-BR";
+import { getMessages, useLocaleSettings } from "@/i18n/runtime";
 import { navigationRegistry, type ModuleItem } from "@/config/navigation-registry";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 
@@ -56,7 +56,7 @@ function writeList(key: string, value: string[]) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient();\n  const locale = useLocaleSettings();\n  const messages = getMessages(locale.locale);\n  const navText = (module: ModuleItem) => (messages.navigation as any)[module.id] ?? { label: module.label, description: module.description, tabs: {} };
   const currentProject = useCurrentProject();
   const projects = useProjects();
 
@@ -156,11 +156,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="min-w-0">
                 <b className="block truncate tracking-[.13em]">NINJA PROMAX</b>
-                <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">{ptBR.app.digitalBusinessOs}</p>
+                <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">{messages.app.digitalBusinessOs}</p>
               </div>
             </div>
             <div className="mt-4 rounded-lg border border-red-400/10 bg-red-500/[.025] p-2">
-              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">{ptBR.app.projetoAtivo}</label>
+              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">{messages.app.projetoAtivo}</label>
               <select
                 aria-label={ptBR.app.projetoAtivo}
                 value={currentProject.data?.projectId ?? ""}
@@ -181,9 +181,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <CommandPalette />
           </div>
 
-          <nav className="mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1" aria-label={ptBR.app.navigation}>
+          <nav className="mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1" aria-label={messages.app.navigation}>
             {favoriteModules.length > 0 && (
-              <NavGroup title={ptBR.app.favoritos} icon={Star}>
+              <NavGroup title={messages.app.favoritos} icon={Star}>
                 {favoriteModules.map((module) => (
                   <ModuleLink key={module.id} module={module} active={currentModule?.id === module.id} favorite onToggleFavorite={() => toggleFavorite(module.id)} onOpen={() => openModule(module)} />
                 ))}
@@ -191,7 +191,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {recentModules.length > 0 && (
-              <NavGroup title={ptBR.app.recentes} icon={Clock3}>
+              <NavGroup title={messages.app.recentes} icon={Clock3}>
                 {recentModules.slice(0, 5).map((module) => (
                   <ModuleLink key={module.id} module={module} active={currentModule?.id === module.id} onOpen={() => openModule(module)} />
                 ))}
@@ -199,7 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {navigationRegistry.map((module) => (
-              <NavGroup key={module.id} title={module.label} icon={iconByGroup[module.group] ?? Activity} collapsible>
+              <NavGroup key={module.id} title={navText(module).label} icon={iconByGroup[module.group] ?? Activity} collapsible>
                 <ModuleLink
                   module={module}
                   active={currentModule?.id === module.id}
@@ -212,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <button onClick={signOut} className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/40 hover:bg-red-500/[.04] hover:text-white">
-            <LogOut size={17} />{ptBR.app.sair}
+            <LogOut size={17} />{messages.app.sair}
           </button>
         </aside>
 
@@ -222,8 +222,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.14em] text-slate-500">
                 <span>NINJA PROMAX</span>
                 <ChevronRight size={12} />
-                <span className="truncate text-red-200">{currentModule?.label ?? ptBR.app.commandCenter}</span>
-                {currentTab && <><ChevronRight size={12} /><span className="truncate">{currentTab.label}</span></>}
+                <span className="truncate text-red-200">{currentModule ? navText(currentModule).label : messages.app.commandCenter}</span>
+                {currentTab && <><ChevronRight size={12} /><span className="truncate">{(navText(currentModule).tabs as any)[currentTab.id] ?? currentTab.label}</span></>}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -259,14 +259,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[70] bg-[#050508]/92 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label={ptBR.app.menuCompleto}>
+        <div className="fixed inset-0 z-[70] bg-[#050508]/92 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label={messages.app.menuCompleto}>
           <div className="absolute inset-x-0 bottom-0 top-0 overflow-y-auto border-b border-red-400/20 bg-[#08090e]/98 p-5">
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p>
                 <h2 className="mt-1 font-semibold text-white">{ptBR.app.menuCompleto}</h2>
               </div>
-              <button type="button" aria-label={ptBR.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20} /></button>
+              <button type="button" aria-label={messages.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20} /></button>
             </div>
             <div className="mb-5"><CommandPalette /></div>
             <div className="space-y-3">
@@ -275,10 +275,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div className="flex items-center gap-2">
                     <button type="button" onClick={() => openModule(module)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                       {(() => { const Icon = iconByGroup[module.group] ?? Activity; return <Icon size={17} className="shrink-0 text-red-300" />; })()}
-                      <span className="truncate text-sm text-slate-200">{module.label}</span>
+                      <span className="truncate text-sm text-slate-200">{navText(module).label}</span>
                       {module.status === "soon" && <LockKeyhole size={13} className="text-slate-600" />}
                     </button>
-                    <button type="button" aria-label={favorites.includes(module.id) ? `Remover ${module.label} dos fixados` : `Fixar ${module.label}`} onClick={() => toggleFavorite(module.id)} className="rounded-md p-2 text-slate-500 hover:text-red-200">
+                    <button type="button" aria-label={favorites.includes(module.id) ? `Remover ${moduleLabel} dos fixados` : `Fixar ${moduleLabel}`} onClick={() => toggleFavorite(module.id)} className="rounded-md p-2 text-slate-500 hover:text-red-200">
                       <Star size={15} fill={favorites.includes(module.id) ? "currentColor" : "none"} />
                     </button>
                   </div>
@@ -298,7 +298,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <button type="button" aria-label={ptBR.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
+      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
         <Menu size={20} />
       </button>
 
@@ -320,8 +320,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {soonModule && (
         <div className="fixed inset-0 z-[110] grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ninja-soon-title">
           <div className="w-full max-w-md rounded-2xl border border-red-400/20 bg-[#0a0809] p-6 shadow-2xl">
-            <div className="mb-4 flex items-center gap-3"><LockKeyhole className="text-red-300" /><div><p className="font-mono text-[9px] tracking-[.18em] text-red-300">{ptBR.app.emBreve}</p><h2 id="ninja-soon-title" className="mt-1 text-lg font-semibold text-white">{soonModule.label}</h2></div></div>
-            <p className="text-sm leading-6 text-slate-400">{soonModule.description}</p>
+            <div className="mb-4 flex items-center gap-3"><LockKeyhole className="text-red-300" /><div><p className="font-mono text-[9px] tracking-[.18em] text-red-300">{messages.app.emBreve}</p><h2 id="ninja-soon-title" className="mt-1 text-lg font-semibold text-white">{navText(soonModule).label}</h2></div></div>
+            <p className="text-sm leading-6 text-slate-400">{navText(soonModule).description}</p>
             <div className="mt-5 flex justify-end"><button type="button" onClick={() => setSoonModule(null)} className="rounded-lg border border-red-400/20 px-4 py-2 text-sm text-slate-200 hover:bg-red-500/[.06]">Fechar</button></div>
           </div>
         </div>
@@ -363,12 +363,12 @@ function ModuleLink({
   onToggleFavorite?: () => void;
   onOpen: () => void;
 }) {
-  const Icon = iconByGroup[module.group] ?? Activity;
+  const locale = useLocaleSettings();\n  const messages = getMessages(locale.locale);\n  const translated = (messages.navigation as any)[module.id] ?? { label: module.label, tabs: {} };\n  const moduleLabel = translated.label ?? module.label;\n  const Icon = iconByGroup[module.group] ?? Activity;
   return (
     <div className={`group flex items-center rounded-lg border transition ${active ? "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" : "border-transparent text-slate-400 hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"}`}>
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left text-sm">
         <Icon size={16} className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{module.label}</span>
+        <span className="min-w-0 flex-1 truncate">{moduleLabel}</span>
         {module.status === "soon" && <LockKeyhole size={12} className="shrink-0 text-slate-600" />}
       </button>
       {onToggleFavorite && (
