@@ -8,6 +8,7 @@ import { NinjaSecurityAuditPanel } from "../components/modules/NinjaSecurityAudi
 import { PlatformStatusPanel } from "../components/modules/DenseStructureDepth";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
+import { GlobalizationSettingsPanel } from "../components/modules/GlobalizationSettingsPanel";
 
 export const Route = createFileRoute("/core")({
   head: () => ({
@@ -32,6 +33,7 @@ function CorePage() {
       <DenseCoreArchitecture project={project.data} />
       <DenseSecurityGovernance />\n      <NinjaShieldPanel />
       <NinjaSecurityAuditPanel />
+      <GlobalizationSettingsPanel />
       <div className="mt-3"><PlatformStatusPanel {...(project.data?.organizationId ? { organizationId: project.data.organizationId } : {})} /></div>
       <div className="mt-3">
         <CoreManager />
