@@ -1,3 +1,5 @@
+import { formatMoneyLocalized } from "@/i18n/runtime";
+
 export type ObservedOrder = {
   status: string;
   amountCents: number;
