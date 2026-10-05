@@ -1366,3 +1366,12 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 GitHub C8 workflow is present and correctly gates npm ci → typecheck → lint → build, but this connector still exposes no successful workflow run for the current HEAD; CI remains an external evidence gate.
 - 🟡 Remaining Supabase Advisor findings are outside the C8 Commerce acceptance path: integration_oauth_states RLS without policy and Auth leaked-password protection disabled.
 - **STATUS C8: implementation/security 🟢; external CI + provider sandbox E2E 🟡. No false green status.**
+
+
+## 2026-10-05 — C8 PROVIDER CONFIGURATION GATE
+- 🟢 Added persistent `payment_provider_setups` gate for Stripe and Mercado Pago, with sandbox/production mode, readiness status, webhook URL, required secret names and verification timestamp.
+- 🟢 UI now exposes provider preparation inside Commerce C8; it never stores provider secrets in the database.
+- 🟢 Added explicit checklist for required environment secrets: Stripe `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`; Mercado Pago `MERCADOPAGO_ACCESS_TOKEN` + `MERCADOPAGO_WEBHOOK_SECRET`.
+- 🟢 Corrected CommerceC8Panel stock adjustment to use the server-side `/api/commerce/stock` boundary instead of browser-side RPC execution.
+- 🟢 Migration applied to the real Supabase project and migration source committed to GitHub.
+- 🟡 Provider transaction verification remains intentionally blocked until the user supplies valid sandbox credentials and performs/authorizes a real test. The UI now exposes the exact preparation state instead of presenting a fake connection.
