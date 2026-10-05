@@ -75,6 +75,18 @@ async function verifyMercadoPago(
   return timingSafeEqual(encoder.encode(expected), encoder.encode(received));
 }
 
+
+const SENSITIVE_KEY = /(token|secret|password|client[_-]?secret|access[_-]?token|refresh[_-]?token|authorization|api[_-]?key|card|pan|cvv|cvc|security[_-]?code)/i;
+function redactSensitive(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactSensitive);
+  if (value && typeof value === "object") {
+    const out: JsonRecord = {};
+    for (const [key, child] of Object.entries(value as JsonRecord)) out[key] = SENSITIVE_KEY.test(key) ? "[REDACTED]" : redactSensitive(child);
+    return out;
+  }
+  return value;
+}
+
 function stripeObject(payload: JsonRecord): JsonRecord {
   return ((payload.data as JsonRecord | undefined)?.object as JsonRecord | undefined) ?? {};
 }
@@ -140,10 +152,12 @@ function providerPaymentMatchesOrder(provider: string, payload: JsonRecord, orde
   if (!currency || currency !== String(order.currency ?? "").toUpperCase()) return false;
   const storedProviderId = String(order.provider_payment_id ?? "");
   const eventType = String(payload.type ?? "");
-  // Mercado Pago stores the preference id at checkout creation and sends the
-  // payment id in webhooks; Stripe refund events likewise expose the payment
-  // intent while the order initially stores the Checkout Session id.
   if (provider === "mercado_pago" || (provider === "stripe" && eventType === "charge.refunded")) return true;
+  if (provider === "stripe" && eventType === "checkout.session.completed") {
+    const sessionId = String(stripeObject(payload).id ?? "");
+    const paymentIntentId = String(stripeObject(payload).payment_intent ?? "");
+    return !storedProviderId || storedProviderId === sessionId || storedProviderId === paymentIntentId;
+  }
   const paymentId = paymentIdFor(provider, payload, "");
   return !storedProviderId || storedProviderId === paymentId;
 }
@@ -154,6 +168,7 @@ function paymentIdFor(provider: string, payload: JsonRecord, eventId: string): s
     if (String(payload.type ?? "") === "charge.refunded") {
       return String(object.payment_intent ?? object.id ?? eventId);
     }
+    if (String(payload.type ?? "") === "checkout.session.completed") return String(object.payment_intent ?? object.id ?? eventId);
     return String(object.id ?? eventId);
   }
   return String((payload.data as JsonRecord | undefined)?.id ?? eventId);
@@ -162,7 +177,8 @@ function paymentIdFor(provider: string, payload: JsonRecord, eventId: string): s
 function paymentIsPaid(provider: string, payload: JsonRecord): boolean {
   if (provider === "stripe") {
     const object = stripeObject(payload);
-    return String(object.status ?? "") === "succeeded" || String(payload.type ?? "") === "checkout.session.completed";
+    if (String(payload.type ?? "") === "checkout.session.completed") return String(object.payment_status ?? "") === "paid";
+    return String(object.status ?? "") === "succeeded";
   }
   const status = String(payload.status ?? "").toLowerCase();
   return status === "approved" || status === "paid";
@@ -196,6 +212,23 @@ async function supabaseRequest(path: string, init: RequestInit = {}): Promise<un
   return text ? JSON.parse(text) : null;
 }
 
+
+async function affiliateRefundWindowDays(projectId: string, productId: string | null): Promise<number> {
+  if (productId) {
+    const rows = await supabaseRequest(`products?id=eq.${encodeURIComponent(productId)}&select=affiliate_refund_window_days`);
+    if (Array.isArray(rows) && rows.length === 1) {
+      const days = Number((rows[0] as JsonRecord).affiliate_refund_window_days);
+      if (Number.isInteger(days) && days >= 0) return days;
+    }
+  }
+  const settings = await supabaseRequest(`commerce_settings?project_id=eq.${encodeURIComponent(projectId)}&select=affiliate_refund_window_days`);
+  if (Array.isArray(settings) && settings.length === 1) {
+    const days = Number((settings[0] as JsonRecord).affiliate_refund_window_days);
+    if (Number.isInteger(days) && days >= 0) return days;
+  }
+  return 0;
+}
+
 async function processPayment(
   provider: string,
   eventId: string,
@@ -210,7 +243,7 @@ async function processPayment(
       provider_event_id: eventId,
       status: "received",
       received_at: receivedAt,
-      payload,
+      payload: redactSensitive(payload),
     }),
   });
 
@@ -293,6 +326,10 @@ async function processPayment(
         body: JSON.stringify({ status: checkoutStatus, updated_at: receivedAt }),
       });
       orderUpdated = true;
+
+      if (paid && order.sku_id) {
+        await supabaseRequest("rpc/commerce_commit_order_stock", { method: "POST", body: JSON.stringify({ _order: order.id }) }).catch(() => null);
+      }
 
       const commonEvent = {
         project_id: order.project_id,
@@ -418,7 +455,9 @@ async function processPayment(
                   affiliate_id: affiliate.id,
                   order_id: order.id,
                   commission_cents: commissionCents,
+                  currency: order.currency,
                   status: "pending",
+                  eligible_at: new Date(new Date(receivedAt).getTime() + (await affiliateRefundWindowDays(String(order.project_id), order.product_id ? String(order.product_id) : null)) * 86400000).toISOString(),
                 }),
               });
             }
@@ -458,6 +497,22 @@ async function processPayment(
             visitor_id: order.visitor_id ? String(order.visitor_id) : null,
             session_id: order.session_id ? String(order.session_id) : null,
           },
+        );
+      }
+
+      if (refunded || cancelled) {
+        if (order.sku_id) {
+          await supabaseRequest("rpc/commerce_release_order_stock", { method: "POST", body: JSON.stringify({ _order: order.id }) }).catch(() => null);
+        }
+        if (order.product_id && order.customer_id) {
+          await supabaseRequest(
+            `customer_memberships?order_id=eq.${encodeURIComponent(String(order.id))}&status=eq.active`,
+            { method: "PATCH", body: JSON.stringify({ status: "revoked", revoked_reason: refunded ? "verified_refund" : "verified_cancel" }) },
+          );
+        }
+        await supabaseRequest(
+          `affiliate_conversions?order_id=eq.${encodeURIComponent(String(order.id))}&status=in.(pending,approved)`,
+          { method: "PATCH", body: JSON.stringify({ status: "reversed", reversed_reason: refunded ? "verified_refund" : "verified_cancel" }) },
         );
       }
 
