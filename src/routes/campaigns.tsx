@@ -343,5 +343,5 @@ function SetupCard({ title, detail }: { title: string; detail: string }) {
 }
 
 function formatCurrency(value: number) {
-  return formatMoneyLocalized(value * 100, "BRL");
+  return formatMoneyLocalized(value * 100);
 }
