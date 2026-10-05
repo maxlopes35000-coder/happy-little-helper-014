@@ -1451,3 +1451,20 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟢 GitHub Actions observou e concluiu com sucesso o CI geral, `ninja-promax-ci` e `C8 Commerce Gate` no commit `58932865de4710a9d3d51c624c305314647472fa` após a implementação C11.
 - 🟢 TypeScript + testes + build passaram no CI desse commit.
 - 🟡 A aceitação final do C11 continua dependendo do teste físico da extensão em Chrome/Edge e do cadastro do redirect OAuth no Supabase; não inventar esse E2E.
+
+
+## 2026-10-05 — C12 INFRAESTRUTURA E PERFORMANCE
+- 🟢 Releitura do estado real do repositório + blueprint confirmou C12 como Fase 12: API, Webhooks, Ninja Infra/Host, Integration Center, idempotência, rate limit/backoff, filas, cron, retenção/cleanup, cache, paginação e índices.
+- 🟢 Criado o núcleo persistente de infraestrutura: `ninja_action_idempotency`, `ninja_job_queue`, `ninja_job_attempts`, `ninja_provider_rate_limits`, `ninja_webhook_events`, `ninja_retention_policies`, `ninja_cleanup_runs` e `ninja_api_endpoint_registry`.
+- 🟢 Fila central usa claim atômico com `FOR UPDATE SKIP LOCKED`, retry exponencial limitado, tentativa auditável e limite persistente por provider.
+- 🟢 Criação de campanha externa em `/api/ads/command` passou a exigir `Idempotency-Key` e replay seguro para impedir duplicação de ação externa.
+- 🟢 Criado `POST /api/webhooks/:provider`: event-id obrigatório, HMAC-SHA256 obrigatório, persistência e entrada na fila; nenhum webhook sem assinatura é aceito.
+- 🟢 Criado worker central `/api/cron/infrastructure` e agendamento Vercel a cada 15 minutos.
+- 🟢 Habilitado `pg_cron` no Supabase e criado o job `ninja-c12-operational-cleanup` a cada hora. A execução é registrada em `ninja_cleanup_runs`.
+- 🟢 Índices de projeto/status/data adicionados para campanhas, pedidos, tracking, métricas, conexões e fila orgânica.
+- 🟢 Correção de segurança pós-advisor: funções SECURITY DEFINER de fila foram fechadas para anon/authenticated; rate-limit interno recebeu policy sem acesso do cliente.
+- 🟡 Advisor de performance ainda aponta gaps históricos de índices de FKs e múltiplas policies permissivas fora do escopo direto de C12; não serão corrigidos em massa sem auditoria específica.
+- 🟡 Paginação de todas as telas densas ainda precisa de auditoria tela a tela; não marcar 100% por inferência.
+- 🟡 Domínio final/SSL/CDN e E2E físico continuam para o gate final, conforme decisão do projeto.
+- 🟢 Documentação criada em `docs/C12_INFRAESTRUTURA_PERFORMANCE.md` e API atualizada em `API.md`.
+- Próximo passo exato: executar CI/build/typecheck; se passar, fazer somente a correção da primeira falha real e depois fechar C12 como implementação técnica, mantendo os gates externos como pendência final.
