@@ -167,7 +167,9 @@ function paymentIdFor(provider: string, payload: JsonRecord, eventId: string): s
 function paymentIsPaid(provider: string, payload: JsonRecord): boolean {
   if (provider === "stripe") {
     const object = stripeObject(payload);
-    if (String(payload.type ?? "") === "checkout.session.completed") return String(object.payment_status ?? "") === "paid";
+    if (String(payload.type ?? "") === "checkout.session.completed" || String(payload.type ?? "") === "checkout.session.async_payment_succeeded") {
+      return String(object.payment_status ?? "") === "paid";
+    }
     return String(object.status ?? "") === "succeeded";
   }
   const status = String(payload.status ?? "").toLowerCase();
@@ -181,7 +183,10 @@ function paymentIsRefunded(provider: string, payload: JsonRecord): boolean {
 }
 
 function paymentIsCancelled(provider: string, payload: JsonRecord): boolean {
-  if (provider === "stripe") return String(payload.type ?? "") === "payment_intent.canceled";
+  if (provider === "stripe") {
+    const type = String(payload.type ?? "");
+    return type === "payment_intent.canceled" || type === "checkout.session.expired";
+  }
   const status = String(payload.status ?? "").toLowerCase();
   return status === "cancelled" || status === "canceled";
 }
@@ -203,7 +208,7 @@ async function supabaseRequest(path: string, init: RequestInit = {}): Promise<un
 }
 
 
-async function affiliateRefundWindowDays(projectId: string, productId: string | null): Promise<number> {
+async function affiliateRefundWindowDays(projectId: string, productId: string | null): Promise<number | null> {
   if (productId) {
     const rows = await supabaseRequest(`products?id=eq.${encodeURIComponent(productId)}&select=affiliate_refund_window_days`);
     if (Array.isArray(rows) && rows.length === 1) {
@@ -216,7 +221,7 @@ async function affiliateRefundWindowDays(projectId: string, productId: string | 
     const days = Number((settings[0] as JsonRecord).affiliate_refund_window_days);
     if (Number.isInteger(days) && days >= 0) return days;
   }
-  return 0;
+  return null;
 }
 
 async function processPayment(
@@ -274,7 +279,7 @@ async function processPayment(
 
   if (orderId && (paid || refunded || cancelled)) {
     const rows = await supabaseRequest(
-      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,customer_id,sku_id,quantity,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status,paid_at`,
+      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,customer_id,sku_id,quantity,amount_cents,currency,provider_payment_id,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status,paid_at`,
     );
 
     if (Array.isArray(rows) && rows.length === 1) {
@@ -318,7 +323,16 @@ async function processPayment(
       orderUpdated = true;
 
       if (paid && order.sku_id) {
-        await supabaseRequest("rpc/commerce_commit_order_stock", { method: "POST", body: JSON.stringify({ _order: order.id }) }).catch(() => null);
+        const stockResult = await supabaseRequest("rpc/commerce_commit_order_stock", {
+          method: "POST",
+          body: JSON.stringify({ _order: order.id }),
+        });
+        if (String(stockResult ?? "") === "insufficient_stock") {
+          await supabaseRequest(
+            `orders?id=eq.${encodeURIComponent(String(order.id))}`,
+            { method: "PATCH", body: JSON.stringify({ fulfillment_status: "stock_conflict" }) },
+          );
+        }
       }
 
       const commonEvent = {
@@ -448,7 +462,7 @@ async function processPayment(
                   commission_cents: commissionCents,
                   currency: order.currency,
                   status: "pending",
-                  eligible_at: new Date(new Date(receivedAt).getTime() + (await affiliateRefundWindowDays(String(order.project_id), order.product_id ? String(order.product_id) : null)) * 86400000).toISOString(),
+                  eligible_at: refundWindowDays === null ? null : new Date(new Date(receivedAt).getTime() + refundWindowDays * 86400000).toISOString(),
                 }),
               });
             }
