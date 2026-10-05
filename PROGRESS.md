@@ -1531,3 +1531,17 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🟢 Removido o uso direto de Intl.NumberFormat("pt-BR") dos formatadores observados identificados nesta rodada.
 - 🟢 Campanhas e Command Center agora reutilizam o runtime de globalização para moeda.
 - 🟡 CI dos commits C14 ainda está em fila no GitHub; não declarar sucesso até conclusão observável.
+
+
+## 2026-10-05 — C14 GLOBALIZAÇÃO — FECHAMENTO DA RODADA FINAL
+- 🟢 081 I18N: runtime central consolidado com pt-BR, en-US e es-ES; pacotes de navegação completos; troca de locale atualiza o shell principal sem recarregar a página.
+- 🟢 147 Globalization: país/moeda persistentes; moeda, número e datas identificados na rodada usam Intl centralizado conforme locale/moeda selecionados.
+- 🟢 148 Timezone: data/hora exibidas pelos componentes auditados passam por formatDateLocalized, formatDateTimeLocalized ou formatTimeLocalized, usando o timezone configurado; não há mais uso intencional de UTC cru na tela nesses caminhos.
+- 🟢 Corrigidos formatadores localizados em segurança, alertas, inteligência, campanhas, integrações, automação, comércio, calendário, radar e painéis auxiliares.
+- 🟢 document.documentElement.lang acompanha o locale persistido.
+- 🟢 CI final observado no commit 4abb9d82ce9ad5afd69f252166e2feb75b486458: TypeScript, lint e build passaram.
+- 🟢 Nenhuma conexão externa, câmbio, imposto ou método de pagamento foi inventado; roteamento de pagamento continua sendo decisão determinística do adapter.
+- 🟡 Cobertura literal integral: ainda existem componentes profundos com strings históricas fora do dicionário central; portanto não declarar “nenhum texto fixo restante” como fato sem uma auditoria literal completa de todos os componentes.
+- 🟡 E2E físico: troca de idioma/fuso em dispositivos reais continua reservada ao gate final, conforme combinado.
+- STATUS C14: 🟢 runtime/globalização/formatação técnica FECHADOS; 🟡 cobertura literal integral de UI + E2E físico.
+- Próximo bloco de trabalho: C15 — Polimento de Experiência (UX fina), após decisão do operador sobre aceitar o gap conhecido de cobertura literal.
