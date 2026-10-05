@@ -55,6 +55,25 @@ export function CommerceC8Panel({ projectId }: { projectId: string }) {
   }
   useEffect(()=>{void load()},[projectId]);
 
+async function saveProviderSetup(provider: "stripe" | "mercado_pago") {
+    const webhookUrl = typeof window !== "undefined"
+      ? `${window.location.origin}/functions/v1/payment-webhook`
+      : "";
+    const requiredSecretNames = provider === "stripe"
+      ? ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]
+      : ["MERCADOPAGO_ACCESS_TOKEN", "MERCADOPAGO_WEBHOOK_SECRET"];
+    const { error } = await supabase.from("payment_provider_setups" as never).upsert({
+      project_id: projectId,
+      provider,
+      mode: providerMode,
+      status: "not_configured",
+      webhook_url: webhookUrl,
+      required_secret_names: requiredSecretNames,
+    } as never, { onConflict: "project_id,provider" });
+    setStatus(error ? `Não foi possível preparar ${provider}.` : `${provider} preparado: aguardando credenciais reais.`);
+    if (!error) void load();
+  }
+
   async function createPolicy() {
     if (policyBody.trim().length < 40) { setStatus("Política bloqueada: informe pelo menos 40 caracteres de política real."); return; }
     const { error }=await supabase.from("trust_policies" as never).insert({project_id:projectId,kind:"guarantee",title:policyTitle.trim(),body:policyBody.trim(),status:"draft"} as never);
