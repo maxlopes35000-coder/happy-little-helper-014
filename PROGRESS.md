@@ -1468,3 +1468,16 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Domínio final/SSL/CDN e E2E físico continuam para o gate final, conforme decisão do projeto.
 - 🟢 Documentação criada em `docs/C12_INFRAESTRUTURA_PERFORMANCE.md` e API atualizada em `API.md`.
 - Próximo passo exato: executar CI/build/typecheck; se passar, fazer somente a correção da primeira falha real e depois fechar C12 como implementação técnica, mantendo os gates externos como pendência final.
+
+
+## C12 — FECHAMENTO TÉCNICO
+- 🟢 Cache fechado: `ninja_cache` + TTL + invalidação por expiração; Offer Mining usa cache observado de 5 minutos.
+- 🟢 Paginação de backend fechada para listas NINJA API densas: page/pageSize bounded, offset/limit e headers de página; o backend não carrega lista inteira nessas rotas.
+- 🟢 Host/Infra: `ninja_host_domains` registra subdomínio/custom domain, verificação, SSL e CDN como estados reais; nenhum domínio/SSL/CDN é marcado ativo sem evidência.
+- 🟢 Supabase cleanup executado manualmente com resultado `completed`; auditoria gravada em `ninja_cleanup_runs`.
+- 🟢 Idempotência confirmada no banco para `ninja_action_idempotency` e `checkout_sessions`.
+- 🟢 CI final observado no run 1466: TypeScript, testes, build, gates C5–C14 e lint passaram.
+- 🟡 Paginação visual de TODAS as telas do frontend ainda é um gate de auditoria de UI, não será declarado por inferência do backend.
+- 🟡 Provider E2E físico, domínio final/SSL/CDN real e carga de produção continuam reservados para o fechamento final, conforme combinado.
+- **C12 implementação técnica: 🟢 FECHADA.**
+- Próximo bloco: **C13**, somente após sua autorização.
