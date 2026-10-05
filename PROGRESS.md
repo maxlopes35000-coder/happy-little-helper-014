@@ -1525,3 +1525,9 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 
 ### Próximo passo exato
 C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura integral de interface 🟡. Antes de C15, migrar os últimos formatadores/textos de UI identificados para o runtime e observar o CI real; não declarar conexão internacional ou método de pagamento real sem evidência.
+
+
+## C14 — ajuste final de formatação global
+- 🟢 Removido o uso direto de Intl.NumberFormat("pt-BR") dos formatadores observados identificados nesta rodada.
+- 🟢 Campanhas e Command Center agora reutilizam o runtime de globalização para moeda.
+- 🟡 CI dos commits C14 ainda está em fila no GitHub; não declarar sucesso até conclusão observável.
