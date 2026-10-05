@@ -94,7 +94,7 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
       const startIso = start.toISOString();
       const endIso = end.toISOString();
 
-      const [orders, campaigns, eventsTotal, trackedConversions, pageViews, products] = await Promise.all([
+      const [orders, campaigns, eventsTotal, trackedConversions, pageViews, latestTrackingEvent, products] = await Promise.all([
         supabase.from("orders").select(ORDER_COLUMNS).eq("project_id", projectId!).gte("created_at", startIso).lt("created_at", endIso),
         supabase.from("campaigns").select("id, spend_cents, clicks, impressions, conversions, created_at").eq("project_id", projectId!).gte("created_at", startIso).lt("created_at", endIso),
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).gte("created_at", startIso).lt("created_at", endIso),
