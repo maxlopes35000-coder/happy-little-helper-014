@@ -1248,3 +1248,16 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Ainda existe um gate de integridade de webhook a validar: confirmar valor/moeda efetivamente pagos no provider contra o pedido antes de marcar paid, especialmente no fluxo Mercado Pago.
 - STATUS C3: 🟡 HARDENING REAL CONCLUÍDO; GATE DE PAGAMENTO + CI/E2E AINDA PENDENTES.
 - Próximo ataque exato: fechar validação provider→order do pagamento e depois executar o gate técnico; somente então liberar C4 Tracking.
+
+## 2026-10-04 — C3 COMMERCE / GATE PROVIDER → ORDER
+- 🟢 O webhook server-side foi endurecido para reconciliar o pagamento contra o pedido antes de marcar paid/refunded/cancelled.
+- 🟢 Stripe: valida valor em centavos e moeda do evento contra o amount/currency persistidos no pedido; eventos de refund usam o valor original da cobrança.
+- 🟢 Mercado Pago: o webhook agora consulta o pagamento real no endpoint oficial usando o Access Token server-side, recupera status/metadata/external_reference e valida transaction_amount + currency_id contra o pedido.
+- 🟢 Corrigido o vínculo Mercado Pago: o checkout inicialmente guarda o ID da preferência, enquanto o webhook entrega o ID do pagamento; a reconciliação não trata essa diferença legítima como mismatch.
+- 🟢 Também corrigido o caso Stripe de refund, em que o evento expõe payment_intent enquanto o checkout pode ter armazenado o Checkout Session.
+- 🟢 Webhook mantém assinatura HMAC, janela de 5 minutos, idempotência por provider/event ID e rejeição explícita em caso de divergência.
+- 🟢 Edge Function payment-webhook foi publicada no Supabase real como versão 4, ACTIVE, com verify_jwt=false porque é endpoint externo de webhook e faz verificação própria de assinatura.
+- 🟢 Security Advisor do banco foi consultado após o hardening. Os únicos achados retornados são preexistentes/fora deste C3: integration_oauth_states sem policy apesar de RLS e proteção contra senhas vazadas desativada no Auth.
+- 🟡 Não houve teste de pagamento real com credencial/sandbox neste ambiente; não vou inventar E2E. O código está preparado para reconciliação real quando provider e secrets oficiais estiverem configurados.
+- **STATUS C3: 🟡 FECHAMENTO FUNCIONAL IMPLEMENTADO + SEGURANÇA/RECONCILIAÇÃO ENDURECIDAS; CI/E2E/Preview AINDA SEM EVIDÊNCIA.**
+- **Próxima etapa liberada após o gate técnico:** C4 — Tracking.
