@@ -1656,6 +1656,7 @@ export type Database = {
       tracking_events: {
         Row: {
           click_id: string | null
+          source: string | null
           conversion_id: string | null
           currency: string | null
           created_at: string
@@ -1677,6 +1678,7 @@ export type Database = {
         }
         Insert: {
           click_id?: string | null
+          source?: string | null
           conversion_id?: string | null
           currency?: string | null
           created_at?: string
