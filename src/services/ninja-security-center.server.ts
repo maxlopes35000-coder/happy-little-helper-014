@@ -1,7 +1,9 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 type SessionRow={id:string;created_at:string;updated_at:string;not_after:string|null;user_agent:string|null;ip:string|null;tag:string|null};
-type Db={rpc:(fn:string,args:Record<string,unknown>)=>Promise<{data:unknown;error:{message?:string}|null}>;from:(table:string)=>any};
+type InsertResult={data:unknown;error:{message?:string}|null};
+type InsertBuilder=PromiseLike<InsertResult>&{select:(columns:string)=>{single:()=>Promise<InsertResult>}};
+type Db={rpc:(fn:string,args:Record<string,unknown>)=>Promise<InsertResult>;from:(table:string)=>{insert:(values:Record<string,unknown>)=>InsertBuilder}};
 const db=supabaseAdmin as unknown as Db;
 
 export async function listSecuritySessions(userId:string){const r=await db.rpc("ninja_list_user_sessions",{p_user_id:userId});if(r.error)throw new Error(r.error.message??"session_list_failed");return (Array.isArray(r.data)?r.data:[]) as SessionRow[];}
