@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+const db = supabaseAdmin as unknown as { from: (table:string) => any; rpc: (fn:string,args:Record<string,unknown>) => any };
+
 type JobRow = { id:string; project_id:string|null; job_type:string; provider_id:string|null; payload:Record<string,unknown>; attempts:number; max_attempts:number };
 type Handler = (job: JobRow) => Promise<void>;
 
 export async function enqueueNinjaJob(input:{projectId?:string|null;jobType:string;providerId?:string|null;payload?:Record<string,unknown>;idempotencyKey?:string|null;createdBy?:string|null;maxAttempts?:number;availableAt?:string}) {
-  const db = supabaseAdmin as unknown as { from: (table:string) => any; rpc: (fn:string,args:Record<string,unknown>) => any };
   const { data, error } = await db.from("ninja_job_queue").insert({
     project_id: input.projectId ?? null,
     job_type: input.jobType,
@@ -38,7 +39,7 @@ export async function runNinjaQueue(handlers:Record<string,Handler>, limit=10) {
       const token = await db.rpc("try_consume_ninja_provider_token",{p_provider_id:provider});
       if (token.error) throw new Error(token.error.message);
       if (!token.data) {
-        await supabaseAdmin.from("ninja_job_queue").update({status:"queued",available_at:new Date(Date.now()+60_000).toISOString(),locked_at:null,locked_by:null,updated_at:new Date().toISOString()}).eq("id",job.id);
+        await db.from("ninja_job_queue").update({status:"queued",available_at:new Date(Date.now()+60_000).toISOString(),locked_at:null,locked_by:null,updated_at:new Date().toISOString()}).eq("id",job.id);
         await db.from("ninja_job_attempts").insert({job_id:job.id,attempt_no:job.attempts,provider_id:provider,outcome:"rate_limited",started_at:new Date().toISOString(),finished_at:new Date().toISOString()});
         rateLimited++;
         continue;
@@ -49,14 +50,14 @@ export async function runNinjaQueue(handlers:Record<string,Handler>, limit=10) {
       const handler = handlers[job.job_type];
       if (!handler) throw new Error(`queue_handler_not_registered:${job.job_type}`);
       await handler(job);
-      await supabaseAdmin.from("ninja_job_queue").update({status:"completed",locked_at:null,locked_by:null,completed_at:new Date().toISOString(),updated_at:new Date().toISOString(),last_error:null}).eq("id",job.id);
-      await supabaseAdmin.from("ninja_job_attempts").insert({job_id:job.id,attempt_no:job.attempts,provider_id:provider,outcome:"success",started_at:startedAt,finished_at:new Date().toISOString()});
+      await db.from("ninja_job_queue").update({status:"completed",locked_at:null,locked_by:null,completed_at:new Date().toISOString(),updated_at:new Date().toISOString(),last_error:null}).eq("id",job.id);
+      await db.from("ninja_job_attempts").insert({job_id:job.id,attempt_no:job.attempts,provider_id:provider,outcome:"success",started_at:startedAt,finished_at:new Date().toISOString()});
       completed++;
     } catch (error) {
       const message=(error instanceof Error?error.message:"queue_job_failed").slice(0,1000);
       const retry=job.attempts < job.max_attempts;
       await db.rpc("requeue_ninja_job",{p_job_id:job.id,p_error:message,p_retry:retry});
-      await supabaseAdmin.from("ninja_job_attempts").insert({job_id:job.id,attempt_no:job.attempts,provider_id:provider,outcome:retry?"retry":"failed",error_message:message,started_at:startedAt,finished_at:new Date().toISOString()});
+      await db.from("ninja_job_attempts").insert({job_id:job.id,attempt_no:job.attempts,provider_id:provider,outcome:retry?"retry":"failed",error_message:message,started_at:startedAt,finished_at:new Date().toISOString()});
       if (retry) retrying++; else dead++;
     }
   }
