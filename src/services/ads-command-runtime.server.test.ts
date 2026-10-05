@@ -120,7 +120,7 @@ describe("ads command runtime", () => {
     await updateRemoteCampaignBudget("google", "123", 4000);
 
     expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/customers/1234567890/campaigns:mutate");
-    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).mutateOperations[0].update.status).toBe("PAUSED");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)).operations[0].update.status).toBe("PAUSED");
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain("/customers/1234567890/googleAds:searchStream");
     expect(String(fetchMock.mock.calls[2]?.[0])).toContain("/customers/1234567890/campaignBudgets:mutate");
     expect(JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body)).operations[0].update.amountMicros).toBe(40000000);
