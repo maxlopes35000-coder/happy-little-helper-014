@@ -13,7 +13,7 @@ Módulos 048, 049, 050, 051, 105, 115, 116, 117, 118, 119, 120, 134, 135 e 136.
 - Sistema de Filas / 117: ninja_job_queue + ninja_job_attempts + claim_ninja_job() usam FOR UPDATE SKIP LOCKED, tentativas, dead-letter lógico e backoff.
 - Cron / 118: pg_cron habilitado e job ninja-c12-operational-cleanup registrado a cada hora. O worker Vercel /api/cron/infrastructure também foi agendado a cada 15 minutos.
 - Retention / Cleanup / 119–120: políticas configuráveis em ninja_retention_policies; execução em run_ninja_operational_cleanup(); cada execução é registrada em ninja_cleanup_runs.
-- Cache / 134: nenhum valor fictício foi introduzido; cache deve ser aplicado somente a dados que não exigem frescor imediato.
+- Cache / 134: `ninja_cache` persistente + serviço de cache com TTL; Offer Mining usa cache observado de 5 minutos sem inventar métricas.
 - Paginação / 135: NINJA API mantém limites por request e as novas consultas densas devem usar limite/paginação; não foi declarado que toda tela existente está 100% paginada sem evidência de runtime.
 - Indexes / 136: índices de projeto/status/data foram adicionados às consultas de maior frequência observadas, incluindo campaigns, orders, tracking_events, daily_metrics, integration_connections e fila orgânica.
 
