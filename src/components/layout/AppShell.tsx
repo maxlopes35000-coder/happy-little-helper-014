@@ -59,7 +59,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const locale = useLocaleSettings();
   const messages = getMessages(locale.locale);
-  const navText = (module: ModuleItem) => (messages.navigation as any)[module.id] ?? { label: module.label, description: module.description, tabs: {} };
+  const navigationMessages = messages.navigation as Record<string, { label: string; description: string; tabs: Record<string, string> }>;
+  const navText = (module: ModuleItem) => navigationMessages[module.id] ?? { label: module.label, description: module.description, tabs: {} };
   const currentProject = useCurrentProject();
   const projects = useProjects();
 
@@ -226,7 +227,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>NINJA PROMAX</span>
                 <ChevronRight size={12} />
                 <span className="truncate text-red-200">{currentModule ? navText(currentModule).label : messages.app.commandCenter}</span>
-                {currentTab && <><ChevronRight size={12} /><span className="truncate">{(navText(currentModule!).tabs as any)[currentTab.id] ?? currentTab.label}</span></>}
+                {currentTab && <><ChevronRight size={12} /><span className="truncate">{navText(currentModule!).tabs[currentTab.id] ?? currentTab.label}</span></>}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -368,7 +369,8 @@ function ModuleLink({
 }) {
   const locale = useLocaleSettings();
   const messages = getMessages(locale.locale);
-  const translated = (messages.navigation as any)[module.id] ?? { label: module.label, tabs: {} };
+  const navigationMessages = messages.navigation as Record<string, { label: string; description: string; tabs: Record<string, string> }>;
+  const translated = navigationMessages[module.id] ?? { label: module.label, tabs: {} };
   const moduleLabel = translated.label ?? module.label;
   const Icon = iconByGroup[module.group] ?? Activity;
   return (
