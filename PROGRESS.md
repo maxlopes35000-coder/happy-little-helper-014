@@ -1233,3 +1233,18 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟢 Preservados adapters Stripe/Mercado Pago, webhook assinado, máquina de estados, reconciliação, purchase/refund e membership existentes.
 - 🟡 C3 ainda NÃO é 100%: o gate oficial exige evidência de runtime/sandbox autorizada, CI verde e E2E real; não será inventado esse resultado.
 - Próximo ataque: completar o restante do **C3 Commerce** somente onde houver gap real; depois fechar C4 Tracking.
+
+## 2026-10-04 — C3 COMMERCE / HARDENING DE AUTORIDADE E RLS
+- 🔴 Encontrado segundo gap real: orders, customer_subscriptions, customer_memberships, affiliate_conversions, checkout_sessions e abandoned_carts possuíam policy ALL para qualquer membro autenticado do projeto.
+- 🔴 Também havia escrita direta de definições comerciais (products, offers, customers) sem separação por função de gestão.
+- 🟢 Aplicada no Supabase real a função private.can_manage_project(uuid), com autorização somente para Owner/Admin/Manager.
+- 🟢 products, offers, customers, affiliate_partners e checkout_offer_steps: leitura para membros do projeto; escrita limitada a Owner/Admin/Manager.
+- 🟢 orders, customer_subscriptions, customer_memberships, affiliate_conversions, checkout_sessions e abandoned_carts: leitura para membros do projeto; escrita removida do papel authenticated, ficando server-authoritative.
+- 🟢 Revogados INSERT/UPDATE/DELETE do papel authenticated nas tabelas de resultado comercial server-authoritative.
+- 🟢 Criada migração versionada supabase/migrations/20261004235000_0029_c3_commerce_integrity.sql e commitada no GitHub.
+- 🟢 src/lib/ninja-crud.ts não oferece mais criação de pedido pelo browser: useCreateOrder falha fechado com server_checkout_required; a criação válida permanece em /api/checkout/order.
+- 🟢 Políticas do banco foram verificadas após a alteração; nenhuma escrita antiga ALL permaneceu nas tabelas endurecidas.
+- 🟡 Ainda não há evidência de CI/Typecheck/Build/Preview/E2E autorizada no HEAD; não declarar C3 verde por isso.
+- 🟡 Ainda existe um gate de integridade de webhook a validar: confirmar valor/moeda efetivamente pagos no provider contra o pedido antes de marcar paid, especialmente no fluxo Mercado Pago.
+- STATUS C3: 🟡 HARDENING REAL CONCLUÍDO; GATE DE PAGAMENTO + CI/E2E AINDA PENDENTES.
+- Próximo ataque exato: fechar validação provider→order do pagamento e depois executar o gate técnico; somente então liberar C4 Tracking.
