@@ -1545,3 +1545,21 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🟡 E2E físico: troca de idioma/fuso em dispositivos reais continua reservada ao gate final, conforme combinado.
 - STATUS C14: 🟢 runtime/globalização/formatação técnica FECHADOS; 🟡 cobertura literal integral de UI + E2E físico.
 - Próximo bloco de trabalho: C15 — Polimento de Experiência (UX fina), após decisão do operador sobre aceitar o gap conhecido de cobertura literal.
+
+
+## 2026-10-05 — C15 UX fina — rodada 1
+- 🟢 Fundação de feedback imediato criada em `src/components/ui/ux-feedback.tsx`, usando o único `Toaster` global já existente em `src/components/ui/sonner.tsx`.
+- 🟢 Estados reutilizáveis criados em `src/components/ui/ux-states.tsx`: loading, vazio e erro com retry.
+- 🟢 Persistência de filtros criada em `src/lib/ninja-ux.ts` via `sessionStorage`, evitando reset ao navegar/voltar quando a tela usa o hook.
+- 🟢 Visão Geral ganhou personalização persistente: ocultar, mover por teclado e arrastar/reordenar painéis; estado salvo em `localStorage`.
+- 🟢 Command Palette continua derivada do `navigationRegistry` e agora também indexa ações globais: personalizar Visão Geral, atualizar tela e limpar filtros persistidos.
+- 🟢 Feature flags determinísticas criadas em `src/lib/ninja-feature-flags.ts`, com rollout percentual por identidade e override local para testes. Não substitui autorização de backend.
+- 🟢 Observabilidade de UX local: boot, ready, erros JS/rejeições não tratadas e falha de registro PWA são registrados sem segredos em armazenamento local.
+- 🟢 PWA técnico criado: `public/manifest.webmanifest`, `public/pwa/icon.svg`, `public/pwa/icon-512.svg`, `public/pwa/sw.js`, registro em runtime e metadados de instalação no root.
+- 🟢 Tabela e modal continuam centralizados nos componentes compartilhados existentes; nenhuma variante por tela foi criada.
+- 🟡 PWA instalado fisicamente em celular ainda não foi comprovado; permanece gate externo/final.
+- 🟡 Lazy-loading e medição de performance por rota pesada ainda precisam de auditoria específica; a telemetria de boot/ready já existe, mas não é uma média de produção.
+- 🟡 Cobertura integral de loading/empty/error/toast/acessibilidade em todas as telas históricas ainda não pode ser declarada verde sem auditoria tela a tela.
+- 🔴/🟡 Vercel: tentativa de deployment do commit C15 foi bloqueada por configuração existente de cron no plano Hobby (`*/15 * * * *` excede o limite diário do Hobby). Nenhuma alteração de billing foi feita e nenhum dado/conexão foi inventado.
+- **STATUS C15 rodada 1:** implementação da fundação UX 🟢; critérios físicos/integrais ainda 🟡.
+- **Próximo passo exato:** corrigir o bloqueio de deployment sem mexer em plano/billing do usuário, auditar lazy-loading/rotas pesadas e aplicar a fundação de estados/feedback onde houver gaps reais. Depois observar CI/deployment novamente.
