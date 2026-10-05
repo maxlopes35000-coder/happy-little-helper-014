@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Command as CommandIcon, Search, X } from "lucide-react";
 import { commands } from "../../lib/command-palette";
 import { ptBR } from "@/i18n/pt-BR";
+import { uxFeedback } from "@/components/ui/ux-feedback";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -19,7 +20,7 @@ export function CommandPalette() {
     );
   }, [query]);
 
-  const navigateTo = useCallback(async (to?: string) => {
+  const execute = useCallback(async (command: (typeof commands)[number]) => {
     setOpen(false);
     setQuery("");
     if (to) await navigate({ to: to as never });
@@ -44,7 +45,7 @@ export function CommandPalette() {
         setSelected((value) => Math.max(value - 1, 0));
       } else if (event.key === "Enter" && list[selected]) {
         event.preventDefault();
-        void navigateTo(list[selected].to);
+        void execute(list[selected]);
       }
     };
     window.addEventListener("keydown", handle);
@@ -97,7 +98,7 @@ export function CommandPalette() {
               key={command.id}
               type="button"
               onMouseEnter={() => setSelected(index)}
-              onClick={() => void navigateTo(command.to)}
+              onClick={() => void execute(command)}
               className={`block w-full rounded-xl px-4 py-3 text-left transition ${index === selected ? "bg-red-500/[.10] text-white" : "text-slate-300 hover:bg-white/[.04]"}`}
             >
               <span className="block text-sm">{command.label}</span>
