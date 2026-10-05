@@ -100,6 +100,7 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).gte("created_at", startIso).lt("created_at", endIso),
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).in("event_name", CANONICAL_CONVERSION_EVENTS).gte("created_at", startIso).lt("created_at", endIso),
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).in("event_name", ["page_view", "pageview"]).gte("created_at", startIso).lt("created_at", endIso),
+        supabase.from("tracking_events").select("created_at").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(1),
         supabase.from("products").select("id, cost_cents").eq("project_id", projectId!),
       ]);
       const results = [orders, campaigns, eventsTotal, trackedConversions, pageViews, latestTrackingEvent, products] as const;
