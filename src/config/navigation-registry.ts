@@ -47,7 +47,7 @@ export const navigationRegistry: ModuleItem[] = [
     {id:"organizacao",label:"Organização",to:"/core"},{id:"permissoes",label:"Papéis e permissões",to:"/core"},{id:"auditoria",label:"Auditoria",to:"/alerts"}
   ]},
   { id:"settings", label:"Configurações", group:"Configurações", status:"live", to:"/core", description:"Preferências da conta e plataforma.", tabs:[
-    {id:"conta",label:"Conta",to:"/core"},{id:"aparencia",label:"Aparência",to:"/core"},{id:"seguranca",label:"Segurança",to:"/core"}
+    {id:"conta",label:"Conta",to:"/core"},{id:"aparencia",label:"Aparência",to:"/core"},{id:"seguranca",label:"Segurança",to:"/core"},{id:"legal",label:"Legal e LGPD",to:"/privacy"}
   ]},
   { id:"help", label:"Ajuda", group:"Ajuda", status:"soon", description:"Primeiros passos, glossário, novidades e suporte."}
 ];
