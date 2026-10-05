@@ -61,3 +61,8 @@ create trigger ninja_flag_refund_fraud after insert or update of status,payment_
 
 revoke all on function public.run_ninja_operational_cleanup() from public,anon,authenticated;
 grant execute on function public.run_ninja_operational_cleanup() to service_role;
+
+
+-- Existing OAuth state rows are user-owned; expose only the owner's rows to authenticated clients.
+drop policy if exists integration_oauth_states_owner on public.integration_oauth_states;
+create policy integration_oauth_states_owner on public.integration_oauth_states for select to authenticated using ((select auth.uid())=user_id);
