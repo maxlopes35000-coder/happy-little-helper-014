@@ -19,5 +19,5 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     server: { entry: "server" },
   },
-  vite: { plugins: [mcpPlugin()] },
+  vite: { plugins: [mcpPlugin()], build: { rollupOptions: { output: { manualChunks: { "editor-vendor": ["recharts", "embla-carousel-react"], "command-vendor": ["cmdk"] } } } } },
 });
