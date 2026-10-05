@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { CheckCircle2, Clock3, ExternalLink, Loader2, RefreshCw, Send, ShieldAlert, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -40,7 +41,7 @@ export function OrganicPublicationPanel({ projectId }:{projectId?:string}) {
     <div className="flex items-start justify-between gap-3"><div><h3 className="text-sm font-semibold text-white">{v.title}</h3><p className="mt-1 text-[11px] leading-5 text-slate-500">{v.detail}</p></div><span className={connection?"text-emerald-300":"text-amber-300"}>{connection?"CONECTADA":"AGUARDANDO CONEXÃO"}</span></div>
     <textarea value={drafts[v.id]??v.example} onChange={e=>setDrafts(d=>({...d,[v.id]:e.target.value}))} rows={5} className="mt-3 w-full rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-[10px] text-slate-300 outline-none" />
     <button type="button" onClick={()=>void enqueue(v.id)} disabled={!connection||loading} className="mt-2 inline-flex items-center gap-2 rounded-lg border border-red-400/25 px-3 py-2 text-[11px] text-red-100 disabled:opacity-40"><Send size={13}/>Enfileirar publicação</button>
-    <div className="mt-3 space-y-1">{(grouped[v.id]??[]).map(item=><div key={item.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/5 px-2.5 py-2 text-[10px]"><span className="flex items-center gap-1.5">{item.status_atual==="sucesso"?<CheckCircle2 size={12} className="text-emerald-300"/>:item.status_atual==="erro"?<XCircle size={12} className="text-red-300"/>:item.status_atual==="processando"?<Loader2 size={12} className="animate-spin text-cyan-300"/>:<Clock3 size={12} className="text-amber-300"/>}{item.status_atual}</span><span className="text-slate-600">{item.google_resource_id??item.log_erro??new Date(item.agendado_para).toLocaleString("pt-BR")}</span></div>)}</div>
+    <div className="mt-3 space-y-1">{(grouped[v.id]??[]).map(item=><div key={item.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/5 px-2.5 py-2 text-[10px]"><span className="flex items-center gap-1.5">{item.status_atual==="sucesso"?<CheckCircle2 size={12} className="text-emerald-300"/>:item.status_atual==="erro"?<XCircle size={12} className="text-red-300"/>:item.status_atual==="processando"?<Loader2 size={12} className="animate-spin text-cyan-300"/>:<Clock3 size={12} className="text-amber-300"/>}{item.status_atual}</span><span className="text-slate-600">{item.google_resource_id??item.log_erro??formatDateTimeLocalized(item.agendado_para)}</span></div>)}</div>
    </article>)}
   </div>
   {message&&<p className="mt-4 text-xs text-slate-400">{message}</p>}
