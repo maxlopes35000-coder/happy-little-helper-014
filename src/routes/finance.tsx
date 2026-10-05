@@ -30,6 +30,7 @@ function FinancePage() {
 
   return <AppShell><main className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
     <PageHeader eyebrow="NINJA FINANCE" title="Finance & Profit Intelligence" description="Receita, investimento, custos e resultado calculados a partir dos dados reais disponíveis no projeto." />
+    <div className="ninja-panel mt-3 rounded-xl border border-amber-400/20 bg-amber-500/5 px-4 py-3 text-xs leading-5 text-amber-100"><strong>Transparência tributária:</strong> o país da conta de anúncio não altera a obrigação fiscal do usuário no país dele. O NINJA PROFIT gera relatório para uso com contador e não estrutura ocultação de receita.</div>
     <div className="ninja-panel mt-4 flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm text-slate-300"><span>Status financeiro: <strong className="text-white">{dataStatus}</strong>. Valores ausentes não são inventados.</span><span className="ninja-live">FINANÇAS AO VIVO</span></div>
     {metrics.isLoading || project.isLoading ? <p className="mt-6 text-slate-400">Calculando resultados...</p> : null}
     {metrics.isError ? <p className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-red-200">Não foi possível calcular os resultados financeiros com os dados atuais.</p> : null}
