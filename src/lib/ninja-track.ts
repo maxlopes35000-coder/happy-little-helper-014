@@ -91,16 +91,54 @@ export async function captureTrackingEvent(input: NinjaTrackEventInput) {
   const identifiers = getTrackingIdentifiers();
   const utm = getUtmContext();
   const eventId = input.eventId ?? safeId("event");
+  const rawEventName = input.eventName.trim();
+  const canonicalEventNames: Record<string, string> = {
+    PageView: "page_view",
+    ViewContent: "landing_view",
+    Lead: "lead",
+    InitiateCheckout: "checkout_start",
+    Purchase: "purchase",
+    page_view: "page_view",
+    landing_view: "landing_view",
+    button_click: "button_click",
+    lead: "lead",
+    checkout_start: "checkout_start",
+    purchase: "purchase",
+    refund: "refund",
+    subscription: "subscription",
+    download: "download",
+    login: "login",
+    lesson_started: "lesson_started",
+    lesson_completed: "lesson_completed",
+    custom_event: "custom_event",
+  };
+  const canonicalEventName = canonicalEventNames[rawEventName] ?? "custom_event";
+  const properties = { ...input.properties, ...(rawEventName !== canonicalEventName ? { original_event_name: rawEventName } : {}), utm };
+  const rawCurrency = typeof properties.currency === "string" ? properties.currency.trim().toUpperCase() : null;
+  const supportedCurrencies = new Set(["BRL", "USD", "EUR", "GBP", "CAD", "MXN"]);
+  const currency = rawCurrency && supportedCurrencies.has(rawCurrency) ? rawCurrency : null;
+  const valueCents = input.valueCents ?? null;
+  if (valueCents !== null && (!Number.isInteger(valueCents) || valueCents < 0)) {
+    throw new Error("valueCents must be a non-negative integer");
+  }
 
   const payload = {
     project_id: input.projectId,
-    event_name: input.eventName,
+    event_name: canonicalEventName,
     event_id: eventId,
     visitor_id: input.visitorId ?? identifiers.visitorId ?? null,
     session_id: input.sessionId ?? identifiers.sessionId ?? null,
     url: input.url ?? (typeof window !== "undefined" ? window.location.href : null),
-    value_cents: input.valueCents ?? null,
-    properties: { ...input.properties, utm },
+    utm_source: utm.utmSource ?? null,
+    utm_medium: utm.utmMedium ?? null,
+    utm_campaign: utm.utmCampaign ?? null,
+    utm_term: utm.utmTerm ?? null,
+    utm_content: utm.utmContent ?? null,
+    value_cents: valueCents,
+    properties,
+    click_id: typeof properties.click_id === "string" ? properties.click_id : typeof properties.clickId === "string" ? properties.clickId : null,
+    conversion_id: typeof properties.conversion_id === "string" ? properties.conversion_id : typeof properties.conversionId === "string" ? properties.conversionId : null,
+    currency,
     data_kind: "OBSERVED" as const,
   };
 
