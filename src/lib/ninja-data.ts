@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { aggregateObservedCommandMetrics } from "@/services/ninja-command-center-observed";
 import { buildCommandTrend, type CommandTrendPoint } from "@/services/command-center-trend";
-import { formatMoneyLocalized } from "@/i18n/runtime";
+import { formatMoneyLocalized, type NinjaCurrency } from "@/i18n/runtime";
 
 export type ProjectContext = { organizationId: string; organizationName: string; workspaceName: string; projectId: string; projectName: string };
 
 export function formatMoney(cents: number, currency?: string) {
-  return formatMoneyLocalized(cents, currency);
+  return formatMoneyLocalized(cents, currency as NinjaCurrency | undefined);
 }
 
 export function setActiveProjectId(projectId: string) {
