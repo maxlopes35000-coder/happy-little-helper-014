@@ -437,6 +437,7 @@ async function processPayment(
               const commissionCents = type === "fixed"
                 ? Math.min(Number(order.amount_cents), Math.max(0, Math.trunc(value)))
                 : Math.min(Number(order.amount_cents), Math.max(0, Math.floor(Number(order.amount_cents) * value / 100)));
+              const refundWindowDays = await affiliateRefundWindowDays(String(order.project_id), order.product_id ? String(order.product_id) : null);
               await supabaseRequest("affiliate_conversions", {
                 method: "POST",
                 headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
