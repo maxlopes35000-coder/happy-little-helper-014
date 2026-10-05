@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { ExternalLink, Filter, Radar, Search, ShieldCheck, TrendingDown, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
@@ -152,7 +153,7 @@ function OfferCard({ offer, onAnalyze }: { offer: OfferResult; onAnalyze: (offer
   const saturated = offer.saturationLabel === "SATURADO";
   return <article className="rounded-2xl border border-white/10 bg-[#0D0F16] p-5">
     <div className="flex items-start justify-between gap-4"><div><p className="text-[10px] tracking-[.16em] text-slate-500">{offer.source}</p><h3 className="mt-1 font-semibold text-white">{offer.offerName}</h3></div><span className={`rounded-full border px-3 py-1 text-[10px] ${saturated ? "border-orange-300/30 text-orange-200" : "border-cyan-300/20 text-cyan-200"}`}>{offer.saturationLabel}</span></div>
-    <div className="mt-4 grid gap-2 text-xs text-slate-400 sm:grid-cols-2"><span>Anúncios ativos distintos: <strong className="text-white">{offer.activeDistinctAds ?? "—"}</strong></span><span>Observado em: <strong className="text-white">{new Date(offer.observedAt).toLocaleDateString("pt-BR")}</strong></span></div>
+    <div className="mt-4 grid gap-2 text-xs text-slate-400 sm:grid-cols-2"><span>Anúncios ativos distintos: <strong className="text-white">{offer.activeDistinctAds ?? "—"}</strong></span><span>Observado em: <strong className="text-white">{formatDateLocalized(offer.observedAt)}</strong></span></div>
     <p className="mt-3 text-xs leading-5 text-slate-500">{offer.saturationExplanation}</p>
     <p className="mt-2 text-[10px] leading-5 text-amber-200/80">{offer.saturationEvidence}</p>
     <div className="mt-4 rounded-xl border border-white/8 bg-black/20 p-4"><p className="text-xs font-semibold text-white">Análise de estrutura</p><div className="mt-3 space-y-2 text-xs text-slate-400"><p><b className="text-slate-200">Gatilhos:</b> {offer.analysis.gatilhos.join(", ")}</p><p><b className="text-slate-200">Formato:</b> {offer.analysis.formatoCriativo}</p><p><b className="text-slate-200">Oferta:</b> {offer.analysis.estruturaOferta}</p><p><b className="text-slate-200">Página:</b> {offer.analysis.estruturaPagina}</p></div><p className="mt-3 text-[10px] text-slate-500">{offer.analysis.aviso}</p></div>
