@@ -86,5 +86,5 @@ export function aggregateObservedCommandMetrics(
 }
 
 export function formatObservedCurrency(cents: number, currency?: string): string {
-  return formatMoneyLocalized(cents, currency);
+  return formatMoneyLocalized(cents, currency as import("@/i18n/runtime").NinjaCurrency | undefined);
 }
