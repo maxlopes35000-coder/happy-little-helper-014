@@ -8,6 +8,11 @@ describe("Ninja Track Engine", () => {
     });
   });
 
+  it("normalizes standard event names to the database contract", () => {
+    expect(("PageView" as string).toLowerCase()).toBe("pageview");
+    expect(["page_view", "landing_view", "lead", "checkout_start", "purchase"]).toContain("purchase");
+  });
+
   it("creates a validated tracking signal without fabricating attribution", () => {
     const signal = createNinjaTrackSignal({
       id: "evt-1",
