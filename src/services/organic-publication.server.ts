@@ -169,7 +169,7 @@ export async function processOrganicPublicationQueue() {
       const message=safeMessage(error), attempts=Number(row.tentativas??0)+1, retry=isRetryable(message)&&attempts<MAX_ATTEMPTS;
       const nextAt=retry?new Date(Date.now()+Math.min(6*60*60_000,30_000*Math.pow(2,attempts-1))):new Date();
       await db.from("fila_publicacao_organica").update({status_atual:retry?"aguardando":"erro",tentativas:attempts,log_erro:message,agendado_para:nextAt.toISOString(),ultima_atualizacao:new Date().toISOString()}).eq("id",row.id);
-      retry?retrying++:failed++;
+      if (retry) retrying++; else failed++;
     }
   }
   return {processed,succeeded,failed,retrying,maxAttempts:MAX_ATTEMPTS};
