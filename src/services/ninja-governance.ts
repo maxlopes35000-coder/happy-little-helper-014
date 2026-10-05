@@ -65,7 +65,7 @@ export type AiToolHandler= (args:unknown)=>Promise<unknown>;
 export async function dispatchAiToolCall(toolContext:AiToolContext,handlers:Partial<Record<AiToolName,AiToolHandler>>){
   const decision=authorizeAiToolCall(toolContext.tool);
   if(!decision.allowed) throw new Error("ai_tool_not_allowlisted");
-  const handler=handlers[toolContext.tool];
+  const handler=handlers[toolContext.tool as AiToolName];
   if(!handler) throw new Error("ai_tool_handler_not_registered");
   return handler(sanitizePrompt(toolContext.args));
 }
