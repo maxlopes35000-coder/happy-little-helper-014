@@ -1,5 +1,5 @@
 import type { NinjaDataDisclosure, NinjaHealthStatus } from "../lib/domain-contracts";
-import { calculateNinjaScore } from "./ninja-score";
+import { formatMoneyLocalized, calculateNinjaScore } from "./ninja-score";
 import { ptBR } from "../i18n/pt-BR";
 
 export type CommandMetric = { id: "revenue" | "conversions" | "profit" | "ninja_score"; label: string; value: string; status: string; health: NinjaHealthStatus; disclosure: NinjaDataDisclosure | null };
@@ -32,7 +32,7 @@ export const commandCenterService = {
     if (observed?.hasData) {
       const score = calculateNinjaScore(observed);
       const dataDisclosure = observedDisclosure(observed);
-      const money = (cents: number) => `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
+      const money = (cents: number) => formatMoneyLocalized(cents);
       return [
         { id: "revenue", label: "Receita", value: money(observed.revenueCents), status: `${ptBR.data.observed} • fonte: métricas ao vivo`, health: "success", disclosure: dataDisclosure },
         { id: "conversions", label: "Conversões", value: String(observed.conversions), status: `${ptBR.data.observed} • compras/conversões verificadas`, health: "success", disclosure: dataDisclosure },
