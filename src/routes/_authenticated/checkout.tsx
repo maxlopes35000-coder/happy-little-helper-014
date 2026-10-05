@@ -4,7 +4,7 @@ import { CheckCircle2, CreditCard, LockKeyhole, ShoppingBag } from "lucide-react
 import { AppShell } from "../../components/layout/AppShell";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { formatMoney, useCurrentProject } from "../../lib/ninja-data";
-import { useCreateOrder, useOffers, type OfferRow } from "../../lib/ninja-crud";
+import { useOffers, type OfferRow } from "../../lib/ninja-crud";
 import { useCreateAbandonedCart, useCreateCheckoutSession, usePostCheckoutSteps } from "../../lib/ninja-sales-crud";
 import { captureTrackingEvent, getTrackingIdentifiers, getUtmContext } from "../../lib/ninja-track";
 import { resolveSalesCheckoutRoute, validateSalesCheckout, type BillingInterval, type SalesPaymentMethod } from "../../services/ninja-sales-payment-suite";
