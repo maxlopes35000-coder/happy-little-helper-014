@@ -1,4 +1,5 @@
-import { formatMoneyLocalized, Activity, Gauge, Map, ShieldCheck, Target } from "lucide-react";
+import { Activity, Gauge, Map, ShieldCheck, Target } from "lucide-react";
+import { formatMoneyLocalized } from "@/i18n/runtime";
 import type { LiveMetrics } from "@/lib/ninja-data";
 import type { CampaignRow } from "@/lib/ninja-crud";
 
