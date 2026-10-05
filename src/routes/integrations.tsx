@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -284,7 +285,7 @@ function IntegrationsPage() {
           <StatusCard label="Catálogo" value={effective.length} detail="Providers registrados no sistema." />
           <div className="sm:col-span-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3">
             <button type="button" onClick={() => void refreshReadiness()} disabled={loading || !projectId} className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 disabled:opacity-50">{loading ? "Verificando…" : "Verificar agora"}</button>
-            <span className="text-xs text-slate-500">{readiness[0]?.checkedAt ? `Última verificação: ${new Date(readiness[0].checkedAt).toLocaleString("pt-BR")}` : "Aguardando verificação do projeto ativo."}</span>
+            <span className="text-xs text-slate-500">{readiness[0]?.checkedAt ? `Última verificação: ${formatDateTimeLocalized(readiness[0].checkedAt)}` : "Aguardando verificação do projeto ativo."}</span>
             {error && <span className="text-xs text-amber-300">{error}</span>}
           </div>
         </section>
@@ -322,7 +323,7 @@ function IntegrationsPage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Info label="Estado" value={statusLabel[selectedItem.status]} />
               <Info label="Sincronização" value={selectedItem.syncStatus ?? "NÃO INICIADA"} />
-              <Info label="Último sync" value={selectedItem.lastSyncAt ? new Date(selectedItem.lastSyncAt).toLocaleString("pt-BR") : "—"} />
+              <Info label="Último sync" value={selectedItem.lastSyncAt ? formatDateTimeLocalized(selectedItem.lastSyncAt) : "—"} />
               <Info label="Origem" value={selectedItem.source === "integration-connections" ? "OBSERVADO" : selectedItem.source.toUpperCase()} />
             </div>
             {selectedItem.id === "meta-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
@@ -379,7 +380,7 @@ function IntegrationsPage() {
                   <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs">
                     <span className="text-slate-300">{entry.action}</span>
                     <span className={entry.outcome === "success" ? "text-emerald-300" : entry.outcome === "blocked" ? "text-amber-300" : "text-red-300"}>{entry.outcome.toUpperCase()}</span>
-                    <span className="text-slate-600">{new Date(entry.created_at).toLocaleString("pt-BR")}</span>
+                    <span className="text-slate-600">{formatDateTimeLocalized(entry.created_at)}</span>
                   </div>
                 )) : <p className="text-xs text-slate-600">Nenhum evento de auditoria observado para este provider.</p>}
               </div>
