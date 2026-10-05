@@ -1,3 +1,4 @@
+import { formatMoneyLocalized } from "@/i18n/runtime";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { supabase } from "../integrations/supabase/client";
@@ -342,5 +343,5 @@ function SetupCard({ title, detail }: { title: string; detail: string }) {
 }
 
 function formatCurrency(value: number) {
-  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 2 }).format(value);
+  return formatMoneyLocalized(value * 100, "BRL");
 }
