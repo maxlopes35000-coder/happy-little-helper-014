@@ -33,6 +33,27 @@ const storageKey = "ninja-track-identifiers";
 const sessionKey = "ninja-track-session-id";
 const utmKey = "ninja-track-utm";
 
+const canonicalEventNames: Record<string, string> = {
+  PageView: "page_view",
+  ViewContent: "landing_view",
+  Lead: "lead",
+  InitiateCheckout: "checkout_start",
+  Purchase: "purchase",
+  page_view: "page_view",
+  landing_view: "landing_view",
+  button_click: "button_click",
+  lead: "lead",
+  checkout_start: "checkout_start",
+  purchase: "purchase",
+  refund: "refund",
+  subscription: "subscription",
+  download: "download",
+  login: "login",
+  lesson_started: "lesson_started",
+  lesson_completed: "lesson_completed",
+  custom_event: "custom_event",
+};
+
 function safeId(prefix: string) {
   return `${prefix}_${crypto.randomUUID()}`;
 }
@@ -65,16 +86,17 @@ export function getUtmContext(): NinjaUtmContext {
     const stored = storedRaw ? JSON.parse(storedRaw) as NinjaUtmContext : {};
     const params = new URLSearchParams(window.location.search);
     const incoming: NinjaUtmContext = {};
-    const source = params.get("utm_source");
-    const medium = params.get("utm_medium");
-    const campaign = params.get("utm_campaign");
-    const term = params.get("utm_term");
-    const content = params.get("utm_content");
-    if (source) incoming.utmSource = source;
-    if (medium) incoming.utmMedium = medium;
-    if (campaign) incoming.utmCampaign = campaign;
-    if (term) incoming.utmTerm = term;
-    if (content) incoming.utmContent = content;
+    const values: Array<[string, keyof NinjaUtmContext]> = [
+      ["utm_source", "utmSource"],
+      ["utm_medium", "utmMedium"],
+      ["utm_campaign", "utmCampaign"],
+      ["utm_term", "utmTerm"],
+      ["utm_content", "utmContent"],
+    ];
+    for (const [param, key] of values) {
+      const value = params.get(param);
+      if (value) incoming[key] = value;
+    }
 
     const merged: NinjaUtmContext = { ...stored, ...incoming };
     if (Object.keys(merged).length > 0) {
@@ -87,67 +109,30 @@ export function getUtmContext(): NinjaUtmContext {
   }
 }
 
+export function normalizeTrackingEventName(eventName: string): string {
+  return canonicalEventNames[eventName.trim()] ?? "custom_event";
+}
+
 export async function captureTrackingEvent(input: NinjaTrackEventInput) {
   const identifiers = getTrackingIdentifiers();
   const utm = getUtmContext();
   const eventId = input.eventId ?? safeId("event");
   const rawEventName = input.eventName.trim();
-  const canonicalEventNames: Record<string, string> = {
-    PageView: "page_view",
-    ViewContent: "landing_view",
-    Lead: "lead",
-    InitiateCheckout: "checkout_start",
-    Purchase: "purchase",
-    page_view: "page_view",
-    landing_view: "landing_view",
-    button_click: "button_click",
-    lead: "lead",
-    checkout_start: "checkout_start",
-    purchase: "purchase",
-    refund: "refund",
-    subscription: "subscription",
-    download: "download",
-    login: "login",
-    lesson_started: "lesson_started",
-    lesson_completed: "lesson_completed",
-    custom_event: "custom_event",
-  };
+  const canonicalEventName = normalizeTrackingEventName(rawEventName);
 
-  const canonicalEventName = canonicalEventNames[rawEventName] ?? "custom_event";
-  PageView: "page_view",
-  ViewContent: "landing_view",
-  Lead: "lead",
-  InitiateCheckout: "checkout_start",
-  Purchase: "purchase",
-  page_view: "page_view",
-  landing_view: "landing_view",
-  button_click: "button_click",
-  lead: "lead",
-  checkout_start: "checkout_start",
-  purchase: "purchase",
-  refund: "refund",
-  subscription: "subscription",
-  download: "download",
-  login: "login",
-  lesson_started: "lesson_started",
-  lesson_completed: "lesson_completed",
-  custom_event: "custom_event",
-};
-
-export function normalizeTrackingEventName(eventName: string): string {
-  const normalized = eventName.trim();
-  return canonicalEventNames[normalized] ?? "custom_event";
-}
-  const canonicalEventName = canonicalEventNames[rawEventName] ?? "custom_event";
   const inputProperties = input.properties ?? {};
   const properties: Record<string, unknown> = {
     ...inputProperties,
     ...(rawEventName !== canonicalEventName ? { original_event_name: rawEventName } : {}),
     utm,
   };
-  const rawCurrency = typeof properties.currency === "string" ? properties.currency.trim().toUpperCase() : null;
+
+  const rawCurrency = typeof properties.currency === "string"
+    ? properties.currency.trim().toUpperCase()
+    : null;
   const supportedCurrencies = new Set(["BRL", "USD", "EUR", "GBP", "CAD", "MXN"]);
   const currency = rawCurrency && supportedCurrencies.has(rawCurrency) ? rawCurrency : null;
+
   const valueCents = input.valueCents ?? null;
   if (valueCents !== null && (!Number.isInteger(valueCents) || valueCents < 0)) {
     throw new Error("valueCents must be a non-negative integer");
@@ -166,7 +151,15 @@ export function normalizeTrackingEventName(eventName: string): string {
     utm_term: utm.utmTerm ?? null,
     utm_content: utm.utmContent ?? null,
     value_cents: valueCents,
-    properties,
+    properties: {
+      ...properties,
+      ...(currency ? { currency } : {}),
+      ...(typeof properties.source === "string" ? { source: properties.source } : {}),
+      ...(typeof properties.click_id === "string" ? { click_id: properties.click_id } : {}),
+      ...(typeof properties.clickId === "string" ? { click_id: properties.clickId } : {}),
+      ...(typeof properties.conversion_id === "string" ? { conversion_id: properties.conversion_id } : {}),
+      ...(typeof properties.conversionId === "string" ? { conversion_id: properties.conversionId } : {}),
+    },
     data_kind: "OBSERVED" as const,
   };
 
@@ -181,6 +174,12 @@ export function normalizeTrackingEventName(eventName: string): string {
   return { eventId, utm };
 }
 
-export async function captureStandardEvent(projectId: string, eventName: NinjaStandardEvent, properties?: Record<string, unknown>) {
-  return captureTrackingEvent(properties ? { projectId, eventName, properties } : { projectId, eventName });
+export async function captureStandardEvent(
+  projectId: string,
+  eventName: NinjaStandardEvent,
+  properties?: Record<string, unknown>,
+) {
+  return captureTrackingEvent(properties
+    ? { projectId, eventName, properties }
+    : { projectId, eventName });
 }
