@@ -1223,3 +1223,13 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 C3 Commerce, C4 Tracking, C10 Globe, C11 Agent, C12 Infrastructure, C13 Security, C14 Globalization, C15 Polish e C16 Production ainda exigem fechamento/validação conforme critérios oficiais.
 - 🟢 Regra operacional reforçada: nenhum dado, conexão, métrica, lucro, venda, ROI ou execução externa será inventado; gasto financeiro exige limite, autorização e auditoria.
 - Próximo ataque: **C1–C5/C6 gap audit em ordem de dependência**, começando pelo primeiro gap real e preservando tudo que já funciona.
+
+
+## 2026-10-04 — C3 COMMERCE / CORREÇÃO DE INTEGRIDADE DO CHECKOUT
+- 🔴 Encontrada vulnerabilidade estrutural no checkout: a tela criava `orders` diretamente com `amount_cents` enviado pelo cliente. Isso permitia que o valor do pedido fosse diferente do preço persistido da oferta.
+- 🟢 Criado `src/routes/api/checkout/order.ts`: autentica a sessão, valida acesso ao projeto, busca a oferta real no servidor, exige oferta ativa, deriva preço/moeda/produto da oferta e aplica idempotência no banco.
+- 🟢 `src/routes/_authenticated/checkout.tsx` agora usa o endpoint server-side para criar/reutilizar o pedido; o cliente não define mais o valor comercial do pedido.
+- 🟢 Mantidos tracking/UTMs/visitor/session no pedido.
+- 🟢 Preservados adapters Stripe/Mercado Pago, webhook assinado, máquina de estados, reconciliação, purchase/refund e membership existentes.
+- 🟡 C3 ainda NÃO é 100%: o gate oficial exige evidência de runtime/sandbox autorizada, CI verde e E2E real; não será inventado esse resultado.
+- Próximo ataque: completar o restante do **C3 Commerce** somente onde houver gap real; depois fechar C4 Tracking.
