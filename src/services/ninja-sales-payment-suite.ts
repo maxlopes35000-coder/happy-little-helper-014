@@ -31,8 +31,9 @@ export function normalizeSalesCurrency(value: string | null | undefined): string
 
 export function resolveSalesCheckoutRoute(context: SalesCheckoutContext): SalesCheckoutRoute {
   const countryCode = normalizeSalesCountry(context.countryCode);
-  const currency = normalizeSalesCurrency(context.currency) ?? (countryCode === "BR" ? "BRL" : "USD");
-  if (countryCode === "BR" || (!countryCode && currency === "BRL")) {
+  const currency = normalizeSalesCurrency(context.currency);
+  if (!currency) throw new Error("currency_required");
+  if (currency === "BRL") {
     return {
       provider: "mercado_pago",
       countryCode,
