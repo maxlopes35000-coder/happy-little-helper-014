@@ -48,7 +48,10 @@ function isCurrency(value: unknown): value is NinjaCurrency {
   return typeof value === "string" && ["BRL","USD","CAD","MXN","EUR","GBP"].includes(value);
 }
 
-if (typeof window !== "undefined") {\n  snapshot = readStored();\n  document.documentElement.lang = snapshot.locale;\n}
+if (typeof window !== "undefined") {
+  snapshot = readStored();
+  document.documentElement.lang = snapshot.locale;
+}
 
 export function getLocaleSettings() { return snapshot; }
 export function subscribeLocaleSettings(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
@@ -66,8 +69,11 @@ export function useLocaleSettings() {
   return useSyncExternalStore(subscribeLocaleSettings, getLocaleSettings, () => defaults);
 }
 
-export type NinjaMessages = typeof ptBR;\n\nexport function getMessages(locale: NinjaLocale = snapshot.locale): NinjaMessages {
-  const source = locale === "en-US" ? enUS : locale === "es-ES" ? esES : ptBR;\n  return deepMerge(ptBR, source) as NinjaMessages;
+export type NinjaMessages = typeof ptBR;
+
+export function getMessages(locale: NinjaLocale = snapshot.locale): NinjaMessages {
+  const source = locale === "en-US" ? enUS : locale === "es-ES" ? esES : ptBR;
+  return deepMerge(ptBR, source) as NinjaMessages;
 }
 
 export function formatMoneyLocalized(cents: number, currency = snapshot.currency) {
