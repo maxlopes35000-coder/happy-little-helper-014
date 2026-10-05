@@ -1,3 +1,4 @@
+create extension if not exists pgcrypto;
 -- C13 security/conformity: session controls, security audit and fraud review.
 -- The auth.sessions access helpers are intentionally callable only by service_role.
 create table if not exists public.ninja_security_audit (
@@ -17,8 +18,10 @@ create table if not exists public.ninja_fraud_alerts (
 create index if not exists ninja_fraud_alerts_project_status_idx on public.ninja_fraud_alerts(project_id,status,created_at desc);
 alter table public.ninja_security_audit enable row level security;
 alter table public.ninja_fraud_alerts enable row level security;
-create policy if not exists c13_audit_select on public.ninja_security_audit for select to authenticated using (actor_user_id=(select auth.uid()) or (project_id is not null and public.can_access_project(project_id)));
-create policy if not exists c13_fraud_select on public.ninja_fraud_alerts for select to authenticated using (project_id is not null and public.can_access_project(project_id));
+drop policy if exists c13_audit_select on public.ninja_security_audit;
+create policy c13_audit_select on public.ninja_security_audit for select to authenticated using (actor_user_id=(select auth.uid()) or (project_id is not null and public.can_access_project(project_id)));
+drop policy if exists c13_fraud_select on public.ninja_fraud_alerts;
+create policy c13_fraud_select on public.ninja_fraud_alerts for select to authenticated using (project_id is not null and public.can_access_project(project_id));
 revoke insert,update,delete on public.ninja_security_audit,public.ninja_fraud_alerts from anon,authenticated;
 create or replace function public.ninja_list_user_sessions(p_user_id uuid)
 returns table(id uuid,created_at timestamptz,updated_at timestamptz,not_after timestamptz,user_agent text,ip inet,tag text)
@@ -55,3 +58,6 @@ end $$;
 revoke all on function public.ninja_flag_refund_fraud() from public,anon,authenticated;
 drop trigger if exists ninja_flag_refund_fraud on public.orders;
 create trigger ninja_flag_refund_fraud after insert or update of status,payment_status,session_id,customer_id on public.orders for each row execute function public.ninja_flag_refund_fraud();
+
+revoke all on function public.run_ninja_operational_cleanup() from public,anon,authenticated;
+grant execute on function public.run_ninja_operational_cleanup() to service_role;
