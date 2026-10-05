@@ -1,12 +1,12 @@
-import { Activity, Gauge, Map, ShieldCheck, Target } from "lucide-react";
+import { formatMoneyLocalized, Activity, Gauge, Map, ShieldCheck, Target } from "lucide-react";
 import type { LiveMetrics } from "@/lib/ninja-data";
 import type { CampaignRow } from "@/lib/ninja-crud";
 
 export function DenseCampaignOperations({ metrics, campaigns }: { metrics: LiveMetrics | undefined; campaigns: CampaignRow[] }) {
   const observed = Boolean(metrics?.hasData);
   const liveCampaigns = campaigns.filter((c) => c.status !== "archived");
-  const money = metrics ? "R$ " + (metrics.spendCents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : "—";
-  const revenue = metrics ? "R$ " + (metrics.netRevenueCents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : "—";
+  const money = metrics ? formatMoneyLocalized(metrics.spendCents) : "—";
+  const revenue = metrics ? formatMoneyLocalized(metrics.netRevenueCents) : "—";
   const roas = metrics && metrics.spendCents > 0 ? (metrics.netRevenueCents / metrics.spendCents).toFixed(2) + "x" : "—";
   return <section className="mt-6 space-y-3">
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
