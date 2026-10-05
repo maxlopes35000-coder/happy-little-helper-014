@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="mt-4 rounded-lg border border-red-400/10 bg-red-500/[.025] p-2">
               <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">{messages.app.projetoAtivo}</label>
               <select
-                aria-label={ptBR.app.projetoAtivo}
+                aria-label={messages.app.projetoAtivo}
                 value={currentProject.data?.projectId ?? ""}
                 onChange={(event) => {
                   if (!event.target.value) return;
@@ -226,7 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span>NINJA PROMAX</span>
                 <ChevronRight size={12} />
                 <span className="truncate text-red-200">{currentModule ? navText(currentModule).label : messages.app.commandCenter}</span>
-                {currentTab && <><ChevronRight size={12} /><span className="truncate">{(navText(currentModule).tabs as any)[currentTab.id] ?? currentTab.label}</span></>}
+                {currentTab && <><ChevronRight size={12} /><span className="truncate">{(navText(currentModule!).tabs as any)[currentTab.id] ?? currentTab.label}</span></>}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p>
-                <h2 className="mt-1 font-semibold text-white">{ptBR.app.menuCompleto}</h2>
+                <h2 className="mt-1 font-semibold text-white">{messages.app.menuCompleto}</h2>
               </div>
               <button type="button" aria-label={messages.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20} /></button>
             </div>
@@ -281,7 +281,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <span className="truncate text-sm text-slate-200">{navText(module).label}</span>
                       {module.status === "soon" && <LockKeyhole size={13} className="text-slate-600" />}
                     </button>
-                    <button type="button" aria-label={favorites.includes(module.id) ? `Remover ${moduleLabel} dos fixados` : `Fixar ${moduleLabel}`} onClick={() => toggleFavorite(module.id)} className="rounded-md p-2 text-slate-500 hover:text-red-200">
+                    <button type="button" aria-label={favorites.includes(module.id) ? `Remover ${navText(module).label} dos fixados` : `Fixar ${navText(module).label}`} onClick={() => toggleFavorite(module.id)} className="rounded-md p-2 text-slate-500 hover:text-red-200">
                       <Star size={15} fill={favorites.includes(module.id) ? "currentColor" : "none"} />
                     </button>
                   </div>
