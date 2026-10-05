@@ -1446,3 +1446,8 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Relatório C11 ainda recebe/processa a URL sem baixar conteúdo de terceiro; não inventa análise quando não há backend de análise habilitado.
 - **STATUS C11: 🟢 IMPLEMENTAÇÃO BASE FECHADA; 🟡 GATES EXTERNOS DE INSTALAÇÃO/OAUTH E PROCESSAMENTO PROFUNDO.**
 - Próximo passo exato: validar extensão no Chrome/Edge e depois endurecer o backend de análise somente com fontes reais.
+
+## 2026-10-05 — C11 CI GATE
+- 🟢 GitHub Actions observou e concluiu com sucesso o CI geral, `ninja-promax-ci` e `C8 Commerce Gate` no commit `58932865de4710a9d3d51c624c305314647472fa` após a implementação C11.
+- 🟢 TypeScript + testes + build passaram no CI desse commit.
+- 🟡 A aceitação final do C11 continua dependendo do teste físico da extensão em Chrome/Edge e do cadastro do redirect OAuth no Supabase; não inventar esse E2E.
