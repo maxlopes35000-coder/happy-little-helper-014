@@ -17,7 +17,7 @@ describe("ninja sales/payment suite", () => {
   });
 
   it("routes international buyers to Stripe", () => {
-    expect(resolveSalesCheckoutRoute({ countryCode: "US" })).toMatchObject({
+    expect(resolveSalesCheckoutRoute({ countryCode: "US", currency: "USD" })).toMatchObject({
       provider: "stripe",
       currency: "USD",
       methods: ["card"],
@@ -26,11 +26,11 @@ describe("ninja sales/payment suite", () => {
   });
 
   it("rejects an unavailable payment method", () => {
-    expect(validateSalesCheckout({ countryCode: "US", paymentMethod: "pix" })).toContain("payment_method_unavailable_for_route");
+    expect(validateSalesCheckout({ countryCode: "US", currency: "USD", paymentMethod: "pix" })).toContain("payment_method_unavailable_for_route");
   });
 
   it("rejects recurring billing on a route that does not support it", () => {
-    expect(validateSalesCheckout({ countryCode: "BR", paymentMethod: "pix", billingInterval: "month" })).toContain("recurring_not_supported_by_route");
+    expect(validateSalesCheckout({ countryCode: "BR", currency: "BRL", paymentMethod: "pix", billingInterval: "month" })).toContain("recurring_not_supported_by_route");
   });
 
   it("calculates capped affiliate commissions", () => {
