@@ -42,3 +42,9 @@ export async function handleNinjaWebhook(request:Request, provider:string) {
   const job=await enqueueNinjaJob({jobType:"webhook.process",providerId:normalized,payload:{webhookEventId:data.id},idempotencyKey:eventId});
   return Response.json({ok:true,queued:true,jobId:job.id,evidence:"OBSERVADO"},{status:202});
 }
+
+export async function processNinjaWebhookJob(job: { payload: Record<string, unknown> }) {
+  const webhookEventId = String(job.payload.webhookEventId ?? "").trim();
+  if (!webhookEventId) throw new Error("webhook_event_id_missing");
+  throw new Error("provider_webhook_handler_not_registered");
+}
