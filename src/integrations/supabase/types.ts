@@ -18,7 +18,7 @@ export type Database = {
         Row: {
           amount_cents: number
           created_at: string
-          currency: string | null
+          currency: string
           customer_id: string | null
           email: string | null
           expires_at: string | null
@@ -36,7 +36,7 @@ export type Database = {
         Insert: {
           amount_cents?: number
           created_at?: string
-          currency?: string | null
+          currency?: string
           customer_id?: string | null
           email?: string | null
           expires_at?: string | null
@@ -54,7 +54,7 @@ export type Database = {
         Update: {
           amount_cents?: number
           created_at?: string
-          currency?: string | null
+          currency?: string
           customer_id?: string | null
           email?: string | null
           expires_at?: string | null
@@ -100,104 +100,32 @@ export type Database = {
           },
         ]
       }
-      ads_control_actions: {
-        Row: {
-          action: string
-          campaign_id: string | null
-          channel: string
-          created_at: string
-          evidence: Json
-          id: string
-          project_id: string
-          provider_campaign_id: string | null
-          reason: string
-          status: string
-        }
-        Insert: {
-          action: string
-          campaign_id?: string | null
-          channel: string
-          created_at?: string
-          evidence?: Json
-          id?: string
-          project_id: string
-          provider_campaign_id?: string | null
-          reason: string
-          status?: string
-        }
-        Update: {
-          action?: string
-          campaign_id?: string | null
-          channel?: string
-          created_at?: string
-          evidence?: Json
-          id?: string
-          project_id?: string
-          provider_campaign_id?: string | null
-          reason?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "ads_control_actions_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "campaigns"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "ads_control_actions_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       affiliate_conversions: {
         Row: {
           affiliate_id: string
-          approved_at: string | null
           commission_cents: number
           created_at: string
-          currency: string | null
-          eligible_at: string | null
           id: string
           order_id: string
-          paid_at: string | null
-          payout_reference: string | null
           project_id: string
-          reversed_reason: string | null
           status: string
         }
         Insert: {
           affiliate_id: string
-          approved_at?: string | null
           commission_cents?: number
           created_at?: string
-          currency?: string | null
-          eligible_at?: string | null
           id?: string
           order_id: string
-          paid_at?: string | null
-          payout_reference?: string | null
           project_id: string
-          reversed_reason?: string | null
           status?: string
         }
         Update: {
           affiliate_id?: string
-          approved_at?: string | null
           commission_cents?: number
           created_at?: string
-          currency?: string | null
-          eligible_at?: string | null
           id?: string
           order_id?: string
-          paid_at?: string | null
-          payout_reference?: string | null
           project_id?: string
-          reversed_reason?: string | null
           status?: string
         }
         Relationships: [
@@ -319,62 +247,257 @@ export type Database = {
           },
         ]
       }
-      campaign_guardrails: {
+      attribution_results: {
         Row: {
-          auto_pause_on_limit: boolean
-          auto_scale_enabled: boolean
-          campaign_id: string
           created_at: string
+          credit_bps: number
+          currency: string
           id: string
-          max_daily_budget_cents: number | null
-          max_daily_spend_cents: number | null
-          max_total_spend_cents: number | null
-          min_daily_budget_cents: number
+          model: string
+          order_id: string
           project_id: string
-          scale_min_roas: number | null
-          scale_step_percent: number
+          revenue_cents: number
+          touchpoint_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          credit_bps: number
+          currency?: string
+          id?: string
+          model: string
+          order_id: string
+          project_id: string
+          revenue_cents?: number
+          touchpoint_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          credit_bps?: number
+          currency?: string
+          id?: string
+          model?: string
+          order_id?: string
+          project_id?: string
+          revenue_cents?: number
+          touchpoint_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attribution_results_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attribution_results_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attribution_results_touchpoint_id_fkey"
+            columns: ["touchpoint_id"]
+            isOneToOne: false
+            referencedRelation: "attribution_touchpoints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attribution_settings: {
+        Row: {
+          default_model: string
+          project_id: string
+          time_decay_half_life_hours: number
           updated_at: string
         }
         Insert: {
-          auto_pause_on_limit?: boolean
-          auto_scale_enabled?: boolean
-          campaign_id: string
-          created_at?: string
-          id?: string
-          max_daily_budget_cents?: number | null
-          max_daily_spend_cents?: number | null
-          max_total_spend_cents?: number | null
-          min_daily_budget_cents?: number
+          default_model?: string
           project_id: string
-          scale_min_roas?: number | null
-          scale_step_percent?: number
+          time_decay_half_life_hours?: number
           updated_at?: string
         }
         Update: {
-          auto_pause_on_limit?: boolean
-          auto_scale_enabled?: boolean
-          campaign_id?: string
-          created_at?: string
-          id?: string
-          max_daily_budget_cents?: number | null
-          max_daily_spend_cents?: number | null
-          max_total_spend_cents?: number | null
-          min_daily_budget_cents?: number
+          default_model?: string
           project_id?: string
-          scale_min_roas?: number | null
-          scale_step_percent?: number
+          time_decay_half_life_hours?: number
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "campaign_guardrails_campaign_id_fkey"
+            foreignKeyName: "attribution_settings_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attribution_touchpoints: {
+        Row: {
+          campaign: string | null
+          click_id: string | null
+          content: string | null
+          created_at: string
+          currency: string | null
+          event_id: string | null
+          event_name: string
+          id: string
+          medium: string | null
+          metadata: Json
+          occurred_at: string
+          order_id: string | null
+          project_id: string
+          session_id: string | null
+          source: string | null
+          term: string | null
+          value_cents: number | null
+          visitor_id: string
+        }
+        Insert: {
+          campaign?: string | null
+          click_id?: string | null
+          content?: string | null
+          created_at?: string
+          currency?: string | null
+          event_id?: string | null
+          event_name: string
+          id?: string
+          medium?: string | null
+          metadata?: Json
+          occurred_at: string
+          order_id?: string | null
+          project_id: string
+          session_id?: string | null
+          source?: string | null
+          term?: string | null
+          value_cents?: number | null
+          visitor_id: string
+        }
+        Update: {
+          campaign?: string | null
+          click_id?: string | null
+          content?: string | null
+          created_at?: string
+          currency?: string | null
+          event_id?: string | null
+          event_name?: string
+          id?: string
+          medium?: string | null
+          metadata?: Json
+          occurred_at?: string
+          order_id?: string | null
+          project_id?: string
+          session_id?: string | null
+          source?: string | null
+          term?: string | null
+          value_cents?: number | null
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attribution_touchpoints_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attribution_touchpoints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_human_confirmations: {
+        Row: {
+          confirmation_type: string
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          id: string
+          project_id: string
+          revoked_at: string | null
+          workflow_id: string
+        }
+        Insert: {
+          confirmation_type: string
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          project_id: string
+          revoked_at?: string | null
+          workflow_id: string
+        }
+        Update: {
+          confirmation_type?: string
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          project_id?: string
+          revoked_at?: string | null
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_human_confirmations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_human_confirmations_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "crm_automation_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_provider_identities: {
+        Row: {
+          campaign_id: string
+          channel: string
+          created_at: string
+          id: string
+          project_id: string
+          provider_campaign_id: string
+          updated_at: string
+        }
+        Insert: {
+          campaign_id: string
+          channel: string
+          created_at?: string
+          id?: string
+          project_id: string
+          provider_campaign_id: string
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          channel?: string
+          created_at?: string
+          id?: string
+          project_id?: string
+          provider_campaign_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_provider_identities_campaign_id_fkey"
             columns: ["campaign_id"]
             isOneToOne: false
             referencedRelation: "campaigns"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "campaign_guardrails_project_id_fkey"
+            foreignKeyName: "campaign_provider_identities_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -636,6 +759,57 @@ export type Database = {
           },
         ]
       }
+      contact_interactions: {
+        Row: {
+          channel: string
+          direction: string
+          event_type: string
+          id: string
+          lead_id: string
+          metadata: Json
+          occurred_at: string
+          project_id: string
+          summary: string | null
+        }
+        Insert: {
+          channel: string
+          direction?: string
+          event_type: string
+          id?: string
+          lead_id: string
+          metadata?: Json
+          occurred_at?: string
+          project_id: string
+          summary?: string | null
+        }
+        Update: {
+          channel?: string
+          direction?: string
+          event_type?: string
+          id?: string
+          lead_id?: string
+          metadata?: Json
+          occurred_at?: string
+          project_id?: string
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_interactions_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_interactions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       creator_assets: {
         Row: {
           asset_type: string
@@ -690,33 +864,33 @@ export type Database = {
       creator_projects: {
         Row: {
           created_at: string
-          format: string
-          hook: string
+          format: string | null
+          hook: string | null
           id: string
           name: string
-          preset: string
+          preset: string | null
           project_id: string
           status: string
           updated_at: string
         }
         Insert: {
           created_at?: string
-          format?: string
-          hook?: string
+          format?: string | null
+          hook?: string | null
           id?: string
           name: string
-          preset?: string
+          preset?: string | null
           project_id: string
           status?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
-          format?: string
-          hook?: string
+          format?: string | null
+          hook?: string | null
           id?: string
           name?: string
-          preset?: string
+          preset?: string | null
           project_id?: string
           status?: string
           updated_at?: string
@@ -782,6 +956,299 @@ export type Database = {
           },
         ]
       }
+      crm_automation_events: {
+        Row: {
+          created_at: string
+          event_key: string
+          event_type: string
+          id: string
+          occurred_at: string
+          payload: Json
+          project_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_key: string
+          event_type: string
+          id?: string
+          occurred_at?: string
+          payload?: Json
+          project_id: string
+        }
+        Update: {
+          created_at?: string
+          event_key?: string
+          event_type?: string
+          id?: string
+          occurred_at?: string
+          payload?: Json
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_automation_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_automation_runs: {
+        Row: {
+          created_at: string
+          event_id: string
+          executed_at: string | null
+          id: string
+          project_id: string
+          result: Json
+          scheduled_for: string | null
+          status: string
+          workflow_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          executed_at?: string | null
+          id?: string
+          project_id: string
+          result?: Json
+          scheduled_for?: string | null
+          status: string
+          workflow_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          executed_at?: string | null
+          id?: string
+          project_id?: string
+          result?: Json
+          scheduled_for?: string | null
+          status?: string
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_automation_runs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "crm_automation_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_automation_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_automation_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "crm_automation_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_automation_workflows: {
+        Row: {
+          actions: Json
+          channel: string | null
+          conditions: Json
+          confirmation_scope: string | null
+          consent_required: boolean
+          created_at: string
+          enabled: boolean
+          id: string
+          name: string
+          project_id: string
+          requires_human_confirmation: boolean
+          trigger: Json
+          updated_at: string
+          wait_seconds: number
+        }
+        Insert: {
+          actions?: Json
+          channel?: string | null
+          conditions?: Json
+          confirmation_scope?: string | null
+          consent_required?: boolean
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          project_id: string
+          requires_human_confirmation?: boolean
+          trigger?: Json
+          updated_at?: string
+          wait_seconds?: number
+        }
+        Update: {
+          actions?: Json
+          channel?: string | null
+          conditions?: Json
+          confirmation_scope?: string | null
+          consent_required?: boolean
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          project_id?: string
+          requires_human_confirmation?: boolean
+          trigger?: Json
+          updated_at?: string
+          wait_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_automation_workflows_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_leads: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          email: string | null
+          email_opt_in_at: string | null
+          id: string
+          name: string
+          notes: string | null
+          opt_in_source: string | null
+          phone: string | null
+          project_id: string
+          score: number
+          session_id: string | null
+          sms_opt_in_at: string | null
+          source: string | null
+          stage: string
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+          value_cents: number
+          visitor_id: string | null
+          whatsapp_opt_in_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          email?: string | null
+          email_opt_in_at?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          opt_in_source?: string | null
+          phone?: string | null
+          project_id: string
+          score?: number
+          session_id?: string | null
+          sms_opt_in_at?: string | null
+          source?: string | null
+          stage?: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          value_cents?: number
+          visitor_id?: string | null
+          whatsapp_opt_in_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          email?: string | null
+          email_opt_in_at?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          opt_in_source?: string | null
+          phone?: string | null
+          project_id?: string
+          score?: number
+          session_id?: string | null
+          sms_opt_in_at?: string | null
+          source?: string | null
+          stage?: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          value_cents?: number
+          visitor_id?: string | null
+          whatsapp_opt_in_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_leads_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_stage_changes: {
+        Row: {
+          from_stage: string | null
+          id: string
+          lead_id: string
+          occurred_at: string
+          project_id: string
+          to_stage: string
+        }
+        Insert: {
+          from_stage?: string | null
+          id?: string
+          lead_id: string
+          occurred_at?: string
+          project_id: string
+          to_stage: string
+        }
+        Update: {
+          from_stage?: string | null
+          id?: string
+          lead_id?: string
+          occurred_at?: string
+          project_id?: string
+          to_stage?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_stage_changes_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_stage_changes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_memberships: {
         Row: {
           access_ends_at: string | null
@@ -792,7 +1259,6 @@ export type Database = {
           order_id: string | null
           product_id: string | null
           project_id: string
-          revoked_reason: string | null
           status: string
           subscription_id: string | null
           updated_at: string
@@ -806,7 +1272,6 @@ export type Database = {
           order_id?: string | null
           product_id?: string | null
           project_id: string
-          revoked_reason?: string | null
           status?: string
           subscription_id?: string | null
           updated_at?: string
@@ -820,7 +1285,6 @@ export type Database = {
           order_id?: string | null
           product_id?: string | null
           project_id?: string
-          revoked_reason?: string | null
           status?: string
           subscription_id?: string | null
           updated_at?: string
@@ -889,7 +1353,7 @@ export type Database = {
           cancel_at_period_end?: boolean
           cancelled_at?: string | null
           created_at?: string
-          currency: string
+          currency?: string
           current_period_end?: string | null
           current_period_start?: string | null
           customer_id: string
@@ -997,6 +1461,7 @@ export type Database = {
           impressions: number
           metric_date: string
           project_id: string
+          provider_campaign_id: string | null
           revenue_cents: number | null
           source_observed_at: string
           spend_cents: number
@@ -1011,6 +1476,7 @@ export type Database = {
           impressions?: number
           metric_date: string
           project_id: string
+          provider_campaign_id?: string | null
           revenue_cents?: number | null
           source_observed_at: string
           spend_cents?: number
@@ -1025,6 +1491,7 @@ export type Database = {
           impressions?: number
           metric_date?: string
           project_id?: string
+          provider_campaign_id?: string | null
           revenue_cents?: number | null
           source_observed_at?: string
           spend_cents?: number
@@ -1039,6 +1506,104 @@ export type Database = {
           },
           {
             foreignKeyName: "daily_metrics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      experiment_results: {
+        Row: {
+          conversions: number
+          experiment_id: string
+          id: string
+          project_id: string
+          sample_size: number
+          updated_at: string
+          variant: string
+        }
+        Insert: {
+          conversions?: number
+          experiment_id: string
+          id?: string
+          project_id: string
+          sample_size?: number
+          updated_at?: string
+          variant: string
+        }
+        Update: {
+          conversions?: number
+          experiment_id?: string
+          id?: string
+          project_id?: string
+          sample_size?: number
+          updated_at?: string
+          variant?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiment_results_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "experiments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experiment_results_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      experiments: {
+        Row: {
+          confidence_level: number
+          created_at: string
+          id: string
+          min_sample_per_variant: number
+          name: string
+          project_id: string
+          status: string
+          updated_at: string
+          variant_a: string
+          variant_b: string
+          winner: string | null
+          winner_reason: string | null
+        }
+        Insert: {
+          confidence_level?: number
+          created_at?: string
+          id?: string
+          min_sample_per_variant?: number
+          name: string
+          project_id: string
+          status?: string
+          updated_at?: string
+          variant_a: string
+          variant_b: string
+          winner?: string | null
+          winner_reason?: string | null
+        }
+        Update: {
+          confidence_level?: number
+          created_at?: string
+          id?: string
+          min_sample_per_variant?: number
+          name?: string
+          project_id?: string
+          status?: string
+          updated_at?: string
+          variant_a?: string
+          variant_b?: string
+          winner?: string | null
+          winner_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiments_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -1115,6 +1680,93 @@ export type Database = {
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funnel_definitions: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          project_id: string
+          stages: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          project_id: string
+          stages?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          project_id?: string
+          stages?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funnel_definitions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      funnel_entries: {
+        Row: {
+          entered_at: string
+          exited_at: string | null
+          funnel_id: string
+          id: string
+          lead_id: string
+          project_id: string
+          stage_id: string
+        }
+        Insert: {
+          entered_at?: string
+          exited_at?: string | null
+          funnel_id: string
+          id?: string
+          lead_id: string
+          project_id: string
+          stage_id: string
+        }
+        Update: {
+          entered_at?: string
+          exited_at?: string | null
+          funnel_id?: string
+          id?: string
+          lead_id?: string
+          project_id?: string
+          stage_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funnel_entries_funnel_id_fkey"
+            columns: ["funnel_id"]
+            isOneToOne: false
+            referencedRelation: "funnel_definitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funnel_entries_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "funnel_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1550,146 +2202,90 @@ export type Database = {
           },
         ]
       }
-      media_action_logs: {
+      market_radar_settings: {
         Row: {
-          account_id: string
-          action: string
-          campaign_id: string | null
-          connection_id: string
-          created_at: string
-          created_by: string | null
-          error_code: string | null
-          id: string
-          mode: string
           organization_id: string
-          outcome: string
           project_id: string
-          provider_id: string
-          request_fingerprint: string | null
-          safe_metadata: Json
+          saturation_healthy_max: number
+          saturation_healthy_min: number
+          updated_at: string
+          updated_by: string | null
         }
         Insert: {
-          account_id: string
-          action: string
-          campaign_id?: string | null
-          connection_id: string
-          created_at?: string
-          created_by?: string | null
-          error_code?: string | null
-          id?: string
-          mode: string
           organization_id: string
-          outcome: string
           project_id: string
-          provider_id: string
-          request_fingerprint?: string | null
-          safe_metadata?: Json
+          saturation_healthy_max?: number
+          saturation_healthy_min?: number
+          updated_at?: string
+          updated_by?: string | null
         }
         Update: {
-          account_id?: string
-          action?: string
-          campaign_id?: string | null
-          connection_id?: string
-          created_at?: string
-          created_by?: string | null
-          error_code?: string | null
-          id?: string
-          mode?: string
           organization_id?: string
-          outcome?: string
           project_id?: string
-          provider_id?: string
-          request_fingerprint?: string | null
-          safe_metadata?: Json
+          saturation_healthy_max?: number
+          saturation_healthy_min?: number
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "media_action_logs_connection_id_fkey"
-            columns: ["connection_id"]
-            isOneToOne: false
-            referencedRelation: "integration_connections"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "media_action_logs_project_id_fkey"
+            foreignKeyName: "market_radar_settings_project_id_fkey"
             columns: ["project_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
       }
-      media_control_rules: {
+      ninja_action_idempotency: {
         Row: {
-          account_id: string
-          connection_id: string
+          action_type: string
+          completed_at: string | null
           created_at: string
-          created_by: string | null
-          daily_spend_cap: number | null
-          enabled: boolean
           id: string
-          max_cpa: number | null
-          max_cpc: number | null
-          max_daily_increase_percent: number
-          min_roas: number | null
-          organization_id: string
-          pause_on_cap: boolean
+          idempotency_key: string
+          locked_until: string | null
           project_id: string
-          provider_id: string
-          require_confirmation: boolean
-          total_spend_cap: number | null
+          request_hash: string
+          resource_id: string | null
+          response_body: Json | null
+          response_status: number | null
+          state: string
           updated_at: string
         }
         Insert: {
-          account_id: string
-          connection_id: string
+          action_type: string
+          completed_at?: string | null
           created_at?: string
-          created_by?: string | null
-          daily_spend_cap?: number | null
-          enabled?: boolean
           id?: string
-          max_cpa?: number | null
-          max_cpc?: number | null
-          max_daily_increase_percent?: number
-          min_roas?: number | null
-          organization_id: string
-          pause_on_cap?: boolean
+          idempotency_key: string
+          locked_until?: string | null
           project_id: string
-          provider_id: string
-          require_confirmation?: boolean
-          total_spend_cap?: number | null
+          request_hash: string
+          resource_id?: string | null
+          response_body?: Json | null
+          response_status?: number | null
+          state?: string
           updated_at?: string
         }
         Update: {
-          account_id?: string
-          connection_id?: string
+          action_type?: string
+          completed_at?: string | null
           created_at?: string
-          created_by?: string | null
-          daily_spend_cap?: number | null
-          enabled?: boolean
           id?: string
-          max_cpa?: number | null
-          max_cpc?: number | null
-          max_daily_increase_percent?: number
-          min_roas?: number | null
-          organization_id?: string
-          pause_on_cap?: boolean
+          idempotency_key?: string
+          locked_until?: string | null
           project_id?: string
-          provider_id?: string
-          require_confirmation?: boolean
-          total_spend_cap?: number | null
+          request_hash?: string
+          resource_id?: string | null
+          response_body?: Json | null
+          response_status?: number | null
+          state?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "media_control_rules_connection_id_fkey"
-            columns: ["connection_id"]
-            isOneToOne: false
-            referencedRelation: "integration_connections"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "media_control_rules_project_id_fkey"
+            foreignKeyName: "ninja_action_idempotency_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -1853,6 +2449,175 @@ export type Database = {
           },
         ]
       }
+      ninja_api_audit: {
+        Row: {
+          api_key_id: string
+          created_at: string
+          id: string
+          method: string
+          occurred_at: string
+          project_id: string
+          request_id: string
+          resource: string
+          response_status: number
+        }
+        Insert: {
+          api_key_id: string
+          created_at?: string
+          id?: string
+          method: string
+          occurred_at?: string
+          project_id: string
+          request_id: string
+          resource: string
+          response_status: number
+        }
+        Update: {
+          api_key_id?: string
+          created_at?: string
+          id?: string
+          method?: string
+          occurred_at?: string
+          project_id?: string
+          request_id?: string
+          resource?: string
+          response_status?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_api_audit_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "ninja_api_keys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ninja_api_audit_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_api_endpoint_registry: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          method: string
+          path: string
+          resource: string
+          status: string
+          version: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          method: string
+          path: string
+          resource: string
+          status?: string
+          version: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          method?: string
+          path?: string
+          resource?: string
+          status?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      ninja_api_idempotency: {
+        Row: {
+          created_at: string
+          id: string
+          idempotency_key: string
+          project_id: string
+          request_hash: string
+          response_body: Json
+          response_status: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          idempotency_key: string
+          project_id: string
+          request_hash: string
+          response_body: Json
+          response_status: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          project_id?: string
+          request_hash?: string
+          response_body?: Json
+          response_status?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_api_idempotency_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_api_keys: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          project_id: string
+          revoked_at: string | null
+          scopes: string[]
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          project_id: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          project_id?: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_api_keys_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ninja_autopilot_audit: {
         Row: {
           action_name: string
@@ -1906,6 +2671,282 @@ export type Database = {
           },
         ]
       }
+      ninja_cleanup_runs: {
+        Row: {
+          deleted_by_resource: Json
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          started_at: string
+          status: string
+        }
+        Insert: {
+          deleted_by_resource?: Json
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          started_at?: string
+          status: string
+        }
+        Update: {
+          deleted_by_resource?: Json
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      ninja_job_attempts: {
+        Row: {
+          attempt_no: number
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          job_id: string
+          outcome: string
+          provider_id: string | null
+          started_at: string
+        }
+        Insert: {
+          attempt_no: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          job_id: string
+          outcome: string
+          provider_id?: string | null
+          started_at?: string
+        }
+        Update: {
+          attempt_no?: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          job_id?: string
+          outcome?: string
+          provider_id?: string | null
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_job_attempts_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "ninja_job_queue"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_job_queue: {
+        Row: {
+          attempts: number
+          available_at: string
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          idempotency_key: string | null
+          job_type: string
+          last_error: string | null
+          locked_at: string | null
+          locked_by: string | null
+          max_attempts: number
+          payload: Json
+          project_id: string | null
+          provider_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          available_at?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          idempotency_key?: string | null
+          job_type: string
+          last_error?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          max_attempts?: number
+          payload?: Json
+          project_id?: string | null
+          provider_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          idempotency_key?: string | null
+          job_type?: string
+          last_error?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          max_attempts?: number
+          payload?: Json
+          project_id?: string | null
+          provider_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_job_queue_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_provider_rate_limits: {
+        Row: {
+          max_requests: number
+          provider_id: string
+          updated_at: string
+          used_requests: number
+          window_seconds: number
+          window_started_at: string
+        }
+        Insert: {
+          max_requests?: number
+          provider_id: string
+          updated_at?: string
+          used_requests?: number
+          window_seconds?: number
+          window_started_at?: string
+        }
+        Update: {
+          max_requests?: number
+          provider_id?: string
+          updated_at?: string
+          used_requests?: number
+          window_seconds?: number
+          window_started_at?: string
+        }
+        Relationships: []
+      }
+      ninja_retention_policies: {
+        Row: {
+          description: string
+          enabled: boolean
+          id: string
+          resource_key: string
+          retention_days: number
+          updated_at: string
+        }
+        Insert: {
+          description: string
+          enabled?: boolean
+          id?: string
+          resource_key: string
+          retention_days: number
+          updated_at?: string
+        }
+        Update: {
+          description?: string
+          enabled?: boolean
+          id?: string
+          resource_key?: string
+          retention_days?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ninja_webhook_events: {
+        Row: {
+          attempts: number
+          event_id: string
+          id: string
+          last_error: string | null
+          payload: Json
+          processed_at: string | null
+          processing_status: string
+          provider_id: string
+          received_at: string
+          signature_scheme: string | null
+          signature_verified: boolean
+        }
+        Insert: {
+          attempts?: number
+          event_id: string
+          id?: string
+          last_error?: string | null
+          payload: Json
+          processed_at?: string | null
+          processing_status?: string
+          provider_id: string
+          received_at?: string
+          signature_scheme?: string | null
+          signature_verified?: boolean
+        }
+        Update: {
+          attempts?: number
+          event_id?: string
+          id?: string
+          last_error?: string | null
+          payload?: Json
+          processed_at?: string | null
+          processing_status?: string
+          provider_id?: string
+          received_at?: string
+          signature_scheme?: string | null
+          signature_verified?: boolean
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          alert_type: string
+          created_at: string
+          email: boolean
+          id: string
+          in_app: boolean
+          project_id: string
+          push: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string
+          email?: boolean
+          id?: string
+          in_app?: boolean
+          project_id: string
+          push?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string
+          email?: boolean
+          id?: string
+          in_app?: boolean
+          project_id?: string
+          push?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_preferences_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       offers: {
         Row: {
           checkout_path: string | null
@@ -1925,7 +2966,7 @@ export type Database = {
         Insert: {
           checkout_path?: string | null
           created_at?: string
-          currency: string
+          currency?: string
           id?: string
           metadata?: Json
           name: string
@@ -2028,6 +3069,7 @@ export type Database = {
           offer_id: string | null
           paid_at: string | null
           parent_order_id: string | null
+          payment_id: string | null
           payment_metadata: Json
           payment_method: string | null
           payment_provider: string | null
@@ -2066,6 +3108,7 @@ export type Database = {
           offer_id?: string | null
           paid_at?: string | null
           parent_order_id?: string | null
+          payment_id?: string | null
           payment_metadata?: Json
           payment_method?: string | null
           payment_provider?: string | null
@@ -2104,6 +3147,7 @@ export type Database = {
           offer_id?: string | null
           paid_at?: string | null
           parent_order_id?: string | null
+          payment_id?: string | null
           payment_metadata?: Json
           payment_method?: string | null
           payment_provider?: string | null
@@ -2226,6 +3270,59 @@ export type Database = {
           owner_id?: string
         }
         Relationships: []
+      }
+      payment_provider_setups: {
+        Row: {
+          account_reference: string | null
+          created_at: string
+          id: string
+          last_verified_at: string | null
+          mode: string
+          notes: string | null
+          project_id: string
+          provider: string
+          required_secret_names: string[]
+          status: string
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          account_reference?: string | null
+          created_at?: string
+          id?: string
+          last_verified_at?: string | null
+          mode?: string
+          notes?: string | null
+          project_id: string
+          provider: string
+          required_secret_names?: string[]
+          status?: string
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          account_reference?: string | null
+          created_at?: string
+          id?: string
+          last_verified_at?: string | null
+          mode?: string
+          notes?: string | null
+          project_id?: string
+          provider?: string
+          required_secret_names?: string[]
+          status?: string
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_provider_setups_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payment_webhook_events: {
         Row: {
@@ -2592,6 +3689,91 @@ export type Database = {
           },
         ]
       }
+      support_articles: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          id: string
+          project_id: string | null
+          published: boolean
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          category?: string
+          created_at?: string
+          id?: string
+          project_id?: string | null
+          published?: boolean
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          project_id?: string | null
+          published?: boolean
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_articles_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          project_id: string
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          project_id: string
+          status?: string
+          subject: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          project_id?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tax_rules: {
         Row: {
           active: boolean
@@ -2659,7 +3841,10 @@ export type Database = {
       }
       tracking_events: {
         Row: {
+          click_id: string | null
+          conversion_id: string | null
           created_at: string
+          currency: string | null
           data_kind: Database["public"]["Enums"]["data_kind"]
           event_id: string | null
           event_name: string
@@ -2667,6 +3852,7 @@ export type Database = {
           project_id: string
           properties: Json
           session_id: string | null
+          source: string | null
           url: string | null
           utm_campaign: string | null
           utm_content: string | null
@@ -2677,7 +3863,10 @@ export type Database = {
           visitor_id: string | null
         }
         Insert: {
+          click_id?: string | null
+          conversion_id?: string | null
           created_at?: string
+          currency?: string | null
           data_kind?: Database["public"]["Enums"]["data_kind"]
           event_id?: string | null
           event_name: string
@@ -2685,6 +3874,7 @@ export type Database = {
           project_id: string
           properties?: Json
           session_id?: string | null
+          source?: string | null
           url?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
@@ -2695,7 +3885,10 @@ export type Database = {
           visitor_id?: string | null
         }
         Update: {
+          click_id?: string | null
+          conversion_id?: string | null
           created_at?: string
+          currency?: string | null
           data_kind?: Database["public"]["Enums"]["data_kind"]
           event_id?: string | null
           event_name?: string
@@ -2703,6 +3896,7 @@ export type Database = {
           project_id?: string
           properties?: Json
           session_id?: string | null
+          source?: string | null
           url?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
@@ -2865,6 +4059,34 @@ export type Database = {
     }
     Functions: {
       can_access_project: { Args: { _project: string }; Returns: boolean }
+      claim_ninja_job: {
+        Args: { p_limit?: number; p_worker: string }
+        Returns: {
+          attempts: number
+          available_at: string
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          idempotency_key: string | null
+          job_type: string
+          last_error: string | null
+          locked_at: string | null
+          locked_by: string | null
+          max_attempts: number
+          payload: Json
+          project_id: string | null
+          provider_id: string | null
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ninja_job_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       commerce_adjust_stock: {
         Args: { _delta: number; _reason: string; _sku: string }
         Returns: number
@@ -2898,6 +4120,15 @@ export type Database = {
         Returns: boolean
       }
       is_org_member: { Args: { _org: string }; Returns: boolean }
+      requeue_ninja_job: {
+        Args: { p_error: string; p_job_id: string; p_retry: boolean }
+        Returns: undefined
+      }
+      run_ninja_operational_cleanup: { Args: never; Returns: Json }
+      try_consume_ninja_provider_token: {
+        Args: { p_provider_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role:
