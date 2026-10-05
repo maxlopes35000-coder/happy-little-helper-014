@@ -23,7 +23,19 @@ export function CommandPalette() {
   const execute = useCallback(async (command: (typeof commands)[number]) => {
     setOpen(false);
     setQuery("");
-    if (to) await navigate({ to: to as never });
+    if (command.action === "refresh") { uxFeedback.info("Atualizando a tela."); window.location.reload(); return; }
+    if (command.action === "clear_filters") {
+      Object.keys(sessionStorage).filter((key) => key.startsWith("ninja:filter-state:")).forEach((key) => sessionStorage.removeItem(key));
+      uxFeedback.success("Filtros persistidos limpos.");
+      window.location.reload();
+      return;
+    }
+    if (command.action === "dashboard_customize") {
+      await navigate({ to: "/dashboard" as never });
+      window.setTimeout(() => document.querySelector("[aria-label=\"Personalização da Visão Geral\"]")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+      return;
+    }
+    if (command.to) await navigate({ to: command.to as never });
   }, [navigate]);
 
   useEffect(() => {
@@ -50,7 +62,7 @@ export function CommandPalette() {
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
-  }, [open, list, selected, navigateTo]);
+  }, [open, list, selected, execute]);
 
   useEffect(() => {
     setSelected(0);
