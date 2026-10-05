@@ -1355,3 +1355,14 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 E2E Stripe/Mercado Pago: não há credenciais sandbox autorizadas disponíveis nesta sessão; não foi criada conexão fictícia nem pagamento simulado apresentado como real.
 - 🟢 Nenhuma função alternativa inventada para mascarar falha: quando a função original era adequada, ela foi preservada e colocada atrás de uma fronteira server-side real. Isso reduz risco e mantém auditoria/RLS/guardrails existentes.
 - **STATUS C8: implementação + hardening + segurança de RPC 🟢; gates externos CI/E2E 🟡.**
+
+
+## 2026-10-05 — C8 FINAL GATE VERIFICATION (AUTOMATED)
+- 🟢 Supabase real verification repeated: the three administrative C8 RPCs have EXECUTE only for `service_role` and owner `postgres`; `authenticated` is absent.
+- 🟢 Security Advisor repeated: the three previous SECURITY DEFINER/RPC findings are no longer present.
+- 🟢 Payment webhook Edge Function is ACTIVE at version 4 with `verify_jwt=false`; webhook endpoint remains responsible for provider-signature verification.
+- 🟢 No payment-card/PAN/CVV/CVC/client-secret/token fields were introduced by this verification pass.
+- 🟡 No provider payment event was observed in the available recent Edge log window, so Stripe/Mercado Pago sandbox E2E remains unproven; no fake transaction was created.
+- 🟡 GitHub C8 workflow is present and correctly gates npm ci → typecheck → lint → build, but this connector still exposes no successful workflow run for the current HEAD; CI remains an external evidence gate.
+- 🟡 Remaining Supabase Advisor findings are outside the C8 Commerce acceptance path: integration_oauth_states RLS without policy and Auth leaked-password protection disabled.
+- **STATUS C8: implementation/security 🟢; external CI + provider sandbox E2E 🟡. No false green status.**
