@@ -284,7 +284,7 @@ async function processPayment(
 
   if (orderId && (paid || refunded || cancelled)) {
     const rows = await supabaseRequest(
-      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,customer_id,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status,paid_at`,
+      `orders?id=eq.${encodeURIComponent(orderId)}&select=id,project_id,product_id,offer_id,customer_id,sku_id,quantity,amount_cents,currency,visitor_id,session_id,click_id,conversion_id,utm_source,utm_medium,utm_campaign,utm_term,utm_content,status,payment_status,paid_at`,
     );
 
     if (Array.isArray(rows) && rows.length === 1) {
