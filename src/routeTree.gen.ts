@@ -1,4 +1,20 @@
-/* eslint-disable */
+/
+const ApiExtensionAnalyzeRoute = ApiExtensionAnalyzeRouteImport.update({
+  id: '/api/extension/analyze',
+  path: '/api/extension/analyze',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiExtensionTrackingDebugRoute = ApiExtensionTrackingDebugRouteImport.update({
+  id: '/api/extension/tracking-debug',
+  path: '/api/extension/tracking-debug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtensionReportRoute = ExtensionReportRouteImport.update({
+  id: '/extension-report',
+  path: '/extension-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+* eslint-disable */
 
 // @ts-nocheck
 
@@ -71,6 +87,9 @@ import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/integrations/google/sync'
 import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
 import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
+import { Route as ApiExtensionAnalyzeRouteImport } from './routes/api/extension/analyze'
+import { Route as ApiExtensionTrackingDebugRouteImport } from './routes/api/extension/tracking-debug'
+import { Route as ExtensionReportRouteImport } from './routes/extension-report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -645,6 +664,12 @@ export interface FileRouteTypes {
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
+    | '/api/extension/analyze'
+    | '/api/extension/tracking-debug'
+    | '/extension-report'
+    | '/api/extension/analyze'
+    | '/api/extension/tracking-debug'
+    | '/extension-report'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -832,6 +857,9 @@ export interface RootRouteChildren {
   ApiIntegrationsGoogleSyncRoute: typeof ApiIntegrationsGoogleSyncRoute
   ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
   ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
+  ApiExtensionAnalyzeRoute: typeof ApiExtensionAnalyzeRoute
+  ApiExtensionTrackingDebugRoute: typeof ApiExtensionTrackingDebugRoute
+  ExtensionReportRoute: typeof ExtensionReportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1349,6 +1377,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsGoogleSyncRoute: ApiIntegrationsGoogleSyncRoute,
   ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,
   ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
+  ApiExtensionAnalyzeRoute: ApiExtensionAnalyzeRoute,
+  ApiExtensionTrackingDebugRoute: ApiExtensionTrackingDebugRoute,
+  ExtensionReportRoute: ExtensionReportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
@@ -1362,4 +1393,25 @@ declare module '@tanstack/react-start' {
     router: Awaited<ReturnType<typeof getRouter>>
     config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
-}
+}    '/api/extension/analyze': {
+      id: '/api/extension/analyze'
+      path: '/api/extension/analyze'
+      fullPath: '/api/extension/analyze'
+      preLoaderRoute: typeof ApiExtensionAnalyzeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/extension/tracking-debug': {
+      id: '/api/extension/tracking-debug'
+      path: '/api/extension/tracking-debug'
+      fullPath: '/api/extension/tracking-debug'
+      preLoaderRoute: typeof ApiExtensionTrackingDebugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extension-report': {
+      id: '/extension-report'
+      path: '/extension-report'
+      fullPath: '/extension-report'
+      preLoaderRoute: typeof ExtensionReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+
