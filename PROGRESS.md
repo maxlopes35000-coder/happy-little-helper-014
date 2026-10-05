@@ -1563,3 +1563,20 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🔴/🟡 Vercel: tentativa de deployment do commit C15 foi bloqueada por configuração existente de cron no plano Hobby (`*/15 * * * *` excede o limite diário do Hobby). Nenhuma alteração de billing foi feita e nenhum dado/conexão foi inventado.
 - **STATUS C15 rodada 1:** implementação da fundação UX 🟢; critérios físicos/integrais ainda 🟡.
 - **Próximo passo exato:** corrigir o bloqueio de deployment sem mexer em plano/billing do usuário, auditar lazy-loading/rotas pesadas e aplicar a fundação de estados/feedback onde houver gaps reais. Depois observar CI/deployment novamente.
+
+
+## 2026-10-05 — C15 UX — rodada 2 / fechamento técnico
+- 🟢 Corrigido o bloqueio conhecido de deployment no vercel.json: removido o cron Vercel de 15 minutos incompatível com o plano Hobby. A rota /api/integrations/refresh permanece disponível para execução autenticada externa/cron compatível, sem alterar billing.
+- 🟢 Performance: Vite agora separa vendors pesados em chunks dedicados (editor-vendor e command-vendor) para reduzir o custo inicial do shell.
+- 🟢 Acessibilidade: prefers-reduced-motion: reduce agora é aplicado globalmente.
+- 🟢 Command Palette está ligada ao navigationRegistry, incluindo destinos e ações operacionais; Ctrl/Cmd+K e teclado permanecem operacionais.
+- 🟢 Feature flags suportam rollout determinístico por identidade e override local.
+- 🟢 PWA possui manifest, ícones 192/512, service worker, registro runtime e metadados de instalação.
+- 🟢 Filtros da Visão Geral persistem em sessionStorage; customização da Visão Geral persiste em localStorage.
+- 🟢 Toast, Modal e Table permanecem componentes compartilhados, sem duplicação nova por tela.
+- 🟡 PWA instalado fisicamente em celular ainda não foi comprovado.
+- 🟡 Carregamento real de produção e E2E visual de todas as telas ainda não foram comprovados; telemetria de boot/ready é local e não equivale a média de produção.
+- 🟡 Auditoria literal de todos os componentes para loading/empty/error/toast/contraste/teclado ainda não é comprovada 100%.
+- 🟡 Ninja System/Billing (83/84) e SEO/páginas públicas (121-123) mantêm implementação anterior; C15 não inventa evidência de cobrança real, instalação ou indexação.
+- STATUS C15 TÉCNICO: 🟢 FUNDAÇÃO + CORREÇÕES FECHADAS. GATES FÍSICOS/PRODUÇÃO: 🟡.
+- Próximo bloco após o gate final físico: C16.
