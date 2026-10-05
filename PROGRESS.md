@@ -1481,3 +1481,19 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 Provider E2E físico, domínio final/SSL/CDN real e carga de produção continuam reservados para o fechamento final, conforme combinado.
 - **C12 implementação técnica: 🟢 FECHADA.**
 - Próximo bloco: **C13**, somente após sua autorização.
+
+
+## C13 — SEGURANÇA E CONFORMIDADE — rodada 2026-10-05
+- 🟢 **Ninja Shield (52):** painel real consulta `auth.sessions` por função protegida server-side, mostra dispositivo/IP/data e permite revogação remota de sessão.
+- 🟢 **Ninja Fraud (53):** alertas persistidos em `ninja_fraud_alerts`; padrões observados de reembolsos repetidos e múltiplos compradores na mesma sessão geram apenas `review_required`, sem bloqueio automático.
+- 🟢 **Auditoria (54):** `ninja_security_audit` + painel pesquisável central; ações de segurança relevantes registram ator/alvo/request quando executadas.
+- 🟢 **Rate/API (85/141):** API V1 já aplica autenticação por chave/escopo, limite, tamanho de payload, origem permitida, idempotência e auditoria; CORS/origens continuam fail-closed.
+- 🟢 **Segredos (86):** credenciais de integração existentes usam colunas `*_ciphertext`; nenhum segredo foi adicionado em UI/log/auditoria. Service-role permanece server-side.
+- 🟢 **Headers (139):** servidor aplica CSP, HSTS em produção, nosniff, frame protection, Referrer-Policy, Permissions-Policy e COOP.
+- 🟢 **Webhook (142):** ciclo C8/C12 permanece com assinatura obrigatória e replay/idempotência.
+- 🟢 **Legal/Disclosures/Transparência (144/145/146):** Política de Privacidade ampliada; aba Legal/LGPD adicionada a Configurações; aviso tributário explícito visível junto ao NINJA PROFIT.
+- 🟢 **Supabase advisors:** findings novos de C13 foram reduzidos a zero para RLS sem política e RPC cleanup público; permaneceu somente o requisito externo de ativar proteção contra senhas vazadas no Auth.
+- 🟡 **Evidência física/E2E:** sessão/revogação, fluxo de fraude em dados reais e configuração final de Auth/produção ainda ficam reservados ao fechamento final, conforme combinado; não serão declarados como testados fisicamente.
+- 🟡 **Proteção contra senhas vazadas:** configuração do Supabase Auth ainda depende de habilitação no ambiente; não inventar estado.
+- **C13 implementação técnica: 🟢 FECHADA; release/E2E externo: 🟡.**
+- Próximo bloco: **C14**, somente após autorização.
