@@ -1655,6 +1655,9 @@ export type Database = {
       }
       tracking_events: {
         Row: {
+          click_id: string | null
+          conversion_id: string | null
+          currency: string | null
           created_at: string
           data_kind: Database["public"]["Enums"]["data_kind"]
           event_id: string | null
@@ -1673,6 +1676,9 @@ export type Database = {
           visitor_id: string | null
         }
         Insert: {
+          click_id?: string | null
+          conversion_id?: string | null
+          currency?: string | null
           created_at?: string
           data_kind?: Database["public"]["Enums"]["data_kind"]
           event_id?: string | null
@@ -1691,6 +1697,9 @@ export type Database = {
           visitor_id?: string | null
         }
         Update: {
+          click_id?: string | null
+          conversion_id?: string | null
+          currency?: string | null
           created_at?: string
           data_kind?: Database["public"]["Enums"]["data_kind"]
           event_id?: string | null
