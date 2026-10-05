@@ -11,6 +11,7 @@ import { DenseCommandPanels } from "../../components/dashboard/DenseCommandPanel
 import { DailyPlanPanel, FunnelAttributionPanel } from "../../components/modules/DenseStructureDepth";
 import { CommandCenterC7Modules } from "../../components/dashboard/CommandCenterC7Modules";
 import { useDashboardLayout, usePersistedFilter } from "../../lib/ninja-ux";
+import { isFeatureEnabled } from "../../lib/ninja-feature-flags";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -86,6 +87,7 @@ function Index() {
   const bars = hasData ? [live?.events ?? 0, live?.clicks ?? 0, live?.orders ?? 0, live?.campaigns ?? 0] : [];
   const widgetIds = ["painel-principal","plano","metricas","desempenho","operacao","integracoes","telemetria"];
   const dashboardLayout = useDashboardLayout(widgetIds);
+  const customizationEnabled = isFeatureEnabled("dashboard-customization", { userId: project?.projectId, rolloutPercent: 100 });
   const widgetStyle = (id: string) => { const item = dashboardLayout.layout.find((entry) => entry.id === id); return { order: 10 + Math.max(0, dashboardLayout.layout.findIndex((entry) => entry.id === id)), display: item?.hidden ? "none" : undefined } as React.CSSProperties; };
 
   return <AppShell>
