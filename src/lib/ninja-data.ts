@@ -62,6 +62,7 @@ export type LiveMetrics = {
   paymentStatus: { paid: number; pending: number; failed: number; canceled: number }; clicks: number; impressions: number;
   conversions: number; events: number; pageViews: number; trackedConversions: number; conversionRate: number; campaigns: number;
   products: number; margin: number; refundRate: number; costPerConversionCents: number; hasData: boolean;
+  periodStart: string; periodEnd: string; latestObservedAt: string | null;
 };
 
 const CANONICAL_CONVERSION_EVENTS = ["lead", "checkout_start", "purchase", "subscription"];
@@ -101,13 +102,19 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
         supabase.from("tracking_events").select("id", { count: "exact", head: true }).eq("project_id", projectId!).in("event_name", ["page_view", "pageview"]).gte("created_at", startIso).lt("created_at", endIso),
         supabase.from("products").select("id, cost_cents").eq("project_id", projectId!),
       ]);
-      const results = [orders, campaigns, eventsTotal, trackedConversions, pageViews, products] as const;
+      const results = [orders, campaigns, eventsTotal, trackedConversions, pageViews, latestTrackingEvent, products] as const;
       const failed = results.find((result) => result.error);
       if (failed) throw failed.error;
 
       const orderRows = (orders.data ?? []) as ObservedOrderRow[];
       const campaignRows = campaigns.data ?? [];
       const productRows = (products.data ?? []) as ProductCostRow[];
+      const latestCandidates = [
+        ...orderRows.map((row) => String(row["created_at"] ?? "")),
+        ...campaignRows.map((row) => String(row.created_at ?? "")),
+        ...((latestTrackingEvent.data ?? []) as Array<{ created_at: string }>).map((row) => String(row.created_at ?? "")),
+      ].filter(Boolean).sort();
+      const latestObservedAt = latestCandidates.at(-1) ?? null;
       const productCosts = new Map(productRows.map((product) => [product.id, Number(product.cost_cents ?? 0)]));
       const observedOrders = orderRows.map((row) => ({
         status: String(row["status"] ?? "pending"),
@@ -152,6 +159,7 @@ export function useLiveMetrics(projectId?: string, period = "Hoje") {
         campaigns: campaignRows.length, products: productRows.length, margin: aggregated.margin !== null ? aggregated.margin * 100 : 0,
         refundRate: revenueCents > 0 ? (refundedCents / revenueCents) * 100 : 0,
         costPerConversionCents: aggregated.costPerConversionCents ?? 0, hasData,
+        periodStart: startIso, periodEnd: endIso, latestObservedAt,
       };
     },
   });
