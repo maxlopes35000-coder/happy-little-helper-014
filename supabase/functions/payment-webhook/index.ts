@@ -111,7 +111,7 @@ function providerAmountCents(provider: string, payload: JsonRecord): number | nu
   if (provider === "stripe") {
     const object = stripeObject(payload);
     const eventType = String(payload.type ?? "");
-    const raw = eventType === "checkout.session.completed"
+    const raw = (eventType === "checkout.session.completed" || eventType === "checkout.session.async_payment_succeeded")
       ? object.amount_total
       : eventType === "charge.refunded"
         ? object.amount
@@ -143,7 +143,7 @@ function providerPaymentMatchesOrder(provider: string, payload: JsonRecord, orde
   const storedProviderId = String(order.provider_payment_id ?? "");
   const eventType = String(payload.type ?? "");
   if (provider === "mercado_pago" || (provider === "stripe" && eventType === "charge.refunded")) return true;
-  if (provider === "stripe" && eventType === "checkout.session.completed") {
+  if (provider === "stripe" && (eventType === "checkout.session.completed" || eventType === "checkout.session.async_payment_succeeded")) {
     const sessionId = String(stripeObject(payload).id ?? "");
     const paymentIntentId = String(stripeObject(payload).payment_intent ?? "");
     return !storedProviderId || storedProviderId === sessionId || storedProviderId === paymentIntentId;
@@ -158,7 +158,7 @@ function paymentIdFor(provider: string, payload: JsonRecord, eventId: string): s
     if (String(payload.type ?? "") === "charge.refunded") {
       return String(object.payment_intent ?? object.id ?? eventId);
     }
-    if (String(payload.type ?? "") === "checkout.session.completed") return String(object.payment_intent ?? object.id ?? eventId);
+    if (String(payload.type ?? "") === "checkout.session.completed" || String(payload.type ?? "") === "checkout.session.async_payment_succeeded") return String(object.payment_intent ?? object.id ?? eventId);
     return String(object.id ?? eventId);
   }
   return String((payload.data as JsonRecord | undefined)?.id ?? eventId);
