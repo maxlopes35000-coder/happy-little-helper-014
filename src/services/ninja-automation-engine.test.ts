@@ -44,3 +44,46 @@ describe("automation action runtime", () => {
     expect(result).toEqual([]);
   });
 });
+
+
+describe("automation safety gates", () => {
+  const messageExecution: NinjaAutomationExecution = {
+    workflowId: "wf-message",
+    eventId: "evt-message",
+    occurredAt: "2026-09-26T00:00:00.000Z",
+    status: "prepared",
+    matched: true,
+    conditionsMatched: true,
+    actions: [{ type: "send_message", channel: "whatsapp", value: "Oferta" }],
+    waitMinutes: 0,
+  };
+
+  it("blocks message execution without channel opt-in", async () => {
+    const result = await runNinjaAutomationActions(messageExecution, [
+      { type: "send_message", execute: async () => {} },
+    ]);
+    expect(result).toMatchObject({ status: "failed", executedActions: 0, error: "consent_required" });
+  });
+
+  it("blocks first money execution without human confirmation", async () => {
+    const execution: NinjaAutomationExecution = {
+      ...messageExecution,
+      actions: [{ type: "spend_money", value: "Campanha" }],
+    };
+    const result = await runNinjaAutomationActions(execution, [
+      { type: "spend_money", execute: async () => {} },
+    ]);
+    expect(result).toMatchObject({ status: "failed", executedActions: 0, error: "human_confirmation_required" });
+  });
+
+  it("allows a consented message after human confirmation for bulk sending", async () => {
+    const result = await runNinjaAutomationActions(messageExecution, [
+      { type: "send_message", execute: async () => {} },
+    ], {
+      consent: { whatsappOptInAt: "2026-09-26T00:00:00.000Z" },
+      isBulkMessage: true,
+      humanConfirmed: true,
+    });
+    expect(result).toEqual({ status: "success", executedActions: 1 });
+  });
+});
