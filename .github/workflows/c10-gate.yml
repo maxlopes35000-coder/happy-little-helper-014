@@ -42,12 +42,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npx vitest run src/services/ninja-governance.test.ts src/services/ninja-automation-engine.test.ts
-      - run: npm run build
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bunx vitest run src/services/ninja-governance.test.ts src/services/ninja-automation-engine.test.ts
+      - run: bun run build
