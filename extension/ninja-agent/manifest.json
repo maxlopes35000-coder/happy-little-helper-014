@@ -3,7 +3,7 @@
   "name": "NINJA PROMAX Agent",
   "version": "0.1.0",
   "description": "Assistente NINJA PROMAX para análise de páginas e diagnóstico de tracking.",
-  "permissions": ["storage", "identity", "tabs"],
+  "permissions": ["storage", "identity", "tabs", "activeTab", "scripting"],
   "host_permissions": [
     "https://www.facebook.com/ads/library/*",
     "https://www.google.com/*",
