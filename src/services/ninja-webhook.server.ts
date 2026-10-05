@@ -1,8 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { enqueueNinjaJob } from "@/services/ninja-queue.server";
+type Result = { data: unknown; error: { message?: string } | null };
 
-const db = supabaseAdmin as unknown as { from: (table:string) => any };
+type Query = PromiseLike<Result> & { insert: (value: unknown) => Query; select: (...args: unknown[]) => Query; single: () => Promise<{data:Record<string,unknown>|null;error:{message?:string}|null}> };
+type Db = { from: (table:string) => Query };
+const db = supabaseAdmin as unknown as Db;
 
 function secretFor(provider:string) {
   const key = `NINJA_WEBHOOK_SECRET_${provider.toUpperCase().replace(/[^A-Z0-9]/g,"_")}`;
