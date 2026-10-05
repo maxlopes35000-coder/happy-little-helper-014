@@ -50,6 +50,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.
 import { Route as ApiAdsCommandRouteImport } from './routes/api/ads/command'
 import { Route as ApiAdsStatusRouteImport } from './routes/api/ads/status'
 import { Route as ApiAdsSyncRouteImport } from './routes/api/ads/sync'
+import { Route as ApiCheckoutOrderRouteImport } from './routes/api/checkout/order'
 import { Route as ApiCheckoutPaymentRouteImport } from './routes/api/checkout/payment'
 import { Route as ApiCronAdsControlRouteImport } from './routes/api/cron/ads-control'
 import { Route as ApiIntegrationsAuditRouteImport } from './routes/api/integrations/audit'
@@ -275,6 +276,11 @@ const ApiAdsSyncRoute = ApiAdsSyncRouteImport.update({
   path: '/api/ads/sync',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCheckoutOrderRoute = ApiCheckoutOrderRouteImport.update({
+  id: '/api/checkout/order',
+  path: '/api/checkout/order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCheckoutPaymentRoute = ApiCheckoutPaymentRouteImport.update({
   id: '/api/checkout/payment',
   path: '/api/checkout/payment',
@@ -423,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
   '/api/ads/sync': typeof ApiAdsSyncRoute
+  '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
@@ -484,6 +491,7 @@ export interface FileRoutesByTo {
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
   '/api/ads/sync': typeof ApiAdsSyncRoute
+  '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
@@ -547,6 +555,7 @@ export interface FileRoutesById {
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
   '/api/ads/sync': typeof ApiAdsSyncRoute
+  '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
@@ -610,6 +619,7 @@ export interface FileRouteTypes {
     | '/api/ads/command'
     | '/api/ads/status'
     | '/api/ads/sync'
+    | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/cron/ads-control'
     | '/api/integrations/audit'
@@ -671,6 +681,7 @@ export interface FileRouteTypes {
     | '/api/ads/command'
     | '/api/ads/status'
     | '/api/ads/sync'
+    | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/cron/ads-control'
     | '/api/integrations/audit'
@@ -733,6 +744,7 @@ export interface FileRouteTypes {
     | '/api/ads/command'
     | '/api/ads/status'
     | '/api/ads/sync'
+    | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/cron/ads-control'
     | '/api/integrations/audit'
@@ -793,6 +805,7 @@ export interface RootRouteChildren {
   ApiAdsCommandRoute: typeof ApiAdsCommandRoute
   ApiAdsStatusRoute: typeof ApiAdsStatusRoute
   ApiAdsSyncRoute: typeof ApiAdsSyncRoute
+  ApiCheckoutOrderRoute: typeof ApiCheckoutOrderRoute
   ApiCheckoutPaymentRoute: typeof ApiCheckoutPaymentRoute
   ApiCronAdsControlRoute: typeof ApiCronAdsControlRoute
   ApiIntegrationsAuditRoute: typeof ApiIntegrationsAuditRoute
@@ -1103,6 +1116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdsSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/checkout/order': {
+      id: '/api/checkout/order'
+      path: '/api/checkout/order'
+      fullPath: '/api/checkout/order'
+      preLoaderRoute: typeof ApiCheckoutOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/checkout/payment': {
       id: '/api/checkout/payment'
       path: '/api/checkout/payment'
@@ -1294,6 +1314,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdsCommandRoute: ApiAdsCommandRoute,
   ApiAdsStatusRoute: ApiAdsStatusRoute,
   ApiAdsSyncRoute: ApiAdsSyncRoute,
+  ApiCheckoutOrderRoute: ApiCheckoutOrderRoute,
   ApiCheckoutPaymentRoute: ApiCheckoutPaymentRoute,
   ApiCronAdsControlRoute: ApiCronAdsControlRoute,
   ApiIntegrationsAuditRoute: ApiIntegrationsAuditRoute,
