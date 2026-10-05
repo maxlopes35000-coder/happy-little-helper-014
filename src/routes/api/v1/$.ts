@@ -4,7 +4,7 @@ import { handleNinjaWebhook } from "@/services/ninja-webhook.server";
 
 function route(request: Request, splat: string) {
   const match = splat.match(/^webhooks\/([^/]+)$/);
-  if (match) return handleNinjaWebhook(request, match[1]);
+  if (match) return handleNinjaWebhook(request, match?.[1] ?? "");
   return handleNinjaPublicApi(request, splat);
 }
 
