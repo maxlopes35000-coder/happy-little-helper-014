@@ -1322,3 +1322,11 @@ Fechar o primeiro provider C6 que ainda estiver parcial, começando pelo fluxo d
 - 🟡 O status externo observado no commit é Vercel = failure, sem deployment associado ao novo commit; não há evidência suficiente para atribuir causa sem logs do deployment.
 - 🟡 C8 permanece **IMPLEMENTAÇÃO 🟢 / GATE EXTERNO 🟡**: sandbox Stripe/Mercado Pago ainda não foi executado com credenciais autorizadas e o novo gate GitHub ainda não produziu run observável.
 - 🔒 Nenhuma conexão, pagamento, métrica ou CI foi inventado. C9 permanece bloqueado até evidência real.
+
+
+## 2026-10-04 — C8 FINAL HARDENING CHECK
+- 🟢 Supabase real project `NINJA PROMAX` is ACTIVE_HEALTHY; direct schema audit found **zero** payment columns matching card/PAN/CVV/CVC/client-secret/token patterns in the core C8 commerce tables checked.
+- 🟡 Supabase security advisor still reports 3 authenticated-callable SECURITY DEFINER commerce RPCs (stock adjustment and affiliate commission operations). Their bodies enforce `private.can_manage_project` / eligibility checks, but the advisor warning remains; changing execution grants blindly would break the current manager RPC UI, so no unsafe destructive change was applied without a server-side replacement path.
+- 🟡 Supabase also reports `integration_oauth_states` with RLS and no policy (service-side state table) and leaked-password protection disabled; these are outside the C8 commerce acceptance path.
+- 🟡 Latest Vercel production deployment observed for HEAD lineage failed with `BUILD_FAILED / Resource provisioning failed`; this is an infrastructure provisioning failure, not evidence of a C8 code failure, and no retry/deploy control is exposed in the current connector.
+- 🟢 No fake sandbox transaction, provider connection, metric, or CI result was created.
