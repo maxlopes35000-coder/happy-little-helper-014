@@ -151,7 +151,7 @@ describe("ads command runtime", () => {
 
     await expect(updateRemoteCampaignStatus("meta", "campaign-1", true)).rejects.toThrow("Permission denied");
   });
-});
+
   it("blocks provider execution when credentials are missing", async () => {
     delete process.env.NINJA_META_ACCESS_TOKEN;
     delete process.env.NINJA_META_AD_ACCOUNT_ID;
@@ -179,4 +179,4 @@ describe("ads command runtime", () => {
       connected: true,
     });
   });
-
+});
