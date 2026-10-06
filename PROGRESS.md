@@ -1596,3 +1596,14 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🔴 READY_TO_LAUNCH continua bloqueado porque C14/C15 ainda carregam gaps 🟡 registrados no `PROGRESS.md`, e o portão final exige TODOS os blocos C1–C16 🟢.
 - **STATUS C16 RODADA 1: 🟢 estrutura técnica do portão criada; 🟡 evidência externa/backup/E2E; 🔴 lançamento final bloqueado.**
 - Próximo passo exato: executar o workflow C16 e o backup manual após configurar `SUPABASE_DB_URL`; observar resultados reais, corrigir somente a primeira falha e então revalidar o cross-check dos 210 itens.
+
+
+## C16 — Testes, Deploy e Lançamento — rodada 2 (2026-10-06)
+- 🟢 **CI C16 observado verde** no GitHub Actions: run `37525216495`, commit `17b3625fc57fc8b343314d5c9d4279b0e8a97304`. TypeScript, lint, testes críticos, build de produção e performance budget concluíram com sucesso. Evidência: https://github.com/maxlopes35000-coder/happy-little-helper-014/actions/runs/37525216495
+- 🟢 Corrigidos erros de TypeScript descobertos pelo gate: troca de widgets do dashboard com checagem de undefined, contexto opcional de feature flag, configuração Rollup manualChunks e retorno explícito da estratégia.
+- 🟢 Workflow C16 agora dispara também em mudanças de `vite.config.ts` e `tsconfig*.json`.
+- 🟡 **Backup automático não executado/confirmado**: workflow exige secrets `SUPABASE_DB_URL` e `BACKUP_ENCRYPTION_KEY`. Não temos evidência observável de que esses secrets foram configurados, nem artifact/restauração; não marcar verde.
+- 🟡 **E2E externo/físico**: testes de contrato passaram; checkout sandbox real, replay real de webhook, mobile físico e performance de produção ainda exigem execução observável.
+- 🟡 **Cross-check 210**: checklist criado, mas os 210 itens permanecem não selados automaticamente; exige cruzamento de evidências de cada bloco. Gaps herdados C14/C15 seguem abertos.
+- 🔴 **READY_TO_LAUNCH continua bloqueado** até backup e restauração observados, E2E real, e todos C1–C16 + 210 itens 🟢.
+- Próximo passo exato: configurar os dois secrets no GitHub → Actions → Secrets and variables → Actions; rodar manualmente `C16 Database Backup`; verificar artifact/hash e restaurar em banco isolado; depois executar E2E de compra/webhook e auditoria final de C14/C15.
