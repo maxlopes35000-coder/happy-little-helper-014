@@ -25,6 +25,7 @@ import { Route as CrmRouteImport } from './routes/crm'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as DemandFinderRouteImport } from './routes/demand-finder'
 import { Route as ExperimentsRouteImport } from './routes/experiments'
+import { Route as ExtensionReportRouteImport } from './routes/extension-report'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FunnelsRouteImport } from './routes/funnels'
 import { Route as HelpRouteImport } from './routes/help'
@@ -54,6 +55,8 @@ import { Route as ApiCheckoutOrderRouteImport } from './routes/api/checkout/orde
 import { Route as ApiCheckoutPaymentRouteImport } from './routes/api/checkout/payment'
 import { Route as ApiCommerceStockRouteImport } from './routes/api/commerce/stock'
 import { Route as ApiCronAdsControlRouteImport } from './routes/api/cron/ads-control'
+import { Route as ApiExtensionAnalyzeRouteImport } from './routes/api/extension/analyze'
+import { Route as ApiExtensionTrackingDebugRouteImport } from './routes/api/extension/tracking-debug'
 import { Route as ApiIntegrationsAuditRouteImport } from './routes/api/integrations/audit'
 import { Route as ApiIntegrationsConnectionsRouteImport } from './routes/api/integrations/connections'
 import { Route as ApiIntegrationsMediaAutoPauseRouteImport } from './routes/api/integrations/media-auto-pause'
@@ -71,9 +74,6 @@ import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/integrations/google/sync'
 import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
 import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
-import { Route as ApiExtensionAnalyzeRouteImport } from './routes/api/extension/analyze'
-import { Route as ApiExtensionTrackingDebugRouteImport } from './routes/api/extension/tracking-debug'
-import { Route as ExtensionReportRouteImport } from './routes/extension-report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -152,6 +152,11 @@ const DemandFinderRoute = DemandFinderRouteImport.update({
 const ExperimentsRoute = ExperimentsRouteImport.update({
   id: '/experiments',
   path: '/experiments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtensionReportRoute = ExtensionReportRouteImport.update({
+  id: '/extension-report',
+  path: '/extension-report',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinanceRoute = FinanceRouteImport.update({
@@ -300,6 +305,17 @@ const ApiCronAdsControlRoute = ApiCronAdsControlRouteImport.update({
   path: '/api/cron/ads-control',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiExtensionAnalyzeRoute = ApiExtensionAnalyzeRouteImport.update({
+  id: '/api/extension/analyze',
+  path: '/api/extension/analyze',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiExtensionTrackingDebugRoute =
+  ApiExtensionTrackingDebugRouteImport.update({
+    id: '/api/extension/tracking-debug',
+    path: '/api/extension/tracking-debug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiIntegrationsAuditRoute = ApiIntegrationsAuditRouteImport.update({
   id: '/api/integrations/audit',
   path: '/api/integrations/audit',
@@ -396,22 +412,6 @@ const ApiIntegrationsOauthStartRoute =
     path: '/api/integrations/oauth/start',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiExtensionAnalyzeRoute = ApiExtensionAnalyzeRouteImport.update({
-  id: '/api/extension/analyze',
-  path: '/api/extension/analyze',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiExtensionTrackingDebugRoute = ApiExtensionTrackingDebugRouteImport.update({
-  id: '/api/extension/tracking-debug',
-  path: '/api/extension/tracking-debug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExtensionReportRoute = ExtensionReportRouteImport.update({
-  id: '/extension-report',
-  path: '/extension-report',
-  getParentRoute: () => rootRouteImport,
-} as any)
-
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -429,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/experiments': typeof ExperimentsRoute
+  '/extension-report': typeof ExtensionReportRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -456,7 +457,10 @@ export interface FileRoutesByFullPath {
   '/api/ads/sync': typeof ApiAdsSyncRoute
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
+  '/api/commerce/stock': typeof ApiCommerceStockRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
+  '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
+  '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
   '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
   '/api/integrations/connections': typeof ApiIntegrationsConnectionsRoute
   '/api/integrations/media-auto-pause': typeof ApiIntegrationsMediaAutoPauseRoute
@@ -474,9 +478,6 @@ export interface FileRoutesByFullPath {
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
-  '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
-  '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
-  '/extension-report': typeof ExtensionReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -494,6 +495,7 @@ export interface FileRoutesByTo {
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/experiments': typeof ExperimentsRoute
+  '/extension-report': typeof ExtensionReportRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -521,7 +523,10 @@ export interface FileRoutesByTo {
   '/api/ads/sync': typeof ApiAdsSyncRoute
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
+  '/api/commerce/stock': typeof ApiCommerceStockRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
+  '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
+  '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
   '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
   '/api/integrations/connections': typeof ApiIntegrationsConnectionsRoute
   '/api/integrations/media-auto-pause': typeof ApiIntegrationsMediaAutoPauseRoute
@@ -539,9 +544,6 @@ export interface FileRoutesByTo {
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
-  '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
-  '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
-  '/extension-report': typeof ExtensionReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -561,6 +563,7 @@ export interface FileRoutesById {
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/experiments': typeof ExperimentsRoute
+  '/extension-report': typeof ExtensionReportRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -588,7 +591,10 @@ export interface FileRoutesById {
   '/api/ads/sync': typeof ApiAdsSyncRoute
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
+  '/api/commerce/stock': typeof ApiCommerceStockRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
+  '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
+  '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
   '/api/integrations/audit': typeof ApiIntegrationsAuditRoute
   '/api/integrations/connections': typeof ApiIntegrationsConnectionsRoute
   '/api/integrations/media-auto-pause': typeof ApiIntegrationsMediaAutoPauseRoute
@@ -625,6 +631,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/demand-finder'
     | '/experiments'
+    | '/extension-report'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -652,7 +659,10 @@ export interface FileRouteTypes {
     | '/api/ads/sync'
     | '/api/checkout/order'
     | '/api/checkout/payment'
+    | '/api/commerce/stock'
     | '/api/cron/ads-control'
+    | '/api/extension/analyze'
+    | '/api/extension/tracking-debug'
     | '/api/integrations/audit'
     | '/api/integrations/connections'
     | '/api/integrations/media-auto-pause'
@@ -670,12 +680,6 @@ export interface FileRouteTypes {
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
-    | '/api/extension/analyze'
-    | '/api/extension/tracking-debug'
-    | '/extension-report'
-    | '/api/extension/analyze'
-    | '/api/extension/tracking-debug'
-    | '/extension-report'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -693,6 +697,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/demand-finder'
     | '/experiments'
+    | '/extension-report'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -720,7 +725,10 @@ export interface FileRouteTypes {
     | '/api/ads/sync'
     | '/api/checkout/order'
     | '/api/checkout/payment'
+    | '/api/commerce/stock'
     | '/api/cron/ads-control'
+    | '/api/extension/analyze'
+    | '/api/extension/tracking-debug'
     | '/api/integrations/audit'
     | '/api/integrations/connections'
     | '/api/integrations/media-auto-pause'
@@ -756,6 +764,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/demand-finder'
     | '/experiments'
+    | '/extension-report'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -783,7 +792,10 @@ export interface FileRouteTypes {
     | '/api/ads/sync'
     | '/api/checkout/order'
     | '/api/checkout/payment'
+    | '/api/commerce/stock'
     | '/api/cron/ads-control'
+    | '/api/extension/analyze'
+    | '/api/extension/tracking-debug'
     | '/api/integrations/audit'
     | '/api/integrations/connections'
     | '/api/integrations/media-auto-pause'
@@ -820,6 +832,7 @@ export interface RootRouteChildren {
   DataRoute: typeof DataRoute
   DemandFinderRoute: typeof DemandFinderRoute
   ExperimentsRoute: typeof ExperimentsRoute
+  ExtensionReportRoute: typeof ExtensionReportRoute
   FinanceRoute: typeof FinanceRoute
   FunnelsRoute: typeof FunnelsRoute
   HelpRoute: typeof HelpRoute
@@ -846,6 +859,8 @@ export interface RootRouteChildren {
   ApiCheckoutPaymentRoute: typeof ApiCheckoutPaymentRoute
   ApiCommerceStockRoute: typeof ApiCommerceStockRoute
   ApiCronAdsControlRoute: typeof ApiCronAdsControlRoute
+  ApiExtensionAnalyzeRoute: typeof ApiExtensionAnalyzeRoute
+  ApiExtensionTrackingDebugRoute: typeof ApiExtensionTrackingDebugRoute
   ApiIntegrationsAuditRoute: typeof ApiIntegrationsAuditRoute
   ApiIntegrationsConnectionsRoute: typeof ApiIntegrationsConnectionsRoute
   ApiIntegrationsMediaAutoPauseRoute: typeof ApiIntegrationsMediaAutoPauseRoute
@@ -863,9 +878,6 @@ export interface RootRouteChildren {
   ApiIntegrationsGoogleSyncRoute: typeof ApiIntegrationsGoogleSyncRoute
   ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
   ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
-  ApiExtensionAnalyzeRoute: typeof ApiExtensionAnalyzeRoute
-  ApiExtensionTrackingDebugRoute: typeof ApiExtensionTrackingDebugRoute
-  ExtensionReportRoute: typeof ExtensionReportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -980,6 +992,13 @@ declare module '@tanstack/react-router' {
       path: '/experiments'
       fullPath: '/experiments'
       preLoaderRoute: typeof ExperimentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extension-report': {
+      id: '/extension-report'
+      path: '/extension-report'
+      fullPath: '/extension-report'
+      preLoaderRoute: typeof ExtensionReportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/finance': {
@@ -1185,6 +1204,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronAdsControlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/extension/analyze': {
+      id: '/api/extension/analyze'
+      path: '/api/extension/analyze'
+      fullPath: '/api/extension/analyze'
+      preLoaderRoute: typeof ApiExtensionAnalyzeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/extension/tracking-debug': {
+      id: '/api/extension/tracking-debug'
+      path: '/api/extension/tracking-debug'
+      fullPath: '/api/extension/tracking-debug'
+      preLoaderRoute: typeof ApiExtensionTrackingDebugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/integrations/audit': {
       id: '/api/integrations/audit'
       path: '/api/integrations/audit'
@@ -1304,27 +1337,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsOauthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/extension/analyze': {
-      id: '/api/extension/analyze'
-      path: '/api/extension/analyze'
-      fullPath: '/api/extension/analyze'
-      preLoaderRoute: typeof ApiExtensionAnalyzeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/extension/tracking-debug': {
-      id: '/api/extension/tracking-debug'
-      path: '/api/extension/tracking-debug'
-      fullPath: '/api/extension/tracking-debug'
-      preLoaderRoute: typeof ApiExtensionTrackingDebugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/extension-report': {
-      id: '/extension-report'
-      path: '/extension-report'
-      fullPath: '/extension-report'
-      preLoaderRoute: typeof ExtensionReportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -1360,6 +1372,7 @@ const rootRouteChildren: RootRouteChildren = {
   DataRoute: DataRoute,
   DemandFinderRoute: DemandFinderRoute,
   ExperimentsRoute: ExperimentsRoute,
+  ExtensionReportRoute: ExtensionReportRoute,
   FinanceRoute: FinanceRoute,
   FunnelsRoute: FunnelsRoute,
   HelpRoute: HelpRoute,
@@ -1387,6 +1400,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCheckoutPaymentRoute: ApiCheckoutPaymentRoute,
   ApiCommerceStockRoute: ApiCommerceStockRoute,
   ApiCronAdsControlRoute: ApiCronAdsControlRoute,
+  ApiExtensionAnalyzeRoute: ApiExtensionAnalyzeRoute,
+  ApiExtensionTrackingDebugRoute: ApiExtensionTrackingDebugRoute,
   ApiIntegrationsAuditRoute: ApiIntegrationsAuditRoute,
   ApiIntegrationsConnectionsRoute: ApiIntegrationsConnectionsRoute,
   ApiIntegrationsMediaAutoPauseRoute: ApiIntegrationsMediaAutoPauseRoute,
@@ -1404,9 +1419,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsGoogleSyncRoute: ApiIntegrationsGoogleSyncRoute,
   ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,
   ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
-  ApiExtensionAnalyzeRoute: ApiExtensionAnalyzeRoute,
-  ApiExtensionTrackingDebugRoute: ApiExtensionTrackingDebugRoute,
-  ExtensionReportRoute: ExtensionReportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
