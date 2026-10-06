@@ -1686,3 +1686,11 @@ Observado nesta rodada (sandbox, commit atual):
 - 🟢 C16 Production Gate #28 (`37529714466`) passou após a correção: TypeScript, lint, 319 testes críticos, build de produção e performance budget — todos com sucesso.
 - 🟢 PR #4 foi mesclado em `main` como `39e836230f6bf316ff55b94379d617ab9d7bdb5b`.
 - 🟡/🔴 Demais blockers permanecem deliberadamente sem falsificação: backup/restore real, E2E de pagamento/provider, Vercel `Resource provisioning failed`, advisor de senha comprometida e gaps C1–C15/210.
+
+## 2026-10-06 — C16 extrema — fechamento técnico desta rodada
+- 🟢 Lovable foi republicado após o merge do reparo; projeto está `ready`, público e aponta para o HEAD `76a3158e70eccb5744b57d4d4963dfbe95b8b696`.
+- 🟢 O C16 Production Gate observado no PR que continha o reparo passou integralmente (#28 / `37529714466`).
+- 🔴 Vercel continua sem provisionar o deployment mesmo após teste em `iad1` e `gru1`; ambos retornaram `BUILD_FAILED / Resource provisioning failed`. O problema não é resolvido por mudança de código/configuração de região neste projeto.
+- 🔴 O advisor do Supabase continua reportando `auth_leaked_password_protection`; a documentação atual do Supabase informa que esse recurso está disponível no plano Pro ou superior, portanto não há correção de código que substitua essa configuração de plataforma.
+- 🔴 Backup/restore observado e E2E real de pagamento/provider continuam sem evidência por falta de secrets/credenciais autorizadas; não simular resultados.
+- **Contagem do checklist 210 após fechar o módulo 010:** 🟢 19 · 🟡 186 · 🔴 5. `READY_TO_LAUNCH` permanece bloqueado.
