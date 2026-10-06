@@ -12,7 +12,6 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "start": "node .output/server/index.mjs",
-    "test": "bun test",
     "test:c16": "bun test tests/c16",
     "performance:budget": "bun run scripts/c16-performance-budget.ts"
   },
