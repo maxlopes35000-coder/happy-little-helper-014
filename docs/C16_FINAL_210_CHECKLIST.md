@@ -227,6 +227,6 @@
 
 ## Auditoria final C16 — 2026-10-06
 
-- Contagem: **🟢 18 · 🟡 186 · 🔴 6** de 210.
+- Contagem: **🟢 19 · 🟡 186 · 🔴 5** de 210.
 - 🟢 só onde há código + teste executado nesta auditoria (vitest 83/319 aprovados) ou checagem observada.
 - **READY_TO_LAUNCH: 🔴 BLOQUEADO.**
