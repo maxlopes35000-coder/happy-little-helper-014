@@ -78,6 +78,7 @@ export function useDashboardLayout(ids: string[]) {
     const to = next.findIndex((item) => item.id === toId);
     if (from < 0 || to < 0) return;
     const [item] = next.splice(from, 1);
+    if (!item) return;
     next.splice(to, 0, item);
     update(next);
   }, [layout, update]);
