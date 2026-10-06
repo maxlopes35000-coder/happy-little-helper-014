@@ -19,5 +19,9 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     server: { entry: "server" },
   },
-  vite: { plugins: [mcpPlugin()], build: { rollupOptions: { output: { manualChunks: { "editor-vendor": ["recharts", "embla-carousel-react"], "command-vendor": ["cmdk"] } } } } },
+  vite: { plugins: [mcpPlugin()], build: { rollupOptions: { output: { manualChunks(id) {
+    if (!id.includes("node_modules")) return;
+    if (id.includes("/recharts/") || id.includes("/embla-carousel-react/")) return "editor-vendor";
+    if (id.includes("/cmdk/")) return "command-vendor";
+  } } } } },
 });
