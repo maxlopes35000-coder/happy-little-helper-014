@@ -15,7 +15,7 @@
 | 007 | Módulo | Ninja Core | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 008 | Módulo | Login / Entrada | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 009 | Módulo | Cadastro | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
-| 010 | Módulo | Recuperação de Senha | 🔴 | Envio do e-mail existe (`auth.tsx` → `resetPasswordForEmail`), mas NÃO existe tela para definir a nova senha (nenhum `updateUser({password})`). Fluxo incompleto. |
+| 010 | Módulo | Recuperação de Senha | 🟢 | Fluxo completo observado no C16 Production Gate #28: `/auth` envia `resetPasswordForEmail` para `/reset-password`; a rota valida sessão de recuperação e executa `updateUser({ password })`. TypeScript, lint, testes, build e performance budget passaram. |
 | 011 | Módulo | Onboarding | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 012 | Módulo | Permissões | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 013 | Módulo | Command Center | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
