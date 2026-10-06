@@ -1674,3 +1674,8 @@ Observado nesta rodada (sandbox, commit atual):
 - 🔴 Compra sandbox/E2E real continua sem credenciais de teste do provedor e não deve ser simulada como compra real.
 - 🔴 Advisors Supabase ainda reportam proteção contra senhas comprometidas desativada.
 - 🔴 READY_TO_LAUNCH **não pode ser declarado 100%** enquanto esses blockers externos e a validação pós-correção não forem observados.
+
+## 2026-10-06 — C16 rodada extrema — revalidação pós-correção de autenticação
+- Correção manual de recuperação de senha já presente em `src/routes/auth.tsx` e `src/routes/reset-password.tsx`.
+- Esta atualização documental força o **C16 Production Gate** no `main` para produzir evidência observável pós-correção (TypeScript, lint, testes, build e budget).
+- Não alterar status para 🟢 por código existente: o resultado do workflow será a evidência válida.
