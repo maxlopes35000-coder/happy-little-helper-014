@@ -1,0 +1,39 @@
+name: C16 Database Backup
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Verify backup secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$SUPABASE_DB_URL" || {
+            echo "SUPABASE_DB_URL is not configured; backup cannot run."
+            exit 1
+          }
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Dump database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup
+          pg_dump --format=custom --no-owner --no-privileges "$SUPABASE_DB_URL" > "backup/ninja-promax-$(date -u +%Y%m%dT%H%M%SZ).dump"
+          sha256sum backup/*.dump > backup/SHA256SUMS
+
+      - name: Upload encrypted-at-rest GitHub artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninja-promax-db-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 30
+          if-no-files-found: error
