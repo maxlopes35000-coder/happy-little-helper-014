@@ -87,7 +87,7 @@ function Index() {
   const bars = hasData ? [live?.events ?? 0, live?.clicks ?? 0, live?.orders ?? 0, live?.campaigns ?? 0] : [];
   const widgetIds = ["painel-principal","plano","metricas","desempenho","operacao","integracoes","telemetria"];
   const dashboardLayout = useDashboardLayout(widgetIds);
-  const customizationEnabled = isFeatureEnabled("dashboard-customization", { userId: project?.projectId, rolloutPercent: 100 });
+  const customizationEnabled = isFeatureEnabled("dashboard-customization", { ...(project?.projectId ? { userId: project.projectId } : {}), rolloutPercent: 100 });
   const widgetStyle = (id: string) => { const item = dashboardLayout.layout.find((entry) => entry.id === id); return { order: 10 + Math.max(0, dashboardLayout.layout.findIndex((entry) => entry.id === id)), display: item?.hidden ? "none" : undefined } as React.CSSProperties; };
 
   return <AppShell>
