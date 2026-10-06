@@ -1619,3 +1619,8 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🟡 E2E real de checkout/provider/webhook, dispositivo móvel e performance em produção ainda pendentes; os testes C16 são contratos locais, não substituem essas provas.
 - 🔴 **READY_TO_LAUNCH bloqueado** até backup + restauração observados, E2E real, gates herdados C14/C15 e todos os 210 itens 🟢.
 - Próximo passo exato: verificar o run C16 do último commit; depois o proprietário configura os dois secrets e executa o workflow C16 Database Backup, seguido de restauração em ambiente isolado.
+
+## 2026-10-06 — C16 gate execution kickoff
+- 🟡 C16 structural assets are present, but no workflow run is attached to the current HEAD; this round triggers the real production gate on the repository state.
+- 🟡 Backup remains blocked until GitHub secrets, a real backup artifact, checksum verification, and isolated restore are observed.
+- 🔴 READY_TO_LAUNCH remains blocked until C1–C16 and all 210 items have observable 🟢 evidence.
