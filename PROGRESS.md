@@ -1624,3 +1624,15 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🟡 C16 structural assets are present, but no workflow run is attached to the current HEAD; this round triggers the real production gate on the repository state.
 - 🟡 Backup remains blocked until GitHub secrets, a real backup artifact, checksum verification, and isolated restore are observed.
 - 🔴 READY_TO_LAUNCH remains blocked until C1–C16 and all 210 items have observable 🟢 evidence.
+
+## 2026-10-06 — C16 rodada 2 — auditoria de evidência
+- 🟢 O repositório correto é `maxlopes35000-coder/happy-little-helper-014`, branch `main`; projeto Lovable aponta para o commit atual.
+- 🟢 C16 possui gate de TypeScript → lint → testes críticos → build → performance budget.
+- 🟢 Backup possui workflow diário/manual com dump criptografado, checksum e agora verificação de checksum + legibilidade do dump via `pg_restore --list` antes do artifact.
+- 🟢 Supabase real `piyqajwbrhewxisgkzgg` está ACTIVE_HEALTHY; migrations remotas foram consultadas.
+- 🟡 O backup ainda NÃO está confirmado em produção: não há evidência de execução do workflow, artifact, checksum observado e restauração em banco isolado.
+- 🟡 O C16 Production Gate ainda NÃO tem workflow run observável associado aos commits verificados; portanto não declarar TypeScript/lint/testes/build/performance como 🟢 por existência do workflow.
+- 🟡 O advisor de segurança do Supabase mantém o alerta externo de proteção contra senhas comprometidas desativada; isso continua sendo blocker de segurança para um selo final, salvo correção/aceitação explícita com evidência.
+- 🔴 O cross-check atual dos 210 itens está deliberadamente bloqueado em 🟡 até cada item receber evidência funcional; `READY_TO_LAUNCH` permanece bloqueado.
+- 🔴 A documentação viva disponível no HEAD é `docs/REFORMA.md`; o arquivo `docs/REFORMA_COMPLETA.md` citado por alguns documentos não está presente como arquivo separado. O Blueprint HTML arquivado existe e foi usado como fonte do cross-check.
+- **Decisão desta rodada:** não liberar para valer. C16 continua aberto até obter evidência observável dos gates e dos blockers C1–C15/210.
