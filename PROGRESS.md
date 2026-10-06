@@ -1580,3 +1580,19 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🟡 Ninja System/Billing (83/84) e SEO/páginas públicas (121-123) mantêm implementação anterior; C15 não inventa evidência de cobrança real, instalação ou indexação.
 - STATUS C15 TÉCNICO: 🟢 FUNDAÇÃO + CORREÇÕES FECHADAS. GATES FÍSICOS/PRODUÇÃO: 🟡.
 - Próximo bloco após o gate final físico: C16.
+
+
+## 2026-10-06 — C16 TESTES, DEPLOY E LANÇAMENTO — rodada 1
+- 🟢 Releitura do estado real feita antes da execução. O HEAD não contém `docs/REFORMA_COMPLETA.md`; o documento consolidado existente é `docs/REFORMA.md`. O Master Blueprint arquivado em `public/uploads/Ninja_PROMAX_Prompt_Final_Completo_Parte_A_Parte_B_.html` foi usado para o cross-check dos 210 itens.
+- 🟢 Criado `.github/workflows/c16-production-gate.yml`: TypeScript → lint → suíte crítica C16 → build → orçamento de tamanho do build.
+- 🟢 Criada `tests/c16/release-gates.test.ts` cobrindo contratos críticos de tracking, compra/checkout, webhook, segurança, responsividade/PWA e inventário E2E.
+- 🟢 Criado `scripts/c16-performance-budget.ts` com limite de 12 MiB para os artefatos de produção `.output/server + .output/public`.
+- 🟢 Criado `.github/workflows/c16-database-backup.yml`: backup lógico diário via `pg_dump`, SHA-256 e artifact versionado, com execução manual disponível.
+- 🟢 Criados `docs/C16_PRODUCTION_RELEASE.md`, `docs/C16_FINAL_210_CHECKLIST.md`, `docs/DESIGN_SYSTEM.md`, `docs/PRODUCT.md` e `docs/C16_DOCUMENTATION_INDEX.md`, cobrindo deployment, rollback, migration safety, API versioning, assets, design, produto e checklist final.
+- 🟢 API V1 existente foi incorporada ao procedimento de release: breaking changes exigem nova versão; `API.md` permanece fonte do contrato.
+- 🟡 Backup automático ainda não pode ser chamado de confirmado: o projeto Supabase real está no plano Free; o novo workflow depende do secret `SUPABASE_DB_URL` e da primeira execução observada + restauração controlada.
+- 🟡 CI C16 ainda precisa de execução observável no GitHub; não declarar verde por existência do workflow.
+- 🟡 E2E físico de checkout/provider, webhook real, segurança, responsividade móvel e performance de produção continua pendente de evidência real.
+- 🔴 READY_TO_LAUNCH continua bloqueado porque C14/C15 ainda carregam gaps 🟡 registrados no `PROGRESS.md`, e o portão final exige TODOS os blocos C1–C16 🟢.
+- **STATUS C16 RODADA 1: 🟢 estrutura técnica do portão criada; 🟡 evidência externa/backup/E2E; 🔴 lançamento final bloqueado.**
+- Próximo passo exato: executar o workflow C16 e o backup manual após configurar `SUPABASE_DB_URL`; observar resultados reais, corrigir somente a primeira falha e então revalidar o cross-check dos 210 itens.
