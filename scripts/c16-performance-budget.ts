@@ -1,7 +1,19 @@
+import { existsSync } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { resolve, join } from "node:path";
 
-const roots = [resolve(".output/server"), resolve(".output/public")];
+import { existsSync } from "node:fs";
+
+// Nitro writes to a different directory per target: .output (node/CI default),
+// .vercel/output (Vercel preset) or dist (Lovable/Cloudflare build). Measure the
+// first layout that exists; the budget itself is unchanged.
+const layouts = [
+  [".output/server", ".output/public"],
+  [".vercel/output/functions", ".vercel/output/static"],
+  ["dist/server", "dist/client"],
+];
+const layout = layouts.find(([server]) => existsSync(resolve(server))) ?? layouts[0];
+const roots = layout.map((dir) => resolve(dir));
 let total = 0;
 const files: Array<{ path: string; bytes: number }> = [];
 
@@ -20,7 +32,7 @@ async function walk(dir: string) {
 }
 
 for (const root of roots) await walk(root);
-if (!files.length) throw new Error("C16 performance gate requires a production build in .output");
+if (!files.length) throw new Error("C16 performance gate requires a production build in .output, .vercel/output or dist");
 
 const maxTotalBytes = 12 * 1024 * 1024;
 if (total > maxTotalBytes) {
