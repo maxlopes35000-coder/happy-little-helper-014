@@ -1,0 +1,38 @@
+name: C16 Production Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "supabase/**"
+      - "tests/c16/**"
+      - "scripts/c16-performance-budget.ts"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/c16-production-gate.yml"
+      - "docs/C16_*"
+      - "PROGRESS.md"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.2.19"
+      - run: bun install --frozen-lockfile
+      - name: TypeScript
+        run: bun run typecheck
+      - name: Lint
+        run: bun run lint
+      - name: C16 critical contract tests
+        run: bun run test:c16
+      - name: Production build
+        run: bun run build
+      - name: Build performance budget
+        run: bun run performance:budget
