@@ -1636,3 +1636,10 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🔴 O cross-check atual dos 210 itens está deliberadamente bloqueado em 🟡 até cada item receber evidência funcional; `READY_TO_LAUNCH` permanece bloqueado.
 - 🔴 A documentação viva disponível no HEAD é `docs/REFORMA.md`; o arquivo `docs/REFORMA_COMPLETA.md` citado por alguns documentos não está presente como arquivo separado. O Blueprint HTML arquivado existe e foi usado como fonte do cross-check.
 - **Decisão desta rodada:** não liberar para valer. C16 continua aberto até obter evidência observável dos gates e dos blockers C1–C15/210.
+
+## 2026-10-06 — C16 rodada 3 — deployment
+- 🟢 Lovable production deploy foi acionado para o commit `be729cddd0ac5acab7e1a9e5169eaafa8955d1a6`; projeto retornou `status=ready`, publicação pública `https://ninja-promax.lovable.app` e screenshot de produção atualizado.
+- 🔴 Vercel continua bloqueada: três tentativas/redeploys do mesmo candidato retornaram `BUILD_FAILED / Resource provisioning failed`. Não será tratado como sucesso de deploy.
+- 🟡 GitHub Actions continua sem workflow run observável pelo conector para os commits C16; portanto o gate automatizado permanece sem evidência de execução.
+- 🟡 Backup C16 tem mecanismo técnico reforçado, mas segue sem evidência de secret configurado, artifact real, checksum observado e restauração em banco isolado.
+- 🔴 READY_TO_LAUNCH permanece bloqueado. Publicação Lovable disponível não equivale ao portão final de produção.
