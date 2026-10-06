@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
 import { resolve, join } from "node:path";
 
-import { existsSync } from "node:fs";
 
 // Nitro writes to a different directory per target: .output (node/CI default),
 // .vercel/output (Vercel preset) or dist (Lovable/Cloudflare build). Measure the
