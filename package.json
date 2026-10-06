@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "start": "node .output/server/index.mjs",
-    "test:c16": "bun test tests/c16",
+    "test:c16": "bunx vitest run tests/c16",
     "performance:budget": "bun run scripts/c16-performance-budget.ts"
   },
   "overrides": {
