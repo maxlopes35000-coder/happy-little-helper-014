@@ -23,5 +23,6 @@ export default defineConfig({
     if (!id.includes("node_modules")) return;
     if (id.includes("/recharts/") || id.includes("/embla-carousel-react/")) return "editor-vendor";
     if (id.includes("/cmdk/")) return "command-vendor";
+    return null;
   } } } } },
 });
