@@ -1,12 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { validateTrackingEvent, trackingEventKey, resolveTrackingAttribution } from "../../src/services/tracking-event";
 import { isNinjaLiveApiKey, isApiKeyUsable, maskApiKey } from "../../src/services/ninja-api-key-policy";
 import { E2E_CRITICAL_FLOWS, hasCompleteE2EEvidence } from "../../src/services/stage13-e2e-policy";
 import { redactSensitive } from "../../supabase/functions/payment-webhook/security";
 
-const root = resolve(import.meta.dir, "../..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 describe("C16 — contratos críticos de release", () => {
   test("tracking: valida evento, deduplica por projeto e resolve atribuição", () => {
