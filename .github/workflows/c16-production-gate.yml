@@ -9,6 +9,8 @@ on:
       - "tests/c16/**"
       - "scripts/c16-performance-budget.ts"
       - "package.json"
+      - "vite.config.ts"
+      - "tsconfig*.json"
       - "bun.lock"
       - ".github/workflows/c16-production-gate.yml"
       - "docs/C16_*"
