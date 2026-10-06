@@ -1679,3 +1679,10 @@ Observado nesta rodada (sandbox, commit atual):
 - Correção manual de recuperação de senha já presente em `src/routes/auth.tsx` e `src/routes/reset-password.tsx`.
 - Esta atualização documental força o **C16 Production Gate** no `main` para produzir evidência observável pós-correção (TypeScript, lint, testes, build e budget).
 - Não alterar status para 🟢 por código existente: o resultado do workflow será a evidência válida.
+
+## 2026-10-06 — C16 correção efetiva da recuperação de senha — evidência fechada
+- 🔴→🟢 Corrigido o blocker do módulo 010: o novo `reset-password.tsx` existia, mas o route tree gerado não o registrava; isso causava TypeScript `TS2345` no CI.
+- 🟢 Atualizado `src/routeTree.gen.ts` para registrar `/reset-password` nas tabelas de rotas e children.
+- 🟢 C16 Production Gate #28 (`37529714466`) passou após a correção: TypeScript, lint, 319 testes críticos, build de produção e performance budget — todos com sucesso.
+- 🟢 PR #4 foi mesclado em `main` como `39e836230f6bf316ff55b94379d617ab9d7bdb5b`.
+- 🟡/🔴 Demais blockers permanecem deliberadamente sem falsificação: backup/restore real, E2E de pagamento/provider, Vercel `Resource provisioning failed`, advisor de senha comprometida e gaps C1–C15/210.
