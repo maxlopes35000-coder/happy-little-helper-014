@@ -6,216 +6,216 @@
 
 | # | Tipo | Item conforme fonte arquivada | Status | Evidência exigida |
 |---:|---|---|---|---|
-| 001 | Seção | Regra Principal | 🟡 | Revalidar comportamento e evidência funcional. |
-| 002 | Seção | Identidade do Produto | 🟡 | Revalidar comportamento e evidência funcional. |
-| 003 | Seção | Visão | 🟡 | Revalidar comportamento e evidência funcional. |
-| 004 | Seção | Princípios do Projeto | 🟡 | Revalidar comportamento e evidência funcional. |
-| 005 | Módulo | Arquitetura Geral | 🟡 | Revalidar comportamento e evidência funcional. |
-| 006 | Módulo | Módulos Principais | 🟡 | Revalidar comportamento e evidência funcional. |
-| 007 | Módulo | Ninja Core | 🟡 | Revalidar comportamento e evidência funcional. |
-| 008 | Módulo | Login / Entrada | 🟡 | Revalidar comportamento e evidência funcional. |
-| 009 | Módulo | Cadastro | 🟡 | Revalidar comportamento e evidência funcional. |
-| 010 | Módulo | Recuperação de Senha | 🟡 | Revalidar comportamento e evidência funcional. |
-| 011 | Módulo | Onboarding | 🟡 | Revalidar comportamento e evidência funcional. |
-| 012 | Módulo | Permissões | 🟡 | Revalidar comportamento e evidência funcional. |
-| 013 | Módulo | Command Center | 🟡 | Revalidar comportamento e evidência funcional. |
-| 014 | Módulo | Gráficos | 🟡 | Revalidar comportamento e evidência funcional. |
-| 015 | Módulo | Funil | 🟡 | Revalidar comportamento e evidência funcional. |
-| 016 | Módulo | Ninja Commerce | 🟡 | Revalidar comportamento e evidência funcional. |
-| 017 | Módulo | Infoproduct Platform | 🟡 | Revalidar comportamento e evidência funcional. |
-| 018 | Módulo | Ninja Checkout | 🟡 | Revalidar comportamento e evidência funcional. |
-| 019 | Módulo | Ninja Pay | 🟡 | Revalidar comportamento e evidência funcional. |
-| 020 | Módulo | Ninja Trust | 🟡 | Revalidar comportamento e evidência funcional. |
-| 021 | Módulo | Ninja Members | 🟡 | Revalidar comportamento e evidência funcional. |
-| 022 | Módulo | Ninja Affiliates | 🟡 | Revalidar comportamento e evidência funcional. |
-| 023 | Módulo | Ninja Track | 🟡 | Revalidar comportamento e evidência funcional. |
-| 024 | Módulo | UTM Tracking | 🟡 | Revalidar comportamento e evidência funcional. |
-| 025 | Módulo | Pixels | 🟡 | Revalidar comportamento e evidência funcional. |
-| 026 | Módulo | Ninja Data | 🟡 | Revalidar comportamento e evidência funcional. |
-| 027 | Módulo | Ninja Attribution | 🟡 | Revalidar comportamento e evidência funcional. |
-| 028 | Módulo | Campanhas | 🟡 | Revalidar comportamento e evidência funcional. |
-| 029 | Módulo | Integrações de Ads | 🟡 | Revalidar comportamento e evidência funcional. |
-| 030 | Módulo | Ninja Profit | 🟡 | Revalidar comportamento e evidência funcional. |
-| 031 | Módulo | Ninja CRM | 🟡 | Revalidar comportamento e evidência funcional. |
-| 032 | Módulo | Ninja Funnels | 🟡 | Revalidar comportamento e evidência funcional. |
-| 033 | Módulo | Ninja Automation | 🟡 | Revalidar comportamento e evidência funcional. |
-| 034 | Módulo | Alertas | 🟡 | Revalidar comportamento e evidência funcional. |
-| 035 | Módulo | Ninja Score | 🟡 | Revalidar comportamento e evidência funcional. |
-| 036 | Módulo | Ninja Intelligence | 🟡 | Revalidar comportamento e evidência funcional. |
-| 037 | Módulo | Ninja AI | 🟡 | Revalidar comportamento e evidência funcional. |
-| 038 | Módulo | Ninja Autopilot | 🟡 | Revalidar comportamento e evidência funcional. |
-| 039 | Módulo | Ninja Market Radar | 🟡 | Revalidar comportamento e evidência funcional. |
-| 040 | Módulo | Product Radar | 🟡 | Revalidar comportamento e evidência funcional. |
-| 041 | Módulo | Opportunity Engine | 🟡 | Revalidar comportamento e evidência funcional. |
-| 042 | Módulo | Ninja Global Globe | 🟡 | Revalidar comportamento e evidência funcional. |
-| 043 | Módulo | País Selecionado | 🟡 | Revalidar comportamento e evidência funcional. |
-| 044 | Módulo | Comparação de Mercados | 🟡 | Revalidar comportamento e evidência funcional. |
-| 045 | Módulo | Ninja Distribution | 🟡 | Revalidar comportamento e evidência funcional. |
-| 046 | Módulo | Automação Social | 🟡 | Revalidar comportamento e evidência funcional. |
-| 047 | Módulo | Ninja Agent | 🟡 | Revalidar comportamento e evidência funcional. |
-| 048 | Módulo | API | 🟡 | Revalidar comportamento e evidência funcional. |
-| 049 | Módulo | Webhooks | 🟡 | Revalidar comportamento e evidência funcional. |
-| 050 | Módulo | Ninja Infra | 🟡 | Revalidar comportamento e evidência funcional. |
-| 051 | Módulo | Ninja Host | 🟡 | Revalidar comportamento e evidência funcional. |
-| 052 | Módulo | Ninja Shield | 🟡 | Revalidar comportamento e evidência funcional. |
-| 053 | Módulo | Ninja Fraud | 🟡 | Revalidar comportamento e evidência funcional. |
-| 054 | Módulo | Auditoria | 🟡 | Revalidar comportamento e evidência funcional. |
-| 055 | Módulo | Banco de Dados | 🟡 | Revalidar comportamento e evidência funcional. |
-| 056 | Módulo | Relacionamentos | 🟡 | Revalidar comportamento e evidência funcional. |
-| 057 | Módulo | Idempotência | 🟡 | Revalidar comportamento e evidência funcional. |
-| 058 | Módulo | Integração Sync | 🟡 | Revalidar comportamento e evidência funcional. |
-| 059 | Módulo | Relatórios | 🟡 | Revalidar comportamento e evidência funcional. |
-| 060 | Módulo | Dashboard Financeiro | 🟡 | Revalidar comportamento e evidência funcional. |
-| 061 | Módulo | Experimentos | 🟡 | Revalidar comportamento e evidência funcional. |
-| 062 | Módulo | Sistema de Notificações | 🟡 | Revalidar comportamento e evidência funcional. |
-| 063 | Módulo | 16 Imagens do Projeto | 🟡 | Revalidar comportamento e evidência funcional. |
-| 064 | Módulo | Regra para Recebimento das 16 Imagens | 🟡 | Revalidar comportamento e evidência funcional. |
-| 065 | Módulo | Asset Map | 🟡 | Revalidar comportamento e evidência funcional. |
-| 066 | Módulo | Animação das 16 Imagens | 🟡 | Revalidar comportamento e evidência funcional. |
-| 067 | Módulo | Landing Page | 🟡 | Revalidar comportamento e evidência funcional. |
-| 068 | Módulo | Design System | 🟡 | Revalidar comportamento e evidência funcional. |
-| 069 | Módulo | Tipografia | 🟡 | Revalidar comportamento e evidência funcional. |
-| 070 | Módulo | Estética | 🟡 | Revalidar comportamento e evidência funcional. |
-| 071 | Módulo | Sidebar | 🟡 | Revalidar comportamento e evidência funcional. |
-| 072 | Módulo | Mobile Navigation | 🟡 | Revalidar comportamento e evidência funcional. |
-| 073 | Módulo | Microinterações | 🟡 | Revalidar comportamento e evidência funcional. |
-| 074 | Módulo | Responsividade | 🟡 | Revalidar comportamento e evidência funcional. |
-| 075 | Módulo | Accessibility | 🟡 | Revalidar comportamento e evidência funcional. |
-| 076 | Módulo | Performance | 🟡 | Revalidar comportamento e evidência funcional. |
-| 077 | Módulo | Error Handling | 🟡 | Revalidar comportamento e evidência funcional. |
-| 078 | Módulo | Validação | 🟡 | Revalidar comportamento e evidência funcional. |
-| 079 | Módulo | Observabilidade | 🟡 | Revalidar comportamento e evidência funcional. |
-| 080 | Módulo | Privacidade | 🟡 | Revalidar comportamento e evidência funcional. |
-| 081 | Módulo | I18N | 🟡 | Revalidar comportamento e evidência funcional. |
-| 082 | Módulo | PWA | 🟡 | Revalidar comportamento e evidência funcional. |
-| 083 | Módulo | Ninja System | 🟡 | Revalidar comportamento e evidência funcional. |
-| 084 | Módulo | Billing da Plataforma | 🟡 | Revalidar comportamento e evidência funcional. |
-| 085 | Módulo | Rate Limiting | 🟡 | Revalidar comportamento e evidência funcional. |
-| 086 | Módulo | Segredos | 🟡 | Revalidar comportamento e evidência funcional. |
-| 087 | Módulo | Backups | 🟡 | Revalidar comportamento e evidência funcional. |
-| 088 | Módulo | Migration / Portabilidade | 🟡 | Revalidar comportamento e evidência funcional. |
-| 089 | Módulo | GitHub | 🟡 | Revalidar comportamento e evidência funcional. |
-| 090 | Módulo | Ambientes | 🟡 | Revalidar comportamento e evidência funcional. |
-| 091 | Módulo | Testes | 🟡 | Revalidar comportamento e evidência funcional. |
-| 092 | Módulo | Teste de Tracking | 🟡 | Revalidar comportamento e evidência funcional. |
-| 093 | Módulo | Teste de Compra | 🟡 | Revalidar comportamento e evidência funcional. |
-| 094 | Módulo | Teste de Webhook | 🟡 | Revalidar comportamento e evidência funcional. |
-| 095 | Módulo | Teste de Segurança | 🟡 | Revalidar comportamento e evidência funcional. |
-| 096 | Módulo | Teste Responsivo | 🟡 | Revalidar comportamento e evidência funcional. |
-| 097 | Módulo | Teste de Performance | 🟡 | Revalidar comportamento e evidência funcional. |
-| 098 | Módulo | Estados de UI | 🟡 | Revalidar comportamento e evidência funcional. |
-| 099 | Módulo | Sistema de Busca | 🟡 | Revalidar comportamento e evidência funcional. |
-| 100 | Módulo | Command Palette | 🟡 | Revalidar comportamento e evidência funcional. |
-| 101 | Módulo | Ninja Intelligence Sources | 🟡 | Revalidar comportamento e evidência funcional. |
-| 102 | Módulo | Demo Mode | 🟡 | Revalidar comportamento e evidência funcional. |
-| 103 | Módulo | Data Quality | 🟡 | Revalidar comportamento e evidência funcional. |
-| 104 | Módulo | Data Freshness | 🟡 | Revalidar comportamento e evidência funcional. |
-| 105 | Módulo | Integration Center | 🟡 | Revalidar comportamento e evidência funcional. |
-| 106 | Módulo | E-commerce | 🟡 | Revalidar comportamento e evidência funcional. |
-| 107 | Módulo | Dropshipping | 🟡 | Revalidar comportamento e evidência funcional. |
-| 108 | Módulo | Global Intelligence | 🟡 | Revalidar comportamento e evidência funcional. |
-| 109 | Módulo | Seasonality | 🟡 | Revalidar comportamento e evidência funcional. |
-| 110 | Módulo | Ninja Opportunity Engine | 🟡 | Revalidar comportamento e evidência funcional. |
-| 111 | Módulo | AI Guardrails | 🟡 | Revalidar comportamento e evidência funcional. |
-| 112 | Módulo | Human Confirmation | 🟡 | Revalidar comportamento e evidência funcional. |
-| 113 | Módulo | Extensão | 🟡 | Revalidar comportamento e evidência funcional. |
-| 114 | Módulo | Distribution Queue | 🟡 | Revalidar comportamento e evidência funcional. |
-| 115 | Módulo | Duplicate Prevention | 🟡 | Revalidar comportamento e evidência funcional. |
-| 116 | Módulo | Rate Limit / Backoff | 🟡 | Revalidar comportamento e evidência funcional. |
-| 117 | Módulo | Sistema de Filas | 🟡 | Revalidar comportamento e evidência funcional. |
-| 118 | Módulo | Cron / Schedule | 🟡 | Revalidar comportamento e evidência funcional. |
-| 119 | Módulo | Data Retention | 🟡 | Revalidar comportamento e evidência funcional. |
-| 120 | Módulo | Cleanup | 🟡 | Revalidar comportamento e evidência funcional. |
-| 121 | Módulo | SEO | 🟡 | Revalidar comportamento e evidência funcional. |
-| 122 | Módulo | Páginas Públicas | 🟡 | Revalidar comportamento e evidência funcional. |
-| 123 | Módulo | Páginas App | 🟡 | Revalidar comportamento e evidência funcional. |
-| 124 | Módulo | Error Pages | 🟡 | Revalidar comportamento e evidência funcional. |
-| 125 | Módulo | Empty States | 🟡 | Revalidar comportamento e evidência funcional. |
-| 126 | Módulo | Loading | 🟡 | Revalidar comportamento e evidência funcional. |
-| 127 | Módulo | Toasts | 🟡 | Revalidar comportamento e evidência funcional. |
-| 128 | Módulo | Modais | 🟡 | Revalidar comportamento e evidência funcional. |
-| 129 | Módulo | Tabelas | 🟡 | Revalidar comportamento e evidência funcional. |
-| 130 | Módulo | Filtros | 🟡 | Revalidar comportamento e evidência funcional. |
-| 131 | Módulo | Dashboard Personalizável | 🟡 | Revalidar comportamento e evidência funcional. |
-| 132 | Módulo | Widgets | 🟡 | Revalidar comportamento e evidência funcional. |
-| 133 | Módulo | Search / Filter State | 🟡 | Revalidar comportamento e evidência funcional. |
-| 134 | Módulo | Cache | 🟡 | Revalidar comportamento e evidência funcional. |
-| 135 | Módulo | Paginação | 🟡 | Revalidar comportamento e evidência funcional. |
-| 136 | Módulo | Database Indexes | 🟡 | Revalidar comportamento e evidência funcional. |
-| 137 | Módulo | Multi-tenancy | 🟡 | Revalidar comportamento e evidência funcional. |
-| 138 | Módulo | Authorization | 🟡 | Revalidar comportamento e evidência funcional. |
-| 139 | Módulo | Security Headers | 🟡 | Revalidar comportamento e evidência funcional. |
-| 140 | Módulo | CORS | 🟡 | Revalidar comportamento e evidência funcional. |
-| 141 | Módulo | API Security | 🟡 | Revalidar comportamento e evidência funcional. |
-| 142 | Módulo | Webhook Security | 🟡 | Revalidar comportamento e evidência funcional. |
-| 143 | Módulo | Payment Security | 🟡 | Revalidar comportamento e evidência funcional. |
-| 144 | Módulo | Legal | 🟡 | Revalidar comportamento e evidência funcional. |
-| 145 | Módulo | Disclosures | 🟡 | Revalidar comportamento e evidência funcional. |
-| 146 | Módulo | Transparência | 🟡 | Revalidar comportamento e evidência funcional. |
-| 147 | Módulo | Globalization | 🟡 | Revalidar comportamento e evidência funcional. |
-| 148 | Módulo | Timezone | 🟡 | Revalidar comportamento e evidência funcional. |
-| 149 | Módulo | Currency | 🟡 | Revalidar comportamento e evidência funcional. |
-| 150 | Módulo | Tax | 🟡 | Revalidar comportamento e evidência funcional. |
-| 151 | Módulo | Shipping | 🟡 | Revalidar comportamento e evidência funcional. |
-| 152 | Módulo | Customer Support | 🟡 | Revalidar comportamento e evidência funcional. |
-| 153 | Módulo | Knowledge Base | 🟡 | Revalidar comportamento e evidência funcional. |
-| 154 | Módulo | Ninja AI Knowledge | 🟡 | Revalidar comportamento e evidência funcional. |
-| 155 | Módulo | Prompt Safety | 🟡 | Revalidar comportamento e evidência funcional. |
-| 156 | Módulo | Tool Permissions | 🟡 | Revalidar comportamento e evidência funcional. |
-| 157 | Módulo | Audit AI | 🟡 | Revalidar comportamento e evidência funcional. |
-| 158 | Módulo | AI Cost Control | 🟡 | Revalidar comportamento e evidência funcional. |
-| 159 | Módulo | Feature Flags | 🟡 | Revalidar comportamento e evidência funcional. |
-| 160 | Módulo | Rollback | 🟡 | Revalidar comportamento e evidência funcional. |
-| 161 | Módulo | Deployment | 🟡 | Revalidar comportamento e evidência funcional. |
-| 162 | Módulo | Release Checklist | 🟡 | Revalidar comportamento e evidência funcional. |
-| 163 | Módulo | TypeScript | 🟡 | Revalidar comportamento e evidência funcional. |
-| 164 | Módulo | Componentes | 🟡 | Revalidar comportamento e evidência funcional. |
-| 165 | Módulo | Padrão Visual | 🟡 | Revalidar comportamento e evidência funcional. |
-| 166 | Seção | Restrição Crítica | 🟡 | Revalidar comportamento e evidência funcional. |
-| 167 | Seção | Regra de Teste | 🟡 | Revalidar comportamento e evidência funcional. |
-| 168 | Seção | Regra de Consistência | 🟡 | Revalidar comportamento e evidência funcional. |
-| 169 | Seção | Logs | 🟡 | Revalidar comportamento e evidência funcional. |
-| 170 | Seção/Fase | Fase 1 — Foundation | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 171 | Seção/Fase | Fase 2 — Core | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 172 | Seção/Fase | Fase 3 — Commerce | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 173 | Seção/Fase | Fase 4 — Tracking | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 174 | Seção/Fase | Fase 5 — Campaigns | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 175 | Seção/Fase | Fase 6 — Analytics | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 176 | Seção/Fase | Fase 7 — Growth | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 177 | Seção/Fase | Fase 8 — Intelligence | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 178 | Seção/Fase | Fase 9 — Market Radar | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 179 | Seção/Fase | Fase 10 — Global Globe | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 180 | Seção/Fase | Fase 11 — Ninja Agent | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 181 | Seção/Fase | Fase 12 — Infrastructure | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 182 | Seção/Fase | Fase 13 — Security | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 183 | Seção/Fase | Fase 14 — Globalization | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 184 | Seção/Fase | Fase 15 — Polish | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 185 | Seção/Fase | Fase 16 — Production | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 186 | Seção/Fase | Integração e roteiro das 16 fases | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
-| 187 | Seção | Regra de Desenvolvimento Incremental | 🟡 | Revalidar comportamento e evidência funcional. |
-| 188 | Seção | Debug Mode | 🟡 | Revalidar comportamento e evidência funcional. |
-| 189 | Seção | Bug Safety | 🟡 | Revalidar comportamento e evidência funcional. |
-| 190 | Módulo | Database Migration Safety | 🟡 | Revalidar comportamento e evidência funcional. |
-| 191 | Módulo | API Versioning | 🟡 | Revalidar comportamento e evidência funcional. |
-| 192 | Módulo | Documentação | 🟡 | Revalidar comportamento e evidência funcional. |
-| 193 | Módulo | Assets Documentation | 🟡 | Revalidar comportamento e evidência funcional. |
-| 194 | Módulo | Design Documentation | 🟡 | Revalidar comportamento e evidência funcional. |
-| 195 | Módulo | Product Documentation | 🟡 | Revalidar comportamento e evidência funcional. |
-| 196 | Seção | User Experience | 🟡 | Revalidar comportamento e evidência funcional. |
-| 197 | Seção | No Dead Ends | 🟡 | Revalidar comportamento e evidência funcional. |
-| 198 | Seção | Premium Experience | 🟡 | Revalidar comportamento e evidência funcional. |
-| 199 | Seção | Mobile Experience | 🟡 | Revalidar comportamento e evidência funcional. |
-| 200 | Seção | Critical Implementation Rules | 🟡 | Revalidar comportamento e evidência funcional. |
-| 201 | Seção | Regra sobre Dados | 🟡 | Revalidar comportamento e evidência funcional. |
-| 202 | Seção | Regra sobre Automação | 🟡 | Revalidar comportamento e evidência funcional. |
-| 203 | Seção | Regra sobre Segurança Bancária | 🟡 | Revalidar comportamento e evidência funcional. |
-| 204 | Seção | Regra sobre Privacidade | 🟡 | Revalidar comportamento e evidência funcional. |
-| 205 | Módulo | Critérios Finais de Conclusão | 🟡 | Revalidar comportamento e evidência funcional. |
-| 206 | Módulo | Final Builder Instruction | 🟡 | Revalidar comportamento e evidência funcional. |
-| 207 | Seção | Ordem Oficial de Construção | 🟡 | Revalidar comportamento e evidência funcional. |
-| 208 | Seção | Regra das 16 Imagens — Final | 🟡 | Revalidar comportamento e evidência funcional. |
-| 209 | Seção | Visão Final | 🟡 | Revalidar comportamento e evidência funcional. |
-| 210 | Seção | Princípio Final | 🟡 | Revalidar comportamento e evidência funcional. |
+| 001 | Seção | Regra Principal | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 002 | Seção | Identidade do Produto | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 003 | Seção | Visão | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 004 | Seção | Princípios do Projeto | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 005 | Módulo | Arquitetura Geral | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 006 | Módulo | Módulos Principais | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 007 | Módulo | Ninja Core | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 008 | Módulo | Login / Entrada | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 009 | Módulo | Cadastro | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 010 | Módulo | Recuperação de Senha | 🔴 | Envio do e-mail existe (`auth.tsx` → `resetPasswordForEmail`), mas NÃO existe tela para definir a nova senha (nenhum `updateUser({password})`). Fluxo incompleto. |
+| 011 | Módulo | Onboarding | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 012 | Módulo | Permissões | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 013 | Módulo | Command Center | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 014 | Módulo | Gráficos | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 015 | Módulo | Funil | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 016 | Módulo | Ninja Commerce | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 017 | Módulo | Infoproduct Platform | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 018 | Módulo | Ninja Checkout | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 019 | Módulo | Ninja Pay | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 020 | Módulo | Ninja Trust | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 021 | Módulo | Ninja Members | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 022 | Módulo | Ninja Affiliates | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 023 | Módulo | Ninja Track | 🟢 | `ninja-track-engine/ingest/session/contract.test.ts` passaram (vitest 2026-10-06: 83 arquivos/319 testes). |
+| 024 | Módulo | UTM Tracking | 🟢 | Captura UTM coberta por `ninja-tracking-contract.test.ts` e `ninja-track-ingest.test.ts` (passaram). |
+| 025 | Módulo | Pixels | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 026 | Módulo | Ninja Data | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 027 | Módulo | Ninja Attribution | 🟢 | `ninja-attribution-engine/pipeline(.e2e).test.ts` passaram; pipeline interno, sem provedor externo. |
+| 028 | Módulo | Campanhas | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 029 | Módulo | Integrações de Ads | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 030 | Módulo | Ninja Profit | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 031 | Módulo | Ninja CRM | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 032 | Módulo | Ninja Funnels | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 033 | Módulo | Ninja Automation | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 034 | Módulo | Alertas | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 035 | Módulo | Ninja Score | 🟢 | `ninja-score.test.ts` passou; cálculo interno determinístico. |
+| 036 | Módulo | Ninja Intelligence | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 037 | Módulo | Ninja AI | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 038 | Módulo | Ninja Autopilot | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 039 | Módulo | Ninja Market Radar | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 040 | Módulo | Product Radar | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 041 | Módulo | Opportunity Engine | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 042 | Módulo | Ninja Global Globe | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 043 | Módulo | País Selecionado | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 044 | Módulo | Comparação de Mercados | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 045 | Módulo | Ninja Distribution | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 046 | Módulo | Automação Social | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 047 | Módulo | Ninja Agent | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 048 | Módulo | API | 🟢 | `/api/v1/$` + `ninja-public-api*.test.ts`, `stage10-ninja-api.test.ts`, `ninja-api-route-map.test.ts` passaram. |
+| 049 | Módulo | Webhooks | 🟢 | `supabase/functions/payment-webhook/security.test.ts` + `payment-order-reconciliation.test.ts` passaram (assinatura/idempotência). |
+| 050 | Módulo | Ninja Infra | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 051 | Módulo | Ninja Host | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 052 | Módulo | Ninja Shield | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 053 | Módulo | Ninja Fraud | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 054 | Módulo | Auditoria | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 055 | Módulo | Banco de Dados | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 056 | Módulo | Relacionamentos | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 057 | Módulo | Idempotência | 🟢 | `ninja-api-idempotency.test.ts` passou; RPC de estoque checa `already_committed`. |
+| 058 | Módulo | Integração Sync | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 059 | Módulo | Relatórios | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 060 | Módulo | Dashboard Financeiro | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 061 | Módulo | Experimentos | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 062 | Módulo | Sistema de Notificações | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 063 | Módulo | 16 Imagens do Projeto | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 064 | Módulo | Regra para Recebimento das 16 Imagens | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 065 | Módulo | Asset Map | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 066 | Módulo | Animação das 16 Imagens | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 067 | Módulo | Landing Page | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 068 | Módulo | Design System | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 069 | Módulo | Tipografia | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 070 | Módulo | Estética | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 071 | Módulo | Sidebar | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 072 | Módulo | Mobile Navigation | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 073 | Módulo | Microinterações | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 074 | Módulo | Responsividade | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 075 | Módulo | Accessibility | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 076 | Módulo | Performance | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 077 | Módulo | Error Handling | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 078 | Módulo | Validação | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 079 | Módulo | Observabilidade | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 080 | Módulo | Privacidade | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 081 | Módulo | I18N | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 082 | Módulo | PWA | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 083 | Módulo | Ninja System | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 084 | Módulo | Billing da Plataforma | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 085 | Módulo | Rate Limiting | 🟢 | `ninja-api-rate-limit.test.ts` (18 casos) passou. |
+| 086 | Módulo | Segredos | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 087 | Módulo | Backups | 🔴 | Nenhum backup + restauração observado. |
+| 088 | Módulo | Migration / Portabilidade | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 089 | Módulo | GitHub | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 090 | Módulo | Ambientes | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 091 | Módulo | Testes | 🟢 | Suíte real executada: 83 arquivos, 319 testes, 0 falhas (vitest, 2026-10-06 20:44 UTC). |
+| 092 | Módulo | Teste de Tracking | 🟢 | Testes de tracking (`ninja-track-*`, `ninja-tracking-contract`) passaram. |
+| 093 | Módulo | Teste de Compra | 🔴 | Sem compra real/sandbox ponta a ponta com provedor (sem credenciais Stripe/Mercado Pago de teste). |
+| 094 | Módulo | Teste de Webhook | 🟢 | `payment-webhook/security.test.ts` passou (validação de assinatura). |
+| 095 | Módulo | Teste de Segurança | 🟢 | `stage11-security.test.ts`, `ninja-security-policy.test.ts`, `ninja-request-security.test.ts` passaram. |
+| 096 | Módulo | Teste Responsivo | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 097 | Módulo | Teste de Performance | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 098 | Módulo | Estados de UI | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 099 | Módulo | Sistema de Busca | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 100 | Módulo | Command Palette | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 101 | Módulo | Ninja Intelligence Sources | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 102 | Módulo | Demo Mode | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 103 | Módulo | Data Quality | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 104 | Módulo | Data Freshness | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 105 | Módulo | Integration Center | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 106 | Módulo | E-commerce | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 107 | Módulo | Dropshipping | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 108 | Módulo | Global Intelligence | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 109 | Módulo | Seasonality | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 110 | Módulo | Ninja Opportunity Engine | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 111 | Módulo | AI Guardrails | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 112 | Módulo | Human Confirmation | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 113 | Módulo | Extensão | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 114 | Módulo | Distribution Queue | 🟡 | Código/adapters existem; falta conexão OAuth/credencial real e execução externa observada. |
+| 115 | Módulo | Duplicate Prevention | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 116 | Módulo | Rate Limit / Backoff | 🟢 | `ninja-api-rate-limit.test.ts` passou. |
+| 117 | Módulo | Sistema de Filas | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 118 | Módulo | Cron / Schedule | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 119 | Módulo | Data Retention | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 120 | Módulo | Cleanup | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 121 | Módulo | SEO | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 122 | Módulo | Páginas Públicas | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 123 | Módulo | Páginas App | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 124 | Módulo | Error Pages | 🟢 | `__root.tsx` define `notFoundComponent` e `errorComponent`. |
+| 125 | Módulo | Empty States | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 126 | Módulo | Loading | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 127 | Módulo | Toasts | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 128 | Módulo | Modais | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 129 | Módulo | Tabelas | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 130 | Módulo | Filtros | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 131 | Módulo | Dashboard Personalizável | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 132 | Módulo | Widgets | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 133 | Módulo | Search / Filter State | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 134 | Módulo | Cache | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 135 | Módulo | Paginação | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 136 | Módulo | Database Indexes | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 137 | Módulo | Multi-tenancy | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 138 | Módulo | Authorization | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 139 | Módulo | Security Headers | 🟢 | Cabeçalhos CSP/segurança definidos em `src/server.ts`; coberto por `stage11-security.test.ts`. |
+| 140 | Módulo | CORS | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 141 | Módulo | API Security | 🟢 | Política de chave/escopo: `ninja-api-key-policy.test.ts`, `ninja-api-audit.server.test.ts` passaram. |
+| 142 | Módulo | Webhook Security | 🟢 | Verificação de assinatura sobre corpo bruto testada em `payment-webhook/security.test.ts`. |
+| 143 | Módulo | Payment Security | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 144 | Módulo | Legal | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 145 | Módulo | Disclosures | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 146 | Módulo | Transparência | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 147 | Módulo | Globalization | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 148 | Módulo | Timezone | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 149 | Módulo | Currency | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 150 | Módulo | Tax | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 151 | Módulo | Shipping | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 152 | Módulo | Customer Support | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 153 | Módulo | Knowledge Base | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 154 | Módulo | Ninja AI Knowledge | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 155 | Módulo | Prompt Safety | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 156 | Módulo | Tool Permissions | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 157 | Módulo | Audit AI | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 158 | Módulo | AI Cost Control | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 159 | Módulo | Feature Flags | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 160 | Módulo | Rollback | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 161 | Módulo | Deployment | 🔴 | Vercel: `BUILD_FAILED / Resource provisioning failed` em 3 tentativas; build local Vercel OK → provável infraestrutura. |
+| 162 | Módulo | Release Checklist | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 163 | Módulo | TypeScript | 🟢 | `bunx tsgo --noEmit` 0 erros observado na rodada C16 Release Repair (2026-10-06). |
+| 164 | Módulo | Componentes | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 165 | Módulo | Padrão Visual | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 166 | Seção | Restrição Crítica | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 167 | Seção | Regra de Teste | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 168 | Seção | Regra de Consistência | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 169 | Seção | Logs | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 170 | Seção/Fase | Fase 1 — Foundation | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 171 | Seção/Fase | Fase 2 — Core | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 172 | Seção/Fase | Fase 3 — Commerce | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 173 | Seção/Fase | Fase 4 — Tracking | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 174 | Seção/Fase | Fase 5 — Campaigns | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 175 | Seção/Fase | Fase 6 — Analytics | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 176 | Seção/Fase | Fase 7 — Growth | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 177 | Seção/Fase | Fase 8 — Intelligence | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 178 | Seção/Fase | Fase 9 — Market Radar | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 179 | Seção/Fase | Fase 10 — Global Globe | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 180 | Seção/Fase | Fase 11 — Ninja Agent | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 181 | Seção/Fase | Fase 12 — Infrastructure | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 182 | Seção/Fase | Fase 13 — Security | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 183 | Seção/Fase | Fase 14 — Globalization | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 184 | Seção/Fase | Fase 15 — Polish | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 185 | Seção/Fase | Fase 16 — Production | 🔴 | Depende de 087, 093, 161 e E2E real. |
+| 186 | Seção/Fase | Integração e roteiro das 16 fases | 🟡 | Fase depende dos itens do bloco; ainda há itens 🟡/🔴. |
+| 187 | Seção | Regra de Desenvolvimento Incremental | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 188 | Seção | Debug Mode | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 189 | Seção | Bug Safety | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 190 | Módulo | Database Migration Safety | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 191 | Módulo | API Versioning | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 192 | Módulo | Documentação | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 193 | Módulo | Assets Documentation | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 194 | Módulo | Design Documentation | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 195 | Módulo | Product Documentation | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 196 | Seção | User Experience | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 197 | Seção | No Dead Ends | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 198 | Seção | Premium Experience | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 199 | Seção | Mobile Experience | 🟡 | Falta evidência visual/E2E autenticada (prints, viewport mobile, a11y). |
+| 200 | Seção | Critical Implementation Rules | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 201 | Seção | Regra sobre Dados | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 202 | Seção | Regra sobre Automação | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 203 | Seção | Regra sobre Segurança Bancária | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 204 | Seção | Regra sobre Privacidade | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 205 | Módulo | Critérios Finais de Conclusão | 🔴 | Critérios finais exigem 210/210 🟢; não atingido. |
+| 206 | Módulo | Final Builder Instruction | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 207 | Seção | Ordem Oficial de Construção | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 208 | Seção | Regra das 16 Imagens — Final | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 209 | Seção | Visão Final | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
+| 210 | Seção | Princípio Final | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 
 ## Resumo automático da fonte
 
@@ -223,3 +223,10 @@
 - Números ainda sem nome literal recuperado: **0/210** (os números 170–186 foram reconciliados com o roteiro de fases).
 - As fases 170–186 foram preenchidas com a nomenclatura do roteiro de fases; demais nomes vêm do HTML arquivado.
 - **READY_TO_LAUNCH: 🔴 BLOQUEADO** até obter evidência 🟢 para todos os itens e blocos C1–C16.
+
+
+## Auditoria final C16 — 2026-10-06
+
+- Contagem: **🟢 18 · 🟡 186 · 🔴 6** de 210.
+- 🟢 só onde há código + teste executado nesta auditoria (vitest 83/319 aprovados) ou checagem observada.
+- **READY_TO_LAUNCH: 🔴 BLOQUEADO.**
