@@ -39,6 +39,19 @@ jobs:
           rm "backup/ninja-promax-$stamp.dump"
           sha256sum backup/*.enc > backup/SHA256SUMS
 
+      - name: Verify checksum and dump readability
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          cd backup
+          sha256sum --check SHA256SUMS
+          encrypted=$(find . -maxdepth 1 -name "*.dump.enc" -type f | head -n 1)
+          test -n "$encrypted"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in "$encrypted" -out restore-check.dump -pass env:BACKUP_ENCRYPTION_KEY
+          pg_restore --list restore-check.dump > restore-check.txt
+          test -s restore-check.txt
+          rm -f restore-check.dump restore-check.txt
+
       - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:
