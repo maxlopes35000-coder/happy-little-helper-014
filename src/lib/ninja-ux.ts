@@ -67,7 +67,11 @@ export function useDashboardLayout(ids: string[]) {
     const target = index + direction;
     if (index < 0 || target < 0 || target >= layout.length) return;
     const next = layout.slice();
-    [next[index], next[target]] = [next[target], next[index]];
+    const current = next[index];
+    const destination = next[target];
+    if (!current || !destination) return;
+    next[index] = destination;
+    next[target] = current;
     update(next);
   }, [layout, update]);
 
