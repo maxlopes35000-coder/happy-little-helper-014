@@ -1,227 +1,225 @@
 # NINJA PROMAX — C16 CROSS-CHECK DOS 210 ITENS
 
-Fonte: Master Blueprint em `public/uploads/Ninja_PROMAX_Prompt_Final_Completo_Parte_A_Parte_B_.html`, `docs/C1_C16_MASTER_ROADMAP_CORRIGIDO.md`, `docs/REFORMA.md` e `PROGRESS.md`.
+**Fontes:** Master Blueprint arquivado em `public/uploads/Ninja_PROMAX_Prompt_Final_Completo_Parte_A_Parte_B_.html`, `docs/REFORMA_COMPLETA.md`, `docs/C1_C16_MASTER_ROADMAP_CORRIGIDO.md` e `PROGRESS.md`.
 
-**Regra de lançamento:** nenhum item vira 🟢 por existir arquivo/rota/UI. O selo `READY_TO_LAUNCH` só pode ser emitido quando C1–C16 e os 210 itens tiverem evidência 🟢.
+**Regra:** o índice reserva 210 posições, mas só copia nomenclatura quando encontrada literalmente no HTML arquivado. Para qualquer número ausente, a linha é explicitamente bloqueada para reconciliação com o PDF master; não inventa nome nem marca conclusão por aparência.
 
-| # | Tipo | Item | Status | Evidência |
+| # | Tipo | Item conforme fonte arquivada | Status | Evidência exigida |
 |---:|---|---|---|---|
-| 001 | Seção | Regra Principal | 🟡 | Revalidação final obrigatória. |
-| 002 | Seção | Identidade do Produto | 🟡 | Revalidação final obrigatória. |
-| 003 | Seção | Visão | 🟡 | Revalidação final obrigatória. |
-| 004 | Seção | Princípios do Projeto | 🟡 | Revalidação final obrigatória. |
-| 005 | Módulo | Arquitetura Geral | 🟡 | Revalidação final obrigatória. |
-| 006 | Módulo | Módulos Principais | 🟡 | Revalidação final obrigatória. |
-| 007 | Módulo | Ninja Core | 🟡 | Revalidação final obrigatória. |
-| 008 | Módulo | Login / Entrada | 🟡 | Revalidação final obrigatória. |
-| 009 | Módulo | Cadastro | 🟡 | Revalidação final obrigatória. |
-| 010 | Módulo | Recuperação de Senha | 🟡 | Revalidação final obrigatória. |
-| 011 | Módulo | Onboarding | 🟡 | Revalidação final obrigatória. |
-| 012 | Módulo | Permissões | 🟡 | Revalidação final obrigatória. |
-| 013 | Módulo | Command Center | 🟡 | Revalidação final obrigatória. |
-| 014 | Módulo | Gráficos | 🟡 | Revalidação final obrigatória. |
-| 015 | Módulo | Funil | 🟡 | Revalidação final obrigatória. |
-| 016 | Módulo | Ninja Commerce | 🟡 | Revalidação final obrigatória. |
-| 017 | Módulo | Infoproduct Platform | 🟡 | Revalidação final obrigatória. |
-| 018 | Módulo | Ninja Checkout | 🟡 | Revalidação final obrigatória. |
-| 019 | Módulo | Ninja Pay | 🟡 | Revalidação final obrigatória. |
-| 020 | Módulo | Ninja Trust | 🟡 | Revalidação final obrigatória. |
-| 021 | Módulo | Ninja Members | 🟡 | Revalidação final obrigatória. |
-| 022 | Módulo | Ninja Affiliates | 🟡 | Revalidação final obrigatória. |
-| 023 | Módulo | Ninja Track | 🟡 | Revalidação final obrigatória. |
-| 024 | Módulo | UTM Tracking | 🟡 | Revalidação final obrigatória. |
-| 025 | Módulo | Pixels | 🟡 | Revalidação final obrigatória. |
-| 026 | Módulo | Ninja Data | 🟡 | Revalidação final obrigatória. |
-| 027 | Módulo | Ninja Attribution | 🟡 | Revalidação final obrigatória. |
-| 028 | Módulo | Campanhas | 🟡 | Revalidação final obrigatória. |
-| 029 | Módulo | Integrações de Ads | 🟡 | Revalidação final obrigatória. |
-| 030 | Módulo | Ninja Profit | 🟡 | Revalidação final obrigatória. |
-| 031 | Módulo | Ninja CRM | 🟡 | Revalidação final obrigatória. |
-| 032 | Módulo | Ninja Funnels | 🟡 | Revalidação final obrigatória. |
-| 033 | Módulo | Ninja Automation | 🟡 | Revalidação final obrigatória. |
-| 034 | Módulo | Alertas | 🟡 | Revalidação final obrigatória. |
-| 035 | Módulo | Ninja Score | 🟡 | Revalidação final obrigatória. |
-| 036 | Módulo | Ninja Intelligence | 🟡 | Revalidação final obrigatória. |
-| 037 | Módulo | Ninja AI | 🟡 | Revalidação final obrigatória. |
-| 038 | Módulo | Ninja Autopilot | 🟡 | Revalidação final obrigatória. |
-| 039 | Módulo | Ninja Market Radar | 🟡 | Revalidação final obrigatória. |
-| 040 | Módulo | Product Radar | 🟡 | Revalidação final obrigatória. |
-| 041 | Módulo | Opportunity Engine | 🟡 | Revalidação final obrigatória. |
-| 042 | Módulo | Ninja Global Globe | 🟡 | Revalidação final obrigatória. |
-| 043 | Módulo | País Selecionado | 🟡 | Revalidação final obrigatória. |
-| 044 | Módulo | Comparação de Mercados | 🟡 | Revalidação final obrigatória. |
-| 045 | Módulo | Ninja Distribution | 🟡 | Revalidação final obrigatória. |
-| 046 | Módulo | Automação Social | 🟡 | Revalidação final obrigatória. |
-| 047 | Módulo | Ninja Agent | 🟡 | Revalidação final obrigatória. |
-| 048 | Módulo | API | 🟡 | Revalidação final obrigatória. |
-| 049 | Módulo | Webhooks | 🟡 | Revalidação final obrigatória. |
-| 050 | Módulo | Ninja Infra | 🟡 | Revalidação final obrigatória. |
-| 051 | Módulo | Ninja Host | 🟡 | Revalidação final obrigatória. |
-| 052 | Módulo | Ninja Shield | 🟡 | Revalidação final obrigatória. |
-| 053 | Módulo | Ninja Fraud | 🟡 | Revalidação final obrigatória. |
-| 054 | Módulo | Auditoria | 🟡 | Revalidação final obrigatória. |
-| 055 | Módulo | Banco de Dados | 🟡 | Revalidação final obrigatória. |
-| 056 | Módulo | Relacionamentos | 🟡 | Revalidação final obrigatória. |
-| 057 | Módulo | Idempotência | 🟡 | Revalidação final obrigatória. |
-| 058 | Módulo | Integração Sync | 🟡 | Revalidação final obrigatória. |
-| 059 | Módulo | Relatórios | 🟡 | Revalidação final obrigatória. |
-| 060 | Módulo | Dashboard Financeiro | 🟡 | Revalidação final obrigatória. |
-| 061 | Módulo | Experimentos | 🟡 | Revalidação final obrigatória. |
-| 062 | Módulo | Sistema de Notificações | 🟡 | Revalidação final obrigatória. |
-| 063 | Módulo | 16 Imagens do Projeto | 🟡 | Revalidação final obrigatória. |
-| 064 | Módulo | Regra para Recebimento das 16 Imagens | 🟡 | Revalidação final obrigatória. |
-| 065 | Módulo | Asset Map | 🟡 | Revalidação final obrigatória. |
-| 066 | Módulo | Animação das 16 Imagens | 🟡 | Revalidação final obrigatória. |
-| 067 | Módulo | Landing Page | 🟡 | Revalidação final obrigatória. |
-| 068 | Módulo | Design System | 🟡 | Revalidação final obrigatória. |
-| 069 | Módulo | Tipografia | 🟡 | Revalidação final obrigatória. |
-| 070 | Módulo | Estética | 🟡 | Revalidação final obrigatória. |
-| 071 | Módulo | Sidebar | 🟡 | Revalidação final obrigatória. |
-| 072 | Módulo | Mobile Navigation | 🟡 | Revalidação final obrigatória. |
-| 073 | Módulo | Microinterações | 🟡 | Revalidação final obrigatória. |
-| 074 | Módulo | Responsividade | 🟡 | Revalidação final obrigatória. |
-| 075 | Módulo | Accessibility | 🟡 | Revalidação final obrigatória. |
-| 076 | Módulo | Performance | 🟡 | Revalidação final obrigatória. |
-| 077 | Módulo | Error Handling | 🟡 | Revalidação final obrigatória. |
-| 078 | Módulo | Validação | 🟡 | Revalidação final obrigatória. |
-| 079 | Módulo | Observabilidade | 🟡 | Revalidação final obrigatória. |
-| 080 | Módulo | Privacidade | 🟡 | Revalidação final obrigatória. |
-| 081 | Módulo | I18N | 🟡 | Revalidação final obrigatória. |
-| 082 | Módulo | PWA | 🟡 | Revalidação final obrigatória. |
-| 083 | Módulo | Ninja System | 🟡 | Revalidação final obrigatória. |
-| 084 | Módulo | Billing da Plataforma | 🟡 | Revalidação final obrigatória. |
-| 085 | Módulo | Rate Limiting | 🟡 | Revalidação final obrigatória. |
-| 086 | Módulo | Segredos | 🟡 | Revalidação final obrigatória. |
-| 087 | Módulo | Backups | 🟡 | Revalidação final obrigatória. |
-| 088 | Módulo | Migration / Portabilidade | 🟡 | Revalidação final obrigatória. |
-| 089 | Módulo | GitHub | 🟡 | Revalidação final obrigatória. |
-| 090 | Módulo | Ambientes | 🟡 | Revalidação final obrigatória. |
-| 091 | Módulo | Testes | 🟡 | Revalidação final obrigatória. |
-| 092 | Módulo | Teste de Tracking | 🟡 | Revalidação final obrigatória. |
-| 093 | Módulo | Teste de Compra | 🟡 | Revalidação final obrigatória. |
-| 094 | Módulo | Teste de Webhook | 🟡 | Revalidação final obrigatória. |
-| 095 | Módulo | Teste de Segurança | 🟡 | Revalidação final obrigatória. |
-| 096 | Módulo | Teste Responsivo | 🟡 | Revalidação final obrigatória. |
-| 097 | Módulo | Teste de Performance | 🟡 | Revalidação final obrigatória. |
-| 098 | Módulo | Estados de UI | 🟡 | Revalidação final obrigatória. |
-| 099 | Módulo | Sistema de Busca | 🟡 | Revalidação final obrigatória. |
-| 100 | Módulo | Command Palette | 🟡 | Revalidação final obrigatória. |
-| 101 | Módulo | Ninja Intelligence Sources | 🟡 | Revalidação final obrigatória. |
-| 102 | Módulo | Demo Mode | 🟡 | Revalidação final obrigatória. |
-| 103 | Módulo | Data Quality | 🟡 | Revalidação final obrigatória. |
-| 104 | Módulo | Data Freshness | 🟡 | Revalidação final obrigatória. |
-| 105 | Módulo | Integration Center | 🟡 | Revalidação final obrigatória. |
-| 106 | Módulo | E-commerce | 🟡 | Revalidação final obrigatória. |
-| 107 | Módulo | Dropshipping | 🟡 | Revalidação final obrigatória. |
-| 108 | Módulo | Global Intelligence | 🟡 | Revalidação final obrigatória. |
-| 109 | Módulo | Seasonality | 🟡 | Revalidação final obrigatória. |
-| 110 | Módulo | Ninja Opportunity Engine | 🟡 | Revalidação final obrigatória. |
-| 111 | Módulo | AI Guardrails | 🟡 | Revalidação final obrigatória. |
-| 112 | Módulo | Human Confirmation | 🟡 | Revalidação final obrigatória. |
-| 113 | Módulo | Extensão | 🟡 | Revalidação final obrigatória. |
-| 114 | Módulo | Distribution Queue | 🟡 | Revalidação final obrigatória. |
-| 115 | Módulo | Duplicate Prevention | 🟡 | Revalidação final obrigatória. |
-| 116 | Módulo | Rate Limit / Backoff | 🟡 | Revalidação final obrigatória. |
-| 117 | Módulo | Sistema de Filas | 🟡 | Revalidação final obrigatória. |
-| 118 | Módulo | Cron / Schedule | 🟡 | Revalidação final obrigatória. |
-| 119 | Módulo | Data Retention | 🟡 | Revalidação final obrigatória. |
-| 120 | Módulo | Cleanup | 🟡 | Revalidação final obrigatória. |
-| 121 | Módulo | SEO | 🟡 | Revalidação final obrigatória. |
-| 122 | Módulo | Páginas Públicas | 🟡 | Revalidação final obrigatória. |
-| 123 | Módulo | Páginas App | 🟡 | Revalidação final obrigatória. |
-| 124 | Módulo | Error Pages | 🟡 | Revalidação final obrigatória. |
-| 125 | Módulo | Empty States | 🟡 | Revalidação final obrigatória. |
-| 126 | Módulo | Loading | 🟡 | Revalidação final obrigatória. |
-| 127 | Módulo | Toasts | 🟡 | Revalidação final obrigatória. |
-| 128 | Módulo | Modais | 🟡 | Revalidação final obrigatória. |
-| 129 | Módulo | Tabelas | 🟡 | Revalidação final obrigatória. |
-| 130 | Módulo | Filtros | 🟡 | Revalidação final obrigatória. |
-| 131 | Módulo | Dashboard Personalizável | 🟡 | Revalidação final obrigatória. |
-| 132 | Módulo | Widgets | 🟡 | Revalidação final obrigatória. |
-| 133 | Módulo | Search / Filter State | 🟡 | Revalidação final obrigatória. |
-| 134 | Módulo | Cache | 🟡 | Revalidação final obrigatória. |
-| 135 | Módulo | Paginação | 🟡 | Revalidação final obrigatória. |
-| 136 | Módulo | Database Indexes | 🟡 | Revalidação final obrigatória. |
-| 137 | Módulo | Multi-tenancy | 🟡 | Revalidação final obrigatória. |
-| 138 | Módulo | Authorization | 🟡 | Revalidação final obrigatória. |
-| 139 | Módulo | Security Headers | 🟡 | Revalidação final obrigatória. |
-| 140 | Módulo | CORS | 🟡 | Revalidação final obrigatória. |
-| 141 | Módulo | API Security | 🟡 | Revalidação final obrigatória. |
-| 142 | Módulo | Webhook Security | 🟡 | Revalidação final obrigatória. |
-| 143 | Módulo | Payment Security | 🟡 | Revalidação final obrigatória. |
-| 144 | Módulo | Legal | 🟡 | Revalidação final obrigatória. |
-| 145 | Módulo | Disclosures | 🟡 | Revalidação final obrigatória. |
-| 146 | Módulo | Transparência | 🟡 | Revalidação final obrigatória. |
-| 147 | Módulo | Globalization | 🟡 | Revalidação final obrigatória. |
-| 148 | Módulo | Timezone | 🟡 | Revalidação final obrigatória. |
-| 149 | Módulo | Currency | 🟡 | Revalidação final obrigatória. |
-| 150 | Módulo | Tax | 🟡 | Revalidação final obrigatória. |
-| 151 | Módulo | Shipping | 🟡 | Revalidação final obrigatória. |
-| 152 | Módulo | Customer Support | 🟡 | Revalidação final obrigatória. |
-| 153 | Módulo | Knowledge Base | 🟡 | Revalidação final obrigatória. |
-| 154 | Módulo | Ninja AI Knowledge | 🟡 | Revalidação final obrigatória. |
-| 155 | Módulo | Prompt Safety | 🟡 | Revalidação final obrigatória. |
-| 156 | Módulo | Tool Permissions | 🟡 | Revalidação final obrigatória. |
-| 157 | Módulo | Audit AI | 🟡 | Revalidação final obrigatória. |
-| 158 | Módulo | AI Cost Control | 🟡 | Revalidação final obrigatória. |
-| 159 | Módulo | Feature Flags | 🟡 | Revalidação final obrigatória. |
-| 160 | Módulo | Rollback | 🟡 | Revalidação final obrigatória. |
-| 161 | Módulo | Deployment | 🟡 | Revalidação final obrigatória. |
-| 162 | Módulo | Release Checklist | 🟡 | Revalidação final obrigatória. |
-| 163 | Módulo | TypeScript | 🟡 | Revalidação final obrigatória. |
-| 164 | Módulo | Componentes | 🟡 | Revalidação final obrigatória. |
-| 165 | Módulo | Padrão Visual | 🟡 | Revalidação final obrigatória. |
-| 166 | Seção | Restrição Crítica | 🟡 | Revalidação final obrigatória. |
-| 167 | Seção | Regra de Teste | 🟡 | Revalidação final obrigatória. |
-| 168 | Seção | Regra de Consistência | 🟡 | Revalidação final obrigatória. |
-| 169 | Seção | Logs | 🟡 | Revalidação final obrigatória. |
-| 170 | Fase | Fase 1 — Foundation | 🟡 | Revalidação final obrigatória. |
-| 171 | Fase | Fase 2 — Core | 🟡 | Revalidação final obrigatória. |
-| 172 | Fase | Fase 3 — Commerce | 🟡 | Revalidação final obrigatória. |
-| 173 | Fase | Fase 4 — Tracking | 🟡 | Revalidação final obrigatória. |
-| 174 | Fase | Fase 5 — Campaigns | 🟡 | Revalidação final obrigatória. |
-| 175 | Fase | Fase 6 — Analytics | 🟡 | Revalidação final obrigatória. |
-| 176 | Fase | Fase 7 — Growth | 🟡 | Revalidação final obrigatória. |
-| 177 | Fase | Fase 8 — Intelligence | 🟡 | Revalidação final obrigatória. |
-| 178 | Fase | Fase 9 — Market Radar | 🟡 | Revalidação final obrigatória. |
-| 179 | Fase | Fase 10 — Global Globe | 🟡 | Revalidação final obrigatória. |
-| 180 | Fase | Fase 11 — Ninja Agent | 🟡 | Revalidação final obrigatória. |
-| 181 | Fase | Fase 12 — Infrastructure | 🟡 | Revalidação final obrigatória. |
-| 182 | Fase | Fase 13 — Security | 🟡 | Revalidação final obrigatória. |
-| 183 | Fase | Fase 14 — Globalization | 🟡 | Revalidação final obrigatória. |
-| 184 | Fase | Fase 15 — Polish | 🟡 | Revalidação final obrigatória. |
-| 185 | Fase | Fase 16 — Production | 🟡 | Revalidação final obrigatória. |
-| 186 | Fase | Roteiro/integração das fases | 🟡 | Revalidação final obrigatória. |
-| 187 | Seção | Regra de Desenvolvimento Incremental | 🟡 | Revalidação final obrigatória. |
-| 188 | Seção | Debug Mode | 🟡 | Revalidação final obrigatória. |
-| 189 | Seção | Bug Safety | 🟡 | Revalidação final obrigatória. |
-| 190 | Módulo | Database Migration Safety | 🟡 | Revalidação final obrigatória. |
-| 191 | Módulo | API Versioning | 🟡 | Revalidação final obrigatória. |
-| 192 | Módulo | Documentação | 🟡 | Revalidação final obrigatória. |
-| 193 | Módulo | Assets Documentation | 🟡 | Revalidação final obrigatória. |
-| 194 | Módulo | Design Documentation | 🟡 | Revalidação final obrigatória. |
-| 195 | Módulo | Product Documentation | 🟡 | Revalidação final obrigatória. |
-| 196 | Seção | User Experience | 🟡 | Revalidação final obrigatória. |
-| 197 | Seção | No Dead Ends | 🟡 | Revalidação final obrigatória. |
-| 198 | Seção | Premium Experience | 🟡 | Revalidação final obrigatória. |
-| 199 | Seção | Mobile Experience | 🟡 | Revalidação final obrigatória. |
-| 200 | Seção | Critical Implementation Rules | 🟡 | Revalidação final obrigatória. |
-| 201 | Seção | Regra sobre Dados | 🟡 | Revalidação final obrigatória. |
-| 202 | Seção | Regra sobre Automação | 🟡 | Revalidação final obrigatória. |
-| 203 | Seção | Regra sobre Segurança Bancária | 🟡 | Revalidação final obrigatória. |
-| 204 | Seção | Regra sobre Privacidade | 🟡 | Revalidação final obrigatória. |
-| 205 | Módulo | Critérios Finais de Conclusão | 🟡 | Revalidação final obrigatória. |
-| 206 | Módulo | Final Builder Instruction | 🟡 | Revalidação final obrigatória. |
-| 207 | Seção | Ordem Oficial de Construção | 🟡 | Revalidação final obrigatória. |
-| 208 | Seção | Regra das 16 Imagens — Final | 🟡 | Revalidação final obrigatória. |
-| 209 | Seção | Visão Final | 🟡 | Revalidação final obrigatória. |
-| 210 | Seção | Princípio Final | 🟡 | Revalidação final obrigatória. |
+| 001 | Seção | Regra Principal | 🟡 | Revalidar comportamento e evidência funcional. |
+| 002 | Seção | Identidade do Produto | 🟡 | Revalidar comportamento e evidência funcional. |
+| 003 | Seção | Visão | 🟡 | Revalidar comportamento e evidência funcional. |
+| 004 | Seção | Princípios do Projeto | 🟡 | Revalidar comportamento e evidência funcional. |
+| 005 | Módulo | Arquitetura Geral | 🟡 | Revalidar comportamento e evidência funcional. |
+| 006 | Módulo | Módulos Principais | 🟡 | Revalidar comportamento e evidência funcional. |
+| 007 | Módulo | Ninja Core | 🟡 | Revalidar comportamento e evidência funcional. |
+| 008 | Módulo | Login / Entrada | 🟡 | Revalidar comportamento e evidência funcional. |
+| 009 | Módulo | Cadastro | 🟡 | Revalidar comportamento e evidência funcional. |
+| 010 | Módulo | Recuperação de Senha | 🟡 | Revalidar comportamento e evidência funcional. |
+| 011 | Módulo | Onboarding | 🟡 | Revalidar comportamento e evidência funcional. |
+| 012 | Módulo | Permissões | 🟡 | Revalidar comportamento e evidência funcional. |
+| 013 | Módulo | Command Center | 🟡 | Revalidar comportamento e evidência funcional. |
+| 014 | Módulo | Gráficos | 🟡 | Revalidar comportamento e evidência funcional. |
+| 015 | Módulo | Funil | 🟡 | Revalidar comportamento e evidência funcional. |
+| 016 | Módulo | Ninja Commerce | 🟡 | Revalidar comportamento e evidência funcional. |
+| 017 | Módulo | Infoproduct Platform | 🟡 | Revalidar comportamento e evidência funcional. |
+| 018 | Módulo | Ninja Checkout | 🟡 | Revalidar comportamento e evidência funcional. |
+| 019 | Módulo | Ninja Pay | 🟡 | Revalidar comportamento e evidência funcional. |
+| 020 | Módulo | Ninja Trust | 🟡 | Revalidar comportamento e evidência funcional. |
+| 021 | Módulo | Ninja Members | 🟡 | Revalidar comportamento e evidência funcional. |
+| 022 | Módulo | Ninja Affiliates | 🟡 | Revalidar comportamento e evidência funcional. |
+| 023 | Módulo | Ninja Track | 🟡 | Revalidar comportamento e evidência funcional. |
+| 024 | Módulo | UTM Tracking | 🟡 | Revalidar comportamento e evidência funcional. |
+| 025 | Módulo | Pixels | 🟡 | Revalidar comportamento e evidência funcional. |
+| 026 | Módulo | Ninja Data | 🟡 | Revalidar comportamento e evidência funcional. |
+| 027 | Módulo | Ninja Attribution | 🟡 | Revalidar comportamento e evidência funcional. |
+| 028 | Módulo | Campanhas | 🟡 | Revalidar comportamento e evidência funcional. |
+| 029 | Módulo | Integrações de Ads | 🟡 | Revalidar comportamento e evidência funcional. |
+| 030 | Módulo | Ninja Profit | 🟡 | Revalidar comportamento e evidência funcional. |
+| 031 | Módulo | Ninja CRM | 🟡 | Revalidar comportamento e evidência funcional. |
+| 032 | Módulo | Ninja Funnels | 🟡 | Revalidar comportamento e evidência funcional. |
+| 033 | Módulo | Ninja Automation | 🟡 | Revalidar comportamento e evidência funcional. |
+| 034 | Módulo | Alertas | 🟡 | Revalidar comportamento e evidência funcional. |
+| 035 | Módulo | Ninja Score | 🟡 | Revalidar comportamento e evidência funcional. |
+| 036 | Módulo | Ninja Intelligence | 🟡 | Revalidar comportamento e evidência funcional. |
+| 037 | Módulo | Ninja AI | 🟡 | Revalidar comportamento e evidência funcional. |
+| 038 | Módulo | Ninja Autopilot | 🟡 | Revalidar comportamento e evidência funcional. |
+| 039 | Módulo | Ninja Market Radar | 🟡 | Revalidar comportamento e evidência funcional. |
+| 040 | Módulo | Product Radar | 🟡 | Revalidar comportamento e evidência funcional. |
+| 041 | Módulo | Opportunity Engine | 🟡 | Revalidar comportamento e evidência funcional. |
+| 042 | Módulo | Ninja Global Globe | 🟡 | Revalidar comportamento e evidência funcional. |
+| 043 | Módulo | País Selecionado | 🟡 | Revalidar comportamento e evidência funcional. |
+| 044 | Módulo | Comparação de Mercados | 🟡 | Revalidar comportamento e evidência funcional. |
+| 045 | Módulo | Ninja Distribution | 🟡 | Revalidar comportamento e evidência funcional. |
+| 046 | Módulo | Automação Social | 🟡 | Revalidar comportamento e evidência funcional. |
+| 047 | Módulo | Ninja Agent | 🟡 | Revalidar comportamento e evidência funcional. |
+| 048 | Módulo | API | 🟡 | Revalidar comportamento e evidência funcional. |
+| 049 | Módulo | Webhooks | 🟡 | Revalidar comportamento e evidência funcional. |
+| 050 | Módulo | Ninja Infra | 🟡 | Revalidar comportamento e evidência funcional. |
+| 051 | Módulo | Ninja Host | 🟡 | Revalidar comportamento e evidência funcional. |
+| 052 | Módulo | Ninja Shield | 🟡 | Revalidar comportamento e evidência funcional. |
+| 053 | Módulo | Ninja Fraud | 🟡 | Revalidar comportamento e evidência funcional. |
+| 054 | Módulo | Auditoria | 🟡 | Revalidar comportamento e evidência funcional. |
+| 055 | Módulo | Banco de Dados | 🟡 | Revalidar comportamento e evidência funcional. |
+| 056 | Módulo | Relacionamentos | 🟡 | Revalidar comportamento e evidência funcional. |
+| 057 | Módulo | Idempotência | 🟡 | Revalidar comportamento e evidência funcional. |
+| 058 | Módulo | Integração Sync | 🟡 | Revalidar comportamento e evidência funcional. |
+| 059 | Módulo | Relatórios | 🟡 | Revalidar comportamento e evidência funcional. |
+| 060 | Módulo | Dashboard Financeiro | 🟡 | Revalidar comportamento e evidência funcional. |
+| 061 | Módulo | Experimentos | 🟡 | Revalidar comportamento e evidência funcional. |
+| 062 | Módulo | Sistema de Notificações | 🟡 | Revalidar comportamento e evidência funcional. |
+| 063 | Módulo | 16 Imagens do Projeto | 🟡 | Revalidar comportamento e evidência funcional. |
+| 064 | Módulo | Regra para Recebimento das 16 Imagens | 🟡 | Revalidar comportamento e evidência funcional. |
+| 065 | Módulo | Asset Map | 🟡 | Revalidar comportamento e evidência funcional. |
+| 066 | Módulo | Animação das 16 Imagens | 🟡 | Revalidar comportamento e evidência funcional. |
+| 067 | Módulo | Landing Page | 🟡 | Revalidar comportamento e evidência funcional. |
+| 068 | Módulo | Design System | 🟡 | Revalidar comportamento e evidência funcional. |
+| 069 | Módulo | Tipografia | 🟡 | Revalidar comportamento e evidência funcional. |
+| 070 | Módulo | Estética | 🟡 | Revalidar comportamento e evidência funcional. |
+| 071 | Módulo | Sidebar | 🟡 | Revalidar comportamento e evidência funcional. |
+| 072 | Módulo | Mobile Navigation | 🟡 | Revalidar comportamento e evidência funcional. |
+| 073 | Módulo | Microinterações | 🟡 | Revalidar comportamento e evidência funcional. |
+| 074 | Módulo | Responsividade | 🟡 | Revalidar comportamento e evidência funcional. |
+| 075 | Módulo | Accessibility | 🟡 | Revalidar comportamento e evidência funcional. |
+| 076 | Módulo | Performance | 🟡 | Revalidar comportamento e evidência funcional. |
+| 077 | Módulo | Error Handling | 🟡 | Revalidar comportamento e evidência funcional. |
+| 078 | Módulo | Validação | 🟡 | Revalidar comportamento e evidência funcional. |
+| 079 | Módulo | Observabilidade | 🟡 | Revalidar comportamento e evidência funcional. |
+| 080 | Módulo | Privacidade | 🟡 | Revalidar comportamento e evidência funcional. |
+| 081 | Módulo | I18N | 🟡 | Revalidar comportamento e evidência funcional. |
+| 082 | Módulo | PWA | 🟡 | Revalidar comportamento e evidência funcional. |
+| 083 | Módulo | Ninja System | 🟡 | Revalidar comportamento e evidência funcional. |
+| 084 | Módulo | Billing da Plataforma | 🟡 | Revalidar comportamento e evidência funcional. |
+| 085 | Módulo | Rate Limiting | 🟡 | Revalidar comportamento e evidência funcional. |
+| 086 | Módulo | Segredos | 🟡 | Revalidar comportamento e evidência funcional. |
+| 087 | Módulo | Backups | 🟡 | Revalidar comportamento e evidência funcional. |
+| 088 | Módulo | Migration / Portabilidade | 🟡 | Revalidar comportamento e evidência funcional. |
+| 089 | Módulo | GitHub | 🟡 | Revalidar comportamento e evidência funcional. |
+| 090 | Módulo | Ambientes | 🟡 | Revalidar comportamento e evidência funcional. |
+| 091 | Módulo | Testes | 🟡 | Revalidar comportamento e evidência funcional. |
+| 092 | Módulo | Teste de Tracking | 🟡 | Revalidar comportamento e evidência funcional. |
+| 093 | Módulo | Teste de Compra | 🟡 | Revalidar comportamento e evidência funcional. |
+| 094 | Módulo | Teste de Webhook | 🟡 | Revalidar comportamento e evidência funcional. |
+| 095 | Módulo | Teste de Segurança | 🟡 | Revalidar comportamento e evidência funcional. |
+| 096 | Módulo | Teste Responsivo | 🟡 | Revalidar comportamento e evidência funcional. |
+| 097 | Módulo | Teste de Performance | 🟡 | Revalidar comportamento e evidência funcional. |
+| 098 | Módulo | Estados de UI | 🟡 | Revalidar comportamento e evidência funcional. |
+| 099 | Módulo | Sistema de Busca | 🟡 | Revalidar comportamento e evidência funcional. |
+| 100 | Módulo | Command Palette | 🟡 | Revalidar comportamento e evidência funcional. |
+| 101 | Módulo | Ninja Intelligence Sources | 🟡 | Revalidar comportamento e evidência funcional. |
+| 102 | Módulo | Demo Mode | 🟡 | Revalidar comportamento e evidência funcional. |
+| 103 | Módulo | Data Quality | 🟡 | Revalidar comportamento e evidência funcional. |
+| 104 | Módulo | Data Freshness | 🟡 | Revalidar comportamento e evidência funcional. |
+| 105 | Módulo | Integration Center | 🟡 | Revalidar comportamento e evidência funcional. |
+| 106 | Módulo | E-commerce | 🟡 | Revalidar comportamento e evidência funcional. |
+| 107 | Módulo | Dropshipping | 🟡 | Revalidar comportamento e evidência funcional. |
+| 108 | Módulo | Global Intelligence | 🟡 | Revalidar comportamento e evidência funcional. |
+| 109 | Módulo | Seasonality | 🟡 | Revalidar comportamento e evidência funcional. |
+| 110 | Módulo | Ninja Opportunity Engine | 🟡 | Revalidar comportamento e evidência funcional. |
+| 111 | Módulo | AI Guardrails | 🟡 | Revalidar comportamento e evidência funcional. |
+| 112 | Módulo | Human Confirmation | 🟡 | Revalidar comportamento e evidência funcional. |
+| 113 | Módulo | Extensão | 🟡 | Revalidar comportamento e evidência funcional. |
+| 114 | Módulo | Distribution Queue | 🟡 | Revalidar comportamento e evidência funcional. |
+| 115 | Módulo | Duplicate Prevention | 🟡 | Revalidar comportamento e evidência funcional. |
+| 116 | Módulo | Rate Limit / Backoff | 🟡 | Revalidar comportamento e evidência funcional. |
+| 117 | Módulo | Sistema de Filas | 🟡 | Revalidar comportamento e evidência funcional. |
+| 118 | Módulo | Cron / Schedule | 🟡 | Revalidar comportamento e evidência funcional. |
+| 119 | Módulo | Data Retention | 🟡 | Revalidar comportamento e evidência funcional. |
+| 120 | Módulo | Cleanup | 🟡 | Revalidar comportamento e evidência funcional. |
+| 121 | Módulo | SEO | 🟡 | Revalidar comportamento e evidência funcional. |
+| 122 | Módulo | Páginas Públicas | 🟡 | Revalidar comportamento e evidência funcional. |
+| 123 | Módulo | Páginas App | 🟡 | Revalidar comportamento e evidência funcional. |
+| 124 | Módulo | Error Pages | 🟡 | Revalidar comportamento e evidência funcional. |
+| 125 | Módulo | Empty States | 🟡 | Revalidar comportamento e evidência funcional. |
+| 126 | Módulo | Loading | 🟡 | Revalidar comportamento e evidência funcional. |
+| 127 | Módulo | Toasts | 🟡 | Revalidar comportamento e evidência funcional. |
+| 128 | Módulo | Modais | 🟡 | Revalidar comportamento e evidência funcional. |
+| 129 | Módulo | Tabelas | 🟡 | Revalidar comportamento e evidência funcional. |
+| 130 | Módulo | Filtros | 🟡 | Revalidar comportamento e evidência funcional. |
+| 131 | Módulo | Dashboard Personalizável | 🟡 | Revalidar comportamento e evidência funcional. |
+| 132 | Módulo | Widgets | 🟡 | Revalidar comportamento e evidência funcional. |
+| 133 | Módulo | Search / Filter State | 🟡 | Revalidar comportamento e evidência funcional. |
+| 134 | Módulo | Cache | 🟡 | Revalidar comportamento e evidência funcional. |
+| 135 | Módulo | Paginação | 🟡 | Revalidar comportamento e evidência funcional. |
+| 136 | Módulo | Database Indexes | 🟡 | Revalidar comportamento e evidência funcional. |
+| 137 | Módulo | Multi-tenancy | 🟡 | Revalidar comportamento e evidência funcional. |
+| 138 | Módulo | Authorization | 🟡 | Revalidar comportamento e evidência funcional. |
+| 139 | Módulo | Security Headers | 🟡 | Revalidar comportamento e evidência funcional. |
+| 140 | Módulo | CORS | 🟡 | Revalidar comportamento e evidência funcional. |
+| 141 | Módulo | API Security | 🟡 | Revalidar comportamento e evidência funcional. |
+| 142 | Módulo | Webhook Security | 🟡 | Revalidar comportamento e evidência funcional. |
+| 143 | Módulo | Payment Security | 🟡 | Revalidar comportamento e evidência funcional. |
+| 144 | Módulo | Legal | 🟡 | Revalidar comportamento e evidência funcional. |
+| 145 | Módulo | Disclosures | 🟡 | Revalidar comportamento e evidência funcional. |
+| 146 | Módulo | Transparência | 🟡 | Revalidar comportamento e evidência funcional. |
+| 147 | Módulo | Globalization | 🟡 | Revalidar comportamento e evidência funcional. |
+| 148 | Módulo | Timezone | 🟡 | Revalidar comportamento e evidência funcional. |
+| 149 | Módulo | Currency | 🟡 | Revalidar comportamento e evidência funcional. |
+| 150 | Módulo | Tax | 🟡 | Revalidar comportamento e evidência funcional. |
+| 151 | Módulo | Shipping | 🟡 | Revalidar comportamento e evidência funcional. |
+| 152 | Módulo | Customer Support | 🟡 | Revalidar comportamento e evidência funcional. |
+| 153 | Módulo | Knowledge Base | 🟡 | Revalidar comportamento e evidência funcional. |
+| 154 | Módulo | Ninja AI Knowledge | 🟡 | Revalidar comportamento e evidência funcional. |
+| 155 | Módulo | Prompt Safety | 🟡 | Revalidar comportamento e evidência funcional. |
+| 156 | Módulo | Tool Permissions | 🟡 | Revalidar comportamento e evidência funcional. |
+| 157 | Módulo | Audit AI | 🟡 | Revalidar comportamento e evidência funcional. |
+| 158 | Módulo | AI Cost Control | 🟡 | Revalidar comportamento e evidência funcional. |
+| 159 | Módulo | Feature Flags | 🟡 | Revalidar comportamento e evidência funcional. |
+| 160 | Módulo | Rollback | 🟡 | Revalidar comportamento e evidência funcional. |
+| 161 | Módulo | Deployment | 🟡 | Revalidar comportamento e evidência funcional. |
+| 162 | Módulo | Release Checklist | 🟡 | Revalidar comportamento e evidência funcional. |
+| 163 | Módulo | TypeScript | 🟡 | Revalidar comportamento e evidência funcional. |
+| 164 | Módulo | Componentes | 🟡 | Revalidar comportamento e evidência funcional. |
+| 165 | Módulo | Padrão Visual | 🟡 | Revalidar comportamento e evidência funcional. |
+| 166 | Seção | Restrição Crítica | 🟡 | Revalidar comportamento e evidência funcional. |
+| 167 | Seção | Regra de Teste | 🟡 | Revalidar comportamento e evidência funcional. |
+| 168 | Seção | Regra de Consistência | 🟡 | Revalidar comportamento e evidência funcional. |
+| 169 | Seção | Logs | 🟡 | Revalidar comportamento e evidência funcional. |
+| 170 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 171 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 172 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 173 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 174 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 175 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 176 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 177 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 178 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 179 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 180 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 181 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 182 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 183 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 184 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 185 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 186 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 187 | Seção | Regra de Desenvolvimento Incremental | 🟡 | Revalidar comportamento e evidência funcional. |
+| 188 | Seção | Debug Mode | 🟡 | Revalidar comportamento e evidência funcional. |
+| 189 | Seção | Bug Safety | 🟡 | Revalidar comportamento e evidência funcional. |
+| 190 | Módulo | Database Migration Safety | 🟡 | Revalidar comportamento e evidência funcional. |
+| 191 | Módulo | API Versioning | 🟡 | Revalidar comportamento e evidência funcional. |
+| 192 | Módulo | Documentação | 🟡 | Revalidar comportamento e evidência funcional. |
+| 193 | Módulo | Assets Documentation | 🟡 | Revalidar comportamento e evidência funcional. |
+| 194 | Módulo | Design Documentation | 🟡 | Revalidar comportamento e evidência funcional. |
+| 195 | Módulo | Product Documentation | 🟡 | Revalidar comportamento e evidência funcional. |
+| 196 | Seção | User Experience | 🟡 | Revalidar comportamento e evidência funcional. |
+| 197 | Seção | No Dead Ends | 🟡 | Revalidar comportamento e evidência funcional. |
+| 198 | Seção | Premium Experience | 🟡 | Revalidar comportamento e evidência funcional. |
+| 199 | Seção | Mobile Experience | 🟡 | Revalidar comportamento e evidência funcional. |
+| 200 | Seção | Critical Implementation Rules | 🟡 | Revalidar comportamento e evidência funcional. |
+| 201 | Seção | Regra sobre Dados | 🟡 | Revalidar comportamento e evidência funcional. |
+| 202 | Seção | Regra sobre Automação | 🟡 | Revalidar comportamento e evidência funcional. |
+| 203 | Seção | Regra sobre Segurança Bancária | 🟡 | Revalidar comportamento e evidência funcional. |
+| 204 | Seção | Regra sobre Privacidade | 🟡 | Revalidar comportamento e evidência funcional. |
+| 205 | Módulo | Critérios Finais de Conclusão | 🟡 | Revalidar comportamento e evidência funcional. |
+| 206 | Módulo | Final Builder Instruction | 🟡 | Revalidar comportamento e evidência funcional. |
+| 207 | Seção | Ordem Oficial de Construção | 🟡 | Revalidar comportamento e evidência funcional. |
+| 208 | Seção | Regra das 16 Imagens — Final | 🟡 | Revalidar comportamento e evidência funcional. |
+| 209 | Seção | Visão Final | 🟡 | Revalidar comportamento e evidência funcional. |
+| 210 | Seção | Princípio Final | 🟡 | Revalidar comportamento e evidência funcional. |
 
-## Estado do portão
+## Resumo automático da fonte
 
-- C16 técnico: 🟢 fundação implementada.
-- Backup automático: 🟡 mecanismo criado; requer `SUPABASE_DB_URL` e primeira execução observada.
-- CI C16: 🟡 workflow criado; execução ainda precisa ser observada.
-- E2E físico: 🟡 reservado para evidência real.
-- C14/C15: 🟡 gaps herdados registrados em `PROGRESS.md`.
-- **READY_TO_LAUNCH: 🔴 BLOQUEADO.**
+- Números com nome literal recuperado: **193/210**.
+- Números sem nome literal recuperado na cópia HTML: **17/210**.
+- Nenhum número sem nome foi preenchido por inferência.
+- **READY_TO_LAUNCH: 🔴 BLOQUEADO** até reconciliar nomes ausentes com o PDF master e obter evidência 🟢 para todos os itens e blocos C1–C16.
