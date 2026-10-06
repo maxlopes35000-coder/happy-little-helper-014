@@ -175,23 +175,23 @@
 | 167 | Seção | Regra de Teste | 🟡 | Revalidar comportamento e evidência funcional. |
 | 168 | Seção | Regra de Consistência | 🟡 | Revalidar comportamento e evidência funcional. |
 | 169 | Seção | Logs | 🟡 | Revalidar comportamento e evidência funcional. |
-| 170 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 171 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 172 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 173 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 174 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 175 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 176 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 177 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 178 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 179 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 180 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 181 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 182 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 183 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 184 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 185 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
-| 186 | A validar | NOME NÃO LOCALIZADO NA CÓPIA HTML — reconciliar com PDF master | 🔴 | Fonte arquivada não contém nomenclatura recuperável para este número. |
+| 170 | Seção/Fase | Fase 1 — Foundation | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 171 | Seção/Fase | Fase 2 — Core | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 172 | Seção/Fase | Fase 3 — Commerce | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 173 | Seção/Fase | Fase 4 — Tracking | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 174 | Seção/Fase | Fase 5 — Campaigns | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 175 | Seção/Fase | Fase 6 — Analytics | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 176 | Seção/Fase | Fase 7 — Growth | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 177 | Seção/Fase | Fase 8 — Intelligence | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 178 | Seção/Fase | Fase 9 — Market Radar | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 179 | Seção/Fase | Fase 10 — Global Globe | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 180 | Seção/Fase | Fase 11 — Ninja Agent | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 181 | Seção/Fase | Fase 12 — Infrastructure | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 182 | Seção/Fase | Fase 13 — Security | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 183 | Seção/Fase | Fase 14 — Globalization | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 184 | Seção/Fase | Fase 15 — Polish | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 185 | Seção/Fase | Fase 16 — Production | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
+| 186 | Seção/Fase | Integração e roteiro das 16 fases | 🟡 | Revalidar a fase no roteiro operacional e evidência dos blocos. |
 | 187 | Seção | Regra de Desenvolvimento Incremental | 🟡 | Revalidar comportamento e evidência funcional. |
 | 188 | Seção | Debug Mode | 🟡 | Revalidar comportamento e evidência funcional. |
 | 189 | Seção | Bug Safety | 🟡 | Revalidar comportamento e evidência funcional. |
@@ -219,7 +219,7 @@
 
 ## Resumo automático da fonte
 
-- Números com nome literal recuperado: **193/210**.
-- Números sem nome literal recuperado na cópia HTML: **17/210**.
-- Nenhum número sem nome foi preenchido por inferência.
-- **READY_TO_LAUNCH: 🔴 BLOQUEADO** até reconciliar nomes ausentes com o PDF master e obter evidência 🟢 para todos os itens e blocos C1–C16.
+- Números com nome literal recuperado diretamente como Módulo/Seção: **193/210**; as posições 170–186 são as 16 fases e a integração, recuperadas pelo roteiro consolidado.
+- Números ainda sem nome literal recuperado: **0/210** (os números 170–186 foram reconciliados com o roteiro de fases).
+- As fases 170–186 foram preenchidas com a nomenclatura do roteiro de fases; demais nomes vêm do HTML arquivado.
+- **READY_TO_LAUNCH: 🔴 BLOQUEADO** até obter evidência 🟢 para todos os itens e blocos C1–C16.
