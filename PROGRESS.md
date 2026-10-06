@@ -1607,3 +1607,15 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🟡 **Cross-check 210**: checklist criado, mas os 210 itens permanecem não selados automaticamente; exige cruzamento de evidências de cada bloco. Gaps herdados C14/C15 seguem abertos.
 - 🔴 **READY_TO_LAUNCH continua bloqueado** até backup e restauração observados, E2E real, e todos C1–C16 + 210 itens 🟢.
 - Próximo passo exato: configurar os dois secrets no GitHub → Actions → Secrets and variables → Actions; rodar manualmente `C16 Database Backup`; verificar artifact/hash e restaurar em banco isolado; depois executar E2E de compra/webhook e auditoria final de C14/C15.
+
+
+## C16 — validação observada após correções (2026-10-06)
+- 🟢 **C16 Production Gate passou novamente** no commit `c1e37857b3c297ce385c667461f38f6cc0cd4a40`: TypeScript, lint, testes C16, build e performance budget concluídos com sucesso. Execução: https://github.com/maxlopes35000-coder/happy-little-helper-014/actions/runs/37525828048
+- 🟢 Testes C16 corrigidos para Vitest + resolução de caminho compatível com Node; testes passaram na execução acima.
+- 🟢 Recriado o caminho canônico `docs/REFORMA_COMPLETA.md`, consolidando o documento existente `docs/REFORMA.md` com os critérios de portão C16.
+- 🟢 Cross-check dos 210 números corrigido: 193 nomenclaturas recuperadas diretamente do HTML master + posições 170–186 reconciliadas como fases/integração do roteiro. Cada linha permanece 🟡 até evidência funcional; não há conclusão automática.
+- 🟡 O commit mais recente de documentação/checklist está passando por nova execução do CI; não presumir resultado até conclusão.
+- 🟡 Backup e restauração continuam sem evidência real. Secrets exigidos: `SUPABASE_DB_URL`, `BACKUP_ENCRYPTION_KEY`; precisam ser adicionados pelo proprietário em GitHub Actions Secrets e o workflow executado manualmente.
+- 🟡 E2E real de checkout/provider/webhook, dispositivo móvel e performance em produção ainda pendentes; os testes C16 são contratos locais, não substituem essas provas.
+- 🔴 **READY_TO_LAUNCH bloqueado** até backup + restauração observados, E2E real, gates herdados C14/C15 e todos os 210 itens 🟢.
+- Próximo passo exato: verificar o run C16 do último commit; depois o proprietário configura os dois secrets e executa o workflow C16 Database Backup, seguido de restauração em ambiente isolado.
