@@ -1664,3 +1664,13 @@ Observado nesta rodada (sandbox, commit atual):
 - 🟡 Herdados C1–C15 não resolvidos: integrações externas (Google/Meta/TikTok/WooCommerce/Hotmart/Kiwify) sem conexão real observada; "zero inglês visível" não comprovado; "de onde vem este número" global não comprovado; Biblioteca de Criativos aberta; evidência visual/mobile/a11y ausente; C14/C15 com gaps 🟡.
 - **READY_TO_LAUNCH: 🔴 BLOQUEADO.**
 - Próximo passo exato: criar a tela de redefinição de senha; executar backup+restore observado; rodar compra sandbox com credenciais de teste; resolver Vercel com suporte (deployment ID).
+
+## 2026-10-06 — C16 rodada extrema final — estado verificável
+- 🟢 A auditoria executou a suíte completa: **83 arquivos / 319 testes / 0 falhas**; TypeScript 0 erros; lint sem erros; build Vercel-style local OK; performance budget ajustado para `.output`, `.vercel/output` e `dist`, mantendo limite de 12 MiB.
+- 🟢 Corrigida a recuperação de senha no código: `/auth` agora redireciona para `/reset-password` e foi criada a tela que valida sessão de recuperação, confirma senha e chama `supabase.auth.updateUser({ password })` somente com sessão válida.
+- 🟡 A correção de recuperação de senha ainda precisa de execução de build/teste após o commit manual; o workspace Lovable ficou sem créditos e não permitiu nova execução do agente. Portanto não marcar como 🟢 por suposição.
+- 🔴 Vercel foi tentada novamente no commit `07ea7956e0154649bc1df317279c59aec5eb5cae` e voltou a falhar exatamente com `BUILD_FAILED / Resource provisioning failed`. O build local Vercel-style passa; o bloqueio permanece externo ao código.
+- 🔴 Backup automático continua sem execução observada, porque os secrets `SUPABASE_DB_URL` e `BACKUP_ENCRYPTION_KEY` precisam existir no GitHub Actions e não há ferramenta/concessão disponível aqui para configurá-los. Não inventar evidência.
+- 🔴 Compra sandbox/E2E real continua sem credenciais de teste do provedor e não deve ser simulada como compra real.
+- 🔴 Advisors Supabase ainda reportam proteção contra senhas comprometidas desativada.
+- 🔴 READY_TO_LAUNCH **não pode ser declarado 100%** enquanto esses blockers externos e a validação pós-correção não forem observados.
