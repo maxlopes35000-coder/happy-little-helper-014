@@ -42,10 +42,10 @@ Workflow: `.github/workflows/c16-database-backup.yml`
 
 - execução diária às 03:30 UTC;
 - execução manual disponível;
-- usa `SUPABASE_DB_URL` como secret;
+- usa `SUPABASE_DB_URL` + `BACKUP_ENCRYPTION_KEY` como secrets;
 - `pg_dump` em formato custom;
 - SHA-256 do dump;
-- artifact do GitHub com retenção de 30 dias.
+- dump criptografado com AES-256-CBC/PBKDF2, SHA-256 e artifact do GitHub com retenção de 30 dias.
 
 ### Critério
 
