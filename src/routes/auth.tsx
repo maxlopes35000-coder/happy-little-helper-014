@@ -129,7 +129,7 @@ function AuthPage() {
               setError(null); setNotice(null); setResetting(true);
               try {
                 const { supabase } = await import("@/integrations/supabase/client");
-                const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/auth" });
+                const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/reset-password" });
                 if (error) setError(error.message); else setNotice("Enviamos as instruções de recuperação para seu e-mail.");
               } catch (resetError) {
                 setError(resetError instanceof Error ? resetError.message : "Não foi possível iniciar a recuperação.");
