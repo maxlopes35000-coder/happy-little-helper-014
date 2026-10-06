@@ -1654,3 +1654,13 @@ Observado nesta rodada (sandbox, commit atual):
 - 🟢 `package.json`: `engines.node >=22` para alinhar o Node do Vercel ao runtime gerado.
 - 🟡 "Resource provisioning failed" é erro de infraestrutura do Vercel (provisionamento de função/região/limites do plano), emitido depois do build; o build reproduzido localmente passa. Não é corrigível em código. Próximo passo exato: redeploy no Vercel com "Clear build cache"; se repetir, ver os logs de build do deployment e limites do plano (Hobby: crons diários em `vercel.json`, tamanho de função ~1.4 MB maior chunk MCP) e abrir chamado no suporte Vercel com o deployment ID.
 - 🔴 READY_TO_LAUNCH continua bloqueado (C1–C15/210 itens, backup e E2E real sem evidência).
+
+## 2026-10-06 — C16 FINAL AUDIT (evidência)
+
+- Testes executados agora: `bunx vitest run` → **83 arquivos, 319 testes, 0 falhas**.
+- Checklist 210 atualizado (`docs/C16_FINAL_210_CHECKLIST.md`): **🟢 18 · 🟡 186 · 🔴 6**. Verde apenas com código + teste executado/checagem observada; nenhum item verde por existência de arquivo.
+- 🔴 novo achado: **Recuperação de senha incompleta** — `auth.tsx` envia e-mail (`resetPasswordForEmail`), mas não há tela para definir a nova senha.
+- 🔴 Backup + restauração não observados; compra real/sandbox ponta a ponta sem credenciais; Vercel `Resource provisioning failed` (build local Vercel OK).
+- 🟡 Herdados C1–C15 não resolvidos: integrações externas (Google/Meta/TikTok/WooCommerce/Hotmart/Kiwify) sem conexão real observada; "zero inglês visível" não comprovado; "de onde vem este número" global não comprovado; Biblioteca de Criativos aberta; evidência visual/mobile/a11y ausente; C14/C15 com gaps 🟡.
+- **READY_TO_LAUNCH: 🔴 BLOQUEADO.**
+- Próximo passo exato: criar a tela de redefinição de senha; executar backup+restore observado; rodar compra sandbox com credenciais de teste; resolver Vercel com suporte (deployment ID).
