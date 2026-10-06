@@ -1643,3 +1643,14 @@ C14 permanece tecnicamente implementado com cobertura central 🟢 e cobertura i
 - 🟡 GitHub Actions continua sem workflow run observável pelo conector para os commits C16; portanto o gate automatizado permanece sem evidência de execução.
 - 🟡 Backup C16 tem mecanismo técnico reforçado, mas segue sem evidência de secret configurado, artifact real, checksum observado e restauração em banco isolado.
 - 🔴 READY_TO_LAUNCH permanece bloqueado. Publicação Lovable disponível não equivale ao portão final de produção.
+
+## 2026-10-06 — C16 Extreme Release Repair (Vercel BUILD_FAILED)
+Observado nesta rodada (sandbox, commit atual):
+- 🟢 `bunx tsgo --noEmit`: 0 erros (os erros antigos de checkout/ninja-track no log já não existem no código).
+- 🟢 `bunx vitest run tests/c16`: 7/7 testes passaram (testes reais importando serviços, não placeholders).
+- 🟢 Build simulando Vercel fora do sandbox (`VERCEL=1 vite build`, sem `LOVABLE_SANDBOX`): exit 0; gerou `.vercel/output` válido (Build Output API v3, função `__server.func`, `nodejs22.x`, rotas filesystem + catch-all). O `vite.config.ts` já seleciona `preset: "vercel"` corretamente — não há defeito de preset.
+- 🔴→🟢 `performance:budget` falhava sempre fora do CI node: procurava apenas `.output`, mas o build Lovable gera `dist/` e o Vercel gera `.vercel/output`. Corrigido para medir o layout existente; limite de 12 MiB inalterado. Agora passa.
+- 🔴→🟢 `lint` falhava (1 erro) em `src/integrations/supabase/previewAuthStorage.ts`, arquivo autogerado que não pode ser editado; adicionado ao ignore junto com `.vercel`. Nenhuma regra enfraquecida para código do projeto. Resultado: 0 erros, 16 avisos.
+- 🟢 `package.json`: `engines.node >=22` para alinhar o Node do Vercel ao runtime gerado.
+- 🟡 "Resource provisioning failed" é erro de infraestrutura do Vercel (provisionamento de função/região/limites do plano), emitido depois do build; o build reproduzido localmente passa. Não é corrigível em código. Próximo passo exato: redeploy no Vercel com "Clear build cache"; se repetir, ver os logs de build do deployment e limites do plano (Hobby: crons diários em `vercel.json`, tamanho de função ~1.4 MB maior chunk MCP) e abrir chamado no suporte Vercel com o deployment ID.
+- 🔴 READY_TO_LAUNCH continua bloqueado (C1–C15/210 itens, backup e E2E real sem evidência).
