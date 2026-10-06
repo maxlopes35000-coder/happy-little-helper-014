@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { validateTrackingEvent, trackingEventKey, resolveTrackingAttribution } from "../../src/services/tracking-event";
