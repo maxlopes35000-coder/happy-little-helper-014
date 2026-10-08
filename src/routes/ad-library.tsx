@@ -49,7 +49,7 @@ function AdLibraryPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           searchTerms: query.trim(),
-          country: country === "ALL" ? "BR" : country,
+          country,
           activeStatus,
           adType: "ALL",
           mediaType,
