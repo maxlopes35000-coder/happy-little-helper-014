@@ -1715,3 +1715,22 @@ Observado nesta rodada (sandbox, commit atual):
 - **Objetivo manual do usuário:** somente clicar em **Conectar Meta** e autorizar na Meta; não é necessário colar token no navegador.
 - **Status:** 🟢 fluxo de código fechado; 🟡 depende da configuração real do aplicativo Meta/OAuth e da aprovação/autorização da conta para produzir anúncios observados.
 - **Próximo passo:** publicar/buildar e clicar **Conectar Meta**; após autorização, executar a pesquisa e confirmar anúncios reais da Meta Ad Library.
+
+
+## 2026-10-08 — Reforço de validação dos botões de Integrações / C4
+
+- Identificado e corrigido um loop de auditoria em `src/routes/integrations.tsx`: `refreshAudit` era recriada a cada render e estava nas dependências de `useEffect`, podendo provocar reexecuções contínuas e deixar a Central instável. Agora usa `useCallback`.
+- O fluxo dos botões OAuth da Central passou a capturar falhas de rede/HTTP e apresentar mensagens específicas para sessão expirada, provider não configurado e falta de permissão Owner/Admin/Manager.
+- O callback OAuth deixou de terminar em uma página HTTP 400 genérica: cancelamento e falha retornam para a Central com códigos seguros, sem expor tokens/segredos; a Central lê o resultado e atualiza a prontidão.
+- A Biblioteca de Anúncios passou a encaminhar o bearer token da sessão na busca de `/api/offer-mining/search`, permitindo ao backend localizar a conexão Meta do projeto e descriptografar o token armazenado.
+- Corrigido o erro TypeScript real encontrado no CI em `src/routes/api/offer-mining/search.ts`: a resposta agrupada voltou a incluir Ninja Score, longevidade, tipo de mídia e plataformas, além das referências estruturadas.
+- Os botões principais da Biblioteca receberam `type="button"` para impedir submit acidental quando renderizados dentro de contexto de formulário.
+- Commits desta rodada:
+  - `6bf97fd928643f0e9f1d7ca011c9ae9b301a046c` — token da sessão na busca C4.
+  - `e605e8349750fa436ff3fe4c7d5075ee51678889` — estabilidade da auditoria + erros OAuth.
+  - `75ca4c7f2e058b419ce20d23dbbac16dae49cf36` — correção do typecheck C4.
+  - `a8570c7c435c696673b7608fd834a08246a9dd42` — retorno seguro do callback OAuth.
+  - `8c1fed5a4ed754351cd12ee1faca50619280cd93` — feedback do callback na UI.
+- O CI que falhou no commit anterior foi diagnosticado com log real: o erro era exclusivamente `TS2339` em `offer-mining/search.ts`, agora corrigido.
+- Status: 🟡 aguardando novo CI após as correções. Não declarar 100% antes de typecheck + lint + build passarem novamente.
+- Próximo passo exato: observar o novo CI e corrigir somente qualquer primeiro erro real restante; depois validar a cadeia dos botões de Integrações e Meta sem inventar conexão externa.
