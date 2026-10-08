@@ -52,6 +52,45 @@ jobs:
           test -s restore-check.txt
           rm -f restore-check.dump restore-check.txt
 
+      - name: Restore backup into isolated PostgreSQL instance
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          sudo service postgresql start
+          sudo -u postgres psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE USER ninja_restore WITH PASSWORD 'ninja_restore_local_only';
+          CREATE DATABASE ninja_restore OWNER ninja_restore;
+          SQL
+          encrypted=$(find backup -maxdepth 1 -name '*.dump.enc' -type f | head -n 1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -in "$encrypted" \
+            -out backup/restore-isolated.dump \
+            -pass env:BACKUP_ENCRYPTION_KEY
+          PGPASSWORD='ninja_restore_local_only' pg_restore \
+            --exit-on-error \
+            --no-owner \
+            --no-privileges \
+            --clean \
+            --if-exists \
+            --dbname='postgresql://ninja_restore:ninja_restore_local_only@127.0.0.1:5432/ninja_restore' \
+            backup/restore-isolated.dump
+          PGPASSWORD='ninja_restore_local_only' psql \
+            --dbname='postgresql://ninja_restore:ninja_restore_local_only@127.0.0.1:5432/ninja_restore' \
+            -v ON_ERROR_STOP=1 \
+            -c "SELECT current_database(), count(*) AS restored_tables FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema');"
+          rm -f backup/restore-isolated.dump
+
+      - name: Write backup evidence manifest
+        run: |
+          {
+            echo "run_id=${{ github.run_id }}"
+            echo "commit=${{ github.sha }}"
+            echo "created_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "encrypted_backup=$(find backup -maxdepth 1 -name '*.dump.enc' -printf '%f\n')"
+            echo "checksum=verified"
+            echo "isolated_restore=verified"
+          } > backup/RESTORE_EVIDENCE.txt
+
       - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4
         with:
