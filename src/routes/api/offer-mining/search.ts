@@ -3,6 +3,8 @@ import { createMetaOfferMiningProvider } from "@/services/meta-offer-mining.serv
 import { buildOfferFingerprint, buildStructuredAdAnalysis, classifySaturation, normalizeSaturationConfig } from "@/services/meta-ad-library-intelligence";
 import { getLongevityLabel, scoreOfferCandidate } from "@/services/meta-offer-mining";
 import { cacheKey, getNinjaCache, setNinjaCache } from "@/services/ninja-cache.server";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getStoredAccessToken, listIntegrationConnections } from "@/services/integration-accounts.server";
 
 async function handler({ request }: { request: Request }) {
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -16,8 +18,31 @@ async function handler({ request }: { request: Request }) {
       deliveryDateMax?: string;
       healthyMin?: number;
       healthyMax?: number;
+      projectId?: string;
+      mediaType?: "ALL" | "IMAGE" | "MEME" | "VIDEO" | "NONE";
+      publisherPlatforms?: string[];
     };
-    const token = process.env.META_AD_LIBRARY_ACCESS_TOKEN;
+    const authorization = request.headers.get("authorization") ?? "";
+    const bearer = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+    let token = process.env.META_AD_LIBRARY_ACCESS_TOKEN?.trim() ?? "";
+
+    if (body.projectId && bearer) {
+      const { data: userData } = await supabaseAdmin.auth.getUser(bearer);
+      if (userData.user) {
+        const connections = await listIntegrationConnections(body.projectId, userData.user.id);
+        const metaConnection = (connections as Array<Record<string, unknown>>).find(
+          (item) => item.provider_id === "meta-ads" && item.status === "connected",
+        );
+        if (metaConnection?.id) {
+          try {
+            token = await getStoredAccessToken(String(metaConnection.id), body.projectId, userData.user.id);
+          } catch {
+            token = "";
+          }
+        }
+      }
+    }
+
     if (!token) {
       return Response.json({
         evidenceStatus: "OBSERVADO",
@@ -27,7 +52,7 @@ async function handler({ request }: { request: Request }) {
       }, { status: 200 });
     }
 
-    const cacheLookupKey = cacheKey({ searchTerms: body.searchTerms ?? "", country: body.country ?? "BR", activeStatus: body.activeStatus ?? "ACTIVE", adType: body.adType ?? "ALL", deliveryDateMin: body.deliveryDateMin ?? null, deliveryDateMax: body.deliveryDateMax ?? null, healthyMin: body.healthyMin ?? null, healthyMax: body.healthyMax ?? null });
+    const cacheLookupKey = cacheKey({ projectId: body.projectId ?? "global", searchTerms: body.searchTerms ?? "", country: body.country ?? "BR", activeStatus: body.activeStatus ?? "ACTIVE", adType: body.adType ?? "ALL", mediaType: body.mediaType ?? "ALL", publisherPlatforms: body.publisherPlatforms ?? [], deliveryDateMin: body.deliveryDateMin ?? null, deliveryDateMax: body.deliveryDateMax ?? null, healthyMin: body.healthyMin ?? null, healthyMax: body.healthyMax ?? null });
     const cached = await getNinjaCache<{ evidenceStatus:string; connected:boolean; config:unknown; offers:unknown[] }>("global","offer-mining",cacheLookupKey);
     if (cached) return Response.json({ ...cached, cache: "HIT_OBSERVADO" }, { status: 200 });
 
@@ -36,6 +61,8 @@ async function handler({ request }: { request: Request }) {
       country: body.country ?? "BR",
       activeStatus: body.activeStatus ?? "ACTIVE",
       adType: body.adType ?? "ALL",
+      mediaType: body.mediaType ?? "ALL",
+      publisherPlatforms: body.publisherPlatforms ?? [],
       ...(body.deliveryDateMin ? { deliveryDateMin: body.deliveryDateMin } : {}),
       ...(body.deliveryDateMax ? { deliveryDateMax: body.deliveryDateMax } : {}),
     } as const;
