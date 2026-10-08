@@ -1734,3 +1734,20 @@ Observado nesta rodada (sandbox, commit atual):
 - O CI que falhou no commit anterior foi diagnosticado com log real: o erro era exclusivamente `TS2339` em `offer-mining/search.ts`, agora corrigido.
 - Status: 🟡 aguardando novo CI após as correções. Não declarar 100% antes de typecheck + lint + build passarem novamente.
 - Próximo passo exato: observar o novo CI e corrigir somente qualquer primeiro erro real restante; depois validar a cadeia dos botões de Integrações e Meta sem inventar conexão externa.
+
+
+## 2026-10-08 — Validação extrema concluída: botões de Integrações / Meta
+
+- O erro de TypeScript encontrado no primeiro gate foi corrigido em `src/routes/api/offer-mining/search.ts`; a segunda correção de assinatura de `getLongevityLabel` também foi aplicada.
+- Evidência final do CI principal no commit `8713f7c78035abbff5fb5652ac8ae4bfdea44973`: TypeScript 🟢, testes 🟢, build de produção 🟢, gates Stage 5–14 🟢 e lint 🟢.
+- Evidência do C16 Production Gate no mesmo commit: TypeScript 🟢, lint 🟢, testes de contratos críticos C16 🟢, build de produção 🟢 e orçamento de performance 🟢.
+- Botões/ações revisados no código:
+  - Central: Verificar agora, filtros, Ver detalhes/Ocultar, Atualizar auditoria, Conectar via OAuth, Reautorizar, Desconectar e sincronizações Google/Meta/TikTok.
+  - Meta/C4: Conectar Meta, Atualizar, filtros, busca, Abrir anúncio ao vivo, Abrir anúncio e Página.
+  - Fluxo OAuth: sessão → projectId → autorização → callback → retorno para Central → mensagem de resultado.
+  - Falhas de OAuth agora retornam para a interface em vez de deixar o usuário em HTTP 400 sem contexto.
+  - A busca C4 envia o token da sessão e usa a conexão Meta persistida do projeto.
+- Status do **encadeamento de botões e código**: 🟢 validado por typecheck/build/testes.
+- Status da **prova externa de provider**: 🟡 por depender da conta real, credenciais oficiais, permissões/aprovação do provider e interação autenticada; não será falsamente marcada como conexão real.
+- Regra preservada: nenhum anúncio, conexão, métrica ou credencial é inventado.
+- Próximo passo: retomar a continuidade do trabalho somente depois da validação visual do usuário no ambiente publicado; não é necessário voltar a alterar a arquitetura dos botões sem um erro reproduzido.
