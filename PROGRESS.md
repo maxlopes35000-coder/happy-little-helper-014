@@ -1751,3 +1751,15 @@ Observado nesta rodada (sandbox, commit atual):
 - Status da **prova externa de provider**: 🟡 por depender da conta real, credenciais oficiais, permissões/aprovação do provider e interação autenticada; não será falsamente marcada como conexão real.
 - Regra preservada: nenhum anúncio, conexão, métrica ou credencial é inventado.
 - Próximo passo: retomar a continuidade do trabalho somente depois da validação visual do usuário no ambiente publicado; não é necessário voltar a alterar a arquitetura dos botões sem um erro reproduzido.
+
+
+## 2026-10-08 — DIAGNÓSTICO REAL DE PRODUÇÃO / BLOQUEIO DE DEPLOY E CREDENCIAL META
+
+- Teste de navegador real no domínio publicado confirmou que a versão servida de /ad-library era uma implementação antiga de Biblioteca de Criativos, sem o C4 atual (sem filtros, Atualizar ou Conectar Meta).
+- Teste de navegador real em /integrations confirmou que a versão publicada também é a Central antiga: providers aparecem como NÃO CONECTADO e só Ver requisitos; o botão OAuth atual do código não está presente nessa versão publicada.
+- Evidência Vercel: as implantações recentes do projeto estão falhando com BUILD_FAILED / Resource provisioning failed, inclusive as tentativas forçadas do commit 7f1f5727ff401ec90ba87e118a5713b4274fd057. Portanto o domínio de produção permanece em uma implantação anterior e não recebe o código atual.
+- A configuração do projeto Vercel foi alinhada para framework tanstack-start, Node 22.x e build bun run build; nova tentativa de deploy continuou falhando no provisionamento, indicando bloqueio de infraestrutura/plano do Vercel, não erro TypeScript/build do código.
+- Inventário atual de variáveis do Vercel não apresenta chaves META_APP_ID, META_APP_SECRET, META_AD_LIBRARY_ACCESS_TOKEN nem as demais credenciais Meta esperadas. Não foram inventadas nem criadas credenciais externas.
+- Consequência: o código atual já possui o botão Conectar via OAuth/Conectar Meta, mas ele só poderá iniciar OAuth real quando uma implantação válida estiver no ar e o aplicativo Meta tiver META_APP_ID + META_APP_SECRET configurados no servidor.
+- STATUS REAL: código/CI 🟢; publicação Vercel 🔴; OAuth Meta externo 🟡/🔴 até configurar o aplicativo Meta e restaurar uma implantação válida.
+- Próximo passo exato: resolver o Resource provisioning failed do Vercel ou publicar o mesmo commit em um ambiente de produção funcional; em seguida configurar as credenciais oficiais do aplicativo Meta e validar o clique OAuth no navegador real.
