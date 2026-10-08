@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/integrations/oauth/callback")({
         const code = url.searchParams.get("code") ?? "";
         const oauthError = url.searchParams.get("error");
         if (!state) return Response.json({ error: "oauth_state_missing" }, { status: 400 });
-        if (oauthError) return new Response("Autorização cancelada ou recusada.", { status: 400 });
+        if (oauthError) return Response.redirect(new URL("/integrations?oauth=cancelled", url.origin), 302);
         if (!code) return Response.json({ error: "oauth_code_missing" }, { status: 400 });
 
         try {
@@ -19,7 +19,8 @@ export const Route = createFileRoute("/api/integrations/oauth/callback")({
         } catch (error) {
           const message = error instanceof Error ? error.message : "oauth_callback_failed";
           console.error("[integration-oauth] callback failed", { code: message.split(":")[0] });
-          return new Response("Não foi possível concluir a conexão. Nenhum token foi exposto.", { status: 400 });
+          const safeCode = message.startsWith("oauth_provider_not_configured:") ? "provider_not_configured" : message === "integration_management_forbidden" ? "forbidden" : "callback_failed";
+          return Response.redirect(new URL(`/integrations?oauth=error&code=${encodeURIComponent(safeCode)}`, url.origin), 302);
         }
       },
     },
