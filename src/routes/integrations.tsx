@@ -107,6 +107,22 @@ function IntegrationsPage() {
 
   useEffect(() => { void refreshReadiness(); }, [projectId]);
   useEffect(() => { if (projectId) void refreshAudit(); }, [projectId, refreshAudit]);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauth = params.get("oauth");
+    const code = params.get("code");
+    if (oauth === "success") setError("OAuth concluído. Atualizando o estado das integrações…");
+    if (oauth === "cancelled") setError("Autorização cancelada pelo provider. Nenhuma conexão foi alterada.");
+    if (oauth === "error") {
+      setError(code === "provider_not_configured"
+        ? "O provider ainda não está configurado no servidor."
+        : code === "forbidden"
+          ? "Seu usuário não tem permissão para gerenciar integrações deste projeto."
+          : "A autorização não pôde ser concluída. Verifique a configuração do provider.");
+    }
+    if (oauth && projectId) void refreshReadiness();
+  }, [projectId, refreshReadiness]);
+
 
   const effective = useMemo(
     () => INTEGRATIONS.map((integration) => readiness.find((item) => item.id === integration.id) ?? { ...integration, checkedAt: "", source: "registry" }),
