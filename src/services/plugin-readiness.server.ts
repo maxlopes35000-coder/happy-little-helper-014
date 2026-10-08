@@ -1,7 +1,8 @@
 import { PLUGINS, type PluginCapability } from "@/config/plugins";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { verifyOpenAICredential } from "@/services/openai-credential.server";
 export type PluginReadiness = {
-  id:string; status:"connected"|"not_connected"|"error"|"soon"; source:"integration_connections"|"registry";
+  id:string; status:"connected"|"not_connected"|"error"|"soon"; source:"integration_connections"|"registry"|"server_environment";
   connectionId?:string; accountName?:string|undefined; grantedPermissions:PluginCapability[]; grantedScopes:string[];
   lastError?:string|undefined; lastSyncAt?:string|undefined;
 };
@@ -19,6 +20,15 @@ export async function getPluginReadiness(projectId:string):Promise<PluginReadine
     if(!plugin || result.get(plugin.id)?.source==="integration_connections") continue;
     const permissions=await getStoredPermissions(projectId,plugin.id,plugin.defaultPermissions);
     result.set(plugin.id,{id:plugin.id,status:connection.status==="connected"?"connected":["error","expired"].includes(String(connection.status))?"error":"not_connected",source:"integration_connections",connectionId:String(connection.id),accountName:typeof connection.account_name==="string"?connection.account_name:undefined,grantedPermissions:permissions,grantedScopes:Array.isArray(connection.scopes)?connection.scopes.map(String):[],lastError:typeof connection.last_error==="string"?connection.last_error.slice(0,240):undefined,lastSyncAt:typeof connection.last_sync_at==="string"?connection.last_sync_at:undefined});
+  }
+  const openai=result.get("openai-api");
+  if(openai && openai.status!=="connected"){
+    const check=await verifyOpenAICredential();
+    if(check.configured){
+      const plugin=PLUGINS.find((p)=>p.id==="openai-api")!;
+      const permissions=await getStoredPermissions(projectId,plugin.id,plugin.defaultPermissions);
+      result.set("openai-api",{...openai,status:check.verified?"connected":"error",source:"server_environment",accountName:check.verified?`Credencial do servidor (OPENAI_API_KEY)${check.modelCount!==undefined?` · ${check.modelCount} modelos disponíveis`:""}`:undefined,grantedPermissions:permissions,lastError:check.error,lastSyncAt:check.checkedAt});
+    }
   }
   return [...result.values()];
 }
