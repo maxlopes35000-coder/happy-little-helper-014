@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
+import { formatDateTimeLocalized } from "@/i18n/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -87,7 +87,7 @@ function IntegrationsPage() {
     }
   }, [projectId]);
 
-  const refreshAudit = async (providerId?: string) => {
+  const refreshAudit = useCallback(async (providerId?: string) => {
     if (!projectId) return;
     setAuditLoading(true);
     try {
@@ -103,7 +103,7 @@ function IntegrationsPage() {
     } finally {
       setAuditLoading(false);
     }
-  };
+  }, [projectId]);
 
   useEffect(() => { void refreshReadiness(); }, [projectId]);
   useEffect(() => { if (projectId) void refreshAudit(); }, [projectId, refreshAudit]);
@@ -251,23 +251,29 @@ function IntegrationsPage() {
   };
 
   const connect = async (providerId: string) => {
-    if (!projectId) return;
-    const { data: sessionData } = await supabase.auth.getSession();
-    const token = sessionData.session?.access_token;
-    if (!token) {
-      setError("Sessão autenticada necessária.");
+    if (!projectId) {
+      setError("Selecione um projeto ativo antes de conectar.");
       return;
     }
-    const response = await fetch(`/api/integrations/oauth/start?projectId=${encodeURIComponent(projectId)}&provider=${encodeURIComponent(providerId)}&mode=json`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) {
-      const payload = (await response.json().catch(() => ({}))) as { error?: string };
-      setError(payload.error === "oauth_provider_not_configured" ? "OAuth deste provider ainda não está configurado no servidor." : "Não foi possível iniciar a conexão.");
-      return;
+    setError(null);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Sessão autenticada necessária.");
+      const response = await fetch(`/api/integrations/oauth/start?projectId=${encodeURIComponent(projectId)}&provider=${encodeURIComponent(providerId)}&mode=json`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const payload = (await response.json().catch(() => ({}))) as { authorizationUrl?: string; error?: string };
+      if (!response.ok || !payload.authorizationUrl) {
+        if (payload.error === "oauth_provider_not_configured") throw new Error("OAuth deste provider ainda não está configurado no servidor.");
+        if (payload.error === "integration_management_forbidden") throw new Error("Seu usuário não tem permissão de Owner, Admin ou Manager neste projeto.");
+        if (payload.error === "authentication_required" || payload.error === "invalid_session") throw new Error("Sessão expirada. Entre novamente para conectar.");
+        throw new Error("Não foi possível iniciar a conexão com este provider.");
+      }
+      window.location.assign(payload.authorizationUrl);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Falha ao iniciar a conexão.");
     }
-    const payload = (await response.json()) as { authorizationUrl?: string };
-    if (payload.authorizationUrl) window.location.assign(payload.authorizationUrl);
   };
 
   return (
