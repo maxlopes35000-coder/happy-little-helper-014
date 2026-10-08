@@ -1694,3 +1694,11 @@ Observado nesta rodada (sandbox, commit atual):
 - 🔴 O advisor do Supabase continua reportando `auth_leaked_password_protection`; a documentação atual do Supabase informa que esse recurso está disponível no plano Pro ou superior, portanto não há correção de código que substitua essa configuração de plataforma.
 - 🔴 Backup/restore observado e E2E real de pagamento/provider continuam sem evidência por falta de secrets/credenciais autorizadas; não simular resultados.
 - **Contagem do checklist 210 após fechar o módulo 010:** 🟢 19 · 🟡 186 · 🔴 5. `READY_TO_LAUNCH` permanece bloqueado.
+
+## 2026-10-08 — Fechamento técnico de produção (rodada v0)
+- Branch: `v0/openai-real-credential` · HEAD base `a737c0b`.
+- 🟢 `bun install --frozen-lockfile` OK · `tsc --noEmit` 0 erros · lint 0 erros (só warnings) · build OK · `vitest run` 83 arquivos / 319 testes passando.
+- 🟢 OpenAI: credencial lida só no servidor (`src/services/openai-credential.server.ts`), validada contra `GET /v1/models` (HTTP 200); nenhuma chave no bundle ou no Git.
+- 🔴 Vercel: todos os deployments (Preview e Production, `main`, `c16-post-auth-gate`, `v0/openai-real-credential`) falham com `BUILD_FAILED / Resource provisioning failed` em ~0,3s, sem nenhum evento de build. Teste: troquei o preset de `tanstack-start-lovable` para `Other` (+ build/install explícitos) e criei deploy `dpl_DPVHVgKgtxv53LtEjre4r2BQmkoM` → mesmo erro. Preset revertido para o valor original (`tanstack-start-lovable`, comandos `null`), já que a troca não mudou nada. Equipe no plano Hobby, billing `active`, sem softBlock. A falha acontece antes do build, então não é código/configuração do repositório → abrir chamado em vercel.com/help citando os IDs de deployment.
+- 🔴 Mantidos os blockers externos: backup/restore observado, E2E de pagamento/provider, OAuth Meta/Google/TikTok (credenciais ausentes), `auth_leaked_password_protection` (Supabase Pro).
+- Contagem 210 sem alteração: 🟢 19 · 🟡 186 · 🔴 5. `TECHNICAL_CLOSURE_2`.
