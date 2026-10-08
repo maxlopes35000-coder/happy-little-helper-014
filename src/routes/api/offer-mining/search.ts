@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createMetaOfferMiningProvider } from "@/services/meta-offer-mining.server";
 import { buildOfferFingerprint, buildStructuredAdAnalysis, classifySaturation, normalizeSaturationConfig } from "@/services/meta-ad-library-intelligence";
+import { getLongevityLabel, scoreOfferCandidate } from "@/services/meta-offer-mining";
 import { cacheKey, getNinjaCache, setNinjaCache } from "@/services/ninja-cache.server";
 
 async function handler({ request }: { request: Request }) {
@@ -83,7 +84,8 @@ async function handler({ request }: { request: Request }) {
       };
     });
 
-    const responseBody = { evidenceStatus: "OBSERVADO", connected: true, config, offers };
+    offers.sort((a, b) => (b.ninjaScore ?? 0) - (a.ninjaScore ?? 0));
+    const responseBody = { evidenceStatus: "OBSERVADO", connected: true, config, rankingBasis: "ESTIMADO — longevidade observada, diversidade de plataformas e sinais textuais públicos; não representa ROAS, vendas ou performance oficial da Meta.", offers };
     await setNinjaCache({ scopeKey: "global", namespace: "offer-mining", key: cacheLookupKey, value: responseBody, ttlSeconds: 300, sourceUpdatedAt: new Date().toISOString() });
     return Response.json({ ...responseBody, cache: "MISS_OBSERVADO" });
   } catch (error) {
