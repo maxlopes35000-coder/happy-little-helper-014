@@ -27,7 +27,7 @@ export async function getPluginReadiness(projectId:string):Promise<PluginReadine
     if(check.configured){
       const plugin=PLUGINS.find((p)=>p.id==="openai-api")!;
       const permissions=await getStoredPermissions(projectId,plugin.id,plugin.defaultPermissions);
-      result.set("openai-api",{...openai,status:check.verified?"connected":"error",source:"server_environment",accountName:check.verified?`Credencial do servidor (OPENAI_API_KEY)${check.modelCount!==undefined?` · ${check.modelCount} modelos disponíveis`:""}`:undefined,grantedPermissions:permissions,lastError:check.error,lastSyncAt:check.checkedAt});
+      result.set("openai-api",{...openai,status:check.verified?"connected":"error",source:"server_environment",accountName:check.verified?`Credencial do servidor (OPENAI_API_KEY_2)${check.modelCount!==undefined?` · ${check.modelCount} modelos disponíveis`:""}`:undefined,grantedPermissions:permissions,lastError:check.error,lastSyncAt:check.checkedAt});
     }
   }
   return [...result.values()];

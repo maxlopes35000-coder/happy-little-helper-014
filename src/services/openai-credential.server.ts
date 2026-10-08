@@ -14,14 +14,14 @@ function fingerprint(key: string) {
 }
 
 export function getOpenAIApiKey(): string | undefined {
-  const key = process.env.OPENAI_API_KEY?.trim();
+  const key = process.env.OPENAI_API_KEY_2?.trim() || process.env.OPENAI_API_KEY?.trim();
   return key ? key : undefined;
 }
 
 export async function verifyOpenAICredential(): Promise<OpenAICredentialCheck> {
   const checkedAt = new Date().toISOString();
   const key = getOpenAIApiKey();
-  if (!key) return { configured: false, verified: false, checkedAt, error: "OPENAI_API_KEY não configurada no servidor." };
+  if (!key) return { configured: false, verified: false, checkedAt, error: "OPENAI_API_KEY_2 não configurada no servidor." };
 
   const id = fingerprint(key);
   if (cached && cached.key === id && cached.expiresAt > Date.now()) return cached.result;
@@ -37,7 +37,7 @@ export async function verifyOpenAICredential(): Promise<OpenAICredentialCheck> {
       result = { configured: true, verified: true, checkedAt, modelCount: Array.isArray(body.data) ? body.data.length : undefined };
     } else {
       const reason =
-        response.status === 401 ? "Credencial OpenAI rejeitada (401). Verifique a OPENAI_API_KEY."
+        response.status === 401 ? "Credencial OpenAI rejeitada (401). Verifique a OPENAI_API_KEY_2."
         : response.status === 429 ? "OpenAI retornou limite/quota excedida (429)."
         : `OpenAI respondeu com status ${response.status}.`;
       result = { configured: true, verified: false, checkedAt, error: reason };
