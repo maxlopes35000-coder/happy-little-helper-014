@@ -1702,3 +1702,13 @@ Observado nesta rodada (sandbox, commit atual):
 - 🔴 Vercel: todos os deployments (Preview e Production, `main`, `c16-post-auth-gate`, `v0/openai-real-credential`) falham com `BUILD_FAILED / Resource provisioning failed` em ~0,3s, sem nenhum evento de build. Teste: troquei o preset de `tanstack-start-lovable` para `Other` (+ build/install explícitos) e criei deploy `dpl_DPVHVgKgtxv53LtEjre4r2BQmkoM` → mesmo erro. Preset revertido para o valor original (`tanstack-start-lovable`, comandos `null`), já que a troca não mudou nada. Equipe no plano Hobby, billing `active`, sem softBlock. A falha acontece antes do build, então não é código/configuração do repositório → abrir chamado em vercel.com/help citando os IDs de deployment.
 - 🔴 Mantidos os blockers externos: backup/restore observado, E2E de pagamento/provider, OAuth Meta/Google/TikTok (credenciais ausentes), `auth_leaked_password_protection` (Supabase Pro).
 - Contagem 210 sem alteração: 🟢 19 · 🟡 186 · 🔴 5. `TECHNICAL_CLOSURE_2`.
+
+## 2026-10-08 — Rodada de diagnóstico Vercel (sem alteração de código)
+
+- Deployment de validação `dpl_CHjyjw83oWQFRfkTANgSeUsUW4d7` (main, produção): ERROR `BUILD_FAILED / Resource provisioning failed`.
+- Teste de isolamento: região de funções trocada de `gru1` para `iad1` e revertida para `gru1`. Resultado idêntico, logo a região não é a causa.
+- Framework do projeto Vercel ajustado de `tanstack-start-lovable` para `null`, com `bun install --frozen-lockfile` e `bun run build`. Sem efeito sobre o erro.
+- Histórico: 0 de 40 deployments do projeto chegaram a READY. A falha ocorre antes de qualquer evento de build, sem logs.
+- Build local no formato Vercel, typecheck, lint e 319/319 testes passam.
+- 🔴 BLOQUEIO EXTERNO: o provisionamento de build falha no nível da conta/equipe Vercel (plano Hobby, `ninja-pro-max-verceul`). Exige o proprietário abrir um ticket em vercel.com/help com os IDs de deployment acima.
+- Próximo passo: após o suporte liberar o provisionamento, redeploy de `main` e verificação de runtime e rotas críticas.
