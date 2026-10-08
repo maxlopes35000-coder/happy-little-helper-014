@@ -107,7 +107,7 @@ async function handler({ request }: { request: Request }) {
         sourceUrl: representative.snapshotUrl ?? null,
         observedAt: new Date().toISOString(),
         ninjaScore: scoreOfferCandidate(representative, Date.now()),
-        longevity: getLongevityLabel(representative.deliveryStart, Date.now()),
+        longevity: getLongevityLabel(representative, Date.now()),
         mediaType: representative.mediaType ?? null,
         platforms: representative.platforms ?? [],
         analysis,
