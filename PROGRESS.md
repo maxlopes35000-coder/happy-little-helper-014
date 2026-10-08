@@ -1706,3 +1706,12 @@ Observado nesta rodada (sandbox, commit atual):
 - 🟢 Nenhum download, cópia ou scraping clandestino de criativos foi adicionado. A própria documentação da Meta orienta usar a Biblioteca pública para pesquisa de anúncios ativos e a API oficial exige autorização; para anúncios comerciais globais, a disponibilidade da API é limitada por região/tempo. 
 - 🔴 **BLOCKER EXTERNO REAL:** Vercel atualmente não apresenta `META_AD_LIBRARY_ACCESS_TOKEN`, `META_APP_ID` ou `META_APP_SECRET` no inventário consultado. Portanto a interface continuará mostrando zero anúncios reais até a autorização server-side da Meta. Nenhum anúncio de demonstração foi fabricado.
 - **STATUS C4:** 🟢 motor/UI/guardrails; 🟡 evidência externa até autorização Meta.
+
+
+## 2026-10-08 — C4 AUTORIZAÇÃO META 1-CLICK
+- **UI C4:** botão **Conectar Meta** adicionado diretamente na Biblioteca de Anúncios.
+- **Fluxo:** usa a sessão Supabase atual → inicia OAuth central B3 → Meta solicita autorização → callback persiste o token criptografado em `integration_connections`.
+- **Motor C4:** a busca agora prioriza o token da conexão OAuth `meta-ads` do projeto ativo; token estático de servidor permanece apenas como fallback operacional.
+- **Objetivo manual do usuário:** somente clicar em **Conectar Meta** e autorizar na Meta; não é necessário colar token no navegador.
+- **Status:** 🟢 fluxo de código fechado; 🟡 depende da configuração real do aplicativo Meta/OAuth e da aprovação/autorização da conta para produzir anúncios observados.
+- **Próximo passo:** publicar/buildar e clicar **Conectar Meta**; após autorização, executar a pesquisa e confirmar anúncios reais da Meta Ad Library.
