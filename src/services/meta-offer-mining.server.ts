@@ -29,6 +29,7 @@ export function createMetaOfferMiningProvider(config: MetaOfferMiningServerConfi
           ...(typeof row.ad_delivery_start_time === "string" ? { deliveryStart: row.ad_delivery_start_time } : {}),
           ...(typeof row.ad_delivery_stop_time === "string" ? { deliveryStop: row.ad_delivery_stop_time } : {}),
           ...(typeof row.ad_snapshot_url === "string" ? { snapshotUrl: row.ad_snapshot_url } : {}),
+          ...(filters.mediaType && filters.mediaType !== "ALL" ? { mediaType: filters.mediaType } : {}),
         }];
       });
     },
