@@ -50,9 +50,14 @@ function AdLibraryPage() {
     setLoading(true);
     setMessage("Buscando anúncios públicos observados na Meta...");
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
       const response = await fetch("/api/offer-mining/search", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           projectId,
           searchTerms: query.trim(),
@@ -136,8 +141,8 @@ function AdLibraryPage() {
           <select value={activeStatus} onChange={(e) => setActiveStatus(e.target.value as typeof activeStatus)} className="h-11 rounded-xl border border-white/10 bg-black/60 px-3 text-sm text-white">
             <option value="ACTIVE">Rodando agora</option><option value="ALL">Todos</option><option value="INACTIVE">Encerrados</option>
           </select>
-          <button onClick={() => void connectMeta()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-400/40 bg-red-500/10 px-4 text-sm font-semibold text-red-100 hover:bg-red-500/20 disabled:opacity-50" disabled={connectingMeta || !projectId}><ExternalLink size={16}/> {connectingMeta ? "Abrindo Meta…" : "Conectar Meta"}</button>
-          <button onClick={() => void loadAds()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50" disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""}/> Atualizar</button>
+          <button type="button" onClick={() => void connectMeta()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-400/40 bg-red-500/10 px-4 text-sm font-semibold text-red-100 hover:bg-red-500/20 disabled:opacity-50" disabled={connectingMeta || !projectId}><ExternalLink size={16}/> {connectingMeta ? "Abrindo Meta…" : "Conectar Meta"}</button>
+          <button type="button" onClick={() => void loadAds()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50" disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""}/> Atualizar</button>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
           {connectionMessage && <span className="text-amber-300">{connectionMessage}</span>}
