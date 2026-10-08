@@ -106,8 +106,17 @@ async function handler({ request }: { request: Request }) {
         source: "Meta Ad Library",
         sourceUrl: representative.snapshotUrl ?? null,
         observedAt: new Date().toISOString(),
+        ninjaScore: scoreOfferCandidate(representative, Date.now()),
+        longevity: getLongevityLabel(representative.deliveryStart, Date.now()),
+        mediaType: representative.mediaType ?? null,
+        platforms: representative.platforms ?? [],
         analysis,
-        adReferences: group.map((item) => ({ libraryId: item.libraryId, snapshotUrl: item.snapshotUrl ?? null })),
+        adReferences: group.map((item) => ({
+          libraryId: item.libraryId,
+          snapshotUrl: item.snapshotUrl ?? null,
+          mediaType: item.mediaType ?? null,
+          platforms: item.platforms ?? [],
+        })),
       };
     });
 
