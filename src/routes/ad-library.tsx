@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Film, Image as ImageIcon, RefreshCw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { supabase } from "../integrations/supabase/client";
+import { useCurrentProject } from "../lib/ninja-data";
 
 type Offer = {
   offerKey: string;
@@ -30,6 +32,8 @@ const COUNTRIES = [
 export const Route = createFileRoute("/ad-library")({ component: AdLibraryPage });
 
 function AdLibraryPage() {
+  const project = useCurrentProject();
+  const projectId = project.data?.projectId;
   const [offers, setOffers] = useState<Offer[]>([]);
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("ALL");
@@ -39,6 +43,8 @@ function AdLibraryPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("Conectando à Biblioteca de Anúncios...");
   const [lastSync, setLastSync] = useState<string | null>(null);
+  const [connectingMeta, setConnectingMeta] = useState(false);
+  const [connectionMessage, setConnectionMessage] = useState<string | null>(null);
 
   async function loadAds() {
     setLoading(true);
@@ -48,6 +54,7 @@ function AdLibraryPage() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          projectId,
           searchTerms: query.trim(),
           country,
           activeStatus,
@@ -65,6 +72,34 @@ function AdLibraryPage() {
       setMessage(error instanceof Error ? error.message : "Não foi possível carregar a biblioteca.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function connectMeta() {
+    if (!projectId) {
+      setConnectionMessage("Selecione um projeto ativo antes de conectar a Meta.");
+      return;
+    }
+    setConnectingMeta(true);
+    setConnectionMessage(null);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Sessão autenticada necessária.");
+      const response = await fetch(`/api/integrations/oauth/start?projectId=${encodeURIComponent(projectId)}&provider=meta-ads&mode=json`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const payload = await response.json().catch(() => ({})) as { authorizationUrl?: string; error?: string };
+      if (!response.ok || !payload.authorizationUrl) {
+        throw new Error(payload.error === "oauth_provider_not_configured"
+          ? "OAuth da Meta ainda não está configurado no servidor."
+          : "Não foi possível iniciar a autorização da Meta.");
+      }
+      window.location.assign(payload.authorizationUrl);
+    } catch (error) {
+      setConnectionMessage(error instanceof Error ? error.message : "Falha ao iniciar a autorização.");
+    } finally {
+      setConnectingMeta(false);
     }
   }
 
@@ -101,9 +136,11 @@ function AdLibraryPage() {
           <select value={activeStatus} onChange={(e) => setActiveStatus(e.target.value as typeof activeStatus)} className="h-11 rounded-xl border border-white/10 bg-black/60 px-3 text-sm text-white">
             <option value="ACTIVE">Rodando agora</option><option value="ALL">Todos</option><option value="INACTIVE">Encerrados</option>
           </select>
+          <button onClick={() => void connectMeta()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-400/40 bg-red-500/10 px-4 text-sm font-semibold text-red-100 hover:bg-red-500/20 disabled:opacity-50" disabled={connectingMeta || !projectId}><ExternalLink size={16}/> {connectingMeta ? "Abrindo Meta…" : "Conectar Meta"}</button>
           <button onClick={() => void loadAds()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 text-sm font-semibold text-white hover:bg-red-400 disabled:opacity-50" disabled={loading}><RefreshCw size={16} className={loading ? "animate-spin" : ""}/> Atualizar</button>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+          {connectionMessage && <span className="text-amber-300">{connectionMessage}</span>}
           <SlidersHorizontal size={13}/> <span>Filtros globais • fonte: Meta Ad Library • cache curto para preservar limites da API</span>
           {lastSync && <span>• última consulta {new Date(lastSync).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>}
         </div>
