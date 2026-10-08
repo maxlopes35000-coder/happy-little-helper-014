@@ -1694,3 +1694,15 @@ Observado nesta rodada (sandbox, commit atual):
 - 🔴 O advisor do Supabase continua reportando `auth_leaked_password_protection`; a documentação atual do Supabase informa que esse recurso está disponível no plano Pro ou superior, portanto não há correção de código que substitua essa configuração de plataforma.
 - 🔴 Backup/restore observado e E2E real de pagamento/provider continuam sem evidência por falta de secrets/credenciais autorizadas; não simular resultados.
 - **Contagem do checklist 210 após fechar o módulo 010:** 🟢 19 · 🟡 186 · 🔴 5. `READY_TO_LAUNCH` permanece bloqueado.
+
+
+## 2026-10-08 — C4 FOCO TOTAL / BIBLIOTECA GLOBAL
+- 🟢 Reestruturada a rota `/ad-library` para funcionar como central de inteligência viva, com consulta automática ao endpoint oficial, atualização manual, busca, país, formato (vídeo/imagem/meme), status (rodando/todos/encerrados) e ordenação.
+- 🟢 Criado ranking **NINJA SCORE ESTIMADO**, baseado somente em sinais públicos disponíveis (longevidade observada, diversidade de plataformas e sinais textuais). Não representa ROAS, CTR, vendas ou performance oficial da Meta.
+- 🟢 Adicionados estados de longevidade **NOVA / EM TRAÇÃO / LONGA DURAÇÃO / SEM DATA**.
+- 🟢 Cards agora mostram anunciante, plataformas, saturação estimada, quantidade observada de criativos, gatilhos estruturais e CTA para abrir a referência oficial do anúncio.
+- 🟢 O filtro Global preserva `ALL` até a API oficial; não existe fallback silencioso para Brasil.
+- 🟢 Endpoint C4 ampliado para receber `mediaType` e `publisherPlatforms`, com cache por filtro.
+- 🟢 Nenhum download, cópia ou scraping clandestino de criativos foi adicionado. A própria documentação da Meta orienta usar a Biblioteca pública para pesquisa de anúncios ativos e a API oficial exige autorização; para anúncios comerciais globais, a disponibilidade da API é limitada por região/tempo. 
+- 🔴 **BLOCKER EXTERNO REAL:** Vercel atualmente não apresenta `META_AD_LIBRARY_ACCESS_TOKEN`, `META_APP_ID` ou `META_APP_SECRET` no inventário consultado. Portanto a interface continuará mostrando zero anúncios reais até a autorização server-side da Meta. Nenhum anúncio de demonstração foi fabricado.
+- **STATUS C4:** 🟢 motor/UI/guardrails; 🟡 evidência externa até autorização Meta.
