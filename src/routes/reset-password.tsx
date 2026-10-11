@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
+import { readRecoveryLinkError, validateNewPassword } from "@/lib/password-recovery";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -15,46 +16,48 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPasswordPage() {
   const [ready, setReady] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void import("@/integrations/supabase/client")
-      .then(({ supabase }) => supabase.auth.getSession())
-      .then(({ data, error: sessionError }) => {
+    let unsubscribe: (() => void) | undefined;
+    const fromLink = readRecoveryLinkError(window.location.hash, window.location.search);
+    if (fromLink) { setLinkError(fromLink); setReady(true); return; }
+    void import("@/integrations/supabase/client").then(async ({ supabase }) => {
+      // O link de recovery chega com tokens no hash; o cliente dispara PASSWORD_RECOVERY ao processá-los.
+      const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
         if (!active) return;
-        if (sessionError) {
-          setError("Não foi possível validar a sessão de recuperação.");
-        } else if (!data.session) {
-          setError("O link de recuperação expirou ou não é mais válido. Solicite um novo link.");
-        }
-        setReady(true);
-      })
-      .catch(() => {
-        if (active) {
-          setError("Não foi possível validar a sessão de recuperação.");
-          setReady(true);
-        }
+        if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) { setHasSession(true); setLinkError(null); setReady(true); }
       });
-    return () => { active = false; };
+      unsubscribe = () => sub.subscription.unsubscribe();
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (!active) return;
+      if (data.session) { setHasSession(true); setReady(true); return; }
+      // Pequena espera para o processamento do hash antes de declarar link inválido.
+      setTimeout(() => {
+        if (!active) return;
+        setHasSession((current) => {
+          if (!current) setLinkError(sessionError ? "Não foi possível validar a sessão de recuperação." : "O link de recuperação expirou ou não é mais válido. Solicite um novo link.");
+          return current;
+        });
+        setReady(true);
+      }, 1500);
+    }).catch(() => { if (active) { setLinkError("Não foi possível validar a sessão de recuperação."); setReady(true); } });
+    return () => { active = false; unsubscribe?.(); };
   }, []);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
-
-    if (password.length < 8) {
-      setError("A nova senha precisa ter pelo menos 8 caracteres.");
-      return;
-    }
-    if (password !== confirmation) {
-      setError("As senhas não coincidem.");
-      return;
-    }
+    if (!hasSession) { setError("Sessão de recuperação inválida. Solicite um novo link."); return; }
+    const validation = validateNewPassword(password, confirmation);
+    if (validation) { setError(validation); return; }
 
     setSaving(true);
     try {
