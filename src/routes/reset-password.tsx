@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
-import { readRecoveryLinkError, validateNewPassword } from "@/lib/password-recovery";
+import { INVALID_RECOVERY_LINK, isRecoveryLink, mapUpdatePasswordError, readRecoveryLinkError, validateNewPassword } from "@/lib/password-recovery";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -24,38 +24,42 @@ function ResetPasswordPage() {
   const [linkError, setLinkError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  const mounted = useRef(true);
+
   useEffect(() => {
-    let active = true;
+    mounted.current = true;
     let unsubscribe: (() => void) | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const fromLink = readRecoveryLinkError(window.location.hash, window.location.search);
-    if (fromLink) { setLinkError(fromLink); setReady(true); return; }
+    if (fromLink) { setLinkError(fromLink); setReady(true); return () => { mounted.current = false; }; }
+    // Só aceita sessão vinda de um link de recovery (hash type=recovery / code PKCE) ou do evento PASSWORD_RECOVERY.
+    // Uma sessão comum antiga, sem esses sinais, não abre o formulário.
+    const recoveryLink = isRecoveryLink(window.location.hash, window.location.search);
+    const fail = () => { if (mounted.current) { setLinkError(INVALID_RECOVERY_LINK); setReady(true); } };
     void import("@/integrations/supabase/client").then(async ({ supabase }) => {
-      // O link de recovery chega com tokens no hash; o cliente dispara PASSWORD_RECOVERY ao processá-los.
+      if (!mounted.current) return;
       const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-        if (!active) return;
-        if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) { setHasSession(true); setLinkError(null); setReady(true); }
+        if (!mounted.current || !session) return;
+        if (event === "PASSWORD_RECOVERY" || (recoveryLink && event === "SIGNED_IN")) {
+          if (timer) clearTimeout(timer);
+          setHasSession(true); setLinkError(null); setReady(true);
+        }
       });
       unsubscribe = () => sub.subscription.unsubscribe();
-      const { data, error: sessionError } = await supabase.auth.getSession();
-      if (!active) return;
+      if (!recoveryLink) { fail(); return; }
+      const { data } = await supabase.auth.getSession();
+      if (!mounted.current) return;
       if (data.session) { setHasSession(true); setReady(true); return; }
-      // Pequena espera para o processamento do hash antes de declarar link inválido.
-      setTimeout(() => {
-        if (!active) return;
-        setHasSession((current) => {
-          if (!current) setLinkError(sessionError ? "Não foi possível validar a sessão de recuperação." : "O link de recuperação expirou ou não é mais válido. Solicite um novo link.");
-          return current;
-        });
-        setReady(true);
-      }, 1500);
-    }).catch(() => { if (active) { setLinkError("Não foi possível validar a sessão de recuperação."); setReady(true); } });
-    return () => { active = false; unsubscribe?.(); };
+      // Aguarda o cliente processar o token do link antes de declarar inválido.
+      timer = setTimeout(fail, 3000);
+    }).catch(fail);
+    return () => { mounted.current = false; if (timer) clearTimeout(timer); unsubscribe?.(); };
   }, []);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
-    if (!hasSession) { setError("Sessão de recuperação inválida. Solicite um novo link."); return; }
+    if (!hasSession) { setError(INVALID_RECOVERY_LINK); return; }
     const validation = validateNewPassword(password, confirmation);
     if (validation) { setError(validation); return; }
 
@@ -64,18 +68,19 @@ function ResetPasswordPage() {
       const { supabase } = await import("@/integrations/supabase/client");
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) {
-        setError("Sua sessão de recuperação expirou. Solicite um novo link.");
+        if (mounted.current) setError(INVALID_RECOVERY_LINK);
         return;
       }
       const { error: updateError } = await supabase.auth.updateUser({ password });
-      if (updateError) throw updateError;
+      if (!mounted.current) return;
+      if (updateError) { setError(mapUpdatePasswordError(updateError.message)); return; }
       setSuccess(true);
       setPassword("");
       setConfirmation("");
-    } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : "Não foi possível atualizar sua senha.");
+    } catch {
+      if (mounted.current) setError(mapUpdatePasswordError(""));
     } finally {
-      setSaving(false);
+      if (mounted.current) setSaving(false);
     }
   };
 

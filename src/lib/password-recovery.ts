@@ -27,3 +27,23 @@ export function readRecoveryLinkError(hash: string, search: string): string | nu
   if (!code) return null;
   return "O link de recuperação expirou ou não é mais válido. Solicite um novo link.";
 }
+
+export const INVALID_RECOVERY_LINK = "O link de recuperação expirou ou não é mais válido. Solicite um novo link.";
+
+/** Verdadeiro só quando a URL traz sinais de um link de recovery (implicit hash ou code PKCE). */
+export function isRecoveryLink(hash: string, search: string): boolean {
+  const h = new URLSearchParams(hash.replace(/^#/, ""));
+  const q = new URLSearchParams(search);
+  if (h.get("type") === "recovery" && h.get("access_token")) return true;
+  if (q.get("type") === "recovery" && q.get("token_hash")) return true;
+  return Boolean(q.get("code"));
+}
+
+/** Traduz erros do provedor para mensagens seguras, sem detalhes internos. */
+export function mapUpdatePasswordError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("different from the old")) return "A nova senha precisa ser diferente da senha atual.";
+  if (m.includes("weak") || m.includes("pwned") || m.includes("at least")) return "Senha fraca ou já exposta em vazamentos. Escolha outra senha.";
+  if (m.includes("session") || m.includes("jwt") || m.includes("expired")) return INVALID_RECOVERY_LINK;
+  return "Não foi possível atualizar sua senha. Tente novamente.";
+}
