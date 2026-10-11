@@ -1,0 +1,29 @@
+// Regras puras do fluxo de recuperação de senha (testáveis sem rede).
+export const MIN_PASSWORD_LENGTH = 8;
+export const RESET_PATH = "/reset-password";
+
+export const GENERIC_RESET_NOTICE =
+  "Se houver uma conta com este e-mail, enviaremos as instruções de recuperação. Confira também Spam/Promoções.";
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+export function buildResetRedirect(origin: string): string {
+  return new URL(RESET_PATH, origin).toString();
+}
+
+export function validateNewPassword(password: string, confirmation: string): string | null {
+  if (password.length < MIN_PASSWORD_LENGTH) return `A nova senha precisa ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+  if (password !== confirmation) return "As senhas não coincidem.";
+  return null;
+}
+
+/** Lê erro devolvido pelo provedor no hash/query do link (ex.: otp_expired). */
+export function readRecoveryLinkError(hash: string, search: string): string | null {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const query = new URLSearchParams(search);
+  const code = params.get("error_code") || query.get("error_code") || params.get("error") || query.get("error");
+  if (!code) return null;
+  return "O link de recuperação expirou ou não é mais válido. Solicite um novo link.";
+}

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
+import { buildResetRedirect, GENERIC_RESET_NOTICE, isValidEmail } from "@/lib/password-recovery";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -126,13 +127,17 @@ function AuthPage() {
             type="button"
             disabled={loading || resetting || !email.trim()}
             onClick={async () => {
-              setError(null); setNotice(null); setResetting(true);
+              setError(null); setNotice(null);
+              if (!isValidEmail(email)) { setError("Informe um e-mail válido para recuperar a senha."); return; }
+              setResetting(true);
               try {
                 const { supabase } = await import("@/integrations/supabase/client");
-                const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/reset-password" });
-                if (error) setError(error.message); else setNotice("Enviamos as instruções de recuperação para seu e-mail.");
-              } catch (resetError) {
-                setError(resetError instanceof Error ? resetError.message : "Não foi possível iniciar a recuperação.");
+                const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: buildResetRedirect(window.location.origin) });
+                // Limite de envio é o único erro mostrado; demais respostas ficam genéricas para não revelar cadastro.
+                if (error && /rate|limit|security purposes/i.test(error.message)) setError("Muitas tentativas. Aguarde alguns minutos e tente novamente.");
+                else setNotice(GENERIC_RESET_NOTICE);
+              } catch {
+                setError("Não foi possível iniciar a recuperação agora. Tente novamente.");
               } finally {
                 setResetting(false);
               }
