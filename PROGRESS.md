@@ -1763,3 +1763,11 @@ Observado nesta rodada (sandbox, commit atual):
 - Consequência: o código atual já possui o botão Conectar via OAuth/Conectar Meta, mas ele só poderá iniciar OAuth real quando uma implantação válida estiver no ar e o aplicativo Meta tiver META_APP_ID + META_APP_SECRET configurados no servidor.
 - STATUS REAL: código/CI 🟢; publicação Vercel 🔴; OAuth Meta externo 🟡/🔴 até configurar o aplicativo Meta e restaurar uma implantação válida.
 - Próximo passo exato: resolver o Resource provisioning failed do Vercel ou publicar o mesmo commit em um ambiente de produção funcional; em seguida configurar as credenciais oficiais do aplicativo Meta e validar o clique OAuth no navegador real.
+
+## 2026-10-11 — Recuperação de senha (módulo 010) — reforço e testes
+- 🟢 `src/lib/password-recovery.ts`: validação de e-mail, `redirectTo` absoluto (`new URL('/reset-password', origin)`), regras de nova senha (≥8, confirmação igual), leitura de erro do link (`otp_expired`).
+- 🟢 `/auth`: "Esqueci minha senha" valida e-mail e mostra mensagem genérica (não revela se o e-mail está cadastrado); só limite de envio é exibido.
+- 🟢 `/reset-password`: escuta `PASSWORD_RECOVERY`, trata link expirado, formulário só aparece com sessão de recovery válida, estados carregando/sucesso/erro com `role=status/alert`.
+- 🟢 Testes: `bunx vitest run src/lib/password-recovery.test.ts` (6 testes).
+- 🟡 Entrega real do e-mail não verificada (sem confirmação do provedor). Externo: URL `/reset-password` do domínio publicado precisa estar na lista de redirects permitidos do auth.
+- READY_TO_LAUNCH permanece 🔴.

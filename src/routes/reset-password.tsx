@@ -91,28 +91,28 @@ function ResetPasswordPage() {
           </div>
         </div>
 
-        {!ready && !error && (
-          <div className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        {!ready && (
+          <div role="status" className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <Loader2 size={16} className="animate-spin" /> Validando link...
           </div>
         )}
 
-        {ready && !success && (
-          <form onSubmit={submit} className="mt-8 space-y-4">
+        {ready && hasSession && !success && (
+          <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
             <Field label="Nova senha" value={password} onChange={setPassword} type="password" placeholder="Mínimo de 8 caracteres" autoComplete="new-password" />
             <Field label="Confirmar nova senha" value={confirmation} onChange={setConfirmation} type="password" placeholder="Repita a nova senha" autoComplete="new-password" />
             {error && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{error}</p>}
             {!error && <p className="text-xs text-muted-foreground">Use uma senha exclusiva com pelo menos 8 caracteres.</p>}
-            <button type="submit" disabled={saving} className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60">
+            <button type="submit" disabled={saving} aria-busy={saving} className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60">
               {saving && <Loader2 size={16} className="animate-spin" />}
-              Atualizar senha
+              {saving ? "Atualizando..." : "Atualizar senha"}
             </button>
           </form>
         )}
 
-        {error && !ready && (
+        {ready && !hasSession && linkError && (
           <div className="mt-8 space-y-4">
-            <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{error}</p>
+            <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{linkError}</p>
             <Link to="/auth" className="block text-center text-xs text-muted-foreground underline-offset-4 hover:underline">Solicitar novo link</Link>
           </div>
         )}
