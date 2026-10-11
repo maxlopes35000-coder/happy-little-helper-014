@@ -25,3 +25,19 @@ describe("recuperação de senha", () => {
     expect(GENERIC_RESET_NOTICE).toMatch(/^Se houver uma conta/);
   });
 });
+
+import { isRecoveryLink, mapUpdatePasswordError, INVALID_RECOVERY_LINK } from "./password-recovery";
+describe("sessão de recovery", () => {
+  it("sessão comum sem sinais de recovery não abre o formulário", () => {
+    expect(isRecoveryLink("", "")).toBe(false);
+    expect(isRecoveryLink("#access_token=x&type=signup", "")).toBe(false);
+  });
+  it("aceita link de recovery (hash ou code PKCE)", () => {
+    expect(isRecoveryLink("#access_token=x&type=recovery", "")).toBe(true);
+    expect(isRecoveryLink("", "?code=abc")).toBe(true);
+  });
+  it("não expõe detalhes internos", () => {
+    expect(mapUpdatePasswordError("pq: internal db failure xyz")).toBe("Não foi possível atualizar sua senha. Tente novamente.");
+    expect(mapUpdatePasswordError("JWT expired")).toBe(INVALID_RECOVERY_LINK);
+  });
+});

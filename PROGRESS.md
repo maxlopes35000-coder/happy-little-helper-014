@@ -1771,3 +1771,10 @@ Observado nesta rodada (sandbox, commit atual):
 - 🟢 Testes: `bunx vitest run src/lib/password-recovery.test.ts` (6 testes).
 - 🟡 Entrega real do e-mail não verificada (sem confirmação do provedor). Externo: URL `/reset-password` do domínio publicado precisa estar na lista de redirects permitidos do auth.
 - READY_TO_LAUNCH permanece 🔴.
+
+## 2026-10-11 — Verificação final da recuperação de senha
+- 🟢 `/reset-password` só abre o formulário com sinal de recovery (`PASSWORD_RECOVERY`, hash `type=recovery`, `token_hash` ou `code` PKCE); sessão comum antiga não basta. Timer/listener limpos no unmount; sem setState após unmount.
+- 🟢 Erros do provedor mapeados para mensagens seguras (`mapUpdatePasswordError`).
+- 🟢 `@lovable.dev/vite-tanstack-config` revertido para 2.25.2 (não necessário a este escopo).
+- Executado: `bunx vitest run src/lib/password-recovery.test.ts` → 9/9 passaram; `bunx tsgo --noEmit` → exit 0, 0 linhas de erro; `bun run build` → exit 0.
+- 🟡 E2E real do e-mail não executado (sem confirmação do provedor); redirect `/reset-password` do domínio publicado deve estar permitido no auth. READY_TO_LAUNCH 🔴.
