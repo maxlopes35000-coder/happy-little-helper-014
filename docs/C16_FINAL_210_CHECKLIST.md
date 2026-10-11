@@ -15,7 +15,7 @@
 | 007 | Módulo | Ninja Core | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 008 | Módulo | Login / Entrada | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 009 | Módulo | Cadastro | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
-| 010 | Módulo | Recuperação de Senha | 🟢 | Fluxo completo observado no C16 Production Gate #28: `/auth` envia `resetPasswordForEmail` para `/reset-password`; a rota valida sessão de recuperação e executa `updateUser({ password })`. TypeScript, lint, testes, build e performance budget passaram. |
+| 010 | Módulo | Recuperação de Senha | 🟢 | 2026-10-11: regras em `src/lib/password-recovery.ts` com 6 testes Vitest; mensagem genérica anti-enumeração; tela trata link expirado e `PASSWORD_RECOVERY`. Entrega de e-mail não verificada (🟡 externo). Fluxo completo observado no C16 Production Gate #28: `/auth` envia `resetPasswordForEmail` para `/reset-password`; a rota valida sessão de recuperação e executa `updateUser({ password })`. TypeScript, lint, testes, build e performance budget passaram. |
 | 011 | Módulo | Onboarding | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 012 | Módulo | Permissões | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |
 | 013 | Módulo | Command Center | 🟡 | Implementação parcial ou sem teste funcional dedicado; falta evidência observável. |

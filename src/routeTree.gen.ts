@@ -16,7 +16,6 @@ import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CommerceRouteImport } from './routes/commerce'
@@ -40,6 +39,7 @@ import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -108,11 +108,6 @@ const ApiKeysRoute = ApiKeysRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AutomationRoute = AutomationRouteImport.update({
@@ -228,6 +223,11 @@ const RadarRoute = RadarRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SalesRoute = SalesRouteImport.update({
@@ -426,9 +426,6 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/auth': typeof AuthRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
   '/commerce': typeof CommerceRoute
@@ -452,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/terms': typeof TermsRoute
@@ -518,6 +516,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/terms': typeof TermsRoute
@@ -586,6 +585,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/terms': typeof TermsRoute
@@ -631,7 +631,6 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/api-keys'
     | '/auth'
-    | '/reset-password'
     | '/automation'
     | '/campaigns'
     | '/commerce'
@@ -655,6 +654,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/radar'
     | '/reports'
+    | '/reset-password'
     | '/sales'
     | '/seo-auto'
     | '/terms'
@@ -721,6 +721,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/radar'
     | '/reports'
+    | '/reset-password'
     | '/sales'
     | '/seo-auto'
     | '/terms'
@@ -788,6 +789,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/radar'
     | '/reports'
+    | '/reset-password'
     | '/sales'
     | '/seo-auto'
     | '/terms'
@@ -833,7 +835,6 @@ export interface RootRouteChildren {
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
   AuthRoute: typeof AuthRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
   AutomationRoute: typeof AutomationRoute
   CampaignsRoute: typeof CampaignsRoute
   CommerceRoute: typeof CommerceRoute
@@ -857,6 +858,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RadarRoute: typeof RadarRoute
   ReportsRoute: typeof ReportsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
   SeoAutoRoute: typeof SeoAutoRoute
   TermsRoute: typeof TermsRoute
@@ -940,13 +942,6 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/automation': {
@@ -1108,6 +1103,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sales': {
@@ -1381,7 +1383,6 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,
   AuthRoute: AuthRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
   AutomationRoute: AutomationRoute,
   CampaignsRoute: CampaignsRoute,
   CommerceRoute: CommerceRoute,
@@ -1405,6 +1406,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RadarRoute: RadarRoute,
   ReportsRoute: ReportsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
   SeoAutoRoute: SeoAutoRoute,
   TermsRoute: TermsRoute,

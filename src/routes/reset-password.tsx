@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
+import { readRecoveryLinkError, validateNewPassword } from "@/lib/password-recovery";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
@@ -15,46 +16,48 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPasswordPage() {
   const [ready, setReady] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void import("@/integrations/supabase/client")
-      .then(({ supabase }) => supabase.auth.getSession())
-      .then(({ data, error: sessionError }) => {
+    let unsubscribe: (() => void) | undefined;
+    const fromLink = readRecoveryLinkError(window.location.hash, window.location.search);
+    if (fromLink) { setLinkError(fromLink); setReady(true); return; }
+    void import("@/integrations/supabase/client").then(async ({ supabase }) => {
+      // O link de recovery chega com tokens no hash; o cliente dispara PASSWORD_RECOVERY ao processá-los.
+      const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
         if (!active) return;
-        if (sessionError) {
-          setError("Não foi possível validar a sessão de recuperação.");
-        } else if (!data.session) {
-          setError("O link de recuperação expirou ou não é mais válido. Solicite um novo link.");
-        }
-        setReady(true);
-      })
-      .catch(() => {
-        if (active) {
-          setError("Não foi possível validar a sessão de recuperação.");
-          setReady(true);
-        }
+        if ((event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") && session) { setHasSession(true); setLinkError(null); setReady(true); }
       });
-    return () => { active = false; };
+      unsubscribe = () => sub.subscription.unsubscribe();
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (!active) return;
+      if (data.session) { setHasSession(true); setReady(true); return; }
+      // Pequena espera para o processamento do hash antes de declarar link inválido.
+      setTimeout(() => {
+        if (!active) return;
+        setHasSession((current) => {
+          if (!current) setLinkError(sessionError ? "Não foi possível validar a sessão de recuperação." : "O link de recuperação expirou ou não é mais válido. Solicite um novo link.");
+          return current;
+        });
+        setReady(true);
+      }, 1500);
+    }).catch(() => { if (active) { setLinkError("Não foi possível validar a sessão de recuperação."); setReady(true); } });
+    return () => { active = false; unsubscribe?.(); };
   }, []);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
-
-    if (password.length < 8) {
-      setError("A nova senha precisa ter pelo menos 8 caracteres.");
-      return;
-    }
-    if (password !== confirmation) {
-      setError("As senhas não coincidem.");
-      return;
-    }
+    if (!hasSession) { setError("Sessão de recuperação inválida. Solicite um novo link."); return; }
+    const validation = validateNewPassword(password, confirmation);
+    if (validation) { setError(validation); return; }
 
     setSaving(true);
     try {
@@ -88,28 +91,28 @@ function ResetPasswordPage() {
           </div>
         </div>
 
-        {!ready && !error && (
-          <div className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        {!ready && (
+          <div role="status" className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <Loader2 size={16} className="animate-spin" /> Validando link...
           </div>
         )}
 
-        {ready && !success && (
-          <form onSubmit={submit} className="mt-8 space-y-4">
+        {ready && hasSession && !success && (
+          <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
             <Field label="Nova senha" value={password} onChange={setPassword} type="password" placeholder="Mínimo de 8 caracteres" autoComplete="new-password" />
             <Field label="Confirmar nova senha" value={confirmation} onChange={setConfirmation} type="password" placeholder="Repita a nova senha" autoComplete="new-password" />
             {error && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{error}</p>}
             {!error && <p className="text-xs text-muted-foreground">Use uma senha exclusiva com pelo menos 8 caracteres.</p>}
-            <button type="submit" disabled={saving} className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60">
+            <button type="submit" disabled={saving} aria-busy={saving} className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60">
               {saving && <Loader2 size={16} className="animate-spin" />}
-              Atualizar senha
+              {saving ? "Atualizando..." : "Atualizar senha"}
             </button>
           </form>
         )}
 
-        {error && !ready && (
+        {ready && !hasSession && linkError && (
           <div className="mt-8 space-y-4">
-            <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{error}</p>
+            <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{linkError}</p>
             <Link to="/auth" className="block text-center text-xs text-muted-foreground underline-offset-4 hover:underline">Solicitar novo link</Link>
           </div>
         )}

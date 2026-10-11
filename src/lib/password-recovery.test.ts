@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { buildResetRedirect, isValidEmail, readRecoveryLinkError, validateNewPassword, GENERIC_RESET_NOTICE } from "./password-recovery";
+
+describe("recuperação de senha", () => {
+  it("rejeita e-mail inválido", () => {
+    expect(isValidEmail("")).toBe(false);
+    expect(isValidEmail("abc@")).toBe(false);
+    expect(isValidEmail(" voce@empresa.com ")).toBe(true);
+  });
+  it("redirectTo é absoluto para /reset-password", () => {
+    expect(buildResetRedirect("https://ninja-promax.lovable.app")).toBe("https://ninja-promax.lovable.app/reset-password");
+  });
+  it("exige mínimo de 8 caracteres", () => {
+    expect(validateNewPassword("1234567", "1234567")).toMatch(/8 caracteres/);
+  });
+  it("exige confirmação igual", () => {
+    expect(validateNewPassword("12345678", "12345679")).toBe("As senhas não coincidem.");
+    expect(validateNewPassword("12345678", "12345678")).toBeNull();
+  });
+  it("detecta link expirado", () => {
+    expect(readRecoveryLinkError("#error=access_denied&error_code=otp_expired", "")).toMatch(/expirou/);
+    expect(readRecoveryLinkError("#access_token=x&type=recovery", "")).toBeNull();
+  });
+  it("mensagem não revela se o e-mail existe", () => {
+    expect(GENERIC_RESET_NOTICE).toMatch(/^Se houver uma conta/);
+  });
+});
