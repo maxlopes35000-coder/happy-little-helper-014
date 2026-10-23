@@ -39,8 +39,9 @@ const SEARCH_UNITS = new Set(["search_volume", "monthly_searches", "buscas_mensa
 /** Maps a free-text source name to a known MarketSource; unknown sources are never guessed. */
 export function mapSourceName(name: string | null | undefined): MarketSource | null {
   if (!name) return null;
-  const n = name.toLowerCase().replace(/[^a-z]/g, "");
-  if (MARKET_SOURCES.includes(n.replace(/(.)([a-z])/g, "$1$2") as MarketSource)) return n as MarketSource;
+  const exact = name.trim().toLowerCase();
+  if ((MARKET_SOURCES as readonly string[]).includes(exact)) return exact as MarketSource;
+  const n = exact.replace(/[^a-z]/g, "");
   if (n.includes("adlibrary") || n.includes("metaad")) return "meta_ad_library";
   if (n.includes("searchconsole")) return "search_console";
   if (n.includes("keywordplanner")) return "keyword_planner";
