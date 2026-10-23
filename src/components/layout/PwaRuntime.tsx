@@ -15,10 +15,19 @@ export function PwaRuntime() {
     window.addEventListener("unhandledrejection", onUnhandled);
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/pwa/sw.js", { scope: "/" }).catch((error) => {
-        console.warn("PWA registration failed", error);
-        recordUxMetric("pwa_registration_error", 0, { route: location.pathname });
-      });
+      // Never cache inside the editor preview or dev server: a stale worker there
+      // would keep serving old code after every change.
+      const host = location.hostname;
+      const isPreview = import.meta.env.DEV || window.self !== window.top || host.startsWith("id-preview--") || host.endsWith(".lovableproject.com") || host === "localhost";
+      if (isPreview) {
+        void navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((reg) => void reg.unregister())).catch(() => undefined);
+      } else {
+        // The worker lives at the site root so its scope can cover every page.
+        navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((error) => {
+          console.warn("PWA registration failed", error);
+          recordUxMetric("pwa_registration_error", 0, { route: location.pathname });
+        });
+      }
     }
 
     return () => { window.removeEventListener("load", ready); window.removeEventListener("error", onError); window.removeEventListener("unhandledrejection", onUnhandled); };

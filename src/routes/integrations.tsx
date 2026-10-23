@@ -125,7 +125,12 @@ function IntegrationsPage() {
 
 
   const effective = useMemo(
-    () => INTEGRATIONS.map((integration) => readiness.find((item) => item.id === integration.id) ?? { ...integration, checkedAt: "", source: "registry" }),
+    // The server readiness payload only carries status fields; keep the registry's
+    // category/description/requirements so cards and filters never read undefined.
+    () => INTEGRATIONS.map((integration): ReadinessItem => {
+      const live = readiness.find((item) => item.id === integration.id);
+      return live ? { ...integration, ...live } : { ...integration, checkedAt: "", source: "registry" };
+    }),
     [readiness],
   );
   const visible = useMemo(
