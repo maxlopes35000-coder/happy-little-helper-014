@@ -11,3 +11,4 @@
 - MCP server lives in src/lib/mcp (OAuth via backend auth, tools query as the signed-in user so RLS applies) — keeps assistant access scoped per user.
 - Market Radar scoring lives in src/services/global-intelligence (pure pipeline + engine.server.ts run by the hourly /api/public/cron/global-intelligence job); UI only reads precomputed opportunity_scores/geo_demand_index — keeps the globe cheap and scores auditable.
 - AppShell overlays (menu button, bottom nav, drawers, modals) are direct children with Tailwind `fixed`; the shell's stacking rule in ninja-cyber-protocol.css must keep excluding `.fixed`, and the shell uses overflow-x-clip (not overflow-hidden) so sticky headers keep working.
+- The service worker lives at public/sw.js (root scope) and PwaRuntime only registers it on the published site; preview/dev/iframes unregister it — a cached worker in the editor would serve stale code.
