@@ -100,6 +100,121 @@ export type Database = {
           },
         ]
       }
+      ad_reference_collections: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          project_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          project_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          project_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_reference_collections_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_reference_collections_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_reference_items: {
+        Row: {
+          collection_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          library_id: string | null
+          library_url: string | null
+          media_type: string | null
+          notes: string | null
+          page_name: string | null
+          platforms: string[]
+          project_id: string
+          source: string
+          structure: Json
+          workspace_id: string
+        }
+        Insert: {
+          collection_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          library_id?: string | null
+          library_url?: string | null
+          media_type?: string | null
+          notes?: string | null
+          page_name?: string | null
+          platforms?: string[]
+          project_id: string
+          source: string
+          structure?: Json
+          workspace_id: string
+        }
+        Update: {
+          collection_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          library_id?: string | null
+          library_url?: string | null
+          media_type?: string | null
+          notes?: string | null
+          page_name?: string | null
+          platforms?: string[]
+          project_id?: string
+          source?: string
+          structure?: Json
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_reference_items_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "ad_reference_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_reference_items_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_reference_items_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ads_control_actions: {
         Row: {
           action: string
@@ -3134,6 +3249,7 @@ export type Database = {
     }
     Functions: {
       can_access_project: { Args: { _project: string }; Returns: boolean }
+      can_write_project: { Args: { _project: string }; Returns: boolean }
       commerce_adjust_stock: {
         Args: { _delta: number; _reason: string; _sku: string }
         Returns: number

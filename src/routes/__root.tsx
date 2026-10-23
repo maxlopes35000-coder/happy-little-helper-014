@@ -6,6 +6,7 @@ import "../styles/ninja-immersive.css";
 import "../styles/ninja-global.css";
 import "../styles/ninja-power.css";
 import "../styles/ninja-cyber-protocol.css";
+import "../styles/ninja-internal-palette.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useLocaleSettings } from "../i18n/runtime";
 import { Toaster } from "../components/ui/sonner";
