@@ -31,7 +31,8 @@ function CorePage() {
     <main className="ninja-system-init ninja-command-surface mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
       <PageHeader eyebrow="NINJA CORE · SHIELD" title="Comando, organização e segurança" description="Base operacional compartilhada por todos os espaços, com contexto do projeto e controles de segurança visíveis." />
       <DenseCoreArchitecture project={project.data} />
-      <DenseSecurityGovernance />\n      <NinjaShieldPanel />
+      <DenseSecurityGovernance />
+      <NinjaShieldPanel />
       <NinjaSecurityAuditPanel />
       <GlobalizationSettingsPanel />
       <div className="mt-3"><PlatformStatusPanel {...(project.data?.organizationId ? { organizationId: project.data.organizationId } : {})} /></div>
