@@ -99,22 +99,24 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
   };
 
   const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!ranked.length) return;
+    if (!ranked.length && !geoPoints.length) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const size = Math.min(rect.width, rect.height);
     const ox = (rect.width - size) / 2;
     const oy = (rect.height - size) / 2;
     const x = event.clientX - rect.left - ox;
     const y = event.clientY - rect.top - oy;
-    let closest: { item: MarketOpportunity; distance: number } | null = null;
-    for (const item of ranked) {
+    let closest: { item: MarketOpportunity | GeoDemandPoint; distance: number } | null = null;
+    for (const item of [...ranked, ...geoPoints]) {
       const coords = CENTROIDS[item.countryCode];
       if (!coords) continue;
       const point = project(latLon(coords[0], coords[1]), rotationRef.current, zoomRef.current, size);
       const distance = Math.hypot(x - point.x, y - point.y);
       if (point.visible && distance < 30 && (!closest || distance < closest.distance)) closest = { item, distance };
     }
-    if (closest) setSelected(closest.item);
+    if (!closest) return;
+    if ("intensity" in closest.item) setSelectedGeo(closest.item);
+    else setSelected(closest.item);
   };
 
   useEffect(() => {
@@ -125,37 +127,49 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
     try { p = createProgram(gl); } catch { setWebgl(false); return; }
     const lines = globeLines(), lineBuffer = gl.createBuffer(), markerBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer); gl.bufferData(gl.ARRAY_BUFFER, lines, gl.STATIC_DRAW);
-    const attr = gl.getAttribLocation(p, "p"), r = gl.getUniformLocation(p, "r"), z = gl.getUniformLocation(p, "z"), color = gl.getUniformLocation(p, "color");
+    const attr = gl.getAttribLocation(p, "p"), r = gl.getUniformLocation(p, "r"), z = gl.getUniformLocation(p, "z"), ps = gl.getUniformLocation(p, "ps"), color = gl.getUniformLocation(p, "color");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Precomputed per-country intensity (0-100) drives brightness and size; no live recalculation.
+    const geoMarkers = geoPoints.map((g) => { const c = CENTROIDS[g.countryCode]!; return { v: latLon(c[0], c[1]), k: Math.max(0, Math.min(100, g.intensity)) / 100 }; });
     let frame = 0, last = performance.now();
-    const resize = () => { const d = Math.min(window.devicePixelRatio || 1, 2), b = canvas.getBoundingClientRect(); canvas.width = Math.max(1, Math.floor(b.width * d)); canvas.height = Math.max(1, Math.floor(b.height * d)); gl.viewport(0, 0, canvas.width, canvas.height); };
+    const resize = () => { const b = canvas.getBoundingClientRect(); canvas.width = Math.max(1, Math.floor(b.width * dpr)); canvas.height = Math.max(1, Math.floor(b.height * dpr)); gl.viewport(0, 0, canvas.width, canvas.height); };
     resize(); const ro = new ResizeObserver(resize); ro.observe(canvas);
     const draw = (now: number) => {
       const dt = Math.min(50, now - last); last = now;
       if (!reduced) rotationRef.current += dt * 0.00008;
       gl.clearColor(.025, .02, .02, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(p);
-      gl.uniform1f(r, rotationRef.current); gl.uniform1f(z, zoomRef.current); gl.enableVertexAttribArray(attr);
+      gl.uniform1f(r, rotationRef.current); gl.uniform1f(z, zoomRef.current); gl.uniform1f(ps, 6 * dpr); gl.enableVertexAttribArray(attr);
       gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer); gl.vertexAttribPointer(attr, 3, gl.FLOAT, false, 0, 0); gl.uniform4f(color, 1, .12, .25, .5); gl.drawArrays(gl.LINES, 0, lines.length / 3);
       const points: number[] = []; for (const item of ranked) { const c = CENTROIDS[item.countryCode]; if (c) points.push(...latLon(c[0], c[1])); }
-      gl.bindBuffer(gl.ARRAY_BUFFER, markerBuffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(attr, 3, gl.FLOAT, false, 0, 0); gl.uniform4f(color, 1, .18, .35, 1); gl.drawArrays(gl.POINTS, 0, points.length / 3);
+      gl.bindBuffer(gl.ARRAY_BUFFER, markerBuffer);
+      if (points.length) { gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(attr, 3, gl.FLOAT, false, 0, 0); gl.uniform4f(color, 1, .18, .35, 1); gl.drawArrays(gl.POINTS, 0, points.length / 3); }
+      const pulse = reduced ? 1 : 0.85 + 0.15 * Math.sin(now / 420);
+      for (const m of geoMarkers) {
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(attr, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(ps, (14 + 22 * m.k) * dpr * pulse); gl.uniform4f(color, 1, .1, .24, .12 + .2 * m.k); gl.drawArrays(gl.POINTS, 0, 1);
+        gl.uniform1f(ps, (5 + 7 * m.k) * dpr); gl.uniform4f(color, 1, .2 + .3 * m.k, .3, .45 + .55 * m.k); gl.drawArrays(gl.POINTS, 0, 1);
+      }
       frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(frame); ro.disconnect(); gl.deleteBuffer(lineBuffer); gl.deleteBuffer(markerBuffer); gl.deleteProgram(p); };
-  }, [ranked]);
+  }, [ranked, geoPoints]);
+
+  const totalSignals = ranked.length + geoPoints.length;
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-red-400/20 bg-[#0A0505] p-5" aria-label="NINJA Market Radar">
       <div className="flex items-center justify-between gap-4">
-        <div><p className="text-[10px] tracking-[.22em] text-red-300">NINJA MARKET RADAR</p><h2 className="mt-1 text-xl font-semibold text-white">Globo de inteligência global</h2><p className="mt-1 text-xs text-slate-500">{webgl ? "WebGL 3D • renderização em tempo real" : "WebGL indisponível • fallback seguro"}</p></div>
-        <div className="flex items-center gap-2 text-[10px] text-slate-500"><span className="h-2 w-2 rounded-full bg-red-400" />{ranked.length} sinais<Globe2 className="ml-2 text-red-300" /></div>
+        <div><p className="text-[10px] tracking-[.22em] text-red-300">NINJA MARKET RADAR</p><h2 className="mt-1 text-xl font-semibold text-white">Globo de inteligência global</h2><p className="mt-1 text-xs text-slate-500">{webgl ? "WebGL 3D • intensidade pré-calculada pelo motor" : "WebGL indisponível • fallback seguro"}</p></div>
+        <div className="flex items-center gap-2 text-[10px] text-slate-500"><span className="h-2 w-2 rounded-full bg-red-400" />{totalSignals} {geoPoints.length ? "países com demanda" : "sinais"}<Globe2 className="ml-2 text-red-300" /></div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-[10px]"><span className="rounded-full border border-emerald-400/20 px-2 py-1 text-emerald-300">OBSERVED {evidence.observed}</span><span className="rounded-full border border-amber-400/20 px-2 py-1 text-amber-300">ESTIMATED {evidence.estimated}</span><span className="rounded-full border border-white/10 px-2 py-1 text-slate-400">DEMO {evidence.demo}</span></div>
       <div className="relative mx-auto mt-5 aspect-square max-w-[620px]"><canvas
           ref={canvasRef}
           className="h-full w-full cursor-grab touch-none rounded-full active:cursor-grabbing"
           role="img"
-          aria-label="Globo 3D WebGL com sinais observados do Market Radar. Arraste para girar e toque em um sinal para selecionar."
+          aria-label="Globo 3D WebGL com a demanda por país calculada pelo motor de inteligência. Arraste para girar e toque em um país para ver detalhes."
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -167,9 +181,29 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
           <button type="button" aria-label="Reduzir zoom" onClick={() => setZoom(v => Math.max(.8, v - .1))} className="rounded-lg border border-white/10 bg-black/70 p-2 text-white"><ZoomOut size={16} /></button>
           <button type="button" aria-label="Resetar globo" onClick={() => { setRotation(0); setZoom(1); }} className="rounded-lg border border-white/10 bg-black/70 p-2 text-white"><Rotate3D size={16} /></button>
         </div>
+        {selectedGeo ? (
+          <div className="absolute left-3 top-3 w-60 rounded-xl border border-red-300/25 bg-black/85 p-4 text-xs text-slate-300 backdrop-blur" role="dialog" aria-label={`Demanda em ${selectedGeo.countryCode}`}>
+            <div className="flex items-center justify-between"><span className="font-mono tracking-[.16em] text-red-300">{selectedGeo.countryCode}</span><button type="button" aria-label="Fechar" onClick={() => setSelectedGeo(null)} className="text-slate-400 hover:text-white"><X size={14} /></button></div>
+            <p className="mt-2 text-2xl font-semibold text-white">{selectedGeo.intensity.toFixed(0)}<span className="ml-1 text-xs text-slate-500">/100</span></p>
+            <p className="mt-1">{selectedGeo.offers} oferta(s) com sinal neste país</p>
+            <p className="mt-1 text-slate-400">Fontes: {selectedGeo.sources.map((s) => SOURCE_LABEL[s as MarketSource] ?? s).join(", ")}</p>
+          </div>
+        ) : null}
       </div>
-      <div className="mt-4 flex flex-wrap justify-between gap-3 border-t border-white/8 pt-4 text-[10px] text-slate-500"><span>OBSERVED = fonte conectada • ESTIMATED/DEMO = não operacional</span><span>Sem evidência observada: não renderizar como oportunidade.</span></div>
-      {!ranked.length && <p className="py-8 text-center text-sm text-slate-500" role="status">Dados insuficientes — conecte fontes de mercado para exibir sinais reais.</p>}
+      {geoPoints.length ? (
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Demanda por país">
+          {geoPoints.slice(0, 9).map((g) => (
+            <li key={g.countryCode}>
+              <button type="button" onClick={() => setSelectedGeo(g)} className="w-full rounded-lg border border-white/8 bg-black/30 p-2 text-left text-[11px] text-slate-300 hover:border-red-300/30">
+                <div className="flex justify-between"><span className="font-mono text-red-200">{g.countryCode}</span><span>{g.intensity.toFixed(0)}/100</span></div>
+                <div className="mt-1 h-1 rounded-full bg-white/5"><div className="h-1 rounded-full bg-red-400" style={{ width: `${Math.max(2, g.intensity)}%` }} /></div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="mt-4 flex flex-wrap justify-between gap-3 border-t border-white/8 pt-4 text-[10px] text-slate-500"><span>OBSERVED = fonte conectada • ESTIMATED/DEMO = não operacional</span><span>Brilho = índice de demanda pré-calculado por país.</span></div>
+      {!totalSignals && <p className="py-8 text-center text-sm text-slate-500" role="status">Dados insuficientes — conecte fontes de mercado para exibir sinais reais.</p>}
       {selected && <MarketOpportunityPanel opportunity={selected} onClose={() => setSelected(null)} />}
     </section>
   );
