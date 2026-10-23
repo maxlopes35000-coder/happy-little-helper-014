@@ -1,4 +1,21 @@
+/**
+ * Single module registry: feeds the sidebar, mobile menu, command search and the "Em breve" page.
+ * Rule: a tab only points to a real route when that screen has its own content and its data
+ * tables exist. Otherwise it is `soon` and opens /em-breve explaining what it will do.
+ */
 export type ModuleStatus = "live" | "beta" | "soon";
+
+export type ModuleTab = {
+  id: string;
+  label: string;
+  to?: string;
+  status?: ModuleStatus;
+  /** What this tab will do once ready (shown on the "Em breve" page). */
+  soonNote?: string;
+  /** Block of the reform plan that delivers it (e.g. "B6"). */
+  block?: string;
+};
+
 export type ModuleItem = {
   id: string;
   label: string;
@@ -6,54 +23,121 @@ export type ModuleItem = {
   status: ModuleStatus;
   to?: string;
   description: string;
-  tabs?: { id: string; label: string; to?: string }[];
+  soonNote?: string;
+  block?: string;
+  tabs?: ModuleTab[];
 };
 
 export const navigationRegistry: ModuleItem[] = [
-  { id:"overview", label:"Visão Geral", group:"Visão Geral", status:"live", to:"/dashboard", description:"Resumo operacional, alertas, recomendações e atividade.", tabs:[
-    {id:"resumo",label:"Resumo",to:"/dashboard"},{id:"alertas",label:"Alertas",to:"/alerts"},{id:"notificacoes",label:"Notificações",to:"/alerts"},{id:"atividade",label:"Atividade recente",to:"/reports"}
-  ]},
-  { id:"ai", label:"Ninja AI", group:"Ninja AI", status:"live", to:"/intelligence", description:"Mentor de negócios e inteligência contextual.", tabs:[
-    {id:"conversa",label:"Conversa",to:"/intelligence"},{id:"diagnosticos",label:"Diagnósticos",to:"/intelligence"},{id:"recomendacoes",label:"Recomendações",to:"/intelligence"}
-  ]},
-  { id:"radar", label:"Radar de Mercado", group:"Radar de Mercado", status:"live", to:"/radar", description:"Mercados, oportunidades e descoberta de demanda.", tabs:[
-    {id:"globo",label:"Globo de mercados",to:"/radar"},{id:"ofertas",label:"Ofertas",to:"/offer-mining"},{id:"demanda",label:"Demanda",to:"/demand-finder"}
-  ]},
-  { id:"ads-library", label:"Biblioteca de Anúncios", group:"Biblioteca de Anúncios", status:"live", to:"/ad-library", description:"Pesquisa e organização de referências de anúncios.", tabs:[
-    {id:"em-alta",label:"Em alta",to:"/ad-library"},{id:"salvos",label:"Coleções salvas",to:"/ad-library"},{id:"modelar",label:"Modelar",to:"/ad-library"}
-  ]},
-  { id:"campaigns", label:"Campanhas", group:"Campanhas", status:"live", to:"/campaigns", description:"Campanhas, canais, anúncios, orçamento e histórico.", tabs:[
-    {id:"visao",label:"Visão geral",to:"/campaigns"},{id:"criar",label:"Criar campanha",to:"/campaigns"},{id:"orcamento",label:"Orçamento e teto",to:"/media-amplifier"},{id:"publicacao-gratuita",label:"Publicação gratuita",to:"/campaigns?aba=publicacao-gratuita"},{id:"historico",label:"Histórico",to:"/reports"}
-  ]},
-  { id:"creator", label:"Criativos e Editor", group:"Criativos e Editor", status:"live", to:"/creator", description:"Produção criativa e projetos.", tabs:[
-    {id:"editor",label:"Editor",to:"/creator"},{id:"biblioteca",label:"Biblioteca",to:"/ad-library"},{id:"projetos",label:"Projetos",to:"/creator"}
-  ]},
-  { id:"seo", label:"Sites e SEO", group:"Sites e SEO", status:"live", to:"/seo-auto", description:"SEO, indexação e operação de sites.", tabs:[
-    {id:"seo-auto",label:"SEO e indexação",to:"/seo-auto"},{id:"sites",label:"Meus sites",to:"/seo-auto"},{id:"palavras-chave",label:"Palavras-chave",to:"/demand-finder"}
-  ]},
-  { id:"sales", label:"Vendas", group:"Vendas", status:"live", to:"/sales", description:"Produtos, checkout, pedidos, clientes e membros.", tabs:[
-    {id:"produtos",label:"Produtos",to:"/commerce"},{id:"checkout",label:"Checkout",to:"/checkout"},{id:"pedidos",label:"Pedidos",to:"/sales"},{id:"clientes",label:"Clientes",to:"/crm"},{id:"assinaturas",label:"Assinaturas",to:"/sales"},{id:"afiliados",label:"Afiliados",to:"/sales"},{id:"membros",label:"Área de membros",to:"/members"}
-  ]},
-  { id:"data", label:"Dados e Métricas", group:"Dados e Métricas", status:"live", to:"/data", description:"Dados, rastreamento, atribuição e relatórios.", tabs:[
-    {id:"dados",label:"Dados",to:"/data"},{id:"rastreamento",label:"Rastreamento",to:"/track"},{id:"funil",label:"Funil",to:"/reports"},{id:"relatorios",label:"Relatórios",to:"/reports"}
-  ]},
-  { id:"automation", label:"Distribuição e Automação", group:"Distribuição e Automação", status:"live", to:"/automation", description:"Distribuição, CRM e automações.", tabs:[
-    {id:"crm",label:"CRM",to:"/crm"},{id:"funil",label:"Funis",to:"/funnels"},{id:"automacoes",label:"Automações",to:"/automation"},{id:"experimentos",label:"Experimentos",to:"/experiments"},{id:"fila",label:"Fila de publicação",to:"/automation"}
-  ]},
-  { id:"integrations", label:"Integrações", group:"Integrações", status:"live", to:"/integrations", description:"Fontes, contas, webhooks e sincronização.", tabs:[
-    {id:"fontes",label:"Todas as fontes",to:"/integrations"},{id:"contas",label:"Contas conectadas",to:"/integrations"},{id:"registros",label:"Registros de sincronização",to:"/integrations"},{id:"api",label:"Chaves de API",to:"/api-keys"}
-  ]},
-  { id:"security", label:"Segurança e Auditoria", group:"Segurança e Auditoria", status:"live", to:"/core", description:"Conta, organização, permissões e segurança.", tabs:[
-    {id:"organizacao",label:"Organização",to:"/core"},{id:"permissoes",label:"Papéis e permissões",to:"/core"},{id:"auditoria",label:"Auditoria",to:"/alerts"}
-  ]},
-  { id:"settings", label:"Configurações", group:"Configurações", status:"live", to:"/core", description:"Preferências da conta e plataforma.", tabs:[
-    {id:"conta",label:"Conta",to:"/core"},{id:"aparencia",label:"Aparência",to:"/core"},{id:"seguranca",label:"Segurança",to:"/core"},{id:"legal",label:"Legal e LGPD",to:"/privacy"}
-  ]},
-  { id:"help", label:"Ajuda", group:"Ajuda", status:"soon", description:"Primeiros passos, glossário, novidades e suporte."}
+  { id: "overview", label: "Visão Geral", group: "Visão Geral", status: "live", to: "/dashboard", description: "Resumo operacional, alertas, recomendações e atividade.", tabs: [
+    { id: "resumo", label: "Resumo", to: "/dashboard" },
+    { id: "alertas", label: "Alertas", to: "/alerts" },
+    { id: "notificacoes", label: "Notificações", status: "soon", block: "B6", soonNote: "Escolher por qual canal (painel, e-mail) cada tipo de alerta chega até você." },
+    { id: "atividade", label: "Atividade recente", status: "soon", block: "B5", soonNote: "Linha do tempo com o que aconteceu na conta: vendas confirmadas, campanhas enviadas, automações executadas." },
+  ] },
+  { id: "ai", label: "Ninja AI", group: "Ninja AI", status: "live", to: "/intelligence", description: "Mentor de negócios e inteligência contextual.", tabs: [
+    { id: "conversa", label: "Conversa", to: "/intelligence" },
+    { id: "diagnosticos", label: "Diagnósticos", status: "soon", block: "B9", soonNote: "Diagnóstico do seu negócio com base nos seus números reais, citando a fonte de cada número." },
+    { id: "recomendacoes", label: "Recomendações", status: "soon", block: "B9", soonNote: "Sugestões em forma de cartão APLICAR, que só executam depois da sua confirmação." },
+  ] },
+  { id: "radar", label: "Radar de Mercado", group: "Radar de Mercado", status: "live", to: "/radar", description: "Mercados, oportunidades e descoberta de demanda.", tabs: [
+    { id: "globo", label: "Globo de mercados", to: "/radar" },
+    { id: "ofertas", label: "Ofertas", to: "/offer-mining" },
+    { id: "demanda", label: "Demanda", to: "/demand-finder" },
+  ] },
+  { id: "ads-library", label: "Biblioteca de Anúncios", group: "Biblioteca de Anúncios", status: "live", to: "/ad-library", description: "Pesquisa e organização de referências de anúncios.", tabs: [
+    { id: "em-alta", label: "Em alta", to: "/ad-library" },
+    { id: "salvos", label: "Coleções salvas", status: "soon", block: "B3", soonNote: "Guardar anúncios de referência em coleções com nome, para consultar depois." },
+    { id: "modelar", label: "Modelar", status: "soon", block: "B3", soonNote: "Analisar a estrutura de um anúncio (gatilho, oferta, formato) e abrir o Editor para criar um criativo ORIGINAL seu. Nunca copia arquivo ou texto de terceiros." },
+  ] },
+  { id: "campaigns", label: "Campanhas", group: "Campanhas", status: "live", to: "/campaigns", description: "Campanhas, canais, anúncios, orçamento e histórico.", tabs: [
+    { id: "visao", label: "Visão geral", to: "/campaigns" },
+    { id: "criar", label: "Criar campanha", status: "soon", block: "B8", soonNote: "Assistente passo a passo para montar a campanha, com nota de qualidade PREVISTA antes de enviar pela API oficial." },
+    { id: "orcamento", label: "Orçamento e teto", to: "/media-amplifier" },
+    { id: "publicacao-gratuita", label: "Publicação gratuita", to: "/campaigns?aba=publicacao-gratuita" },
+    { id: "historico", label: "Histórico", to: "/reports" },
+  ] },
+  { id: "creator", label: "Criativos e Editor", group: "Criativos e Editor", status: "live", to: "/creator", description: "Produção criativa e projetos.", tabs: [
+    { id: "editor", label: "Editor", to: "/creator" },
+    { id: "biblioteca", label: "Cofre de mídia", status: "soon", block: "B9", soonNote: "Cofre com suas fotos e vídeos para anunciar, organizados por produto." },
+    { id: "projetos", label: "Projetos", status: "soon", block: "B9", soonNote: "Lista dos seus projetos de criativo, com versões salvas." },
+  ] },
+  { id: "seo", label: "Sites e SEO", group: "Sites e SEO", status: "live", to: "/seo-auto", description: "SEO, indexação e operação de sites.", tabs: [
+    { id: "seo-auto", label: "SEO e indexação", to: "/seo-auto" },
+    { id: "sites", label: "Meus sites", status: "soon", block: "B8", soonNote: "Seus sites publicados, com sitemap e status no Search Console." },
+    { id: "palavras-chave", label: "Palavras-chave", to: "/demand-finder" },
+  ] },
+  { id: "sales", label: "Vendas", group: "Vendas", status: "live", to: "/sales", description: "Produtos, checkout, pedidos, clientes e membros.", tabs: [
+    { id: "produtos", label: "Produtos", to: "/commerce" },
+    { id: "checkout", label: "Checkout", to: "/checkout" },
+    { id: "pedidos", label: "Pedidos", to: "/sales" },
+    { id: "clientes", label: "Clientes", status: "soon", block: "B6", soonNote: "Seus contatos e clientes (CRM), com histórico de conversas e consentimento registrado." },
+    { id: "assinaturas", label: "Assinaturas", status: "soon", block: "B11", soonNote: "Assinaturas ativas e canceladas em uma aba própria. Hoje aparecem resumidas dentro de Pedidos." },
+    { id: "afiliados", label: "Afiliados", status: "soon", block: "B11", soonNote: "Parceiros afiliados, comissões e pagamentos registrados. Hoje aparecem resumidos dentro de Pedidos." },
+    { id: "conectores", label: "Conectores externos", status: "soon", block: "B11", soonNote: "Cadastrar por produto o link de checkout que você já usa (Hotmart, Eduzz, Kiwify, Monetizze, Braip). O botão Comprar passa a apontar para esse link." },
+    { id: "membros", label: "Área de membros", to: "/members" },
+  ] },
+  { id: "data", label: "Dados e Métricas", group: "Dados e Métricas", status: "live", to: "/data", description: "Dados, rastreamento, atribuição e relatórios.", tabs: [
+    { id: "dados", label: "Dados", to: "/data" },
+    { id: "rastreamento", label: "Rastreamento", to: "/track" },
+    { id: "funil", label: "Funil", status: "soon", block: "B6", soonNote: "Funil por etapa a partir dos contatos registrados no CRM." },
+    { id: "relatorios", label: "Relatórios", to: "/reports" },
+  ] },
+  { id: "automation", label: "Distribuição e Automação", group: "Distribuição e Automação", status: "live", to: "/automation", description: "Distribuição, CRM e automações.", tabs: [
+    { id: "automacoes", label: "Automações", to: "/automation" },
+    { id: "crm", label: "CRM", status: "soon", block: "B6", soonNote: "Contatos, etapas e histórico de interações, com opt-in obrigatório antes de qualquer mensagem." },
+    { id: "funil", label: "Funis", status: "soon", block: "B6", soonNote: "Montar funis com etapas e ver quantos contatos estão em cada uma." },
+    { id: "experimentos", label: "Experimentos", status: "soon", block: "B12", soonNote: "Teste A/B com amostra mínima e significância estatística. Sem evidência suficiente, não declara vencedor." },
+    { id: "fila", label: "Fila de publicação", status: "soon", block: "B8", soonNote: "Fila de posts para os seus canais próprios. Posts em grupos de terceiros ficam para você enviar manualmente." },
+  ] },
+  { id: "integrations", label: "Integrações", group: "Integrações", status: "live", to: "/integrations", description: "Fontes, contas, webhooks e sincronização.", tabs: [
+    { id: "fontes", label: "Todas as fontes", to: "/integrations" },
+    { id: "contas", label: "Contas conectadas", status: "soon", block: "B8", soonNote: "Lista das contas que você conectou (Meta, Google etc.), com validade de cada acesso." },
+    { id: "registros", label: "Registros de sincronização", status: "soon", block: "B8", soonNote: "Histórico de cada sincronização: quando rodou, o que trouxe e se deu erro." },
+    { id: "api", label: "Chaves de API", status: "soon", block: "B6", soonNote: "Criar chaves para outros sistemas acessarem seus dados. A chave aparece completa uma única vez; guardamos só um resumo seguro." },
+  ] },
+  { id: "security", label: "Segurança e Auditoria", group: "Segurança e Auditoria", status: "live", to: "/core", description: "Conta, organização, permissões e segurança.", tabs: [
+    { id: "organizacao", label: "Organização", to: "/core" },
+    { id: "permissoes", label: "Papéis e permissões", status: "soon", block: "B10", soonNote: "Convidar pessoas e definir o que cada papel pode ver e fazer." },
+    { id: "auditoria", label: "Auditoria e fraude", status: "soon", block: "B6", soonNote: "Registro de ações críticas e alertas de possível fraude para revisão humana. Nada é bloqueado automaticamente." },
+  ] },
+  { id: "settings", label: "Configurações", group: "Configurações", status: "live", to: "/settings/appearance", description: "Preferências da conta e plataforma.", tabs: [
+    { id: "aparencia", label: "Aparência", to: "/settings/appearance" },
+    { id: "conta", label: "Conta", to: "/core" },
+    { id: "seguranca", label: "Segurança", status: "soon", block: "B10", soonNote: "Sessões abertas, troca de senha e verificação em duas etapas." },
+    { id: "legal", label: "Legal e LGPD", to: "/privacy" },
+  ] },
+  { id: "help", label: "Ajuda", group: "Ajuda", status: "soon", block: "B10", description: "Primeiros passos, glossário, novidades e suporte.", soonNote: "Base de conhecimento da NINJA PROMAX, glossário para iniciantes e abertura de chamado de suporte da própria plataforma." },
 ];
 
-export const navigationGroups = [
-  "Visão Geral","Ninja AI","Radar de Mercado","Biblioteca de Anúncios","Campanhas","Criativos e Editor","Sites e SEO","Vendas","Dados e Métricas","Distribuição e Automação","Integrações","Segurança e Auditoria","Configurações","Ajuda"
-] as const;
+export const navigationGroups = navigationRegistry.map((module) => module.group);
 
 export const liveModules = navigationRegistry.filter((m) => m.status !== "soon");
+
+export function tabStatus(module: ModuleItem, tab: ModuleTab): ModuleStatus {
+  if (module.status === "soon") return "soon";
+  return tab.status ?? (tab.to ? "live" : "soon");
+}
+
+export function soonHref(moduleId: string, tabId?: string) {
+  return tabId ? `/em-breve/${moduleId}?aba=${encodeURIComponent(tabId)}` : `/em-breve/${moduleId}`;
+}
+
+export function moduleHref(module: ModuleItem): string {
+  return module.status === "soon" || !module.to ? soonHref(module.id) : module.to;
+}
+
+export function tabHref(module: ModuleItem, tab: ModuleTab): string {
+  return tabStatus(module, tab) === "soon" || !tab.to ? soonHref(module.id, tab.id) : tab.to;
+}
+
+export function findModuleByPath(pathname: string, search = ""): { module?: ModuleItem | undefined; tab?: ModuleTab | undefined } {
+  const full = `${pathname}${search}`;
+  for (const module of navigationRegistry) {
+    const tab = module.tabs?.find((t) => tabStatus(module, t) !== "soon" && t.to === full)
+      ?? module.tabs?.find((t) => tabStatus(module, t) !== "soon" && t.to === pathname);
+    if (tab) return { module, tab };
+  }
+  const module = navigationRegistry.find((m) => m.to === pathname);
+  return { module };
+}

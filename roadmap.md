@@ -9,6 +9,17 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Landing page pública + Central de Comando protegida
 - [x] Seis artes complementares do blueprint aplicadas aos módulos correspondentes
 
+## Operação Geral (docs/OPERACAO_GERAL_B1_B13.md) — um bloco por vez
+- [x] B1 Menu por espaços, registro live/beta/em breve com página explicativa, barra superior, modo celular/computador
+- [ ] B2 Paleta interna (preto + acento vermelho) e contraste — próximo
+- [ ] B3 Biblioteca de Anúncios funcionando
+- [ ] B4 Motor de efeitos (LED, fumaça com rodízio, faíscas, som)
+- [ ] B5 Visão Geral densa com painéis reais (unificar filtro de período)
+- [ ] B6 Migrações: CRM → chaves de API → alertas de fraude
+- [ ] B7 Radar e Globo · B8 Campanhas + Publicação gratuita · B9 Ninja AI + Editor
+- [ ] B10 Configurações + assistente · B11 Conectores de venda externa · B12 Funções novas (EM BREVE) · B13 Ninja Pay
+- [ ] Otimização de performance contínua em cada bloco (B1: pré-carregamento de telas, cache de consultas, pausa de animação com aba oculta)
+
 ## Em andamento
 - [ ] Banco de dados incompleto: tabelas de CRM (crm_leads, crm_automation_workflows, contact_interactions, leads/automação), chaves de API (ninja_api_keys), antifraude/auditoria (ninja_fraud_alerts, ninja_security_audit), payment_provider_setups e infraestrutura C12 não existem no banco — aguarda aprovação para reconciliar
 - [ ] Navegação real do app (sair, contexto de organização/projeto)
