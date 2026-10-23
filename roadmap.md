@@ -12,7 +12,7 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 ## Operação Geral (docs/OPERACAO_GERAL_B1_B13.md) — um bloco por vez
 - [x] B1 Menu por espaços, registro live/beta/em breve com página explicativa, barra superior, modo celular/computador
 - [ ] B2 Paleta interna (preto + acento vermelho) e contraste — próximo
-- [ ] B3 Biblioteca de Anúncios funcionando
+- [x] B3 Biblioteca de Anúncios funcionando (busca automática aguarda autorização da Meta)
 - [ ] B4 Motor de efeitos (LED, fumaça com rodízio, faíscas, som)
 - [ ] B5 Visão Geral densa com painéis reais (unificar filtro de período)
 - [ ] B6 Migrações: CRM → chaves de API → alertas de fraude
