@@ -10,6 +10,7 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Seis artes complementares do blueprint aplicadas aos módulos correspondentes
 
 ## Em andamento
+- [ ] Banco de dados incompleto: tabelas de CRM (crm_leads, crm_automation_workflows, contact_interactions, leads/automação), chaves de API (ninja_api_keys), antifraude/auditoria (ninja_fraud_alerts, ninja_security_audit), payment_provider_setups e infraestrutura C12 não existem no banco — aguarda aprovação para reconciliar
 - [ ] Navegação real do app (sair, contexto de organização/projeto)
 - [ ] CRUD real: produtos, campanhas, pedidos, integrações
 
