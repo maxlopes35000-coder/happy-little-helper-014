@@ -103,3 +103,22 @@
 @keyframes nx-edge-flow{0%{transform:translate3d(-100%,0,0);opacity:0}15%{opacity:1}55%{opacity:.8}100%{transform:translate3d(100%,0,0);opacity:0}}
 @media(max-width:700px){.ninja-global-shell:before{opacity:.18;background-size:52px 52px}.ninja-smoke{width:70vw;opacity:.045}.ninja-laser-sweep{opacity:.035}}
 @media(prefers-reduced-motion:reduce){.ninja-cyber-panel:before,.ninja-cyber-led,.ninja-cyber-cta:after,.ninja-smoke,.ninja-laser-sweep,.ninja-module-card:after,.ninja-metric-panel:after,.ninja-cyber-panel:after{animation:none}[data-ninja-reveal]{opacity:1;transform:none;transition:none}.ninja-action-hit{animation:none!important;}}
+
+/* B1 — Display mode (Settings > Appearance). Auto uses Tailwind breakpoints; forced modes override them. */
+.ninja-app-shell[data-layout=mobile]{padding-bottom:6rem!important;}
+.ninja-app-shell[data-layout=mobile] .ninja-desktop-only{display:none!important;}
+.ninja-app-shell[data-layout=mobile] .ninja-mobile-block{display:block!important;}
+.ninja-app-shell[data-layout=mobile] .ninja-mobile-grid{display:grid!important;}
+.ninja-app-shell[data-layout=desktop]{padding-bottom:0!important;}
+.ninja-app-shell[data-layout=desktop] .ninja-desktop-only{display:flex!important;}
+.ninja-app-shell[data-layout=desktop] .ninja-mobile-block,.ninja-app-shell[data-layout=desktop] .ninja-mobile-grid{display:none!important;}
+@media(max-width:1023px){.ninja-app-shell[data-layout=desktop] .ninja-desktop-only{width:15rem;}}
+
+/* B1 — Effects level (top bar / Settings > Appearance) and hidden-tab pause. */
+.ninja-led{animation:nx-led 2.4s ease-in-out infinite;}
+html[data-ninja-effects=reduced] .ninja-laser-sweep{display:none;}
+html[data-ninja-effects=reduced] .ninja-smoke{animation-duration:34s;}
+html[data-ninja-effects=reduced] .ninja-module-card:after,html[data-ninja-effects=reduced] .ninja-metric-panel:after,html[data-ninja-effects=reduced] .ninja-cyber-panel:after{animation-duration:11s;}
+html[data-ninja-effects=off] .ninja-smoke,html[data-ninja-effects=off] .ninja-laser-sweep{display:none;}
+html[data-ninja-effects=off] .ninja-led,html[data-ninja-effects=off] .ninja-module-card:after,html[data-ninja-effects=off] .ninja-metric-panel:after,html[data-ninja-effects=off] .ninja-cyber-panel:after{animation:none;}
+html[data-ninja-hidden=true] .ninja-app-shell *,html[data-ninja-hidden=true] .ninja-app-shell{animation-play-state:paused!important;}

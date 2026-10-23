@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Command as CommandIcon, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { commands } from "../../lib/command-palette";
 import { ptBR } from "@/i18n/pt-BR";
 import { uxFeedback } from "@/components/ui/ux-feedback";
