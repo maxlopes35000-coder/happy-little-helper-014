@@ -9,3 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - MCP server lives in src/lib/mcp (OAuth via backend auth, tools query as the signed-in user so RLS applies) — keeps assistant access scoped per user.
+- Market Radar scoring lives in src/services/global-intelligence (pure pipeline + engine.server.ts run by the hourly /api/public/cron/global-intelligence job); UI only reads precomputed opportunity_scores/geo_demand_index — keeps the globe cheap and scores auditable.
