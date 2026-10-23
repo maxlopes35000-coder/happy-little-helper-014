@@ -1816,3 +1816,15 @@ Status: 🟢 entregue nesta rodada (paleta interna fica para B2).
 - Performance: pré-carregamento de telas por intenção, cache de consultas 30 s sem refetch ao focar a aba, animações pausadas com aba oculta.
 Evidência executada: `bunx vitest run src/config/navigation-registry.test.ts src/lib/shell-preferences.test.ts` → 6/6 aprovados; `bunx tsgo --noEmit` → 0 erros; build do preview OK; Playwright com conta de teste: 1280px e 390px sem rolagem horizontal (scrollWidth 390), menu sanfona, página Em breve, Aparência e modo Celular forçado em tela larga sem erros de página.
 Próximo passo exato: B2 — trocar bordas/fundos vermelhos globais da área logada por preto carbono com vermelho só em acento e revisar contraste.
+
+## 2026-10-23 — Operação Geral B3: Biblioteca de Anúncios funcional
+- Abas reais: Em alta / Coleções salvas / Modelar (`/ad-library?aba=…`); registry deixou de marcar "Coleções" e "Modelar" como EM BREVE.
+- Nova migration `0016_ad_reference_collections`: `ad_reference_collections` + `ad_reference_items` com `workspace_id`/`project_id` derivados no banco, RLS por projeto (leitura: membros; escrita: Owner/Admin/Manager/Analyst/Operator; Viewer só lê).
+- Importar: aceita só link público da Ad Library (`facebook.com/ads/library/?id=`) ou ID numérico; guarda link + anotação, nunca arquivo/texto do anúncio.
+- Modelar: lê gatilhos/oferta/formato; texto observado é analisado em memória e descartado; o Editor recebe só a estrutura (`/creator?brief=`) e mostra o brief.
+- Saturação: faixa configurável (padrão 20–60 anúncios ativos), rotulada ESTIMATIVA; contagem sobre os anúncios retornados na busca.
+- Segurança: a URL `ad_snapshot_url` da Meta carrega o token de acesso; deixou de ser enviada ao navegador (substituída pelo link público da Ad Library).
+- Sem token Meta: tela explica o motivo e oferece busca na Biblioteca pública + importar por link (nenhum anúncio inventado).
+- Corrigido seletor global `[class*="text-primary"]` que deixava texto de botões primários vermelho sobre vermelho.
+- Evidência: `bunx vitest run src/services/ad-library-reference.test.ts src/config/navigation-registry.test.ts` → 9/9; `bunx tsgo --noEmit` → 0 erros; Playwright logado (conta de teste): importar → coleção → modelar → salvar estrutura → Editor com brief, sem erros de console.
+- 🟡 Bloqueio externo: busca automática exige `META_AD_LIBRARY_ACCESS_TOKEN` (conta de desenvolvedor Meta com identidade verificada) ou OAuth Meta (`META_APP_ID`/`META_APP_SECRET`). Nenhum dos dois está configurado.
