@@ -1806,3 +1806,13 @@ Critérios de aceitação:
 Bloqueios / próximo passo exato:
 - Search Console, Keyword Planner, YouTube, Reddit e Google Trends não têm OAuth/credencial verificada → continuam "NÃO CONECTADA" e não geram sinais.
 - Gerar ofertas observadas via Mineração de Ofertas (token Meta) e confirmar a primeira nota real após a rodada horária.
+
+## Operação Geral — B1 (menu, "Em breve", barra superior, modo celular/computador) — 2026-10-23
+Status: 🟢 entregue nesta rodada (paleta interna fica para B2).
+- Registro único de módulos com status por aba (live/beta/soon); abas que repetiam a mesma tela ou dependem de tabelas inexistentes (crm_leads, contact_interactions, funnel_*, experiments, ninja_api_keys, ninja_security_audit, ninja_fraud_alerts, notification_preferences, support_*) agora são EM BREVE e abrem /em-breve/$moduleId explicando o que farão e em qual bloco entram.
+- Barra superior: projeto/organização, período (7/30/90 + comparação), busca Ctrl/Cmd+K (instância única — antes havia até 3 paletas escutando o atalho), alertas abertos (contagem real da tabela alerts), atualizar dados, efeitos (Completo/Reduzido/Desligado) e som (desligado por padrão).
+- Configurações > Aparência (/settings/appearance): modo Automático/Celular/Computador, efeitos e som, cada um com "O que é isso?" e valor recomendado.
+- Celular: barra inferior Visão geral/Campanhas/Radar/IA/Menu; menu completo em sanfona.
+- Performance: pré-carregamento de telas por intenção, cache de consultas 30 s sem refetch ao focar a aba, animações pausadas com aba oculta.
+Evidência executada: `bunx vitest run src/config/navigation-registry.test.ts src/lib/shell-preferences.test.ts` → 6/6 aprovados; `bunx tsgo --noEmit` → 0 erros; build do preview OK; Playwright com conta de teste: 1280px e 390px sem rolagem horizontal (scrollWidth 390), menu sanfona, página Em breve, Aparência e modo Celular forçado em tela larga sem erros de página.
+Próximo passo exato: B2 — trocar bordas/fundos vermelhos globais da área logada por preto carbono com vermelho só em acento e revisar contraste.
