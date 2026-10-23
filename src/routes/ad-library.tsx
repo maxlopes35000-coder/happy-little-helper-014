@@ -129,8 +129,8 @@ function AdLibraryPage() {
       />
 
       <section className="mt-6 rounded-2xl border border-red-400/20 bg-black/35 p-4 shadow-[0_0_40px_rgba(255,0,51,0.06)]">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className="relative min-w-0 flex-1">
+        <div className="grid gap-3 sm:grid-cols-2 2xl:flex 2xl:items-center">
+          <label className="relative min-w-0 sm:col-span-2 2xl:flex-1">
             <Search size={16} className="absolute left-3 top-3.5 text-red-400" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void loadAds(); }} placeholder="Pesquisar oferta, anunciante ou gatilho..." className="h-11 w-full rounded-xl border border-white/10 bg-black/60 pl-10 pr-3 text-sm text-white outline-none focus:border-red-400/60" />
           </label>

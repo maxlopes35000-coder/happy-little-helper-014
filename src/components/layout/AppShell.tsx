@@ -224,8 +224,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-red-400/10 bg-[#07070a]/85 py-2 pl-4 pr-16 backdrop-blur-xl lg:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.14em] text-slate-500">
-                <span>NINJA PROMAX</span>
-                <ChevronRight size={12} />
+                <span className="hidden shrink-0 sm:inline">NINJA PROMAX</span>
+                <ChevronRight size={12} className="hidden shrink-0 sm:block" />
                 <span className="truncate text-red-200">{currentModule ? navText(currentModule).label : messages.app.commandCenter}</span>
                 {currentTab && <><ChevronRight size={12} /><span className="truncate">{navText(currentModule!).tabs[currentTab.id] ?? currentTab.label}</span></>}
               </div>
@@ -312,8 +312,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const module = navigationRegistry.find((item) => item.id === id);
             const active = currentModule?.id === id;
             return (
-              <button key={id} type="button" onClick={() => id === "menu" ? setMobileMenuOpen(true) : module && openModule(module)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
-                <Icon size={18} /><span>{module ? navText(module).label : messages.app.commandMenu}</span>
+              <button key={id} type="button" aria-label={module ? navText(module).label : messages.app.commandMenu} onClick={() => id === "menu" ? setMobileMenuOpen(true) : module && openModule(module)} className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
+                <Icon size={18} /><span className="w-full truncate text-center">{label}</span>
               </button>
             );
           })}
