@@ -1,12 +1,11 @@
-import { navigationRegistry } from "@/config/navigation-registry";
+import { navigationRegistry, moduleHref, tabHref, tabStatus } from "@/config/navigation-registry";
 
-export type Command = { id: string; label: string; group: string; to?: string; action?: "dashboard_customize" | "refresh" | "clear_filters" };
+export type Command = { id: string; label: string; group: string; to?: string; soon?: boolean; action?: "dashboard_customize" | "refresh" | "clear_filters" };
 
 const navigationCommands: Command[] = navigationRegistry.flatMap((item) => {
-  const entries: Command[] = [];
-  if (item.to) entries.push({ id: item.id, label: item.label, group: item.group, to: item.to });
+  const entries: Command[] = [{ id: item.id, label: item.label, group: item.group, to: moduleHref(item), soon: item.status === "soon" }];
   for (const tab of item.tabs ?? []) {
-    if (tab.to) entries.push({ id: `${item.id}:${tab.id}`, label: `${item.label} / ${tab.label}`, group: item.group, to: tab.to });
+    entries.push({ id: `${item.id}:${tab.id}`, label: `${item.label} / ${tab.label}`, group: item.group, to: tabHref(item, tab), soon: tabStatus(item, tab) === "soon" });
   }
   return entries;
 });
