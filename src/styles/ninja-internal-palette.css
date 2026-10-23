@@ -27,7 +27,6 @@
   [class*="border-amber-"],[class*="border-orange-"],[class*="border-yellow-"],[class*="border-emerald-"],[class*="border-green-"],[class*="border-transparent"]
 ){border-color:revert-layer;}
 /* Soft red outlines (opacity <= 20%) used as generic panel borders become neutral lines. */
-.ninja-global-shell .ninja-app-shell [class*="border-red-300/5"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-300/10"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-300/15"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-300/20"],
@@ -41,7 +40,6 @@
 .ninja-global-shell .ninja-app-shell [class*="border-red-300/[.15]"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-300/[.18]"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-300/[.2]"],
-.ninja-global-shell .ninja-app-shell [class*="border-red-400/5"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-400/10"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-400/15"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-400/20"],
@@ -55,7 +53,6 @@
 .ninja-global-shell .ninja-app-shell [class*="border-red-400/[.15]"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-400/[.18]"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-400/[.2]"],
-.ninja-global-shell .ninja-app-shell [class*="border-red-500/5"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-500/10"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-500/15"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-500/20"],
@@ -69,7 +66,6 @@
 .ninja-global-shell .ninja-app-shell [class*="border-red-500/[.15]"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-500/[.18]"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-500/[.2]"],
-.ninja-global-shell .ninja-app-shell [class*="border-red-600/5"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-600/10"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-600/15"],
 .ninja-global-shell .ninja-app-shell [class*="border-red-600/20"],
