@@ -7,20 +7,42 @@ import { supabase } from "../integrations/supabase/client";
 import { createCreatorDraftJob } from "../services/ninja-creator-engine";
 import { listCreatorProjects, saveCreatorDraft } from "../services/ninja-creator-persistence";
 import { buildAttentionChecks, normalizeCutInterval } from "../services/attention-triggers";
+import { parseModelingBrief, type ModelingBrief } from "../services/ad-library-reference";
 
 type MediaItem = { id: string; name: string; url: string; type: string };
 type Clip = { id: string; name: string; start: number; end: number };
 
-export const Route = createFileRoute("/creator")({ component: CreatorStudioPage });
+export const Route = createFileRoute("/creator")({
+  validateSearch: (search: Record<string, unknown>): { brief?: ModelingBrief } => {
+    const brief = parseModelingBrief(search.brief);
+    return brief ? { brief } : {};
+  },
+  component: CreatorStudioPage,
+});
+
+function ModelingBriefBanner({ brief }: { brief: ModelingBrief }) {
+  return <section aria-label="Brief de modelagem" className="rounded-2xl border border-primary/30 bg-card p-5">
+    <p className="text-xs tracking-[.2em] text-primary">BRIEF DE MODELAGEM · ESTIMATIVA NINJA</p>
+    <p className="mt-1 text-sm text-muted-foreground">Referência: {brief.referencia}</p>
+    <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div><dt className="text-xs text-muted-foreground">Gatilhos</dt><dd>{brief.gatilhos.join(", ") || "—"}</dd></div>
+      <div><dt className="text-xs text-muted-foreground">Formato</dt><dd>{brief.formatoCriativo || "—"}</dd></div>
+      <div><dt className="text-xs text-muted-foreground">Oferta</dt><dd>{brief.estruturaOferta || "—"}</dd></div>
+      <div><dt className="text-xs text-muted-foreground">Entrega</dt><dd>{brief.entrega || "—"}</dd></div>
+    </dl>
+    <p className="mt-3 text-xs text-muted-foreground">Use só a estrutura como guia e crie um criativo ORIGINAL com suas próprias mídias e textos.</p>
+  </section>;
+}
 
 function CreatorStudioPage() {
+  const { brief } = Route.useSearch();
   const inputRef = useRef<HTMLInputElement>(null);
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [selectedId, setSelectedId] = useState<string>();
   const [brightness, setBrightness] = useState(100);
   const [contrast, setContrast] = useState(100);
   const [caption, setCaption] = useState("");
-  const [format, setFormat] = useState("9:16 Reels");
+  const [format, setFormat] = useState(() => (brief?.formatoCriativo.includes("9:16") ? "9:16 Reels" : brief?.formatoCriativo.includes("16:9") ? "16:9 Landscape" : "9:16 Reels"));
   const [preset, setPreset] = useState("Cinematográfico");
   const [hook, setHook] = useState("");
   const [clips, setClips] = useState<Clip[]>([]);
@@ -98,6 +120,7 @@ function CreatorStudioPage() {
 
   return <AppShell><main className="ninja-system-init mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8"><div className="space-y-6">
     <PageHeader eyebrow="NINJA CREATOR STUDIO" title="Editor de anúncios — vídeo + imagem + campanha" description="Workspace visual para montar criativos, ajustar cortes, legendas e formatos de campanha. Render final e publicação dependem de serviços autorizados." />
+    {brief ? <ModelingBriefBanner brief={brief} /> : null}
     <section className="relative overflow-hidden rounded-3xl border border-red-500/20 bg-[#05060A] p-6 shadow-[0_0_90px_rgba(230,57,70,.08)]">
       <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_20%_20%,rgba(230,57,70,.16),transparent_30%),radial-gradient(circle_at_80%_30%,rgba(255,0,51,.08),transparent_28%),linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] [background-size:auto,auto,36px_36px,36px_36px]" />
       <div className="relative grid gap-6 xl:grid-cols-[1fr_340px]">
