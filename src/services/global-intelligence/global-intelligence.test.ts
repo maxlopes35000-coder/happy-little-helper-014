@@ -91,7 +91,7 @@ describe("SeasonalityMatcher", () => {
     expect(resolveEventDate({ kind: "nth", month: 5, weekday: 0, n: 2 }, 2027).toISOString().slice(0, 10)).toBe("2027-05-09");
   });
   it("matches broad events in the window and requires a country", () => {
-    const m = matchSeasonality({ offerName: "Curso de inglês", countryCode: "BR" }, new Date("2026-10-23T00:00:00Z"), 60);
+    const m = matchSeasonality({ offerName: "Curso de inglês", countryCode: "BR" }, new Date("2026-10-23T00:00:00Z"), 70);
     expect(m.map((x) => x.event)).toEqual(["Black Friday", "Cyber Monday", "Natal"]);
     expect(matchSeasonality({ offerName: "Curso", countryCode: null }, new Date("2026-10-23T00:00:00Z"))).toEqual([]);
   });
