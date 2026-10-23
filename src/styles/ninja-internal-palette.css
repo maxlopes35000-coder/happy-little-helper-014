@@ -1,0 +1,175 @@
+/* B2 — Internal palette (signed-in area only, scoped to .ninja-app-shell).
+   Carbon black #050508 + dark grey #0D0E12 dominate. Red #FF0033/#CC0000 is only an accent
+   (active borders, LEDs, active icons, alerts, hover). Amber #FF6600 = warning. Landing keeps its red. */
+.ninja-app-shell{
+  --nx-bg:#050508; --nx-surface:#0D0E12; --nx-surface-2:#13141A;
+  --nx-line:rgba(255,255,255,.08); --nx-line-strong:rgba(255,255,255,.14);
+  --nx-red:#FF0033; --nx-red2:#CC0000; --nx-amber:#FF6600; --nx-white:#F4F5F7; --nx-muted:#A3A6B1;
+  /* Text contrast lift on carbon: every grey stays >= 4.5:1 on #050508 and #0D0E12 except slate-700 (decorative only). */
+  --color-slate-100:#F4F5F7; --color-slate-200:#E6E7EB; --color-slate-300:#D3D5DC; --color-slate-400:#B6B9C3;
+  --color-slate-500:#9CA0AB; --color-slate-600:#858996; --color-slate-700:#5E616B;
+  /* shadcn tokens used by cards, inputs and popovers rendered inside the shell */
+  --background:#050508; --card:#0D0E12; --popover:#0D0E12; --secondary:#16171D; --muted:#15161C; --muted-foreground:#9CA0AB;
+  --accent:#1A1B22; --border:rgba(255,255,255,.08); --input:rgba(255,255,255,.12); --primary:#CC0000; --ring:#FF0033;
+  --color-border:rgba(255,255,255,.08);
+  color:var(--nx-white);
+  background:var(--nx-bg);
+}
+
+/* Borders: neutral by default (the global skin painted every border red). */
+.ninja-global-shell .ninja-app-shell [class*="border"]{border-color:var(--nx-line);}
+/* Accents opt back in: strong red, solid/arbitrary red, and status colours keep their own utility colour. */
+.ninja-global-shell .ninja-app-shell :is(
+  [class*="border-red-300/25"],[class*="border-red-300/3"],[class*="border-red-300/4"],[class*="border-red-300/5"],
+  [class*="border-red-400/25"],[class*="border-red-400/3"],[class*="border-red-400/4"],[class*="border-red-400/5"],[class*="border-red-400/6"],
+  [class*="border-red-500/25"],[class*="border-red-500/3"],[class*="border-red-500/4"],[class*="border-red-500/5"],
+  [class*="border-[#FF0033"],[class*="border-[#ff0033"],[class*="border-[#FF6600"],
+  [class*="border-amber-"],[class*="border-orange-"],[class*="border-yellow-"],[class*="border-emerald-"],[class*="border-green-"],[class*="border-transparent"]
+){border-color:revert-layer;}
+/* Soft red outlines (opacity <= 20%) used as generic panel borders become neutral lines. */
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/5"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/10"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/15"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/20"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.03]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.04]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.05]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.06]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.08]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.1]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.12]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.15]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.18]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-300/[.2]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/5"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/10"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/15"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/20"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.03]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.04]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.05]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.06]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.08]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.1]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.12]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.15]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.18]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-400/[.2]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/5"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/10"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/15"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/20"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.03]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.04]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.05]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.06]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.08]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.1]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.12]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.15]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.18]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-500/[.2]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/5"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/10"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/15"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/20"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.03]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.04]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.05]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.06]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.08]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.1]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.12]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.15]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.18]"],
+.ninja-global-shell .ninja-app-shell [class*="border-red-600/[.2]"]{border-color:var(--nx-line-strong);}
+
+/* Large red-tinted surfaces become neutral carbon. */
+.ninja-global-shell .ninja-app-shell [class*="bg-card"],
+.ninja-global-shell .ninja-app-shell [class*="bg-[#0A0505]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-[#0a0505]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-[#0a0809]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-[#0D0809]"]{background:var(--nx-surface);}
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/5"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.02]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.025]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.03]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.035]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.04]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.045]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.05]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-300/[.06]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/5"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.02]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.025]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.03]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.035]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.04]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.045]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.05]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-400/[.06]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/5"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.02]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.025]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.03]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.035]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.04]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.045]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.05]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-500/[.06]"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/10"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/20"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/30"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/40"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/50"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/60"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/70"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/80"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-900/90"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/10"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/20"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/30"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/40"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/50"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/60"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/70"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/80"],
+.ninja-global-shell .ninja-app-shell [class*="bg-red-950/90"]{background-color:rgba(255,255,255,.025);}
+
+/* Shared panels: carbon surfaces, neutral line; the thin running edge stays red (LED accent). */
+.ninja-app-shell :is(.ninja-panel,.ninja-metric-panel,.ninja-cyber-panel){
+  background:linear-gradient(160deg,var(--nx-surface),#0A0B0F);
+  border:1px solid var(--nx-line);
+  box-shadow:inset 0 1px rgba(255,255,255,.03),0 16px 40px rgba(0,0,0,.35);
+}
+.ninja-app-shell .ninja-cyber-panel:before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.025),transparent);}
+.ninja-app-shell .ninja-metric-panel::after{background:linear-gradient(90deg,transparent,var(--nx-red),transparent);opacity:.35;}
+.ninja-app-shell .ninja-primary-metric{border-color:rgba(255,0,51,.32);background:linear-gradient(160deg,#101116,#0A0B0F);box-shadow:inset 0 1px rgba(255,255,255,.04);}
+.ninja-app-shell .ninja-module-card:hover{background:var(--nx-surface-2);}
+.ninja-app-shell .ninja-command-surface{background:linear-gradient(160deg,rgba(13,14,18,.96),rgba(5,5,8,.9));}
+.ninja-app-shell .ninja-command-surface::before{background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);}
+.ninja-app-shell .ninja-data-stream::after{background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.045) 45%,transparent 55%);}
+.ninja-app-shell .ninja-scan::after{background:linear-gradient(180deg,transparent 0%,rgba(255,255,255,.04) 48%,transparent 52%);}
+.ninja-app-shell .ninja-metric-value{text-shadow:none;}
+.ninja-app-shell .ninja-action:hover{border-color:rgba(255,0,51,.45);box-shadow:0 0 18px rgba(255,0,51,.12);}
+
+/* Leftover cyan/blue accents from the first theme: LEDs and labels become red accents, info text becomes light grey. */
+.ninja-app-shell .ninja-section-label::before{background:var(--nx-red);box-shadow:0 0 10px rgba(255,0,51,.6);}
+.ninja-app-shell .ninja-status-lamp{background:var(--nx-red);box-shadow:0 0 8px var(--nx-red),0 0 18px rgba(255,0,51,.35);}
+.ninja-app-shell .ninja-status-lamp::after{border-color:rgba(255,0,51,.24);}
+.ninja-app-shell .ninja-live{color:var(--nx-muted);}
+.ninja-app-shell .ninja-live::before{background:var(--nx-red);box-shadow:0 0 10px var(--nx-red);}
+.ninja-app-shell :is([class*="text-cyan-"],[class*="text-sky-"],[class*="text-blue-"]){color:#D3D5DC;}
+.ninja-app-shell :is([class*="border-cyan-"],[class*="border-sky-"],[class*="border-blue-"]){border-color:var(--nx-line-strong);}
+.ninja-app-shell :is([class*="bg-cyan-"],[class*="bg-sky-"],[class*="bg-blue-"]){background-color:rgba(255,255,255,.04);}
+.ninja-app-shell :is([class*="from-cyan-"],[class*="from-sky-"],[class*="from-blue-"]){--tw-gradient-from:rgba(255,255,255,.06) var(--tw-gradient-from-position);}
+.ninja-app-shell :is([class*="to-cyan-"],[class*="to-sky-"],[class*="to-blue-"]){--tw-gradient-to:transparent var(--tw-gradient-to-position);}
+
+/* Inputs: readable on carbon, red focus ring as accent. */
+.ninja-app-shell :is(input,select,textarea)::placeholder{color:#80838F;}
+.ninja-app-shell :is(input,select,textarea):focus-visible{outline:1px solid rgba(255,0,51,.6);outline-offset:1px;}
+
+/* Hover: no global brightness filter (it washed out text); keep the subtle press feedback. */
+.ninja-app-shell button:hover,.ninja-app-shell a:hover{filter:none;}

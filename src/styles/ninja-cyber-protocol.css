@@ -42,10 +42,7 @@
 .ninja-module-arrow,.ninja-data-line span{color:var(--nx-red);background:var(--nx-red);}
 .ninja-image-frame{border-color:rgba(255,0,51,.2);}
 .ninja-image-hud span,.ninja-detail-line{color:var(--nx-red);}
-/* Global palette guard: the original PROMAX visual language is carbon + blood/laser red + warning amber. */
-.ninja-app-shell [class*="cyan-"],
-.ninja-app-shell [class*="sky-"],
-.ninja-app-shell [class*="blue-"],
+/* Landing palette guard (public pages): carbon + blood/laser red + warning amber. The signed-in area has its own guard in ninja-internal-palette.css. */
 .ninja-immersive-shell [class*="cyan-"],
 .ninja-immersive-shell [class*="sky-"],
 .ninja-immersive-shell [class*="blue-"]{
@@ -54,26 +51,17 @@
   --tw-border-opacity:1;
   border-color:rgba(255,0,51,.28)!important;
 }
-.ninja-app-shell [class*="bg-cyan-"],
-.ninja-app-shell [class*="bg-sky-"],
-.ninja-app-shell [class*="bg-blue-"],
 .ninja-immersive-shell [class*="bg-cyan-"],
 .ninja-immersive-shell [class*="bg-sky-"],
 .ninja-immersive-shell [class*="bg-blue-"]{
   background-color:rgba(255,0,51,.08)!important;
 }
-.ninja-app-shell [class*="from-cyan-"],
-.ninja-app-shell [class*="from-sky-"],
-.ninja-app-shell [class*="from-blue-"],
 .ninja-immersive-shell [class*="from-cyan-"],
 .ninja-immersive-shell [class*="from-sky-"],
 .ninja-immersive-shell [class*="from-blue-"]{
   --tw-gradient-from:var(--nx-red2) var(--tw-gradient-from-position)!important;
   --tw-gradient-to:rgba(204,0,0,0) var(--tw-gradient-to-position)!important;
 }
-.ninja-app-shell [class*="to-cyan-"],
-.ninja-app-shell [class*="to-sky-"],
-.ninja-app-shell [class*="to-blue-"],
 .ninja-immersive-shell [class*="to-cyan-"],
 .ninja-immersive-shell [class*="to-sky-"],
 .ninja-immersive-shell [class*="to-blue-"]{
