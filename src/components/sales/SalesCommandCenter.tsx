@@ -187,9 +187,11 @@ function CheckoutStructure() {
 function OrdersStructure() {
   return <Panel title="Pedidos" kicker="ORDER CENTER" icon={Package}>
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{["Todos", "Pagos", "Pendentes", "Falhos", "Reembolsados", "Cancelados", "Por produto", "Por país"].map(x => <StructureTile key={x} title={x} compact />)}</div>
-    <div className="mt-4 overflow-hidden rounded-2xl border border-white/8">
-      <div className="grid grid-cols-5 bg-white/[.025] px-4 py-3 text-[10px] tracking-[.15em] text-slate-600"><span>ID</span><span>CLIENTE</span><span>VALOR</span><span>STATUS</span><span>DATA</span></div>
-      <EmptyRow text="Nenhum pedido adicional carregado nesta visão." />
+    <div className="mt-4 overflow-x-auto rounded-2xl border border-white/8">
+      <div className="min-w-[480px]">
+        <div className="grid grid-cols-5 bg-white/[.025] px-4 py-3 text-[10px] tracking-[.15em] text-slate-600"><span>ID</span><span>CLIENTE</span><span>VALOR</span><span>STATUS</span><span>DATA</span></div>
+        <EmptyRow text="Nenhum pedido adicional carregado nesta visão." />
+      </div>
     </div>
   </Panel>;
 }

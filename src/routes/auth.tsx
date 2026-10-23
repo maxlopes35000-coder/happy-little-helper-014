@@ -100,11 +100,11 @@ function AuthPage() {
 
   return (
     <main className="ninja-scan relative flex min-h-screen items-center justify-center bg-background px-4 py-12">
-      <div className="ninja-system-init ninja-panel w-full max-w-md rounded-2xl p-8 backdrop-blur">
-        <div className="flex items-center gap-3">
-          <span className="ninja-live">SISTEMA ONLINE</span>
-          <div className="grid h-11 w-11 place-items-center rounded-full border border-primary/60 bg-primary/10 font-black text-primary">N</div>
-          <div>
+      <div className="ninja-system-init ninja-panel w-full max-w-md rounded-2xl p-5 backdrop-blur sm:p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="ninja-live w-full sm:w-auto">SISTEMA ONLINE</span>
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/60 bg-primary/10 font-black text-primary">N</div>
+          <div className="min-w-0 flex-1">
             <h1 className="text-lg font-semibold tracking-[.12em]">NINJA PROMAX</h1>
             <p className="text-xs text-muted-foreground">Seu centro de comando para negócios digitais</p>
           </div>

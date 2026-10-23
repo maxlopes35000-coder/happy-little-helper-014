@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#050508] pb-20 text-slate-100 lg:pb-0 ninja-app-shell">
+    <div className="min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0 ninja-app-shell">
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
@@ -221,18 +221,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <section className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-red-400/10 bg-[#07070a]/85 px-4 py-2 backdrop-blur-xl lg:px-6">
+          <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-red-400/10 bg-[#07070a]/85 py-2 pl-4 pr-16 backdrop-blur-xl lg:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.14em] text-slate-500">
-                <span>NINJA PROMAX</span>
-                <ChevronRight size={12} />
+                <span className="hidden shrink-0 sm:inline">NINJA PROMAX</span>
+                <ChevronRight size={12} className="hidden shrink-0 sm:block" />
                 <span className="truncate text-red-200">{currentModule ? navText(currentModule).label : messages.app.commandCenter}</span>
                 {currentTab && <><ChevronRight size={12} /><span className="truncate">{navText(currentModule!).tabs[currentTab.id] ?? currentTab.label}</span></>}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
               <div className="hidden sm:block"><CommandPalette /></div>
-              <span className="hidden rounded-full border border-red-400/15 bg-red-500/[.04] px-2 py-1 font-mono text-[9px] text-red-200/80 md:inline-flex">CONTEXTO: ATIVO</span>
+              <span className="hidden rounded-full border border-red-400/15 bg-red-500/[.04] px-2 py-1 font-mono text-[9px] text-red-200/80 xl:inline-flex">CONTEXTO: ATIVO</span>
             </div>
           </header>
 
@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
+      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-3 top-1.5 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
         <Menu size={20} />
       </button>
 
@@ -312,8 +312,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const module = navigationRegistry.find((item) => item.id === id);
             const active = currentModule?.id === id;
             return (
-              <button key={id} type="button" onClick={() => id === "menu" ? setMobileMenuOpen(true) : module && openModule(module)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
-                <Icon size={18} /><span>{module ? navText(module).label : messages.app.commandMenu}</span>
+              <button key={id} type="button" aria-label={module ? navText(module).label : messages.app.commandMenu} onClick={() => id === "menu" ? setMobileMenuOpen(true) : module && openModule(module)} className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
+                <Icon size={18} /><span className="w-full truncate text-center">{label}</span>
               </button>
             );
           })}

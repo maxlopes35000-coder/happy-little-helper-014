@@ -33,7 +33,7 @@ function RadarPage() {
   const projectProps = project?.projectId ? { projectId: project.projectId } : {};
   return (
     <AppShell>
-      <div className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-6 sm:p-8">
+      <div className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <div className="mb-3 flex items-center justify-between gap-3"><span className="ninja-live">SINAIS GLOBAIS</span><span className="font-mono text-[10px] tracking-[.18em] text-red-300/60">NÓ DO RADAR // {geo.data?.length ? "ÍNDICE ATIVO" : "AGUARDANDO FONTE"}</span></div>
         <PageHeader eyebrow="GLOBAL MARKET RADAR" title="Inteligência de Oportunidades" description="Pesquisa pública alimenta contexto de mercado; dados de contas conectadas só entram quando a fonte estiver realmente autorizada." />
 
