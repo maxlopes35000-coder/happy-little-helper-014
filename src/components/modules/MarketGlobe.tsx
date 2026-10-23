@@ -1,15 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Globe2, Rotate3D, ZoomIn, ZoomOut } from "lucide-react";
+import { Globe2, Rotate3D, X, ZoomIn, ZoomOut } from "lucide-react";
 import { MarketOpportunityPanel } from "./MarketOpportunityPanel";
 import type { MarketOpportunity } from "../../services/ninja-market-opportunity";
 import { PUBLIC_MARKET_SNAPSHOT, rankMarketOpportunities } from "../../services/ninja-market-opportunity";
+import type { GeoDemandPoint } from "../../services/global-intelligence/geo-demand-index";
+import { SOURCE_LABEL, type MarketSource } from "../../services/global-intelligence/types";
 
-type Props = { opportunities?: MarketOpportunity[] };
+/** geoDemand comes precomputed from geo_demand_index (scheduled engine) — the globe never recalculates it. */
+type Props = { opportunities?: MarketOpportunity[]; geoDemand?: GeoDemandPoint[] };
 type Vec3 = [number, number, number];
 
 const CENTROIDS: Record<string, [number, number]> = {
   BR: [-10, -52], PT: [39.5, -8], US: [38, -97], CA: [56, -106],
   MX: [23, -102], ES: [40, -4], FR: [46, 2], DE: [51, 10], GB: [55, -3],
+  AR: [-34, -64], CL: [-30, -71], CO: [4, -73], PE: [-10, -76], IT: [42.8, 12.8],
+  NL: [52.1, 5.3], AU: [-25, 134], IN: [22, 79], JP: [36, 138], ZA: [-29, 24],
+  NG: [9, 8], AO: [-12.5, 18.5], MZ: [-18, 35], IE: [53, -8], BE: [50.8, 4.5],
 };
 
 const latLon = (lat: number, lon: number): Vec3 => {
@@ -39,9 +45,9 @@ const globeLines = () => {
 };
 
 function createProgram(gl: WebGLRenderingContext) {
-  const vs = `attribute vec3 p; uniform float r; uniform float z; varying float d;
+  const vs = `attribute vec3 p; uniform float r; uniform float z; uniform float ps; varying float d;
     void main(){float c=cos(r),s=sin(r);vec3 q=vec3(p.x*c-p.z*s,p.y,p.x*s+p.z*c);
-    float k=1.0/(q.z+2.8);gl_Position=vec4(q.x*k*z*1.8,q.y*k*z*1.8,q.z/2.8,1.0);gl_PointSize=6.0;d=q.z;}`;
+    float k=1.0/(q.z+2.8);gl_Position=vec4(q.x*k*z*1.8,q.y*k*z*1.8,q.z/2.8,1.0);gl_PointSize=ps;d=q.z;}`;
   const fs = `precision mediump float;uniform vec4 color;varying float d;
     void main(){float a=smoothstep(-1.0,.8,d);gl_FragColor=vec4(color.rgb,color.a*(.18+.82*a));}`;
   const compile = (type: number, src: string) => {
@@ -56,9 +62,10 @@ function createProgram(gl: WebGLRenderingContext) {
   return p;
 }
 
-export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
+export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand = [] }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selected, setSelected] = useState<MarketOpportunity | null>(null);
+  const [selectedGeo, setSelectedGeo] = useState<GeoDemandPoint | null>(null);
   const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [webgl, setWebgl] = useState(true);
@@ -69,7 +76,8 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT }: Props) {
   rotationRef.current = rotation;
   zoomRef.current = zoom;
   const ranked = useMemo(() => rankMarketOpportunities(opportunities), [opportunities]);
-  const evidence = useMemo(() => opportunities.reduce((s, x) => { s[x.evidenceStatus] += 1; return s; }, { observed: 0, estimated: 0, demo: 0 }), [opportunities]);
+  const geoPoints = useMemo(() => geoDemand.filter((g) => CENTROIDS[g.countryCode]), [geoDemand]);
+  const evidence = useMemo(() => opportunities.reduce((s, x) => { s[x.evidenceStatus] += 1; return s; }, { observed: geoPoints.length, estimated: 0, demo: 0 }), [opportunities, geoPoints.length]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     draggingRef.current = true;
