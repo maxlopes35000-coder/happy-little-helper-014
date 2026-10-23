@@ -99,6 +99,13 @@
       "when": 1791164695495,
       "tag": "0013_c8_commerce_complete",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792725871507,
+      "tag": "0014_c17_global_intelligence_engine",
+      "breakpoints": true
     }
   ]
 }
