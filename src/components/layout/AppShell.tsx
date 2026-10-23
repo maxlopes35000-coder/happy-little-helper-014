@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-4 top-4 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
+      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-3 top-1.5 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
         <Menu size={20} />
       </button>
 
