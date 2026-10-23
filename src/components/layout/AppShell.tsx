@@ -230,9 +230,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {currentTab && <><ChevronRight size={12} /><span className="truncate">{navText(currentModule!).tabs[currentTab.id] ?? currentTab.label}</span></>}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
               <div className="hidden sm:block"><CommandPalette /></div>
-              <span className="hidden rounded-full border border-red-400/15 bg-red-500/[.04] px-2 py-1 font-mono text-[9px] text-red-200/80 md:inline-flex">CONTEXTO: ATIVO</span>
+              <span className="hidden rounded-full border border-red-400/15 bg-red-500/[.04] px-2 py-1 font-mono text-[9px] text-red-200/80 xl:inline-flex">CONTEXTO: ATIVO</span>
             </div>
           </header>
 
