@@ -81,7 +81,8 @@
 }
 
 .ninja-app-shell{position:relative;isolation:isolate;}
-.ninja-app-shell>*:not(.ninja-smoke):not(.ninja-laser-sweep){position:relative;z-index:1;}
+/* Fixed overlays (mobile menu button, bottom nav, drawers, modals) must keep position:fixed and their own z-index. */
+.ninja-app-shell>*:not(.ninja-smoke):not(.ninja-laser-sweep):not(.fixed){position:relative;z-index:1;}
 .ninja-smoke{position:fixed;z-index:0;pointer-events:none;width:38vw;height:28vh;filter:blur(22px);opacity:.07;background:radial-gradient(ellipse at 50% 50%,rgba(255,0,51,.5),transparent 68%);mix-blend-mode:screen;animation:nx-smoke 17s ease-in-out infinite;}
 .ninja-smoke-a{left:-12vw;bottom:4vh;animation-delay:-5s;}
 .ninja-smoke-b{right:-14vw;top:30vh;opacity:.045;animation-delay:-11s;}

@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#050508] pb-20 text-slate-100 lg:pb-0 ninja-app-shell">
+    <div className="min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0 ninja-app-shell">
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
@@ -221,7 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <section className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-red-400/10 bg-[#07070a]/85 px-4 py-2 backdrop-blur-xl lg:px-6">
+          <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-red-400/10 bg-[#07070a]/85 py-2 pl-4 pr-16 backdrop-blur-xl lg:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.14em] text-slate-500">
                 <span>NINJA PROMAX</span>
