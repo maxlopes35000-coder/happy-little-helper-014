@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -1160,6 +1160,61 @@ export type Database = {
           },
         ]
       }
+      geo_demand_index: {
+        Row: {
+          country_code: string
+          intensity: number
+          offer_id: string
+          organization_id: string
+          project_id: string
+          signal_count: number
+          sources_used: string[]
+          updated_at: string
+        }
+        Insert: {
+          country_code: string
+          intensity: number
+          offer_id: string
+          organization_id: string
+          project_id: string
+          signal_count?: number
+          sources_used?: string[]
+          updated_at?: string
+        }
+        Update: {
+          country_code?: string
+          intensity?: number
+          offer_id?: string
+          organization_id?: string
+          project_id?: string
+          signal_count?: number
+          sources_used?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "geo_demand_index_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "market_radar_offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "geo_demand_index_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "geo_demand_index_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_audit_logs: {
         Row: {
           action: string
@@ -1408,6 +1463,45 @@ export type Database = {
           },
         ]
       }
+      intelligence_engine_runs: {
+        Row: {
+          error_message: string | null
+          finished_at: string | null
+          geo_rows_written: number
+          id: string
+          offers_scanned: number
+          offers_without_signals: number
+          scores_written: number
+          signals_collected: number
+          started_at: string
+          status: string
+        }
+        Insert: {
+          error_message?: string | null
+          finished_at?: string | null
+          geo_rows_written?: number
+          id?: string
+          offers_scanned?: number
+          offers_without_signals?: number
+          scores_written?: number
+          signals_collected?: number
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          error_message?: string | null
+          finished_at?: string | null
+          geo_rows_written?: number
+          id?: string
+          offers_scanned?: number
+          offers_without_signals?: number
+          scores_written?: number
+          signals_collected?: number
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       market_radar_observations: {
         Row: {
           ad_age_days: number | null
@@ -1543,6 +1637,82 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "market_radar_offers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      market_signals: {
+        Row: {
+          collected_at: string
+          country_code: string | null
+          created_at: string
+          criterion: string
+          id: string
+          normalization_method: string
+          normalized_value: number
+          offer_id: string
+          organization_id: string
+          project_id: string
+          raw_unit: string | null
+          raw_value: number | null
+          source: string
+          source_ref: string
+          source_url: string | null
+        }
+        Insert: {
+          collected_at?: string
+          country_code?: string | null
+          created_at?: string
+          criterion: string
+          id?: string
+          normalization_method: string
+          normalized_value: number
+          offer_id: string
+          organization_id: string
+          project_id: string
+          raw_unit?: string | null
+          raw_value?: number | null
+          source: string
+          source_ref: string
+          source_url?: string | null
+        }
+        Update: {
+          collected_at?: string
+          country_code?: string | null
+          created_at?: string
+          criterion?: string
+          id?: string
+          normalization_method?: string
+          normalized_value?: number
+          offer_id?: string
+          organization_id?: string
+          project_id?: string
+          raw_unit?: string | null
+          raw_value?: number | null
+          source?: string
+          source_ref?: string
+          source_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "market_signals_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "market_radar_offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_signals_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_signals_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -2003,6 +2173,105 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_score_weights: {
+        Row: {
+          criterion: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+          weight: number
+        }
+        Insert: {
+          criterion: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+          weight: number
+        }
+        Update: {
+          criterion?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_score_weights_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_scores: {
+        Row: {
+          calculated_at: string
+          criteria_used: string[]
+          missing_criteria: string[]
+          offer_id: string
+          opportunity_score: number
+          organization_id: string
+          project_id: string
+          seasonal_matches: Json
+          sources_used: string[]
+          trend: string
+          trend_basis: string
+          weights_applied: Json
+        }
+        Insert: {
+          calculated_at?: string
+          criteria_used: string[]
+          missing_criteria?: string[]
+          offer_id: string
+          opportunity_score: number
+          organization_id: string
+          project_id: string
+          seasonal_matches?: Json
+          sources_used: string[]
+          trend: string
+          trend_basis: string
+          weights_applied?: Json
+        }
+        Update: {
+          calculated_at?: string
+          criteria_used?: string[]
+          missing_criteria?: string[]
+          offer_id?: string
+          opportunity_score?: number
+          organization_id?: string
+          project_id?: string
+          seasonal_matches?: Json
+          sources_used?: string[]
+          trend?: string
+          trend_basis?: string
+          weights_applied?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_scores_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: true
+            referencedRelation: "market_radar_offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_scores_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_scores_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]

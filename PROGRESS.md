@@ -1778,3 +1778,31 @@ Observado nesta rodada (sandbox, commit atual):
 - 🟢 `@lovable.dev/vite-tanstack-config` revertido para 2.25.2 (não necessário a este escopo).
 - Executado: `bunx vitest run src/lib/password-recovery.test.ts` → 9/9 passaram; `bunx tsgo --noEmit` → exit 0, 0 linhas de erro; `bun run build` → exit 0.
 - 🟡 E2E real do e-mail não executado (sem confirmação do provedor); redirect `/reset-password` do domínio publicado deve estar permitido no auth. READY_TO_LAUNCH 🔴.
+
+---
+
+## C17 — NINJA Global Intelligence Engine (2026-10-23)
+
+Status: 🟡 motor implementado e executado; sem ofertas observadas no banco, nenhuma nota real gerada ainda.
+
+Implementado (evidência em código):
+- Banco (migration `c17_global_intelligence_engine`): `market_signals` (sinal normalizado 0-100 com fonte, critério, método, `source_ref` e timestamp), `opportunity_score_weights` (peso por organização, edição só Owner/Admin), `opportunity_scores` (nota, `sources_used`, `criteria_used`, `missing_criteria`, tendência, sazonalidade), `geo_demand_index` (intensidade por país), `intelligence_engine_runs` (auditoria das rodadas, só service_role). RLS por membro da organização; escrita de sinais/notas/índice só pelo job.
+- `src/services/global-intelligence/`: `OpportunityScorer` (pesos configuráveis, redistribui peso de critério faltante, nota `null` sem dado — nunca média/zero), normalização (busca log10, faixa saudável de anúncios 20–60 reaproveitada do C4, tendência), `MarketSignalCollector` (só registros OBSERVADO de fontes reconhecidas; hoje apenas Meta Ad Library via Mineração de Ofertas), `TrendClassifier` (regra C3), `SeasonalityMatcher` (calendário por regra de data, sem país = sem cruzamento), `GeoDemandIndex`, orquestração em `engine.server.ts` (`runNinjaGlobalIntelligenceEngine`).
+- Job agendado: `/api/public/cron/global-intelligence` protegido por `authenticateCronRequest`; agenda `ninja-global-intelligence-hourly` (`0 * * * *`).
+- Interface: Radar mostra nota por oferta, "Nota calculada com X de 5 critérios — falta: …", "De onde vem este número", estado real de cada fonte; Globo lê `geo_demand_index` pré-calculado (cache de região 15–30 min, padrão 20, `VITE_GLOBE_CACHE_MINUTES`).
+
+Validação executada nesta rodada:
+- `bunx vitest run src/services/global-intelligence src/services/ninja-market-radar-offers.test.ts` → 2 arquivos, 21 testes aprovados.
+- `bunx tsgo --noEmit` → sem erros.
+- POST sem segredo → 401; POST com segredo → `{"ok":true,"offersScanned":0,"signalsCollected":0,"scoresWritten":0,...}` (banco sem ofertas observadas).
+- Playwright `/radar` (deslogado) → sem erros de página; painel Opportunity Score renderizado.
+
+Critérios de aceitação:
+- [x] Scorer só usa dado real (testado).
+- [x] Toda oferta do Radar mostra fontes/lacunas (UI ligada a `opportunity_scores`).
+- [x] Globo lê `geo_demand_index` pré-calculado.
+- [x] Job agendado recalcula a cada hora.
+
+Bloqueios / próximo passo exato:
+- Search Console, Keyword Planner, YouTube, Reddit e Google Trends não têm OAuth/credencial verificada → continuam "NÃO CONECTADA" e não geram sinais.
+- Gerar ofertas observadas via Mineração de Ofertas (token Meta) e confirmar a primeira nota real após a rodada horária.
