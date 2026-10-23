@@ -56,6 +56,7 @@ type Filters = { query: string; country: string; mediaType: string; activeStatus
 type ModelSource = { libraryId?: string | null; pageName?: string | null; itemId?: string; structure?: Partial<ModelingStructure>; mediaType?: string | null; platforms?: string[] };
 
 const SAT_KEY = "ninja.adLibrary.saturation";
+const MODEL_KEY = "ninja.adLibrary.modelSource";
 const MEDIA_LABEL: Record<string, string> = { VIDEO: "Vídeo", IMAGE: "Imagem", MEME: "Meme", NONE: "Sem mídia" };
 
 function friendlyError(error: unknown): string {
@@ -88,7 +89,20 @@ function AdLibraryPage() {
   }
   function startModeling(source: ModelSource) {
     setModelSource(source);
+    // Kept for the session so the chosen reference survives the tab switch / a reload.
+    try { window.sessionStorage.setItem(MODEL_KEY, JSON.stringify(source)); } catch { /* ignore */ }
     goTab("modelar");
+  }
+  useEffect(() => {
+    if (modelSource) return;
+    try {
+      const raw = window.sessionStorage.getItem(MODEL_KEY);
+      if (raw) setModelSource(JSON.parse(raw) as ModelSource);
+    } catch { /* ignore */ }
+  }, [tab, modelSource]);
+  function chooseSource(source: ModelSource) {
+    setModelSource(source);
+    try { window.sessionStorage.setItem(MODEL_KEY, JSON.stringify(source)); } catch { /* ignore */ }
   }
 
   return (
@@ -101,7 +115,7 @@ function AdLibraryPage() {
         <div className="mt-5">
           {tab === "em-alta" ? <TrendingTab projectId={projectId} onModel={startModeling} /> : null}
           {tab === "colecoes" ? <CollectionsTab projectId={projectId} onModel={startModeling} /> : null}
-          {tab === "modelar" ? <ModelTab projectId={projectId} source={modelSource} onSource={setModelSource} /> : null}
+          {tab === "modelar" ? <ModelTab projectId={projectId} source={modelSource} onSource={chooseSource} /> : null}
         </div>
       </main>
     </AppShell>
