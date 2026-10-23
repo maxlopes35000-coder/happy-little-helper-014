@@ -3,7 +3,7 @@ import { Clock3, ArrowLeft, LockKeyhole } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { navigationRegistry, moduleHref, tabStatus } from "@/config/navigation-registry";
 
-type Search = { aba?: string };
+type Search = { aba?: string | undefined };
 
 export const Route = createFileRoute("/em-breve/$moduleId")({
   validateSearch: (search: Record<string, unknown>): Search => ({ aba: typeof search.aba === "string" ? search.aba : undefined }),

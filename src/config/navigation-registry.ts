@@ -131,7 +131,7 @@ export function tabHref(module: ModuleItem, tab: ModuleTab): string {
   return tabStatus(module, tab) === "soon" || !tab.to ? soonHref(module.id, tab.id) : tab.to;
 }
 
-export function findModuleByPath(pathname: string, search = ""): { module?: ModuleItem; tab?: ModuleTab } {
+export function findModuleByPath(pathname: string, search = ""): { module?: ModuleItem | undefined; tab?: ModuleTab | undefined } {
   const full = `${pathname}${search}`;
   for (const module of navigationRegistry) {
     const tab = module.tabs?.find((t) => tabStatus(module, t) !== "soon" && t.to === full)
