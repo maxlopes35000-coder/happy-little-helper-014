@@ -44,7 +44,7 @@ export function analyzeObservedAd(input: { observedText: string; format?: string
     platforms: input.platforms ?? [],
   });
   return {
-    gatilhos: analysis.gatilhos,
+    gatilhos: analysis.gatilhos.filter((g): g is string => typeof g === "string"),
     formatoCriativo: input.format?.trim() || analysis.formatoCriativo,
     estruturaOferta: analysis.estruturaOferta,
     entrega: analysis.entrega,
