@@ -8,7 +8,9 @@ import { MarketGlobe } from "../components/modules/MarketGlobe";
 import { PUBLIC_MARKET_SNAPSHOT, RADAR_MARKET_COVERAGE, rankMarketOpportunities } from "../services/ninja-market-opportunity";
 import { RadarDepthPanels } from "../components/modules/RadarDepthPanels";
 import { RadarOfferTrendPanel } from "../components/modules/RadarOfferTrendPanel";
+import { OpportunityScorePanel } from "../components/modules/OpportunityScorePanel";
 import { useCurrentProject } from "../lib/ninja-data";
+import { useGeoDemand } from "../lib/global-intelligence-data";
 
 export const Route = createFileRoute("/radar")({
   head: () => ({
@@ -27,22 +29,25 @@ export const Route = createFileRoute("/radar")({
 function RadarPage() {
   const { data: project } = useCurrentProject();
   const ranked = rankMarketOpportunities(PUBLIC_MARKET_SNAPSHOT);
+  const geo = useGeoDemand(project?.projectId);
+  const projectProps = project?.projectId ? { projectId: project.projectId } : {};
   return (
     <AppShell>
       <div className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-6 sm:p-8">
-        <div className="mb-3 flex items-center justify-between gap-3"><span className="ninja-live">SINAIS GLOBAIS</span><span className="font-mono text-[10px] tracking-[.18em] text-red-300/60">NÓ DO RADAR // AGUARDANDO FONTE</span></div>
+        <div className="mb-3 flex items-center justify-between gap-3"><span className="ninja-live">SINAIS GLOBAIS</span><span className="font-mono text-[10px] tracking-[.18em] text-red-300/60">NÓ DO RADAR // {geo.data?.length ? "ÍNDICE ATIVO" : "AGUARDANDO FONTE"}</span></div>
         <PageHeader eyebrow="GLOBAL MARKET RADAR" title="Inteligência de Oportunidades" description="Pesquisa pública alimenta contexto de mercado; dados de contas conectadas só entram quando a fonte estiver realmente autorizada." />
 
         <section className="mb-6 grid gap-3 md:grid-cols-4">
           <SignalStat icon={<Globe2 size={17} />} value={String(RADAR_MARKET_COVERAGE.length)} label="mercados monitorados" />
-          <SignalStat icon={<Radar size={17} />} value={String(ranked.length)} label="snapshots com evidência" />
-          <SignalStat icon={<ShieldCheck size={17} />} value="ESTIMADO" label="estado dos snapshots públicos" />
-          <SignalStat icon={<Sparkles size={17} />} value="2026" label="janela de pesquisa" />
+          <SignalStat icon={<Radar size={17} />} value={String(geo.data?.length ?? 0)} label="países com índice de demanda" />
+          <SignalStat icon={<ShieldCheck size={17} />} value="SÓ DADO REAL" label="lacunas aparecem, nunca são preenchidas" />
+          <SignalStat icon={<Sparkles size={17} />} value="A CADA HORA" label="recálculo automático da nota" />
         </section>
 
-        <MarketGlobe opportunities={ranked} />
+        <MarketGlobe opportunities={ranked} geoDemand={geo.data ?? []} />
+        <OpportunityScorePanel {...projectProps} />
         <RadarDepthPanels opportunities={ranked} />
-        <RadarOfferTrendPanel {...(project?.projectId ? { projectId: project.projectId } : {})} />
+        <RadarOfferTrendPanel {...projectProps} />
 
         <section className="mt-6 rounded-2xl border border-red-300/10 bg-black/25 p-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
