@@ -47,8 +47,8 @@ export const navigationRegistry: ModuleItem[] = [
   ] },
   { id: "ads-library", label: "Biblioteca de Anúncios", group: "Biblioteca de Anúncios", status: "live", to: "/ad-library", description: "Pesquisa e organização de referências de anúncios.", tabs: [
     { id: "em-alta", label: "Em alta", to: "/ad-library" },
-    { id: "salvos", label: "Coleções salvas", status: "soon", block: "B3", soonNote: "Guardar anúncios de referência em coleções com nome, para consultar depois." },
-    { id: "modelar", label: "Modelar", status: "soon", block: "B3", soonNote: "Analisar a estrutura de um anúncio (gatilho, oferta, formato) e abrir o Editor para criar um criativo ORIGINAL seu. Nunca copia arquivo ou texto de terceiros." },
+    { id: "salvos", label: "Coleções salvas", to: "/ad-library?aba=colecoes" },
+    { id: "modelar", label: "Modelar", to: "/ad-library?aba=modelar" },
   ] },
   { id: "campaigns", label: "Campanhas", group: "Campanhas", status: "live", to: "/campaigns", description: "Campanhas, canais, anúncios, orçamento e histórico.", tabs: [
     { id: "visao", label: "Visão geral", to: "/campaigns" },
