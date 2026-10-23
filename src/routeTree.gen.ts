@@ -75,6 +75,7 @@ import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/integrations/google/sync'
 import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
 import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
+import { Route as ApiPublicCronGlobalIntelligenceRouteImport } from './routes/api/public/cron/global-intelligence'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -418,6 +419,12 @@ const ApiIntegrationsOauthStartRoute =
     path: '/api/integrations/oauth/start',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronGlobalIntelligenceRoute =
+  ApiPublicCronGlobalIntelligenceRouteImport.update({
+    id: '/api/public/cron/global-intelligence',
+    path: '/api/public/cron/global-intelligence',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -485,6 +492,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
+  '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -552,6 +560,7 @@ export interface FileRoutesByTo {
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
+  '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -621,6 +630,7 @@ export interface FileRoutesById {
   '/api/integrations/google/sync': typeof ApiIntegrationsGoogleSyncRoute
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
+  '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -690,6 +700,7 @@ export interface FileRouteTypes {
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
+    | '/api/public/cron/global-intelligence'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -757,6 +768,7 @@ export interface FileRouteTypes {
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
+    | '/api/public/cron/global-intelligence'
   id:
     | '__root__'
     | '/'
@@ -825,6 +837,7 @@ export interface FileRouteTypes {
     | '/api/integrations/google/sync'
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
+    | '/api/public/cron/global-intelligence'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -891,6 +904,7 @@ export interface RootRouteChildren {
   ApiIntegrationsGoogleSyncRoute: typeof ApiIntegrationsGoogleSyncRoute
   ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
   ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
+  ApiPublicCronGlobalIntelligenceRoute: typeof ApiPublicCronGlobalIntelligenceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1357,6 +1371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsOauthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/global-intelligence': {
+      id: '/api/public/cron/global-intelligence'
+      path: '/api/public/cron/global-intelligence'
+      fullPath: '/api/public/cron/global-intelligence'
+      preLoaderRoute: typeof ApiPublicCronGlobalIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1440,6 +1461,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsGoogleSyncRoute: ApiIntegrationsGoogleSyncRoute,
   ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,
   ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
+  ApiPublicCronGlobalIntelligenceRoute: ApiPublicCronGlobalIntelligenceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
