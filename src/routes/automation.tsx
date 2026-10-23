@@ -130,7 +130,8 @@ function AutomationPage() {
             </div>
 
             <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">ESPERA · minutos<input type="number" min="0" max="525600" value={workflow.wait?.minutes ?? 0} onChange={(e) => setWorkflow({ ...workflow, wait: { minutes: Number(e.target.value) } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
-            <div className="mt-5 rounded-xl border border-amber-400/20 bg-amber-500/[.04] p-4 text-xs text-amber-100">Mensagens por e-mail, SMS ou WhatsApp só podem executar quando o contato tiver opt-in registrado. A primeira execução que envolva gasto ou mensagem em massa exige confirmação humana. Sem essa evidência, a execução fica bloqueada.</div>\n            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 rounded-xl border border-amber-400/20 bg-amber-500/[.04] p-4 text-xs text-amber-100">Mensagens por e-mail, SMS ou WhatsApp só podem executar quando o contato tiver opt-in registrado. A primeira execução que envolva gasto ou mensagem em massa exige confirmação humana. Sem essa evidência, a execução fica bloqueada.</div>
+            <div className="mt-5 flex flex-wrap gap-3">
               <button onClick={persist} disabled={!valid || createWorkflow.isPending} className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-100 disabled:opacity-40">{createWorkflow.isPending ? "SALVANDO…" : "SALVAR AUTOMAÇÃO"}</button>
               <button onClick={recordSimulation} disabled={!projectId || !execution || execution.workflowId === workflow.id || createExecution.isPending} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 disabled:opacity-40">REGISTRAR EXECUÇÃO</button>
             </div>
