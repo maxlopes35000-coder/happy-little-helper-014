@@ -5,6 +5,7 @@ import { getLongevityLabel, scoreOfferCandidate } from "@/services/meta-offer-mi
 import { cacheKey, getNinjaCache, setNinjaCache } from "@/services/ninja-cache.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getStoredAccessToken, listIntegrationConnections } from "@/services/integration-accounts.server";
+import { publicAdLibraryUrl } from "@/services/ad-library-reference";
 
 async function handler({ request }: { request: Request }) {
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
@@ -47,7 +48,8 @@ async function handler({ request }: { request: Request }) {
       return Response.json({
         evidenceStatus: "OBSERVADO",
         connected: false,
-        message: "Meta Ad Library aguardando autorização do servidor. Nenhum anúncio foi inventado.",
+        message: "Meta Ad Library aguardando autorização. Nenhum anúncio foi inventado.",
+        setup: { metaAppConfigured: Boolean(process.env.META_APP_ID && process.env.META_APP_SECRET) },
         offers: [],
       }, { status: 200 });
     }
@@ -104,7 +106,10 @@ async function handler({ request }: { request: Request }) {
         saturationExplanation: saturation.explanation,
         saturationEvidence: "ESTIMADO — contagem própria da NINJA PROMAX a partir dos anúncios públicos retornados pela Meta Ad Library; não é métrica oficial da Meta.",
         source: "Meta Ad Library",
-        sourceUrl: representative.snapshotUrl ?? null,
+        // Public Ad Library page. The API snapshot URL embeds our access token, so it never leaves the server.
+        sourceUrl: publicAdLibraryUrl(representative.libraryId),
+        libraryId: representative.libraryId,
+        deliveryStart: representative.deliveryStart ?? null,
         observedAt: new Date().toISOString(),
         ninjaScore: scoreOfferCandidate(representative, Date.now()),
         longevity: getLongevityLabel(representative, Date.now()),
@@ -113,7 +118,7 @@ async function handler({ request }: { request: Request }) {
         analysis,
         adReferences: group.map((item) => ({
           libraryId: item.libraryId,
-          snapshotUrl: item.snapshotUrl ?? null,
+          libraryUrl: publicAdLibraryUrl(item.libraryId),
           mediaType: item.mediaType ?? null,
           platforms: item.platforms ?? [],
         })),
