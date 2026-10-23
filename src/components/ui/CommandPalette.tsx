@@ -75,9 +75,9 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={ptBR.app.abrirPaleta}
-        className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-400 transition hover:border-red-400/25 hover:text-white"
+        className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[.02] px-2.5 text-xs text-slate-400 transition hover:border-red-400/30 hover:text-white"
       >
-        <CommandIcon size={14} />Comandos <kbd className="text-slate-600">Ctrl/Cmd K</kbd>
+        <Search size={14} /><span className="hidden lg:inline">Buscar</span> <kbd className="hidden font-mono text-[9px] text-slate-600 xl:inline">Ctrl/Cmd K</kbd>
       </button>
     );
   }
@@ -113,7 +113,7 @@ export function CommandPalette() {
               onClick={() => void execute(command)}
               className={`block w-full rounded-xl px-4 py-3 text-left transition ${index === selected ? "bg-red-500/[.10] text-white" : "text-slate-300 hover:bg-white/[.04]"}`}
             >
-              <span className="block text-sm">{command.label}</span>
+              <span className="flex items-center gap-2 text-sm">{command.label}{command.soon && <span className="rounded border border-white/10 px-1 font-mono text-[8px] tracking-wider text-slate-500">EM BREVE</span>}</span>
               <span className="mt-0.5 block text-[10px] text-slate-600">{command.group}</span>
             </button>
           ))}

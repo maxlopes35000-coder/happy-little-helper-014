@@ -240,7 +240,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <section className="min-w-0 flex-1">
-          <header className="ninja-topbar sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-white/[.06] bg-[#07080B]/90 py-2 pl-4 pr-16 backdrop-blur-xl lg:px-5">
+          <header className="ninja-topbar sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-white/[.06] bg-[#07080B]/90 px-4 py-2 backdrop-blur-xl lg:px-5">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-slate-500">
                 <span className="hidden shrink-0 2xl:inline">NINJA PROMAX</span>
@@ -343,10 +343,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
-
-      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="ninja-mobile-grid fixed right-3 top-1.5 z-50 grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-[#0D0E12]/95 text-slate-200 backdrop-blur-xl lg:hidden">
-        <Menu size={20} />
-      </button>
 
       <nav className="ninja-mobile-block fixed inset-x-0 bottom-0 z-40 border-t border-white/[.08] bg-[#0A0B0F]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl lg:hidden" aria-label="Atalhos">
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
