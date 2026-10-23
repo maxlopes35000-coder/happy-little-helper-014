@@ -91,24 +91,10 @@ function AdLibraryPage() {
     goTab("modelar");
   }
 
-  const tabs: Array<{ id: Tab; label: string }> = [
-    { id: "em-alta", label: "Em alta" },
-    { id: "colecoes", label: "Coleções salvas" },
-    { id: "modelar", label: "Modelar" },
-  ];
-
   return (
     <AppShell>
       <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <PageHeader eyebrow="BIBLIOTECA DE ANÚNCIOS" title="Referências de anúncios" description="Anúncios públicos da Biblioteca da Meta, com fonte e data. Salve referências em coleções e modele só a estrutura para criar um criativo original seu." />
-        <div role="tablist" aria-label="Seções da biblioteca" className="mt-5 flex flex-wrap gap-2">
-          {tabs.map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => goTab(t.id)}
-              className={`min-h-10 rounded-lg border px-4 text-sm transition ${tab === t.id ? "border-primary/60 bg-primary/10 text-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground"}`}>
-              {t.label}
-            </button>
-          ))}
-        </div>
         {!project.isLoading && !projectId && tab !== "em-alta" ? (
           <Notice tone="warn" className="mt-5">Nenhum projeto encontrado na sua conta. Conclua o onboarding para salvar coleções.</Notice>
         ) : null}
