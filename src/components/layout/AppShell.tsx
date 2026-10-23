@@ -2,39 +2,45 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  Activity, AlertTriangle, Bot, Database, Funnel, LayoutDashboard, LogOut,
-  Radar, ShieldCheck, ShoppingCart, Settings, Zap, Search,
-  Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole,
+  Activity, Bot, Database, Funnel, LayoutDashboard, LogOut, Radar, ShieldCheck, ShoppingCart,
+  Settings, Search, Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole, Plug,
+  Clapperboard, LifeBuoy,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { setActiveProjectId, useCurrentProject, useProjects } from "@/lib/ninja-data";
 import { getMessages, useLocaleSettings } from "@/i18n/runtime";
-import { navigationRegistry, type ModuleItem } from "@/config/navigation-registry";
+import {
+  navigationRegistry, findModuleByPath, moduleHref, tabHref, tabStatus,
+  type ModuleItem, type ModuleStatus,
+} from "@/config/navigation-registry";
 import { CommandPalette } from "@/components/ui/CommandPalette";
+import { AlertsBell, EffectsMenu, PeriodPicker, ProjectSwitcher, SyncButton } from "@/components/layout/TopBar";
+import { useShellPreferences } from "@/lib/shell-preferences";
 
-const iconByGroup: Record<string, ComponentType<{ size?: number; className?: string }>> = {
-  "Visão Geral": LayoutDashboard,
-  "Ninja AI": Bot,
-  "Radar de Mercado": Radar,
-  "Biblioteca de Anúncios": Search,
-  "Campanhas": Funnel,
-  "Criativos e Editor": Zap,
-  "Sites e SEO": Globe,
-  "Vendas": ShoppingCart,
-  "Dados e Métricas": Database,
-  "Distribuição e Automação": Megaphone,
-  "Integrações": Zap,
-  "Segurança e Auditoria": ShieldCheck,
-  "Configurações": Settings,
-  "Ajuda": AlertTriangle,
+type IconType = ComponentType<{ size?: number; className?: string }>;
+
+const iconByModule: Record<string, IconType> = {
+  overview: LayoutDashboard,
+  ai: Bot,
+  radar: Radar,
+  "ads-library": Search,
+  campaigns: Funnel,
+  creator: Clapperboard,
+  seo: Globe,
+  sales: ShoppingCart,
+  data: Database,
+  automation: Megaphone,
+  integrations: Plug,
+  security: ShieldCheck,
+  settings: Settings,
+  help: LifeBuoy,
 };
+const moduleIcon = (id: string): IconType => iconByModule[id] ?? Activity;
 
 const mobileItems = [
   ["overview", "Visão geral", LayoutDashboard],
   ["campaigns", "Campanhas", Funnel],
   ["radar", "Radar", Radar],
   ["ai", "IA", Bot],
-  ["menu", "Menu", Menu],
 ] as const;
 
 const FAVORITES_KEY = "ninja:pinned-modules:v1";
@@ -53,6 +59,13 @@ function writeList(key: string, value: string[]) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage may be unavailable */ }
 }
 
+function StatusBadge({ status }: { status: ModuleStatus }) {
+  if (status === "live") return null;
+  return status === "beta"
+    ? <span className="shrink-0 rounded border border-[#FF6600]/40 px-1 font-mono text-[8px] tracking-wider text-[#FF6600]">BETA</span>
+    : <span className="inline-flex shrink-0 items-center gap-1 rounded border border-white/10 px-1 font-mono text-[8px] tracking-wider text-slate-500"><LockKeyhole size={9} />EM BREVE</span>;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,39 +73,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const locale = useLocaleSettings();
   const messages = getMessages(locale.locale);
   const navigationMessages = messages.navigation as Record<string, { label: string; description: string; tabs: Record<string, string> }>;
-  const navText = (module: ModuleItem) => navigationMessages[module.id] ?? { label: module.label, description: module.description, tabs: {} };
-  const currentProject = useCurrentProject();
-  const projects = useProjects();
+  const navLabel = (module: ModuleItem) => navigationMessages[module.id]?.label ?? module.label;
+  const tabLabel = (module: ModuleItem, tabId: string, fallback: string) => navigationMessages[module.id]?.tabs?.[tabId] ?? fallback;
+  const prefs = useShellPreferences();
+  const forcedLayout = prefs.displayMode === "auto" ? undefined : prefs.displayMode;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recents, setRecents] = useState<string[]>([]);
-  const [soonModule, setSoonModule] = useState<ModuleItem | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   useEffect(() => {
     setFavorites(readList(FAVORITES_KEY));
     setRecents(readList(RECENTS_KEY));
   }, []);
 
-  const currentModule = useMemo(
-    () => navigationRegistry.find((item) =>
-      item.to === location.pathname || item.tabs?.some((tab) => tab.to === location.pathname)
-    ),
-    [location.pathname],
+  // Pause ambient animations while the tab is hidden (saves battery/CPU).
+  useEffect(() => {
+    const sync = () => { document.documentElement.dataset.ninjaHidden = document.hidden ? "true" : "false"; };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  const searchStr = typeof location.searchStr === "string" ? location.searchStr : "";
+  const { module: currentModule, tab: currentTab } = useMemo(
+    () => findModuleByPath(location.pathname, searchStr),
+    [location.pathname, searchStr],
   );
+  const soonModuleId = location.pathname.startsWith("/em-breve/") ? location.pathname.split("/")[2] : undefined;
+  const activeModuleId = currentModule?.id ?? soonModuleId;
 
-  const currentTab = useMemo(
-    () => currentModule?.tabs?.find((tab) => tab.to === location.pathname),
-    [currentModule, location.pathname],
-  );
+  useEffect(() => {
+    if (activeModuleId) setExpanded(activeModuleId);
+  }, [activeModuleId]);
 
-  const favoriteModules = favorites
-    .map((id) => navigationRegistry.find((item) => item.id === id))
-    .filter((item): item is ModuleItem => Boolean(item));
-
-  const recentModules = recents
-    .map((id) => navigationRegistry.find((item) => item.id === id))
-    .filter((item): item is ModuleItem => Boolean(item));
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
 
   const recordRecent = (id: string) => {
     setRecents((current) => {
@@ -102,39 +123,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
   };
 
+  useEffect(() => {
+    if (currentModule) recordRecent(currentModule.id);
+  }, [currentModule?.id]);
+
   const toggleFavorite = (id: string) => {
     setFavorites((current) => {
-      const next = current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [id, ...current].slice(0, 8);
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [id, ...current].slice(0, 8);
       writeList(FAVORITES_KEY, next);
       return next;
     });
   };
 
-  useEffect(() => {
-    if (currentModule) recordRecent(currentModule.id);
-  }, [currentModule?.id]);
-
-  const openModule = (module: ModuleItem) => {
-    recordRecent(module.id);
+  const go = (href: string) => {
     setMobileMenuOpen(false);
-    if (module.status === "soon" || !module.to) {
-      setSoonModule(module);
-      return;
-    }
-    void navigate({ to: module.to as never });
+    void navigate({ to: href as never });
   };
 
-  const openTab = (module: ModuleItem, to?: string) => {
-    recordRecent(module.id);
-    setMobileMenuOpen(false);
-    if (!to) {
-      setSoonModule(module);
-      return;
-    }
-    void navigate({ to: to as never });
-  };
+  const favoriteModules = favorites.map((id) => navigationRegistry.find((item) => item.id === id)).filter((item): item is ModuleItem => Boolean(item));
+  const recentModules = recents.map((id) => navigationRegistry.find((item) => item.id === id)).filter((item): item is ModuleItem => Boolean(item) && !favorites.includes(item!.id));
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -143,114 +150,135 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     navigate({ to: "/auth", replace: true });
   };
 
+  const tabModule = currentModule ?? navigationRegistry.find((m) => m.id === soonModuleId);
+  const activeTabId = currentTab?.id ?? (soonModuleId ? new URLSearchParams(searchStr).get("aba") ?? undefined : undefined);
+
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0 ninja-app-shell">
+    <div data-layout={forcedLayout} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
-      <div className="pointer-events-none fixed inset-0 opacity-70 [background:radial-gradient(circle_at_70%_20%,rgba(230,57,70,.12),transparent_28%),radial-gradient(circle_at_20%_80%,rgba(255,0,51,.055),transparent_24%),linear-gradient(rgba(255,255,255,.016)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.016)_1px,transparent_1px)] [background-size:auto,auto,42px_42px]" />
+      <div className="pointer-events-none fixed inset-0 opacity-60 [background:radial-gradient(circle_at_70%_20%,rgba(255,0,51,.06),transparent_30%),linear-gradient(rgba(255,255,255,.014)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.014)_1px,transparent_1px)] [background-size:auto,42px_42px,42px_42px]" />
 
       <div className="relative flex min-h-screen">
-        <aside className="hidden w-80 shrink-0 border-r border-red-400/15 bg-[#08090e]/95 p-4 backdrop-blur-xl lg:flex lg:flex-col">
-          <div className="border-b border-white/8 px-2 pb-4 pt-3">
-            <div className="flex items-center gap-3">
-              <div className="relative grid h-11 w-11 place-items-center rounded-xl border border-red-400/55 bg-gradient-to-br from-red-500/20 to-red-950/10 font-black text-red-200 shadow-[0_0_34px_rgba(230,57,70,.22)]">
-                <span className="text-lg">N</span>
-                <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500 shadow-[0_0_12px_#FF0033]" />
-              </div>
-              <div className="min-w-0">
-                <b className="block truncate tracking-[.13em]">NINJA PROMAX</b>
-                <p className="mt-1 font-mono text-[9px] tracking-[.26em] text-red-300">{messages.app.digitalBusinessOs}</p>
-              </div>
+        <aside className="ninja-desktop-only sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-white/[.06] bg-[#0A0B0F]/95 p-3 lg:flex">
+          <div className="flex items-center gap-3 border-b border-white/[.06] px-2 pb-4 pt-2">
+            <div className="relative grid h-10 w-10 place-items-center rounded-xl border border-red-400/45 bg-black font-black text-red-200">
+              <span className="text-lg">N</span>
+              <span className="ninja-led absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#FF0033] shadow-[0_0_10px_#FF0033]" />
             </div>
-            <div className="mt-4 rounded-lg border border-red-400/10 bg-red-500/[.025] p-2">
-              <label className="mb-1 block px-1 font-mono text-[8px] tracking-[.16em] text-slate-600">{messages.app.projetoAtivo}</label>
-              <select
-                aria-label={messages.app.projetoAtivo}
-                value={currentProject.data?.projectId ?? ""}
-                onChange={(event) => {
-                  if (!event.target.value) return;
-                  setActiveProjectId(event.target.value);
-                  void queryClient.invalidateQueries({ queryKey: ["current-project"] });
-                }}
-                disabled={projects.isLoading || (projects.data?.length ?? 0) === 0}
-                className="w-full rounded-md border border-red-400/10 bg-black/30 px-2 py-1.5 text-[11px] text-slate-200 outline-none focus:border-red-400/30"
-              >
-                {(projects.data ?? []).map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-              </select>
+            <div className="min-w-0">
+              <b className="block truncate text-sm tracking-[.13em]">NINJA PROMAX</b>
+              <p className="mt-0.5 truncate font-mono text-[8px] tracking-[.22em] text-slate-500">{messages.app.digitalBusinessOs}</p>
             </div>
           </div>
 
-          <div className="mt-4">
-            <CommandPalette />
-          </div>
-
-          <nav className="mt-5 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1" aria-label={messages.app.navigation}>
+          <nav className="mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 [scrollbar-width:thin]" aria-label={messages.app.navigation}>
             {favoriteModules.length > 0 && (
-              <NavGroup title={messages.app.favoritos} icon={Star}>
-                {favoriteModules.map((module) => (
-                  <ModuleLink key={module.id} module={module} active={currentModule?.id === module.id} favorite onToggleFavorite={() => toggleFavorite(module.id)} onOpen={() => openModule(module)} />
+              <ShortcutGroup title={messages.app.favoritos} icon={Star}>
+                {favoriteModules.map((m) => (
+                  <ShortcutLink key={m.id} label={navLabel(m)} icon={moduleIcon(m.id)} active={activeModuleId === m.id} onOpen={() => go(moduleHref(m))} />
                 ))}
-              </NavGroup>
+              </ShortcutGroup>
             )}
-
             {recentModules.length > 0 && (
-              <NavGroup title={messages.app.recentes} icon={Clock3}>
-                {recentModules.slice(0, 5).map((module) => (
-                  <ModuleLink key={module.id} module={module} active={currentModule?.id === module.id} onOpen={() => openModule(module)} />
+              <ShortcutGroup title={messages.app.recentes} icon={Clock3}>
+                {recentModules.slice(0, 4).map((m) => (
+                  <ShortcutLink key={m.id} label={navLabel(m)} icon={moduleIcon(m.id)} active={activeModuleId === m.id} onOpen={() => go(moduleHref(m))} />
                 ))}
-              </NavGroup>
+              </ShortcutGroup>
             )}
 
-            {navigationRegistry.map((module) => (
-              <NavGroup key={module.id} title={navText(module).label} icon={iconByGroup[module.group] ?? Activity} collapsible>
-                <ModuleLink
-                  module={module}
-                  active={currentModule?.id === module.id}
-                  favorite={favorites.includes(module.id)}
-                  onToggleFavorite={() => toggleFavorite(module.id)}
-                  onOpen={() => openModule(module)}
-                />
-              </NavGroup>
-            ))}
+            <div>
+              <p className="mb-1 px-2 font-mono text-[9px] tracking-[.16em] text-slate-600">ESPAÇOS</p>
+              <div className="space-y-0.5">
+                {navigationRegistry.map((m) => {
+                  const Icon = moduleIcon(m.id);
+                  const active = activeModuleId === m.id;
+                  const open = expanded === m.id && (m.tabs?.length ?? 0) > 0;
+                  return (
+                    <div key={m.id}>
+                      <div className={`group flex items-center rounded-lg border transition ${active ? "border-red-400/25 bg-white/[.03] text-white shadow-[inset_2px_0_0_#FF0033]" : "border-transparent text-slate-400 hover:bg-white/[.025] hover:text-white"}`}>
+                        <button type="button" onClick={() => go(moduleHref(m))} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm">
+                          <Icon size={16} className={`shrink-0 ${active ? "text-[#FF0033]" : ""}`} />
+                          <span className="min-w-0 flex-1 truncate">{navLabel(m)}</span>
+                          <StatusBadge status={m.status} />
+                        </button>
+                        <button type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className="rounded-md p-1.5 text-slate-600 opacity-0 transition hover:text-red-200 focus:opacity-100 group-hover:opacity-100">
+                          <Star size={12} fill={favorites.includes(m.id) ? "currentColor" : "none"} />
+                        </button>
+                        {(m.tabs?.length ?? 0) > 0 && (
+                          <button type="button" aria-label={open ? `Recolher ${navLabel(m)}` : `Expandir ${navLabel(m)}`} aria-expanded={open} onClick={() => setExpanded(open ? null : m.id)} className="mr-1 rounded-md p-1.5 text-slate-600 hover:text-slate-200">
+                            <ChevronRight size={13} className={`transition-transform ${open ? "rotate-90" : ""}`} />
+                          </button>
+                        )}
+                      </div>
+                      {open && (
+                        <div className="mb-1 ml-5 mt-0.5 space-y-0.5 border-l border-white/[.06] pl-3">
+                          {m.tabs!.map((t) => {
+                            const status = tabStatus(m, t);
+                            const tabActive = active && activeTabId === t.id;
+                            return (
+                              <button key={t.id} type="button" onClick={() => go(tabHref(m, t))} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${tabActive ? "bg-white/[.04] text-white" : status === "soon" ? "text-slate-600 hover:text-slate-400" : "text-slate-400 hover:text-white"}`}>
+                                <span className="min-w-0 flex-1 truncate">{tabLabel(m, t.id, t.label)}</span>
+                                <StatusBadge status={status} />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </nav>
 
-          <button onClick={signOut} className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-3 text-sm text-slate-400 transition hover:border-red-400/40 hover:bg-red-500/[.04] hover:text-white">
-            <LogOut size={17} />{messages.app.sair}
+          <button onClick={signOut} className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-2.5 text-sm text-slate-400 transition hover:border-red-400/40 hover:text-white">
+            <LogOut size={16} />{messages.app.sair}
           </button>
         </aside>
 
         <section className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-red-400/10 bg-[#07070a]/85 py-2 pl-4 pr-16 backdrop-blur-xl lg:px-6">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[.14em] text-slate-500">
-                <span className="hidden shrink-0 sm:inline">NINJA PROMAX</span>
-                <ChevronRight size={12} className="hidden shrink-0 sm:block" />
-                <span className="truncate text-red-200">{currentModule ? navText(currentModule).label : messages.app.commandCenter}</span>
-                {currentTab && <><ChevronRight size={12} /><span className="truncate">{navText(currentModule!).tabs[currentTab.id] ?? currentTab.label}</span></>}
+          <header className="ninja-topbar sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-white/[.06] bg-[#07080B]/90 py-2 pl-4 pr-16 backdrop-blur-xl lg:px-5">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-slate-500">
+                <span className="hidden shrink-0 2xl:inline">NINJA PROMAX</span>
+                <ChevronRight size={12} className="hidden shrink-0 2xl:block" />
+                <span className="truncate text-slate-200">{tabModule ? navLabel(tabModule) : messages.app.commandCenter}</span>
+                {tabModule && activeTabId && (() => {
+                  const t = tabModule.tabs?.find((x) => x.id === activeTabId);
+                  return t ? <><ChevronRight size={12} className="hidden shrink-0 sm:block" /><span className="hidden truncate sm:inline">{tabLabel(tabModule, t.id, t.label)}</span></> : null;
+                })()}
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-              <div className="hidden sm:block"><CommandPalette /></div>
-              <span className="hidden rounded-full border border-red-400/15 bg-red-500/[.04] px-2 py-1 font-mono text-[9px] text-red-200/80 xl:inline-flex">CONTEXTO: ATIVO</span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div className="hidden md:block"><ProjectSwitcher /></div>
+              <div className="hidden md:block"><PeriodPicker /></div>
+              <CommandPalette />
+              <AlertsBell />
+              <div className="hidden md:block"><SyncButton /></div>
+              <div className="hidden md:block"><EffectsMenu /></div>
             </div>
           </header>
 
-          {currentModule?.tabs && currentModule.tabs.length > 0 && (
-            <div className="sticky top-14 z-20 overflow-x-auto border-b border-white/5 bg-[#07070a]/80 px-4 backdrop-blur-xl lg:px-6">
-              <div className="flex min-w-max gap-1 py-2" role="tablist" aria-label={currentModule.label}>
-                {currentModule.tabs.map((tab) => {
-                  const active = tab.to === location.pathname;
+          {tabModule?.tabs && tabModule.tabs.length > 0 && (
+            <div className="sticky top-14 z-20 overflow-x-auto border-b border-white/[.05] bg-[#07080B]/85 px-4 backdrop-blur-xl [scrollbar-width:none] lg:px-5">
+              <div className="flex min-w-max gap-1 py-2" role="tablist" aria-label={navLabel(tabModule)}>
+                {tabModule.tabs.map((t) => {
+                  const active = t.id === activeTabId;
+                  const status = tabStatus(tabModule, t);
                   return (
                     <button
-                      key={tab.id}
+                      key={t.id}
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => openTab(currentModule, tab.to)}
-                      className={`rounded-lg border px-3 py-2 text-xs transition ${active ? "border-red-400/30 bg-red-500/[.10] text-white" : "border-transparent text-slate-500 hover:border-white/10 hover:text-slate-200"}`}
+                      onClick={() => go(tabHref(tabModule, t))}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition ${active ? "border-red-400/30 bg-white/[.04] text-white shadow-[inset_0_-2px_0_#FF0033]" : status === "soon" ? "border-transparent text-slate-600 hover:text-slate-400" : "border-transparent text-slate-400 hover:border-white/10 hover:text-white"}`}
                     >
-                      {tab.label}
+                      {tabLabel(tabModule, t.id, t.label)}
+                      {status === "soon" && <LockKeyhole size={10} />}
                     </button>
                   );
                 })}
@@ -263,128 +291,97 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[70] bg-[#050508]/92 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label={messages.app.menuCompleto}>
-          <div className="absolute inset-x-0 bottom-0 top-0 overflow-y-auto border-b border-red-400/20 bg-[#08090e]/98 p-5">
-            <div className="mb-5 flex items-center justify-between">
+        <div className="ninja-mobile-block fixed inset-0 z-[70] bg-[#050508]/95 backdrop-blur-xl lg:hidden" role="dialog" aria-modal="true" aria-label={messages.app.menuCompleto}>
+          <div className="absolute inset-0 overflow-y-auto p-4 pb-28">
+            <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="font-mono text-[9px] tracking-[.2em] text-red-300">PROMAX/OS</p>
+                <p className="font-mono text-[9px] tracking-[.2em] text-red-300">NINJA PROMAX</p>
                 <h2 className="mt-1 font-semibold text-white">{messages.app.menuCompleto}</h2>
               </div>
-              <button type="button" aria-label={messages.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-10 w-10 place-items-center rounded-lg border border-red-400/20 text-red-200"><X size={20} /></button>
+              <button type="button" aria-label={messages.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-11 w-11 place-items-center rounded-lg border border-white/10 text-slate-200"><X size={20} /></button>
             </div>
-            <div className="mb-5"><CommandPalette /></div>
-            <div className="space-y-3">
-              {navigationRegistry.map((module) => (
-                <div key={module.id} className="rounded-xl border border-white/5 bg-white/[.015] p-3">
-                  <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => openModule(module)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      {(() => { const Icon = iconByGroup[module.group] ?? Activity; return <Icon size={17} className="shrink-0 text-red-300" />; })()}
-                      <span className="truncate text-sm text-slate-200">{navText(module).label}</span>
-                      {module.status === "soon" && <LockKeyhole size={13} className="text-slate-600" />}
-                    </button>
-                    <button type="button" aria-label={favorites.includes(module.id) ? `Remover ${navText(module).label} dos fixados` : `Fixar ${navText(module).label}`} onClick={() => toggleFavorite(module.id)} className="rounded-md p-2 text-slate-500 hover:text-red-200">
-                      <Star size={15} fill={favorites.includes(module.id) ? "currentColor" : "none"} />
-                    </button>
-                  </div>
-                  {module.tabs?.length ? (
-                    <div className="mt-2 flex flex-wrap gap-1 pl-8">
-                      {module.tabs.map((tab) => (
-                        <button key={tab.id} type="button" onClick={() => openTab(module, tab.to)} className="rounded-md border border-white/5 px-2 py-1.5 text-[10px] text-slate-500 hover:border-red-400/20 hover:text-slate-200">
-                          {tab.label}
-                        </button>
-                      ))}
+            <div className="mb-3"><ProjectSwitcher compact /></div>
+            <div className="mb-4 flex flex-wrap gap-2"><PeriodPicker /><SyncButton /><EffectsMenu /></div>
+            <div className="space-y-2">
+              {navigationRegistry.map((m) => {
+                const Icon = moduleIcon(m.id);
+                const open = expanded === m.id;
+                const hasTabs = (m.tabs?.length ?? 0) > 0;
+                return (
+                  <div key={m.id} className={`rounded-xl border bg-[#0D0E12] ${activeModuleId === m.id ? "border-red-400/25" : "border-white/[.06]"}`}>
+                    <div className="flex items-center">
+                      <button type="button" onClick={() => (hasTabs ? setExpanded(open ? null : m.id) : go(moduleHref(m)))} aria-expanded={hasTabs ? open : undefined} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 text-left">
+                        <Icon size={17} className={`shrink-0 ${activeModuleId === m.id ? "text-[#FF0033]" : "text-slate-400"}`} />
+                        <span className="min-w-0 flex-1 truncate text-sm text-slate-100">{navLabel(m)}</span>
+                        <StatusBadge status={m.status} />
+                        {hasTabs && <ChevronRight size={15} className={`shrink-0 text-slate-500 transition-transform ${open ? "rotate-90" : ""}`} />}
+                      </button>
+                      <button type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className="grid h-12 w-11 place-items-center text-slate-500 hover:text-red-200">
+                        <Star size={15} fill={favorites.includes(m.id) ? "currentColor" : "none"} />
+                      </button>
                     </div>
-                  ) : null}
-                </div>
-              ))}
+                    {open && hasTabs && (
+                      <div className="grid gap-1 border-t border-white/[.05] p-2">
+                        {m.tabs!.map((t) => {
+                          const status = tabStatus(m, t);
+                          return (
+                            <button key={t.id} type="button" onClick={() => go(tabHref(m, t))} className={`flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-sm ${status === "soon" ? "text-slate-500" : "text-slate-200 hover:bg-white/[.04]"}`}>
+                              <span className="min-w-0 flex-1 truncate">{tabLabel(m, t.id, t.label)}</span>
+                              <StatusBadge status={status} />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
+            <button onClick={signOut} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-400 hover:text-white">
+              <LogOut size={16} />{messages.app.sair}
+            </button>
           </div>
         </div>
       )}
 
-      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="fixed right-3 top-1.5 z-50 grid h-11 w-11 place-items-center rounded-xl border border-red-400/25 bg-[#09090c]/90 text-red-200 shadow-[0_0_30px_rgba(255,0,51,.12)] backdrop-blur-xl lg:hidden">
+      <button type="button" aria-label={messages.app.abrirMenu} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="ninja-mobile-grid fixed right-3 top-1.5 z-50 grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-[#0D0E12]/95 text-slate-200 backdrop-blur-xl lg:hidden">
         <Menu size={20} />
       </button>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-red-400/20 bg-[#09090c]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_40px_rgba(0,0,0,.3)] backdrop-blur-xl lg:hidden" aria-label={messages.app.navigation}>
+      <nav className="ninja-mobile-block fixed inset-x-0 bottom-0 z-40 border-t border-white/[.08] bg-[#0A0B0F]/96 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl lg:hidden" aria-label="Atalhos">
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
           {mobileItems.map(([id, label, Icon]) => {
-            const module = navigationRegistry.find((item) => item.id === id);
-            const active = currentModule?.id === id;
+            const m = navigationRegistry.find((item) => item.id === id);
+            const active = activeModuleId === id;
             return (
-              <button key={id} type="button" aria-label={module ? navText(module).label : messages.app.commandMenu} onClick={() => id === "menu" ? setMobileMenuOpen(true) : module && openModule(module)} className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] transition ${active ? "bg-red-500/[.08] text-red-200" : "text-slate-500 hover:bg-red-500/[.06] hover:text-red-200"}`}>
-                <Icon size={18} /><span className="w-full truncate text-center">{label}</span>
+              <button key={id} type="button" aria-current={active ? "page" : undefined} onClick={() => m && go(moduleHref(m))} className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] transition ${active ? "text-white" : "text-slate-500 hover:text-slate-200"}`}>
+                {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-[#FF0033] shadow-[0_0_8px_#FF0033]" />}
+                <Icon size={19} className={active ? "text-[#FF0033]" : ""} /><span className="w-full truncate text-center">{label}</span>
               </button>
             );
           })}
-          <button type="button" onClick={() => setMobileMenuOpen(true)} className="hidden" aria-hidden="true" />
+          <button type="button" aria-label={messages.app.menuCompleto} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] text-slate-500 hover:text-slate-200">
+            <Menu size={19} /><span>Menu</span>
+          </button>
         </div>
       </nav>
-
-      {soonModule && (
-        <div className="fixed inset-0 z-[110] grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ninja-soon-title">
-          <div className="w-full max-w-md rounded-2xl border border-red-400/20 bg-[#0a0809] p-6 shadow-2xl">
-            <div className="mb-4 flex items-center gap-3"><LockKeyhole className="text-red-300" /><div><p className="font-mono text-[9px] tracking-[.18em] text-red-300">{messages.app.emBreve}</p><h2 id="ninja-soon-title" className="mt-1 text-lg font-semibold text-white">{navText(soonModule).label}</h2></div></div>
-            <p className="text-sm leading-6 text-slate-400">{navText(soonModule).description}</p>
-            <div className="mt-5 flex justify-end"><button type="button" onClick={() => setSoonModule(null)} className="rounded-lg border border-red-400/20 px-4 py-2 text-sm text-slate-200 hover:bg-red-500/[.06]">Fechar</button></div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-function NavGroup({ title, icon: Icon, children, collapsible = false }: {
-  title: string;
-  icon: ComponentType<{ size?: number; className?: string }>;
-  children: React.ReactNode;
-  collapsible?: boolean;
-}) {
-  const [open, setOpen] = useState(true);
+function ShortcutGroup({ title, icon: Icon, children }: { title: string; icon: IconType; children: React.ReactNode }) {
   return (
     <section>
-      <button
-        type="button"
-        onClick={() => collapsible && setOpen((value) => !value)}
-        className="mb-1 flex w-full items-center gap-2 px-2 py-1.5 text-left font-mono text-[9px] tracking-[.16em] text-slate-600 hover:text-slate-300"
-        aria-expanded={open}
-      >
-        <Icon size={12} />
-        <span className="min-w-0 flex-1 truncate">{title}</span>
-        {collapsible && <ChevronRight size={12} className={open ? "rotate-90 transition" : "transition"} />}
-      </button>
-      {open && <div className="space-y-1">{children}</div>}
+      <p className="mb-1 flex items-center gap-2 px-2 font-mono text-[9px] tracking-[.16em] text-slate-600"><Icon size={11} />{title}</p>
+      <div className="space-y-0.5">{children}</div>
     </section>
   );
 }
 
-function ModuleLink({
-  module, active, favorite, onToggleFavorite, onOpen,
-}: {
-  module: ModuleItem;
-  active: boolean;
-  favorite?: boolean;
-  onToggleFavorite?: () => void;
-  onOpen: () => void;
-}) {
-  const locale = useLocaleSettings();
-  const messages = getMessages(locale.locale);
-  const navigationMessages = messages.navigation as Record<string, { label: string; description: string; tabs: Record<string, string> }>;
-  const translated = navigationMessages[module.id] ?? { label: module.label, tabs: {} };
-  const moduleLabel = translated.label ?? module.label;
-  const Icon = iconByGroup[module.group] ?? Activity;
+function ShortcutLink({ label, icon: Icon, active, onOpen }: { label: string; icon: IconType; active: boolean; onOpen: () => void }) {
   return (
-    <div className={`group flex items-center rounded-lg border transition ${active ? "border-red-400/30 bg-gradient-to-r from-red-500/[.12] to-red-400/[.025] text-white shadow-[inset_2px_0_0_rgba(230,57,70,.8)]" : "border-transparent text-slate-400 hover:border-red-400/15 hover:bg-white/[.025] hover:text-white"}`}>
-      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left text-sm">
-        <Icon size={16} className="shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{moduleLabel}</span>
-        {module.status === "soon" && <LockKeyhole size={12} className="shrink-0 text-slate-600" />}
-      </button>
-      {onToggleFavorite && (
-        <button type="button" aria-label={favorite ? `Remover ${moduleLabel} dos fixados` : `Fixar ${moduleLabel}`} onClick={onToggleFavorite} className="mr-1 rounded-md p-2 text-slate-600 opacity-0 transition hover:text-red-200 group-hover:opacity-100 focus:opacity-100">
-          <Star size={13} fill={favorite ? "currentColor" : "none"} />
-        </button>
-      )}
-    </div>
+    <button type="button" onClick={onOpen} className={`flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-xs transition ${active ? "text-white" : "text-slate-500 hover:text-white"}`}>
+      <Icon size={14} className="shrink-0" /><span className="truncate">{label}</span>
+    </button>
   );
 }
