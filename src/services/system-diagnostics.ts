@@ -98,9 +98,12 @@ export type ScreenDiagnosis = {
 export function listScreens(): { key: string; moduleLabel: string; tabLabel: string; href: string | null; status: ModuleStatus }[] {
   const out: { key: string; moduleLabel: string; tabLabel: string; href: string | null; status: ModuleStatus }[] = [];
   for (const m of navigationRegistry) {
-    const tabs = m.tabs?.length ? m.tabs : [{ id: m.id, label: m.label, to: m.to, status: m.status }];
-    for (const tab of tabs) {
-      const status = m.tabs?.length ? tabStatus(m, tab) : m.status;
+    if (!m.tabs?.length) {
+      out.push({ key: `${m.id}/${m.id}`, moduleLabel: m.label, tabLabel: m.label, href: m.status === "soon" ? null : m.to ?? null, status: m.status });
+      continue;
+    }
+    for (const tab of m.tabs) {
+      const status = tabStatus(m, tab);
       out.push({ key: `${m.id}/${tab.id}`, moduleLabel: m.label, tabLabel: tab.label, href: status === "soon" ? null : tab.to ?? null, status });
     }
   }
