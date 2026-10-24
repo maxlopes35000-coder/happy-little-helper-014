@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatDateTimeLocalized } from "@/i18n/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -72,7 +73,8 @@ function IntegrationsPage() {
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("Sessão autenticada necessária.");
+      if (!token) throw new Error("Entre na sua conta para conectar.");
+      toast.message("Abrindo o login do provedor…");
       const response = await fetch("/api/integrations/readiness?projectId=" + encodeURIComponent(projectId), {
         credentials: "include",
         headers: { Authorization: `Bearer ${token}` },
@@ -273,7 +275,9 @@ function IntegrationsPage() {
 
   const connect = async (providerId: string) => {
     if (!projectId) {
-      setError("Selecione um projeto ativo antes de conectar.");
+      const text = project.isLoading ? "Carregando seu projeto… tente de novo em instantes." : "Nenhum projeto ativo. Conclua o cadastro inicial (onboarding) para conectar.";
+      setError(text);
+      toast.error(text);
       return;
     }
     setError(null);
@@ -293,7 +297,9 @@ function IntegrationsPage() {
       }
       window.location.assign(payload.authorizationUrl);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Falha ao iniciar a conexão.");
+      const text = cause instanceof Error ? cause.message : "Falha ao iniciar a conexão.";
+      setError(text);
+      toast.error(text);
     }
   };
 
