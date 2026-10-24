@@ -4,8 +4,8 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 
 ## Missão Central (pedido de 24/10/2026: "tudo por completo, uma área de cada vez até 100%")
 Ordem por impacto e dependência; cada área só avança quando a anterior estiver testada.
-- [ ] M1 Avaliar — Calculadora de margem (§12.2), Portão de Viabilidade/ROI Gate (§21) e Checklist de Validação de Produto (§9) com registro salvo por projeto — em andamento
-- [ ] M2 Radar — comparador de oportunidades (§8.6), calendário comercial (§8.7), fila de oportunidades (§33.1)
+- [x] M1 Avaliar — Calculadora de margem (§12.2), Portão de Viabilidade/ROI Gate (§21) e Checklist de Validação de Produto (§9) com registro salvo por projeto (/viabilidade)
+- [ ] M2 Radar — próximo: comparador de oportunidades (§8.6), calendário comercial (§8.7), fila de oportunidades (§33.1)
 - [ ] M3 Ofertas — Ninja Offer Builder (§12) com verificação de alegações
 - [ ] M4 Campanhas — assistente "Criar campanha" + travas de orçamento no servidor (§3.3, §13)
 - [ ] M5 Vendas/CRM — Clientes (CRM), assinaturas, afiliados, conectores externos (§16, §17)
