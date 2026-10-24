@@ -35,7 +35,9 @@ const TONE: Record<Verdict, string> = {
 };
 
 function DiagnosticsPage() {
-  const { data: project } = useCurrentProject();
+  const projectQuery = useCurrentProject();
+  const project = projectQuery.data;
+  const noProject = projectQuery.isSuccess && !project;
   const readings = useDiagnosticReadings(project?.projectId);
   const [filter, setFilter] = useState<Verdict | "todas">("todas");
   const { screens, counts } = useMemo(() => buildDiagnosis(readings.data?.readings ?? []), [readings.data]);
@@ -48,10 +50,11 @@ function DiagnosticsPage() {
         <PageHeader eyebrow="NINJA QUALITY GATE" title="Diagnóstico do sistema" description="Cada tela do menu com o que existe de prova de que funciona. Nada aparece como pronto sem registro lido agora ou teste automático das regras." />
 
         <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
-          <p>{project ? `Projeto: ${project.projectName}` : "Carregando projeto…"}{readings.data ? ` · lido em ${formatDateTimeLocalized(readings.data.readAt)}` : ""}</p>
+          <p>{project ? `Projeto: ${project.projectName}` : noProject ? "Nenhum projeto ainda" : "Carregando projeto…"}{readings.data ? ` · lido em ${formatDateTimeLocalized(readings.data.readAt)}` : ""}</p>
           <button type="button" onClick={() => readings.refetch()} disabled={readings.isFetching || !project} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-50"><RefreshCw size={12} className={readings.isFetching ? "animate-spin" : ""} />{readings.isFetching ? "Lendo…" : "Ler de novo"}</button>
         </div>
 
+        {noProject ? <p className="rounded-xl border border-orange-400/30 bg-orange-500/5 px-4 py-3 text-xs text-orange-200">Sua conta ainda não tem projeto, então não há registros para ler. <Link to="/onboarding" className="underline">Concluir a configuração inicial</Link></p> : null}
         {readings.error ? <p role="alert" className="text-xs text-red-300">Não foi possível ler o estado das telas agora.</p> : null}
 
         <section className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6" aria-label="Resumo por situação">
@@ -80,7 +83,7 @@ function DiagnosticsPage() {
                   {s.href ? <Link to={s.href} className="text-sm text-white hover:text-red-200">{s.tabLabel}</Link> : <p className="text-sm text-slate-300">{s.tabLabel}</p>}
                 </div>
                 <div>
-                  <span className={`inline-block rounded-md border px-2 py-0.5 text-[11px] ${TONE[s.verdict]}`}>{!loaded && s.spec?.tables.length && s.verdict === "nao_verificado" ? "Lendo…" : VERDICT_LABEL[s.verdict]}</span>
+                  <span className={`inline-block rounded-md border px-2 py-0.5 text-[11px] ${TONE[s.verdict]}`}>{!loaded && s.spec?.tables.length && s.verdict === "nao_verificado" ? (noProject ? "Sem projeto" : "Lendo…") : VERDICT_LABEL[s.verdict]}</span>
                 </div>
                 <div className="space-y-1 text-[11px] text-slate-400">
                   {s.spec?.tables.length && s.status !== "soon" ? (
