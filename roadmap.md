@@ -7,7 +7,8 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Fase C.1 — Command Center: visão executiva por canal, gráfico multissérie, desempenho por canal, campanhas com receita atribuída e leitura executiva por regras (só dados observados)
 - [x] Fase C.2 — Radar de Mercado 360°: mapa de calor por país em faixas, direção das ofertas com nota, próximas datas comerciais, ofertas com maior nota e última rodada do motor (só dados calculados); painéis decorativos e botões falsos removidos
 - [x] Fase D — Ninja Income Discovery: /oportunidades-renda (Radar › Oportunidades de renda) com cadastro, filtros, situação, checklist antifraude de 9 perguntas e aprovação bloqueada pelo banco quando há risco
-- [ ] Fase E — próximo: Motores comerciais (Profit, Afiliados, SEO, Content Factory, Funnel Lab)
+- [x] Fase E.1 — NINJA Profit: /finance (Vendas › Lucro e custos) com demonstrativo do período (filtro da barra superior), custos fixos cadastráveis e rateados por dia, avisos do que ficou de fora (demo, outra moeda, produto sem custo)
+- [ ] Fase E.2 — próximo: motor de Afiliados (aba própria em Vendas) · E.3 SEO · E.4 Content Factory · E.5 Funnel Lab
 - [ ] Fase F — Automações e integrações · Fase G — Aprendizagem/UX · Fase H — Validação final
 
 ## Missão Central (pedido de 24/10/2026: "tudo por completo, uma área de cada vez até 100%")
