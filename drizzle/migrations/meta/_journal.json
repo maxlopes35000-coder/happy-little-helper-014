@@ -120,6 +120,13 @@
       "when": 1792775904400,
       "tag": "0016_ad_reference_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1792809814825,
+      "tag": "0017_product_viability_assessments",
+      "breakpoints": true
     }
   ]
 }

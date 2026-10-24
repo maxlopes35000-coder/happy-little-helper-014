@@ -2746,6 +2746,136 @@ export type Database = {
           },
         ]
       }
+      product_viability_assessments: {
+        Row: {
+          checklist: Json
+          created_at: string
+          created_by: string | null
+          gate_decision: string
+          id: string
+          inputs: Json
+          manual_stage: string | null
+          mode: string
+          name: string
+          next_action: string | null
+          product_id: string | null
+          project_id: string
+          test_results: Json
+          updated_at: string
+          validation_criterion: string | null
+          validation_period: string | null
+          validation_status: string
+          workspace_id: string
+        }
+        Insert: {
+          checklist?: Json
+          created_at?: string
+          created_by?: string | null
+          gate_decision?: string
+          id?: string
+          inputs?: Json
+          manual_stage?: string | null
+          mode?: string
+          name: string
+          next_action?: string | null
+          product_id?: string | null
+          project_id: string
+          test_results?: Json
+          updated_at?: string
+          validation_criterion?: string | null
+          validation_period?: string | null
+          validation_status?: string
+          workspace_id: string
+        }
+        Update: {
+          checklist?: Json
+          created_at?: string
+          created_by?: string | null
+          gate_decision?: string
+          id?: string
+          inputs?: Json
+          manual_stage?: string | null
+          mode?: string
+          name?: string
+          next_action?: string | null
+          product_id?: string | null
+          project_id?: string
+          test_results?: Json
+          updated_at?: string
+          validation_criterion?: string | null
+          validation_period?: string | null
+          validation_status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_viability_assessments_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_viability_assessments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_viability_assessments_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_viability_history: {
+        Row: {
+          assessment_id: string
+          changed_at: string
+          changed_by: string | null
+          gate_decision: string
+          id: string
+          project_id: string
+          validation_status: string
+        }
+        Insert: {
+          assessment_id: string
+          changed_at?: string
+          changed_by?: string | null
+          gate_decision: string
+          id?: string
+          project_id: string
+          validation_status: string
+        }
+        Update: {
+          assessment_id?: string
+          changed_at?: string
+          changed_by?: string | null
+          gate_decision?: string
+          id?: string
+          project_id?: string
+          validation_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_viability_history_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "product_viability_assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_viability_history_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           affiliate_refund_window_days: number | null
