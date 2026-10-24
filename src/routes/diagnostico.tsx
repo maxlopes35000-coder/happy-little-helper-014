@@ -89,7 +89,7 @@ function DiagnosticsPage() {
                   {s.spec?.tables.length && s.status !== "soon" ? (
                     <p>{s.totalRecords !== null ? `${s.totalRecords} registro${s.totalRecords === 1 ? "" : "s"}` : "Registros não lidos"}{s.latestAt ? ` · último em ${formatDateTimeLocalized(s.latestAt)}` : ""}</p>
                   ) : null}
-                  {s.readings.filter((r) => r.error).map((r) => <p key={r.table} className="text-red-300">Falha ao ler os dados desta tela.</p>)}
+                  {s.readings.some((r) => r.error) ? <p className="text-red-300">Falha ao ler os dados desta tela: a tabela pode não existir ou o acesso foi negado.</p> : null}
                   {s.status !== "soon" ? <p>{s.spec?.tests.length ? `Teste automático: ${s.spec.tests.length} arquivo${s.spec.tests.length === 1 ? "" : "s"}` : "Sem teste automático"}</p> : null}
                   {s.spec?.note && s.status !== "soon" ? <p className="text-slate-500">{s.spec.note}</p> : null}
                 </div>
