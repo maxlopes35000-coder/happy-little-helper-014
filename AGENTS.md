@@ -18,3 +18,4 @@
 - New project-scoped tables derive workspace_id/project_id in a BEFORE trigger and use can_access_project (read) / can_write_project (write, excludes Viewer) in RLS — clients never choose the tenant.
 - Viability math (margin, ROI Gate, product checklist) lives only in src/services/ninja-viability.ts as pure functions; screens and saved rows recompute from stored inputs, and missing inputs are reported as excluded components, never as zero — keeps every number traceable.
 - Income opportunity anti-fraud rules live in src/services/income-discovery.ts and are mirrored in the income_opportunities_fill trigger, which recomputes risk_level and refuses approval — the database is authoritative, keep both in sync.
+- Profit math lives only in src/services/ninja-profit.ts (pure): only OBSERVED orders in the main currency count, operating_costs accrue per day (monthly/days-in-month), and anything not countable is returned as a warning — never converted or zero-filled.
