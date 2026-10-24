@@ -84,6 +84,7 @@ function parseDecimal(s: string): number | null {
 }
 const toCents = (s: string) => { const n = parseDecimal(s); return n === null ? null : Math.round(n * 100); };
 const centsText = (c: number | null) => (c === null ? "" : (c / 100).toFixed(2).replace(".", ","));
+const dec = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pctText = (p: number | null) => (p === null ? "" : String(p).replace(".", ","));
 
 const EMPTY_TEXT: FormText = { priceCents: "", productCostCents: "", commissionPct: "", shippingCents: "", paymentFeePct: "", paymentFeeFixedCents: "", taxPct: "", refundRatePct: "", otherCostsCents: "", cpaCents: "", conversionRatePct: "", testBudgetCents: "" };
@@ -294,7 +295,7 @@ function ViabilityPage() {
         </div>
         <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
           <Stat label="Custo por pedido no teste" value={money(gate.observedCpaCents)} />
-          <Stat label="ROAS do teste (receita ÷ gasto)" value={gate.observedRoas === null ? "—" : `${gate.observedRoas.toFixed(2)}x`} />
+          <Stat label="ROAS do teste (receita ÷ gasto)" value={gate.observedRoas === null ? "—" : `${dec(gate.observedRoas)}x`} />
           <Stat label="Resultado estimado do teste" value={money(gate.estimatedTestResultCents)} hint="margem por pedido × pedidos − gasto. Faturamento não é lucro." />
         </div>
       </section>
@@ -363,7 +364,7 @@ function NumberField({ field, value, onChange }: { field: Field; value: string; 
 
 function MetricCard({ metric, money }: { metric: Metric; money: (c: number | null) => string }) {
   const v = metric.value;
-  const shown = v === null ? "—" : metric.unit === "money" ? money(v) : metric.unit === "pct" ? `${v.toFixed(2)}%` : metric.unit === "ratio" ? `${v.toFixed(2)}x` : String(v);
+  const shown = v === null ? "—" : metric.unit === "money" ? money(v) : metric.unit === "pct" ? `${dec(v)}%` : metric.unit === "ratio" ? `${dec(v)}x` : String(v);
   const negative = v !== null && v < 0;
   return <article className="ninja-panel rounded-2xl p-4">
     <p className="text-xs text-slate-400">{metric.label}</p>
