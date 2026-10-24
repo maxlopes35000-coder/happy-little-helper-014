@@ -75,7 +75,7 @@ type FormText = Record<MoneyKey | PctKey, string>;
 type TestText = { spend: string; revenue: string; orders: string };
 
 /** Accepts "29,90", "1.299,90" or "29.90"; returns null for empty or invalid. */
-export function parseDecimal(s: string): number | null {
+function parseDecimal(s: string): number | null {
   const t = s.replace(/\s|R\$|%/g, "");
   if (!t) return null;
   const normalized = t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t;
@@ -354,7 +354,6 @@ function NumberField({ field, value, onChange }: { field: Field; value: string; 
   return <label className="text-xs text-slate-400">
     {field.label}{field.required ? <span className="text-red-300"> *</span> : null}
     <div className="mt-1 flex items-center rounded-lg border border-white/10 bg-black/40 focus-within:border-[#FF0033]/50">
-      {field.kind === "money" ? <span className="pl-3 text-slate-500">$</span> : null}
       <input inputMode="decimal" aria-invalid={invalid} className="w-full bg-transparent px-3 py-2 text-sm text-white outline-none" value={value} placeholder={field.kind === "money" ? "0,00" : "0"} onChange={(e) => onChange(e.target.value)} />
       {field.kind === "pct" ? <span className="pr-3 text-slate-500">%</span> : null}
     </div>

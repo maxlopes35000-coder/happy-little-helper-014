@@ -44,6 +44,7 @@ import { Route as SalesRouteImport } from './routes/sales'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as ViabilidadeRouteImport } from './routes/viabilidade'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -251,6 +252,11 @@ const TermsRoute = TermsRouteImport.update({
 const TrackRoute = TrackRouteImport.update({
   id: '/track',
   path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViabilidadeRoute = ViabilidadeRouteImport.update({
+  id: '/viabilidade',
+  path: '/viabilidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
@@ -473,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/seo-auto': typeof SeoAutoRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/viabilidade': typeof ViabilidadeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -543,6 +550,7 @@ export interface FileRoutesByTo {
   '/seo-auto': typeof SeoAutoRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/viabilidade': typeof ViabilidadeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -615,6 +623,7 @@ export interface FileRoutesById {
   '/seo-auto': typeof SeoAutoRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
+  '/viabilidade': typeof ViabilidadeRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -687,6 +696,7 @@ export interface FileRouteTypes {
     | '/seo-auto'
     | '/terms'
     | '/track'
+    | '/viabilidade'
     | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
@@ -757,6 +767,7 @@ export interface FileRouteTypes {
     | '/seo-auto'
     | '/terms'
     | '/track'
+    | '/viabilidade'
     | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
@@ -828,6 +839,7 @@ export interface FileRouteTypes {
     | '/seo-auto'
     | '/terms'
     | '/track'
+    | '/viabilidade'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
@@ -900,6 +912,7 @@ export interface RootRouteChildren {
   SeoAutoRoute: typeof SeoAutoRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
+  ViabilidadeRoute: typeof ViabilidadeRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
@@ -1178,6 +1191,13 @@ declare module '@tanstack/react-router' {
       path: '/track'
       fullPath: '/track'
       preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viabilidade': {
+      id: '/viabilidade'
+      path: '/viabilidade'
+      fullPath: '/viabilidade'
+      preLoaderRoute: typeof ViabilidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.well-known/oauth-protected-resource': {
@@ -1472,6 +1492,7 @@ const rootRouteChildren: RootRouteChildren = {
   SeoAutoRoute: SeoAutoRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
+  ViabilidadeRoute: ViabilidadeRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
