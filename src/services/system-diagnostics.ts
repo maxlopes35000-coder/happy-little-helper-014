@@ -1,0 +1,133 @@
+/**
+ * NINJA Quality Gate (pure): for every screen in the module registry, states what evidence exists
+ * that it works — its data tables, records in the current project, latest record and the automated
+ * test file that covers its rules. A screen is never reported as "com dados" when a reading failed,
+ * when it is a demonstration, or when it is still "Em breve".
+ */
+import { navigationRegistry, tabStatus, type ModuleStatus } from "../config/navigation-registry";
+
+export type TableSpec = { name: string; timeColumn: string | null };
+export type EvidenceSpec = {
+  tables: TableSpec[];
+  /** Test files (relative to project root) that cover this screen's rules. */
+  tests: string[];
+  /** Screen shows only an illustration/simulation, with no data of its own yet. */
+  demo?: boolean;
+  note?: string;
+};
+
+const t = (name: string, timeColumn: string | null = "created_at"): TableSpec => ({ name, timeColumn });
+const s = (file: string) => `src/services/${file}`;
+
+/** Key: `${moduleId}/${tabId}`. Every non-"soon" tab in the registry must have an entry (enforced by test). */
+export const EVIDENCE: Record<string, EvidenceSpec> = {
+  "overview/resumo": { tables: [t("orders"), t("campaigns"), t("daily_metrics")], tests: [s("executive-overview.test.ts"), s("ninja-command-center-observed.test.ts")] },
+  "overview/alertas": { tables: [t("alerts")], tests: [s("ninja-alert-engine.test.ts")] },
+  "ai/conversa": { tables: [t("ninja_ai_usage", "updated_at"), t("ninja_ai_audit")], tests: [s("ninja-ai-strategist.test.ts"), s("ninja-governance.test.ts"), s("ninja-ai-gateway.test.ts")], note: "Nenhum provedor de IA conectado ainda: as análises usam só regras sobre os seus números." },
+  "radar/globo": { tables: [t("geo_demand_index", "updated_at"), t("opportunity_scores", "calculated_at")], tests: [s("radar-overview.test.ts"), s("ninja-globe-data-contract.test.ts")], note: "Notas recalculadas de hora em hora a partir das ofertas registradas." },
+  "radar/ofertas": { tables: [t("market_radar_offers", "updated_at")], tests: [s("ninja-market-radar-offers.test.ts")] },
+  "radar/demanda": { tables: [], tests: [], demo: true, note: "Tela ilustrativa: volume de busca real depende de conectar Keyword Planner ou Search Console." },
+  "radar/viabilidade": { tables: [t("product_viability_assessments")], tests: [s("ninja-viability.test.ts")] },
+  "radar/renda": { tables: [t("income_opportunities")], tests: [s("income-discovery.test.ts")] },
+  "ads-library/em-alta": { tables: [t("ad_reference_items")], tests: [s("ad-library-reference.test.ts"), s("meta-ad-library-intelligence.test.ts")], note: "Busca automática aguarda autorização da Meta; referências podem ser salvas à mão." },
+  "ads-library/salvos": { tables: [t("ad_reference_collections")], tests: [s("ad-library-reference.test.ts")] },
+  "ads-library/modelar": { tables: [t("ad_reference_items")], tests: [s("ad-library-reference.test.ts")] },
+  "campaigns/visao": { tables: [t("campaigns"), t("daily_metrics")], tests: [s("campaign-prequalification.test.ts"), s("ads-metrics-unification.test.ts")] },
+  "campaigns/orcamento": { tables: [], tests: [s("media-guardrails.test.ts"), s("ninja-spend-gate.test.ts")], demo: true, note: "Tela ilustrativa: as travas de gasto existem no servidor, mas o teto ainda não é cadastrado por esta tela." },
+  "campaigns/publicacao-gratuita": { tables: [t("fila_publicacao_organica")], tests: [] },
+  "campaigns/historico": { tables: [t("daily_metrics")], tests: [s("daily-metrics-summary.test.ts")] },
+  "creator/editor": { tables: [], tests: [s("stage9-creator.test.ts")], note: "O editor funciona no navegador; os projetos ainda não são salvos na sua conta." },
+  "seo/seo-auto": { tables: [], tests: [], demo: true, note: "Tela ilustrativa com página e sitemap de exemplo. Indexação real depende do Search Console." },
+  "seo/palavras-chave": { tables: [], tests: [], demo: true, note: "Mesma tela de Demanda: sem fonte de volume de busca conectada." },
+  "sales/produtos": { tables: [t("products"), t("offers")], tests: [s("commerce-rules.test.ts")] },
+  "sales/checkout": { tables: [t("checkout_sessions", "updated_at")], tests: [s("ninja-sales-payment-suite.test.ts")] },
+  "sales/pedidos": { tables: [t("orders")], tests: [s("payment-order-reconciliation.test.ts")] },
+  "sales/afiliados": { tables: [t("affiliate_partners"), t("affiliate_conversions")], tests: [s("affiliate-ledger.test.ts")] },
+  "sales/membros": { tables: [t("customer_memberships")], tests: [] },
+  "sales/lucro": { tables: [t("operating_costs"), t("orders")], tests: [s("ninja-profit.test.ts")] },
+  "data/dados": { tables: [t("daily_metrics")], tests: [s("ads-metrics-normalizer.test.ts")] },
+  "data/rastreamento": { tables: [t("tracking_events")], tests: [s("ninja-track-engine.test.ts"), s("ninja-track-ingest.test.ts")] },
+  "data/relatorios": { tables: [t("daily_metrics")], tests: [s("daily-metrics-summary.test.ts")] },
+  "automation/automacoes": { tables: [t("crm_automation_workflows"), t("crm_automation_runs")], tests: [s("ninja-automation-engine.test.ts")] },
+  "integrations/fontes": { tables: [t("integration_connections", "updated_at")], tests: [s("integration-lifecycle.test.ts"), s("integration-readiness.server.test.ts")] },
+  "security/organizacao": { tables: [], tests: [s("ninja-security-policy.test.ts")], note: "Dados da organização e do projeto; não guarda registros por projeto." },
+  "security/diagnostico": { tables: [], tests: [s("system-diagnostics.test.ts")], note: "Esta própria tela." },
+  "settings/aparencia": { tables: [], tests: ["src/lib/shell-preferences.test.ts"], note: "Preferências guardadas neste aparelho." },
+  "settings/conta": { tables: [], tests: [], note: "Mesma tela de Organização." },
+  "settings/legal": { tables: [], tests: [], note: "Página de texto." },
+};
+
+export type TableReading = { table: string; count: number | null; latestAt: string | null; error: string | null };
+
+export type Verdict = "com_dados" | "sem_registros" | "nao_verificado" | "sem_tabela" | "demonstracao" | "em_breve";
+
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  com_dados: "Funcionando, com registros",
+  sem_registros: "Pronta, sem registros ainda",
+  nao_verificado: "Não verificado (falha na leitura)",
+  sem_tabela: "Sem dados próprios",
+  demonstracao: "Demonstração",
+  em_breve: "Em breve",
+};
+
+export const VERDICT_ORDER: Verdict[] = ["nao_verificado", "demonstracao", "sem_registros", "com_dados", "sem_tabela", "em_breve"];
+
+export function diagnose(status: ModuleStatus, spec: EvidenceSpec | undefined, readings: TableReading[]): Verdict {
+  if (status === "soon") return "em_breve";
+  if (!spec) return "nao_verificado";
+  if (spec.demo) return "demonstracao";
+  if (spec.tables.length === 0) return "sem_tabela";
+  const mine = spec.tables.map((tb) => readings.find((r) => r.table === tb.name));
+  if (mine.some((r) => !r || r.error || r.count === null)) return "nao_verificado";
+  return mine.some((r) => (r!.count ?? 0) > 0) ? "com_dados" : "sem_registros";
+}
+
+export type ScreenDiagnosis = {
+  key: string;
+  moduleLabel: string;
+  tabLabel: string;
+  href: string | null;
+  status: ModuleStatus;
+  verdict: Verdict;
+  spec: EvidenceSpec | undefined;
+  readings: TableReading[];
+  totalRecords: number | null;
+  latestAt: string | null;
+};
+
+export function listScreens(): { key: string; moduleLabel: string; tabLabel: string; href: string | null; status: ModuleStatus }[] {
+  const out: { key: string; moduleLabel: string; tabLabel: string; href: string | null; status: ModuleStatus }[] = [];
+  for (const m of navigationRegistry) {
+    const tabs = m.tabs?.length ? m.tabs : [{ id: m.id, label: m.label, to: m.to, status: m.status }];
+    for (const tab of tabs) {
+      const status = m.tabs?.length ? tabStatus(m, tab) : m.status;
+      out.push({ key: `${m.id}/${tab.id}`, moduleLabel: m.label, tabLabel: tab.label, href: status === "soon" ? null : tab.to ?? null, status });
+    }
+  }
+  return out;
+}
+
+/** Unique tables to read for the current project. */
+export function tablesToRead(): TableSpec[] {
+  const seen = new Map<string, TableSpec>();
+  for (const spec of Object.values(EVIDENCE)) for (const tb of spec.tables) if (!seen.has(tb.name)) seen.set(tb.name, tb);
+  return [...seen.values()];
+}
+
+export function buildDiagnosis(readings: TableReading[]): { screens: ScreenDiagnosis[]; counts: Record<Verdict, number> } {
+  const counts = Object.fromEntries(VERDICT_ORDER.map((v) => [v, 0])) as Record<Verdict, number>;
+  const screens = listScreens().map((sc) => {
+    const spec = EVIDENCE[sc.key];
+    const verdict = diagnose(sc.status, spec, readings);
+    counts[verdict] += 1;
+    const mine = (spec?.tables ?? []).map((tb) => readings.find((r) => r.table === tb.name)).filter((r): r is TableReading => Boolean(r));
+    const allRead = spec?.tables.length ? mine.length === spec.tables.length && mine.every((r) => r.count !== null && !r.error) : false;
+    const latestAt = mine.map((r) => r.latestAt).filter((d): d is string => Boolean(d)).sort().at(-1) ?? null;
+    return {
+      ...sc, spec, verdict, readings: mine,
+      totalRecords: allRead ? mine.reduce((a, r) => a + (r.count ?? 0), 0) : null,
+      latestAt,
+    };
+  });
+  return { screens, counts };
+}
