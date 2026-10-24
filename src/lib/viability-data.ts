@@ -127,7 +127,9 @@ export function useSaveViability(projectId?: string) {
         if (error) throw error;
         return input.id;
       }
-      const { data, error } = await supabase.from("product_viability_assessments").insert({ ...row, project_id: projectId }).select("id").single();
+      const { data, error } = await supabase.from("product_viability_assessments")
+      // workspace_id is derived by a BEFORE trigger from project_id; the generated Insert type still marks it required.
+      .insert({ ...row, project_id: projectId } as never).select("id").single();
       if (error) throw error;
       return data.id;
     },
