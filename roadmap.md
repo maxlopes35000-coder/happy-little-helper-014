@@ -2,6 +2,17 @@
 
 Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 
+## Missão Central (pedido de 24/10/2026: "tudo por completo, uma área de cada vez até 100%")
+Ordem por impacto e dependência; cada área só avança quando a anterior estiver testada.
+- [x] M1 Avaliar — Calculadora de margem (§12.2), Portão de Viabilidade/ROI Gate (§21) e Checklist de Validação de Produto (§9) com registro salvo por projeto (/viabilidade)
+- [ ] M2 Radar — próximo: comparador de oportunidades (§8.6), calendário comercial (§8.7), fila de oportunidades (§33.1)
+- [ ] M3 Ofertas — Ninja Offer Builder (§12) com verificação de alegações
+- [ ] M4 Campanhas — assistente "Criar campanha" + travas de orçamento no servidor (§3.3, §13)
+- [ ] M5 Vendas/CRM — Clientes (CRM), assinaturas, afiliados, conectores externos (§16, §17)
+- [ ] M6 Ninja AI — diagnósticos e recomendações executáveis com confirmação (§19, §20)
+- [ ] M7 Custos e independência — inventário de custos, modo econômico, exportação de dados (§24, §35)
+- [ ] M8 Ajuda, acessibilidade e idiomas (§30–§32)
+
 ## Feito
 - [x] Banco de dados (Lovable Cloud) com organizações, workspaces, projetos, papéis
 - [x] Tabelas de negócio: produtos, campanhas, clientes, pedidos, eventos, integrações, alertas (RLS)

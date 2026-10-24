@@ -1,3 +1,21 @@
+## M1 — Avaliar: Viabilidade, margem e validação de produto — 2026-10-24
+
+Pedido do usuário no chat: executar a Missão Central "tudo por completo, uma área de cada vez". Ordem das áreas registrada em `roadmap.md` (M1–M8).
+
+**Feito (🟢 com evidência):**
+- Motor puro `src/services/ninja-viability.ts`: calculadora de margem (§12.2) para produto próprio e afiliado, Portão de Viabilidade/ROI Gate (§21, 8 decisões) e checklist de validação de 20 itens (§9.1/9.2, 8 status). Campos vazios aparecem como "não incluído" em cada fórmula; nada vira zero escondido. Amostra mínima: 10 pedidos ou gasto ≥ 3× o CPA de equilíbrio antes de decidir positivo/negativo. "Validado" exige critério e período.
+- Banco: migration `0017_product_viability_assessments` — tabela de avaliações por projeto + histórico de mudanças de decisão/status gravado por gatilho; tenant derivado no servidor; produto vinculado precisa ser do mesmo projeto; RLS can_access_project/can_write_project.
+- Tela `/viabilidade` (aba "Viabilidade e margem" no Radar de Mercado): hipóteses, portão com motivo e próximo passo, 6 métricas com fórmula/incluído/não incluído, registro do teste, checklist, etapa/critério, histórico; calculadora funciona sem login, salvar exige projeto.
+
+**Verificação executada:**
+- `bunx vitest run src/services/ninja-viability.test.ts src/config/navigation-registry.test.ts` → 26/26.
+- `bunx tsgo --noEmit` → sem erros.
+- Playwright logado (conta do dono): preencheu preço 100, custo 30, comissão 10%, frete 15, taxa 5% + 1, impostos 6%, reembolso 4%, CPA 20, orçamento 200 → margem R$ 29,00, ROAS mínimo 3,45x, R$ 9,00 após aquisição, 10 pedidos; sem evidência → "Necessita revisão"; com evidência estimada → "Elegível para teste limitado"; item crítico "Não" → "Reprovado"; salvou, recarregou, histórico apareceu; avaliação de teste excluída. Zero erros de página.
+
+**Pendente nesta área:** ligar "Criativos/Campanhas relacionados" e "Vendas próprias" da ficha do produto (§9.3) quando M3/M4 existirem.
+
+**Próximo passo exato:** M2 Radar — comparador de oportunidades (§8.6), calendário comercial (§8.7) e fila de oportunidades (§33.1).
+
 ## C9 — CRM, Funis e Automação — fechamento técnico da rodada 2026-10-05
 
 - 🟢 **CRM (31):** CRM permanece baseado em crm_leads, com tracking/UTM e histórico em contact_interactions.
