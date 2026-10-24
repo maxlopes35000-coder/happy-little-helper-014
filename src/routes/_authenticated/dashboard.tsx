@@ -7,7 +7,7 @@ import { commandCenterService } from "../../services/command-center-service";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../../lib/ninja-data";
 import { ptBR } from "../../i18n/pt-BR";
 import { useCommandCenterTrend } from "../../lib/ninja-data";
-import { DenseCommandPanels } from "../../components/dashboard/DenseCommandPanels";
+import { ExecutiveOverview } from "../../components/dashboard/ExecutiveOverview";
 import { DailyPlanPanel, FunnelAttributionPanel } from "../../components/modules/DenseStructureDepth";
 import { CommandCenterC7Modules } from "../../components/dashboard/CommandCenterC7Modules";
 import { useDashboardLayout, usePersistedFilter } from "../../lib/ninja-ux";
@@ -100,7 +100,7 @@ function Index() {
         <div className="mt-3 flex flex-wrap gap-1.5">{["Hoje","Ontem","7 dias","30 dias"].map((item) => <button key={item} onClick={() => setPeriod(item)} className={`rounded-md border px-3 py-1.5 font-mono text-[9px] tracking-wide ${period===item ? "border-red-400/40 bg-red-500/10 text-red-200" : "border-white/8 text-slate-500 hover:text-white"}`}>{item}</button>)}<span className="ml-auto hidden items-center gap-2 font-mono text-[9px] text-slate-600 md:flex">ATUALIZAÇÃO POR FONTE • {project?.projectName ?? "projeto ativo"}</span></div>
       </header>
 
-      <DenseCommandPanels trend={trend} hasData={hasData} />
+      <ExecutiveOverview {...(project?.projectId ? { projectId: project.projectId } : {})} period={period} {...(live ? { live } : {})} trend={trend} />
       <CommandCenterC7Modules />
 
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
