@@ -31,8 +31,10 @@ function CheckoutPage() {
     const returnedOffer = params.get("offer_id");
     const returnedOrder = params.get("order_id");
     const paymentState = params.get("payment");
+    const ref = params.get("ref");
     if (returnedOffer) setSelectedId(returnedOffer);
     if (returnedOrder) setOrderId(returnedOrder);
+    if (ref && /^[A-Za-z0-9_-]{3,32}$/.test(ref)) setAffiliateCode(ref.toUpperCase());
     setReturnedFromPayment(paymentState === "success");
   }, []);
   const postCheckoutSteps = usePostCheckoutSteps(projectId, returnedFromPayment ? selectedId : undefined);
