@@ -17,3 +17,4 @@
 - Ad Library references store only public Ad Library links + NINJA structural analysis (src/services/ad-library-reference.ts); Meta `ad_snapshot_url` embeds the server access token, so it must never be sent to the browser — legal/copyright and token safety.
 - New project-scoped tables derive workspace_id/project_id in a BEFORE trigger and use can_access_project (read) / can_write_project (write, excludes Viewer) in RLS — clients never choose the tenant.
 - Viability math (margin, ROI Gate, product checklist) lives only in src/services/ninja-viability.ts as pure functions; screens and saved rows recompute from stored inputs, and missing inputs are reported as excluded components, never as zero — keeps every number traceable.
+- Income opportunity anti-fraud rules live in src/services/income-discovery.ts and are mirrored in the income_opportunities_fill trigger, which recomputes risk_level and refuses approval — the database is authoritative, keep both in sync.
