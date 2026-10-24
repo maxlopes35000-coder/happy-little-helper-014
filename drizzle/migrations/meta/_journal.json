@@ -127,6 +127,13 @@
       "when": 1792809814825,
       "tag": "0017_product_viability_assessments",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792872819756,
+      "tag": "0018_income_opportunities",
+      "breakpoints": true
     }
   ]
 }
