@@ -103,6 +103,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "organizacao", label: "Organização", to: "/core" },
     { id: "permissoes", label: "Papéis e permissões", status: "soon", block: "B10", soonNote: "Convidar pessoas e definir o que cada papel pode ver e fazer." },
     { id: "auditoria", label: "Auditoria e fraude", status: "soon", block: "B6", soonNote: "Registro de ações críticas e alertas de possível fraude para revisão humana. Nada é bloqueado automaticamente." },
+    { id: "diagnostico", label: "Diagnóstico do sistema", to: "/diagnostico" },
   ] },
   { id: "settings", label: "Configurações", group: "Configurações", status: "live", to: "/settings/appearance", description: "Preferências da conta e plataforma.", tabs: [
     { id: "aparencia", label: "Aparência", to: "/settings/appearance" },
