@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdLibraryRouteImport } from './routes/ad-library'
+import { Route as AfiliadosRouteImport } from './routes/afiliados'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
@@ -93,6 +94,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AdLibraryRoute = AdLibraryRouteImport.update({
   id: '/ad-library',
   path: '/ad-library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AfiliadosRoute = AfiliadosRouteImport.update({
+  id: '/afiliados',
+  path: '/afiliados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AlertsRoute = AlertsRouteImport.update({
@@ -453,6 +459,7 @@ const ApiPublicCronGlobalIntelligenceRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ad-library': typeof AdLibraryRoute
+  '/afiliados': typeof AfiliadosRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
@@ -525,6 +532,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ad-library': typeof AdLibraryRoute
+  '/afiliados': typeof AfiliadosRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
@@ -599,6 +607,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ad-library': typeof AdLibraryRoute
+  '/afiliados': typeof AfiliadosRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
@@ -673,6 +682,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ad-library'
+    | '/afiliados'
     | '/alerts'
     | '/analytics'
     | '/api-keys'
@@ -745,6 +755,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ad-library'
+    | '/afiliados'
     | '/alerts'
     | '/analytics'
     | '/api-keys'
@@ -818,6 +829,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/ad-library'
+    | '/afiliados'
     | '/alerts'
     | '/analytics'
     | '/api-keys'
@@ -892,6 +904,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdLibraryRoute: typeof AdLibraryRoute
+  AfiliadosRoute: typeof AfiliadosRoute
   AlertsRoute: typeof AlertsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
@@ -980,6 +993,13 @@ declare module '@tanstack/react-router' {
       path: '/ad-library'
       fullPath: '/ad-library'
       preLoaderRoute: typeof AdLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/afiliados': {
+      id: '/afiliados'
+      path: '/afiliados'
+      fullPath: '/afiliados'
+      preLoaderRoute: typeof AfiliadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alerts': {
@@ -1480,6 +1500,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdLibraryRoute: AdLibraryRoute,
+  AfiliadosRoute: AfiliadosRoute,
   AlertsRoute: AlertsRoute,
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,
