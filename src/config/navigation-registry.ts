@@ -78,6 +78,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "afiliados", label: "Afiliados", status: "soon", block: "B11", soonNote: "Parceiros afiliados, comissões e pagamentos registrados. Hoje aparecem resumidos dentro de Pedidos." },
     { id: "conectores", label: "Conectores externos", status: "soon", block: "B11", soonNote: "Cadastrar por produto o link de checkout que você já usa (Hotmart, Eduzz, Kiwify, Monetizze, Braip). O botão Comprar passa a apontar para esse link." },
     { id: "membros", label: "Área de membros", to: "/members" },
+    { id: "lucro", label: "Lucro e custos", to: "/finance" },
   ] },
   { id: "data", label: "Dados e Métricas", group: "Dados e Métricas", status: "live", to: "/data", description: "Dados, rastreamento, atribuição e relatórios.", tabs: [
     { id: "dados", label: "Dados", to: "/data" },
