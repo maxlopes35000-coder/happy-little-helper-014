@@ -134,6 +134,13 @@
       "when": 1792872819756,
       "tag": "0018_income_opportunities",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792873143619,
+      "tag": "0019_operating_costs",
+      "breakpoints": true
     }
   ]
 }
