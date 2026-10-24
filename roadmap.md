@@ -5,8 +5,8 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 ## Expansão pedida em 24/10/2026 (prompts + 10 imagens de referência) — fases A→H do próprio documento, uma por vez
 - [x] Fase A/B — registro de módulos, estados e busca global (já existiam: navigation-registry + Ctrl+K)
 - [x] Fase C.1 — Command Center: visão executiva por canal, gráfico multissérie, desempenho por canal, campanhas com receita atribuída e leitura executiva por regras (só dados observados)
-- [ ] Fase C.2 — Radar de Mercado 360° (mapa de calor por país, tendências, oportunidades) — próximo
-- [ ] Fase D — Ninja Income Discovery (catálogo de oportunidades de renda com filtro antifraude)
+- [x] Fase C.2 — Radar de Mercado 360°: mapa de calor por país em faixas, direção das ofertas com nota, próximas datas comerciais, ofertas com maior nota e última rodada do motor (só dados calculados); painéis decorativos e botões falsos removidos
+- [ ] Fase D — próximo: Ninja Income Discovery (catálogo de oportunidades de renda com filtro antifraude)
 - [ ] Fase E — Motores comerciais (Profit, Afiliados, SEO, Content Factory, Funnel Lab)
 - [ ] Fase F — Automações e integrações · Fase G — Aprendizagem/UX · Fase H — Validação final
 
