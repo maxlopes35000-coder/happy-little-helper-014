@@ -45,6 +45,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "ofertas", label: "Ofertas", to: "/offer-mining" },
     { id: "demanda", label: "Demanda", to: "/demand-finder" },
     { id: "viabilidade", label: "Viabilidade e margem", to: "/viabilidade" },
+    { id: "renda", label: "Oportunidades de renda", to: "/oportunidades-renda" },
   ] },
   { id: "ads-library", label: "Biblioteca de Anúncios", group: "Biblioteca de Anúncios", status: "live", to: "/ad-library", description: "Pesquisa e organização de referências de anúncios.", tabs: [
     { id: "em-alta", label: "Em alta", to: "/ad-library" },
