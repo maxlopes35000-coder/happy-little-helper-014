@@ -86,8 +86,8 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "funil", label: "Funil", status: "soon", block: "B6", soonNote: "Funil por etapa a partir dos contatos registrados no CRM." },
     { id: "relatorios", label: "Relatórios", to: "/reports" },
   ] },
-  { id: "automation", label: "Distribuição e Automação", group: "Distribuição e Automação", status: "live", to: "/automation", description: "Distribuição, CRM e automações.", tabs: [
-    { id: "automacoes", label: "Automações", to: "/automation" },
+  { id: "automation", label: "Distribuição e Automação", group: "Distribuição e Automação", status: "soon", block: "B6", description: "Distribuição, CRM e automações.", soonNote: "Automações com gatilho, regra e aprovação, ligadas ao CRM. As tabelas de automação ainda não existem no banco, então a tela fica fechada até o bloco B6.", tabs: [
+    { id: "automacoes", label: "Automações", status: "soon", block: "B6", soonNote: "Criar fluxos (gatilho → condição → ação) que só executam ações de baixo risco e pedem aprovação para o resto." },
     { id: "crm", label: "CRM", status: "soon", block: "B6", soonNote: "Contatos, etapas e histórico de interações, com opt-in obrigatório antes de qualquer mensagem." },
     { id: "funil", label: "Funis", status: "soon", block: "B6", soonNote: "Montar funis com etapas e ver quantos contatos estão em cada uma." },
     { id: "experimentos", label: "Experimentos", status: "soon", block: "B12", soonNote: "Teste A/B com amostra mínima e significância estatística. Sem evidência suficiente, não declara vencedor." },
@@ -103,6 +103,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "organizacao", label: "Organização", to: "/core" },
     { id: "permissoes", label: "Papéis e permissões", status: "soon", block: "B10", soonNote: "Convidar pessoas e definir o que cada papel pode ver e fazer." },
     { id: "auditoria", label: "Auditoria e fraude", status: "soon", block: "B6", soonNote: "Registro de ações críticas e alertas de possível fraude para revisão humana. Nada é bloqueado automaticamente." },
+    { id: "diagnostico", label: "Diagnóstico do sistema", to: "/diagnostico" },
   ] },
   { id: "settings", label: "Configurações", group: "Configurações", status: "live", to: "/settings/appearance", description: "Preferências da conta e plataforma.", tabs: [
     { id: "aparencia", label: "Aparência", to: "/settings/appearance" },
