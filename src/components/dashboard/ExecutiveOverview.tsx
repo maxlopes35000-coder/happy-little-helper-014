@@ -17,7 +17,7 @@ type SeriesKey = (typeof SERIES)[number]["key"];
 
 function OriginBadge({ observed, source }: { observed: boolean; source: string }) {
   return (
-    <span title={`Fonte: ${source}`} className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-mono text-[7px] tracking-wider ${observed ? "border-red-400/25 text-red-200" : "border-white/10 text-slate-500"}`}>
+    <span title={`Fonte: ${source}`} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 font-mono text-[7px] tracking-wider ${observed ? "border-red-400/25 text-red-200" : "border-white/10 text-slate-500"}`}>
       <Info size={8} /> {observed ? "OBSERVADO" : "SEM DADOS"}
     </span>
   );
