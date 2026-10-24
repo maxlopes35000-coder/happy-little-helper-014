@@ -35,6 +35,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
+import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
 import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RadarRouteImport } from './routes/radar'
@@ -207,6 +208,11 @@ const MembersRoute = MembersRouteImport.update({
 const OfferMiningRoute = OfferMiningRouteImport.update({
   id: '/offer-mining',
   path: '/offer-mining',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OportunidadesRendaRoute = OportunidadesRendaRouteImport.update({
+  id: '/oportunidades-renda',
+  path: '/oportunidades-renda',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PluginsRoute = PluginsRouteImport.update({
@@ -470,6 +476,7 @@ export interface FileRoutesByFullPath {
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
@@ -541,6 +548,7 @@ export interface FileRoutesByTo {
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
@@ -614,6 +622,7 @@ export interface FileRoutesById {
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/offer-mining': typeof OfferMiningRoute
+  '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
@@ -687,6 +696,7 @@ export interface FileRouteTypes {
     | '/media-amplifier'
     | '/members'
     | '/offer-mining'
+    | '/oportunidades-renda'
     | '/plugins'
     | '/privacy'
     | '/radar'
@@ -758,6 +768,7 @@ export interface FileRouteTypes {
     | '/media-amplifier'
     | '/members'
     | '/offer-mining'
+    | '/oportunidades-renda'
     | '/plugins'
     | '/privacy'
     | '/radar'
@@ -830,6 +841,7 @@ export interface FileRouteTypes {
     | '/media-amplifier'
     | '/members'
     | '/offer-mining'
+    | '/oportunidades-renda'
     | '/plugins'
     | '/privacy'
     | '/radar'
@@ -903,6 +915,7 @@ export interface RootRouteChildren {
   MediaAmplifierRoute: typeof MediaAmplifierRoute
   MembersRoute: typeof MembersRoute
   OfferMiningRoute: typeof OfferMiningRoute
+  OportunidadesRendaRoute: typeof OportunidadesRendaRoute
   PluginsRoute: typeof PluginsRoute
   PrivacyRoute: typeof PrivacyRoute
   RadarRoute: typeof RadarRoute
@@ -1128,6 +1141,13 @@ declare module '@tanstack/react-router' {
       path: '/offer-mining'
       fullPath: '/offer-mining'
       preLoaderRoute: typeof OfferMiningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oportunidades-renda': {
+      id: '/oportunidades-renda'
+      path: '/oportunidades-renda'
+      fullPath: '/oportunidades-renda'
+      preLoaderRoute: typeof OportunidadesRendaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plugins': {
@@ -1483,6 +1503,7 @@ const rootRouteChildren: RootRouteChildren = {
   MediaAmplifierRoute: MediaAmplifierRoute,
   MembersRoute: MembersRoute,
   OfferMiningRoute: OfferMiningRoute,
+  OportunidadesRendaRoute: OportunidadesRendaRoute,
   PluginsRoute: PluginsRoute,
   PrivacyRoute: PrivacyRoute,
   RadarRoute: RadarRoute,
