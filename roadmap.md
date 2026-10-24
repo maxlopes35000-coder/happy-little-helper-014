@@ -2,6 +2,14 @@
 
 Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 
+## Expansão pedida em 24/10/2026 (prompts + 10 imagens de referência) — fases A→H do próprio documento, uma por vez
+- [x] Fase A/B — registro de módulos, estados e busca global (já existiam: navigation-registry + Ctrl+K)
+- [x] Fase C.1 — Command Center: visão executiva por canal, gráfico multissérie, desempenho por canal, campanhas com receita atribuída e leitura executiva por regras (só dados observados)
+- [ ] Fase C.2 — Radar de Mercado 360° (mapa de calor por país, tendências, oportunidades) — próximo
+- [ ] Fase D — Ninja Income Discovery (catálogo de oportunidades de renda com filtro antifraude)
+- [ ] Fase E — Motores comerciais (Profit, Afiliados, SEO, Content Factory, Funnel Lab)
+- [ ] Fase F — Automações e integrações · Fase G — Aprendizagem/UX · Fase H — Validação final
+
 ## Missão Central (pedido de 24/10/2026: "tudo por completo, uma área de cada vez até 100%")
 Ordem por impacto e dependência; cada área só avança quando a anterior estiver testada.
 - [x] M1 Avaliar — Calculadora de margem (§12.2), Portão de Viabilidade/ROI Gate (§21) e Checklist de Validação de Produto (§9) com registro salvo por projeto (/viabilidade)
