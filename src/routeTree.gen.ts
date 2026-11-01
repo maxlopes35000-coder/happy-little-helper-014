@@ -83,6 +83,7 @@ import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/inte
 import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
 import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
 import { Route as ApiPublicCronGlobalIntelligenceRouteImport } from './routes/api/public/cron/global-intelligence'
+import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -467,6 +468,11 @@ const ApiPublicCronGlobalIntelligenceRoute =
     path: '/api/public/cron/global-intelligence',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
+  id: '/api/public/webhooks/stripe',
+  path: '/api/public/webhooks/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -542,6 +548,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -617,6 +624,7 @@ export interface FileRoutesByTo {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -694,6 +702,7 @@ export interface FileRoutesById {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -771,6 +780,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -846,6 +856,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/webhooks/stripe'
   id:
     | '__root__'
     | '/'
@@ -922,6 +933,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -996,6 +1008,7 @@ export interface RootRouteChildren {
   ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
   ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
   ApiPublicCronGlobalIntelligenceRoute: typeof ApiPublicCronGlobalIntelligenceRoute
+  ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1518,6 +1531,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronGlobalIntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/stripe': {
+      id: '/api/public/webhooks/stripe'
+      path: '/api/public/webhooks/stripe'
+      fullPath: '/api/public/webhooks/stripe'
+      preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1609,6 +1629,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,
   ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
   ApiPublicCronGlobalIntelligenceRoute: ApiPublicCronGlobalIntelligenceRoute,
+  ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -88,7 +88,8 @@ async function handle(request: Request): Promise<Response> {
     return Response.json({ ok: true });
   } catch (error) {
     console.error("[stripe-webhook] processing failed", error instanceof Error ? error.message : error);
-    await finish("error");
+    // Remove the log row so Stripe's automatic retry can process this event again.
+    await supabaseAdmin.from("payment_webhook_events").delete().eq("id", logged.id);
     return Response.json({ error: "processing_failed" }, { status: 500 });
   }
 }
