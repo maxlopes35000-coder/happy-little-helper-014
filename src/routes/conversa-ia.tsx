@@ -177,8 +177,9 @@ function ConversationPage() {
           eyebrow="NINJA AI // CONVERSA"
           title="Conversa"
           description="Pergunte sobre o seu negócio. As respostas usam só os números reais do projeto e mostram de onde vem cada um."
-          actions={projectId ? (
-            <div className="flex items-center gap-2">
+        />
+        {projectId && (
+          <div className="-mt-4 mb-2 flex flex-wrap items-center justify-end gap-2">
               <Link to="/intelligence" className="rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-300 hover:border-red-400/30">Sala de controle</Link>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
@@ -196,8 +197,7 @@ function ConversationPage() {
                 </AlertDialogContent>
               </AlertDialog>
             </div>
-          ) : undefined}
-        />
+        )}
 
         {!projectLoading && !projectId && <p className="mt-4 text-[12px] text-amber-300">Crie ou escolha um projeto para conversar com o Ninja AI.</p>}
         {history.isLoading && <p className="mt-6 inline-flex items-center gap-2 text-[12px] text-slate-400"><Loader2 size={14} className="animate-spin" /> Carregando a conversa…</p>}

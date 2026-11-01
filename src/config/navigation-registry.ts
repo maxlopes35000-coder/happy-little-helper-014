@@ -36,8 +36,8 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "notificacoes", label: "Notificações", status: "soon", block: "B6", soonNote: "Escolher por qual canal (painel, e-mail) cada tipo de alerta chega até você." },
     { id: "atividade", label: "Atividade recente", status: "soon", block: "B5", soonNote: "Linha do tempo com o que aconteceu na conta: vendas confirmadas, campanhas enviadas, automações executadas." },
   ] },
-  { id: "ai", label: "Ninja AI", group: "Ninja AI", status: "live", to: "/intelligence", description: "Mentor de negócios e inteligência contextual.", tabs: [
-    { id: "conversa", label: "Conversa", to: "/intelligence" },
+  { id: "ai", label: "Ninja AI", group: "Ninja AI", status: "live", to: "/conversa-ia", description: "Mentor de negócios e inteligência contextual.", tabs: [
+    { id: "conversa", label: "Conversa", to: "/conversa-ia" },
     { id: "diagnosticos", label: "Diagnósticos", to: "/diagnostico-ia" },
     { id: "recomendacoes", label: "Recomendações", to: "/recomendacoes-ia" },
   ] },
