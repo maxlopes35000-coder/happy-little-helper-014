@@ -99,7 +99,7 @@ function DiagnosisPage() {
   return (
     <AppShell>
       <main className="px-3 pb-12 pt-4 sm:px-5 lg:px-7">
-        <PageHeader title="Diagnóstico do negócio" description="O Ninja AI lê os seus números reais e explica o que fazer agora. Cada conclusão mostra de qual número veio." />
+        <PageHeader eyebrow="NINJA AI // DIAGNÓSTICOS" title="Diagnóstico do negócio" description="O Ninja AI lê os seus números reais e explica o que fazer agora. Cada conclusão mostra de qual número veio." />
 
         <section className="ninja-cyber-panel mt-4 rounded-2xl p-4">
           <div className="flex flex-wrap items-center gap-3">
