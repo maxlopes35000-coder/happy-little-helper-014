@@ -1846,3 +1846,19 @@ Próximo passo exato: B2 — trocar bordas/fundos vermelhos globais da área log
 - Corrigido seletor global `[class*="text-primary"]` que deixava texto de botões primários vermelho sobre vermelho.
 - Evidência: `bunx vitest run src/services/ad-library-reference.test.ts src/config/navigation-registry.test.ts` → 9/9; `bunx tsgo --noEmit` → 0 erros; Playwright logado (conta de teste): importar → coleção → modelar → salvar estrutura → Editor com brief, sem erros de console.
 - 🟡 Bloqueio externo: busca automática exige `META_AD_LIBRARY_ACCESS_TOKEN` (conta de desenvolvedor Meta com identidade verificada) ou OAuth Meta (`META_APP_ID`/`META_APP_SECRET`). Nenhum dos dois está configurado.
+
+## Radar de Mercado e Globo 3D — F0 a F3 — 2026-11-01
+
+Pedido (Max): focar só no Radar e no Globo; fazer F0–F3, testar, relatar e parar. F4–F6 ficam para depois.
+
+**F0 Diagnóstico (🟢):** `docs/RADAR_DIAGNOSTICO.md`. Causa: todas as tabelas do globo estavam com 0 linhas e nada coletava dado externo; o motor horário rodou 210 vezes lendo 0 ofertas.
+
+**F1 Base (🟢):** migrations `0022_radar_f1_base` e `0023_radar_sources_cursor`. Tabelas `radar_countries` (250 países, carga em `supabase/seed/radar_countries.sql`), `radar_sources` (23 fontes com tipo, cadência, cota, estado), `radar_collections`, `radar_signals` (chave natural única), `radar_dates`, visão `radar_globe_points`. Leitura para logados, escrita só pelo servidor. Modo Demonstração do Radar em Configurações → Aparência.
+
+**F2 Fontes e coleta (🟢 sem credencial / 🟡 com credencial):** coletores puros em `src/services/radar/collectors.ts`; execução em `src/lib/radar-collect.server.ts` (tempo limite, novas tentativas, cota, idempotência, erro sem segredo). Agenda `ninja-radar-collect-hourly` (minuto 20) chama `/api/public/cron/radar-collect`, que avança cada fonte em passos curtos. Nager.Date, Banco Mundial e Wikimedia: conectadas por coleta real. YouTube: coletor pronto, aguardando `YOUTUBE_API_KEY`. Mercado Livre, Merchant, Search Console, Planejador, Biblioteca da Meta, BigQuery: planejados (aguardando credenciais). Aba "Fontes e saúde" com estado, cota, última/próxima coleta, erro, "Como conectar" e "Coletar agora" (dono/admin, intervalo mínimo 10 min).
+
+**F3 Globo (🟢):** globo three.js (`react-globe.gl`) com terra pontilhada, atmosfera prata, arrastar/zoom/clique em país, camadas, filtros temáticos, painel do país (ofertas, datas com contagem, contexto do Banco Mundial, interesse, fontes e frescor), selo e "De onde vem este número", modos Completo/Reduzido/Desligado, pausa fora da tela, mapa plano só sem WebGL. Varredura só aparece com coleta em andamento. Cores só prata/âmbar/verde/azul.
+
+**Verificação executada:** `bunx tsgo --noEmit` sem erros; `bunx vitest run src/services/radar ...` 58/58. Coletas reais: Nager 449 feriados, Banco Mundial 426 valores, Wikimedia 154 artigos (alguns países recusados com HTTP 429, registrado como parcial). Playwright logado: globo com 92–95 pontos, painel do Brasil com feriados/contexto/interesse, "Coletar agora" da Wikimedia gravou e sobreviveu ao recarregar, Modo Demonstração mostrou 12 pontos com marca d'água e escondeu os reais, tela de celular 390px ok.
+
+**Pendências / riscos:** agenda em produção só depois de publicar; o tempo máximo que o agendador espera não é conhecido — cada passo leva ~2–5 s medido do sandbox (não verificado em produção). Camadas Vídeo, Busca, Anúncios e Minhas vendas aguardando (credenciais ou país do comprador no checkout). Ofertas ainda sem nicho gravado (filtro "Nicho" indisponível). Tempo real (Realtime/pulsos/arcos) é F5.
