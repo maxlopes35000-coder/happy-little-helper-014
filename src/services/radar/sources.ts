@@ -82,7 +82,7 @@ export type Freshness = {
   brightness: number;
 };
 
-export function freshness(input: { lastCollectedAt: string | null; cadenceMinutes: number | null; sourceSlug?: string; now: Date }): Freshness {
+export function freshness(input: { lastCollectedAt: string | null; cadenceMinutes: number | null; sourceSlug?: string | undefined; now: Date }): Freshness {
   if (!input.lastCollectedAt) return { state: "sem_coleta", ageMinutes: null, brightness: 0 };
   const t = new Date(input.lastCollectedAt).getTime();
   if (!Number.isFinite(t)) return { state: "sem_coleta", ageMinutes: null, brightness: 0 };
@@ -111,7 +111,7 @@ export function cadenceLabel(cadenceMinutes: number | null): string {
 }
 
 /** "Atualizado há X · atualiza a cada Y" — never "ao vivo" for external sources. */
-export function freshnessLabel(input: { lastCollectedAt: string | null; cadenceMinutes: number | null; sourceSlug?: string; now: Date }): string {
+export function freshnessLabel(input: { lastCollectedAt: string | null; cadenceMinutes: number | null; sourceSlug?: string | undefined; now: Date }): string {
   const f = freshness(input);
   if (f.state === "sem_coleta" || f.ageMinutes == null) return "Nenhuma coleta ainda";
   if (f.state === "ao_vivo") return "AO VIVO";
