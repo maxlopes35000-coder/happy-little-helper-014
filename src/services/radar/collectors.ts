@@ -230,6 +230,7 @@ export async function collectYouTube(ctx: CollectorContext, quotaLeft: number | 
       out.partialErrors.push(errorText(`YouTube ${cc}`, e));
       if (e instanceof RadarFetchError && (e.reason === "quotaExceeded" || e.reason === "keyInvalid" || e.status === 400 || e.status === 403)) return true;
     }
+    return false;
   });
   return out;
 }
