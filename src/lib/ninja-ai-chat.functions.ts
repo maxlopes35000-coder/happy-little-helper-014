@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { rowsToMessages, type ChatMessage } from "@/services/ninja-ai-chat";
+import { rowsToMessages } from "@/services/ninja-ai-chat";
 
 const Input = z.object({ projectId: z.string().uuid() });
 
@@ -9,7 +9,7 @@ const Input = z.object({ projectId: z.string().uuid() });
 export const loadNinjaChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => Input.parse(input))
-  .handler(async ({ data, context }): Promise<{ messages: ChatMessage[] }> => {
+  .handler(async ({ data, context }): Promise<{ messagesJson: string }> => {
     const { data: rows, error } = await context.supabase
       .from("ninja_ai_chat_messages")
       .select("message_id, role, parts")
@@ -18,7 +18,8 @@ export const loadNinjaChat = createServerFn({ method: "POST" })
       .order("created_at", { ascending: true })
       .limit(200);
     if (error) throw new Error("Não foi possível carregar a conversa.");
-    return { messages: rowsToMessages(rows ?? []) };
+    // Sent as JSON text: message parts are free-form objects.
+    return { messagesJson: JSON.stringify(rowsToMessages(rows ?? [])) };
   });
 
 /** Deletes only the signed-in user's conversation in this project. */

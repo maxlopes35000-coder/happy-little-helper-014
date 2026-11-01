@@ -203,7 +203,7 @@ function ConversationPage() {
         {history.isLoading && <p className="mt-6 inline-flex items-center gap-2 text-[12px] text-slate-400"><Loader2 size={14} className="animate-spin" /> Carregando a conversa…</p>}
         {history.isError && <p className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/[.06] p-3 text-[12px] text-amber-200">Não foi possível carregar a conversa. Recarregue a página.</p>}
         {projectId && history.data && (
-          <ChatWindow key={`${projectId}-${version}`} projectId={projectId} initialMessages={history.data.messages as unknown as UIMessage[]} />
+          <ChatWindow key={`${projectId}-${version}`} projectId={projectId} initialMessages={JSON.parse(history.data.messagesJson) as UIMessage[]} />
         )}
       </main>
     </AppShell>
