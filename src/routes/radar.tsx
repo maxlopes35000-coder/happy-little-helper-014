@@ -50,13 +50,6 @@ function RadarPage() {
           <p className="mt-2 max-w-3xl text-sm text-radar-silver">Cada ponto do globo vem de uma linha real de uma fonte oficial, com data de coleta e selo. Sem dado, o globo fica parado e diz o que falta conectar.</p>
         </header>
 
-        <div className="mb-4 flex gap-1 border-b border-radar-line" role="tablist" aria-label="Abas do Radar">
-          {([["globo", "Globo"], ["fontes", "Fontes e saúde"]] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-              className={`-mb-px border-b-2 px-4 py-2 text-sm transition ${tab === id ? "border-radar-silver-bright text-radar-silver-bright" : "border-transparent text-radar-muted hover:text-radar-silver"}`}>{label}</button>
-          ))}
-        </div>
-
         {tab === "globo" ? (
           <div role="tabpanel" aria-label="Globo">
             <RadarGlobeSection {...projectProps} onOpenSources={() => setTab("fontes")} />
