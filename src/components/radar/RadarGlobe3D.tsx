@@ -13,6 +13,11 @@ import type { GlobePoint, PerformanceMode } from "@/services/radar/globe-points"
 import { ISO_NUMERIC_TO_ALPHA2 } from "@/services/radar/iso-numeric";
 import { escapeHtml, pointHex, readRadarPalette, withAlpha } from "./radar-palette";
 
+/** Small visual offset so layers of the same country don't hide each other (positions in the data stay exact). */
+const LAYER_OFFSET: Record<GlobePoint["layer"], [number, number]> = {
+  ofertas: [0, 0], datas: [1.4, -1.4], interesse: [-1.4, 1.4], video: [1.4, 1.4], busca: [-1.4, -1.4], anuncios: [0, 2], vendas: [0, -2],
+};
+
 type CountryFeature = { type: "Feature"; id?: string | number; properties: { name?: string }; geometry: unknown };
 
 export type RadarGlobe3DProps = {
@@ -101,7 +106,7 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
         hexPolygonMargin={0.62}
         hexPolygonUseDots
         hexPolygonAltitude={0.004}
-        hexPolygonColor={() => withAlpha(palette.silver, 0.42)}
+        hexPolygonColor={() => withAlpha(palette.silver, 0.62)}
         polygonsData={features}
         polygonAltitude={(f: object) => ((f as { iso2: string | null }).iso2 === selectedIso ? 0.012 : 0.006)}
         polygonCapColor={(f: object) => {
@@ -115,10 +120,10 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
         onPolygonHover={(f: object | null) => setHovered((f as { iso2: string | null } | null)?.iso2 ?? null)}
         onPolygonClick={(f: object) => { const iso = (f as { iso2: string | null }).iso2; if (iso) onSelectCountry(iso); }}
         pointsData={points}
-        pointLat="lat"
-        pointLng="lng"
-        pointAltitude={(p: object) => 0.012 + (p as GlobePoint).size * (mode === "completo" ? 0.16 : 0.08)}
-        pointRadius={(p: object) => 0.32 + (p as GlobePoint).size * 0.55}
+        pointLat={(p: object) => (p as GlobePoint).lat + LAYER_OFFSET[(p as GlobePoint).layer][0]}
+        pointLng={(p: object) => (p as GlobePoint).lng + LAYER_OFFSET[(p as GlobePoint).layer][1]}
+        pointAltitude={(p: object) => 0.01 + (p as GlobePoint).size * (mode === "completo" ? 0.07 : 0.04)}
+        pointRadius={(p: object) => 0.22 + (p as GlobePoint).size * 0.38}
         pointColor={(p: object) => { const g = p as GlobePoint; return withAlpha(pointHex(g.color, palette), 0.35 + 0.65 * g.brightness); }}
         pointsMerge={false}
         pointsTransitionDuration={reducedMotion ? 0 : 600}
