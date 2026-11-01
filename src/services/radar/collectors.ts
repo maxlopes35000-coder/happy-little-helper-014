@@ -46,7 +46,11 @@ export type CollectorContext = {
   /** ISO2 codes present in radar_countries (rows for unknown codes are dropped, never guessed). */
   validCountries: Set<string>;
   env: (name: string) => string | undefined;
+  /** Pause between calls to the same host (polite use of free APIs). Tests pass a no-op. */
+  sleep?: (ms: number) => Promise<void>;
 };
+
+const pause = (ctx: CollectorContext, ms: number) => (ctx.sleep ? ctx.sleep(ms) : new Promise<void>((r) => setTimeout(r, ms)));
 
 /** Markets the owner sells to first; keeps each run small (quota + request limits). */
 export const PRIORITY_COUNTRIES = ["BR", "PT", "US", "MX", "ES", "AR", "CO", "CL", "PE", "FR", "DE", "GB", "IT", "CA", "JP", "IN", "AU", "ZA", "AO", "MZ"] as const;
@@ -158,7 +162,8 @@ export async function collectWikimedia(ctx: CollectorContext): Promise<Collector
   const d = new Date(ctx.now.getTime() - 2 * 86_400_000);
   const day = d.toISOString().slice(0, 10);
   const [y, m, dd] = day.split("-");
-  for (const cc of PRIORITY_COUNTRIES) {
+  for (const [index, cc] of PRIORITY_COUNTRIES.entries()) {
+    if (index) await pause(ctx, 400);
     try {
       out.calls++;
       const json = await ctx.fetchJson(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/${cc}/all-access/${y}/${m}/${dd}`, { headers: { "User-Agent": WIKIMEDIA_USER_AGENT, "Api-User-Agent": WIKIMEDIA_USER_AGENT } });
