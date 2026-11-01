@@ -32,6 +32,7 @@ export const navigationRegistry: ModuleItem[] = [
   { id: "overview", label: "Visão Geral", group: "Visão Geral", status: "live", to: "/dashboard", description: "Resumo operacional, alertas, recomendações e atividade.", tabs: [
     { id: "resumo", label: "Resumo", to: "/dashboard" },
     { id: "alertas", label: "Alertas", to: "/alerts" },
+    { id: "capacidades", label: "Central de capacidades", to: "/capacidades" },
     { id: "notificacoes", label: "Notificações", status: "soon", block: "B6", soonNote: "Escolher por qual canal (painel, e-mail) cada tipo de alerta chega até você." },
     { id: "atividade", label: "Atividade recente", status: "soon", block: "B5", soonNote: "Linha do tempo com o que aconteceu na conta: vendas confirmadas, campanhas enviadas, automações executadas." },
   ] },
