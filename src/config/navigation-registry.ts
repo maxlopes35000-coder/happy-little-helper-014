@@ -85,6 +85,7 @@ export const navigationRegistry: ModuleItem[] = [
   { id: "data", label: "Dados e Métricas", group: "Dados e Métricas", status: "live", to: "/data", description: "Dados, rastreamento, atribuição e relatórios.", tabs: [
     { id: "dados", label: "Dados", to: "/data" },
     { id: "rastreamento", label: "Rastreamento", to: "/track" },
+    { id: "origem", label: "Origem das vendas", to: "/origem-vendas" },
     { id: "funil", label: "Funil", status: "soon", block: "B6", soonNote: "Funil por etapa a partir dos contatos registrados no CRM." },
     { id: "relatorios", label: "Relatórios", to: "/reports" },
   ] },

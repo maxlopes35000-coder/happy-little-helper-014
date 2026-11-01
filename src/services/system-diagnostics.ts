@@ -50,6 +50,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "sales/membros": { tables: [t("customer_memberships")], tests: [] },
   "sales/lucro": { tables: [t("operating_costs"), t("orders")], tests: [s("ninja-profit.test.ts")] },
   "data/dados": { tables: [t("daily_metrics")], tests: [s("ads-metrics-normalizer.test.ts")] },
+  "data/origem": { tables: [t("orders"), t("daily_metrics")], tests: [s("sales-origin.test.ts")], note: "Vendas pagas agrupadas por UTM ou campanha ligada; investimento e ROAS só por campanha com gastos sincronizados no período; outra moeda e demonstração ficam de fora." },
   "data/rastreamento": { tables: [t("tracking_events")], tests: [s("ninja-track-engine.test.ts"), s("ninja-track-ingest.test.ts")] },
   "data/relatorios": { tables: [t("daily_metrics")], tests: [s("daily-metrics-summary.test.ts")] },
   "automation/automacoes": { tables: [t("crm_automation_workflows"), t("crm_automation_runs")], tests: [s("ninja-automation-engine.test.ts")] },
