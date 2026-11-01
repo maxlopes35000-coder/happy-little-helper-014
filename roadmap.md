@@ -16,7 +16,7 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Stripe: chaves salvas e endereço de avisos de venda pronto — falta só publicar, apontar o webhook e fazer a compra de teste (deixado para o fim, a pedido)
 - [x] Ninja AI › Diagnósticos (/diagnostico-ia): IA lê só fatos numerados do projeto e cita a fonte de cada conclusão
 - [x] Ninja AI › Recomendações (/recomendacoes-ia): cartões por regras fixas sobre dados reais; APLICAR salva teto de gasto ou cria alerta, só após confirmação, reconferido no servidor e auditado. Alertas voltou a listar (colunas que faltavam no banco)
-- [ ] Ninja AI › Conversa ligada à IA com os mesmos fatos — próximo
+- [x] Ninja AI › Conversa (/conversa-ia): uma conversa por pessoa e projeto, salva na conta; IA usa só os fatos numerados dos últimos 30 dias e cita cada um; a antiga tela virou Ninja AI › Sala de controle
 
 - [ ] Telas ainda de demonstração apontadas pelo diagnóstico: Demanda/Palavras-chave, SEO e indexação, Orçamento e teto
 - [ ] Fase E.3 — próximo: SEO · E.4 Content Factory · E.5 Funnel Lab
