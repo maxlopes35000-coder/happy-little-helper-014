@@ -18,6 +18,8 @@ const LAYER_OFFSET: Record<GlobePoint["layer"], [number, number]> = {
   ofertas: [0, 0], datas: [1.4, -1.4], interesse: [-1.4, 1.4], video: [1.4, 1.4], busca: [-1.4, -1.4], anuncios: [0, 2], vendas: [0, -2],
 };
 
+const HEX_SKIP = new Set(["408"]);
+
 type CountryFeature = { type: "Feature"; id?: string | number; properties: { name?: string }; geometry: unknown };
 
 export type RadarGlobe3DProps = {
@@ -40,6 +42,9 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
     const fc = feature(topo, topo.objects.countries) as unknown as { features: CountryFeature[] };
     return fc.features.map((f) => ({ ...f, iso2: ISO_NUMERIC_TO_ALPHA2[String(f.id ?? "").padStart(3, "0")] ?? null }));
   }, []);
+
+  // h3 cannot tile a few malformed 110m shapes (verified: North Korea, id 408); they stay clickable, just without dots.
+  const dotFeatures = useMemo(() => features.filter((f) => !HEX_SKIP.has(String(f.id ?? ""))), [features]);
 
   const material = useMemo(() => new MeshPhongMaterial({ color: new Color(palette.surface), emissive: new Color(palette.bg), emissiveIntensity: 0.6, shininess: 6, transparent: false }), [palette]);
 
@@ -101,7 +106,7 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
         atmosphereAltitude={0.17}
         animateIn={!reducedMotion}
         onGlobeReady={onReady}
-        hexPolygonsData={features}
+        hexPolygonsData={dotFeatures}
         hexPolygonResolution={mode === "completo" ? 3 : 2}
         hexPolygonMargin={0.62}
         hexPolygonUseDots
