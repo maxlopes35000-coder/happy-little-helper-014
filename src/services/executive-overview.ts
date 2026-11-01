@@ -167,3 +167,28 @@ export function buildExecutiveInsights(b: ExecutiveBreakdown, formatMoney: (cent
 
   return out.slice(0, 4);
 }
+
+export type ChannelShare = { channel: string; conversions: number; spendCents: number; share: number };
+
+/** Share of conversions per channel (0–1). Empty when no channel has conversions — never fabricated. */
+export function buildChannelMix(channels: ChannelPerformance[]): { slices: ChannelShare[]; total: number; leader: ChannelShare | null } {
+  const total = channels.reduce((sum, c) => sum + Math.max(0, c.conversions), 0);
+  if (total <= 0) return { slices: [], total: 0, leader: null };
+  const slices = channels
+    .filter((c) => c.conversions > 0)
+    .map((c) => ({ channel: c.channel, conversions: c.conversions, spendCents: c.spendCents, share: c.conversions / total }))
+    .sort((a, b) => b.conversions - a.conversions);
+  return { slices, total, leader: slices[0] ?? null };
+}
+
+export type TrendSummary = { days: number; daysWithData: number; revenueCents: number; spendCents: number; conversions: number };
+
+/** Totals over the daily trend plus how many days actually had observed activity. */
+export function summarizeTrend(points: Array<{ revenueCents: number; spendCents: number; conversions: number }>): TrendSummary {
+  let revenueCents = 0, spendCents = 0, conversions = 0, daysWithData = 0;
+  for (const p of points) {
+    revenueCents += p.revenueCents; spendCents += p.spendCents; conversions += p.conversions;
+    if (p.revenueCents || p.spendCents || p.conversions) daysWithData += 1;
+  }
+  return { days: points.length, daysWithData, revenueCents, spendCents, conversions };
+}
