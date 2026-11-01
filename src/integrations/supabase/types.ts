@@ -400,29 +400,41 @@ export type Database = {
         Row: {
           created_at: string
           detail: string | null
+          fingerprint: string | null
           id: string
           project_id: string
           resolved: boolean
+          rule_id: string | null
           severity: string
+          source: string | null
           title: string
+          window_key: string | null
         }
         Insert: {
           created_at?: string
           detail?: string | null
+          fingerprint?: string | null
           id?: string
           project_id: string
           resolved?: boolean
+          rule_id?: string | null
           severity?: string
+          source?: string | null
           title: string
+          window_key?: string | null
         }
         Update: {
           created_at?: string
           detail?: string | null
+          fingerprint?: string | null
           id?: string
           project_id?: string
           resolved?: boolean
+          rule_id?: string | null
           severity?: string
+          source?: string | null
           title?: string
+          window_key?: string | null
         }
         Relationships: [
           {
