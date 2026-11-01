@@ -40,7 +40,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 6, banco_mundial: 2, wikimedia_interesse: 4, youtube_populares: 10 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -186,7 +186,7 @@ export async function collectWikimedia(ctx: CollectorContext, step: Step = FULL_
   const day = new Date(ctx.now.getTime() - 2 * 86_400_000).toISOString().slice(0, 10);
   const [y, m, dd] = day.split("-");
   out.nextOffset = await runSlice([...PRIORITY_COUNTRIES], step, async (cc, i) => {
-    if (i) await pause(ctx, 700);
+    if (i) await pause(ctx, 500);
     try {
       out.calls++;
       const json = await ctx.fetchJson(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/${cc}/all-access/${y}/${m}/${dd}`, { headers: { "User-Agent": WIKIMEDIA_USER_AGENT, "Api-User-Agent": WIKIMEDIA_USER_AGENT } });

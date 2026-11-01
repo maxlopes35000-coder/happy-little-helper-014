@@ -91,7 +91,7 @@ describe("short steps for scheduled runs", () => {
   it("runs only the requested slice and says where to continue", async () => {
     const urls: string[] = [];
     const ctx: CollectorContext = { now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {}, fetchJson: async (u) => { urls.push(u); return { items: [] }; } };
-    const first = await collectWikimedia(ctx, { offset: 0, size: 4 });
+    const first = await collectWikimedia(ctx, { offset: 0, size: 4 }); // explicit size, independent of STEP_SIZE
     expect(urls).toHaveLength(4);
     expect(first.nextOffset).toBe(4);
     const last = await collectWikimedia(ctx, { offset: 16, size: 4 });
