@@ -10,7 +10,8 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Fase E.1 — NINJA Profit: /finance (Vendas › Lucro e custos) com demonstrativo do período (filtro da barra superior), custos fixos cadastráveis e rateados por dia, avisos do que ficou de fora (demo, outra moeda, produto sem custo)
 - [x] Fase E.2 — Afiliados: /afiliados (Vendas › Afiliados) com cadastro validado, situação do parceiro, link de divulgação (?ref= lido pelo checkout), carência contra reembolso, liberação das vencidas e registro de pagamento feito por fora
 - [x] Quality Gate (§18 do documento de 24/10, prioridade P0) — /diagnostico (Segurança e Auditoria › Diagnóstico do sistema): estado de cada tela com registros lidos no projeto, último registro e teste automático; Automações fechada como Em breve (tabelas de automação não existem)
-- [x] Fase A/B (complemento) — Central de capacidades: /capacidades (Visão Geral › Central de capacidades), 56 funções com estado derivado das evidências das telas, busca por frase em português e ligação com Ctrl+K. Ainda sem: globo 3D, laboratório de testes A/B, referências visuais das imagens
+- [x] Fase A/B (complemento) — Central de capacidades: /capacidades (Visão Geral › Central de capacidades), 56 funções com estado derivado das evidências das telas, busca por frase em português e ligação com Ctrl+K. Ainda sem: laboratório de testes A/B, referências visuais das imagens
+- [x] Fase C.2 (complemento) — Globo do Radar: filtros por faixa e fonte, nomes dos países em português, lista completa como alternativa acessível ao 3D, países sem posição no mapa listados (nunca escondidos), animação pausa fora da tela
 - [ ] Telas ainda de demonstração apontadas pelo diagnóstico: Demanda/Palavras-chave, SEO e indexação, Orçamento e teto
 - [ ] Fase E.3 — próximo: SEO · E.4 Content Factory · E.5 Funnel Lab
 - [ ] Fase F — Automações e integrações · Fase G — Aprendizagem/UX · Fase H — Validação final
