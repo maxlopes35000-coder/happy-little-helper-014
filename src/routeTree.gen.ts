@@ -21,6 +21,7 @@ import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CommerceRouteImport } from './routes/commerce'
+import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
 import { Route as CrmRouteImport } from './routes/crm'
@@ -74,6 +75,7 @@ import { Route as ApiIntegrationsMediaCommandRouteImport } from './routes/api/in
 import { Route as ApiIntegrationsMediaGuardrailsRouteImport } from './routes/api/integrations/media-guardrails'
 import { Route as ApiIntegrationsReadinessRouteImport } from './routes/api/integrations/readiness'
 import { Route as ApiIntegrationsRefreshRouteImport } from './routes/api/integrations/refresh'
+import { Route as ApiNinjaAiChatRouteImport } from './routes/api/ninja-ai/chat'
 import { Route as ApiOfferMiningSearchRouteImport } from './routes/api/offer-mining/search'
 import { Route as ApiOrganicPublicationQueueRouteImport } from './routes/api/organic-publication/queue'
 import { Route as ApiOrganicPublicationStatusRouteImport } from './routes/api/organic-publication/status'
@@ -144,6 +146,11 @@ const CapacidadesRoute = CapacidadesRouteImport.update({
 const CommerceRoute = CommerceRouteImport.update({
   id: '/commerce',
   path: '/commerce',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConversaIaRoute = ConversaIaRouteImport.update({
+  id: '/conversa-ia',
+  path: '/conversa-ia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoreRoute = CoreRouteImport.update({
@@ -418,6 +425,11 @@ const ApiIntegrationsRefreshRoute = ApiIntegrationsRefreshRouteImport.update({
   path: '/api/integrations/refresh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNinjaAiChatRoute = ApiNinjaAiChatRouteImport.update({
+  id: '/api/ninja-ai/chat',
+  path: '/api/ninja-ai/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOfferMiningSearchRoute = ApiOfferMiningSearchRouteImport.update({
   id: '/api/offer-mining/search',
   path: '/api/offer-mining/search',
@@ -498,6 +510,7 @@ export interface FileRoutesByFullPath {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -551,6 +564,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -576,6 +590,7 @@ export interface FileRoutesByTo {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -629,6 +644,7 @@ export interface FileRoutesByTo {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -656,6 +672,7 @@ export interface FileRoutesById {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -709,6 +726,7 @@ export interface FileRoutesById {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -736,6 +754,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conversa-ia'
     | '/core'
     | '/creator'
     | '/crm'
@@ -789,6 +808,7 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/ninja-ai/chat'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -814,6 +834,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conversa-ia'
     | '/core'
     | '/creator'
     | '/crm'
@@ -867,6 +888,7 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/ninja-ai/chat'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -893,6 +915,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conversa-ia'
     | '/core'
     | '/creator'
     | '/crm'
@@ -946,6 +969,7 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/ninja-ai/chat'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -973,6 +997,7 @@ export interface RootRouteChildren {
   CampaignsRoute: typeof CampaignsRoute
   CapacidadesRoute: typeof CapacidadesRoute
   CommerceRoute: typeof CommerceRoute
+  ConversaIaRoute: typeof ConversaIaRoute
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
   CrmRoute: typeof CrmRoute
@@ -1023,6 +1048,7 @@ export interface RootRouteChildren {
   ApiIntegrationsMediaGuardrailsRoute: typeof ApiIntegrationsMediaGuardrailsRoute
   ApiIntegrationsReadinessRoute: typeof ApiIntegrationsReadinessRoute
   ApiIntegrationsRefreshRoute: typeof ApiIntegrationsRefreshRoute
+  ApiNinjaAiChatRoute: typeof ApiNinjaAiChatRoute
   ApiOfferMiningSearchRoute: typeof ApiOfferMiningSearchRoute
   ApiOrganicPublicationQueueRoute: typeof ApiOrganicPublicationQueueRoute
   ApiOrganicPublicationStatusRoute: typeof ApiOrganicPublicationStatusRoute
@@ -1121,6 +1147,13 @@ declare module '@tanstack/react-router' {
       path: '/commerce'
       fullPath: '/commerce'
       preLoaderRoute: typeof CommerceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conversa-ia': {
+      id: '/conversa-ia'
+      path: '/conversa-ia'
+      fullPath: '/conversa-ia'
+      preLoaderRoute: typeof ConversaIaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/core': {
@@ -1494,6 +1527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsRefreshRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ninja-ai/chat': {
+      id: '/api/ninja-ai/chat'
+      path: '/api/ninja-ai/chat'
+      fullPath: '/api/ninja-ai/chat'
+      preLoaderRoute: typeof ApiNinjaAiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/offer-mining/search': {
       id: '/api/offer-mining/search'
       path: '/api/offer-mining/search'
@@ -1609,6 +1649,7 @@ const rootRouteChildren: RootRouteChildren = {
   CampaignsRoute: CampaignsRoute,
   CapacidadesRoute: CapacidadesRoute,
   CommerceRoute: CommerceRoute,
+  ConversaIaRoute: ConversaIaRoute,
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
   CrmRoute: CrmRoute,
@@ -1660,6 +1701,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsMediaGuardrailsRoute: ApiIntegrationsMediaGuardrailsRoute,
   ApiIntegrationsReadinessRoute: ApiIntegrationsReadinessRoute,
   ApiIntegrationsRefreshRoute: ApiIntegrationsRefreshRoute,
+  ApiNinjaAiChatRoute: ApiNinjaAiChatRoute,
   ApiOfferMiningSearchRoute: ApiOfferMiningSearchRoute,
   ApiOrganicPublicationQueueRoute: ApiOrganicPublicationQueueRoute,
   ApiOrganicPublicationStatusRoute: ApiOrganicPublicationStatusRoute,

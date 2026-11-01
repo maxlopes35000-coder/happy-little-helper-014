@@ -1,0 +1,120 @@
+import { createOpenAI } from "@ai-sdk/openai";
+import { createClient } from "@supabase/supabase-js";
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { z } from "zod";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { AI_GATEWAY_URL, DEFAULT_AI_MODEL } from "@/lib/ai-gateway.server";
+import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "@/lib/ai-run-id.server";
+import { periodRange } from "@/lib/executive-data";
+import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
+import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
+
+const PERIOD = "30 dias" as const;
+const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string() }) });
+
+const json = (status: number, error: string) => Response.json({ error }, { status });
+
+/** Per-request client that acts as the signed-in user, so RLS applies to every read and write. */
+function userClient(token: string) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+  return createClient<Database>(url, key, {
+    global: {
+      headers: { Authorization: `Bearer ${token}` },
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
+}
+
+export async function handleNinjaChat(request: Request): Promise<Response> {
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  if (token.split(".").length !== 3) return json(401, "Entre na sua conta para conversar.");
+  const sb = userClient(token);
+  if (!sb) return json(500, "O app não está configurado.");
+  const { data: claims, error: claimsError } = await sb.auth.getClaims(token);
+  const userId = claims?.claims?.sub;
+  if (claimsError || !userId) return json(401, "Sua sessão expirou. Entre de novo.");
+
+  let body: z.infer<typeof Body>;
+  try { body = Body.parse(await request.json()); } catch { return json(400, "Mensagem inválida."); }
+  const text = cleanUserText(body.message.text);
+  if (!text) return json(400, "Escreva uma mensagem.");
+  const { projectId } = body;
+
+  const { data: canAccess } = await sb.rpc("can_access_project", { _project: projectId });
+  if (canAccess !== true) return json(403, "Você não tem acesso a este projeto.");
+
+  const apiKey = process.env.LOVABLE_API_KEY;
+  if (!apiKey) return json(500, chatErrorMessage(0, true));
+
+  // History comes from the database, never from the browser.
+  const { startIso, endIso } = periodRange(PERIOD);
+  const [history, orders, campaigns, products] = await Promise.all([
+    sb.from("ninja_ai_chat_messages").select("message_id, role, parts").eq("project_id", projectId).eq("user_id", userId).order("created_at", { ascending: true }).limit(200),
+    sb.from("orders").select("amount_cents, fee_cents, status, currency, data_kind").eq("project_id", projectId).gte("created_at", startIso).lt("created_at", endIso).limit(5000),
+    sb.from("campaigns").select("name, channel, spend_cents, clicks, impressions, conversions, data_kind").eq("project_id", projectId).gte("created_at", startIso).lt("created_at", endIso).limit(2000),
+    sb.from("products").select("name, price_cents, cost_cents, status").eq("project_id", projectId).limit(1000),
+  ]);
+  if (history.error || orders.error || campaigns.error || products.error) return json(500, "Não foi possível ler os dados do projeto agora.");
+
+  const userMessage: UIMessage = { id: body.message.id, role: "user", parts: [{ type: "text", text }] };
+  const saved = await sb.from("ninja_ai_chat_messages").upsert(
+    { project_id: projectId, user_id: userId, message_id: userMessage.id, role: "user", parts: userMessage.parts as unknown as Json },
+    { onConflict: "project_id,user_id,message_id", ignoreDuplicates: true },
+  );
+  if (saved.error) {
+    console.error("[ninja-ai-chat] save user message failed", saved.error.message);
+    return json(500, "Não foi possível salvar sua mensagem. Tente de novo.");
+  }
+
+  const previous = rowsToMessages(history.data ?? []).filter((m) => m.id !== userMessage.id) as unknown as UIMessage[];
+  const messages: UIMessage[] = [...previous, userMessage];
+  const facts = buildDiagnosisFacts({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] });
+
+  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
+  const provider = createOpenAI({
+    baseURL: AI_GATEWAY_URL,
+    apiKey,
+    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
+    fetch: runIdFetch.fetch,
+  });
+
+  const result = streamText({
+    model: provider.responses(DEFAULT_AI_MODEL),
+    instructions: chatInstructions(facts, `últimos ${PERIOD}`),
+    messages: await convertToModelMessages(messages),
+    abortSignal: request.signal,
+    maxRetries: 0,
+    providerOptions: {
+      openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
+    },
+  });
+
+  return withLovableAiGatewayRunIdHeader(
+    result.toUIMessageStreamResponse({
+      originalMessages: messages,
+      sendReasoning: true,
+      onError: (error) => {
+        const status = typeof error === "object" && error && "statusCode" in error ? Number((error as { statusCode?: number }).statusCode) : 0;
+        console.error("[ninja-ai-chat] gateway failed", status, error instanceof Error ? error.message : error);
+        return chatErrorMessage(status);
+      },
+      onFinish: async ({ responseMessage }) => {
+        const parts = (responseMessage.parts ?? []) as unknown as ChatPart[];
+        if (!hasVisibleText(parts)) return;
+        const { error } = await sb.from("ninja_ai_chat_messages").upsert(
+          { project_id: projectId, user_id: userId, message_id: responseMessage.id, role: "assistant", parts: parts as unknown as Json },
+          { onConflict: "project_id,user_id,message_id", ignoreDuplicates: true },
+        );
+        if (error) console.error("[ninja-ai-chat] save assistant message failed", error.message);
+      },
+    }),
+    runIdFetch,
+  );
+}

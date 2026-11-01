@@ -148,6 +148,13 @@
       "when": 1793559677981,
       "tag": "0020_alerts_dedup_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1793559913471,
+      "tag": "0021_ninja_ai_chat_messages",
+      "breakpoints": true
     }
   ]
 }
