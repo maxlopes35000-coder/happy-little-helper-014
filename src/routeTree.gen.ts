@@ -21,6 +21,7 @@ import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CommerceRouteImport } from './routes/commerce'
+import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
 import { Route as CrmRouteImport } from './routes/crm'
@@ -145,6 +146,11 @@ const CapacidadesRoute = CapacidadesRouteImport.update({
 const CommerceRoute = CommerceRouteImport.update({
   id: '/commerce',
   path: '/commerce',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConversaIaRoute = ConversaIaRouteImport.update({
+  id: '/conversa-ia',
+  path: '/conversa-ia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoreRoute = CoreRouteImport.update({
@@ -504,6 +510,7 @@ export interface FileRoutesByFullPath {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -583,6 +590,7 @@ export interface FileRoutesByTo {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -664,6 +672,7 @@ export interface FileRoutesById {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -745,6 +754,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conversa-ia'
     | '/core'
     | '/creator'
     | '/crm'
@@ -824,6 +834,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conversa-ia'
     | '/core'
     | '/creator'
     | '/crm'
@@ -904,6 +915,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conversa-ia'
     | '/core'
     | '/creator'
     | '/crm'
@@ -985,6 +997,7 @@ export interface RootRouteChildren {
   CampaignsRoute: typeof CampaignsRoute
   CapacidadesRoute: typeof CapacidadesRoute
   CommerceRoute: typeof CommerceRoute
+  ConversaIaRoute: typeof ConversaIaRoute
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
   CrmRoute: typeof CrmRoute
@@ -1134,6 +1147,13 @@ declare module '@tanstack/react-router' {
       path: '/commerce'
       fullPath: '/commerce'
       preLoaderRoute: typeof CommerceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conversa-ia': {
+      id: '/conversa-ia'
+      path: '/conversa-ia'
+      fullPath: '/conversa-ia'
+      preLoaderRoute: typeof ConversaIaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/core': {
@@ -1629,6 +1649,7 @@ const rootRouteChildren: RootRouteChildren = {
   CampaignsRoute: CampaignsRoute,
   CapacidadesRoute: CapacidadesRoute,
   CommerceRoute: CommerceRoute,
+  ConversaIaRoute: ConversaIaRoute,
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
   CrmRoute: CrmRoute,
