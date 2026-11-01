@@ -173,7 +173,7 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
                     <li key={p.key}>
                       <button type="button" onClick={() => setSelectedIso(p.iso2)} className="flex w-full items-center justify-between gap-2 border border-transparent px-2 py-1.5 text-left text-xs hover:border-radar-line">
                         <span className="min-w-0"><span className="font-mono text-[10px] text-radar-muted">{p.iso2}</span> <span className="text-radar-silver-bright">{p.name}</span><span className="block truncate text-[10px] text-radar-muted">{LAYERS.find((l) => l.id === p.layer)?.label} · {p.label}</span></span>
-                        <span className="shrink-0 text-right text-[10px] text-radar-muted">{p.demo ? "DEMONSTRAÇÃO" : freshnessLabel({ lastCollectedAt: p.lastCollectedAt, cadenceMinutes: p.cadenceMinutes, sourceSlug: p.sources[0], now }).replace(" · atualiza", "\natualiza").split("\n")[0]}</span>
+                        <span className="shrink-0 text-right text-[10px] text-radar-muted">{p.demo ? "DEMONSTRAÇÃO" : freshnessLabel({ lastCollectedAt: p.lastCollectedAt, cadenceMinutes: p.cadenceMinutes, sourceSlug: p.sources[0], now }).split(" · ")[0]}</span>
                       </button>
                     </li>
                   ))}
@@ -188,7 +188,7 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
 }
 
 function Counter({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return <div className="radar-cut-sm border border-radar-line bg-radar-surface p-3"><div className="flex items-center gap-1.5 text-radar-silver">{icon}<span className="font-mono text-[9px] tracking-[.16em] text-radar-muted">AO REAL</span></div><p className="mt-1.5 truncate font-mono text-lg text-radar-silver-bright">{value}</p><p className="text-[11px] text-radar-muted">{label}</p></div>;
+  return <div className="radar-cut-sm border border-radar-line bg-radar-surface p-3"><div className="flex items-center gap-1.5 text-radar-silver">{icon}<span className="font-mono text-[9px] tracking-[.16em] text-radar-muted">DADO REAL</span></div><p className="mt-1.5 truncate font-mono text-lg text-radar-silver-bright">{value}</p><p className="text-[11px] text-radar-muted">{label}</p></div>;
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {

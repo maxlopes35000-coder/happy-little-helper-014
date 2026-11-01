@@ -1,26 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { Clock3, ExternalLink, Globe2, Radar, Target } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { PageHeader } from "../components/ui/PageHeader";
 import { MarketCompare } from "../components/market/MarketCompare";
-import { MarketGlobe } from "../components/modules/MarketGlobe";
-import { PUBLIC_MARKET_SNAPSHOT, rankMarketOpportunities } from "../services/ninja-market-opportunity";
 import { Radar360Panel } from "../components/modules/Radar360Panel";
 import { RadarOfferTrendPanel } from "../components/modules/RadarOfferTrendPanel";
 import { OpportunityScorePanel } from "../components/modules/OpportunityScorePanel";
+import { RadarGlobeSection } from "../components/radar/RadarGlobeSection";
+import { RadarSourcesHealth } from "../components/radar/RadarSourcesHealth";
 import { useCurrentProject } from "../lib/ninja-data";
 import { useGeoDemand, useOpportunityScores } from "../lib/global-intelligence-data";
 import { buildRadarOverview } from "../services/radar-overview";
-import { formatDateTimeLocalized } from "@/i18n/runtime";
+
+type RadarTab = "globo" | "fontes";
 
 export const Route = createFileRoute("/radar")({
+  validateSearch: (search: Record<string, unknown>): { aba?: RadarTab } => (search.aba === "fontes" ? { aba: "fontes" } : {}),
   head: () => ({
     meta: [
-      { title: "Radar de Mercado 360° — NINJA PROMAX" },
-      { name: "description", content: "Mapa de calor por país, tendências, datas comerciais e oportunidades com fonte, data e nível de confiança." },
-      { property: "og:title", content: "Radar de Mercado 360° — NINJA PROMAX" },
-      { property: "og:description", content: "Mapa de calor por país, tendências, datas comerciais e oportunidades com fonte, data e nível de confiança." },
+      { title: "Radar de Mercado e Globo 3D — NINJA PROMAX" },
+      { name: "description", content: "Globo 3D com ofertas, feriados por país, interesse e contexto de mercado, cada número com fonte, data de coleta e selo de evidência." },
+      { property: "og:title", content: "Radar de Mercado e Globo 3D — NINJA PROMAX" },
+      { property: "og:description", content: "Globo 3D com sinais reais de fontes oficiais, filtros por tema e a saúde de cada fonte." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,55 +29,51 @@ export const Route = createFileRoute("/radar")({
 });
 
 function RadarPage() {
+  const { aba } = Route.useSearch();
+  const tab: RadarTab = aba ?? "globo";
+  const navigate = useNavigate({ from: "/radar" });
+  const setTab = (t: RadarTab) => navigate({ search: t === "globo" ? {} : { aba: t }, replace: true });
   const { data: project } = useCurrentProject();
   const projectId = project?.projectId;
-  const ranked = rankMarketOpportunities(PUBLIC_MARKET_SNAPSHOT);
   const geo = useGeoDemand(projectId);
   const scores = useOpportunityScores(projectId);
   const overview = useMemo(() => buildRadarOverview(geo.data ?? [], scores.data ?? []), [geo.data, scores.data]);
   const loading = Boolean(projectId) && (geo.isLoading || scores.isLoading);
   const projectProps = projectId ? { projectId } : {};
+
   return (
     <AppShell>
-      <div className="ninja-system-init ninja-scan mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
-        <div className="mb-3 flex items-center justify-between gap-3"><span className="ninja-live">SINAIS GLOBAIS</span><span className="font-mono text-[10px] tracking-[.18em] text-red-300/60">NÓ DO RADAR // {overview.countriesWithIndex ? "ÍNDICE ATIVO" : "AGUARDANDO FONTE"}</span></div>
-        <PageHeader eyebrow="RADAR DE MERCADO 360°" title="Inteligência de Oportunidades" description="Onde há demanda, para onde ela está indo e quais ofertas merecem atenção — só com sinais reais, recalculados a cada hora." />
+      <div className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <header className="mb-5">
+          <p className="font-mono text-[10px] tracking-[.24em] text-radar-muted">RADAR DE MERCADO · GLOBO 3D</p>
+          <h1 className="mt-2 text-2xl font-semibold text-radar-silver-bright sm:text-3xl">Onde o mercado está se mexendo</h1>
+          <p className="mt-2 max-w-3xl text-sm text-radar-silver">Cada ponto do globo vem de uma linha real de uma fonte oficial, com data de coleta e selo. Sem dado, o globo fica parado e diz o que falta conectar.</p>
+        </header>
 
-        <section className="mb-6 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
-          <SignalStat icon={<Globe2 size={17} />} value={loading ? "…" : String(overview.countriesWithIndex)} label="países com índice de demanda" />
-          <SignalStat icon={<Radar size={17} />} value={loading ? "…" : String(overview.offersInRadar)} label="ofertas no radar" />
-          <SignalStat icon={<Target size={17} />} value={loading ? "…" : String(overview.offersScored)} label="ofertas com nota calculada" />
-          <SignalStat icon={<Clock3 size={17} />} value={overview.lastCalculatedAt ? formatDateTimeLocalized(overview.lastCalculatedAt) : "—"} label="última rodada do motor" />
-        </section>
+        <div className="mb-4 flex gap-1 border-b border-radar-line" role="tablist" aria-label="Abas do Radar">
+          {([["globo", "Globo"], ["fontes", "Fontes e saúde"]] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+              className={`-mb-px border-b-2 px-4 py-2 text-sm transition ${tab === id ? "border-radar-silver-bright text-radar-silver-bright" : "border-transparent text-radar-muted hover:text-radar-silver"}`}>{label}</button>
+          ))}
+        </div>
 
-        <MarketGlobe opportunities={ranked} geoDemand={geo.data ?? []} />
-        <Radar360Panel overview={overview} loading={loading} failed={Boolean(geo.error || scores.error)} signedIn={Boolean(projectId)} />
-        <OpportunityScorePanel {...projectProps} />
-        <RadarOfferTrendPanel {...projectProps} />
-
-        {ranked.length ? (
-          <section className="mt-6 rounded-2xl border border-red-300/10 bg-black/25 p-5">
-            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <div><p className="font-mono text-xs tracking-[.18em] text-red-300">CAMADA DE PESQUISA PÚBLICA</p><h2 className="mt-2 text-xl font-semibold text-white">Sinais que já conseguimos verificar</h2></div>
-              <span className="rounded-full border border-amber-300/20 bg-amber-300/[.04] px-3 py-1 font-mono text-[10px] tracking-[.14em] text-amber-200">FONTE PÚBLICA</span>
+        {tab === "globo" ? (
+          <div role="tabpanel" aria-label="Globo">
+            <RadarGlobeSection {...projectProps} onOpenSources={() => setTab("fontes")} />
+            <div className="mt-6">
+              <Radar360Panel overview={overview} loading={loading} failed={Boolean(geo.error || scores.error)} signedIn={Boolean(projectId)} />
+              <OpportunityScorePanel {...projectProps} />
+              <RadarOfferTrendPanel {...projectProps} />
+              <div className="mt-6"><MarketCompare /></div>
             </div>
-            <div className="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-              {ranked.map((item) => <article key={item.id} className="rounded-xl border border-white/8 bg-white/[.02] p-4 transition hover:border-red-300/20">
-                <div className="flex items-center justify-between gap-3"><span className="font-mono text-[10px] tracking-[.16em] text-red-300">{item.countryCode} // {item.region}</span><span className="rounded-full border border-red-300/15 px-2 py-1 text-[9px] uppercase text-red-200">{item.heat.replace("_", " ")}</span></div>
-                <h3 className="mt-3 font-semibold text-white">{item.demandSignal}</h3>
-                <div className="mt-3 space-y-2">{item.evidence?.map((evidence) => <p key={evidence} className="text-xs leading-5 text-slate-400">• {evidence}</p>)}</div>
-                <div className="mt-4 flex items-center justify-between border-t border-white/8 pt-3 text-[10px] text-slate-500"><span>Confiança {item.confidence ?? "—"}% • {item.updatedAt ?? "sem data"}</span>{item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-red-300 hover:text-white"><ExternalLink size={12} />fonte</a> : null}</div>
-              </article>)}
-            </div>
-          </section>
-        ) : null}
-
-        <div className="mt-6"><MarketCompare /></div>
+          </div>
+        ) : (
+          <div role="tabpanel" aria-label="Fontes e saúde">
+            <p className="mb-4 max-w-3xl text-sm text-radar-silver">"Conectada" só aparece depois de uma coleta real bem-sucedida. As fontes gratuitas coletam sozinhas de hora em hora, cada uma no seu ritmo. Fontes sem API pública ficam no modo assistido: link pronto e registro manual, nunca raspagem.</p>
+            <RadarSourcesHealth />
+          </div>
+        )}
       </div>
     </AppShell>
   );
-}
-
-function SignalStat({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
-  return <article className="rounded-xl border border-white/8 bg-black/25 p-4"><div className="flex items-center gap-2 text-red-300">{icon}<span className="font-mono text-[9px] tracking-[.16em] text-slate-500">NINJA RADAR</span></div><p className="mt-3 truncate text-lg font-semibold text-white">{value}</p><p className="text-xs text-slate-500">{label}</p></article>;
 }
