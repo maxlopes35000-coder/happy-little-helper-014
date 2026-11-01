@@ -150,10 +150,20 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
         gl.uniform1f(ps, (14 + 22 * m.k) * dpr * pulse); gl.uniform4f(color, 1, .1, .24, .12 + .2 * m.k); gl.drawArrays(gl.POINTS, 0, 1);
         gl.uniform1f(ps, (5 + 7 * m.k) * dpr); gl.uniform4f(color, 1, .2 + .3 * m.k, .3, .45 + .55 * m.k); gl.drawArrays(gl.POINTS, 0, 1);
       }
-      frame = requestAnimationFrame(draw);
+      frame = running ? requestAnimationFrame(draw) : 0;
     };
+    // Save battery: stop drawing while the globe is off screen or the tab is hidden.
+    let running = true, onScreen = true;
+    const sync = () => {
+      const should = onScreen && document.visibilityState === "visible";
+      if (should && !running) { running = true; last = performance.now(); frame = requestAnimationFrame(draw); }
+      else if (!should && running) { running = false; cancelAnimationFrame(frame); }
+    };
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([entry]) => { onScreen = Boolean(entry?.isIntersecting); sync(); }) : null;
+    io?.observe(canvas);
+    document.addEventListener("visibilitychange", sync);
     frame = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(frame); ro.disconnect(); gl.deleteBuffer(lineBuffer); gl.deleteBuffer(markerBuffer); gl.deleteProgram(p); };
+    return () => { running = false; cancelAnimationFrame(frame); io?.disconnect(); document.removeEventListener("visibilitychange", sync); ro.disconnect(); gl.deleteBuffer(lineBuffer); gl.deleteBuffer(markerBuffer); gl.deleteProgram(p); };
   }, [ranked, geoPoints]);
 
   const totalSignals = ranked.length + allCountries.length;
@@ -227,6 +237,7 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
         </div>
       ) : null}
       <div className="mt-4 flex flex-wrap justify-between gap-3 border-t border-white/8 pt-4 text-[10px] text-slate-500"><span>OBSERVED = fonte conectada • ESTIMATED/DEMO = não operacional</span><span>Brilho = índice de demanda pré-calculado por país.</span></div>
+      {!webgl && allCountries.length ? <p className="mt-3 text-xs text-amber-300/80" role="status">O globo 3D não abriu neste aparelho. Os mesmos dados estão na lista de países acima.</p> : null}
       {!totalSignals && <p className="py-8 text-center text-sm text-slate-500" role="status">Dados insuficientes — conecte fontes de mercado para exibir sinais reais.</p>}
       {selected && <MarketOpportunityPanel opportunity={selected} onClose={() => setSelected(null)} />}
     </section>

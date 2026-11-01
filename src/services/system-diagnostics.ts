@@ -25,7 +25,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "overview/alertas": { tables: [t("alerts")], tests: [s("ninja-alert-engine.test.ts")] },
   "overview/capacidades": { tables: [], tests: [s("capability-registry.test.ts")], note: "Lista fixa de funções; a situação de cada uma vem das evidências das telas." },
   "ai/conversa": { tables: [t("ninja_ai_usage", "updated_at"), t("ninja_ai_audit")], tests: [s("ninja-ai-strategist.test.ts"), s("ninja-governance.test.ts"), s("ninja-ai-gateway.test.ts")], note: "Nenhum provedor de IA conectado ainda: as análises usam só regras sobre os seus números." },
-  "radar/globo": { tables: [t("geo_demand_index", "updated_at"), t("opportunity_scores", "calculated_at")], tests: [s("radar-overview.test.ts"), s("ninja-globe-data-contract.test.ts")], note: "Notas recalculadas de hora em hora a partir das ofertas registradas." },
+  "radar/globo": { tables: [t("geo_demand_index", "updated_at"), t("opportunity_scores", "calculated_at")], tests: [s("radar-overview.test.ts"), s("ninja-globe-data-contract.test.ts"), s("radar-globe.test.ts")], note: "Notas recalculadas de hora em hora a partir das ofertas registradas." },
   "radar/ofertas": { tables: [t("market_radar_offers", "updated_at")], tests: [s("ninja-market-radar-offers.test.ts")] },
   "radar/demanda": { tables: [], tests: [], demo: true, note: "Tela ilustrativa: volume de busca real depende de conectar Keyword Planner ou Search Console." },
   "radar/viabilidade": { tables: [t("product_viability_assessments")], tests: [s("ninja-viability.test.ts")] },
