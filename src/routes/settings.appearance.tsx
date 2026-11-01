@@ -78,6 +78,11 @@ function AppearancePage() {
           <Option value="off" current={prefs.sound ? "on" : "off"} onPick={() => setShellPreferences({ sound: false })} title="Desligado" hint="Silêncio total." />
           <Option value="on" current={prefs.sound ? "on" : "off"} onPick={() => { setShellPreferences({ sound: true }); playUiTone("on"); }} title="Ligado" hint="Toque curto ao confirmar." />
         </Setting>
+
+        <Setting title="Modo Demonstração do Radar" recommended="Desligado" what="Mostra pontos de EXEMPLO no globo do Radar, com a marca d'água DEMONSTRAÇÃO, para você ver o desenho enquanto conecta as fontes. Com ele ligado, o globo esconde os dados reais: exemplo e dado real nunca aparecem juntos.">
+          <Option value="off" current={prefs.radarDemo ? "on" : "off"} onPick={() => setShellPreferences({ radarDemo: false })} title="Desligado" hint="O globo mostra só dados reais." />
+          <Option value="on" current={prefs.radarDemo ? "on" : "off"} onPick={() => setShellPreferences({ radarDemo: true })} title="Ligado" hint="Pontos fictícios com marca d'água." />
+        </Setting>
       </main>
     </AppShell>
   );

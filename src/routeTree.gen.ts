@@ -88,6 +88,7 @@ import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/inte
 import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
 import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
 import { Route as ApiPublicCronGlobalIntelligenceRouteImport } from './routes/api/public/cron/global-intelligence'
+import { Route as ApiPublicCronRadarCollectRouteImport } from './routes/api/public/cron/radar-collect'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
 const IndexRoute = IndexRouteImport.update({
@@ -498,6 +499,12 @@ const ApiPublicCronGlobalIntelligenceRoute =
     path: '/api/public/cron/global-intelligence',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronRadarCollectRoute =
+  ApiPublicCronRadarCollectRouteImport.update({
+    id: '/api/public/cron/radar-collect',
+    path: '/api/public/cron/radar-collect',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -583,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -664,6 +672,7 @@ export interface FileRoutesByTo {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -747,6 +756,7 @@ export interface FileRoutesById {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -830,6 +840,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/cron/radar-collect'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -911,6 +922,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/cron/radar-collect'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -993,6 +1005,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/cron/radar-collect'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -1073,6 +1086,7 @@ export interface RootRouteChildren {
   ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
   ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
   ApiPublicCronGlobalIntelligenceRoute: typeof ApiPublicCronGlobalIntelligenceRoute
+  ApiPublicCronRadarCollectRoute: typeof ApiPublicCronRadarCollectRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -1631,6 +1645,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronGlobalIntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/radar-collect': {
+      id: '/api/public/cron/radar-collect'
+      path: '/api/public/cron/radar-collect'
+      fullPath: '/api/public/cron/radar-collect'
+      preLoaderRoute: typeof ApiPublicCronRadarCollectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/stripe': {
       id: '/api/public/webhooks/stripe'
       path: '/api/public/webhooks/stripe'
@@ -1734,6 +1755,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,
   ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
   ApiPublicCronGlobalIntelligenceRoute: ApiPublicCronGlobalIntelligenceRoute,
+  ApiPublicCronRadarCollectRoute: ApiPublicCronRadarCollectRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport

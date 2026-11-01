@@ -44,6 +44,7 @@ export const navigationRegistry: ModuleItem[] = [
   ] },
   { id: "radar", label: "Radar de Mercado", group: "Radar de Mercado", status: "live", to: "/radar", description: "Mercados, oportunidades e descoberta de demanda.", tabs: [
     { id: "globo", label: "Globo de mercados", to: "/radar" },
+    { id: "fontes", label: "Fontes e saúde", to: "/radar?aba=fontes" },
     { id: "ofertas", label: "Ofertas", to: "/offer-mining" },
     { id: "demanda", label: "Demanda", to: "/demand-finder" },
     { id: "viabilidade", label: "Viabilidade e margem", to: "/viabilidade" },
