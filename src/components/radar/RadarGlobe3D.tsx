@@ -33,7 +33,7 @@ export type RadarGlobe3DProps = {
 export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso, onSelectCountry }: RadarGlobe3DProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
-  const [size, setSize] = useState({ w: 600, h: 600 });
+  const [size, setSize] = useState({ w: 0, h: 0 });
   const [hovered, setHovered] = useState<string | null>(null);
   const palette = useMemo(() => readRadarPalette(), []);
 
@@ -50,10 +50,9 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
 
   useEffect(() => {
     const el = wrapRef.current; if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.max(280, Math.floor(entry!.contentRect.width));
-      setSize({ w, h: Math.min(w, 680) });
-    });
+    const apply = (width: number) => { const w = Math.max(240, Math.floor(width)); setSize({ w, h: Math.min(w, 680) }); };
+    apply(el.clientWidth);
+    const ro = new ResizeObserver(([entry]) => apply(entry!.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -94,8 +93,8 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
   };
 
   return (
-    <div ref={wrapRef} className="relative w-full" style={{ height: size.h }}>
-      <Globe
+    <div ref={wrapRef} className="relative w-full min-w-0 overflow-hidden" style={{ height: size.h || undefined, aspectRatio: size.h ? undefined : "1 / 1" }}>
+      {size.w ? <Globe
         ref={globeRef}
         width={size.w}
         height={size.h}
@@ -138,7 +137,7 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
         }}
         onPointClick={(p: object) => onSelectCountry((p as GlobePoint).iso2)}
         arcsData={[]}
-      />
+      /> : null}
     </div>
   );
 }

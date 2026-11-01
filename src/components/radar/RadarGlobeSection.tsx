@@ -110,7 +110,7 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
       ) : null}
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative">
+        <div className="relative min-w-0">
           {/* Status line */}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[.14em] text-radar-muted">
             <span className="inline-flex items-center gap-1.5"><Globe2 size={12} />{demo ? "MODO DEMONSTRAÇÃO" : running.length ? `COLETANDO AGORA (${running.length})` : "EM REPOUSO"} · {shown.length} PONTO(S)</span>
@@ -160,7 +160,7 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
           <Legend />
         </div>
 
-        <div>
+        <div className="min-w-0">
           {selectedIso ? (
             <RadarCountryPanel iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} />
           ) : (
