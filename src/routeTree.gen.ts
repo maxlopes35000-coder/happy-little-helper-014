@@ -74,6 +74,7 @@ import { Route as ApiIntegrationsMediaCommandRouteImport } from './routes/api/in
 import { Route as ApiIntegrationsMediaGuardrailsRouteImport } from './routes/api/integrations/media-guardrails'
 import { Route as ApiIntegrationsReadinessRouteImport } from './routes/api/integrations/readiness'
 import { Route as ApiIntegrationsRefreshRouteImport } from './routes/api/integrations/refresh'
+import { Route as ApiNinjaAiChatRouteImport } from './routes/api/ninja-ai/chat'
 import { Route as ApiOfferMiningSearchRouteImport } from './routes/api/offer-mining/search'
 import { Route as ApiOrganicPublicationQueueRouteImport } from './routes/api/organic-publication/queue'
 import { Route as ApiOrganicPublicationStatusRouteImport } from './routes/api/organic-publication/status'
@@ -418,6 +419,11 @@ const ApiIntegrationsRefreshRoute = ApiIntegrationsRefreshRouteImport.update({
   path: '/api/integrations/refresh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNinjaAiChatRoute = ApiNinjaAiChatRouteImport.update({
+  id: '/api/ninja-ai/chat',
+  path: '/api/ninja-ai/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOfferMiningSearchRoute = ApiOfferMiningSearchRouteImport.update({
   id: '/api/offer-mining/search',
   path: '/api/offer-mining/search',
@@ -551,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -629,6 +636,7 @@ export interface FileRoutesByTo {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -709,6 +717,7 @@ export interface FileRoutesById {
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
+  '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -789,6 +798,7 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/ninja-ai/chat'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -867,6 +877,7 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/ninja-ai/chat'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -946,6 +957,7 @@ export interface FileRouteTypes {
     | '/api/integrations/media-guardrails'
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
+    | '/api/ninja-ai/chat'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -1023,6 +1035,7 @@ export interface RootRouteChildren {
   ApiIntegrationsMediaGuardrailsRoute: typeof ApiIntegrationsMediaGuardrailsRoute
   ApiIntegrationsReadinessRoute: typeof ApiIntegrationsReadinessRoute
   ApiIntegrationsRefreshRoute: typeof ApiIntegrationsRefreshRoute
+  ApiNinjaAiChatRoute: typeof ApiNinjaAiChatRoute
   ApiOfferMiningSearchRoute: typeof ApiOfferMiningSearchRoute
   ApiOrganicPublicationQueueRoute: typeof ApiOrganicPublicationQueueRoute
   ApiOrganicPublicationStatusRoute: typeof ApiOrganicPublicationStatusRoute
@@ -1494,6 +1507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsRefreshRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ninja-ai/chat': {
+      id: '/api/ninja-ai/chat'
+      path: '/api/ninja-ai/chat'
+      fullPath: '/api/ninja-ai/chat'
+      preLoaderRoute: typeof ApiNinjaAiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/offer-mining/search': {
       id: '/api/offer-mining/search'
       path: '/api/offer-mining/search'
@@ -1660,6 +1680,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsMediaGuardrailsRoute: ApiIntegrationsMediaGuardrailsRoute,
   ApiIntegrationsReadinessRoute: ApiIntegrationsReadinessRoute,
   ApiIntegrationsRefreshRoute: ApiIntegrationsRefreshRoute,
+  ApiNinjaAiChatRoute: ApiNinjaAiChatRoute,
   ApiOfferMiningSearchRoute: ApiOfferMiningSearchRoute,
   ApiOrganicPublicationQueueRoute: ApiOrganicPublicationQueueRoute,
   ApiOrganicPublicationStatusRoute: ApiOrganicPublicationStatusRoute,
