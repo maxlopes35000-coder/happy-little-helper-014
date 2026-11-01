@@ -40,6 +40,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "conversa", label: "Conversa", to: "/conversa-ia" },
     { id: "diagnosticos", label: "Diagnósticos", to: "/diagnostico-ia" },
     { id: "recomendacoes", label: "Recomendações", to: "/recomendacoes-ia" },
+    { id: "controle", label: "Sala de controle", to: "/intelligence" },
   ] },
   { id: "radar", label: "Radar de Mercado", group: "Radar de Mercado", status: "live", to: "/radar", description: "Mercados, oportunidades e descoberta de demanda.", tabs: [
     { id: "globo", label: "Globo de mercados", to: "/radar" },

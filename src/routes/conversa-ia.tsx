@@ -183,7 +183,7 @@ function ConversationPage() {
               <Link to="/intelligence" className="rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-300 hover:border-red-400/30">Sala de controle</Link>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <button type="button" disabled={wipe.isPending || !history.data?.messages.length} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-300 hover:border-red-400/30 disabled:opacity-40"><Trash2 size={13} /> Apagar conversa</button>
+                  <button type="button" disabled={wipe.isPending} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-slate-300 hover:border-red-400/30 disabled:opacity-40"><Trash2 size={13} /> Apagar conversa</button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
