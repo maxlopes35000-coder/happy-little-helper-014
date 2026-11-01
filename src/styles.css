@@ -40,6 +40,16 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-radar-bg: var(--radar-bg);
+  --color-radar-surface: var(--radar-surface);
+  --color-radar-line: var(--radar-line);
+  --color-radar-silver: var(--radar-silver);
+  --color-radar-silver-bright: var(--radar-silver-bright);
+  --color-radar-muted: var(--radar-muted);
+  --color-radar-attention: var(--radar-attention);
+  --color-radar-positive: var(--radar-positive);
+  --color-radar-info: var(--radar-info);
+  --color-radar-danger: var(--radar-danger);
 }
 
 :root,
@@ -72,6 +82,17 @@
   --sidebar-accent-foreground: oklch(0.97 0.01 20);
   --sidebar-border: oklch(0.3 0.02 20 / 70%);
   --sidebar-ring: oklch(0.63 0.22 25);
+  /* Radar de Mercado: preto carbono + prata; vermelho só para perigo */
+  --radar-bg: #050507;
+  --radar-surface: #0B0C10;
+  --radar-line: rgba(201, 206, 214, 0.14);
+  --radar-silver: #C9CED6;
+  --radar-silver-bright: #F2F5FA;
+  --radar-muted: #8C929C;
+  --radar-attention: #FF9F1C;
+  --radar-positive: #2FBF71;
+  --radar-info: #7AA2F7;
+  --radar-danger: #FF4D4D;
 }
 
 @layer base {
@@ -274,3 +295,15 @@
 @keyframes ninja-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 @keyframes ninja-pulse { 0%,100% { opacity:.45; transform:scale(.82); } 50% { opacity:1; transform:scale(1.12); } }
 @keyframes ninja-scan { to { transform:translateY(100%); } }
+
+
+/* Radar de Mercado — cantos cortados em diagonal e varredura (só durante coleta real) */
+.radar-cut { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.radar-cut-sm { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.radar-sweep { position:absolute; inset:0; border-radius:9999px; pointer-events:none;
+  background: conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, var(--radar-silver) 22%, transparent) 40deg, transparent 70deg);
+  animation: radar-sweep-spin 3.2s linear infinite; mask-image: radial-gradient(circle, black 55%, transparent 72%); }
+@keyframes radar-sweep-spin { to { transform: rotate(360deg); } }
+.radar-watermark { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
+  font-family:"JetBrains Mono", ui-monospace, monospace; font-size:clamp(1.4rem, 5vw, 3.2rem); letter-spacing:.3em; font-weight:700;
+  color: color-mix(in oklab, var(--radar-attention) 28%, transparent); transform: rotate(-18deg); }
