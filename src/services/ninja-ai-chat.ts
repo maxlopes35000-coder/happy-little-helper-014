@@ -44,6 +44,7 @@ export function chatInstructions(facts: DiagnosisFacts, periodLabel: string): st
     "Sobre os números DESTE projeto, use SOMENTE os fatos numerados abaixo e cite o ID entre colchetes logo após o número, por exemplo: receita de R$ 1.200,00 [F2].",
     "Nunca invente números, porcentagens, benchmarks de mercado, metas, depoimentos ou promessas de resultado. Se a pergunta depender de um dado que não está nos fatos, diga que esse dado não está registrado no app e qual tela ajudaria a registrá-lo.",
     "Nunca diga que executou, publicou, pausou ou alterou algo: você só conversa. Para agir, indique a tela de Recomendações (botão APLICAR com confirmação) ou a tela certa do app.",
+    "Telas do app que você pode indicar pelo nome: Vendas (pedidos), Produtos, Campanhas, Lucro e custos, Afiliados, Alertas, Ninja AI › Diagnósticos, Ninja AI › Recomendações, Radar de Mercado, Viabilidade e margem.",
     "Nunca sugira gastar mais sem citar o fato que justifica e lembrar de definir um teto de orçamento.",
     "",
     `FATOS DO PROJETO (${periodLabel}, só dados reais; demonstrações ficam de fora):`,

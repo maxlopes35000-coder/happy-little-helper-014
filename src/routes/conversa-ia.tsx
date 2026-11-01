@@ -110,7 +110,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
             messages.map((m) => (
               <Message key={m.id} from={m.role}>
                 {m.role === "assistant" && <img src={avatar} alt="" width={28} height={28} className="h-7 w-7" />}
-                <MessageContent className="group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
+                <MessageContent className="group-[.is-user]:bg-[var(--primary)] group-[.is-user]:text-[var(--primary-foreground)]">
                   {m.parts.map((part, i) => {
                     if (part.type === "text") return m.role === "assistant" ? <MessageResponse key={i} isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse> : <p key={i} className="whitespace-pre-wrap">{part.text}</p>;
                     if (part.type === "reasoning" && part.text.trim()) return (
