@@ -31,7 +31,28 @@ export type DateRow = {
   natural_key: string;
 };
 
-export type CollectorOutput = { signals: SignalRow[]; dates: DateRow[]; quotaUsed: number; partialErrors: string[]; calls: number };
+export type CollectorOutput = {
+  signals: SignalRow[]; dates: DateRow[]; quotaUsed: number; partialErrors: string[]; calls: number;
+  /** Position to continue from on the next step, or null when the whole cycle is done. */
+  nextOffset: number | null;
+};
+
+/** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
+export type Step = { offset: number; size: number };
+export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 6, banco_mundial: 2, wikimedia_interesse: 4, youtube_populares: 10 };
+
+const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
+
+/** Runs tasks[offset, offset+size) in order; returns where to continue. */
+async function runSlice<T>(tasks: T[], step: Step, run: (task: T, indexInSlice: number) => Promise<boolean | void>): Promise<number | null> {
+  const end = Math.min(tasks.length, step.offset + step.size);
+  for (let i = step.offset; i < end; i++) {
+    const stop = await run(tasks[i]!, i - step.offset);
+    if (stop === true) return null;
+  }
+  return end >= tasks.length ? null : end;
+}
 
 /** Returns parsed JSON, or null for "no content / not found" (204/404). Throws RadarFetchError otherwise. */
 export type FetchJson = (url: string, init?: { headers?: Record<string, string> }) => Promise<unknown | null>;
@@ -75,21 +96,24 @@ export function parseNagerHolidays(json: unknown, collectedAt: string, valid: Se
   return out;
 }
 
-export async function collectNager(ctx: CollectorContext): Promise<CollectorOutput> {
+export function nagerTasks(now: Date): string[] {
+  const year = now.getUTCFullYear();
+  const years = now.getUTCMonth() >= 9 ? [year, year + 1] : [year];
+  const urls = ["https://date.nager.at/api/v3/NextPublicHolidaysWorldwide"];
+  for (const cc of PRIORITY_COUNTRIES.slice(0, 15)) for (const y of years) urls.push(`https://date.nager.at/api/v3/PublicHolidays/${y}/${cc}`);
+  return urls;
+}
+
+export async function collectNager(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
   const collectedAt = ctx.now.toISOString();
-  const out: CollectorOutput = { signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0 };
-  const year = ctx.now.getUTCFullYear();
-  const years = ctx.now.getUTCMonth() >= 9 ? [year, year + 1] : [year];
+  const out = emptyOutput();
   const seen = new Set<string>();
-  const push = (rows: DateRow[]) => { for (const r of rows) if (!seen.has(r.natural_key)) { seen.add(r.natural_key); out.dates.push(r); } };
-  try { out.calls++; push(parseNagerHolidays(await ctx.fetchJson("https://date.nager.at/api/v3/NextPublicHolidaysWorldwide"), collectedAt, ctx.validCountries)); }
-  catch (e) { out.partialErrors.push(errorText("feriados do mundo (próximos 7 dias)", e)); }
-  for (const cc of PRIORITY_COUNTRIES.slice(0, 15)) {
-    for (const y of years) {
-      try { out.calls++; push(parseNagerHolidays(await ctx.fetchJson(`https://date.nager.at/api/v3/PublicHolidays/${y}/${cc}`), collectedAt, ctx.validCountries)); }
-      catch (e) { out.partialErrors.push(errorText(`feriados ${cc} ${y}`, e)); }
-    }
-  }
+  out.nextOffset = await runSlice(nagerTasks(ctx.now), step, async (url) => {
+    try {
+      out.calls++;
+      for (const r of parseNagerHolidays(await ctx.fetchJson(url), collectedAt, ctx.validCountries)) if (!seen.has(r.natural_key)) { seen.add(r.natural_key); out.dates.push(r); }
+    } catch (e) { out.partialErrors.push(errorText(`feriados (${url.split("/v3/")[1]})`, e)); }
+  });
   return out;
 }
 
@@ -119,13 +143,13 @@ export function parseWorldBank(json: unknown, indicator: (typeof WORLD_BANK_INDI
   return out;
 }
 
-export async function collectWorldBank(ctx: CollectorContext): Promise<CollectorOutput> {
+export async function collectWorldBank(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
   const collectedAt = ctx.now.toISOString();
-  const out: CollectorOutput = { signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0 };
-  for (const ind of WORLD_BANK_INDICATORS) {
+  const out = emptyOutput();
+  out.nextOffset = await runSlice([...WORLD_BANK_INDICATORS], step, async (ind) => {
     try { out.calls++; out.signals.push(...parseWorldBank(await ctx.fetchJson(`https://api.worldbank.org/v2/country/all/indicator/${ind.id}?format=json&mrnev=1&per_page=400`), ind, collectedAt, ctx.validCountries)); }
     catch (e) { out.partialErrors.push(errorText(`Banco Mundial ${ind.id}`, e)); }
-  }
+  });
   return out;
 }
 
@@ -156,20 +180,19 @@ export function parseWikimediaTopPerCountry(json: unknown, country: string, day:
   return out;
 }
 
-export async function collectWikimedia(ctx: CollectorContext): Promise<CollectorOutput> {
+export async function collectWikimedia(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
   const collectedAt = ctx.now.toISOString();
-  const out: CollectorOutput = { signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0 };
-  const d = new Date(ctx.now.getTime() - 2 * 86_400_000);
-  const day = d.toISOString().slice(0, 10);
+  const out = emptyOutput();
+  const day = new Date(ctx.now.getTime() - 2 * 86_400_000).toISOString().slice(0, 10);
   const [y, m, dd] = day.split("-");
-  for (const [index, cc] of PRIORITY_COUNTRIES.entries()) {
-    if (index) await pause(ctx, 400);
+  out.nextOffset = await runSlice([...PRIORITY_COUNTRIES], step, async (cc, i) => {
+    if (i) await pause(ctx, 700);
     try {
       out.calls++;
       const json = await ctx.fetchJson(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/${cc}/all-access/${y}/${m}/${dd}`, { headers: { "User-Agent": WIKIMEDIA_USER_AGENT, "Api-User-Agent": WIKIMEDIA_USER_AGENT } });
       out.signals.push(...parseWikimediaTopPerCountry(json, cc, day, collectedAt));
     } catch (e) { out.partialErrors.push(errorText(`Wikimedia ${cc}`, e)); }
-  }
+  });
   return out;
 }
 
@@ -191,13 +214,13 @@ export function parseYouTubePopular(json: unknown, country: string, collectedAt:
 
 export const YOUTUBE_COUNTRIES = ["BR", "PT", "US", "MX", "ES", "AR", "CO", "GB", "FR", "DE"] as const;
 
-export async function collectYouTube(ctx: CollectorContext, quotaLeft: number | null): Promise<CollectorOutput> {
+export async function collectYouTube(ctx: CollectorContext, quotaLeft: number | null, step: Step = FULL_RUN): Promise<CollectorOutput> {
   const collectedAt = ctx.now.toISOString();
-  const out: CollectorOutput = { signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0 };
+  const out = emptyOutput();
   const key = ctx.env("YOUTUBE_API_KEY");
   if (!key) { out.partialErrors.push("Falta a credencial YOUTUBE_API_KEY."); return out; }
-  for (const cc of YOUTUBE_COUNTRIES) {
-    if (quotaLeft != null && out.quotaUsed + 1 > quotaLeft) { out.partialErrors.push("Cota do dia atingida; o restante fica para amanhã."); break; }
+  out.nextOffset = await runSlice([...YOUTUBE_COUNTRIES], step, async (cc) => {
+    if (quotaLeft != null && out.quotaUsed + 1 > quotaLeft) { out.partialErrors.push("Cota do dia atingida; o restante fica para amanhã."); return true; }
     try {
       out.calls++;
       out.quotaUsed += 1; // videos.list costs 1 unit (YouTube quota table)
@@ -205,9 +228,9 @@ export async function collectYouTube(ctx: CollectorContext, quotaLeft: number | 
       out.signals.push(...parseYouTubePopular(json, cc, collectedAt));
     } catch (e) {
       out.partialErrors.push(errorText(`YouTube ${cc}`, e));
-      if (e instanceof RadarFetchError && (e.reason === "quotaExceeded" || e.reason === "keyInvalid" || e.status === 400 || e.status === 403)) break;
+      if (e instanceof RadarFetchError && (e.reason === "quotaExceeded" || e.reason === "keyInvalid" || e.status === 400 || e.status === 403)) return true;
     }
-  }
+  });
   return out;
 }
 
@@ -226,9 +249,9 @@ export function redactSecrets(message: string): string {
     .slice(0, 500);
 }
 
-export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: number | null) => Promise<CollectorOutput>> = {
-  nager_feriados: (ctx) => collectNager(ctx),
-  banco_mundial: (ctx) => collectWorldBank(ctx),
-  wikimedia_interesse: (ctx) => collectWikimedia(ctx),
-  youtube_populares: (ctx, q) => collectYouTube(ctx, q),
+export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: number | null, step: Step) => Promise<CollectorOutput>> = {
+  nager_feriados: (ctx, _q, step) => collectNager(ctx, step),
+  banco_mundial: (ctx, _q, step) => collectWorldBank(ctx, step),
+  wikimedia_interesse: (ctx, _q, step) => collectWikimedia(ctx, step),
+  youtube_populares: (ctx, q, step) => collectYouTube(ctx, q, step),
 };
