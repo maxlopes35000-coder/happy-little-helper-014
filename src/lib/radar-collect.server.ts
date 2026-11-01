@@ -3,7 +3,7 @@
  * writes one radar_collections row per run, upserts by natural_key (idempotent) and updates the source state.
  * Never logs or stores secret values.
  */
-import { COLLECTORS, RadarFetchError, redactSecrets, type CollectorOutput, type FetchJson } from "@/services/radar/collectors";
+import { COLLECTORS, FULL_RUN, RadarFetchError, STEP_SIZE, redactSecrets, type CollectorOutput, type FetchJson } from "@/services/radar/collectors";
 import { missingCredentials, type RadarSource } from "@/services/radar/sources";
 
 const TIMEOUT_MS = 12_000;
@@ -41,6 +41,10 @@ export type CollectSummary = { slug: string; status: "sucesso" | "parcial" | "er
 
 const addMinutes = (d: Date, m: number) => new Date(d.getTime() + m * 60_000).toISOString();
 
+/**
+ * Scheduled runs do one short step (the scheduler cancels long calls) and continue on the next tick until the cycle ends.
+ * Manual runs ("Coletar agora") do the whole cycle at once.
+ */
 export async function collectRadarSource(slug: string, opts: { trigger: "agendada" | "manual"; requestedBy?: string | null; fetchJson?: FetchJson; now?: Date } = { trigger: "agendada" }): Promise<CollectSummary> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
   const now = opts.now ?? new Date();
@@ -79,7 +83,10 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
   try {
     const { data: countries, error: cErr } = await db.from("radar_countries").select("iso2");
     if (cErr) throw cErr;
-    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2)), env: (n) => process.env[n] }, quotaLeft);
+    const cursor = (source as unknown as { cursor?: number }).cursor ?? 0;
+    const step = opts.trigger === "manual" ? FULL_RUN : { offset: cursor, size: STEP_SIZE[slug] ?? 4 };
+    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n] }, quotaLeft, step);
+    const cycleDone = output.nextOffset == null;
 
     let rows = 0;
     for (let i = 0; i < output.signals.length; i += CHUNK) {
@@ -101,11 +108,14 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const keyError = errors.some((m) => /keyInvalid|HTTP 400 em www\.googleapis|HTTP 403 em www\.googleapis/i.test(m)) && !quotaError;
     const finished = new Date().toISOString();
     await db.from("radar_collections").update({ status, finished_at: finished, rows_written: rows, quota_used: output.quotaUsed, error: errors.length ? errors.slice(0, 5).join(" | ").slice(0, 500) : null }).eq("id", run.id);
+    const hadOkBefore = Boolean(src.last_ok_at);
     await db.from("radar_sources").update({
-      state: quotaError ? "cota_esgotada" : keyError ? "expirada" : rows > 0 ? "conectada" : "erro",
+      state: quotaError ? "cota_esgotada" : keyError ? "expirada" : rows > 0 || (hadOkBefore && !errors.length) ? "conectada" : "erro",
       last_ok_at: rows > 0 ? finished : src.last_ok_at,
       last_error: errors.length ? errors[0]!.slice(0, 300) : null,
-      next_run_at: addMinutes(now, rows > 0 ? cadence : Math.min(cadence, 60)),
+      cursor: cycleDone ? 0 : output.nextOffset!,
+      // Mid-cycle: continue on the next tick. Cycle done: wait the source cadence.
+      next_run_at: cycleDone ? addMinutes(now, rows > 0 || hadOkBefore ? cadence : Math.min(cadence, 60)) : now.toISOString(),
       quota_day: today, quota_used_today: usedToday + output.quotaUsed, updated_at: finished,
     }).eq("id", src.id);
     return { slug, status, rows, message: status === "sucesso" ? `${rows} linha(s) gravadas.` : errors[0] ?? "Sem dados.", collectionId: run.id };
@@ -118,14 +128,19 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
   }
 }
 
-/** Runs the sources that are due (oldest first). Small batches keep each scheduled call short. */
-export async function collectDueRadarSources(max = 2): Promise<CollectSummary[]> {
+/** Runs due sources one step at a time (oldest first) within a small time budget, so each scheduled call stays short. */
+export async function collectDueRadarSources(opts: { budgetMs?: number; maxSteps?: number } = {}): Promise<CollectSummary[]> {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const started = Date.now();
+  const budget = opts.budgetMs ?? 2500;
   const nowIso = new Date().toISOString();
   const { data, error } = await db.from("radar_sources").select("slug,next_run_at").eq("collector_status", "pronto")
-    .or(`next_run_at.is.null,next_run_at.lte.${nowIso}`).order("next_run_at", { ascending: true, nullsFirst: true }).limit(max);
+    .or(`next_run_at.is.null,next_run_at.lte.${nowIso}`).order("next_run_at", { ascending: true, nullsFirst: true }).limit(opts.maxSteps ?? 3);
   if (error) throw error;
   const out: CollectSummary[] = [];
-  for (const row of data ?? []) out.push(await collectRadarSource(row.slug, { trigger: "agendada" }));
+  for (const row of data ?? []) {
+    if (out.length && Date.now() - started > budget) break;
+    out.push(await collectRadarSource(row.slug, { trigger: "agendada" }));
+  }
   return out;
 }
