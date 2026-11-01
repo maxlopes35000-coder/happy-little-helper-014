@@ -10,6 +10,8 @@ export type ShellPreferences = {
   sound: boolean;
   periodDays: PeriodDays;
   compare: boolean;
+  /** Radar Demonstration Mode: fictitious points with a DEMONSTRAÇÃO watermark, never mixed with real data. */
+  radarDemo: boolean;
 };
 
 export const DEFAULT_SHELL_PREFERENCES: ShellPreferences = {
@@ -18,6 +20,7 @@ export const DEFAULT_SHELL_PREFERENCES: ShellPreferences = {
   sound: false,
   periodDays: 30,
   compare: true,
+  radarDemo: false,
 };
 
 const STORAGE_KEY = "ninja:shell-preferences:v1";
@@ -32,6 +35,8 @@ export function parseShellPreferences(raw: unknown): ShellPreferences {
     sound: value.sound === true,
     periodDays: value.periodDays === 7 || value.periodDays === 90 || value.periodDays === 30 ? value.periodDays : d.periodDays,
     compare: typeof value.compare === "boolean" ? value.compare : d.compare,
+    // Demo is opt-in: anything other than an explicit `true` keeps real data.
+    radarDemo: value.radarDemo === true,
   };
 }
 
