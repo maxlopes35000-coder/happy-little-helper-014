@@ -19,6 +19,7 @@ import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
+import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CommerceRouteImport } from './routes/commerce'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
@@ -130,6 +131,11 @@ const AutomationRoute = AutomationRouteImport.update({
 const CampaignsRoute = CampaignsRouteImport.update({
   id: '/campaigns',
   path: '/campaigns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CapacidadesRoute = CapacidadesRouteImport.update({
+  id: '/capacidades',
+  path: '/capacidades',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommerceRoute = CommerceRouteImport.update({
@@ -472,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
+  '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
@@ -546,6 +553,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
+  '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
@@ -622,6 +630,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
+  '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
@@ -698,6 +707,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/automation'
     | '/campaigns'
+    | '/capacidades'
     | '/commerce'
     | '/core'
     | '/creator'
@@ -772,6 +782,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/automation'
     | '/campaigns'
+    | '/capacidades'
     | '/commerce'
     | '/core'
     | '/creator'
@@ -847,6 +858,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/automation'
     | '/campaigns'
+    | '/capacidades'
     | '/commerce'
     | '/core'
     | '/creator'
@@ -923,6 +935,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   AutomationRoute: typeof AutomationRoute
   CampaignsRoute: typeof CampaignsRoute
+  CapacidadesRoute: typeof CapacidadesRoute
   CommerceRoute: typeof CommerceRoute
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
@@ -1055,6 +1068,13 @@ declare module '@tanstack/react-router' {
       path: '/campaigns'
       fullPath: '/campaigns'
       preLoaderRoute: typeof CampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capacidades': {
+      id: '/capacidades'
+      path: '/capacidades'
+      fullPath: '/capacidades'
+      preLoaderRoute: typeof CapacidadesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/commerce': {
@@ -1527,6 +1547,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   AutomationRoute: AutomationRoute,
   CampaignsRoute: CampaignsRoute,
+  CapacidadesRoute: CapacidadesRoute,
   CommerceRoute: CommerceRoute,
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,

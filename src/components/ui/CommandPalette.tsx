@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
-import { commands } from "../../lib/command-palette";
+import { commands, type Command } from "../../lib/command-palette";
+import { searchCapabilities, STATE_LABEL } from "../../services/capability-registry";
 import { ptBR } from "@/i18n/pt-BR";
 import { uxFeedback } from "@/components/ui/ux-feedback";
 
@@ -13,14 +14,19 @@ export function CommandPalette() {
 
   const list = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return commands.filter((command) =>
+    const nav = commands.filter((command) =>
       !normalized ||
       command.label.toLowerCase().includes(normalized) ||
       command.group.toLowerCase().includes(normalized)
     );
+    if (!normalized) return nav;
+    const found: Command[] = searchCapabilities(query, undefined, 5).map(({ capability: c }) => ({
+      id: `capability:${c.id}`, label: c.name, group: `Função · ${STATE_LABEL[c.state]}`, to: "/capacidades", search: { c: c.id },
+    }));
+    return [...nav, ...found];
   }, [query]);
 
-  const execute = useCallback(async (command: (typeof commands)[number]) => {
+  const execute = useCallback(async (command: Command) => {
     setOpen(false);
     setQuery("");
     if (command.action === "refresh") { uxFeedback.info("Atualizando a tela."); window.location.reload(); return; }
@@ -35,7 +41,7 @@ export function CommandPalette() {
       window.setTimeout(() => document.querySelector("[aria-label=\"Personalização da Visão Geral\"]")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
       return;
     }
-    if (command.to) await navigate({ to: command.to as never });
+    if (command.to) await navigate({ to: command.to as never, search: (command.search ?? undefined) as never });
   }, [navigate]);
 
   useEffect(() => {
