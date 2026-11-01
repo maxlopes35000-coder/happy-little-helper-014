@@ -5,18 +5,12 @@ import type { MarketOpportunity } from "../../services/ninja-market-opportunity"
 import { PUBLIC_MARKET_SNAPSHOT, rankMarketOpportunities } from "../../services/ninja-market-opportunity";
 import type { GeoDemandPoint } from "../../services/global-intelligence/geo-demand-index";
 import { SOURCE_LABEL, type MarketSource } from "../../services/global-intelligence/types";
+import { CENTROIDS, HEAT_LABEL, countUnplaced, countryName, filterGlobeCountries, sourcesIn, toGlobeCountries } from "../../services/radar-globe";
+import type { HeatBand } from "../../services/radar-overview";
 
 /** geoDemand comes precomputed from geo_demand_index (scheduled engine) — the globe never recalculates it. */
 type Props = { opportunities?: MarketOpportunity[]; geoDemand?: GeoDemandPoint[] };
 type Vec3 = [number, number, number];
-
-const CENTROIDS: Record<string, [number, number]> = {
-  BR: [-10, -52], PT: [39.5, -8], US: [38, -97], CA: [56, -106],
-  MX: [23, -102], ES: [40, -4], FR: [46, 2], DE: [51, 10], GB: [55, -3],
-  AR: [-34, -64], CL: [-30, -71], CO: [4, -73], PE: [-10, -76], IT: [42.8, 12.8],
-  NL: [52.1, 5.3], AU: [-25, 134], IN: [22, 79], JP: [36, 138], ZA: [-29, 24],
-  NG: [9, 8], AO: [-12.5, 18.5], MZ: [-18, 35], IE: [53, -8], BE: [50.8, 4.5],
-};
 
 const latLon = (lat: number, lon: number): Vec3 => {
   const p = (lat * Math.PI) / 180, t = (lon * Math.PI) / 180;
@@ -76,8 +70,14 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
   rotationRef.current = rotation;
   zoomRef.current = zoom;
   const ranked = useMemo(() => rankMarketOpportunities(opportunities), [opportunities]);
-  const geoPoints = useMemo(() => geoDemand.filter((g) => CENTROIDS[g.countryCode]), [geoDemand]);
-  const evidence = useMemo(() => opportunities.reduce((s, x) => { s[x.evidenceStatus] += 1; return s; }, { observed: geoPoints.length, estimated: 0, demo: 0 }), [opportunities, geoPoints.length]);
+  const [bandFilter, setBandFilter] = useState<HeatBand | "todas">("todas");
+  const [sourceFilter, setSourceFilter] = useState<string>("todas");
+  const allCountries = useMemo(() => toGlobeCountries(geoDemand), [geoDemand]);
+  const sources = useMemo(() => sourcesIn(allCountries), [allCountries]);
+  const shownCountries = useMemo(() => filterGlobeCountries(allCountries, { band: bandFilter, source: sourceFilter }), [allCountries, bandFilter, sourceFilter]);
+  const geoPoints = useMemo(() => shownCountries.filter((g) => g.placed), [shownCountries]);
+  const unplaced = countUnplaced(allCountries);
+  const evidence = useMemo(() => opportunities.reduce((s, x) => { s[x.evidenceStatus] += 1; return s; }, { observed: allCountries.length, estimated: 0, demo: 0 }), [opportunities, allCountries.length]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     draggingRef.current = true;
@@ -156,13 +156,13 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
     return () => { cancelAnimationFrame(frame); ro.disconnect(); gl.deleteBuffer(lineBuffer); gl.deleteBuffer(markerBuffer); gl.deleteProgram(p); };
   }, [ranked, geoPoints]);
 
-  const totalSignals = ranked.length + geoPoints.length;
+  const totalSignals = ranked.length + allCountries.length;
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-red-400/20 bg-[#0A0505] p-5" aria-label="NINJA Market Radar">
       <div className="flex items-center justify-between gap-4">
         <div><p className="text-[10px] tracking-[.22em] text-red-300">NINJA MARKET RADAR</p><h2 className="mt-1 text-xl font-semibold text-white">Globo de inteligência global</h2><p className="mt-1 text-xs text-slate-500">{webgl ? "WebGL 3D • intensidade pré-calculada pelo motor" : "WebGL indisponível • fallback seguro"}</p></div>
-        <div className="flex items-center gap-2 text-[10px] text-slate-500"><span className="h-2 w-2 rounded-full bg-red-400" />{totalSignals} {geoPoints.length ? "países com demanda" : "sinais"}<Globe2 className="ml-2 text-red-300" /></div>
+        <div className="flex items-center gap-2 text-[10px] text-slate-500"><span className="h-2 w-2 rounded-full bg-red-400" />{totalSignals} {allCountries.length ? "países com demanda" : "sinais"}<Globe2 className="ml-2 text-red-300" /></div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-[10px]"><span className="rounded-full border border-emerald-400/20 px-2 py-1 text-emerald-300">OBSERVED {evidence.observed}</span><span className="rounded-full border border-amber-400/20 px-2 py-1 text-amber-300">ESTIMATED {evidence.estimated}</span><span className="rounded-full border border-white/10 px-2 py-1 text-slate-400">DEMO {evidence.demo}</span></div>
       <div className="relative mx-auto mt-5 aspect-square max-w-[620px]"><canvas
@@ -182,25 +182,49 @@ export function MarketGlobe({ opportunities = PUBLIC_MARKET_SNAPSHOT, geoDemand 
           <button type="button" aria-label="Resetar globo" onClick={() => { setRotation(0); setZoom(1); }} className="rounded-lg border border-white/10 bg-black/70 p-2 text-white"><Rotate3D size={16} /></button>
         </div>
         {selectedGeo ? (
-          <div className="absolute left-3 top-3 w-60 rounded-xl border border-red-300/25 bg-black/85 p-4 text-xs text-slate-300 backdrop-blur" role="dialog" aria-label={`Demanda em ${selectedGeo.countryCode}`}>
-            <div className="flex items-center justify-between"><span className="font-mono tracking-[.16em] text-red-300">{selectedGeo.countryCode}</span><button type="button" aria-label="Fechar" onClick={() => setSelectedGeo(null)} className="text-slate-400 hover:text-white"><X size={14} /></button></div>
+          <div className="absolute left-3 top-3 w-60 rounded-xl border border-red-300/25 bg-black/85 p-4 text-xs text-slate-300 backdrop-blur" role="dialog" aria-label={`Demanda em ${countryName(selectedGeo.countryCode)}`}>
+            <div className="flex items-center justify-between"><span className="font-semibold tracking-wide text-red-200">{countryName(selectedGeo.countryCode)} <span className="font-mono text-[10px] text-red-300/70">{selectedGeo.countryCode}</span></span><button type="button" aria-label="Fechar" onClick={() => setSelectedGeo(null)} className="text-slate-400 hover:text-white"><X size={14} /></button></div>
             <p className="mt-2 text-2xl font-semibold text-white">{selectedGeo.intensity.toFixed(0)}<span className="ml-1 text-xs text-slate-500">/100</span></p>
-            <p className="mt-1">{selectedGeo.offers} oferta(s) com sinal neste país</p>
+            <p className="mt-1">{HEAT_LABEL[toGlobeCountries([selectedGeo])[0]!.band]} · {selectedGeo.offers} oferta(s) com sinal neste país</p>
             <p className="mt-1 text-slate-400">Fontes: {selectedGeo.sources.map((s) => SOURCE_LABEL[s as MarketSource] ?? s).join(", ")}</p>
           </div>
         ) : null}
       </div>
-      {geoPoints.length ? (
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Demanda por país">
-          {geoPoints.slice(0, 9).map((g) => (
-            <li key={g.countryCode}>
-              <button type="button" onClick={() => setSelectedGeo(g)} className="w-full rounded-lg border border-white/8 bg-black/30 p-2 text-left text-[11px] text-slate-300 hover:border-red-300/30">
-                <div className="flex justify-between"><span className="font-mono text-red-200">{g.countryCode}</span><span>{g.intensity.toFixed(0)}/100</span></div>
-                <div className="mt-1 h-1 rounded-full bg-white/5"><div className="h-1 rounded-full bg-red-400" style={{ width: `${Math.max(2, g.intensity)}%` }} /></div>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {allCountries.length ? (
+        <div className="mt-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400" role="group" aria-label="Filtros do globo">
+            <label className="flex items-center gap-2">Faixa
+              <select value={bandFilter} onChange={(e) => setBandFilter(e.target.value as HeatBand | "todas")} className="rounded-lg border border-white/10 bg-black/50 px-2 py-1 text-slate-200">
+                <option value="todas">Todas</option>
+                {(Object.keys(HEAT_LABEL) as HeatBand[]).map((b) => <option key={b} value={b}>{HEAT_LABEL[b]}</option>)}
+              </select>
+            </label>
+            {sources.length ? (
+              <label className="flex items-center gap-2">Fonte
+                <select value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)} className="rounded-lg border border-white/10 bg-black/50 px-2 py-1 text-slate-200">
+                  <option value="todas">Todas</option>
+                  {sources.map((src) => <option key={src} value={src}>{SOURCE_LABEL[src as MarketSource] ?? src}</option>)}
+                </select>
+              </label>
+            ) : null}
+            <span className="text-slate-500">{shownCountries.length} de {allCountries.length} países</span>
+            {bandFilter !== "todas" || sourceFilter !== "todas" ? <button type="button" onClick={() => { setBandFilter("todas"); setSourceFilter("todas"); }} className="underline hover:text-white">Limpar filtros</button> : null}
+          </div>
+          {unplaced ? <p className="text-[11px] text-amber-300/80" role="status">{unplaced} país(es) têm índice mas ainda não têm posição no globo; aparecem só na lista abaixo.</p> : null}
+          {shownCountries.length ? (
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Demanda por país (alternativa em lista ao globo 3D)">
+              {shownCountries.map((g) => (
+                <li key={g.countryCode}>
+                  <button type="button" onClick={() => setSelectedGeo(g)} className="w-full rounded-lg border border-white/8 bg-black/30 p-2 text-left text-[11px] text-slate-300 hover:border-red-300/30">
+                    <div className="flex justify-between gap-2"><span><span className="font-mono text-red-200">{g.countryCode}</span> {countryName(g.countryCode)}</span><span>{g.intensity.toFixed(0)}/100</span></div>
+                    <div className="mt-1 h-1 rounded-full bg-white/5"><div className="h-1 rounded-full bg-red-400" style={{ width: `${Math.max(2, g.intensity)}%` }} /></div>
+                    <p className="mt-1 text-[10px] text-slate-500">{HEAT_LABEL[g.band]}{g.placed ? "" : " · sem posição no globo"}</p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-xs text-slate-500" role="status">Nenhum país nesta combinação de filtros.</p>}
+        </div>
       ) : null}
       <div className="mt-4 flex flex-wrap justify-between gap-3 border-t border-white/8 pt-4 text-[10px] text-slate-500"><span>OBSERVED = fonte conectada • ESTIMATED/DEMO = não operacional</span><span>Brilho = índice de demanda pré-calculado por país.</span></div>
       {!totalSignals && <p className="py-8 text-center text-sm text-slate-500" role="status">Dados insuficientes — conecte fontes de mercado para exibir sinais reais.</p>}
