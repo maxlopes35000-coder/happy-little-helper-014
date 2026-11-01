@@ -3171,6 +3171,293 @@ export type Database = {
           },
         ]
       }
+      radar_collections: {
+        Row: {
+          error: string | null
+          finished_at: string | null
+          id: string
+          quota_used: number
+          requested_by: string | null
+          rows_written: number
+          source_id: string
+          started_at: string
+          status: string
+          trigger: string
+        }
+        Insert: {
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          quota_used?: number
+          requested_by?: string | null
+          rows_written?: number
+          source_id: string
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Update: {
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          quota_used?: number
+          requested_by?: string | null
+          rows_written?: number
+          source_id?: string
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_collections_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "radar_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_countries: {
+        Row: {
+          continent: string
+          currencies: string[]
+          iso2: string
+          languages: string[]
+          lat: number
+          lng: number
+          name_pt: string
+          subregion: string | null
+          timezones: string[]
+        }
+        Insert: {
+          continent: string
+          currencies?: string[]
+          iso2: string
+          languages?: string[]
+          lat: number
+          lng: number
+          name_pt: string
+          subregion?: string | null
+          timezones?: string[]
+        }
+        Update: {
+          continent?: string
+          currencies?: string[]
+          iso2?: string
+          languages?: string[]
+          lat?: number
+          lng?: number
+          name_pt?: string
+          subregion?: string | null
+          timezones?: string[]
+        }
+        Relationships: []
+      }
+      radar_dates: {
+        Row: {
+          collected_at: string
+          country_code: string
+          date: string
+          id: string
+          kind: string
+          local_name: string | null
+          name: string
+          natural_key: string
+          source_id: string
+        }
+        Insert: {
+          collected_at: string
+          country_code: string
+          date: string
+          id?: string
+          kind?: string
+          local_name?: string | null
+          name: string
+          natural_key: string
+          source_id: string
+        }
+        Update: {
+          collected_at?: string
+          country_code?: string
+          date?: string
+          id?: string
+          kind?: string
+          local_name?: string | null
+          name?: string
+          natural_key?: string
+          source_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_dates_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "radar_countries"
+            referencedColumns: ["iso2"]
+          },
+          {
+            foreignKeyName: "radar_dates_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "radar_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_signals: {
+        Row: {
+          category: string | null
+          collected_at: string
+          confidence: string
+          country_code: string | null
+          entered_at: string
+          id: string
+          methodology: string
+          natural_key: string
+          signal_type: string
+          source_id: string
+          source_type: string
+          source_url: string | null
+          term: string
+          trend: string | null
+          unit: string | null
+          updated_at: string
+          value: number | null
+          window_label: string | null
+        }
+        Insert: {
+          category?: string | null
+          collected_at: string
+          confidence?: string
+          country_code?: string | null
+          entered_at?: string
+          id?: string
+          methodology: string
+          natural_key: string
+          signal_type: string
+          source_id: string
+          source_type?: string
+          source_url?: string | null
+          term: string
+          trend?: string | null
+          unit?: string | null
+          updated_at?: string
+          value?: number | null
+          window_label?: string | null
+        }
+        Update: {
+          category?: string | null
+          collected_at?: string
+          confidence?: string
+          country_code?: string | null
+          entered_at?: string
+          id?: string
+          methodology?: string
+          natural_key?: string
+          signal_type?: string
+          source_id?: string
+          source_type?: string
+          source_url?: string | null
+          term?: string
+          trend?: string | null
+          unit?: string | null
+          updated_at?: string
+          value?: number | null
+          window_label?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_signals_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "radar_countries"
+            referencedColumns: ["iso2"]
+          },
+          {
+            foreignKeyName: "radar_signals_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "radar_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_sources: {
+        Row: {
+          cadence_minutes: number | null
+          collector_status: string
+          coverage: string
+          credential_env: string[]
+          daily_quota: number | null
+          delivers: string
+          doc_confirmed: boolean
+          doc_url: string | null
+          id: string
+          kind: string
+          last_error: string | null
+          last_ok_at: string | null
+          name: string
+          next_run_at: string | null
+          quota_day: string | null
+          quota_unit: string | null
+          quota_used_today: number
+          site_url: string | null
+          slug: string
+          sort_order: number
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          cadence_minutes?: number | null
+          collector_status?: string
+          coverage: string
+          credential_env?: string[]
+          daily_quota?: number | null
+          delivers: string
+          doc_confirmed?: boolean
+          doc_url?: string | null
+          id?: string
+          kind: string
+          last_error?: string | null
+          last_ok_at?: string | null
+          name: string
+          next_run_at?: string | null
+          quota_day?: string | null
+          quota_unit?: string | null
+          quota_used_today?: number
+          site_url?: string | null
+          slug: string
+          sort_order?: number
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          cadence_minutes?: number | null
+          collector_status?: string
+          coverage?: string
+          credential_env?: string[]
+          daily_quota?: number | null
+          delivers?: string
+          doc_confirmed?: boolean
+          doc_url?: string | null
+          id?: string
+          kind?: string
+          last_error?: string | null
+          last_ok_at?: string | null
+          name?: string
+          next_run_at?: string | null
+          quota_day?: string | null
+          quota_unit?: string | null
+          quota_used_today?: number
+          site_url?: string | null
+          slug?: string
+          sort_order?: number
+          state?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shipping_rules: {
         Row: {
           active: boolean
@@ -3560,7 +3847,24 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      radar_globe_points: {
+        Row: {
+          cadence_minutes: number | null
+          iso2: string | null
+          last_collected_at: string | null
+          lat: number | null
+          layer: string | null
+          lng: number | null
+          name_pt: string | null
+          next_date: string | null
+          signals: number | null
+          sources: string[] | null
+          trend_down: number | null
+          trend_stable: number | null
+          trend_up: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       can_access_project: { Args: { _project: string }; Returns: boolean }
