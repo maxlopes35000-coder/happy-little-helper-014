@@ -57,6 +57,7 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] CRUD real: produtos, campanhas, pedidos, integrações
 
 ## Próximo
+- [x] Origem das vendas (/origem-vendas): vendas por fonte, campanha, conjunto, anúncio e termo; investimento/ROAS/resultado por campanha com gastos do período; gerador de link com UTM (Meta e Google)
 - [ ] NINJA TRACK: endpoint público de eventos, UTMs, visitor/session
 - [ ] NINJA ATTRIBUTION: modelos first/last/linear/position/time decay
 - [ ] NINJA PROFIT + relatórios
