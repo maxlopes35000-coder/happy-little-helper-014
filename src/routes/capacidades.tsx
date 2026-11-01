@@ -12,7 +12,7 @@ const TITLE = "Central de capacidades — NINJA PROMAX";
 const DESCRIPTION = "Todas as funções da plataforma em português: o que cada uma faz, do que precisa, quem pode usar e se já está pronta, com a prova de cada situação.";
 
 export const Route = createFileRoute("/capacidades")({
-  validateSearch: (search: Record<string, unknown>): { c?: string } => ({ c: typeof search.c === "string" ? search.c : undefined }),
+  validateSearch: (search: Record<string, unknown>): { c?: string | undefined } => ({ c: typeof search.c === "string" ? search.c : undefined }),
   head: () => ({
     meta: [
       { title: TITLE },
