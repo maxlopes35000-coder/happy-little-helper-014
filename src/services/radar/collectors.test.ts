@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { RadarFetchError, collectNager, collectWikimedia, collectYouTube, parseNagerHolidays, parseWikimediaTopPerCountry, parseWorldBank, parseYouTubePopular, redactSecrets, WORLD_BANK_INDICATORS, type CollectorContext } from "./collectors";
+
+const valid = new Set(["BR", "PT", "US", "BE", "AD"]);
+const at = "2026-11-01T20:00:00.000Z";
+
+describe("Nager.Date parser", () => {
+  it("keeps national holidays of known countries and builds a stable natural key", () => {
+    const rows = parseNagerHolidays([
+      { date: "2026-11-02", localName: "Finados", name: "All Souls' Day", countryCode: "BR", global: true },
+      { date: "2026-11-20", localName: "Consciência Negra", name: "Black Awareness Day", countryCode: "BR", global: false },
+      { date: "2026-11-01", localName: "Tots Sants", name: "All Saints' Day", countryCode: "XX", global: true },
+    ], at, valid);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ country_code: "BR", date: "2026-11-02", local_name: "Finados", natural_key: "nager:BR:2026-11-02:all-souls-day" });
+  });
+
+  it("is idempotent: the same holiday from two calls appears once", async () => {
+    const ctx: CollectorContext = { now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async () => [{ date: "2026-11-02", name: "All Souls' Day", countryCode: "BR", global: true }] };
+    const out = await collectNager(ctx);
+    expect(out.dates.filter((d) => d.country_code === "BR")).toHaveLength(1);
+  });
+});
+
+describe("World Bank parser", () => {
+  it("drops aggregates and empty values, keeps the year in the window", () => {
+    const json = [{ page: 1 }, [
+      { country: { id: "BE" }, date: "2024", value: 95.77 },
+      { country: { id: "1A" }, date: "2024", value: 70 },
+      { country: { id: "PT" }, date: "2024", value: null },
+    ]];
+    const rows = parseWorldBank(json, WORLD_BANK_INDICATORS[0], at, valid);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ country_code: "BE", value: 95.77, window_label: "ano 2024", source_type: "observado", natural_key: "wb:IT.NET.USER.ZS:BE:2024" });
+  });
+});
+
+describe("Wikimedia parser", () => {
+  it("skips main pages and namespaces, keeps real articles with a link", () => {
+    const json = { items: [{ articles: [
+      { article: "Wikipédia:Página_principal", project: "pt.wikipedia", views_ceil: 54800, rank: 1 },
+      { article: "Main_Page", project: "en.wikipedia", views_ceil: 34000, rank: 2 },
+      { article: "Patrick_Stewart", project: "pt.wikipedia", views_ceil: 19300, rank: 3 },
+      { article: "Especial:Pesquisar", project: "pt.wikipedia", views_ceil: 9000, rank: 4 },
+    ] }] };
+    const rows = parseWikimediaTopPerCountry(json, "BR", "2026-10-30", at);
+    expect(rows.map((r) => r.term)).toEqual(["Patrick Stewart"]);
+    expect(rows[0]!.source_url).toBe("https://pt.wikipedia.org/wiki/Patrick_Stewart");
+    expect(rows[0]!.trend).toBeNull(); // no invented trend without history
+  });
+
+  it("records a partial error per country instead of failing the whole run", async () => {
+    let n = 0;
+    const ctx: CollectorContext = { now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async () => { n++; if (n === 2) throw new RadarFetchError("HTTP 429 em wikimedia.org/x", 429); return { items: [{ articles: [{ article: "A", project: "pt.wikipedia", views_ceil: 1, rank: 5 }] }] }; } };
+    const out = await collectWikimedia(ctx);
+    expect(out.partialErrors).toHaveLength(1);
+    expect(out.signals.length).toBeGreaterThan(0);
+  });
+});
+
+describe("YouTube collector", () => {
+  it("does not call the API without the key", async () => {
+    let called = false;
+    const out = await collectYouTube({ now: new Date(at), validCountries: valid, env: () => undefined, fetchJson: async () => { called = true; return null; } }, 10000);
+    expect(called).toBe(false);
+    expect(out.partialErrors[0]).toMatch(/YOUTUBE_API_KEY/);
+  });
+
+  it("never spends more quota than what is left", async () => {
+    const out = await collectYouTube({ now: new Date(at), validCountries: valid, env: () => "k", fetchJson: async () => ({ items: [] }) }, 3);
+    expect(out.quotaUsed).toBe(3);
+    expect(out.calls).toBe(3);
+  });
+
+  it("parses popular videos", () => {
+    const rows = parseYouTubePopular({ items: [{ id: "abc", snippet: { title: "Vídeo", categoryId: "10" }, statistics: { viewCount: "1200" } }] }, "BR", at);
+    expect(rows[0]).toMatchObject({ signal_type: "video", value: 1200, natural_key: "yt:BR:abc", source_url: "https://www.youtube.com/watch?v=abc" });
+  });
+});
+
+describe("redactSecrets", () => {
+  it("hides keys and tokens before storing an error", () => {
+    expect(redactSecrets("GET https://x.com/v?key=SECRET123&a=1")).toBe("GET https://x.com/v?key=[oculto]&a=1");
+    expect(redactSecrets("Authorization: Bearer abc.def")).toBe("Authorization: Bearer [oculto]");
+  });
+});
