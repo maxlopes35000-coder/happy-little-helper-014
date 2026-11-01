@@ -38,7 +38,7 @@ export const navigationRegistry: ModuleItem[] = [
   ] },
   { id: "ai", label: "Ninja AI", group: "Ninja AI", status: "live", to: "/intelligence", description: "Mentor de negócios e inteligência contextual.", tabs: [
     { id: "conversa", label: "Conversa", to: "/intelligence" },
-    { id: "diagnosticos", label: "Diagnósticos", status: "soon", block: "B9", soonNote: "Diagnóstico do seu negócio com base nos seus números reais, citando a fonte de cada número." },
+    { id: "diagnosticos", label: "Diagnósticos", to: "/diagnostico-ia" },
     { id: "recomendacoes", label: "Recomendações", status: "soon", block: "B9", soonNote: "Sugestões em forma de cartão APLICAR, que só executam depois da sua confirmação." },
   ] },
   { id: "radar", label: "Radar de Mercado", group: "Radar de Mercado", status: "live", to: "/radar", description: "Mercados, oportunidades e descoberta de demanda.", tabs: [

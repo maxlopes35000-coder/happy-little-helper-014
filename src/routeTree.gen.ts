@@ -27,6 +27,7 @@ import { Route as CrmRouteImport } from './routes/crm'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as DemandFinderRouteImport } from './routes/demand-finder'
 import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
+import { Route as DiagnosticoIaRouteImport } from './routes/diagnostico-ia'
 import { Route as ExperimentsRouteImport } from './routes/experiments'
 import { Route as ExtensionReportRouteImport } from './routes/extension-report'
 import { Route as FinanceRouteImport } from './routes/finance'
@@ -172,6 +173,11 @@ const DemandFinderRoute = DemandFinderRouteImport.update({
 const DiagnosticoRoute = DiagnosticoRouteImport.update({
   id: '/diagnostico',
   path: '/diagnostico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiagnosticoIaRoute = DiagnosticoIaRouteImport.update({
+  id: '/diagnostico-ia',
+  path: '/diagnostico-ia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExperimentsRoute = ExperimentsRouteImport.update({
@@ -492,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
+  '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
   '/finance': typeof FinanceRoute
@@ -568,6 +575,7 @@ export interface FileRoutesByTo {
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
+  '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
   '/finance': typeof FinanceRoute
@@ -646,6 +654,7 @@ export interface FileRoutesById {
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
+  '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
   '/finance': typeof FinanceRoute
@@ -724,6 +733,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
+    | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
     | '/finance'
@@ -800,6 +810,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
+    | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
     | '/finance'
@@ -877,6 +888,7 @@ export interface FileRouteTypes {
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
+    | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
     | '/finance'
@@ -955,6 +967,7 @@ export interface RootRouteChildren {
   DataRoute: typeof DataRoute
   DemandFinderRoute: typeof DemandFinderRoute
   DiagnosticoRoute: typeof DiagnosticoRoute
+  DiagnosticoIaRoute: typeof DiagnosticoIaRoute
   ExperimentsRoute: typeof ExperimentsRoute
   ExtensionReportRoute: typeof ExtensionReportRoute
   FinanceRoute: typeof FinanceRoute
@@ -1137,6 +1150,13 @@ declare module '@tanstack/react-router' {
       path: '/diagnostico'
       fullPath: '/diagnostico'
       preLoaderRoute: typeof DiagnosticoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diagnostico-ia': {
+      id: '/diagnostico-ia'
+      path: '/diagnostico-ia'
+      fullPath: '/diagnostico-ia'
+      preLoaderRoute: typeof DiagnosticoIaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/experiments': {
@@ -1575,6 +1595,7 @@ const rootRouteChildren: RootRouteChildren = {
   DataRoute: DataRoute,
   DemandFinderRoute: DemandFinderRoute,
   DiagnosticoRoute: DiagnosticoRoute,
+  DiagnosticoIaRoute: DiagnosticoIaRoute,
   ExperimentsRoute: ExperimentsRoute,
   ExtensionReportRoute: ExtensionReportRoute,
   FinanceRoute: FinanceRoute,
