@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -46,6 +46,13 @@ function CapabilitiesPage() {
   const [state, setState] = useState<ImplementationState | "todas">("todas");
   const [domain, setDomain] = useState<Domain | "todas">("todas");
   const counts = useMemo(() => countByState(), []);
+
+  // Arriving from the Ctrl+K search: show the chosen function, unfiltered.
+  useEffect(() => {
+    if (!openId) return;
+    setQuery(""); setState("todas"); setDomain("todas");
+    window.setTimeout(() => document.getElementById(`cap-${openId}`)?.scrollIntoView({ block: "center" }), 50);
+  }, [openId]);
 
   const visible = useMemo(() => {
     const filtered = capabilities.filter((c) => (state === "todas" || c.state === state) && (domain === "todas" || c.domain === domain));
@@ -98,7 +105,7 @@ function CapabilitiesPage() {
         <p className="text-[11px] leading-5 text-slate-500">"Implementado e testado" quer dizer que a tela existe e tem teste automático das regras; não substitui o uso real. Funções que dependem de contas externas (Meta, Google, pagamentos) só funcionam depois que você conecta a conta.</p>
 
         <ul className="space-y-2" aria-label="Funções">
-          {visible.map((c) => <CapabilityRow key={c.id} capability={c} defaultOpen={c.id === openId} />)}
+          {visible.map((c) => <CapabilityRow key={`${c.id}:${c.id === openId}`} capability={c} defaultOpen={c.id === openId} />)}
         </ul>
         {!visible.length ? <p className="rounded-xl border border-white/8 bg-black/25 px-4 py-6 text-center text-sm text-slate-400">Nenhuma função encontrada. Tente descrever com outras palavras ou limpe os filtros.</p> : null}
       </div>
@@ -109,7 +116,7 @@ function CapabilitiesPage() {
 function CapabilityRow({ capability: c, defaultOpen }: { capability: Capability; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <li className="rounded-xl border border-white/8 bg-black/25">
+    <li id={`cap-${c.id}`} className="rounded-xl border border-white/8 bg-black/25">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-start gap-3 px-4 py-3 text-left">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] text-slate-500">{DOMAIN_LABEL[c.domain]}</p>
