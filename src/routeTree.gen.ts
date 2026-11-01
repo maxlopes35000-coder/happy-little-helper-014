@@ -43,6 +43,7 @@ import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-r
 import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RadarRouteImport } from './routes/radar'
+import { Route as RecomendacoesIaRouteImport } from './routes/recomendacoes-ia'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
@@ -253,6 +254,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const RadarRoute = RadarRouteImport.update({
   id: '/radar',
   path: '/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecomendacoesIaRoute = RecomendacoesIaRouteImport.update({
+  id: '/recomendacoes-ia',
+  path: '/recomendacoes-ia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -514,6 +520,7 @@ export interface FileRoutesByFullPath {
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
+  '/recomendacoes-ia': typeof RecomendacoesIaRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
@@ -591,6 +598,7 @@ export interface FileRoutesByTo {
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
+  '/recomendacoes-ia': typeof RecomendacoesIaRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
@@ -670,6 +678,7 @@ export interface FileRoutesById {
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
+  '/recomendacoes-ia': typeof RecomendacoesIaRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
@@ -749,6 +758,7 @@ export interface FileRouteTypes {
     | '/plugins'
     | '/privacy'
     | '/radar'
+    | '/recomendacoes-ia'
     | '/reports'
     | '/reset-password'
     | '/sales'
@@ -826,6 +836,7 @@ export interface FileRouteTypes {
     | '/plugins'
     | '/privacy'
     | '/radar'
+    | '/recomendacoes-ia'
     | '/reports'
     | '/reset-password'
     | '/sales'
@@ -904,6 +915,7 @@ export interface FileRouteTypes {
     | '/plugins'
     | '/privacy'
     | '/radar'
+    | '/recomendacoes-ia'
     | '/reports'
     | '/reset-password'
     | '/sales'
@@ -983,6 +995,7 @@ export interface RootRouteChildren {
   PluginsRoute: typeof PluginsRoute
   PrivacyRoute: typeof PrivacyRoute
   RadarRoute: typeof RadarRoute
+  RecomendacoesIaRoute: typeof RecomendacoesIaRoute
   ReportsRoute: typeof ReportsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
@@ -1262,6 +1275,13 @@ declare module '@tanstack/react-router' {
       path: '/radar'
       fullPath: '/radar'
       preLoaderRoute: typeof RadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recomendacoes-ia': {
+      id: '/recomendacoes-ia'
+      path: '/recomendacoes-ia'
+      fullPath: '/recomendacoes-ia'
+      preLoaderRoute: typeof RecomendacoesIaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -1611,6 +1631,7 @@ const rootRouteChildren: RootRouteChildren = {
   PluginsRoute: PluginsRoute,
   PrivacyRoute: PrivacyRoute,
   RadarRoute: RadarRoute,
+  RecomendacoesIaRoute: RecomendacoesIaRoute,
   ReportsRoute: ReportsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
