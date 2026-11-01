@@ -3389,6 +3389,7 @@ export type Database = {
           collector_status: string
           coverage: string
           credential_env: string[]
+          cursor: number
           daily_quota: number | null
           delivers: string
           doc_confirmed: boolean
@@ -3413,6 +3414,7 @@ export type Database = {
           collector_status?: string
           coverage: string
           credential_env?: string[]
+          cursor?: number
           daily_quota?: number | null
           delivers: string
           doc_confirmed?: boolean
@@ -3437,6 +3439,7 @@ export type Database = {
           collector_status?: string
           coverage?: string
           credential_env?: string[]
+          cursor?: number
           daily_quota?: number | null
           delivers?: string
           doc_confirmed?: boolean

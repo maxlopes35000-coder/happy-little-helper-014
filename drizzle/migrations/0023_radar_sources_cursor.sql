@@ -1,0 +1,2 @@
+-- Scheduled collections run in short steps (the scheduler cancels long calls); cursor = position inside the current cycle.
+ALTER TABLE public.radar_sources ADD COLUMN cursor integer NOT NULL DEFAULT 0;
