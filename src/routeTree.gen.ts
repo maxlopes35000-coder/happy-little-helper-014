@@ -107,6 +107,7 @@ import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/inte
 import { Route as ApiPublicCronGlobalIntelligenceRouteImport } from './routes/api/public/cron/global-intelligence'
 import { Route as ApiPublicCronOrganicPublicationRouteImport } from './routes/api/public/cron/organic-publication'
 import { Route as ApiPublicCronRadarCollectRouteImport } from './routes/api/public/cron/radar-collect'
+import { Route as ApiPublicCronSearchConsoleRouteImport } from './routes/api/public/cron/search-console'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 
 const IndexRoute = IndexRouteImport.update({
@@ -614,6 +615,12 @@ const ApiPublicCronRadarCollectRoute =
     path: '/api/public/cron/radar-collect',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronSearchConsoleRoute =
+  ApiPublicCronSearchConsoleRouteImport.update({
+    id: '/api/public/cron/search-console',
+    path: '/api/public/cron/search-console',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -718,6 +725,7 @@ export interface FileRoutesByFullPath {
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
+  '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesByTo {
@@ -818,6 +826,7 @@ export interface FileRoutesByTo {
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
+  '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRoutesById {
@@ -920,6 +929,7 @@ export interface FileRoutesById {
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
+  '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
 }
 export interface FileRouteTypes {
@@ -1022,6 +1032,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/global-intelligence'
     | '/api/public/cron/organic-publication'
     | '/api/public/cron/radar-collect'
+    | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1122,6 +1133,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/global-intelligence'
     | '/api/public/cron/organic-publication'
     | '/api/public/cron/radar-collect'
+    | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
   id:
     | '__root__'
@@ -1223,6 +1235,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/global-intelligence'
     | '/api/public/cron/organic-publication'
     | '/api/public/cron/radar-collect'
+    | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
   fileRoutesById: FileRoutesById
 }
@@ -1322,6 +1335,7 @@ export interface RootRouteChildren {
   ApiPublicCronGlobalIntelligenceRoute: typeof ApiPublicCronGlobalIntelligenceRoute
   ApiPublicCronOrganicPublicationRoute: typeof ApiPublicCronOrganicPublicationRoute
   ApiPublicCronRadarCollectRoute: typeof ApiPublicCronRadarCollectRoute
+  ApiPublicCronSearchConsoleRoute: typeof ApiPublicCronSearchConsoleRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
 }
 
@@ -2013,6 +2027,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronRadarCollectRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/search-console': {
+      id: '/api/public/cron/search-console'
+      path: '/api/public/cron/search-console'
+      fullPath: '/api/public/cron/search-console'
+      preLoaderRoute: typeof ApiPublicCronSearchConsoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/stripe': {
       id: '/api/public/webhooks/stripe'
       path: '/api/public/webhooks/stripe'
@@ -2135,6 +2156,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCronGlobalIntelligenceRoute: ApiPublicCronGlobalIntelligenceRoute,
   ApiPublicCronOrganicPublicationRoute: ApiPublicCronOrganicPublicationRoute,
   ApiPublicCronRadarCollectRoute: ApiPublicCronRadarCollectRoute,
+  ApiPublicCronSearchConsoleRoute: ApiPublicCronSearchConsoleRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
 }
 export const routeTree = rootRouteImport

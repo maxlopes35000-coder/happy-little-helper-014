@@ -4821,6 +4821,63 @@ export type Database = {
           },
         ]
       }
+      site_search_snapshots: {
+        Row: {
+          candidates: string[]
+          data: Json | null
+          id: string
+          message: string | null
+          period_end: string | null
+          period_start: string | null
+          project_id: string
+          property: string | null
+          refreshed_at: string
+          site_id: string
+          status: string
+        }
+        Insert: {
+          candidates?: string[]
+          data?: Json | null
+          id?: string
+          message?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          project_id: string
+          property?: string | null
+          refreshed_at?: string
+          site_id: string
+          status: string
+        }
+        Update: {
+          candidates?: string[]
+          data?: Json | null
+          id?: string
+          message?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          project_id?: string
+          property?: string | null
+          refreshed_at?: string
+          site_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_search_snapshots_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_search_snapshots_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: true
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sites: {
         Row: {
           base_url: string

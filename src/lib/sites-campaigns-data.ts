@@ -123,3 +123,16 @@ export function useDeleteDraft(projectId?: string) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["campaign-drafts", projectId] }),
   });
 }
+
+export type SearchSnapshotRow = Tables<"site_search_snapshots">;
+
+export function useSiteSearchSnapshots(projectId?: string) {
+  return useQuery({
+    queryKey: ["site-search-snapshots", projectId], enabled: !!projectId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("site_search_snapshots").select("*").eq("project_id", projectId!);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
