@@ -39,6 +39,8 @@ export function confidenceFor(n: number): Confidence {
 }
 
 const PAID = new Set(["paid", "partially_refunded"]);
+const VISIT_EVENTS = new Set(["page_view", "landing_view"]);
+const CHECKOUT_EVENTS = new Set(["checkout_start", "checkout_started"]);
 const REACHED_PAYMENT = new Set(["payment_pending", "paid", "failed"]);
 
 export type StageId = "visitas" | "leads" | "checkout" | "pagamento" | "compra";
@@ -126,9 +128,9 @@ export function buildFunnel(
   const checkoutEventVisitors = new Set<string>();
   sorted.forEach((e, i) => {
     const key = visitorKey(e, `ev-${i}`);
-    if (e.event_name === "page_view" && !visitorFirst.has(key)) visitorFirst.set(key, e);
+    if (VISIT_EVENTS.has(e.event_name) && !visitorFirst.has(key)) visitorFirst.set(key, e);
     if (e.event_name === "lead") leadVisitors.add(key);
-    if (e.event_name === "checkout_started") checkoutEventVisitors.add(key);
+    if (CHECKOUT_EVENTS.has(e.event_name)) checkoutEventVisitors.add(key);
   });
 
   const paidOrders = orders.filter((o) => PAID.has(o.status));
@@ -137,9 +139,9 @@ export function buildFunnel(
   const paymentCount = input.sessions.filter((s) => REACHED_PAYMENT.has(s.status)).length;
 
   const raw: Omit<FunnelStage, "rate" | "drop" | "previousCount" | "confidence" | "inconsistent">[] = [
-    { id: "visitas", label: "Visitas", count: visitorFirst.size, measured: visitorFirst.size > 0, source: "Script de rastreamento (page_view, visitantes únicos)" },
-    { id: "leads", label: "Contatos captados", count: leadVisitors.size, measured: leadVisitors.size > 0, source: "Script de rastreamento (evento lead)" },
-    { id: "checkout", label: "Checkout iniciado", count: checkoutCount, measured: checkoutCount > 0, source: useSessions ? "Sessões de checkout do app" : "Script de rastreamento (checkout_started)" },
+    { id: "visitas", label: "Visitas", count: visitorFirst.size, measured: visitorFirst.size > 0, source: "Script de rastreamento (visitantes únicos)" },
+    { id: "leads", label: "Contatos captados", count: leadVisitors.size, measured: leadVisitors.size > 0, source: "Script de rastreamento (contato captado)" },
+    { id: "checkout", label: "Checkout iniciado", count: checkoutCount, measured: checkoutCount > 0, source: useSessions ? "Sessões de checkout do app" : "Script de rastreamento (início de checkout)" },
     { id: "pagamento", label: "Foi para o pagamento", count: paymentCount, measured: useSessions, source: "Sessões de checkout do app (pagamento pendente, pago ou recusado)" },
     { id: "compra", label: "Compra paga", count: paidOrders.length, measured: orders.length > 0, source: "Pedidos pagos (OBSERVADO)" },
   ];
