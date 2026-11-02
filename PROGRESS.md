@@ -1951,3 +1951,11 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Banco testado com dados reais temporários: etiqueta e alerta executados, mensagem pulada sem aceite e aguardando com aceite, etapa mudada pela automação não disparou outra regra, mudança manual disparou; recusas de números impossíveis, funil de 1 etapa e teste encerrado. Dados apagados.
 - Não verificado: telas com conta logada (sem sessão disponível nesta rodada) — telas abrem sem erro deslogadas.
 - Menu: 55 de 61 itens abertos (90%).
+
+## 02/11/2026 — Desbloqueio lote 4: Fila de publicação e Mensagens do CRM
+- Banco: `distribution_posts` (canal próprio ou grupo de terceiros, decidido pelo banco; publicado em canal próprio exige endereço do post; links só https; mídia precisa ser do projeto) e `crm_message_templates` (assunto só para e-mail).
+- Regras puras/testes: `distribution-queue.ts` (UTM, atrasados/hoje/próximos pelo dia local, validação) e `crm-messages.ts` (só contatos com aceite, WhatsApp exige código do país, nunca adivinhado; campos faltando ficam em branco com aviso). 11 testes.
+- Telas: `/fila-publicacao` (o app não publica; você posta e marca) e `/crm-mensagens` (abre o e-mail/WhatsApp da pessoa com o texto pronto; "Marcar enviada" registra no histórico do contato). Sem envio em massa.
+- Banco testado com dados temporários: recusas de post publicado sem endereço, agendado sem data e link http; grupo marcado como terceiros; data de publicação gravada; dados apagados. Telas abrem sem erro (deslogado).
+- Não verificado: uso com conta logada.
+- Menu: 57 de 61 itens abertos (93%).
