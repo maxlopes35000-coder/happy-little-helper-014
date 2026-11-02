@@ -1,154 +1,230 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Check, Pause, Play, Plus, Trash2, X } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { AutomationHubPanel } from "../components/modules/DenseStructureDepth";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
+import { formatDateTimeLocalized } from "@/i18n/runtime";
+import { dbErrorMessage, useAutomationRules, useAutomationRuns, useDecideRun, useDeleteRule, useSaveRule, useToggleRule, type RunRow } from "../lib/automation-data";
 import {
-  useAutomationExecutions,
-  useAutomationWorkflows,
-  useCreateAutomationExecution,
-  useCreateAutomationWorkflow,
-  useDeleteAutomationWorkflow,
-} from "../lib/ninja-crud";
-import {
-  executeNinjaAutomation,
-  validateNinjaWorkflow,
-  type NinjaAutomationAction,
-  type NinjaAutomationCondition,
-  type NinjaAutomationEvent,
-  type NinjaAutomationWorkflow,
-} from "../services/ninja-automation-engine";
+  ACTION_LABEL, RUN_STATUS_LABEL, STAGES, STAGE_LABEL, TRIGGER_LABEL, describeRule, summarizeRuns, validateRule,
+  type ActionType, type RuleInput, type RunStatus, type Stage, type TriggerType,
+} from "../services/automation-rules";
 
-export const Route = createFileRoute("/automation")({ component: AutomationPage });
+const TITLE = "Automações com aprovação — NINJA PROMAX";
+const DESCRIPTION = "Gatilho, condição e ação: etiquetas, etapas, anotações e alertas rodam sozinhos; mensagens esperam a sua aprovação.";
 
-const initialWorkflow: NinjaAutomationWorkflow = {
-  id: "workflow-local-draft",
-  name: "Lead prioritário",
-  enabled: true,
-  trigger: { type: "lead_score_reached", minimumScore: 80 },
-  conditions: [],
-  wait: { minutes: 0 },
-  actions: [{ type: "tag", value: "PRIORIDADE" }],
+export const Route = createFileRoute("/automation")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: AutomationPage,
+});
+
+const input = "mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-red-400/50";
+const EMPTY: RuleInput = { name: "", trigger_type: "contact_created", trigger_stage: null, condition_source: null, action_type: "add_tag", action_value: "", requires_approval: false };
+const statusTone: Record<RunStatus, string> = {
+  executed: "border-emerald-400/30 text-emerald-300", pending_approval: "border-orange-400/40 text-orange-300", approved: "border-white/20 text-slate-200",
+  rejected: "border-white/10 text-slate-400", skipped: "border-white/10 text-slate-400", failed: "border-red-400/40 text-red-300",
 };
 
 function AutomationPage() {
-  const project = useCurrentProject();
-  const projectId = project.data?.projectId;
-  const workflows = useAutomationWorkflows(projectId);
-  const executions = useAutomationExecutions(projectId);
-  const createWorkflow = useCreateAutomationWorkflow(projectId);
-  const createExecution = useCreateAutomationExecution(projectId);
-  const deleteWorkflow = useDeleteAutomationWorkflow(projectId);
-  const [workflow, setWorkflow] = useState<NinjaAutomationWorkflow>(initialWorkflow);
-  const [eventScore, setEventScore] = useState(85);
-  const [eventSource, setEventSource] = useState("meta");
-  const [message, setMessage] = useState("");
+  const { data: project, isLoading: projectLoading } = useCurrentProject();
+  const projectId = project?.projectId;
+  const rules = useAutomationRules(projectId);
+  const runs = useAutomationRuns(projectId);
+  const toggle = useToggleRule(projectId);
+  const del = useDeleteRule(projectId);
+  const decide = useDecideRun(projectId);
+  const [creating, setCreating] = useState(false);
 
-  const event: NinjaAutomationEvent = {
-    type: workflow.trigger.type,
-    score: eventScore,
-    source: eventSource,
-    ...(workflow.trigger.type === "lead_stage_changed" ? { to: workflow.trigger.to ?? "qualified" } : {}),
-  };
-  const persistedWorkflow = workflows.data?.find((item) => item.name === workflow.name);
-  const execution = useMemo(
-    () => executeNinjaAutomation(
-      [{ ...workflow, id: persistedWorkflow?.id ?? workflow.id }],
-      event,
-      { eventId: crypto.randomUUID(), occurredAt: new Date().toISOString() },
-    )[0],
-    [workflow, persistedWorkflow?.id, eventScore, eventSource],
-  );
-  const valid = validateNinjaWorkflow(workflow);
+  const runList = runs.data ?? [];
+  const pending = runList.filter((r) => r.status === "pending_approval");
+  const counts = summarizeRuns(runList);
+  const active = (rules.data ?? []).filter((r) => r.enabled).length;
 
-  const addCondition = (condition: NinjaAutomationCondition) =>
-    setWorkflow((current) => ({ ...current, conditions: [...(current.conditions ?? []), condition] }));
-  const addAction = (action: NinjaAutomationAction) =>
-    setWorkflow((current) => ({ ...current, actions: [...current.actions, action] }));
-
-  const persist = async () => {
-    if (!projectId || !valid) return;
-    try {
-      await createWorkflow.mutateAsync({
-        name: workflow.name,
-        enabled: workflow.enabled,
-        trigger: workflow.trigger,
-        conditions: workflow.conditions ?? [],
-        wait_minutes: workflow.wait?.minutes ?? 0,
-        actions: workflow.actions,
-      });
-      setMessage("Automação persistida no projeto.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Falha ao persistir workflow.");
-    }
-  };
-
-  const recordSimulation = async () => {
-    if (!projectId || !execution) return;
-    try {
-      const stored = await createExecution.mutateAsync({
-        workflow_id: execution.workflowId,
-        event_id: execution.eventId,
-        status: execution.status === "prepared" ? "pending" : "skipped",
-        matched: execution.matched,
-        actions: execution.actions,
-        scheduled_for: execution.scheduledFor ?? null,
-      });
-      setMessage(`Execução registrada: ${stored.id.slice(0, 8)}…`);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Falha ao registrar execução.");
-    }
-  };
+  const onDecide = (r: RunRow, approve: boolean) => decide.mutate({ id: r.id, approve }, {
+    onSuccess: (st) => toast.success(approve ? (st === "approved" ? "Aprovada. Envie a mensagem você mesmo." : st === "skipped" ? "Pulada: o contato não aceita mais mensagens." : "Ação executada.") : "Recusada."),
+    onError: (e) => toast.error(dbErrorMessage(e)),
+  });
 
   return (
     <AppShell>
-      <main className="ninja-system-init ninja-scan ninja-command-surface mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
-        <div className="mb-3"><span className="ninja-live"><span className="ninja-status-lamp" />NÚCLEO DE AUTOMAÇÃO</span></div>
-        <PageHeader eyebrow="NINJA AUTOMAÇÃO" title="Central de Automação" description="QUANDO → SE → ENTÃO → ESPERA → AÇÃO, com persistência por projeto e execução explicitamente auditável." />
+      <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <PageHeader eyebrow="AUTOMAÇÃO // REGRAS" title="Automações com aprovação" description="Quando algo acontece com um contato ou uma venda, a regra age. Etiqueta, etapa, anotação e alerta podem rodar sozinhos; mensagem sempre espera você. Uma automação nunca dispara outra." />
 
-        <AutomationHubPanel workflows={workflows.data ?? []} executions={executions.data ?? []} />
+        {projectLoading ? <p className="text-sm text-slate-500">Carregando…</p> : !projectId ? (
+          <p className="rounded-xl border border-dashed border-white/10 p-6 text-sm text-slate-400">Entre na sua conta e selecione um projeto. <Link to="/auth" className="text-red-300 underline">Entrar</Link></p>
+        ) : (
+          <div className="space-y-5">
+            <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo das automações">
+              {[
+                ["Regras ligadas", rules.isLoading ? "…" : active, "Pausadas não agem"],
+                ["Esperando você", runs.isLoading ? "…" : counts.pending_approval, "Aprovar ou recusar abaixo"],
+                ["Executadas", runs.isLoading ? "…" : counts.executed, "Últimas 200 execuções"],
+                ["Falharam", runs.isLoading ? "…" : counts.failed, "Motivo aparece no histórico"],
+              ].map(([label, value, hint]) => (
+                <div key={label as string} className="rounded-xl border border-white/8 bg-black/25 p-4">
+                  <p className="text-[11px] text-slate-400">{label}</p>
+                  <p className="mt-2 font-mono text-2xl text-white">{value}</p>
+                  <p className="mt-1 text-[10px] text-slate-500">{hint}</p>
+                </div>
+              ))}
+            </section>
 
-        <section className="mt-7 grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
-          <article className="ninja-data-stream rounded-2xl border border-red-300/15 bg-black/25 p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><p className="ninja-section-label">CONSTRUTOR DE AUTOMAÇÃO</p><h2 className="mt-2 text-2xl font-semibold text-white">{workflow.name}</h2></div>
-              <span className={`rounded-full border px-3 py-1 text-xs ${valid ? "border-emerald-400/30 text-emerald-200" : "border-red-400/30 text-red-200"}`}>{valid ? "WORKFLOW VÁLIDO" : "WORKFLOW INVÁLIDO"}</span>
+            <div className="grid gap-5 xl:grid-cols-[1fr_480px]">
+              <section className="rounded-2xl border border-white/8 bg-black/25 p-4 sm:p-5" aria-label="Regras">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-white">Suas regras</h2>
+                  <button type="button" onClick={() => setCreating(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500"><Plus size={14} />Nova automação</button>
+                </div>
+                {rules.isError ? <p role="alert" className="mt-4 rounded-lg border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-200">Não foi possível carregar as regras.</p> : null}
+                {creating ? <RuleForm projectId={projectId} onDone={() => setCreating(false)} /> : null}
+                {!rules.isLoading && !rules.data?.length && !creating ? (
+                  <p className="mt-4 rounded-lg border border-dashed border-white/10 p-5 text-sm text-slate-400">Nenhuma automação ainda. Exemplo: "Quando uma venda é paga, adicionar a etiqueta comprador".</p>
+                ) : null}
+                <ul className="mt-4 space-y-2">
+                  {(rules.data ?? []).map((r) => (
+                    <li key={r.id} className={`rounded-xl border p-3 ${r.enabled ? "border-white/10 bg-white/[.02]" : "border-white/5 opacity-70"}`}>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-white">{r.name} {!r.enabled ? <span className="ml-1 rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-slate-400">Pausada</span> : null}</p>
+                          <p className="mt-1 text-xs text-slate-400">{describeRule(r)}</p>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <button type="button" onClick={() => toggle.mutate({ id: r.id, enabled: !r.enabled }, { onError: (e) => toast.error(dbErrorMessage(e)) })} className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-xs text-slate-200 hover:border-white/25">
+                            {r.enabled ? <><Pause size={12} />Pausar</> : <><Play size={12} />Ligar</>}
+                          </button>
+                          <button type="button" aria-label={`Apagar ${r.name}`} onClick={() => { if (confirm(`Apagar a automação "${r.name}"? O histórico das execuções continua guardado.`)) del.mutate(r.id, { onSuccess: () => toast.success("Automação apagada."), onError: (e) => toast.error(dbErrorMessage(e)) }); }} className="rounded-md border border-white/10 px-2 py-1 text-slate-400 hover:border-red-400/40 hover:text-red-300"><Trash2 size={12} /></button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <aside className="space-y-5">
+                <section className="rounded-2xl border border-orange-400/20 bg-black/25 p-4 sm:p-5" aria-label="Esperando aprovação">
+                  <h2 className="text-sm font-semibold text-white">Esperando sua aprovação</h2>
+                  <p className="mt-1 text-[11px] text-slate-500">Mensagens aprovadas não são enviadas pelo app (ainda não há envio de e-mail ou WhatsApp): você envia e a aprovação fica registrada.</p>
+                  {!pending.length ? <p className="mt-3 text-sm text-slate-500">Nada esperando.</p> : null}
+                  <ul className="mt-3 space-y-2">
+                    {pending.map((r) => (
+                      <li key={r.id} className="rounded-xl border border-white/10 p-3">
+                        <p className="text-xs text-slate-400">{r.rule_name} · {formatDateTimeLocalized(r.created_at)}</p>
+                        <p className="mt-1 text-sm text-white">{ACTION_LABEL[r.action_type]}: <span className="text-slate-300">{r.action_type === "set_stage" ? STAGE_LABEL[r.action_value as Stage] ?? r.action_value : r.action_value}</span></p>
+                        {r.customer_id ? <p className="mt-1 text-[11px] text-slate-500">Contato ligado. <Link to="/crm" className="text-red-300 underline">Abrir clientes</Link></p> : null}
+                        <div className="mt-2 flex gap-2">
+                          <button type="button" disabled={decide.isPending} onClick={() => onDecide(r, true)} className="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-500 disabled:opacity-50"><Check size={12} />Aprovar</button>
+                          <button type="button" disabled={decide.isPending} onClick={() => onDecide(r, false)} className="inline-flex items-center gap-1 rounded-md border border-white/10 px-3 py-1.5 text-xs text-slate-200 hover:border-white/25 disabled:opacity-50"><X size={12} />Recusar</button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+
+                <section className="rounded-2xl border border-white/8 bg-black/25 p-4 sm:p-5" aria-label="Histórico">
+                  <h2 className="text-sm font-semibold text-white">Histórico</h2>
+                  {runs.isError ? <p role="alert" className="mt-3 text-sm text-red-200">Não foi possível carregar o histórico.</p> : null}
+                  {!runs.isLoading && !runList.length && !runs.isError ? <p className="mt-3 text-sm text-slate-500">Nenhuma execução ainda. Elas aparecem quando um contato é cadastrado, muda de etapa ou uma venda é paga.</p> : null}
+                  <ul className="mt-3 max-h-[520px] space-y-2 overflow-y-auto pr-1">
+                    {runList.map((r) => (
+                      <li key={r.id} className="rounded-lg border border-white/6 p-2.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-medium text-slate-200">{r.rule_name}</span>
+                          <span className={`rounded-full border px-2 py-0.5 text-[10px] ${statusTone[r.status]}`}>{RUN_STATUS_LABEL[r.status]}</span>
+                        </div>
+                        <p className="mt-1 text-slate-400">{TRIGGER_LABEL[r.trigger_type]} → {ACTION_LABEL[r.action_type].toLowerCase()}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">{formatDateTimeLocalized(r.created_at)}{r.detail ? ` · ${r.detail}` : ""}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </aside>
             </div>
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <label className="text-xs uppercase tracking-[.14em] text-slate-500">Nome<input value={workflow.name} onChange={(e) => setWorkflow({ ...workflow, name: e.target.value })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
-              <label className="text-xs uppercase tracking-[.14em] text-slate-500">Gatilho<select value={workflow.trigger.type} onChange={(e) => setWorkflow({ ...workflow, trigger: e.target.value === "lead_stage_changed" ? { type: "lead_stage_changed", to: "qualified" } : { type: "lead_score_reached", minimumScore: 80 } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white"><option value="lead_score_reached">Pontuação de lead atingida</option><option value="lead_stage_changed">Etapa do lead alterada</option></select></label>
-            </div>
-
-            {workflow.trigger.type === "lead_score_reached" && <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">QUANDO · pontuação mínima<input type="number" min="0" max="100" value={workflow.trigger.minimumScore} onChange={(e) => setWorkflow({ ...workflow, trigger: { type: "lead_score_reached", minimumScore: Number(e.target.value) } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>}
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-white/10 bg-black/25 p-4"><p className="ninja-section-label">SE · CONDIÇÕES</p><div className="mt-3 space-y-2">{(workflow.conditions ?? []).map((condition, index) => <div key={`${condition.type}-${index}`} className="flex justify-between rounded-lg bg-white/[.03] p-3 text-sm text-slate-300"><span>{condition.type.replaceAll("_", " ")}: {String(condition.value)}</span><button onClick={() => setWorkflow((current) => ({ ...current, conditions: (current.conditions ?? []).filter((_, i) => i !== index) }))} className="text-red-300">remover</button></div>)}</div><div className="mt-3 flex flex-wrap gap-2"><button onClick={() => addCondition({ type: "source_is", value: "meta" })} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">+ Fonte = meta</button><button onClick={() => addCondition({ type: "score_at_least", value: 90 })} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">+ Pontuação ≥ 90</button></div></div>
-              <div className="rounded-xl border border-white/10 bg-black/25 p-4"><p className="ninja-section-label">ENTÃO · AÇÕES</p><div className="mt-3 space-y-2">{workflow.actions.map((action, index) => <div key={`${action.type}-${index}`} className="flex justify-between rounded-lg bg-white/[.03] p-3 text-sm text-slate-300"><span>{action.type.replaceAll("_", " ")}: {action.value}</span><button onClick={() => setWorkflow((current) => ({ ...current, actions: current.actions.filter((_, i) => i !== index) }))} className="text-red-300">remover</button></div>)}</div><div className="mt-3 flex flex-wrap gap-2"><button onClick={() => addAction({ type: "tag", value: "PRIORIDADE" })} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">+ Etiqueta</button><button onClick={() => addAction({ type: "notify", value: "Lead prioritário" })} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300">+ Notificar</button><button onClick={() => addAction({ type: "send_message", channel: "whatsapp", value: "Mensagem preparada" })} className="rounded-lg border border-amber-400/20 px-3 py-2 text-xs text-amber-200">+ Mensagem (opt-in)</button><button onClick={() => addAction({ type: "spend_money", value: "Ação com gasto externo" })} className="rounded-lg border border-red-400/20 px-3 py-2 text-xs text-red-200">+ Ação com gasto</button></div></div>
-            </div>
-
-            <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">ESPERA · minutos<input type="number" min="0" max="525600" value={workflow.wait?.minutes ?? 0} onChange={(e) => setWorkflow({ ...workflow, wait: { minutes: Number(e.target.value) } })} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
-            <div className="mt-5 rounded-xl border border-amber-400/20 bg-amber-500/[.04] p-4 text-xs text-amber-100">Mensagens por e-mail, SMS ou WhatsApp só podem executar quando o contato tiver opt-in registrado. A primeira execução que envolva gasto ou mensagem em massa exige confirmação humana. Sem essa evidência, a execução fica bloqueada.</div>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button onClick={persist} disabled={!valid || createWorkflow.isPending} className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-100 disabled:opacity-40">{createWorkflow.isPending ? "SALVANDO…" : "SALVAR AUTOMAÇÃO"}</button>
-              <button onClick={recordSimulation} disabled={!projectId || !execution || execution.workflowId === workflow.id || createExecution.isPending} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 disabled:opacity-40">REGISTRAR EXECUÇÃO</button>
-            </div>
-            <p className="mt-3 text-xs text-slate-500">{persistedWorkflow ? "Automação persistida selecionada para execução." : "Salve esta automação antes de registrar uma execução."} Ações externas continuam protegidas: preparar/registrar não significa que uma API externa foi executada.</p>
-            {message && <p className="mt-3 text-xs text-red-200">{message}</p>}
-          </article>
-
-          <article className="ninja-metric-panel rounded-2xl p-6">
-            <p className="ninja-section-label">EXECUÇÃO + HISTÓRICO</p>
-            <label className="mt-5 block text-xs uppercase tracking-[.14em] text-slate-500">Pontuação do evento<input type="number" min="0" max="100" value={eventScore} onChange={(e) => setEventScore(Number(e.target.value))} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
-            <label className="mt-4 block text-xs uppercase tracking-[.14em] text-slate-500">Fonte do evento<input value={eventSource} onChange={(e) => setEventSource(e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white" /></label>
-            <div className="mt-6 rounded-xl border border-white/10 bg-black/30 p-5"><p className={execution?.matched ? "text-emerald-200" : "text-slate-400"}>{execution?.matched ? "● AUTOMAÇÃO CORRESPONDENTE" : "○ CONDIÇÃO NÃO ATENDIDA"}</p><div className="mt-4 space-y-2 text-sm text-slate-400"><p>Condições: {execution?.conditionsMatched ? "atendidas" : "não atendidas"}</p><p>Espera: {execution?.waitMinutes ?? 0} min</p><p>Ações preparadas: {execution?.actions.length ?? 0}</p>{execution?.scheduledFor && <p>Agendamento previsto: {execution.scheduledFor}</p>}</div></div>
-            <div className="mt-6"><p className="ninja-section-label">AUTOMAÇÕES SALVAS</p><div className="mt-3 space-y-2">{workflows.isLoading ? <p className="text-sm text-slate-500">Carregando…</p> : (workflows.data ?? []).length === 0 ? <p className="text-sm text-slate-500">Nenhum workflow persistido.</p> : workflows.data?.map((item) => <div key={item.id} className="flex items-center justify-between rounded-lg border border-white/10 p-3"><div><p className="text-sm text-white">{item.name}</p><p className="text-xs text-slate-500">{item.enabled ? "ATIVADA" : "DESATIVADA"} · espera {item.wait_minutes}m</p></div><button onClick={() => deleteWorkflow.mutate(item.id)} className="text-xs text-red-300">Excluir</button></div>)}</div></div>
-            <div className="mt-6"><p className="ninja-section-label">REGISTRO DE EXECUÇÕES</p><div className="mt-3 space-y-2">{executions.isLoading ? <p className="text-sm text-slate-500">Carregando…</p> : (executions.data ?? []).slice(0, 8).map((item) => <div key={item.id} className="rounded-lg border border-white/10 p-3"><div className="flex justify-between"><span className="text-xs text-slate-300">{item.status.toUpperCase()}</span><span className="text-xs text-slate-600">{formatDateTimeLocalized(item.created_at)}</span></div><p className="mt-1 text-xs text-slate-500">evento {item.event_id} · condição {item.matched ? "atendida" : "não atendida"}</p></div>)}</div></div>
-          </article>
-        </section>
+          </div>
+        )}
       </main>
     </AppShell>
+  );
+}
+
+function RuleForm({ projectId, onDone }: { projectId: string; onDone: () => void }) {
+  const save = useSaveRule(projectId);
+  const [form, setForm] = useState<RuleInput>(EMPTY);
+  const [errors, setErrors] = useState<Partial<Record<keyof RuleInput, string>>>({});
+  const err = (k: keyof RuleInput) => (errors[k] ? <p role="alert" className="mt-1 text-[11px] text-red-300">{errors[k]}</p> : null);
+  const isMessage = form.action_type === "send_message";
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const v = validateRule(form);
+    setErrors(v.errors);
+    if (!v.ok) return;
+    save.mutate(v.value, { onSuccess: () => { toast.success("Automação criada e ligada."); onDone(); }, onError: (er) => toast.error(dbErrorMessage(er)) });
+  };
+
+  return (
+    <form onSubmit={submit} className="mt-4 space-y-3 rounded-xl border border-red-400/20 bg-red-500/[.03] p-4" aria-label="Nova automação">
+      <label className="block text-xs text-slate-300">Nome<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={80} className={input} placeholder="Ex.: Etiqueta de compradores" />{err("name")}</label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-xs text-slate-300">Quando
+          <select value={form.trigger_type} onChange={(e) => setForm({ ...form, trigger_type: e.target.value as TriggerType })} className={input}>
+            {(Object.keys(TRIGGER_LABEL) as TriggerType[]).map((t) => <option key={t} value={t}>{TRIGGER_LABEL[t]}</option>)}
+          </select>
+        </label>
+        {form.trigger_type === "contact_stage_changed" ? (
+          <label className="block text-xs text-slate-300">Para a etapa
+            <select value={form.trigger_stage ?? ""} onChange={(e) => setForm({ ...form, trigger_stage: (e.target.value || null) as Stage | null })} className={input}>
+              <option value="">Qualquer etapa</option>
+              {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
+            </select>
+          </label>
+        ) : (
+          <label className="block text-xs text-slate-300">Só se a origem do contato for (opcional)
+            <input value={form.condition_source ?? ""} onChange={(e) => setForm({ ...form, condition_source: e.target.value })} maxLength={60} className={input} placeholder="Ex.: instagram" />{err("condition_source")}
+          </label>
+        )}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-xs text-slate-300">Fazer
+          <select value={form.action_type} onChange={(e) => setForm({ ...form, action_type: e.target.value as ActionType, action_value: "" })} className={input}>
+            {(Object.keys(ACTION_LABEL) as ActionType[]).map((a) => <option key={a} value={a}>{ACTION_LABEL[a]}</option>)}
+          </select>
+        </label>
+        {form.action_type === "set_stage" ? (
+          <label className="block text-xs text-slate-300">Nova etapa
+            <select value={form.action_value} onChange={(e) => setForm({ ...form, action_value: e.target.value })} className={input}>
+              <option value="">Escolha…</option>
+              {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
+            </select>{err("action_value")}
+          </label>
+        ) : (
+          <label className="block text-xs text-slate-300">{form.action_type === "add_tag" ? "Etiqueta" : form.action_type === "create_alert" ? "Texto do alerta" : form.action_type === "add_note" ? "Anotação" : "Texto da mensagem"}
+            {isMessage || form.action_type === "add_note"
+              ? <textarea rows={3} value={form.action_value} onChange={(e) => setForm({ ...form, action_value: e.target.value })} className={input} />
+              : <input value={form.action_value} onChange={(e) => setForm({ ...form, action_value: e.target.value })} className={input} />}
+            {err("action_value")}
+          </label>
+        )}
+      </div>
+      <label className="flex items-start gap-2 text-xs text-slate-300">
+        <input type="checkbox" checked={isMessage || form.requires_approval} disabled={isMessage} onChange={(e) => setForm({ ...form, requires_approval: e.target.checked })} className="mt-0.5" />
+        <span>Pedir minha aprovação antes de agir{isMessage ? " — obrigatório para mensagens, e só para contatos que aceitaram receber" : ""}</span>
+      </label>
+      <p className="rounded-lg border border-white/8 bg-black/30 p-2.5 text-[11px] text-slate-400">{describeRule(validateRule(form).value)}</p>
+      <div className="flex gap-2">
+        <button type="submit" disabled={save.isPending} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50">{save.isPending ? "Salvando…" : "Salvar e ligar"}</button>
+        <button type="button" onClick={onDone} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300">Cancelar</button>
+      </div>
+    </form>
   );
 }
