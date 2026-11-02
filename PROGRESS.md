@@ -1880,3 +1880,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 **F6 (🟢 parcial):** 18 testes novos em `src/services/radar/radar-f4.test.ts`; suíte completa 107 arquivos / 521 testes passando. Celular 390 px: sem rolagem lateral, abas roláveis, globo e Ofertas conferidos. Dados de teste (oferta, plano, teto) apagados depois.
 
 **Pendências:** coleta automática de hora em hora só depois de publicar; desempenho do globo medido só no navegador do sandbox (não em aparelho real); "Minhas vendas" continua aguardando o país do comprador no checkout; Mercado Livre, Merchant, Search Console, Planejador e Biblioteca da Meta seguem aguardando credenciais.
+
+## Publicação gratuita + Sites e SEO (passos 2 e 3)
+- 🟢 Fila orgânica agendada: rotina gerenciada `/api/public/cron/organic-publication` a cada 10 min (até 2 itens por chamada); sem autorização responde 401 (testado). Só roda no site publicado.
+- 🟢 `/seo-auto` deixou de ser demo: páginas do site do usuário (`seo_pages`, RLS por projeto), checagem de título/descrição/texto, prévia no Google, arquivo .html com dados estruturados (sem estrelas sem avaliação real) e sitemap.xml por site. E2E autenticado: salvar → recarregar → apagar. Testes `ninja-seo-pages.test.ts` 5/5; suíte de serviços 500/500; typecheck OK.
+- 🟡 Envio do sitemap ao Search Console depende da conta Google conectada (passo 1, adiado a pedido). O app não hospeda o site do usuário nem promete indexação.

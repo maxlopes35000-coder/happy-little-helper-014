@@ -151,9 +151,11 @@ async function claimNext() {
   return next.data ?? null;
 }
 
-export async function processOrganicPublicationQueue() {
+/** maxItems keeps scheduled runs short (the scheduler cancels long calls); leftovers go on the next tick. */
+export async function processOrganicPublicationQueue(opts: { maxItems?: number } = {}) {
   let processed=0, succeeded=0, failed=0, retrying=0;
-  for(let i=0;i<10;i++){
+  const max=Math.max(1, Math.min(10, opts.maxItems ?? 10));
+  for(let i=0;i<max;i++){
     const row=await claimNext();
     if(!row) break;
     processed++;

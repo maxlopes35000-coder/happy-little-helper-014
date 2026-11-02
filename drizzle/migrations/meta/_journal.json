@@ -176,6 +176,13 @@
       "when": 1793582011615,
       "tag": "0024_radar_f4_f5_tabs_risk_ceiling_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1793583333955,
+      "tag": "0025_seo_pages_builder",
+      "breakpoints": true
     }
   ]
 }
