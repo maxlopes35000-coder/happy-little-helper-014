@@ -773,8 +773,10 @@ export type Database = {
           name: string
           product_id: string | null
           project_id: string
+          rights_note: string | null
           source: string
           storage_path: string | null
+          usage_rights: string
         }
         Insert: {
           asset_type: string
@@ -785,8 +787,10 @@ export type Database = {
           name: string
           product_id?: string | null
           project_id: string
+          rights_note?: string | null
           source?: string
           storage_path?: string | null
+          usage_rights?: string
         }
         Update: {
           asset_type?: string
@@ -797,8 +801,10 @@ export type Database = {
           name?: string
           product_id?: string | null
           project_id?: string
+          rights_note?: string | null
           source?: string
           storage_path?: string | null
+          usage_rights?: string
         }
         Relationships: [
           {
