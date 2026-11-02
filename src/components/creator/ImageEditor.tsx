@@ -17,7 +17,7 @@ const COLORS = ["#FFFFFF", "#000000", "#0D0E12", "#FF0033", "#FFE14D", "#3DDC97"
 type ProjectRow = { id: string; name: string; aspect: string; timeline: Json };
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 
-export function ImageEditor({ projectId, initialProjectId }: { projectId: string; initialProjectId?: string }) {
+export function ImageEditor({ projectId, initialProjectId }: { projectId: string; initialProjectId?: string | undefined }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);

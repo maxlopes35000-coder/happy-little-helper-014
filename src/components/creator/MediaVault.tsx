@@ -223,7 +223,7 @@ export function MediaVault({ projectId }: { projectId: string }) {
 }
 
 function AssetDetails({ row, url, products, usedIn, onClose, onPatch, onDelete, onDownload }: {
-  row: Row; url?: string; products: Product[]; usedIn: ProjectRowLite[];
+  row: Row; url?: string | undefined; products: Product[]; usedIn: ProjectRowLite[];
   onClose: () => void; onPatch: (v: { name?: string; product_id?: string | null; usage_rights?: UsageRights; rights_note?: string | null }) => Promise<boolean>; onDelete: () => void; onDownload: () => void;
 }) {
   const [name, setName] = useState(row.name);

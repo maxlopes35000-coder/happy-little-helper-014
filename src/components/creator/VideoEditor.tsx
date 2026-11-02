@@ -42,7 +42,7 @@ function kindOf(mime: string): MediaKind | null {
   return null;
 }
 
-export function VideoEditor({ projectId, initialProjectId }: { projectId: string; initialProjectId?: string }) {
+export function VideoEditor({ projectId, initialProjectId }: { projectId: string; initialProjectId?: string | undefined }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<VideoEngine | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);

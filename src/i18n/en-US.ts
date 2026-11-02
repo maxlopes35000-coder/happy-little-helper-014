@@ -29,7 +29,7 @@ export const enUS = {
     radar: { label: "Market Radar", description: "Markets, opportunities and demand discovery.", tabs: { globo:"Market globe", ofertas:"Offers", demanda:"Demand" } },
     "ads-library": { label: "Ad Library", description: "Research and organization of ad references.", tabs: { "em-alta":"Trending", salvos:"Saved collections", modelar:"Model" } },
     campaigns: { label: "Campaigns", description: "Campaigns, channels, ads, budget and history.", tabs: { visao:"Overview", criar:"Create campaign", orcamento:"Budget and cap", "publicacao-gratuita":"Free publishing", historico:"History" } },
-    creator: { label: "Creative & Editor", description: "Creative production and projects.", tabs: { editor:"Editor", biblioteca:"Library", projetos:"Projects" } },
+    creator: { label: "Creative & Editor", description: "Creative production and projects.", tabs: { editor:"Editor", biblioteca:"Media vault", projetos:"Projects" } },
     seo: { label: "Sites & SEO", description: "SEO, indexing and site operations.", tabs: { "seo-auto":"SEO & indexing", sites:"My sites", "palavras-chave":"Keywords" } },
     sales: { label: "Sales", description: "Products, checkout, orders, customers and members.", tabs: { produtos:"Products", checkout:"Checkout", pedidos:"Orders", clientes:"Customers", assinaturas:"Subscriptions", afiliados:"Affiliates", membros:"Members area" } },
     data: { label: "Data & Metrics", description: "Data, tracking, attribution and reports.", tabs: { dados:"Data", rastreamento:"Tracking", funil:"Funnel", relatorios:"Reports" } },
