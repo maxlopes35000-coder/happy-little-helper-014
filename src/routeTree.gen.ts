@@ -29,6 +29,7 @@ import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
 import { Route as CrmRouteImport } from './routes/crm'
+import { Route as CrmMensagensRouteImport } from './routes/crm-mensagens'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as DemandFinderRouteImport } from './routes/demand-finder'
 import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
@@ -203,6 +204,11 @@ const CreatorRoute = CreatorRouteImport.update({
 const CrmRoute = CrmRouteImport.update({
   id: '/crm',
   path: '/crm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrmMensagensRoute = CrmMensagensRouteImport.update({
+  id: '/crm-mensagens',
+  path: '/crm-mensagens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DataRoute = DataRouteImport.update({
@@ -622,6 +628,7 @@ export interface FileRoutesByFullPath {
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
+  '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
@@ -719,6 +726,7 @@ export interface FileRoutesByTo {
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
+  '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
@@ -818,6 +826,7 @@ export interface FileRoutesById {
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
+  '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
@@ -917,6 +926,7 @@ export interface FileRouteTypes {
     | '/core'
     | '/creator'
     | '/crm'
+    | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
@@ -1014,6 +1024,7 @@ export interface FileRouteTypes {
     | '/core'
     | '/creator'
     | '/crm'
+    | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
@@ -1112,6 +1123,7 @@ export interface FileRouteTypes {
     | '/core'
     | '/creator'
     | '/crm'
+    | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
@@ -1211,6 +1223,7 @@ export interface RootRouteChildren {
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
   CrmRoute: typeof CrmRoute
+  CrmMensagensRoute: typeof CrmMensagensRoute
   DataRoute: typeof DataRoute
   DemandFinderRoute: typeof DemandFinderRoute
   DiagnosticoRoute: typeof DiagnosticoRoute
@@ -1426,6 +1439,13 @@ declare module '@tanstack/react-router' {
       path: '/crm'
       fullPath: '/crm'
       preLoaderRoute: typeof CrmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crm-mensagens': {
+      id: '/crm-mensagens'
+      path: '/crm-mensagens'
+      fullPath: '/crm-mensagens'
+      preLoaderRoute: typeof CrmMensagensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/data': {
@@ -1999,6 +2019,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
   CrmRoute: CrmRoute,
+  CrmMensagensRoute: CrmMensagensRoute,
   DataRoute: DataRoute,
   DemandFinderRoute: DemandFinderRoute,
   DiagnosticoRoute: DiagnosticoRoute,

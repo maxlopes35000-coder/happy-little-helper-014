@@ -6,14 +6,14 @@ import { navigationRegistry, tabHref, tabStatus, moduleHref } from "./navigation
 const BLOCKED_ROUTES: string[] = [];
 
 describe("automação liberada com tabelas reais", () => {
-  it("Automações, Funis e Experimentos abrem telas próprias; Fila e CRM continuam Em breve", () => {
+  it("Automações, Funis, Experimentos, Mensagens do CRM e Fila abrem telas próprias", () => {
     const m = navigationRegistry.find((x) => x.id === "automation")!;
     const tab = (id: string) => m.tabs!.find((t) => t.id === id)!;
     expect(tabHref(m, tab("automacoes"))).toBe("/automation");
     expect(tabHref(m, tab("funil"))).toBe("/meus-funis");
     expect(tabHref(m, tab("experimentos"))).toBe("/experiments");
-    expect(tabStatus(m, tab("fila"))).toBe("soon");
-    expect(tabStatus(m, tab("crm"))).toBe("soon");
+    expect(tabHref(m, tab("fila"))).toBe("/fila-publicacao");
+    expect(tabHref(m, tab("crm"))).toBe("/crm-mensagens");
   });
 });
 
