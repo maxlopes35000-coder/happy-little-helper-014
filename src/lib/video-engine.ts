@@ -57,7 +57,7 @@ export class VideoEngine {
     } else {
       const m = document.createElement(kind);
       m.preload = "auto";
-      m.playsInline = true;
+      if (m instanceof HTMLVideoElement) m.playsInline = true;
       m.src = url;
       if (m instanceof HTMLVideoElement) { m.onloadeddata = () => this.draw(); m.onseeked = () => { if (!this.playing) this.draw(); }; }
       el = m;
@@ -251,7 +251,7 @@ export class VideoEngine {
     if (this.speakers) this.speakers.gain.value = 1;
     for (const tr of stream.getVideoTracks()) tr.stop();
     if (cancelled) return null;
-    return { blob: new Blob(chunks, { type: fmt.mime.split(";")[0] }), ext: fmt.ext };
+    return { blob: new Blob(chunks, { type: fmt.mime.split(";")[0] ?? fmt.mime }), ext: fmt.ext };
   }
 
   destroy() {

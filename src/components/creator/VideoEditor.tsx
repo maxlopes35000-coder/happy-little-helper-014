@@ -420,7 +420,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
     const caps = timeline.texts.filter((t) => t.role === "caption");
     const late = texts.filter((t) => t.end >= total * 0.7);
     return buildAttentionChecks({
-      mediaCount: timeline.clips.length, videoDurationSeconds: total || undefined, firstClipDurationSeconds: timeline.clips[0] ? timeline.clips[0].out - timeline.clips[0].in : undefined,
+      mediaCount: timeline.clips.length, ...(total > 0 ? { videoDurationSeconds: total } : {}), firstClipDurationSeconds: timeline.clips[0] ? timeline.clips[0].out - timeline.clips[0].in : undefined,
       hookText: texts.filter((t) => t.start < 3).map((t) => t.text).join(" "), captionText: caps.map((c) => c.text).join(" "), hasCaptionTrack: caps.length > 0,
       hasCtaText: late.length > 0, ctaNearEnd: late.length > 0, ctaText: late.map((t) => t.text).join(" "), cutIntervalSeconds: 3, clipCount: timeline.clips.length,
     });
