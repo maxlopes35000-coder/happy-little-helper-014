@@ -112,7 +112,7 @@ function Stages({ result }: { result: FunnelResult }) {
           </li>
         ))}
       </ol>
-      {!result.stages[0].measured ? <p className="mt-3 text-[11px] text-orange-300">Visitas não medidas: instale o script de rastreamento no seu site em <Link to="/track" className="underline">Rastreamento</Link>.</p> : null}
+      {!result.stages[0]?.measured ? <p className="mt-3 text-[11px] text-orange-300">Visitas não medidas: instale o script de rastreamento no seu site em <Link to="/track" className="underline">Rastreamento</Link>.</p> : null}
     </section>
   );
 }

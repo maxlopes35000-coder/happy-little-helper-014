@@ -233,7 +233,7 @@ export function detect(stages: FunnelStage[], ab: Abandonment, channels: Channel
 
   for (let i = 0; i < stages.length; i++) {
     const s = stages[i];
-    if (!s.inconsistent) continue;
+    if (!s || !s.inconsistent) continue;
     const prevStage = [...stages.slice(0, i)].reverse().find((x) => x.measured);
     out.push({
       id: `cobertura-${s.id}`, kind: "cobertura",
@@ -263,7 +263,7 @@ export function detect(stages: FunnelStage[], ab: Abandonment, channels: Channel
     out.push({
       id: "pagamento-recusado", kind: "pagamento",
       title: "Muitos pagamentos recusados",
-      hypotheses: HYPOTHESES["pagamento>compra"],
+      hypotheses: HYPOTHESES["pagamento>compra"] ?? [],
       evidence: [`${ab.failed} recusados de ${reached} que chegaram ao fim (${pct(ab.failed / reached)})`, `Regra do NINJA: alerta a partir de ${PAYMENT_FAILURE_RULE.minFailed} recusas e ${pct(PAYMENT_FAILURE_RULE.share)}`],
       confidence: confidenceFor(reached),
     });
