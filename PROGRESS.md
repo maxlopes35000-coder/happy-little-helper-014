@@ -1968,3 +1968,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Envio para Meta/Google/TikTok continua bloqueado (sem conta de anúncios conectada — etapa final). Search Console aparece "não conectado".
 - Não verificado: uso com conta logada (o preview não tem conta para o e-mail de quem pediu). Telas abrem sem erro deslogadas.
 - Menu: 59 de 61 itens abertos (97%). Faltam Assinaturas e Conectores externos (vendas, por último).
+
+## 02/11/2026 — Radar/globo: "sem dados" com dados no banco
+- Causa reproduzida: com a sessão vencida/inválida, as leituras do Radar voltavam 401; o globo mostrava erro e a lista de camadas dizia "sem dados" para feriados, Wikipédia e YouTube, embora o banco tivesse 68 pontos (40 países com feriado, 18 com Wikipédia, 10 com YouTube; YouTube coletando a cada 2–3 h).
+- Correção: leituras do Radar renovam a sessão e repetem uma vez; a lista de camadas só aparece depois de leitura bem-sucedida; sem conta conectada, aparece "Entre na sua conta"; painel do país avisa quando a leitura falhou.
+- Verificado no navegador com conta temporária (apagada depois): sessão normal → 68 pontos, 397 sinais/24h; token inválido → 401 e recuperação automática com 68 pontos; deslogado → aviso de entrar. 4 testes novos (session-retry) + 53 do Radar passando.
+- Continuam aguardando conexão (adiadas pela usuária): Demanda de busca (Google Ads/Mercado Livre), Anúncios (Biblioteca da Meta), Minhas vendas (país no checkout, parte de vendas).
