@@ -217,5 +217,6 @@ function Field({ label, value, onChange, type, placeholder, required }: {
 function safeNext(): string {
   if (typeof window === "undefined") return "/onboarding";
   const next = new URLSearchParams(window.location.search).get("next");
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/onboarding";
+  // Always pass through the first-time setup (it forwards immediately when already done), then open the requested screen.
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/onboarding") ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding";
 }
