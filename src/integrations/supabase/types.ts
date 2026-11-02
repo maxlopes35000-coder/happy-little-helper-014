@@ -3168,6 +3168,103 @@ export type Database = {
           },
         ]
       }
+      ninja_fraud_alerts: {
+        Row: {
+          buyer_fingerprint: string | null
+          created_at: string
+          evidence: Json
+          id: string
+          project_id: string | null
+          reason_code: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          severity: string
+          status: string
+        }
+        Insert: {
+          buyer_fingerprint?: string | null
+          created_at?: string
+          evidence?: Json
+          id?: string
+          project_id?: string | null
+          reason_code: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string
+          status?: string
+        }
+        Update: {
+          buyer_fingerprint?: string | null
+          created_at?: string
+          evidence?: Json
+          id?: string
+          project_id?: string | null
+          reason_code?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_fraud_alerts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_security_audit: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          id: string
+          ip: unknown
+          metadata: Json
+          project_id: string | null
+          request_id: string | null
+          target_id: string | null
+          target_type: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          ip?: unknown
+          metadata?: Json
+          project_id?: string | null
+          request_id?: string | null
+          target_id?: string | null
+          target_type?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          ip?: unknown
+          metadata?: Json
+          project_id?: string | null
+          request_id?: string | null
+          target_id?: string | null
+          target_type?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_security_audit_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           category: string
@@ -5181,6 +5278,22 @@ export type Database = {
         Returns: boolean
       }
       is_org_member: { Args: { _org: string }; Returns: boolean }
+      ninja_list_user_sessions: {
+        Args: { p_user_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          ip: unknown
+          not_after: string
+          tag: string
+          updated_at: string
+          user_agent: string
+        }[]
+      }
+      ninja_revoke_user_session: {
+        Args: { p_session_id: string; p_user_id: string }
+        Returns: boolean
+      }
       organization_member_directory: {
         Args: { _org: string }
         Returns: {
