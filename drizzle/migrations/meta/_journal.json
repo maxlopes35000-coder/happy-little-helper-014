@@ -253,6 +253,13 @@
       "when": 1793647831216,
       "tag": "0035_distribution_posts_and_crm_templates",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793648332016,
+      "tag": "0036_sites_and_campaign_drafts",
+      "breakpoints": true
     }
   ]
 }

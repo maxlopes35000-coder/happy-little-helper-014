@@ -28,6 +28,7 @@ import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
 import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
+import { Route as CriarCampanhaRouteImport } from './routes/criar-campanha'
 import { Route as CrmRouteImport } from './routes/crm'
 import { Route as CrmMensagensRouteImport } from './routes/crm-mensagens'
 import { Route as DataRouteImport } from './routes/data'
@@ -46,6 +47,7 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as MeusFunisRouteImport } from './routes/meus-funis'
+import { Route as MeusSitesRouteImport } from './routes/meus-sites'
 import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
@@ -201,6 +203,11 @@ const CreatorRoute = CreatorRouteImport.update({
   path: '/creator',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CriarCampanhaRoute = CriarCampanhaRouteImport.update({
+  id: '/criar-campanha',
+  path: '/criar-campanha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CrmRoute = CrmRouteImport.update({
   id: '/crm',
   path: '/crm',
@@ -289,6 +296,11 @@ const MembersRoute = MembersRouteImport.update({
 const MeusFunisRoute = MeusFunisRouteImport.update({
   id: '/meus-funis',
   path: '/meus-funis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeusSitesRoute = MeusSitesRouteImport.update({
+  id: '/meus-sites',
+  path: '/meus-sites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificacoesRoute = NotificacoesRouteImport.update({
@@ -627,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
+  '/criar-campanha': typeof CriarCampanhaRoute
   '/crm': typeof CrmRoute
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
@@ -645,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
+  '/meus-sites': typeof MeusSitesRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -725,6 +739,7 @@ export interface FileRoutesByTo {
   '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
+  '/criar-campanha': typeof CriarCampanhaRoute
   '/crm': typeof CrmRoute
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
@@ -743,6 +758,7 @@ export interface FileRoutesByTo {
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
+  '/meus-sites': typeof MeusSitesRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -825,6 +841,7 @@ export interface FileRoutesById {
   '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
+  '/criar-campanha': typeof CriarCampanhaRoute
   '/crm': typeof CrmRoute
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
@@ -843,6 +860,7 @@ export interface FileRoutesById {
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
+  '/meus-sites': typeof MeusSitesRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -925,6 +943,7 @@ export interface FileRouteTypes {
     | '/convite'
     | '/core'
     | '/creator'
+    | '/criar-campanha'
     | '/crm'
     | '/crm-mensagens'
     | '/data'
@@ -943,6 +962,7 @@ export interface FileRouteTypes {
     | '/media-amplifier'
     | '/members'
     | '/meus-funis'
+    | '/meus-sites'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1023,6 +1043,7 @@ export interface FileRouteTypes {
     | '/convite'
     | '/core'
     | '/creator'
+    | '/criar-campanha'
     | '/crm'
     | '/crm-mensagens'
     | '/data'
@@ -1041,6 +1062,7 @@ export interface FileRouteTypes {
     | '/media-amplifier'
     | '/members'
     | '/meus-funis'
+    | '/meus-sites'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1122,6 +1144,7 @@ export interface FileRouteTypes {
     | '/convite'
     | '/core'
     | '/creator'
+    | '/criar-campanha'
     | '/crm'
     | '/crm-mensagens'
     | '/data'
@@ -1140,6 +1163,7 @@ export interface FileRouteTypes {
     | '/media-amplifier'
     | '/members'
     | '/meus-funis'
+    | '/meus-sites'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1222,6 +1246,7 @@ export interface RootRouteChildren {
   ConviteRoute: typeof ConviteRoute
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
+  CriarCampanhaRoute: typeof CriarCampanhaRoute
   CrmRoute: typeof CrmRoute
   CrmMensagensRoute: typeof CrmMensagensRoute
   DataRoute: typeof DataRoute
@@ -1240,6 +1265,7 @@ export interface RootRouteChildren {
   MediaAmplifierRoute: typeof MediaAmplifierRoute
   MembersRoute: typeof MembersRoute
   MeusFunisRoute: typeof MeusFunisRoute
+  MeusSitesRoute: typeof MeusSitesRoute
   NotificacoesRoute: typeof NotificacoesRoute
   OfferMiningRoute: typeof OfferMiningRoute
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
@@ -1434,6 +1460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreatorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/criar-campanha': {
+      id: '/criar-campanha'
+      path: '/criar-campanha'
+      fullPath: '/criar-campanha'
+      preLoaderRoute: typeof CriarCampanhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/crm': {
       id: '/crm'
       path: '/crm'
@@ -1558,6 +1591,13 @@ declare module '@tanstack/react-router' {
       path: '/meus-funis'
       fullPath: '/meus-funis'
       preLoaderRoute: typeof MeusFunisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meus-sites': {
+      id: '/meus-sites'
+      path: '/meus-sites'
+      fullPath: '/meus-sites'
+      preLoaderRoute: typeof MeusSitesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notificacoes': {
@@ -2018,6 +2058,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConviteRoute: ConviteRoute,
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
+  CriarCampanhaRoute: CriarCampanhaRoute,
   CrmRoute: CrmRoute,
   CrmMensagensRoute: CrmMensagensRoute,
   DataRoute: DataRoute,
@@ -2036,6 +2077,7 @@ const rootRouteChildren: RootRouteChildren = {
   MediaAmplifierRoute: MediaAmplifierRoute,
   MembersRoute: MembersRoute,
   MeusFunisRoute: MeusFunisRoute,
+  MeusSitesRoute: MeusSitesRoute,
   NotificacoesRoute: NotificacoesRoute,
   OfferMiningRoute: OfferMiningRoute,
   OportunidadesRendaRoute: OportunidadesRendaRoute,

@@ -621,6 +621,87 @@ export type Database = {
           },
         ]
       }
+      campaign_drafts: {
+        Row: {
+          audience_note: string | null
+          channel: string
+          countries: string[]
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          daily_budget_cents: number | null
+          descriptions: string[]
+          headlines: string[]
+          id: string
+          keywords: string[]
+          landing_url: string | null
+          name: string
+          objective: string
+          prequal: Json | null
+          prequal_at: string | null
+          product_id: string | null
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          audience_note?: string | null
+          channel: string
+          countries?: string[]
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          daily_budget_cents?: number | null
+          descriptions?: string[]
+          headlines?: string[]
+          id?: string
+          keywords?: string[]
+          landing_url?: string | null
+          name: string
+          objective: string
+          prequal?: Json | null
+          prequal_at?: string | null
+          product_id?: string | null
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          audience_note?: string | null
+          channel?: string
+          countries?: string[]
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          daily_budget_cents?: number | null
+          descriptions?: string[]
+          headlines?: string[]
+          id?: string
+          keywords?: string[]
+          landing_url?: string | null
+          name?: string
+          objective?: string
+          prequal?: Json | null
+          prequal_at?: string | null
+          product_id?: string | null
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_drafts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campaign_drafts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_guardrails: {
         Row: {
           auto_pause_on_limit: boolean
@@ -4636,6 +4717,50 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "shipping_rules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sites: {
+        Row: {
+          base_url: string
+          created_at: string
+          created_by: string | null
+          id: string
+          last_check: Json | null
+          last_check_at: string | null
+          name: string
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          base_url: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_check?: Json | null
+          last_check_at?: string | null
+          name: string
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          base_url?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          last_check?: Json | null
+          last_check_at?: string | null
+          name?: string
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sites_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"

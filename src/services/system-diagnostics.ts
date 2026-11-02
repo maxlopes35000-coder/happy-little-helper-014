@@ -39,6 +39,8 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "ads-library/em-alta": { tables: [t("ad_reference_items")], tests: [s("ad-library-reference.test.ts"), s("meta-ad-library-intelligence.test.ts")], note: "Busca automática aguarda autorização da Meta; referências podem ser salvas à mão." },
   "ads-library/salvos": { tables: [t("ad_reference_collections")], tests: [s("ad-library-reference.test.ts")] },
   "ads-library/modelar": { tables: [t("ad_reference_items")], tests: [s("ad-library-reference.test.ts")] },
+  "campaigns/criar": { tables: [t("campaign_drafts"), t("campaign_guardrails"), t("daily_metrics")], tests: [s("campaign-wizard.test.ts"), s("campaign-prequalification.test.ts")], note: "Rascunho em 4 passos; orçamento acima do teto diário é recusado; a previsão é interna, gravada só pelo servidor e apagada quando o anúncio muda. Envio bloqueado sem conta de anúncios conectada." },
+  "seo/sites": { tables: [t("sites"), t("seo_pages")], tests: [s("site-health.test.ts")], note: "A verificação abre o site no momento (página inicial, robots.txt, sitemap) e grava o que viu; Search Console aparece como não conectado sem conta Google." },
   "campaigns/visao": { tables: [t("campaigns"), t("daily_metrics")], tests: [s("campaign-prequalification.test.ts"), s("ads-metrics-unification.test.ts")] },
   "campaigns/orcamento": { tables: [], tests: [s("media-guardrails.test.ts"), s("ninja-spend-gate.test.ts")], demo: true, note: "Tela ilustrativa: as travas de gasto existem no servidor, mas o teto ainda não é cadastrado por esta tela." },
   "campaigns/publicacao-gratuita": { tables: [t("fila_publicacao_organica")], tests: [] },
