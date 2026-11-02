@@ -211,6 +211,13 @@
       "when": 1793589788921,
       "tag": "0029_creator_assets_usage_rights",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1793589817968,
+      "tag": "0030_creator_assets_ai_rights_default",
+      "breakpoints": true
     }
   ]
 }
