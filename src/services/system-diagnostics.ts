@@ -23,6 +23,8 @@ const s = (file: string) => `src/services/${file}`;
 export const EVIDENCE: Record<string, EvidenceSpec> = {
   "overview/resumo": { tables: [t("orders"), t("campaigns"), t("daily_metrics")], tests: [s("executive-overview.test.ts"), s("ninja-command-center-observed.test.ts")] },
   "overview/alertas": { tables: [t("alerts")], tests: [s("ninja-alert-engine.test.ts")] },
+  "overview/notificacoes": { tables: [t("notification_preferences", "updated_at"), t("alerts")], tests: [s("notifications.test.ts")], note: "Escolha por tipo de alerta do que aparece no sino; cada pessoa só vê e muda as próprias escolhas. E-mail ainda não é enviado (domínio de e-mail não configurado)." },
+  "overview/atividade": { tables: [t("orders"), t("campaigns"), t("alerts"), t("ninja_ai_audit"), t("creator_projects")], tests: [s("activity-feed.test.ts")], note: "Linha do tempo montada só com registros reais do projeto (demonstração fica de fora); fonte que falhou aparece como não verificada." },
   "overview/capacidades": { tables: [], tests: [s("capability-registry.test.ts")], note: "Lista fixa de funções; a situação de cada uma vem das evidências das telas." },
   "ai/conversa": { tables: [t("ninja_ai_chat_messages")], tests: [s("ninja-ai-chat.test.ts"), s("ninja-ai-diagnosis.test.ts")], note: "Lovable AI conversa usando só os fatos numerados do projeto (últimos 30 dias), citando cada um; uma conversa por pessoa e projeto, salva na conta. Ela só conversa: não executa nada." },
   "ai/controle": { tables: [t("ninja_ai_usage", "updated_at"), t("ninja_ai_audit")], tests: [s("ninja-ai-strategist.test.ts"), s("ninja-governance.test.ts"), s("ninja-ai-gateway.test.ts")], note: "Sala de controle: pontuação, governança do piloto automático, custo de IA e auditoria." },

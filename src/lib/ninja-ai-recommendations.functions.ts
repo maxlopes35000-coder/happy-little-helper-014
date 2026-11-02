@@ -70,7 +70,7 @@ export const applyRecommendation = createServerFn({ method: "POST" })
     const a = rec.action;
     const write = a.kind === "set_spend_cap"
       ? await sb.from("campaign_guardrails").insert({ project_id: data.projectId, campaign_id: a.campaignId, max_daily_spend_cents: a.capCents, max_daily_budget_cents: a.capCents, auto_scale_enabled: false })
-      : await sb.from("alerts").insert({ project_id: data.projectId, title: a.title, detail: a.detail, severity: a.severity });
+      : await sb.from("alerts").insert({ project_id: data.projectId, title: a.title, detail: a.detail, severity: a.severity, source: "ninja_ai_recommendation" });
     if (write.error) {
       console.error("[ninja-ai-recommendations] apply failed", write.error.message);
       return { status: "error", message: "Não foi possível aplicar agora. Nada foi alterado." };

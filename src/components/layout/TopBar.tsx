@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNotificationPreferences } from "@/lib/notification-prefs";
+import { panelCount } from "@/services/notifications";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useIsFetching } from "@tanstack/react-query";
 import { Bell, CalendarRange, RefreshCw, Sparkles, Volume2, VolumeX, Building2 } from "lucide-react";
@@ -71,19 +73,23 @@ export function AlertsBell() {
   const navigate = useNavigate();
   const project = useCurrentProject();
   const projectId = project.data?.projectId;
+  const prefs = useNotificationPreferences(projectId);
   const open = useQuery({
     enabled: Boolean(projectId),
     queryKey: ["topbar-open-alerts", projectId],
     staleTime: 60_000,
     queryFn: async () => {
-      const { count, error } = await supabase.from("alerts").select("id", { count: "exact", head: true }).eq("project_id", projectId!).eq("resolved", false);
+      const { data, error } = await supabase.from("alerts").select("severity, rule_id, source").eq("project_id", projectId!).eq("resolved", false).limit(1000);
       if (error) throw error;
-      return count ?? 0;
+      return data ?? [];
     },
   });
-  const count = open.data ?? 0;
+  // Failed preference read falls back to defaults (show everything) so nothing is hidden by an error.
+  const { shown: count, muted } = panelCount(open.data ?? [], prefs.data ?? {});
+  const label = count ? `${count} alertas abertos` : "Alertas";
+  const title = open.isError ? "Não foi possível ler os alertas" : muted ? `Alertas abertos deste projeto (${muted} silenciado(s) pelas suas notificações)` : "Alertas abertos deste projeto";
   return (
-    <button type="button" onClick={() => void navigate({ to: "/alerts" })} className={`${chip} relative px-2`} aria-label={count ? `${count} alertas abertos` : "Alertas"} title={open.isError ? "Não foi possível ler os alertas" : "Alertas abertos deste projeto"}>
+    <button type="button" onClick={() => void navigate({ to: "/alerts" })} className={`${chip} relative px-2`} aria-label={label} title={title}>
       <Bell size={15} />
       {count > 0 && <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[#FF0033] px-1 font-mono text-[9px] font-bold text-white">{count > 99 ? "99+" : count}</span>}
     </button>

@@ -16,6 +16,7 @@ import { Route as AfiliadosRouteImport } from './routes/afiliados'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
+import { Route as AtividadeRouteImport } from './routes/atividade'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
@@ -39,6 +40,7 @@ import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
+import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
 import { Route as OrigemVendasRouteImport } from './routes/origem-vendas'
@@ -128,6 +130,11 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
 const ApiKeysRoute = ApiKeysRouteImport.update({
   id: '/api-keys',
   path: '/api-keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtividadeRoute = AtividadeRouteImport.update({
+  id: '/atividade',
+  path: '/atividade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -243,6 +250,11 @@ const MediaAmplifierRoute = MediaAmplifierRouteImport.update({
 const MembersRoute = MembersRouteImport.update({
   id: '/members',
   path: '/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificacoesRoute = NotificacoesRouteImport.update({
+  id: '/notificacoes',
+  path: '/notificacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OfferMiningRoute = OfferMiningRouteImport.update({
@@ -549,6 +561,7 @@ export interface FileRoutesByFullPath {
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
+  '/atividade': typeof AtividadeRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
@@ -572,6 +585,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
@@ -636,6 +650,7 @@ export interface FileRoutesByTo {
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
+  '/atividade': typeof AtividadeRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
@@ -659,6 +674,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
@@ -725,6 +741,7 @@ export interface FileRoutesById {
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
+  '/atividade': typeof AtividadeRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
@@ -748,6 +765,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
@@ -814,6 +832,7 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/analytics'
     | '/api-keys'
+    | '/atividade'
     | '/auth'
     | '/automation'
     | '/campaigns'
@@ -837,6 +856,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/media-amplifier'
     | '/members'
+    | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
@@ -901,6 +921,7 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/analytics'
     | '/api-keys'
+    | '/atividade'
     | '/auth'
     | '/automation'
     | '/campaigns'
@@ -924,6 +945,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/media-amplifier'
     | '/members'
+    | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
@@ -989,6 +1011,7 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/analytics'
     | '/api-keys'
+    | '/atividade'
     | '/auth'
     | '/automation'
     | '/campaigns'
@@ -1012,6 +1035,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/media-amplifier'
     | '/members'
+    | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
@@ -1078,6 +1102,7 @@ export interface RootRouteChildren {
   AlertsRoute: typeof AlertsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
+  AtividadeRoute: typeof AtividadeRoute
   AuthRoute: typeof AuthRoute
   AutomationRoute: typeof AutomationRoute
   CampaignsRoute: typeof CampaignsRoute
@@ -1101,6 +1126,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   MediaAmplifierRoute: typeof MediaAmplifierRoute
   MembersRoute: typeof MembersRoute
+  NotificacoesRoute: typeof NotificacoesRoute
   OfferMiningRoute: typeof OfferMiningRoute
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
   OrigemVendasRoute: typeof OrigemVendasRoute
@@ -1205,6 +1231,13 @@ declare module '@tanstack/react-router' {
       path: '/api-keys'
       fullPath: '/api-keys'
       preLoaderRoute: typeof ApiKeysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/atividade': {
+      id: '/atividade'
+      path: '/atividade'
+      fullPath: '/atividade'
+      preLoaderRoute: typeof AtividadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1366,6 +1399,13 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/members'
       preLoaderRoute: typeof MembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notificacoes': {
+      id: '/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/notificacoes'
+      preLoaderRoute: typeof NotificacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offer-mining': {
@@ -1786,6 +1826,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsRoute: AlertsRoute,
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,
+  AtividadeRoute: AtividadeRoute,
   AuthRoute: AuthRoute,
   AutomationRoute: AutomationRoute,
   CampaignsRoute: CampaignsRoute,
@@ -1809,6 +1850,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   MediaAmplifierRoute: MediaAmplifierRoute,
   MembersRoute: MembersRoute,
+  NotificacoesRoute: NotificacoesRoute,
   OfferMiningRoute: OfferMiningRoute,
   OportunidadesRendaRoute: OportunidadesRendaRoute,
   OrigemVendasRoute: OrigemVendasRoute,
