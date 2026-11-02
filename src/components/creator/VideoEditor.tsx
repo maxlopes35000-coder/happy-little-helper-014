@@ -26,7 +26,7 @@ const uid = () => crypto.randomUUID();
 
 type ProjectRow = { id: string; name: string; aspect: string; timeline: Json; updated_at: string };
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
-type Job = { kind: "captions" | "narration" | "export" | "upload"; label: string; progress: number; abort?: AbortController };
+type Job = { kind: "captions" | "narration" | "export" | "upload" | "image" | "scene"; label: string; progress: number; abort?: AbortController };
 
 async function authHeader(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
@@ -402,7 +402,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
   };
   const genImageClip = async () => {
     if (imgPrompt.trim().length < 3) { toast.error("Descreva a imagem."); return; }
-    setJob({ kind: "narration", label: "Criando a imagem", progress: 0.3 });
+    setJob({ kind: "image", label: "Criando a imagem", progress: 0.3 });
     try {
       const url = await generateImage({ projectId, prompt: imgPrompt.trim(), aspect }, (u, final) => setAiPreview({ url: u, final }));
       const asset = await saveImageAsset(projectId, await dataUrlToBlob(url), `IA — ${imgPrompt.trim().slice(0, 40)}`, "ai_image", current);
@@ -421,7 +421,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
     const sel = timeline.clips.find((c) => c.id === selectedId);
     const startImage = sel && assetMap.get(sel.assetId)?.kind === "image" ? sel.assetId : null;
     const ctrl = new AbortController();
-    setJob({ kind: "export", label: startImage ? "Animando a imagem selecionada" : "Criando a cena", progress: 0.02, abort: ctrl });
+    setJob({ kind: "scene", label: startImage ? "Animando a imagem selecionada" : "Criando a cena", progress: 0.02, abort: ctrl });
     try {
       const created = await createScene({ projectId, prompt: scenePrompt.trim(), aspect: aspect === "16:9" ? "16:9" : "9:16", seconds: sceneSeconds, imageAssetId: startImage });
       const stored = await waitScene(projectId, created.id, (p, st) => setJob((j) => (j ? { ...j, progress: Math.max(0.03, p), label: st === "queued" ? "Na fila do gerador" : "Criando a cena (1 a 3 minutos)" } : j)), ctrl.signal);
