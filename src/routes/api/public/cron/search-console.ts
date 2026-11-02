@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
-/** Daily: refreshes the 28-day Google search snapshot of up to 5 sites (oldest first) per call. */
+/** Hourly: refreshes the 28-day Google search snapshot of up to 5 sites not read in the last 20 h (oldest first), so each site updates about once a day. */
 async function handler({ request }: { request: Request }) {
   const authFailure = await authenticateCronRequest(request);
   if (authFailure) return authFailure;
