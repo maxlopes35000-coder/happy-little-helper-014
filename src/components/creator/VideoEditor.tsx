@@ -652,7 +652,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
                             </span>
                             {s.status === "completed" && s.asset_id ? (
                               placed ? <span className="text-slate-500">Na linha do tempo</span> : <button type="button" onClick={() => void placeScene(s)} disabled={busy} className="rounded border border-red-500/40 px-2 py-0.5 font-semibold text-red-200 disabled:opacity-40">Pôr na linha do tempo</button>
-                            ) : null}
+                            ) : s.status === "completed" ? <span className="text-slate-500">Arquivo apagado</span> : null}
                           </div>
                           {s.status === "failed" && s.error_message ? <p className="mt-1 text-[10px] text-slate-500">{s.error_message}</p> : null}
                         </li>
