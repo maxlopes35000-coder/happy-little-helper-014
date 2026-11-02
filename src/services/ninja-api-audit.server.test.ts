@@ -13,7 +13,8 @@ describe("NINJA API audit", () => {
     await writeNinjaApiAudit({ projectId: "project-1", apiKeyId: "key-1", requestId: "req-1", method: "GET", resource: "metrics", status: 200, occurredAt: "2026-09-15T12:00:00.000Z" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [, init] = fetchMock.mock.calls[0];
-    expect((init?.headers as Record<string, string>)["Authorization"]).toBe("Bearer test-service-role");
+    expect((init?.headers as Record<string, string>)["apikey"]).toBe("test-service-role");
+    expect((init?.headers as Record<string, string>)["Authorization"]).toBeUndefined();
     expect(JSON.parse(String(init?.body))).toMatchObject({ project_id: "project-1", api_key_id: "key-1", request_id: "req-1", method: "GET", resource: "metrics", response_status: 200, occurred_at: "2026-09-15T12:00:00.000Z" });
   });
 

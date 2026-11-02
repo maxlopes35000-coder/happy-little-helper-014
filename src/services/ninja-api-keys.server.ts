@@ -1,11 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { isApiKeyUsable, type ApiKeyRecord } from "./ninja-api-key-policy";
 import type { ApiScope } from "./ninja-public-api-contract";
+import { serviceRestHeaders } from "./supabase-rest-headers";
 
 const KEY_PREFIX = "ninja_live_";
 type SupabaseEnv = { url: string; key: string };
 function getSupabaseEnv(): SupabaseEnv { const url = process.env["SUPABASE_URL"]; const key = process.env["SUPABASE_SERVICE_ROLE_KEY"]; if (!url || !key) throw new Error("Supabase server credentials are not configured"); return { url: url.replace(/\/$/, ""), key }; }
-async function rest<T>(path: string, init?: RequestInit): Promise<T> { const { url, key } = getSupabaseEnv(); const response = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(init?.headers ?? {}) } }); if (!response.ok) throw new Error(`Supabase API error ${response.status}: ${await response.text()}`); const text = await response.text(); return text ? JSON.parse(text) as T : undefined as T; }
+async function rest<T>(path: string, init?: RequestInit): Promise<T> { const { url, key } = getSupabaseEnv(); const response = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...serviceRestHeaders(key), "Content-Type": "application/json", ...(init?.headers ?? {}) } }); if (!response.ok) throw new Error(`Supabase API error ${response.status}: ${await response.text()}`); const text = await response.text(); return text ? JSON.parse(text) as T : undefined as T; }
 function digest(value: string): string { return createHash("sha256").update(value, "utf8").digest("hex"); }
 export type CreatedApiKey = { id: string; projectId: string; name: string; value: string; maskedValue: string; scopes: ApiScope[]; expiresAt: string | null };
 

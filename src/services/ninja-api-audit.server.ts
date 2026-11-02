@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { serviceRestHeaders } from "./supabase-rest-headers";
 
 type AuditInput = {
   projectId: string;
@@ -22,8 +23,7 @@ export async function writeNinjaApiAudit(input: AuditInput): Promise<void> {
   const response = await fetch(`${url}/rest/v1/ninja_api_audit`, {
     method: "POST",
     headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
+      ...serviceRestHeaders(key),
       "Content-Type": "application/json",
       Prefer: "return=minimal",
     },
