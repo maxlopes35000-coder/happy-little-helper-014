@@ -41,7 +41,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 2 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -427,7 +427,7 @@ export async function collectGoogleAdsPlanner(ctx: CollectorContext, numericToAl
       out.calls++;
       const json = await ctx.fetchJson(`${GOOGLE_ADS_GATEWAY}/${GOOGLE_ADS_API_VERSION}/customers/${account!.id}:generateKeywordIdeas`, {
         method: "POST", headers,
-        body: JSON.stringify({ language: `languageConstants/${lang.id}`, geoTargetConstants: [`geoTargetConstants/${googleAdsGeoId(cc, numericToAlpha2)}`], keywordPlanNetwork: "GOOGLE_SEARCH", includeAdultKeywords: false, keywordSeed: { keywords: [...lang.seeds] }, pageSize: 200 }),
+        body: JSON.stringify({ language: `languageConstants/${lang.id}`, geoTargetConstants: [`geoTargetConstants/${googleAdsGeoId(cc, numericToAlpha2)}`], keywordPlanNetwork: "GOOGLE_SEARCH", includeAdultKeywords: false, keywordSeed: { keywords: [...lang.seeds] }, pageSize: 100 }),
       });
       out.signals.push(...parseKeywordIdeas(json, cc, collectedAt, account!.currency));
     } catch (e) {
