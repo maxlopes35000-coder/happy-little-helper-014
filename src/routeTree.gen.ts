@@ -17,6 +17,7 @@ import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as AtividadeRouteImport } from './routes/atividade'
+import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
@@ -24,6 +25,7 @@ import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CommerceRouteImport } from './routes/commerce'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
 import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
+import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
 import { Route as CrmRouteImport } from './routes/crm'
@@ -45,6 +47,7 @@ import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
 import { Route as OrigemVendasRouteImport } from './routes/origem-vendas'
+import { Route as PermissoesRouteImport } from './routes/permissoes'
 import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RadarRouteImport } from './routes/radar'
@@ -140,6 +143,11 @@ const AtividadeRoute = AtividadeRouteImport.update({
   path: '/atividade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuditoriaRoute = AuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -173,6 +181,11 @@ const ConexoesRoute = ConexoesRouteImport.update({
 const ConversaIaRoute = ConversaIaRouteImport.update({
   id: '/conversa-ia',
   path: '/conversa-ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConviteRoute = ConviteRouteImport.update({
+  id: '/convite',
+  path: '/convite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoreRoute = CoreRouteImport.update({
@@ -278,6 +291,11 @@ const OportunidadesRendaRoute = OportunidadesRendaRouteImport.update({
 const OrigemVendasRoute = OrigemVendasRouteImport.update({
   id: '/origem-vendas',
   path: '/origem-vendas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PermissoesRoute = PermissoesRouteImport.update({
+  id: '/permissoes',
+  path: '/permissoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PluginsRoute = PluginsRouteImport.update({
@@ -580,6 +598,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/atividade': typeof AtividadeRoute
+  '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
@@ -587,6 +606,7 @@ export interface FileRoutesByFullPath {
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
+  '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -608,6 +628,7 @@ export interface FileRoutesByFullPath {
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
+  '/permissoes': typeof PermissoesRoute
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
@@ -672,6 +693,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/atividade': typeof AtividadeRoute
+  '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
@@ -679,6 +701,7 @@ export interface FileRoutesByTo {
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
+  '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -700,6 +723,7 @@ export interface FileRoutesByTo {
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
+  '/permissoes': typeof PermissoesRoute
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
@@ -766,6 +790,7 @@ export interface FileRoutesById {
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
   '/atividade': typeof AtividadeRoute
+  '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
@@ -773,6 +798,7 @@ export interface FileRoutesById {
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
+  '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
@@ -794,6 +820,7 @@ export interface FileRoutesById {
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
+  '/permissoes': typeof PermissoesRoute
   '/plugins': typeof PluginsRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
@@ -860,6 +887,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/api-keys'
     | '/atividade'
+    | '/auditoria'
     | '/auth'
     | '/automation'
     | '/campaigns'
@@ -867,6 +895,7 @@ export interface FileRouteTypes {
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
+    | '/convite'
     | '/core'
     | '/creator'
     | '/crm'
@@ -888,6 +917,7 @@ export interface FileRouteTypes {
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
+    | '/permissoes'
     | '/plugins'
     | '/privacy'
     | '/radar'
@@ -952,6 +982,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/api-keys'
     | '/atividade'
+    | '/auditoria'
     | '/auth'
     | '/automation'
     | '/campaigns'
@@ -959,6 +990,7 @@ export interface FileRouteTypes {
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
+    | '/convite'
     | '/core'
     | '/creator'
     | '/crm'
@@ -980,6 +1012,7 @@ export interface FileRouteTypes {
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
+    | '/permissoes'
     | '/plugins'
     | '/privacy'
     | '/radar'
@@ -1045,6 +1078,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/api-keys'
     | '/atividade'
+    | '/auditoria'
     | '/auth'
     | '/automation'
     | '/campaigns'
@@ -1052,6 +1086,7 @@ export interface FileRouteTypes {
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
+    | '/convite'
     | '/core'
     | '/creator'
     | '/crm'
@@ -1073,6 +1108,7 @@ export interface FileRouteTypes {
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
+    | '/permissoes'
     | '/plugins'
     | '/privacy'
     | '/radar'
@@ -1139,6 +1175,7 @@ export interface RootRouteChildren {
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
   AtividadeRoute: typeof AtividadeRoute
+  AuditoriaRoute: typeof AuditoriaRoute
   AuthRoute: typeof AuthRoute
   AutomationRoute: typeof AutomationRoute
   CampaignsRoute: typeof CampaignsRoute
@@ -1146,6 +1183,7 @@ export interface RootRouteChildren {
   CommerceRoute: typeof CommerceRoute
   ConexoesRoute: typeof ConexoesRoute
   ConversaIaRoute: typeof ConversaIaRoute
+  ConviteRoute: typeof ConviteRoute
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
   CrmRoute: typeof CrmRoute
@@ -1167,6 +1205,7 @@ export interface RootRouteChildren {
   OfferMiningRoute: typeof OfferMiningRoute
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
   OrigemVendasRoute: typeof OrigemVendasRoute
+  PermissoesRoute: typeof PermissoesRoute
   PluginsRoute: typeof PluginsRoute
   PrivacyRoute: typeof PrivacyRoute
   RadarRoute: typeof RadarRoute
@@ -1279,6 +1318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtividadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auditoria': {
+      id: '/auditoria'
+      path: '/auditoria'
+      fullPath: '/auditoria'
+      preLoaderRoute: typeof AuditoriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -1326,6 +1372,13 @@ declare module '@tanstack/react-router' {
       path: '/conversa-ia'
       fullPath: '/conversa-ia'
       preLoaderRoute: typeof ConversaIaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/convite': {
+      id: '/convite'
+      path: '/convite'
+      fullPath: '/convite'
+      preLoaderRoute: typeof ConviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/core': {
@@ -1473,6 +1526,13 @@ declare module '@tanstack/react-router' {
       path: '/origem-vendas'
       fullPath: '/origem-vendas'
       preLoaderRoute: typeof OrigemVendasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/permissoes': {
+      id: '/permissoes'
+      path: '/permissoes'
+      fullPath: '/permissoes'
+      preLoaderRoute: typeof PermissoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plugins': {
@@ -1887,6 +1947,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,
   AtividadeRoute: AtividadeRoute,
+  AuditoriaRoute: AuditoriaRoute,
   AuthRoute: AuthRoute,
   AutomationRoute: AutomationRoute,
   CampaignsRoute: CampaignsRoute,
@@ -1894,6 +1955,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommerceRoute: CommerceRoute,
   ConexoesRoute: ConexoesRoute,
   ConversaIaRoute: ConversaIaRoute,
+  ConviteRoute: ConviteRoute,
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
   CrmRoute: CrmRoute,
@@ -1915,6 +1977,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfferMiningRoute: OfferMiningRoute,
   OportunidadesRendaRoute: OportunidadesRendaRoute,
   OrigemVendasRoute: OrigemVendasRoute,
+  PermissoesRoute: PermissoesRoute,
   PluginsRoute: PluginsRoute,
   PrivacyRoute: PrivacyRoute,
   RadarRoute: RadarRoute,
