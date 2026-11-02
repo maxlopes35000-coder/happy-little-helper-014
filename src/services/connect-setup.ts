@@ -50,7 +50,20 @@ export function canStartLogin(setup: ConnectSetup): boolean {
 /** Reads Google's answer to an authorization request: an error page naming the return address means refused. */
 export function googleRedirectVerdict(finalUrl: string, body: string): "aceito" | "recusado" | "desconhecido" {
   if (/redirect_uri_mismatch/i.test(body) || /redirect_uri_mismatch/i.test(finalUrl)) return "recusado";
+  // Google's error page carries the reason base64-encoded in the authError parameter.
+  if (/redirect_uri_mismatch/i.test(decodeAuthError(finalUrl))) return "recusado";
   if (/\/signin\/oauth\/error/i.test(finalUrl)) return "desconhecido";
   if (/accounts\.google\.com/i.test(finalUrl)) return "aceito";
   return "desconhecido";
+}
+
+function decodeAuthError(finalUrl: string): string {
+  try {
+    const raw = new URL(finalUrl).searchParams.get("authError");
+    if (!raw) return "";
+    const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+    return atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+  } catch {
+    return "";
+  }
 }

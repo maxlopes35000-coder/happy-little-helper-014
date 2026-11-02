@@ -94,6 +94,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "settings/aparencia": { tables: [], tests: ["src/lib/shell-preferences.test.ts"], note: "Preferências guardadas neste aparelho." },
   "settings/conta": { tables: [], tests: [], note: "Mesma tela de Organização." },
   "settings/legal": { tables: [], tests: [], note: "Página de texto." },
+  "help/help": { tables: [], tests: [s("help-center.test.ts")], note: "Primeiros passos, leitura dos números e glossário; textos fixos." },
 };
 
 export type TableReading = { table: string; count: number | null; latestAt: string | null; error: string | null };

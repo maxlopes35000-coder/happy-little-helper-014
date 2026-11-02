@@ -45,6 +45,9 @@ describe("leitura da resposta do Google", () => {
   it("tela de login normal do Google é aceito", () => {
     expect(googleRedirectVerdict("https://accounts.google.com/v3/signin/identifier?x", "Fazer login")).toBe("aceito");
   });
+  it("motivo codificado no endereço de erro do Google também conta como recusado", () => {
+    expect(googleRedirectVerdict("https://accounts.google.com/signin/oauth/error?authError=ChVyZWRpcmVjdF91cmlfbWlzbWF0Y2gSsAEK&client_id=x", "Sign in with Google")).toBe("recusado");
+  });
   it("outro erro do Google não é tratado como aceito", () => {
     expect(googleRedirectVerdict("https://accounts.google.com/signin/oauth/error?authError=y", "invalid_client")).toBe("desconhecido");
   });
