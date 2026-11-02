@@ -388,7 +388,7 @@ export function ImageEditor({ projectId }: { projectId: string }) {
 
         <section className="min-w-0">
           <div className="grid place-items-center rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,0,51,.06),transparent_60%)] p-4">
-            <div ref={stageRef} onPointerDown={onStageDown} className="relative touch-none select-none overflow-hidden rounded-lg shadow-[0_0_60px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${cw} / ${ch}`, height: aspect === "16:9" ? "auto" : "min(66vh, 680px)", width: aspect === "16:9" ? "100%" : "auto" }}>
+            <div ref={stageRef} onPointerDown={onStageDown} className="relative touch-none select-none overflow-hidden rounded-lg shadow-[0_0_60px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${cw} / ${ch}`, width: "100%", maxWidth: `calc(min(66vh, 680px) * ${cw} / ${ch})` }}>
               <canvas ref={canvasRef} className="pointer-events-none h-full w-full" aria-label="Prévia da imagem" />
               {guides.v.map((g) => <div key={`v${g}`} className="pointer-events-none absolute top-0 bottom-0 w-px bg-red-500/80" style={{ left: `${g * 100}%` }} />)}
               {guides.h.map((g) => <div key={`h${g}`} className="pointer-events-none absolute left-0 right-0 h-px bg-red-500/80" style={{ top: `${g * 100}%` }} />)}

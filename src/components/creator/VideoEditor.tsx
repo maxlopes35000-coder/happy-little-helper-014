@@ -589,7 +589,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
         {/* Preview */}
         <section className="min-w-0 space-y-3">
           <div className="grid place-items-center rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,0,51,.06),transparent_60%)] p-3">
-            <div className="relative overflow-hidden rounded-xl bg-black shadow-[0_0_60px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${w} / ${h}`, height: aspect === "16:9" ? "auto" : "min(62vh, 640px)", width: aspect === "16:9" ? "100%" : "auto" }}>
+            <div className="relative overflow-hidden rounded-xl bg-black shadow-[0_0_60px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${w} / ${h}`, width: "100%", maxWidth: `calc(min(62vh, 640px) * ${w} / ${h})` }}>
               <canvas ref={canvasRef} className="h-full w-full" aria-label="Prévia do vídeo" />
               {aiPreview ? <img src={aiPreview.url} alt="Prévia da IA" className={`absolute inset-0 h-full w-full object-cover ${aiPreview.final ? "" : "blur-lg"}`} /> : null}
               {loading ? <div className="absolute inset-0 grid place-items-center text-xs text-slate-400"><Loader2 className="animate-spin" /></div> : null}
