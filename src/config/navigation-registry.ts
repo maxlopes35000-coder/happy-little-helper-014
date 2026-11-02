@@ -90,11 +90,11 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "funil", label: "Funil", to: "/funnels" },
     { id: "relatorios", label: "Relatórios", to: "/reports" },
   ] },
-  { id: "automation", label: "Distribuição e Automação", group: "Distribuição e Automação", status: "soon", block: "B6", description: "Distribuição, CRM e automações.", soonNote: "Automações com gatilho, regra e aprovação, ligadas ao CRM. As tabelas de automação ainda não existem no banco, então a tela fica fechada até o bloco B6.", tabs: [
-    { id: "automacoes", label: "Automações", status: "soon", block: "B6", soonNote: "Criar fluxos (gatilho → condição → ação) que só executam ações de baixo risco e pedem aprovação para o resto." },
+  { id: "automation", label: "Distribuição e Automação", group: "Distribuição e Automação", status: "live", to: "/automation", block: "B6", description: "Automações com aprovação, funis montados por você e testes A/B.", tabs: [
+    { id: "automacoes", label: "Automações", to: "/automation" },
     { id: "crm", label: "CRM", status: "soon", block: "B6", soonNote: "O cadastro de contatos já está em Vendas → Clientes. Aqui ficará o envio de mensagens, só para quem aceitou receber." },
-    { id: "funil", label: "Funis", status: "soon", block: "B6", soonNote: "O funil de vendas já está em Dados e Métricas → Funil. Aqui ficarão funis montados por você, ligados às automações." },
-    { id: "experimentos", label: "Experimentos", status: "soon", block: "B12", soonNote: "Teste A/B com amostra mínima e significância estatística. Sem evidência suficiente, não declara vencedor." },
+    { id: "funil", label: "Funis", to: "/meus-funis" },
+    { id: "experimentos", label: "Experimentos", to: "/experiments" },
     { id: "fila", label: "Fila de publicação", status: "soon", block: "B8", soonNote: "Fila de posts para os seus canais próprios. Posts em grupos de terceiros ficam para você enviar manualmente." },
   ] },
   { id: "integrations", label: "Integrações", group: "Integrações", status: "live", to: "/integrations", description: "Fontes, contas, webhooks e sincronização.", tabs: [

@@ -43,6 +43,7 @@ import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
+import { Route as MeusFunisRouteImport } from './routes/meus-funis'
 import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
@@ -271,6 +272,11 @@ const MediaAmplifierRoute = MediaAmplifierRouteImport.update({
 const MembersRoute = MembersRouteImport.update({
   id: '/members',
   path: '/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeusFunisRoute = MeusFunisRouteImport.update({
+  id: '/meus-funis',
+  path: '/meus-funis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificacoesRoute = NotificacoesRouteImport.update({
@@ -624,6 +630,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
+  '/meus-funis': typeof MeusFunisRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -719,6 +726,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
+  '/meus-funis': typeof MeusFunisRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -816,6 +824,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
+  '/meus-funis': typeof MeusFunisRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -913,6 +922,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/media-amplifier'
     | '/members'
+    | '/meus-funis'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1008,6 +1018,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/media-amplifier'
     | '/members'
+    | '/meus-funis'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1104,6 +1115,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/media-amplifier'
     | '/members'
+    | '/meus-funis'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1201,6 +1213,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   MediaAmplifierRoute: typeof MediaAmplifierRoute
   MembersRoute: typeof MembersRoute
+  MeusFunisRoute: typeof MeusFunisRoute
   NotificacoesRoute: typeof NotificacoesRoute
   OfferMiningRoute: typeof OfferMiningRoute
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
@@ -1498,6 +1511,13 @@ declare module '@tanstack/react-router' {
       path: '/members'
       fullPath: '/members'
       preLoaderRoute: typeof MembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meus-funis': {
+      id: '/meus-funis'
+      path: '/meus-funis'
+      fullPath: '/meus-funis'
+      preLoaderRoute: typeof MeusFunisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notificacoes': {
@@ -1973,6 +1993,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   MediaAmplifierRoute: MediaAmplifierRoute,
   MembersRoute: MembersRoute,
+  MeusFunisRoute: MeusFunisRoute,
   NotificacoesRoute: NotificacoesRoute,
   OfferMiningRoute: OfferMiningRoute,
   OportunidadesRendaRoute: OportunidadesRendaRoute,

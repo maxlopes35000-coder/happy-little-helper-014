@@ -35,7 +35,7 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 
 ## Lacunas do Master Blueprint (análise de 02/11/2026 — docs/LACUNAS_BLUEPRINT_2026-11-02.md)
 - [x] CRM / Clientes + Funil por etapas (D1) — 02/11/2026
-- [ ] Automações com aprovação humana
+- [x] Automações com aprovação humana (02/11) + Funis montados por você + Experimentos A/B — falta envio real de mensagens (depende de domínio de e-mail/WhatsApp)
 - [ ] Aba Assinaturas
 - [x] Chaves de API (02/11) — webhooks de saída ainda faltam
 - [x] Convites e papéis (02/11)

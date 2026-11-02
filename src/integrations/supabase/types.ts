@@ -482,6 +482,145 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_rules: {
+        Row: {
+          action_type: string
+          action_value: string
+          condition_source: string | null
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          name: string
+          project_id: string
+          requires_approval: boolean
+          trigger_stage: string | null
+          trigger_type: string
+          updated_at: string
+        }
+        Insert: {
+          action_type: string
+          action_value: string
+          condition_source?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          name: string
+          project_id: string
+          requires_approval?: boolean
+          trigger_stage?: string | null
+          trigger_type: string
+          updated_at?: string
+        }
+        Update: {
+          action_type?: string
+          action_value?: string
+          condition_source?: string | null
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          name?: string
+          project_id?: string
+          requires_approval?: boolean
+          trigger_stage?: string | null
+          trigger_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_rules_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_runs: {
+        Row: {
+          action_type: string
+          action_value: string
+          created_at: string
+          customer_id: string | null
+          decided_at: string | null
+          decided_by: string | null
+          dedupe_key: string
+          detail: string | null
+          id: string
+          order_id: string | null
+          project_id: string
+          rule_id: string | null
+          rule_name: string
+          status: string
+          trigger_type: string
+        }
+        Insert: {
+          action_type: string
+          action_value: string
+          created_at?: string
+          customer_id?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          dedupe_key: string
+          detail?: string | null
+          id?: string
+          order_id?: string | null
+          project_id: string
+          rule_id?: string | null
+          rule_name: string
+          status: string
+          trigger_type: string
+        }
+        Update: {
+          action_type?: string
+          action_value?: string
+          created_at?: string
+          customer_id?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          dedupe_key?: string
+          detail?: string | null
+          id?: string
+          order_id?: string | null
+          project_id?: string
+          rule_id?: string | null
+          rule_name?: string
+          status?: string
+          trigger_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_guardrails: {
         Row: {
           auto_pause_on_limit: boolean
@@ -1033,6 +1172,47 @@ export type Database = {
           },
         ]
       }
+      custom_funnels: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          project_id: string
+          steps: Json
+          updated_at: string
+          window_days: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          project_id: string
+          steps: Json
+          updated_at?: string
+          window_days?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          project_id?: string
+          steps?: Json
+          updated_at?: string
+          window_days?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "custom_funnels_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_interactions: {
         Row: {
           body: string
@@ -1365,6 +1545,139 @@ export type Database = {
           },
           {
             foreignKeyName: "daily_metrics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      experiment_results: {
+        Row: {
+          conversions: number
+          created_by: string | null
+          experiment_id: string
+          id: string
+          note: string | null
+          project_id: string
+          recorded_at: string
+          sample_size: number
+          variant: string
+        }
+        Insert: {
+          conversions: number
+          created_by?: string | null
+          experiment_id: string
+          id?: string
+          note?: string | null
+          project_id: string
+          recorded_at?: string
+          sample_size: number
+          variant: string
+        }
+        Update: {
+          conversions?: number
+          created_by?: string | null
+          experiment_id?: string
+          id?: string
+          note?: string | null
+          project_id?: string
+          recorded_at?: string
+          sample_size?: number
+          variant?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiment_results_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "experiments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experiment_results_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      experiments: {
+        Row: {
+          campaign_a_id: string | null
+          campaign_b_id: string | null
+          created_at: string
+          created_by: string | null
+          decision_note: string | null
+          ended_on: string | null
+          hypothesis: string | null
+          id: string
+          min_sample_per_variant: number
+          name: string
+          project_id: string
+          source: string
+          started_on: string
+          status: string
+          updated_at: string
+          variant_a_label: string
+          variant_b_label: string
+        }
+        Insert: {
+          campaign_a_id?: string | null
+          campaign_b_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision_note?: string | null
+          ended_on?: string | null
+          hypothesis?: string | null
+          id?: string
+          min_sample_per_variant?: number
+          name: string
+          project_id: string
+          source: string
+          started_on?: string
+          status?: string
+          updated_at?: string
+          variant_a_label?: string
+          variant_b_label?: string
+        }
+        Update: {
+          campaign_a_id?: string | null
+          campaign_b_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision_note?: string | null
+          ended_on?: string | null
+          hypothesis?: string | null
+          id?: string
+          min_sample_per_variant?: number
+          name?: string
+          project_id?: string
+          source?: string
+          started_on?: string
+          status?: string
+          updated_at?: string
+          variant_a_label?: string
+          variant_b_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiments_campaign_a_id_fkey"
+            columns: ["campaign_a_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experiments_campaign_b_id_fkey"
+            columns: ["campaign_b_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experiments_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -4565,6 +4878,28 @@ export type Database = {
         Args: { _token: string }
         Returns: string
       }
+      automation_execute_action: {
+        Args: {
+          _action: string
+          _customer: string
+          _project: string
+          _rule: string
+          _run: string
+          _value: string
+        }
+        Returns: string
+      }
+      automation_fire: {
+        Args: {
+          _customer: string
+          _dedupe: string
+          _order: string
+          _project: string
+          _stage: string
+          _trigger: string
+        }
+        Returns: undefined
+      }
       can_access_project: { Args: { _project: string }; Returns: boolean }
       can_write_project: { Args: { _project: string }; Returns: boolean }
       commerce_adjust_stock: {
@@ -4593,6 +4928,10 @@ export type Database = {
         Returns: Json
       }
       creator_media_project: { Args: { _name: string }; Returns: string }
+      decide_automation_run: {
+        Args: { _approve: boolean; _run_id: string }
+        Returns: string
+      }
       has_org_role: {
         Args: {
           _org: string
