@@ -54,3 +54,6 @@ export function agoLabel(iso: string | null | undefined, now = new Date()) {
 }
 
 export const CURRENCIES = ["BRL", "USD", "EUR", "GBP", "MXN", "ARS", "COP", "CLP", "PEN"] as const;
+
+/** Tenant columns (workspace_id, project_id of child rows) are overwritten by BEFORE triggers; the client never chooses them. */
+export const FILLED_BY_DATABASE = "00000000-0000-0000-0000-000000000000";

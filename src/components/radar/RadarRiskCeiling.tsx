@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { radarKeys, useRiskCeiling } from "@/lib/radar-data";
 import { parseMoneyToCents } from "@/services/radar/test-plan";
-import { CURRENCIES, btnCls, formatMoney, inputCls } from "./radar-ui";
+import { CURRENCIES, FILLED_BY_DATABASE, btnCls, formatMoney, inputCls } from "./radar-ui";
 
 /** Teto de Risco: the most the project accepts to lose in one test. Test plans can never pass it (database-enforced). */
 export function RadarRiskCeiling({ projectId }: { projectId: string }) {
@@ -24,7 +24,7 @@ export function RadarRiskCeiling({ projectId }: { projectId: string }) {
     const cents = parseMoneyToCents(amount);
     if (cents == null || cents < 100) { toast.error("Informe um valor de pelo menos 1,00."); return; }
     setBusy(true);
-    const { error } = await supabase.from("radar_risk_ceilings").upsert({ project_id: projectId, max_test_cost_cents: cents, currency, workspace_id: "00000000-0000-0000-0000-000000000000" }, { onConflict: "project_id" });
+    const { error } = await supabase.from("radar_risk_ceilings").upsert({ project_id: projectId, max_test_cost_cents: cents, currency, workspace_id: FILLED_BY_DATABASE }, { onConflict: "project_id" });
     setBusy(false);
     if (error) { toast.error(error.message.includes("row-level security") ? "Seu papel neste projeto só permite ver." : "Não foi possível salvar o teto agora."); return; }
     toast.success("Teto de Risco salvo.");
