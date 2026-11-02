@@ -1927,3 +1927,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Telas: `/crm` (Vendas → Clientes) e `/funnels` (Dados → Funil) ligadas no menu; diagnóstico e catálogo de capacidades atualizados.
 - E2E autenticado (preview): criar contato com aceite (recusado sem origem), e-mail normalizado, etiquetas deduplicadas, histórico, mudar etapa, recarregar, apagar; funil vazio honesto ("não medida"); simulação conferida à mão (R$97→R$127, 2%→1,8%: lucro R$1.340→R$1.746, empate 1,38%); 390 px sem rolagem lateral; sem erros JS.
 - Não verificado: criação de contato pelo checkout real (o trigger marca CHECKOUT quando não há usuário logado) — depende de uma compra real. O app não envia mensagens.
+
+## 02/11/2026 — Desbloqueio de telas "Em breve" (lote 1)
+- Abertas: Integrações → Contas conectadas (`/conexoes`, só colunas seguras, sem ler chaves cifradas) e Registros de sincronização (`/sincronizacoes`, coletas do Radar + auditoria das contas, erros visíveis); Configurações → Segurança (`/settings/security`: troca de senha confirmando a atual, sair dos outros aparelhos; 2 etapas declarada como ainda não oferecida); Ajuda (`/help`: base de conhecimento fixa + glossário + busca sem acento).
+- Regras puras/testes: `connection-health.ts` (+test), `help-center.ts` (+test, inclusive "links só para telas abertas"), `validatePasswordChange` em `password-recovery.ts` (+test). Suíte 114 arquivos / 590 testes; typecheck limpo.
+- E2E autenticado: 4 telas abertas sem erro JS; registros mostram 8 coletas reais (6 ok, 2 parciais com o erro HTTP 429 da Wikimedia); busca da ajuda; validação de senha; 390 px sem rolagem lateral. Não troquei a senha real nem encerrei sessões reais da conta.
+- Menu: 49 de 61 itens abertos (80%).

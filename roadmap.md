@@ -43,7 +43,9 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] Distribution Radar (canais, custo detectado, resumo diário)
 - [ ] Telas ilustrativas: Orçamento e teto, Demanda/Palavras-chave; Criar campanha
 - [ ] País do comprador no checkout; relatório financeiro para contador; exportação de dados
-- [ ] Billing da plataforma (planos/limites), Ajuda/base de conhecimento, dashboard personalizável, Meus sites
+- [x] Ajuda, Contas conectadas, Registros de sincronização, Configurações → Segurança — 02/11/2026
+- [ ] Pedido 02/11 (madrugada): desbloquear todo "Em breve" (vendas/pagamento por último) e informar a porcentagem a cada entrega
+- [ ] Billing da plataforma (planos/limites), dashboard personalizável, Meus sites
 - [ ] Bloqueado pela usuária: publicar, Conectar Google, Meta/Google Ads, Stripe webhook + compra teste, Mercado Pago, domínio de e-mail
 
 ## Feito
