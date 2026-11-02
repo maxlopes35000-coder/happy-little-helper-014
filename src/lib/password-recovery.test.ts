@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildResetRedirect, isValidEmail, readRecoveryLinkError, validateNewPassword, GENERIC_RESET_NOTICE } from "./password-recovery";
+import { buildResetRedirect, isValidEmail, readRecoveryLinkError, validateNewPassword, validatePasswordChange, GENERIC_RESET_NOTICE } from "./password-recovery";
 
 describe("recuperação de senha", () => {
   it("rejeita e-mail inválido", () => {
@@ -42,7 +42,6 @@ describe("sessão de recovery", () => {
   });
 });
 
-import { validatePasswordChange } from "./password-recovery";
 describe("validatePasswordChange", () => {
   it("requires the current password", () => { expect(validatePasswordChange("", "novasenha1", "novasenha1")).toMatch(/atual/); });
   it("requires at least 8 characters and matching confirmation", () => {
