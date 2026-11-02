@@ -108,7 +108,7 @@ export function Radar360Panel({ overview, loading, failed, signedIn }: Props) {
               );
             })}
           </div>
-        ) : <p className="mt-3 text-xs text-slate-500">Nenhuma oferta com nota calculada. A lista completa, com a origem de cada número, fica no painel abaixo.</p>}
+        ) : <p className="mt-3 text-xs text-slate-500">Nenhuma oferta com nota calculada. A lista completa, com a origem de cada número, fica na aba Oportunidades.</p>}
         <p className="mt-3 text-[10px] text-slate-600">Última rodada do motor: {overview.lastCalculatedAt ? formatDateTimeLocalized(overview.lastCalculatedAt) : "ainda não houve cálculo para este projeto"}.</p>
       </article>
     </section>
