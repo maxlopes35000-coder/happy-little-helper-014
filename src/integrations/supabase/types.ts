@@ -997,6 +997,54 @@ export type Database = {
           },
         ]
       }
+      customer_interactions: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          kind: string
+          occurred_at: string
+          project_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          kind: string
+          occurred_at?: string
+          project_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          kind?: string
+          occurred_at?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_interactions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_interactions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_memberships: {
         Row: {
           access_ends_at: string | null
@@ -1165,31 +1213,58 @@ export type Database = {
       }
       customers: {
         Row: {
+          consent_at: string | null
+          consent_source: string | null
+          consent_status: string
           created_at: string
+          created_by: string | null
           email: string | null
+          entry_mode: string
           first_source: string | null
           id: string
           name: string | null
+          notes: string | null
           phone: string | null
           project_id: string
+          stage: string
+          tags: string[]
+          updated_at: string
         }
         Insert: {
+          consent_at?: string | null
+          consent_source?: string | null
+          consent_status?: string
           created_at?: string
+          created_by?: string | null
           email?: string | null
+          entry_mode?: string
           first_source?: string | null
           id?: string
           name?: string | null
+          notes?: string | null
           phone?: string | null
           project_id: string
+          stage?: string
+          tags?: string[]
+          updated_at?: string
         }
         Update: {
+          consent_at?: string | null
+          consent_source?: string | null
+          consent_status?: string
           created_at?: string
+          created_by?: string | null
           email?: string | null
+          entry_mode?: string
           first_source?: string | null
           id?: string
           name?: string | null
+          notes?: string | null
           phone?: string | null
           project_id?: string
+          stage?: string
+          tags?: string[]
+          updated_at?: string
         }
         Relationships: [
           {
