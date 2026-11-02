@@ -6,7 +6,12 @@
  */
 import { navigationRegistry, tabStatus, type ModuleStatus } from "../config/navigation-registry";
 
-export type TableSpec = { name: string; timeColumn: string | null };
+/**
+ * project = rows filtered by project_id; organization = filtered by organization_id;
+ * global = shared public-market rows (Radar) read as a whole.
+ */
+export type TableScope = "project" | "organization" | "global";
+export type TableSpec = { name: string; timeColumn: string | null; scope?: TableScope };
 export type EvidenceSpec = {
   tables: TableSpec[];
   /** Test files (relative to project root) that cover this screen's rules. */
@@ -16,8 +21,18 @@ export type EvidenceSpec = {
   note?: string;
 };
 
-const t = (name: string, timeColumn: string | null = "created_at"): TableSpec => ({ name, timeColumn });
+const t = (name: string, timeColumn: string | null = "created_at"): TableSpec => ({ name, timeColumn, scope: TABLE_SCOPE[name] ?? "project" });
 const s = (file: string) => `src/services/${file}`;
+
+/** Tables that have no project_id column; filtering them by project made every read fail. */
+export const TABLE_SCOPE: Record<string, TableScope> = {
+  radar_signals: "global",
+  radar_dates: "global",
+  radar_sources: "global",
+  radar_collections: "global",
+  organization_members: "organization",
+  organization_invitations: "organization",
+};
 
 /** Key: `${moduleId}/${tabId}`. Every non-"soon" tab in the registry must have an entry (enforced by test). */
 export const EVIDENCE: Record<string, EvidenceSpec> = {

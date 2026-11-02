@@ -467,6 +467,38 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect 
   );
 }
 
+function SetupNote({ setup }: { setup: ConnectSetup }) {
+  const [copied, setCopied] = useState(false);
+  if (setup.kind === "pronto" || setup.kind === "nao_se_aplica") return null;
+  if (setup.kind === "plataforma") {
+    return (
+      <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-500/[.04] p-3 text-xs leading-5 text-slate-300">
+        <p className="font-semibold text-emerald-300">{setup.verified === "verificado" ? "Já ligado pela plataforma" : setup.verified === "falhou" ? "Conexão da plataforma recusada" : "Conexão da plataforma sem resposta agora"}</p>
+        <p className="mt-1">{setup.verified === "falhou" ? "Quem criou a conexão precisa reconectá-la nas conexões da Lovable." : "Não precisa conectar de novo aqui. Já está em uso em:"}</p>
+        {setup.verified !== "falhou" ? <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">{setup.usedIn.map((u) => <li key={u.to}><Link to={u.to as never} className="text-emerald-200 underline">{u.label}</Link></li>)}</ul> : null}
+      </div>
+    );
+  }
+  const title = setup.kind === "faltam_chaves" ? "Falta configurar antes de conectar" : setup.kind === "endereco_retorno" ? "O Google está recusando o login" : "Conexão por login ainda não existe";
+  return (
+    <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/[.04] p-3 text-xs leading-5 text-slate-300" role="note">
+      <p className="font-semibold text-amber-300">{title}</p>
+      {setup.kind === "faltam_chaves" ? <p className="mt-1">O botão aparece quando estas chaves do aplicativo do provedor forem salvas no servidor: <span className="font-mono text-amber-100">{setup.keys.join(", ")}</span>.</p> : null}
+      {setup.kind === "endereco_retorno" ? (
+        <>
+          <p className="mt-1">No Google Cloud, abra Credenciais → seu cliente OAuth → "URIs de redirecionamento autorizados" e adicione este endereço:</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="break-all rounded border border-white/10 bg-black/40 px-2 py-1 text-[11px] text-amber-100">{setup.redirectUri}</code>
+            <button type="button" onClick={() => { void navigator.clipboard?.writeText(setup.redirectUri).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }); }} className="rounded border border-amber-400/30 px-2 py-1 text-[11px] text-amber-100">{copied ? "Copiado" : "Copiar"}</button>
+          </div>
+          <p className="mt-1 text-slate-500">Depois de salvar, clique em "Verificar agora". O Google pode levar alguns minutos para aceitar.</p>
+        </>
+      ) : null}
+      {setup.kind === "sem_fluxo" ? <p className="mt-1">Esta plataforma ainda não tem conexão por login construída aqui. Nenhuma conexão é simulada.</p> : null}
+    </div>
+  );
+}
+
 function StatusCard({ label, value, detail }: { label: string; value: number; detail: string }) {
   return <article className="rounded-2xl border border-white/10 bg-black/25 p-5"><p className="text-xs tracking-[.14em] text-slate-500">{label}</p><p className="mt-2 text-3xl font-semibold text-white">{value}</p><p className="mt-1 text-xs text-slate-600">{detail}</p></article>;
 }
