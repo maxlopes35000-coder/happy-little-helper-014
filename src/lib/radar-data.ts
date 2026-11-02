@@ -98,14 +98,14 @@ export function useRadarOffers(projectId?: string) {
     queryKey: radarKeys.offers(projectId), enabled: Boolean(projectId), staleTime: GLOBE_CACHE_MS,
     queryFn: async (): Promise<RadarOffer[]> => {
       const { data, error } = await supabase.from("market_radar_offers")
-        .select("id,offer_name,country_code,offer_type,trend,last_seen_at,first_seen_at,category,entry_mode,source,source_url,saved_product_id,opportunity_scores(opportunity_score,trend,missing_criteria)")
+        .select("id,offer_name,country_code,offer_type,trend,last_seen_at,first_seen_at,trend_basis,category,entry_mode,source,source_url,saved_product_id,opportunity_scores(opportunity_score,trend,missing_criteria)")
         .eq("project_id", projectId!).order("last_seen_at", { ascending: false }).limit(500);
       if (error) throw error;
       return (data ?? []).map((row) => {
         const raw = (row as { opportunity_scores: ScoreRow | ScoreRow[] | null }).opportunity_scores;
         const s = Array.isArray(raw) ? raw[0] ?? null : raw;
         const scored = s?.trend;
-        const trend: Trend | null = scored === "alta" || scored === "baixa" || scored === "estavel" ? scored : trendFromDb(row.trend);
+        const trend: Trend | null = scored === "alta" || scored === "baixa" || scored === "estavel" ? scored : row.trend_basis === "SEM_BASE_TEMPORAL" ? null : trendFromDb(row.trend);
         return {
           id: row.id, name: row.offer_name, countryCode: row.country_code, offerType: row.offer_type, category: row.category ?? null,
           score: s ? Number(s.opportunity_score) : null, trend,

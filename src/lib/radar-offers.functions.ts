@@ -41,7 +41,7 @@ export const importRadarOffers = createServerFn({ method: "POST" })
 
     const now = new Date().toISOString();
     const records = valid.flatMap(({ line, row }) => {
-      if (!knownSet.has(row.countryCode)) { refused.push({ line, message: `País ${row.countryCode} não existe na lista de países.` }); return []; }
+      if (!knownSet.has(row.countryCode)) { refused.push({ line, message: `"${row.name}": país ${row.countryCode} não existe na lista de países.` }); return []; }
       return [{
         project_id: data.projectId, organization_id: project.organization_id, offer_key: offerKey(row), offer_name: row.name,
         offer_type: row.offerType, country_code: row.countryCode, category: row.category, source: data.mode === "manual" ? "cadastro_manual" : "importacao_arquivo",
