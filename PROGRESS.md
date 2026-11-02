@@ -1959,3 +1959,12 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Banco testado com dados temporários: recusas de post publicado sem endereço, agendado sem data e link http; grupo marcado como terceiros; data de publicação gravada; dados apagados. Telas abrem sem erro (deslogado).
 - Não verificado: uso com conta logada.
 - Menu: 57 de 61 itens abertos (93%).
+
+## 02/11/2026 — Desbloqueio lote 5: Meus sites e Criar campanha
+- Banco: `sites` (endereço https por projeto; resultado da verificação só gravado pelo servidor) e `campaign_drafts` (rascunho; produto precisa ser do projeto; previsão só gravada pelo servidor e apagada quando o anúncio muda).
+- Regras puras/testes: `site-health.ts` (origem https, robots.txt bloqueando tudo, contagem do sitemap, checklist) e `campaign-wizard.ts` (passos, Google 3 títulos ≤30 / 2 descrições ≤90 / palavras-chave, orçamento acima do menor teto diário recusado, pronto só com previsão). 10 testes.
+- Servidor: `checkSite` visita página inicial, robots.txt e sitemap com proteção contra endereços internos; `forecastCampaignDraft` reaproveita a previsão interna existente (histórico observado + página). Testado contra site real (wikipedia.org): no ar 200, título/descrição, robots com sitemap externo, /sitemap.xml 404 → atenção.
+- Banco testado com dados temporários: verificação e previsão enviadas pela pessoa são descartadas; previsão do servidor fica; mudar título apaga a previsão. Dados apagados.
+- Envio para Meta/Google/TikTok continua bloqueado (sem conta de anúncios conectada — etapa final). Search Console aparece "não conectado".
+- Não verificado: uso com conta logada (o preview não tem conta para o e-mail de quem pediu). Telas abrem sem erro deslogadas.
+- Menu: 59 de 61 itens abertos (97%). Faltam Assinaturas e Conectores externos (vendas, por último).

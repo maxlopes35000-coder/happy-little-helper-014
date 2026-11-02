@@ -41,11 +41,13 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] Convites e papéis (02/11)
 - [x] Auditoria geral e alertas de fraude (02/11)
 - [x] Fila de publicação dos seus canais + Mensagens do CRM (02/11) — falta custo detectado/resumo diário do Distribution Radar
-- [ ] Telas ilustrativas: Orçamento e teto, Demanda/Palavras-chave; Criar campanha
+- [ ] Telas ilustrativas: Orçamento e teto, Demanda/Palavras-chave
+- [x] Criar campanha (rascunho + previsão; envio depende de conta de anúncios) — 02/11
 - [ ] País do comprador no checkout; relatório financeiro para contador; exportação de dados
 - [x] Ajuda, Contas conectadas, Registros de sincronização, Configurações → Segurança — 02/11/2026
 - [ ] Pedido 02/11 (madrugada): desbloquear todo "Em breve" (vendas/pagamento por último) e informar a porcentagem a cada entrega
-- [ ] Billing da plataforma (planos/limites), dashboard personalizável, Meus sites
+- [ ] Billing da plataforma (planos/limites), dashboard personalizável
+- [x] Meus sites (verificação real; Search Console depende da conta Google) — 02/11
 - [ ] Bloqueado pela usuária: publicar, Conectar Google, Meta/Google Ads, Stripe webhook + compra teste, Mercado Pago, domínio de e-mail
 
 ## Feito
