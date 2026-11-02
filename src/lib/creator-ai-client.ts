@@ -106,8 +106,16 @@ async function toPng(blob: Blob): Promise<Blob> {
   return new Promise((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error("png"))), "image/png"));
 }
 
+/** Decodes a data: URL locally (the site's security policy blocks fetch() on data: URLs). */
 export async function dataUrlToBlob(url: string): Promise<Blob> {
-  return (await fetch(url)).blob();
+  const m = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(url);
+  if (!m) throw new Error("Imagem inválida.");
+  const mime = m[1] ?? "image/png";
+  if (!m[2]) return new Blob([decodeURIComponent(m[3]!)], { type: mime });
+  const bin = atob(m[3]!);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
 }
 
 /** Saves a generated/edited/exported image into the project's media. */
