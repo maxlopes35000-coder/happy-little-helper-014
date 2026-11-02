@@ -33,6 +33,19 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] M7 Custos e independência — inventário de custos, modo econômico, exportação de dados (§24, §35)
 - [ ] M8 Ajuda, acessibilidade e idiomas (§30–§32)
 
+## Lacunas do Master Blueprint (análise de 02/11/2026 — docs/LACUNAS_BLUEPRINT_2026-11-02.md)
+- [ ] CRM / Clientes (tabelas novas) + Funil por etapas (D1)
+- [ ] Automações com aprovação humana
+- [ ] Aba Assinaturas
+- [ ] Chaves de API + webhooks de saída
+- [ ] Convites e papéis
+- [ ] Auditoria geral e alertas de fraude (código atual aponta para tabelas inexistentes)
+- [ ] Distribution Radar (canais, custo detectado, resumo diário)
+- [ ] Telas ilustrativas: Orçamento e teto, Demanda/Palavras-chave; Criar campanha
+- [ ] País do comprador no checkout; relatório financeiro para contador; exportação de dados
+- [ ] Billing da plataforma (planos/limites), Ajuda/base de conhecimento, dashboard personalizável, Meus sites
+- [ ] Bloqueado pela usuária: publicar, Conectar Google, Meta/Google Ads, Stripe webhook + compra teste, Mercado Pago, domínio de e-mail
+
 ## Feito
 - [x] Banco de dados (Lovable Cloud) com organizações, workspaces, projetos, papéis
 - [x] Tabelas de negócio: produtos, campanhas, clientes, pedidos, eventos, integrações, alertas (RLS)

@@ -367,7 +367,7 @@ const DEFS: CapabilityDef[] = [
     objective: "Ser encontrado no Google sem pagar anúncio.",
     inputs: ["Site", "Conta do Search Console"], output: "Páginas indexadas e problemas.",
     dataSources: ["Google Search Console"], integrations: ["Google Search Console"], permission: "editar_projeto",
-    acceptance: ["Situação vem do Search Console, com data"], limitations: ["Hoje a tela é ilustrativa, com página e sitemap de exemplo."],
+    acceptance: ["Situação vem do Search Console, com data"], limitations: ["Monta páginas e sitemap do seu site; o envio ao Google depende de conectar a conta Google.", "O app não garante indexação."],
     nextAction: { label: "Conectar Search Console", href: INTEGRACOES },
     intents: ["tráfego orgânico", "melhorar o tráfego orgânico", "seo", "aparecer no google", "google", "indexar", "sitemap", "orgânico"] },
   { id: "distribuicao.publicacao-gratuita", name: "Fila de publicação gratuita", domain: "distribuicao", screen: "campaigns/publicacao-gratuita", href: "/campaigns?aba=publicacao-gratuita",
