@@ -101,12 +101,12 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "fontes", label: "Todas as fontes", to: "/integrations" },
     { id: "contas", label: "Contas conectadas", to: "/conexoes" },
     { id: "registros", label: "Registros de sincronização", to: "/sincronizacoes" },
-    { id: "api", label: "Chaves de API", status: "soon", block: "B6", soonNote: "Criar chaves para outros sistemas acessarem seus dados. A chave aparece completa uma única vez; guardamos só um resumo seguro." },
+    { id: "api", label: "Chaves de API", to: "/api-keys" },
   ] },
   { id: "security", label: "Segurança e Auditoria", group: "Segurança e Auditoria", status: "live", to: "/core", description: "Conta, organização, permissões e segurança.", tabs: [
     { id: "organizacao", label: "Organização", to: "/core" },
-    { id: "permissoes", label: "Papéis e permissões", status: "soon", block: "B10", soonNote: "Convidar pessoas e definir o que cada papel pode ver e fazer." },
-    { id: "auditoria", label: "Auditoria e fraude", status: "soon", block: "B6", soonNote: "Registro de ações críticas e alertas de possível fraude para revisão humana. Nada é bloqueado automaticamente." },
+    { id: "permissoes", label: "Papéis e permissões", to: "/permissoes" },
+    { id: "auditoria", label: "Auditoria e fraude", to: "/auditoria" },
     { id: "diagnostico", label: "Diagnóstico do sistema", to: "/diagnostico" },
   ] },
   { id: "settings", label: "Configurações", group: "Configurações", status: "live", to: "/settings/appearance", description: "Preferências da conta e plataforma.", tabs: [
