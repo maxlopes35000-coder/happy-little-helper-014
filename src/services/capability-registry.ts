@@ -598,7 +598,7 @@ const DEFS: CapabilityDef[] = [
     intents: ["auditoria", "fraude", "quem mudou", "log"] },
 
   // ── Qualidade, UX e conhecimento
-  { id: "qualidade.diagnostico", name: "Diagnóstico do sistema", domain: "qualidade", screen: "security/diagnostico", href: "/diagnostico",
+  { id: "qualidade.diagnostico", name: "Saúde da plataforma", domain: "qualidade", screen: "overview/saude", href: "/diagnostico",
     description: "Cada tela do menu com registros lidos agora, último registro e teste automático.",
     objective: "Nenhum módulo declarado pronto sem evidência.",
     inputs: ["Projeto atual"], output: "Situação de cada tela.",

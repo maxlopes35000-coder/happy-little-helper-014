@@ -89,7 +89,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "security/organizacao": { tables: [], tests: [s("ninja-security-policy.test.ts")], note: "Dados da organização e do projeto; não guarda registros por projeto." },
   "security/permissoes": { tables: [t("organization_members"), t("organization_invitations")], tests: [s("team-roles.test.ts")], note: "Sempre um Dono; só Dono mexe em Dono; convite vale 7 dias, uma vez, só para o e-mail convidado." },
   "security/auditoria": { tables: [t("audit_events"), t("orders")], tests: [s("fraud-signals.test.ts")], note: "Registro gravado pelo banco (só nomes de campos); sinais de fraude por regras fixas sobre vendas reais, sem bloqueio automático." },
-  "security/diagnostico": { tables: [], tests: [s("system-diagnostics.test.ts")], note: "Esta própria tela." },
+  "overview/saude": { tables: [], tests: [s("system-diagnostics.test.ts"), s("platform-health.test.ts"), s("connect-setup.test.ts")], note: "Esta própria tela: o que falha agora (globo, coletas, integrações, telas) e o caminho para ajustar." },
   "settings/seguranca": { tables: [], tests: ["src/lib/password-recovery.test.ts"], note: "Troca de senha confirma a senha atual; verificação em duas etapas ainda não é oferecida." },
   "settings/aparencia": { tables: [], tests: ["src/lib/shell-preferences.test.ts"], note: "Preferências guardadas neste aparelho." },
   "settings/conta": { tables: [], tests: [], note: "Mesma tela de Organização." },
