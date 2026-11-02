@@ -1,4 +1,5 @@
 import { allocateRevenue, type AttributionModel, type TrackingTouchpoint } from "./ninja-attribution-engine";
+import { serviceRestHeaders } from "./supabase-rest-headers";
 
 type AttributionPersistInput = {
   projectId: string;
@@ -25,7 +26,7 @@ type AttributionPersistRow = {
 const ALL_MODELS: AttributionModel[] = ["first_click", "last_click", "linear", "position_based", "time_decay"];
 function requireNonEmpty(value: string, field: string): string { const normalized = value.trim(); if (!normalized) throw new Error(`${field} is required`); return normalized; }
 function supabaseEnv(): { url: string; key: string } { const url = process.env["SUPABASE_URL"]?.replace(/\/$/, ""); const key = process.env["SUPABASE_SERVICE_ROLE_KEY"]; if (!url || !key) throw new Error("Supabase server credentials are not configured"); return { url, key }; }
-async function db<T>(path: string, init?: RequestInit): Promise<T> { const { url, key } = supabaseEnv(); const response = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { apikey: key, Authorization: `Bearer ${key}`, "content-type": "application/json", ...(init?.headers ?? {}) } }); if (!response.ok) throw new Error(`Supabase attribution error ${response.status}: ${await response.text()}`); const text = await response.text(); return (text ? JSON.parse(text) : undefined) as T; }
+async function db<T>(path: string, init?: RequestInit): Promise<T> { const { url, key } = supabaseEnv(); const response = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...serviceRestHeaders(key), "content-type": "application/json", ...(init?.headers ?? {}) } }); if (!response.ok) throw new Error(`Supabase attribution error ${response.status}: ${await response.text()}`); const text = await response.text(); return (text ? JSON.parse(text) : undefined) as T; }
 
 /** Persists touchpoints first, then auditable revenue allocation rows using the database UUIDs. */
 export async function persistOrderAttribution(input: AttributionPersistInput): Promise<AttributionPersistRow[]> {

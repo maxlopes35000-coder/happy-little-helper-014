@@ -1933,3 +1933,11 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Regras puras/testes: `connection-health.ts` (+test), `help-center.ts` (+test, inclusive "links só para telas abertas"), `validatePasswordChange` em `password-recovery.ts` (+test). Suíte 114 arquivos / 590 testes; typecheck limpo.
 - E2E autenticado: 4 telas abertas sem erro JS; registros mostram 8 coletas reais (6 ok, 2 parciais com o erro HTTP 429 da Wikimedia); busca da ajuda; validação de senha; 390 px sem rolagem lateral. Não troquei a senha real nem encerrei sessões reais da conta.
 - Menu: 49 de 61 itens abertos (80%).
+
+## 02/11/2026 — Desbloqueio lote 2: Chaves de API, Papéis e permissões, Auditoria e fraude
+- Banco: `ninja_api_keys` (só hash SHA-256; Leitor não vê; campos imutáveis; cancelamento não volta), `ninja_api_audit`, `ninja_api_idempotency`, índice único de eventos por projeto; `organization_invitations` + `accept_organization_invitation` (hash do token, 7 dias, uso único, só o e-mail convidado, nunca Dono); `organization_member_directory` (e-mails só para Dono/Admin); `organization_members_guard` (só Dono mexe em Dono, sempre um Dono); `audit_events` + `audit_log_change` em equipe, convites, chaves, preço/custo/situação de produto, contato apagado, conta conectada (só nomes de campos).
+- API pública corrigida: chamadas ao banco com chave opaca não mandam mais `Authorization: Bearer` (`supabase-rest-headers.ts`); evento grava só colunas existentes e deduplica por `event_id`; rota `/api/v1` não exige mais sessão de usuário fora de `/security`.
+- Regras/testes: `team-roles.test.ts`, `fraud-signals.test.ts`, `supabase-rest-headers.test.ts`; suíte 117 arquivos / 605 testes; typecheck limpo.
+- E2E autenticado: chave criada e mostrada uma vez; API respondeu produtos/pedidos/métricas/campanhas/criativos/receita com chave certa, recusou sem chave e com permissão faltando, deduplicou evento repetido; convite criado com link; auditoria registrou "criou Convite" e "criou Chave de API"; 390 px ok. Chaves, convite e evento de teste cancelados/apagados.
+- Não verificado: aceitar convite com uma segunda conta real; recurso de atribuição da API (tabela não existe; permissão não oferecida na tela).
+- Menu: 52 de 61 itens abertos (85%).
