@@ -169,6 +169,13 @@
       "when": 1793563811967,
       "tag": "0023_radar_sources_cursor",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1793582011615,
+      "tag": "0024_radar_f4_f5_tabs_risk_ceiling_realtime",
+      "breakpoints": true
     }
   ]
 }
