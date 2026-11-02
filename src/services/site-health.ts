@@ -70,7 +70,7 @@ export function checklist(c: SiteCheck | null): CheckItem[] {
     : { label: "robots.txt", state: "ok", detail: c.robots.sitemapUrls.length ? `Indica ${c.robots.sitemapUrls.length} sitemap(s)` : "Encontrado" });
   items.push(c.sitemap.found
     ? { label: "Sitemap", state: c.sitemap.urlCount ? "ok" : "atencao", detail: c.sitemap.urlCount ? `${c.sitemap.urlCount} endereço(s)` : "Encontrado, mas vazio ou fora do formato" }
-    : { label: "Sitemap", state: "atencao", detail: "Não encontrado em /sitemap.xml nem no robots.txt" });
+    : { label: "Sitemap", state: "atencao", detail: `Não encontrado${c.sitemap.url ? ` em ${c.sitemap.url}` : ""}` });
   return items;
 }
 
