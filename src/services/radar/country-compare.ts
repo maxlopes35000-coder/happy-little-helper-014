@@ -68,7 +68,7 @@ export function buildCountryComparison(input: {
           ? { value: `${videos.length} vídeo(s) em alta`, badge: "OBSERVADO", source: videos[0]!.source_name, collectedAt: newest(videos), window: videos[0]!.window_label, method: "Vídeos da lista de mais populares do país." }
           : EMPTY(input.youtubeConnected ? "INDISPONÍVEL" : "AGUARDANDO CONEXÃO"),
         ofertas: offers.length
-          ? { value: String(offers.length), badge: offers.every((o) => o.entryMode !== "coletado") ? "MANUAL" : "OBSERVADO", source: "Ofertas do seu projeto", collectedAt: offers.map((o) => o.lastSeenAt).sort().at(-1) ?? null, window: null, method: "Contagem de ofertas registradas para o país." }
+          ? { value: String(offers.length), badge: offers.every((o) => (o.entryMode ?? "coletado") !== "coletado") ? "MANUAL" : "OBSERVADO", source: "Ofertas do seu projeto", collectedAt: offers.map((o) => o.lastSeenAt).sort().at(-1) ?? null, window: null, method: "Contagem de ofertas registradas para o país." }
           : EMPTY(),
         nota: scored.length
           ? { value: (scored.reduce((a, o) => a + (o.score ?? 0), 0) / scored.length).toFixed(0), badge: "ESTIMADO", source: "Opportunity Score (NINJA)", collectedAt: null, window: null, method: `Média das notas de ${scored.length} oferta(s) com nota calculada.` }
