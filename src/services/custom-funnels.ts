@@ -42,25 +42,28 @@ export function computeCustomFunnel(steps: FunnelStepDef[], events: TrackedEvent
     const list = byPerson.get(id);
     if (list) list.push(e); else byPerson.set(id, [e]);
   }
-  const counts = steps.map(() => 0);
+  const counts: number[] = steps.map(() => 0);
+  const at = (i: number) => counts[i] ?? 0;
   for (const list of byPerson.values()) {
     list.sort((a, b) => a.created_at.localeCompare(b.created_at));
     let stepIdx = 0;
     for (const e of list) {
-      if (stepIdx >= steps.length) break;
-      if (matches(steps[stepIdx], e)) { counts[stepIdx]++; stepIdx++; }
+      const step = steps[stepIdx];
+      if (!step) break;
+      if (matches(step, e)) { counts[stepIdx] = at(stepIdx) + 1; stepIdx++; }
     }
   }
-  const measured = counts[0] > 0;
+  const first = at(0);
+  const measured = first > 0;
   const result: StepResult[] = steps.map((s, i) => {
     if (!measured) return { label: s.label, people: 0, fromPrevious: null, fromFirst: null, dropped: null };
-    const prev = i === 0 ? null : counts[i - 1];
+    const prev = i === 0 ? null : at(i - 1);
     return {
       label: s.label,
-      people: counts[i],
-      fromPrevious: prev === null ? null : prev > 0 ? counts[i] / prev : null,
-      fromFirst: i === 0 ? null : counts[i] / counts[0],
-      dropped: prev === null ? null : prev - counts[i],
+      people: at(i),
+      fromPrevious: prev === null ? null : prev > 0 ? at(i) / prev : null,
+      fromFirst: i === 0 ? null : at(i) / first,
+      dropped: prev === null ? null : prev - at(i),
     };
   });
   return { steps: result, measured, excludedNoId, excludedDemo, consideredEvents: events.length - excludedNoId - excludedDemo };
@@ -70,6 +73,7 @@ export function computeCustomFunnel(steps: FunnelStepDef[], events: TrackedEvent
 export function biggestDrop(r: CustomFunnelResult): number | null {
   if (!r.measured) return null;
   let best: number | null = null;
-  r.steps.forEach((s, i) => { if (s.dropped !== null && s.dropped > 0 && (best === null || s.dropped > (r.steps[best].dropped ?? 0))) best = i; });
+  let bestDrop = 0;
+  r.steps.forEach((s, i) => { if (s.dropped !== null && s.dropped > bestDrop) { best = i; bestDrop = s.dropped; } });
   return best;
 }
