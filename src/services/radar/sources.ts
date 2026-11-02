@@ -181,7 +181,16 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
     secretNames: ["MERCADOLIVRE_ACCESS_TOKEN"], cost: "Grátis",
     note: "[CONFIRMAR NA DOC OFICIAL] O token do Mercado Livre vence em poucas horas e precisa ser renovado; a coleta automática só será ligada depois de confirmarmos a renovação.",
   },
-  ml_tendencias: { steps: ["Usa o mesmo app de desenvolvedor do Mercado Livre (fonte acima)."], secretNames: ["MERCADOLIVRE_ACCESS_TOKEN"], cost: "Grátis", note: "[CONFIRMAR NA DOC OFICIAL] endereço exato e se exige token." },
+  ml_tendencias: {
+    steps: [
+      "Abra developers.mercadolivre.com.br e entre com sua conta do Mercado Livre.",
+      "Clique em \"Minhas aplicações\" → \"Criar aplicação\". Nome e descrição livres; em \"URI de redirect\" use o endereço do seu app publicado.",
+      "No fim aparecem o App ID (Client ID) e a Chave secreta (Client Secret).",
+      "Cole os dois nos campos de segredo da Lovable: MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET.",
+    ],
+    secretNames: ["MERCADOLIVRE_CLIENT_ID", "MERCADOLIVRE_CLIENT_SECRET"], cost: "Grátis",
+    note: "Tendências de busca de AR, BR, CL, MX, CO, UY e PE (lista semanal das buscas em destaque; mostra a posição, não o volume). A autorização do app é renovada a cada coleta.",
+  },
   merchant_best_sellers: {
     steps: ["Crie ou abra sua conta em merchants.google.com.", "Confira se ela cumpre os requisitos mínimos do relatório \"Mais vendidos\".", "Me envie \"conectar Merchant Center\" para eu preparar a autorização do Google."],
     secretNames: [], cost: "Grátis", note: "Usa SOMENTE a Merchant API (a antiga Content API for Shopping foi desativada).",
