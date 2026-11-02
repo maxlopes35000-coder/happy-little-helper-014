@@ -18,7 +18,7 @@ export const realFetchJson: FetchJson = async (url, init) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(url, { headers: { Accept: "application/json", ...(init?.headers ?? {}) }, signal: controller.signal });
+      const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body ?? null, headers: { Accept: "application/json", ...(init?.headers ?? {}) }, signal: controller.signal });
       if (res.status === 204 || res.status === 404) return null;
       if (res.ok) return await res.json();
       let reason: string | null = null;
@@ -105,7 +105,7 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const errors = output.partialErrors.map(redactSecrets);
     const status: CollectSummary["status"] = errors.length ? (rows > 0 ? "parcial" : "erro") : "sucesso";
     const quotaError = errors.some((m) => /quotaExceeded|Cota do dia/i.test(m));
-    const keyError = errors.some((m) => /keyInvalid|HTTP 400 em www\.googleapis|HTTP 403 em www\.googleapis/i.test(m)) && !quotaError;
+    const keyError = errors.some((m) => /keyInvalid|HTTP 400 em www\.googleapis|HTTP 403 em www\.googleapis|HTTP 40[013] em api\.mercadolibre\.com\/oauth|não devolveu autorização/i.test(m)) && !quotaError;
     const finished = new Date().toISOString();
     await db.from("radar_collections").update({ status, finished_at: finished, rows_written: rows, quota_used: output.quotaUsed, error: errors.length ? errors.slice(0, 5).join(" | ").slice(0, 500) : null }).eq("id", run.id);
     const hadOkBefore = Boolean(src.last_ok_at);

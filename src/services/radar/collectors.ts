@@ -40,7 +40,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -55,7 +55,7 @@ async function runSlice<T>(tasks: T[], step: Step, run: (task: T, indexInSlice: 
 }
 
 /** Returns parsed JSON, or null for "no content / not found" (204/404). Throws RadarFetchError otherwise. */
-export type FetchJson = (url: string, init?: { headers?: Record<string, string> }) => Promise<unknown | null>;
+export type FetchJson = (url: string, init?: { headers?: Record<string, string>; method?: "GET" | "POST"; body?: string }) => Promise<unknown | null>;
 
 export class RadarFetchError extends Error {
   constructor(message: string, readonly status: number | null, readonly reason: string | null = null) { super(message); }
@@ -235,6 +235,70 @@ export async function collectYouTube(ctx: CollectorContext, quotaLeft: number | 
   return out;
 }
 
+// ───────────────────────── Mercado Livre (tendências de busca)
+
+/** Mercado Livre site per country (only countries where /trends exists). */
+export const ML_SITES: Record<string, string> = { AR: "MLA", BR: "MLB", CL: "MLC", MX: "MLM", CO: "MCO", UY: "MLU", PE: "MPE" };
+
+/** ISO week label (e.g. 2026-W45): the trends list is updated weekly, so one row per term per week keeps history. */
+export function isoWeek(d: Date): string {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = t.getUTCFullYear();
+  const week = Math.ceil(((t.getTime() - Date.UTC(y, 0, 1)) / 86_400_000 + 1) / 7);
+  return `${y}-W${String(week).padStart(2, "0")}`;
+}
+
+export function parseMlTrends(json: unknown, country: string, collectedAt: string, week: string): SignalRow[] {
+  if (!Array.isArray(json)) return [];
+  const site = ML_SITES[country] ?? "";
+  return (json as Array<{ keyword?: unknown; url?: unknown }>)
+    .filter((t) => typeof t.keyword === "string" && t.keyword.trim())
+    .slice(0, 50)
+    .map((t, i) => ({
+      signal_type: "busca" as const, country_code: country, category: "mercadolivre:tendencias", term: String(t.keyword).trim().slice(0, 300),
+      trend: null, value: i + 1, unit: "posição na lista de tendências", window_label: `semana ${week}`, collected_at: collectedAt, confidence: "media" as const,
+      methodology: `API oficial do Mercado Livre, GET /trends/${site}: lista das buscas em destaque no país, atualizada semanalmente. Posição = ordem da lista; não informa volume.`,
+      source_type: "observado" as const, source_url: typeof t.url === "string" && /^https:\/\//.test(t.url) ? t.url : null,
+      natural_key: `ml-trends:${country}:${week}:${slugify(String(t.keyword))}`,
+    }));
+}
+
+/** App token via client_credentials (the app's own credentials; valid a few hours, requested fresh on each run). */
+export async function mercadoLivreToken(ctx: CollectorContext): Promise<string | null> {
+  const id = ctx.env("MERCADOLIVRE_CLIENT_ID");
+  const secret = ctx.env("MERCADOLIVRE_CLIENT_SECRET");
+  if (!id || !secret) return null;
+  const body = new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret }).toString();
+  const json = (await ctx.fetchJson("https://api.mercadolibre.com/oauth/token", { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } })) as { access_token?: string } | null;
+  return json?.access_token ?? null;
+}
+
+export async function collectMlTrends(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const collectedAt = ctx.now.toISOString();
+  const week = isoWeek(ctx.now);
+  const out = emptyOutput();
+  let token: string | null;
+  try { out.calls++; token = await mercadoLivreToken(ctx); }
+  catch (e) { out.partialErrors.push(errorText("Mercado Livre (autorização do app)", e)); return out; }
+  if (!token) { out.partialErrors.push("Mercado Livre não devolveu autorização: confira MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET."); return out; }
+  const countries = Object.keys(ML_SITES).filter((c) => ctx.validCountries.has(c));
+  out.nextOffset = await runSlice(countries, step, async (cc, i) => {
+    if (i > 0) await pause(ctx, 300);
+    try {
+      out.calls++;
+      const json = await ctx.fetchJson(`https://api.mercadolibre.com/trends/${ML_SITES[cc]}`, { headers: { Authorization: `Bearer ${token}` } });
+      out.signals.push(...parseMlTrends(json, cc, collectedAt, week));
+    } catch (e) {
+      out.partialErrors.push(errorText(`Mercado Livre ${cc}`, e));
+      if (e instanceof RadarFetchError && (e.status === 401 || e.status === 403)) return true;
+    }
+    return false;
+  });
+  return out;
+}
+
 // ───────────────────────── helpers
 
 export function errorText(what: string, e: unknown): string {
@@ -255,4 +319,5 @@ export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: numbe
   banco_mundial: (ctx, _q, step) => collectWorldBank(ctx, step),
   wikimedia_interesse: (ctx, _q, step) => collectWikimedia(ctx, step),
   youtube_populares: (ctx, q, step) => collectYouTube(ctx, q, step),
+  ml_tendencias: (ctx, _q, step) => collectMlTrends(ctx, step),
 };
