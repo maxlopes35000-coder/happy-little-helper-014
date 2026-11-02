@@ -402,7 +402,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
       const a = document.createElement("a");
       const url = URL.createObjectURL(out.blob);
       a.href = url;
-      a.download = `${(name.trim() || "video").replace(/[^\w-]+/g, "-")}-${aspect.replace(":", "x")}.${out.ext}`;
+      a.download = `${(name.trim() || "video").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-")}-${aspect.replace(":", "x")}.${out.ext}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast.success(out.ext === "mp4" ? "Vídeo MP4 baixado." : "Vídeo baixado em WebM (este navegador não grava MP4).");
