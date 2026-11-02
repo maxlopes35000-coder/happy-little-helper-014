@@ -146,34 +146,36 @@ export function VideoEditor({ projectId }: { projectId: string }) {
   }, [projectId, loadAssets, openProject]);
 
   // ───── Editing with undo ─────
+  const tlRef = useRef(timeline);
+  tlRef.current = timeline;
+  const pastRef = useRef(past);
+  pastRef.current = past;
+  const futureRef = useRef(future);
+  futureRef.current = future;
   const commit = useCallback((next: Timeline, before?: Timeline) => {
-    setTimeline((prev) => {
-      const base = before ?? prev;
-      if (base === next) return prev;
-      setPast((p) => [...p.slice(-99), base]);
-      setFuture([]);
-      return next;
-    });
+    const base = before ?? tlRef.current;
+    if (base === next) return;
+    setPast([...pastRef.current.slice(-99), base]);
+    setFuture([]);
+    setTimeline(next);
     setSaveState("dirty");
   }, []);
   const live = useCallback((next: Timeline) => setTimeline(next), []);
   const undo = useCallback(() => {
-    setPast((p) => {
-      if (!p.length) return p;
-      const prev = p[p.length - 1]!;
-      setTimeline((cur) => { setFuture((f) => [cur, ...f].slice(0, 100)); return prev; });
-      setSaveState("dirty");
-      return p.slice(0, -1);
-    });
+    const p = pastRef.current;
+    if (!p.length) return;
+    setFuture([tlRef.current, ...futureRef.current].slice(0, 100));
+    setTimeline(p[p.length - 1]!);
+    setPast(p.slice(0, -1));
+    setSaveState("dirty");
   }, []);
   const redo = useCallback(() => {
-    setFuture((f) => {
-      if (!f.length) return f;
-      const next = f[0]!;
-      setTimeline((cur) => { setPast((p) => [...p, cur]); return next; });
-      setSaveState("dirty");
-      return f.slice(1);
-    });
+    const f = futureRef.current;
+    if (!f.length) return;
+    setPast([...pastRef.current, tlRef.current]);
+    setTimeline(f[0]!);
+    setFuture(f.slice(1));
+    setSaveState("dirty");
   }, []);
 
   // ───── Saving (automatic) ─────
