@@ -1886,3 +1886,13 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - 🟢 `/seo-auto` deixou de ser demo: páginas do site do usuário (`seo_pages`, RLS por projeto), checagem de título/descrição/texto, prévia no Google, arquivo .html com dados estruturados (sem estrelas sem avaliação real) e sitemap.xml por site. E2E autenticado: salvar → recarregar → apagar. Testes `ninja-seo-pages.test.ts` 5/5; suíte de serviços 500/500; typecheck OK.
 - 🟡 Envio do sitemap ao Search Console depende da conta Google conectada (passo 1, adiado a pedido). O app não hospeda o site do usuário nem promete indexação.
 - 🟡 Conexão Google (passo 1): chaves do cliente OAuth salvas e chave de proteção das conexões gerada (aceita segredo aleatório ≥32 caracteres via SHA-256). Testado: "Conectar Google" leva à tela oficial do Google com o ID do cliente e os 5 escopos. Falta a usuária concluir a autorização com a conta dela.
+
+## Creator Studio — Editor de vídeo (fase 1 de vídeo)
+- 🟢 Linha do tempo com faixas Vídeo/Textos/Legendas/Áudio: enviar arquivos, dividir (S), aparar pelas bordas, reordenar arrastando, duplicar, apagar, desfazer/refazer, zoom, atalhos. Formatos 9:16, 1:1, 4:5, 16:9. Visual por corte (brilho/contraste/saturação + 5 estilos), enquadramento preencher/caber com fundo desfocado, entrada suave, volume.
+- 🟢 Textos com estilos Título/Destaque/Legenda, cor, tamanho, posição, fundo e animação.
+- 🟢 Legendas automáticas: a fala é cortada nos silêncios e cada trecho é transcrito pela IA (o serviço não devolve tempos, então o tempo vem do trecho real). Narração com 4 vozes, salva no projeto.
+- 🟢 Salvamento automático do vídeo no projeto; arquivos em armazenamento privado por projeto (só quem pode editar envia/apaga).
+- 🟢 Exportação no navegador (tempo real), MP4 quando o navegador grava MP4, senão WebM.
+- E2E autenticado: envio → título → dividir → legendas (5 linhas corretas) → narração → exportar 1080×1920 com áudio. Testes `video-timeline.test.ts` 12/12; serviços 512/512; typecheck OK. Dados de teste apagados.
+- Corrigido: a política de segurança do site bloqueava vídeo/áudio locais (faltava `media-src`).
+- 🟡 Próxima fase: gerar imagens e cenas com IA, tirar fundo e melhorar foto (editor de imagens). Exportação depende do navegador (Chrome/Edge no computador recomendados).
