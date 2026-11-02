@@ -1974,3 +1974,10 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Correção: leituras do Radar renovam a sessão e repetem uma vez; a lista de camadas só aparece depois de leitura bem-sucedida; sem conta conectada, aparece "Entre na sua conta"; painel do país avisa quando a leitura falhou.
 - Verificado no navegador com conta temporária (apagada depois): sessão normal → 68 pontos, 397 sinais/24h; token inválido → 401 e recuperação automática com 68 pontos; deslogado → aviso de entrar. 4 testes novos (session-retry) + 53 do Radar passando.
 - Continuam aguardando conexão (adiadas pela usuária): Demanda de busca (Google Ads/Mercado Livre), Anúncios (Biblioteca da Meta), Minhas vendas (país no checkout, parte de vendas).
+
+## 02/11/2026 — Radar: buscas do Google (global, sem conta) + Mercado Livre opcional
+- Nova fonte `google_trends_rss`: feed público oficial do Google Trends "Em alta agora", 20 países, a cada 2 h, sem conta/chave/documentos. Cada termo vira sinal de busca "em alta" com a faixa mínima de buscas do Google e link para o Google Trends; nada de volume inventado.
+- Coleta real: 190 termos em 20 países; camada "Demanda de busca" do globo passou a ter 20 pontos. Limite honesto: o feed mistura notícias, esportes e produtos.
+- Coletor do Mercado Livre (tendências de 7 países) pronto, mas desligado na prática até existir app de desenvolvedor (a usuária preferiu não usar documentos).
+- Correção: coletas com termo repetido no mesmo lote não falham mais (uma linha por chave).
+- Testes: google-trends (4), ml-trends (4); typecheck limpo.
