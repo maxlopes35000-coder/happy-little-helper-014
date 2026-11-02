@@ -87,7 +87,9 @@ function SourceCard({ source: s, last, now, onGuide }: { source: RadarSource; la
   const qc = useQueryClient();
   const collect = useServerFn(collectRadarSourceNow);
   const [busy, setBusy] = useState(false);
-  const block = s.collector_status === "pronto" ? manualCollectBlockReason({ source: s, lastStartedAt: last?.started_at ?? null, running: last?.status === "rodando", now }) : null;
+  // The browser cannot see saved keys: a "waiting for credentials" row stays clickable and the server re-checks the key.
+  const awaitingKey = s.state === "aguardando_credenciais";
+  const block = s.collector_status === "pronto" ? manualCollectBlockReason({ source: awaitingKey ? { ...s, state: "aguardando_primeira_coleta" } : s, lastStartedAt: last?.started_at ?? null, running: last?.status === "rodando", now }) : null;
   const today = now.toISOString().slice(0, 10);
   const used = s.quota_day === today ? s.quota_used_today : 0;
 
