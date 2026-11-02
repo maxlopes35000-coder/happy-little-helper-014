@@ -168,7 +168,7 @@ function ApiKeysPage() {
                 <h2 className="text-sm font-semibold text-white">Como usar</h2>
                 <p className="mt-2">Envie a chave no cabeçalho <code className="text-slate-200">Authorization: Bearer SUA_CHAVE</code>.</p>
                 <pre className="mt-2 overflow-x-auto rounded-lg bg-black/40 p-3 text-[10px] text-slate-300">{`curl "${origin}/api/v1/products?projectId=${projectId}" \\\n  -H "Authorization: Bearer SUA_CHAVE"`}</pre>
-                <p className="mt-2">Cada uso fica registrado aqui ao lado. Até 60 chamadas por minuto por chave.</p>
+                <p className="mt-2">Cada uso fica registrado aqui ao lado. Até 120 chamadas por minuto por chave.</p>
               </section>
             </aside>
           </div>
