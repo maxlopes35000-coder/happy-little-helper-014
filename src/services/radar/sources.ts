@@ -160,6 +160,7 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
   nager_feriados: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda sozinha uma vez por dia."], secretNames: [], cost: "Grátis" },
   banco_mundial: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda sozinha uma vez por semana (o Banco Mundial atualiza esses números poucas vezes por ano)."], secretNames: [], cost: "Grátis" },
   wikimedia_interesse: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda uma vez por dia com os dados de 2 dias atrás (a Wikimedia publica com esse atraso)."], secretNames: [], cost: "Grátis", note: "Mostra o que as pessoas de cada país estão lendo. É sinal de atenção, não de compra." },
+  google_trends_rss: { steps: ["Nada a fazer: feed público oficial do Google Trends, sem conta, sem chave e sem documentos.", "A coleta roda sozinha a cada 2 horas para 20 países."], secretNames: [], cost: "Grátis", note: "Mostra o que disparou nas buscas do Google em cada país. Inclui notícias e esportes, não só produtos; o número é a faixa mínima informada pelo Google." },
   youtube_populares: {
     steps: [
       "Abra console.cloud.google.com e entre com sua conta Google.",
