@@ -148,9 +148,12 @@ function requiredEnv(name: string) {
 function encryptionKey(): Buffer {
   const raw = process.env.NINJA_INTEGRATION_ENCRYPTION_KEY?.trim();
   if (!raw) throw new Error("integration_encryption_key_missing");
-  const decoded = /^[0-9a-f]{64}$/i.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
-  if (decoded.length !== 32) throw new Error("integration_encryption_key_must_be_32_bytes");
-  return decoded;
+  if (/^[0-9a-f]{64}$/i.test(raw)) return Buffer.from(raw, "hex");
+  const decoded = Buffer.from(raw, "base64");
+  if (decoded.length === 32 && /^[A-Za-z0-9+/]{43}=?$/.test(raw)) return decoded;
+  // Generated random secrets (≥32 chars, any alphabet) are stretched to 32 bytes with SHA-256.
+  if (raw.length >= 32) return createHash("sha256").update(raw, "utf8").digest();
+  throw new Error("integration_encryption_key_must_be_32_bytes");
 }
 
 function encryptSecret(value: string): string {
