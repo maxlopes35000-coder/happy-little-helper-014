@@ -29,7 +29,7 @@ export const ptBR = {
     radar: { label: "Radar de Mercado", description: "Mercados, oportunidades e descoberta de demanda.", tabs: { globo:"Globo de mercados", ofertas:"Ofertas", demanda:"Demanda" } },
     "ads-library": { label: "Biblioteca de Anúncios", description: "Pesquisa e organização de referências de anúncios.", tabs: { "em-alta":"Em alta", salvos:"Coleções salvas", modelar:"Modelar" } },
     campaigns: { label: "Campanhas", description: "Campanhas, canais, anúncios, orçamento e histórico.", tabs: { visao:"Visão geral", criar:"Criar campanha", orcamento:"Orçamento e teto", "publicacao-gratuita":"Publicação gratuita", historico:"Histórico" } },
-    creator: { label: "Criativos e Editor", description: "Produção criativa e projetos.", tabs: { editor:"Editor", biblioteca:"Biblioteca", projetos:"Projetos" } },
+    creator: { label: "Criativos e Editor", description: "Produção criativa e projetos.", tabs: { editor:"Editor", biblioteca:"Cofre de mídia", projetos:"Projetos" } },
     seo: { label: "Sites e SEO", description: "SEO, indexação e operação de sites.", tabs: { "seo-auto":"SEO e indexação", sites:"Meus sites", "palavras-chave":"Palavras-chave" } },
     sales: { label: "Vendas", description: "Produtos, checkout, pedidos, clientes e membros.", tabs: { produtos:"Produtos", checkout:"Checkout", pedidos:"Pedidos", clientes:"Clientes", assinaturas:"Assinaturas", afiliados:"Afiliados", membros:"Área de membros" } },
     data: { label: "Dados e Métricas", description: "Dados, rastreamento, atribuição e relatórios.", tabs: { dados:"Dados", rastreamento:"Rastreamento", funil:"Funil", relatorios:"Relatórios" } },
