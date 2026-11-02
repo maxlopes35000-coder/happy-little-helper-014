@@ -42,7 +42,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "campaigns/publicacao-gratuita": { tables: [t("fila_publicacao_organica")], tests: [] },
   "campaigns/historico": { tables: [t("daily_metrics")], tests: [s("daily-metrics-summary.test.ts")] },
   "creator/editor": { tables: [], tests: [s("stage9-creator.test.ts")], note: "O editor funciona no navegador; os projetos ainda não são salvos na sua conta." },
-  "seo/seo-auto": { tables: [], tests: [], demo: true, note: "Tela ilustrativa com página e sitemap de exemplo. Indexação real depende do Search Console." },
+  "seo/seo-auto": { tables: [t("seo_pages", "updated_at")], tests: [s("ninja-seo-pages.test.ts")], note: "Páginas do site do usuário com checagem, dados estruturados e sitemap por site. Envio ao Google depende da conta Google conectada na Publicação gratuita." },
   "seo/palavras-chave": { tables: [], tests: [], demo: true, note: "Mesma tela de Demanda: sem fonte de volume de busca conectada." },
   "sales/produtos": { tables: [t("products"), t("offers")], tests: [s("commerce-rules.test.ts")] },
   "sales/checkout": { tables: [t("checkout_sessions", "updated_at")], tests: [s("ninja-sales-payment-suite.test.ts")] },

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Circle, Copy, Download, FileCode2, Globe, Send, Trash2 } from "lucide-react";
@@ -198,7 +198,7 @@ function SeoAutoPage() {
           <section className="rounded-2xl border border-white/10 bg-black/25 p-5" aria-label="Minhas páginas">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-white">Minhas páginas e mapa do site</h2>
-              <Link to="/campaigns" search={{ aba: "publicacao-gratuita" } as never} className="inline-flex items-center gap-1 text-xs text-red-200 underline"><Send size={12} />Enviar o mapa do site ao Google (Publicação gratuita)</Link>
+              <a href="/campaigns?aba=publicacao-gratuita" className="inline-flex items-center gap-1 text-xs text-red-200 underline"><Send size={12} />Enviar o mapa do site ao Google (Publicação gratuita)</a>
             </div>
             {pages.isLoading ? <p className="mt-3 text-xs text-slate-500">Carregando…</p> : pages.error ? <p role="alert" className="mt-3 text-xs text-red-300">Não foi possível ler as páginas agora.</p> : !pages.data?.length ? (
               <p className="mt-3 text-xs text-slate-500">Nenhuma página salva ainda.</p>
