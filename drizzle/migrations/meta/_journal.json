@@ -267,6 +267,13 @@
       "when": 1793655655341,
       "tag": "0037_radar_google_ads_planner_ready",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1793656251649,
+      "tag": "0038_security_sessions_and_audit",
+      "breakpoints": true
     }
   ]
 }
