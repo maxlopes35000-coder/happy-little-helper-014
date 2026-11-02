@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, BellOff, Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
@@ -41,6 +42,7 @@ function NotificationsPage() {
   const qc = useQueryClient();
 
   const prefs = useNotificationPreferences(projectId);
+  const [local, setLocal] = useState<Preferences | null>(null);
   const open = useQuery({
     enabled: Boolean(projectId),
     queryKey: ["notification-open-alerts", projectId],
@@ -53,10 +55,13 @@ function NotificationsPage() {
 
   const save = async (category: AlertCategory, next: Preference) => {
     if (!projectId) return;
-    const before = prefs.data ?? {};
-    qc.setQueryData(notificationPrefsKey(projectId), { ...before, [category]: next });
+    const before = local ?? prefs.data ?? {};
+    const after = { ...before, [category]: next };
+    setLocal(after); // synchronous, so the switch flips immediately
+    qc.setQueryData(notificationPrefsKey(projectId), after);
     const { error } = await supabase.from("notification_preferences").upsert({ project_id: projectId, category, panel: next.panel, min_severity: next.min_severity }, { onConflict: "project_id,user_id,category" });
     if (error) {
+      setLocal(before);
       qc.setQueryData(notificationPrefsKey(projectId), before);
       toast.error("Não foi possível salvar. Nada mudou.");
       return;
@@ -64,7 +69,7 @@ function NotificationsPage() {
     toast.success("Preferência salva.");
   };
 
-  const current = prefs.data ?? {};
+  const current = local ?? prefs.data ?? {};
   const alerts = open.data ?? [];
   const totals = panelCount(alerts, current);
   const byCategory = (c: AlertCategory) => alerts.filter((a) => categorize(a) === c).length;
