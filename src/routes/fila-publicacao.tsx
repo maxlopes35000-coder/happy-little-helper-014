@@ -123,7 +123,7 @@ function PostForm({ projectId, onDone }: { projectId: string; onDone: () => void
             <option value="">Sem mídia</option>
             {(assets.data ?? []).map((a) => <option key={a.id} value={a.id}>{a.name} · {a.asset_type}</option>)}
           </select>
-          {asset && asset.usage_rights !== "own" && asset.usage_rights !== "ai_generated" ? <p className="mt-1 text-[11px] text-orange-300">Confira se você tem direito de publicar esta mídia.</p> : null}
+          {asset && (asset.usage_rights === "nao_informado" || !asset.usage_rights) ? <p className="mt-1 text-[11px] text-orange-300">Confira se você tem direito de publicar esta mídia.</p> : null}
         </label>
       </div>
       {info.kind === "third_party" ? <p className="rounded-lg border border-orange-400/30 bg-orange-500/5 p-2.5 text-[11px] text-orange-200">Grupo de outras pessoas: você envia manualmente, só onde é permitido divulgar. Nada de envio em massa nem perfis falsos.</p> : null}
