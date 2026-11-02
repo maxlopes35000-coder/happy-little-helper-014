@@ -12,7 +12,7 @@ import {
 } from "@/services/video-timeline";
 import { EditorTimeline } from "./EditorTimeline";
 import { EditorInspector } from "./EditorInspector";
-import { createScene, dataUrlToBlob, generateImage, saveImageAsset, waitScene } from "@/lib/creator-ai-client";
+import { createScene, dataUrlToBlob, generateImage, pollScene, saveImageAsset, waitScene, type SceneJob } from "@/lib/creator-ai-client";
 
 const BUCKET = "creator-media";
 const VOICES = [
@@ -27,6 +27,8 @@ const uid = () => crypto.randomUUID();
 type ProjectRow = { id: string; name: string; aspect: string; timeline: Json; updated_at: string };
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 type Job = { kind: "captions" | "narration" | "export" | "upload" | "image" | "scene"; label: string; progress: number; abort?: AbortController };
+type SceneRow = { id: string; status: SceneJob["status"]; progress: number; prompt: string; asset_id: string | null; error_message: string | null; created_at: string };
+const SCENE_STATUS: Record<SceneJob["status"], string> = { queued: "Na fila", in_progress: "Sendo feita", completed: "Pronta", failed: "Falhou" };
 
 async function authHeader(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
@@ -71,6 +73,10 @@ export function VideoEditor({ projectId }: { projectId: string }) {
   const [imgPrompt, setImgPrompt] = useState("");
   const [scenePrompt, setScenePrompt] = useState("");
   const [sceneSeconds, setSceneSeconds] = useState(5);
+  const [sceneJobs, setSceneJobs] = useState<SceneRow[]>([]);
+  const sceneJobsRef = useRef(sceneJobs);
+  sceneJobsRef.current = sceneJobs;
+  const followingRef = useRef<string | null>(null);
   const [aiPreview, setAiPreview] = useState<{ url: string; final: boolean } | null>(null);
 
   const assetMap = useMemo(() => new Map(assets.map((a) => [a.id, a])), [assets]);
@@ -416,6 +422,52 @@ export function VideoEditor({ projectId }: { projectId: string }) {
   };
 
   // ───── AI: scene (short video clip) ─────
+  const loadSceneJobs = useCallback(async () => {
+    const { data } = await supabase.from("creator_scene_jobs").select("id, status, progress, prompt, asset_id, error_message, created_at").eq("project_id", projectId).order("created_at", { ascending: false }).limit(8);
+    setSceneJobs((data ?? []) as SceneRow[]);
+  }, [projectId]);
+  useEffect(() => { void loadSceneJobs(); }, [loadSceneJobs]);
+  // Keep unfinished scenes moving even after the user stopped following them: the server
+  // advances the job and stores the MP4 when it is ready. The one being followed is skipped.
+  const hasPendingScene = sceneJobs.some((s) => s.status === "queued" || s.status === "in_progress");
+  useEffect(() => {
+    if (!hasPendingScene) return;
+    const timer = setInterval(() => {
+      const pending = sceneJobsRef.current.filter((s) => (s.status === "queued" || s.status === "in_progress") && s.id !== followingRef.current);
+      if (!pending.length) return;
+      void Promise.all(pending.map((s) => pollScene(projectId, s.id).catch(() => null))).then((results) => {
+        const done = results.filter(Boolean) as Array<{ job: SceneJob & { asset_id?: string | null }; asset: { id: string } | null }>;
+        if (!done.length) return;
+        setSceneJobs((list) => list.map((s) => {
+          const r = done.find((d) => d.job.id === s.id);
+          return r ? { ...s, status: r.job.status, progress: r.job.progress, asset_id: r.asset?.id ?? r.job.asset_id ?? s.asset_id, error_message: r.job.error_message ?? s.error_message } : s;
+        }));
+        if (done.some((d) => d.job.status === "completed")) toast.success("Uma cena ficou pronta. Veja em “Minhas cenas”.");
+      });
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [hasPendingScene, projectId]);
+
+  const placeScene = async (row: SceneRow) => {
+    if (!row.asset_id) return;
+    let asset = assetMap.get(row.asset_id);
+    if (!asset) asset = (await loadAssets()).find((a) => a.id === row.asset_id);
+    if (!asset) { toast.error("O arquivo da cena não foi encontrado."); return; }
+    const blob = await ensureMedia(asset);
+    if (!blob) { toast.error("Não foi possível abrir a cena."); return; }
+    if (!asset.duration) {
+      const duration = await mediaDuration(urls.current.get(asset.id)!, "video");
+      if (duration) {
+        asset = { ...asset, duration };
+        const fixed = asset;
+        setAssets((list) => list.map((a) => (a.id === fixed.id ? fixed : a)));
+        void supabase.from("creator_assets").update({ metadata: { duration, scene_job: row.id } }).eq("id", asset.id);
+      }
+    }
+    insertClipAtCursor(asset);
+    toast.success("Cena colocada na linha do tempo.");
+  };
+
   const genScene = async () => {
     if (scenePrompt.trim().length < 3) { toast.error("Descreva a cena."); return; }
     const sel = timeline.clips.find((c) => c.id === selectedId);
@@ -424,6 +476,8 @@ export function VideoEditor({ projectId }: { projectId: string }) {
     setJob({ kind: "scene", label: startImage ? "Animando a imagem selecionada" : "Criando a cena", progress: 0.02, abort: ctrl });
     try {
       const created = await createScene({ projectId, prompt: scenePrompt.trim(), aspect: aspect === "16:9" ? "16:9" : "9:16", seconds: sceneSeconds, imageAssetId: startImage });
+      followingRef.current = created.id;
+      void loadSceneJobs();
       const stored = await waitScene(projectId, created.id, (p, st) => setJob((j) => (j ? { ...j, progress: Math.max(0.03, p), label: st === "queued" ? "Na fila do gerador" : "Criando a cena (1 a 3 minutos)" } : j)), ctrl.signal);
       const asset: EditorAsset = { id: stored.id, kind: "video", name: stored.name, path: stored.storage_path, duration: null };
       await ensureMedia(asset);
@@ -434,9 +488,9 @@ export function VideoEditor({ projectId }: { projectId: string }) {
       setScenePrompt("");
       toast.success("Cena pronta e colocada na linha do tempo.");
     } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") toast.message("Você parou de acompanhar. Se a cena terminar, ela não entra sozinha na linha do tempo.");
+      if (e instanceof DOMException && e.name === "AbortError") toast.message("Você parou de acompanhar. A cena continua sendo feita e aparece em “Minhas cenas” quando ficar pronta.");
       else toast.error(e instanceof Error ? e.message : "Não foi possível criar a cena.");
-    } finally { setJob(null); }
+    } finally { followingRef.current = null; setJob(null); void loadSceneJobs(); }
   };
 
   // ───── Export ─────
