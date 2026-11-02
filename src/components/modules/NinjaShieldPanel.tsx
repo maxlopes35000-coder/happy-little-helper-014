@@ -6,7 +6,7 @@ import { ShieldAlert, MonitorSmartphone } from "lucide-react";
 type Session={id:string;created_at:string;updated_at:string;not_after:string|null;user_agent:string|null;ip:string|null;tag:string|null};
 export function NinjaShieldPanel(){
  const [sessions,setSessions]=useState<Session[]>([]); const [loading,setLoading]=useState(true); const [message,setMessage]=useState("");
- async function load(){setLoading(true);const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token){setLoading(false);return;}const r=await fetch("/api/v1/security/sessions",{headers:{Authorization:`Bearer ${token}`}});const body=await r.json();setSessions(Array.isArray(body.sessions)?body.sessions:[]);setLoading(false);}
+ async function load(){setLoading(true);try{const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)return;const r=await fetch("/api/v1/security/sessions",{headers:{Authorization:`Bearer ${token}`}});if(!r.ok){setSessions([]);setMessage("NÃO VERIFICADO: não foi possível ler as sessões agora.");return;}const body=await r.json() as {sessions?:Session[]};setSessions(Array.isArray(body.sessions)?body.sessions:[]);}catch{setMessage("NÃO VERIFICADO: não foi possível ler as sessões agora.");}finally{setLoading(false);}}
  async function revoke(id:string){const {data}=await supabase.auth.getSession();const token=data.session?.access_token;if(!token)return;const r=await fetch(`/api/v1/security/sessions/${encodeURIComponent(id)}/revoke`,{method:"POST",headers:{Authorization:`Bearer ${token}`}});setMessage(r.ok?"Sessão encerrada.":"Não foi possível encerrar.");await load();}
  useEffect(()=>{void load()},[]);
  return <section className="ninja-cyber-panel mt-3 rounded-xl p-5">
