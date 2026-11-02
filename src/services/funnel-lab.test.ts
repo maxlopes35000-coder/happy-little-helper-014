@@ -54,7 +54,7 @@ describe("buildFunnel", () => {
   it("names the biggest drop only with 30+ in the previous stage", () => {
     const small = buildFunnel({ events: many(20, () => ev({})), sessions: [], orders: many(1, () => ord({})) });
     expect(small.detections.some((d) => d.kind === "perda")).toBe(false);
-    const big = buildFunnel({ events: many(200, () => ev({})), sessions: many(40, () => ses("started")), orders: many(4, () => ord({})) });
+    const big = buildFunnel({ events: many(200, () => ev({})), sessions: [...many(30, () => ses("paid")), ...many(5, () => ses("failed")), ...many(5, () => ses("started"))], orders: many(30, () => ord({})) });
     const perda = big.detections.find((d) => d.kind === "perda")!;
     expect(perda.id).toBe("perda-visitas-checkout");
   });
