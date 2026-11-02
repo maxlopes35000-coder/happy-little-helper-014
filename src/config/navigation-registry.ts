@@ -64,8 +64,8 @@ export const navigationRegistry: ModuleItem[] = [
   ] },
   { id: "creator", label: "Criativos e Editor", group: "Criativos e Editor", status: "live", to: "/creator", description: "Produção criativa e projetos.", tabs: [
     { id: "editor", label: "Editor", to: "/creator" },
-    { id: "biblioteca", label: "Cofre de mídia", status: "soon", block: "B9", soonNote: "Cofre com suas fotos e vídeos para anunciar, organizados por produto." },
-    { id: "projetos", label: "Projetos", status: "soon", block: "B9", soonNote: "Lista dos seus projetos de criativo, com versões salvas." },
+    { id: "biblioteca", label: "Cofre de mídia", to: "/creator?aba=biblioteca" },
+    { id: "projetos", label: "Projetos", to: "/creator?aba=projetos" },
   ] },
   { id: "seo", label: "Sites e SEO", group: "Sites e SEO", status: "live", to: "/seo-auto", description: "SEO, indexação e operação de sites.", tabs: [
     { id: "seo-auto", label: "SEO e indexação", to: "/seo-auto" },

@@ -1908,3 +1908,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - 🟢 "Minhas cenas" no painel IA do editor de vídeo: lista as 8 últimas cenas do projeto com estado (Na fila / Sendo feita / Pronta / Falhou). Cenas abandonadas continuam sendo acompanhadas a cada 10 s enquanto o editor está aberto; quando ficam prontas, o botão "Pôr na linha do tempo" insere no cursor. Cena cujo arquivo foi apagado aparece como "Arquivo apagado".
 - 🟢 Celular (390 px), conta real: editor de vídeo e de imagem sem rolagem lateral e sem erros de página; "Minhas cenas" visível. Typecheck OK; `video-timeline` + `image-doc` 18/18.
 - 🟡 Não testado: criar uma cena nova, parar de acompanhar e vê-la ficar pronta (gasta créditos). Exportação no celular não testada.
+
+## Creator Studio — Cofre de mídia e Projetos desbloqueados (02/11/2026)
+- 🟢 Cofre de mídia (`/creator?aba=biblioteca`): todos os arquivos do projeto com prévia, filtros (tipo, produto, direito de uso, busca), envio direto, renomear, ligar a produto, direito de uso declarado + observação, baixar, apagar com aviso de quais projetos usam o arquivo. Arquivos da IA do app chegam como "Feito pela IA do app" (gatilho no banco); produto de outro projeto é recusado pelo banco.
+- 🟢 Projetos (`/creator?aba=projetos`): lista de vídeos e imagens com cortes/camadas, textos, duração e aviso de arquivo apagado; Abrir (o editor abre aquele projeto), Novo vídeo/imagem, Renomear, Versão (cópia numerada) e Apagar.
+- E2E autenticado (computador): enviar imagem → direito "Feito por mim" → recarregar (manteve) → apagar; novo vídeo → editor abriu o projeto → renomear → versão 2 → recarregar (manteve) → apagar os dois. Celular 390 px sem rolagem lateral. `creator-library.test.ts` 7/7; registro/diagnóstico/capacidades OK; typecheck OK.
+- 🟡 Ligação a produto não testada na tela: o projeto não tem produtos cadastrados.

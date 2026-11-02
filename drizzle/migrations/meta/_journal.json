@@ -197,6 +197,27 @@
       "when": 1793587216666,
       "tag": "0027_creator_image_editor_and_scenes",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1793589757792,
+      "tag": "0028_creator_assets_product_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1793589788921,
+      "tag": "0029_creator_assets_usage_rights",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1793589817968,
+      "tag": "0030_creator_assets_ai_rights_default",
+      "breakpoints": true
     }
   ]
 }

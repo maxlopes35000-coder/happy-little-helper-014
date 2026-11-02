@@ -771,9 +771,12 @@ export type Database = {
           id: string
           metadata: Json
           name: string
+          product_id: string | null
           project_id: string
+          rights_note: string | null
           source: string
           storage_path: string | null
+          usage_rights: string
         }
         Insert: {
           asset_type: string
@@ -782,9 +785,12 @@ export type Database = {
           id?: string
           metadata?: Json
           name: string
+          product_id?: string | null
           project_id: string
+          rights_note?: string | null
           source?: string
           storage_path?: string | null
+          usage_rights?: string
         }
         Update: {
           asset_type?: string
@@ -793,9 +799,12 @@ export type Database = {
           id?: string
           metadata?: Json
           name?: string
+          product_id?: string | null
           project_id?: string
+          rights_note?: string | null
           source?: string
           storage_path?: string | null
+          usage_rights?: string
         }
         Relationships: [
           {
@@ -803,6 +812,13 @@ export type Database = {
             columns: ["creator_project_id"]
             isOneToOne: false
             referencedRelation: "creator_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_assets_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {

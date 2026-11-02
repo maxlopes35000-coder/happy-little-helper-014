@@ -42,7 +42,7 @@ function kindOf(mime: string): MediaKind | null {
   return null;
 }
 
-export function VideoEditor({ projectId }: { projectId: string }) {
+export function VideoEditor({ projectId, initialProjectId }: { projectId: string; initialProjectId?: string | undefined }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<VideoEngine | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -150,11 +150,12 @@ export function VideoEditor({ projectId }: { projectId: string }) {
       if (!alive) return;
       const rows = (data ?? []) as ProjectRow[];
       setProjects(rows);
-      if (rows[0]) await openProject(rows[0], list);
+      const first = rows.find((r) => r.id === initialProjectId) ?? rows[0];
+      if (first) await openProject(first, list);
       setLoading(false);
     })();
     return () => { alive = false; };
-  }, [projectId, loadAssets, openProject]);
+  }, [projectId, initialProjectId, loadAssets, openProject]);
 
   // ───── Editing with undo ─────
   const tlRef = useRef(timeline);
