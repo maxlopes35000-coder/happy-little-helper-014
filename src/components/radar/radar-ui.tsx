@@ -20,7 +20,7 @@ export function Panel({ title, kicker, children, actions }: { title: string; kic
   );
 }
 
-export function FieldLabel({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+export function FieldLabel({ label, children, hint }: { label: string; children: ReactNode; hint?: string | undefined }) {
   return (
     <label className="block text-[11px]">
       <span className="mb-1 block text-radar-muted">{label}</span>
