@@ -2000,3 +2000,10 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Radar: Planejador ampliado de 20 para 38 países; coleta em passos de 1 país (agendada) / 4 países (manual) porque cada consulta do Google leva 3–7 s.
 - Verificado com conta temporária (apagada): pesquisa "air fryer" + "fone bluetooth" no Brasil = 1.220.000 e 90.500 buscas/mês, 30 ideias; previsão do Google para R$ 30/dia = 479 cliques, R$ 900,00, R$ 1,88 por clique; nenhuma resposta 5xx. Testes: keyword-research (7) + google-ads-planner (5).
 - Não disponível pela conexão Google Ads: Search Console e Merchant Center (outras conexões); dados de desempenho de campanhas só quando existirem campanhas na conta.
+
+## 02/11/2026 — Search Console conectado (Meus sites)
+- Conexão "Maria's Google Search Console" ligada ao projeto (leitura + verificação de site).
+- Meus sites: cada site ganhou o painel "Buscas no Google" (últimos 28 dias completos: cliques, aparições, taxa de clique, posição média, 20 buscas principais, países). Só lê propriedades VERIFICADAS devolvidas pela conta; com mais de uma, a pessoa escolhe (sem padrão). Resultado salvo em `site_search_snapshots` (escrita só pelo servidor; projeto vem do site por gatilho), atualizado pela agenda `ninja-search-console-hourly` (até 5 sites por hora, cada site ~1x/dia; para no 429).
+- Site não verificado: passo a passo dentro do app — "Pegar código do Google" → colar no <head> → "Já colei, verificar" (verifica, adiciona ao Search Console e lê os dados).
+- Site publicado do NINJA PROMAX: tag de verificação no <head> raiz + public/sitemap.xml (/, /privacy, /terms) + linha Sitemap no robots.txt; publicação pedida para concluir a verificação.
+- Verificado com conta temporária (apagada): painel mostrou "não verificado" e devolveu o código real do Google; sem erros 5xx. Testes: search-console (7).
