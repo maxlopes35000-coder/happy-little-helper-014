@@ -821,6 +821,7 @@ export type Database = {
           format: string
           hook: string
           id: string
+          kind: string
           name: string
           preset: string
           project_id: string
@@ -834,6 +835,7 @@ export type Database = {
           format?: string
           hook?: string
           id?: string
+          kind?: string
           name: string
           preset?: string
           project_id: string
@@ -847,6 +849,7 @@ export type Database = {
           format?: string
           hook?: string
           id?: string
+          kind?: string
           name?: string
           preset?: string
           project_id?: string
@@ -908,6 +911,69 @@ export type Database = {
           },
           {
             foreignKeyName: "creator_renders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_scene_jobs: {
+        Row: {
+          aspect: string
+          asset_id: string | null
+          created_at: string
+          created_by: string
+          error_message: string | null
+          gateway_job_id: string
+          id: string
+          progress: number
+          project_id: string
+          prompt: string
+          seconds: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          aspect: string
+          asset_id?: string | null
+          created_at?: string
+          created_by?: string
+          error_message?: string | null
+          gateway_job_id: string
+          id?: string
+          progress?: number
+          project_id: string
+          prompt: string
+          seconds: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          aspect?: string
+          asset_id?: string | null
+          created_at?: string
+          created_by?: string
+          error_message?: string | null
+          gateway_job_id?: string
+          id?: string
+          progress?: number
+          project_id?: string
+          prompt?: string
+          seconds?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_scene_jobs_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "creator_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_scene_jobs_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
