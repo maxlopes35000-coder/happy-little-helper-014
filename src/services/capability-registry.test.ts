@@ -19,7 +19,7 @@ describe("central de capacidades", () => {
   });
 
   it("tela Em breve não vira pronta, mesmo com a função declarada", () => {
-    expect(deriveState({ screen: "seo/sites" })).toBe("planejado");
+    expect(deriveState({ screen: "sales/assinaturas" })).toBe("planejado");
   });
 
   it("tela de demonstração é no máximo parcial", () => {
