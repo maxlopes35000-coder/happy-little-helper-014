@@ -28,6 +28,7 @@ import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
 import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
+import { Route as CriarCampanhaRouteImport } from './routes/criar-campanha'
 import { Route as CrmRouteImport } from './routes/crm'
 import { Route as CrmMensagensRouteImport } from './routes/crm-mensagens'
 import { Route as DataRouteImport } from './routes/data'
@@ -200,6 +201,11 @@ const CoreRoute = CoreRouteImport.update({
 const CreatorRoute = CreatorRouteImport.update({
   id: '/creator',
   path: '/creator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CriarCampanhaRoute = CriarCampanhaRouteImport.update({
+  id: '/criar-campanha',
+  path: '/criar-campanha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CrmRoute = CrmRouteImport.update({
@@ -633,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
+  '/criar-campanha': typeof CriarCampanhaRoute
   '/crm': typeof CrmRoute
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
@@ -732,6 +739,7 @@ export interface FileRoutesByTo {
   '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
+  '/criar-campanha': typeof CriarCampanhaRoute
   '/crm': typeof CrmRoute
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
@@ -833,6 +841,7 @@ export interface FileRoutesById {
   '/convite': typeof ConviteRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
+  '/criar-campanha': typeof CriarCampanhaRoute
   '/crm': typeof CrmRoute
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
@@ -934,6 +943,7 @@ export interface FileRouteTypes {
     | '/convite'
     | '/core'
     | '/creator'
+    | '/criar-campanha'
     | '/crm'
     | '/crm-mensagens'
     | '/data'
@@ -1033,6 +1043,7 @@ export interface FileRouteTypes {
     | '/convite'
     | '/core'
     | '/creator'
+    | '/criar-campanha'
     | '/crm'
     | '/crm-mensagens'
     | '/data'
@@ -1133,6 +1144,7 @@ export interface FileRouteTypes {
     | '/convite'
     | '/core'
     | '/creator'
+    | '/criar-campanha'
     | '/crm'
     | '/crm-mensagens'
     | '/data'
@@ -1234,6 +1246,7 @@ export interface RootRouteChildren {
   ConviteRoute: typeof ConviteRoute
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
+  CriarCampanhaRoute: typeof CriarCampanhaRoute
   CrmRoute: typeof CrmRoute
   CrmMensagensRoute: typeof CrmMensagensRoute
   DataRoute: typeof DataRoute
@@ -1445,6 +1458,13 @@ declare module '@tanstack/react-router' {
       path: '/creator'
       fullPath: '/creator'
       preLoaderRoute: typeof CreatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/criar-campanha': {
+      id: '/criar-campanha'
+      path: '/criar-campanha'
+      fullPath: '/criar-campanha'
+      preLoaderRoute: typeof CriarCampanhaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/crm': {
@@ -2038,6 +2058,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConviteRoute: ConviteRoute,
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
+  CriarCampanhaRoute: CriarCampanhaRoute,
   CrmRoute: CrmRoute,
   CrmMensagensRoute: CrmMensagensRoute,
   DataRoute: DataRoute,
