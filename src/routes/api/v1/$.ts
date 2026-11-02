@@ -5,6 +5,7 @@ import { listSecuritySessions, revokeSecuritySession, writeSecurityAudit } from 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 async function securityRoute(request: Request, splat: string) {
+  if(splat.split("/")[0]!=="security") return null;
   const auth=request.headers.get("authorization")?.replace(/^Bearer\s+/i,"").trim();
   if(!auth) return Response.json({error:"authentication_required"},{status:401});
   const {data,error}=await supabaseAdmin.auth.getUser(auth);
