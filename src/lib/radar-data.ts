@@ -3,6 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { GLOBE_CACHE_MS } from "@/lib/global-intelligence-data";
 import type { CountryRef, GlobeViewRow, RadarOffer, Trend } from "@/services/radar/globe-points";
 import type { RadarSource } from "@/services/radar/sources";
+import { trendFromDb } from "@/services/radar/offer-import";
+import type { CompareSignal } from "@/services/radar/country-compare";
+import type { RadarDateItem } from "@/services/radar/date-suggestions";
+import type { RiskCeiling } from "@/services/radar/test-plan";
 
 export const radarKeys = {
   sources: ["radar", "sources"] as const,
@@ -12,6 +16,12 @@ export const radarKeys = {
   counters: ["radar", "counters"] as const,
   offers: (projectId?: string) => ["radar", "offers", projectId] as const,
   country: (iso2: string | null) => ["radar", "country", iso2] as const,
+  ceiling: (projectId?: string) => ["radar", "risk-ceiling", projectId] as const,
+  plans: (projectId?: string) => ["radar", "test-plans", projectId] as const,
+  customDates: (projectId?: string) => ["radar", "custom-dates", projectId] as const,
+  dates: (iso2: string) => ["radar", "dates", iso2] as const,
+  compare: (isos: string[]) => ["radar", "compare", ...isos] as const,
+  attention: ["radar", "attention"] as const,
 };
 
 export function useRadarSources(enabled = true) {
@@ -88,17 +98,20 @@ export function useRadarOffers(projectId?: string) {
     queryKey: radarKeys.offers(projectId), enabled: Boolean(projectId), staleTime: GLOBE_CACHE_MS,
     queryFn: async (): Promise<RadarOffer[]> => {
       const { data, error } = await supabase.from("market_radar_offers")
-        .select("id,offer_name,country_code,offer_type,trend,last_seen_at,opportunity_scores(opportunity_score,trend,missing_criteria)")
+        .select("id,offer_name,country_code,offer_type,trend,last_seen_at,first_seen_at,trend_basis,category,entry_mode,source,source_url,saved_product_id,opportunity_scores(opportunity_score,trend,missing_criteria)")
         .eq("project_id", projectId!).order("last_seen_at", { ascending: false }).limit(500);
       if (error) throw error;
       return (data ?? []).map((row) => {
         const raw = (row as { opportunity_scores: ScoreRow | ScoreRow[] | null }).opportunity_scores;
         const s = Array.isArray(raw) ? raw[0] ?? null : raw;
-        const trend = (s?.trend ?? row.trend) as string;
+        const scored = s?.trend;
+        const trend: Trend | null = scored === "alta" || scored === "baixa" || scored === "estavel" ? scored : row.trend_basis === "SEM_BASE_TEMPORAL" ? null : trendFromDb(row.trend);
         return {
-          id: row.id, name: row.offer_name, countryCode: row.country_code, offerType: row.offer_type, category: null,
-          score: s ? Number(s.opportunity_score) : null, trend: trend === "alta" || trend === "baixa" || trend === "estavel" ? (trend as Trend) : null,
+          id: row.id, name: row.offer_name, countryCode: row.country_code, offerType: row.offer_type, category: row.category ?? null,
+          score: s ? Number(s.opportunity_score) : null, trend,
           lastSeenAt: row.last_seen_at, missingCriteria: s?.missing_criteria ?? [],
+          entryMode: (row.entry_mode as RadarOffer["entryMode"]) ?? "coletado", firstSeenAt: row.first_seen_at, source: row.source,
+          sourceUrl: row.source_url, savedProductId: row.saved_product_id,
         };
       });
     },
@@ -126,6 +139,95 @@ export function useRadarCountryDetail(iso2: string | null) {
         return { ...(r as unknown as CountrySignal), source_slug: src?.slug ?? "", source_name: src?.name ?? "", cadence_minutes: src?.cadence_minutes ?? null };
       });
       return { signals, dates: (dates.data ?? []) as CountryDate[] };
+    },
+  });
+}
+
+
+export function useRiskCeiling(projectId?: string) {
+  return useQuery({
+    queryKey: radarKeys.ceiling(projectId), enabled: Boolean(projectId), staleTime: 60_000,
+    queryFn: async (): Promise<(RiskCeiling & { updatedAt: string }) | null> => {
+      const { data, error } = await supabase.from("radar_risk_ceilings").select("max_test_cost_cents,currency,updated_at").eq("project_id", projectId!).maybeSingle();
+      if (error) throw error;
+      return data ? { maxTestCostCents: data.max_test_cost_cents, currency: data.currency, updatedAt: data.updated_at } : null;
+    },
+  });
+}
+
+export type TestPlanRow = { id: string; offer_id: string; max_cost_cents: number; currency: string; risk_ceiling_cents: number; duration_days: number; hypothesis: string; stop_rule: string; status: string; created_at: string };
+
+export function useTestPlans(projectId?: string) {
+  return useQuery({
+    queryKey: radarKeys.plans(projectId), enabled: Boolean(projectId), staleTime: 30_000,
+    queryFn: async (): Promise<TestPlanRow[]> => {
+      const { data, error } = await supabase.from("radar_test_plans").select("id,offer_id,max_cost_cents,currency,risk_ceiling_cents,duration_days,hypothesis,stop_rule,status,created_at").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function useCustomDates(projectId?: string) {
+  return useQuery({
+    queryKey: radarKeys.customDates(projectId), enabled: Boolean(projectId), staleTime: 60_000,
+    queryFn: async (): Promise<RadarDateItem[]> => {
+      const { data, error } = await supabase.from("radar_custom_dates").select("id,date,name,country_code").eq("project_id", projectId!).order("date").limit(500);
+      if (error) throw error;
+      return (data ?? []).map((d) => ({ id: d.id, date: d.date, name: d.name, countryCode: d.country_code.trim(), source: "meu" as const }));
+    },
+  });
+}
+
+/** Official holidays for one country in the next 90 days. */
+export function useRadarCountryDates(iso2: string) {
+  return useQuery({
+    queryKey: radarKeys.dates(iso2), enabled: Boolean(iso2), staleTime: 10 * 60_000,
+    queryFn: async (): Promise<(RadarDateItem & { collectedAt: string })[]> => {
+      const today = new Date().toISOString().slice(0, 10);
+      const until = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+      const { data, error } = await supabase.from("radar_dates").select("id,date,name,local_name,country_code,collected_at").eq("country_code", iso2).gte("date", today).lte("date", until).order("date").limit(60);
+      if (error) throw error;
+      return (data ?? []).map((d) => ({ id: d.id, date: d.date, name: d.local_name && d.local_name !== d.name ? `${d.name} (${d.local_name})` : d.name, countryCode: d.country_code.trim(), source: "nager" as const, collectedAt: d.collected_at }));
+    },
+  });
+}
+
+/** Number of real attention signals (Wikipédia + YouTube) per country. */
+export function useRadarAttentionCounts() {
+  return useQuery({
+    queryKey: radarKeys.attention, staleTime: 10 * 60_000,
+    queryFn: async (): Promise<Record<string, number>> => {
+      const { data, error } = await supabase.from("radar_globe_points").select("iso2,layer,signals").in("layer", ["interesse", "video"]);
+      if (error) throw error;
+      const out: Record<string, number> = {};
+      for (const r of data ?? []) { const iso = String(r.iso2 ?? "").trim(); if (iso) out[iso] = (out[iso] ?? 0) + Number(r.signals ?? 0); }
+      return out;
+    },
+  });
+}
+
+/** Signals + next holiday for the countries being compared. */
+export function useRadarCompare(isos: string[]) {
+  return useQuery({
+    queryKey: radarKeys.compare(isos), enabled: isos.length > 0, staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const until = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+      const [sig, dates] = await Promise.all([
+        supabase.from("radar_signals").select("country_code,signal_type,term,value,unit,window_label,collected_at,source_url,methodology,radar_sources(name)").in("country_code", isos).in("signal_type", ["contexto", "interesse", "video"]).order("collected_at", { ascending: false }).limit(600),
+        supabase.from("radar_dates").select("country_code,date,name,collected_at").in("country_code", isos).gte("date", today).lte("date", until).order("date").limit(120),
+      ]);
+      if (sig.error) throw sig.error;
+      if (dates.error) throw dates.error;
+      const signals: CompareSignal[] = (sig.data ?? []).map((r) => ({
+        country_code: String(r.country_code).trim(), signal_type: r.signal_type, term: r.term, value: r.value == null ? null : Number(r.value), unit: r.unit,
+        window_label: r.window_label, collected_at: r.collected_at, source_url: r.source_url, methodology: r.methodology,
+        source_name: (r as unknown as { radar_sources: { name: string } | null }).radar_sources?.name ?? "Fonte do Radar",
+      }));
+      const nextDates: Record<string, { date: string; name: string; collectedAt: string }> = {};
+      for (const d of dates.data ?? []) { const iso = String(d.country_code).trim(); if (!nextDates[iso]) nextDates[iso] = { date: d.date, name: d.name, collectedAt: d.collected_at }; }
+      return { signals, nextDates };
     },
   });
 }

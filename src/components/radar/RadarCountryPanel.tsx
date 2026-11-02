@@ -90,10 +90,10 @@ export function RadarCountryPanel({ iso2, country, offers, demoMode, onClose }: 
       </Section>
 
       <div className="mt-4 grid gap-2">
-        {countryOffers.length ? <Link to="/offer-mining" className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-silver/40 px-3 py-2 text-xs text-radar-silver-bright hover:bg-radar-silver/10"><ExternalLink size={13} />Ver oferta</Link>
-          : <Disabled label="Ver oferta" reason="Nenhuma oferta registrada neste país." />}
-        <Disabled label="Comparar país" reason="A comparação lado a lado chega na fase F4." />
-        <Disabled label="Criar plano de teste" reason="Precisa de uma oferta neste país e do Teto de Risco (fase F4)." />
+        {countryOffers.length ? <Link to="/radar" search={{ aba: "ofertas" }} className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-silver/40 px-3 py-2 text-xs text-radar-silver-bright hover:bg-radar-silver/10"><ExternalLink size={13} />Ver ofertas e criar plano de teste</Link>
+          : <Disabled label="Ver oferta" reason="Nenhuma oferta registrada neste país. Cadastre ou importe na aba Ofertas." />}
+        <Link to="/radar" search={{ aba: "comparar" }} className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-line px-3 py-2 text-xs text-radar-silver hover:border-radar-silver/40">Comparar países</Link>
+        <Link to="/radar" search={{ aba: "datas" }} className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-line px-3 py-2 text-xs text-radar-silver hover:border-radar-silver/40">Datas e sugestões deste período</Link>
       </div>
     </aside>
   );

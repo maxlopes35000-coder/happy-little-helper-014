@@ -28,9 +28,11 @@ export type RadarGlobe3DProps = {
   reducedMotion: boolean;
   selectedIso: string | null;
   onSelectCountry: (iso2: string) => void;
+  /** F5: keys of points whose data arrived in the last minutes — they pulse (never demo, never old data). */
+  pulseKeys?: Set<string>;
 };
 
-export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso, onSelectCountry }: RadarGlobe3DProps) {
+export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso, onSelectCountry, pulseKeys }: RadarGlobe3DProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -88,6 +90,9 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
     if (p) globeRef.current?.pointOfView({ lat: p.lat, lng: p.lng, altitude: 1.9 }, reducedMotion ? 0 : 900);
   }, [selectedIso, points, reducedMotion]);
 
+  // Pulses only in full mode and without reduced motion; capped so a big collection never floods the GPU.
+  const rings = useMemo(() => (mode === "completo" && !reducedMotion && pulseKeys?.size ? points.filter((p) => pulseKeys.has(p.key)).slice(0, 40) : []), [points, pulseKeys, mode, reducedMotion]);
+
   const onReady = () => {
     globeRef.current?.pointOfView({ lat: -8, lng: -40, altitude: 2.3 }, 0);
   };
@@ -137,6 +142,13 @@ export default function RadarGlobe3D({ points, mode, reducedMotion, selectedIso,
         }}
         onPointClick={(p: object) => onSelectCountry((p as GlobePoint).iso2)}
         arcsData={[]}
+        ringsData={rings}
+        ringLat={(p: object) => (p as GlobePoint).lat + LAYER_OFFSET[(p as GlobePoint).layer][0]}
+        ringLng={(p: object) => (p as GlobePoint).lng + LAYER_OFFSET[(p as GlobePoint).layer][1]}
+        ringColor={(p: object) => { const hex = pointHex((p as GlobePoint).color, palette); return (t: number) => withAlpha(hex, Math.max(0, 0.8 * (1 - t))); }}
+        ringMaxRadius={3.2}
+        ringPropagationSpeed={1.6}
+        ringRepeatPeriod={1400}
       /> : null}
     </div>
   );

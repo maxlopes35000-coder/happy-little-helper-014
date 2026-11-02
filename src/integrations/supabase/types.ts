@@ -1755,9 +1755,11 @@ export type Database = {
         Row: {
           active_distinct_ads: number | null
           analysis_summary: string | null
+          category: string | null
           country_code: string | null
           created_by: string | null
           destination_fingerprint: string | null
+          entry_mode: string
           first_seen_at: string
           id: string
           last_seen_at: string
@@ -1770,6 +1772,7 @@ export type Database = {
           saturation_index: number | null
           saturation_label: string | null
           saturation_status: string
+          saved_product_id: string | null
           source: string
           source_url: string | null
           structured_analysis: Json
@@ -1781,9 +1784,11 @@ export type Database = {
         Insert: {
           active_distinct_ads?: number | null
           analysis_summary?: string | null
+          category?: string | null
           country_code?: string | null
           created_by?: string | null
           destination_fingerprint?: string | null
+          entry_mode?: string
           first_seen_at?: string
           id?: string
           last_seen_at?: string
@@ -1796,6 +1801,7 @@ export type Database = {
           saturation_index?: number | null
           saturation_label?: string | null
           saturation_status?: string
+          saved_product_id?: string | null
           source: string
           source_url?: string | null
           structured_analysis?: Json
@@ -1807,9 +1813,11 @@ export type Database = {
         Update: {
           active_distinct_ads?: number | null
           analysis_summary?: string | null
+          category?: string | null
           country_code?: string | null
           created_by?: string | null
           destination_fingerprint?: string | null
+          entry_mode?: string
           first_seen_at?: string
           id?: string
           last_seen_at?: string
@@ -1822,6 +1830,7 @@ export type Database = {
           saturation_index?: number | null
           saturation_label?: string | null
           saturation_status?: string
+          saved_product_id?: string | null
           source?: string
           source_url?: string | null
           structured_analysis?: Json
@@ -1836,6 +1845,13 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "market_radar_offers_saved_product_id_fkey"
+            columns: ["saved_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
         ]
@@ -3254,6 +3270,61 @@ export type Database = {
         }
         Relationships: []
       }
+      radar_custom_dates: {
+        Row: {
+          country_code: string
+          created_at: string
+          created_by: string | null
+          date: string
+          id: string
+          name: string
+          project_id: string
+          workspace_id: string
+        }
+        Insert: {
+          country_code: string
+          created_at?: string
+          created_by?: string | null
+          date: string
+          id?: string
+          name: string
+          project_id: string
+          workspace_id: string
+        }
+        Update: {
+          country_code?: string
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          id?: string
+          name?: string
+          project_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_custom_dates_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "radar_countries"
+            referencedColumns: ["iso2"]
+          },
+          {
+            foreignKeyName: "radar_custom_dates_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "radar_custom_dates_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       radar_dates: {
         Row: {
           collected_at: string
@@ -3301,6 +3372,48 @@ export type Database = {
             columns: ["source_id"]
             isOneToOne: false
             referencedRelation: "radar_sources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      radar_risk_ceilings: {
+        Row: {
+          currency: string
+          max_test_cost_cents: number
+          project_id: string
+          updated_at: string
+          updated_by: string | null
+          workspace_id: string
+        }
+        Insert: {
+          currency: string
+          max_test_cost_cents: number
+          project_id: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id: string
+        }
+        Update: {
+          currency?: string
+          max_test_cost_cents?: number
+          project_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_risk_ceilings_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "radar_risk_ceilings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
@@ -3460,6 +3573,79 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      radar_test_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          duration_days: number
+          hypothesis: string
+          id: string
+          max_cost_cents: number
+          offer_id: string
+          project_id: string
+          risk_ceiling_cents: number
+          status: string
+          stop_rule: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          duration_days: number
+          hypothesis: string
+          id?: string
+          max_cost_cents: number
+          offer_id: string
+          project_id: string
+          risk_ceiling_cents: number
+          status?: string
+          stop_rule: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          duration_days?: number
+          hypothesis?: string
+          id?: string
+          max_cost_cents?: number
+          offer_id?: string
+          project_id?: string
+          risk_ceiling_cents?: number
+          status?: string
+          stop_rule?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "radar_test_plans_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "market_radar_offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "radar_test_plans_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "radar_test_plans_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       shipping_rules: {
         Row: {

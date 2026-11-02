@@ -25,7 +25,7 @@ export type Provenance = {
 const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 
 /** Evidence seal + "De onde vem este número" popover (fonte, coletado em, janela, método, confiança, limitações). */
-export function EvidenceBadge({ badge, provenance }: { badge: Badge; provenance?: Provenance }) {
+export function EvidenceBadge({ badge, provenance }: { badge: Badge; provenance?: Provenance | undefined }) {
   const chip = <span className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[9px] tracking-[.14em] ${TONE[badge]}`}>{badge}{provenance ? <Info size={10} aria-hidden /> : null}</span>;
   if (!provenance) return chip;
   return (

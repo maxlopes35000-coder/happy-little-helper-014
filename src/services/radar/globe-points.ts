@@ -13,7 +13,7 @@ export const LAYERS: LayerInfo[] = [
   { id: "ofertas", label: "Ofertas", viewLayer: null, sources: ["market_radar_offers"], what: "Ofertas que você registrou no radar, com a nota de oportunidade." },
   { id: "datas", label: "Datas comemorativas", viewLayer: "data", sources: ["nager_feriados"], what: "Feriados nacionais dos próximos 60 dias (Nager.Date)." },
   { id: "interesse", label: "Interesse (Wikipédia)", viewLayer: "interesse", sources: ["wikimedia_interesse"], what: "Assuntos mais lidos na Wikipédia em cada país. Atenção, não compra." },
-  { id: "video", label: "Atenção em vídeo", viewLayer: "video", sources: ["youtube_populares"], what: "Vídeos em alta no YouTube por país.", waitingReason: "Aguardando a chave do YouTube." },
+  { id: "video", label: "Atenção em vídeo", viewLayer: "video", sources: ["youtube_populares"], what: "Vídeos em alta no YouTube por país.", waitingReason: "Nenhuma coleta do YouTube nas camadas atuais (confira Fontes e saúde)." },
   { id: "busca", label: "Demanda de busca", viewLayer: "busca", sources: ["google_ads_planejador", "google_trends_api", "ml_tendencias"], what: "Volume ou interesse de busca por país.", waitingReason: "Aguardando Planejador do Google Ads, Google Trends ou Mercado Livre." },
   { id: "anuncios", label: "Anúncios", viewLayer: "anuncio", sources: ["meta_biblioteca_api", "google_transparencia_bq"], what: "Anúncios na União Europeia/Reino Unido e registros do modo assistido.", waitingReason: "Aguardando a Biblioteca de Anúncios da Meta ou registros manuais." },
   { id: "vendas", label: "Minhas vendas", viewLayer: "venda_propria", sources: ["minhas_vendas"], what: "Cada venda paga acende o país do comprador.", waitingReason: "O checkout ainda não grava o país do comprador (planejado)." },
@@ -28,9 +28,13 @@ export type GlobeViewRow = {
   trend_up: number; trend_stable: number; trend_down: number; next_date: string | null;
 };
 
+export type OfferEntryMode = "coletado" | "manual" | "importado";
+
 export type RadarOffer = {
   id: string; name: string; countryCode: string | null; offerType: string; category: string | null;
   score: number | null; trend: Trend | null; lastSeenAt: string; missingCriteria: string[];
+  /** Optional details used by the Ofertas/Oportunidades tabs. */
+  entryMode?: OfferEntryMode; firstSeenAt?: string; source?: string; sourceUrl?: string | null; savedProductId?: string | null;
 };
 
 export type CountryRef = { iso2: string; name_pt: string; lat: number; lng: number; languages: string[]; continent: string };
@@ -200,4 +204,16 @@ export const DEMO_POINTS: GlobePoint[] = [
 /** Real and demo points are never combined on the same screen. */
 export function pointsForMode(real: GlobePoint[], demoMode: boolean): GlobePoint[] {
   return demoMode ? DEMO_POINTS : real.filter((p) => !p.demo);
+}
+
+/** F5: a point pulses only when its data really arrived in the last few minutes (never for demo or old data). */
+export const PULSE_WINDOW_MINUTES = 10;
+export function freshPulseKeys(points: GlobePoint[], now: Date, windowMinutes = PULSE_WINDOW_MINUTES): Set<string> {
+  const out = new Set<string>();
+  for (const p of points) {
+    if (p.demo || !p.lastCollectedAt) continue;
+    const age = (now.getTime() - new Date(p.lastCollectedAt).getTime()) / 60_000;
+    if (age >= 0 && age <= windowMinutes) out.add(p.key);
+  }
+  return out;
 }

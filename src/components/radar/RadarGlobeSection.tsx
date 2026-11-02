@@ -4,7 +4,7 @@ import { Activity, Clock3, Globe2, Layers, PlugZap, SlidersHorizontal, TrendingU
 import { useShellPreferences } from "@/lib/shell-preferences";
 import { useRadarCollections, useRadarCounters, useRadarCountries, useRadarGlobeRows, useRadarOffers, useRadarSources } from "@/lib/radar-data";
 import {
-  DEFAULT_FILTERS, LAYERS, buildGlobePoints, detectWebGL, limitPoints, performanceModeFromEffects, pointsForMode,
+  DEFAULT_FILTERS, LAYERS, PULSE_WINDOW_MINUTES, buildGlobePoints, detectWebGL, freshPulseKeys, limitPoints, performanceModeFromEffects, pointsForMode,
   type GlobeFilters, type LayerId, type PerformanceMode,
 } from "@/services/radar/globe-points";
 import { formatDuration, freshnessLabel } from "@/services/radar/sources";
@@ -16,7 +16,7 @@ const RadarGlobe3D = lazy(() => import("./RadarGlobe3D"));
 const DEFAULT_LAYERS: LayerId[] = ["ofertas", "datas", "interesse", "video", "busca", "anuncios", "vendas"];
 const LANG_LABEL: Record<string, string> = { por: "Português", spa: "Espanhol", eng: "Inglês", fra: "Francês", deu: "Alemão", ita: "Italiano", jpn: "Japonês" };
 
-export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: string; onOpenSources: () => void }) {
+export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectId?: string; onOpenSources: () => void; live?: { connected: boolean; lastEventAt: string | null } }) {
   const prefs = useShellPreferences();
   const [hydrated, setHydrated] = useState(false);
   const [webgl, setWebgl] = useState<"checking" | "ok" | "none">("checking");
@@ -26,6 +26,9 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
   const [filters, setFilters] = useState<GlobeFilters>(DEFAULT_FILTERS);
   const [selectedIso, setSelectedIso] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [tick, setTick] = useState(0);
+  // Re-evaluates freshness/pulses every minute so a pulse stops by itself once the data is no longer new.
+  useEffect(() => { const id = window.setInterval(() => setTick((t) => t + 1), 60_000); return () => window.clearInterval(id); }, []);
 
   useEffect(() => {
     setHydrated(true);
@@ -42,13 +45,15 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
   const collections = useRadarCollections();
   const counters = useRadarCounters();
 
-  const now = useMemo(() => new Date(), [rows.dataUpdatedAt, offers.dataUpdatedAt]);
+  const now = useMemo(() => new Date(), [rows.dataUpdatedAt, offers.dataUpdatedAt, tick]);
   const built = useMemo(() => buildGlobePoints({ rows: rows.data ?? [], offers: offers.data ?? [], countries: countries.data ?? [], layers, filters, now }),
     [rows.data, offers.data, countries.data, layers, filters, now]);
   const mode: PerformanceMode = modeOverride ?? performanceModeFromEffects(prefs.effects, reducedMotion);
   const demo = prefs.radarDemo;
   const shown = useMemo(() => limitPoints(pointsForMode(built.points, demo), mode === "desligado" ? "completo" : mode), [built.points, demo, mode]);
 
+  const pulses = useMemo(() => (demo ? new Set<string>() : freshPulseKeys(shown, now)), [shown, now, demo]);
+  const categories = useMemo(() => [...new Set((offers.data ?? []).map((o) => o.category).filter((c): c is string => Boolean(c)))].sort(), [offers.data]);
   const running = (collections.data ?? []).filter((c) => c.status === "rodando");
   const lastOk = (collections.data ?? []).find((c) => c.status === "sucesso" || c.status === "parcial");
   const apiSources = (sources.data ?? []).filter((s) => s.kind === "api_oficial" || s.kind === "interno");
@@ -104,7 +109,7 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
           <Field label="Tendência"><select value={filters.trend} onChange={(e) => setF("trend", e.target.value as GlobeFilters["trend"])} className="w-full border border-radar-line bg-radar-bg px-2 py-1"><option value="todas">Todas</option><option value="alta">Em alta</option><option value="estavel">Estável</option><option value="baixa">Em baixa</option></select></Field>
           <Field label="Tipo de produto"><select value={filters.offerType} onChange={(e) => setF("offerType", e.target.value as GlobeFilters["offerType"])} className="w-full border border-radar-line bg-radar-bg px-2 py-1"><option value="todos">Todos</option><option value="infoproduto">Infoproduto</option><option value="fisico">Físico</option></select></Field>
           <Field label={`Nota: ${filters.minScore} a ${filters.maxScore}`}><div className="flex gap-2"><input type="number" min={0} max={100} value={filters.minScore} onChange={(e) => setF("minScore", Math.max(0, Math.min(100, Number(e.target.value) || 0)))} className="w-full border border-radar-line bg-radar-bg px-2 py-1" aria-label="Nota mínima" /><input type="number" min={0} max={100} value={filters.maxScore} onChange={(e) => setF("maxScore", Math.max(0, Math.min(100, Number(e.target.value) || 100)))} className="w-full border border-radar-line bg-radar-bg px-2 py-1" aria-label="Nota máxima" /></div></Field>
-          <Field label="Nicho"><select disabled className="w-full cursor-not-allowed border border-radar-line bg-radar-bg px-2 py-1 opacity-60"><option>Indisponível</option></select><span className="mt-1 block text-[10px] text-radar-muted">As ofertas ainda não têm nicho gravado (fase F4).</span></Field>
+          <Field label="Nicho"><select value={filters.category} onChange={(e) => setF("category", e.target.value)} disabled={!categories.length} className="w-full border border-radar-line bg-radar-bg px-2 py-1 disabled:cursor-not-allowed disabled:opacity-60"><option value="todas">{categories.length ? "Todos" : "Nenhuma oferta com nicho"}</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}</select>{!categories.length ? <span className="mt-1 block text-[10px] text-radar-muted">Informe a categoria ao cadastrar ou importar ofertas.</span> : null}</Field>
           <p className="text-[10px] text-radar-muted sm:col-span-2 lg:col-span-4">Tipo, tendência e nota valem para ofertas; janela e país valem para tudo. {filtersActive ? <button type="button" className="underline" onClick={() => setFilters(DEFAULT_FILTERS)}>Limpar filtros</button> : null}</p>
         </div>
       ) : null}
@@ -113,7 +118,7 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
         <div className="relative min-w-0">
           {/* Status line */}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[.14em] text-radar-muted">
-            <span className="inline-flex items-center gap-1.5"><Globe2 size={12} />{demo ? "MODO DEMONSTRAÇÃO" : running.length ? `COLETANDO AGORA (${running.length})` : "EM REPOUSO"} · {shown.length} PONTO(S)</span>
+            <span className="inline-flex items-center gap-1.5"><Globe2 size={12} />{demo ? "MODO DEMONSTRAÇÃO" : running.length ? `COLETANDO AGORA (${running.length})` : "EM REPOUSO"} · {shown.length} PONTO(S){pulses.size ? ` · ${pulses.size} COM DADO NOVO` : ""}{live?.connected ? " · ESCUTANDO COLETAS" : ""}</span>
             <span className="inline-flex items-center gap-1" role="group" aria-label="Modo de desempenho">
               {(["completo", "reduzido", "desligado"] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setModeOverride(m)} className={`border px-1.5 py-0.5 ${mode === m ? "border-radar-silver/50 text-radar-silver-bright" : "border-radar-line"}`}>{m === "completo" ? "Completo" : m === "reduzido" ? "Reduzido" : "Desligado"}</button>)}
             </span>
@@ -132,7 +137,7 @@ export function RadarGlobeSection({ projectId, onOpenSources }: { projectId?: st
             ) : (
               <Suspense fallback={<div className="flex aspect-square max-h-[680px] w-full items-center justify-center"><div className="h-3/4 w-3/4 animate-pulse rounded-full border border-radar-line" /></div>}>
                 <div className="relative">
-                  <RadarGlobe3D points={shown} mode={mode} reducedMotion={reducedMotion} selectedIso={selectedIso} onSelectCountry={setSelectedIso} />
+                  <RadarGlobe3D points={shown} mode={mode} reducedMotion={reducedMotion} selectedIso={selectedIso} onSelectCountry={setSelectedIso} pulseKeys={pulses} />
                   {running.length && !reducedMotion && mode === "completo" ? <div className="radar-sweep" aria-hidden /> : null}
                 </div>
               </Suspense>
@@ -202,7 +207,7 @@ function Legend() {
       <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-radar-positive" />em alta</span>
       <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-radar-info" />em baixa</span>
       <span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-radar-attention" />atenção (data em até 14 dias)</span>
-      <span>Tamanho = nota ou proximidade · brilho = frescor do dado</span>
+      <span>Tamanho = nota ou proximidade · brilho = frescor do dado · pulso = dado chegou nos últimos {PULSE_WINDOW_MINUTES} min</span>
     </div>
   );
 }

@@ -1862,3 +1862,21 @@ Pedido (Max): focar só no Radar e no Globo; fazer F0–F3, testar, relatar e pa
 **Verificação executada:** `bunx tsgo --noEmit` sem erros; `bunx vitest run src/services/radar ...` 58/58. Coletas reais: Nager 449 feriados, Banco Mundial 426 valores, Wikimedia 154 artigos (alguns países recusados com HTTP 429, registrado como parcial). Playwright logado: globo com 92–95 pontos, painel do Brasil com feriados/contexto/interesse, "Coletar agora" da Wikimedia gravou e sobreviveu ao recarregar, Modo Demonstração mostrou 12 pontos com marca d'água e escondeu os reais, tela de celular 390px ok.
 
 **Pendências / riscos:** agenda em produção só depois de publicar; o tempo máximo que o agendador espera não é conhecido — cada passo leva ~2–5 s medido do sandbox (não verificado em produção). Camadas Vídeo, Busca, Anúncios e Minhas vendas aguardando (credenciais ou país do comprador no checkout). Ofertas ainda sem nicho gravado (filtro "Nicho" indisponível). Tempo real (Realtime/pulsos/arcos) é F5.
+
+## Radar F4–F6 (02/11/2026)
+
+Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (só o registro de evidência em /diagnostico).
+
+**F4 Abas (🟢 testado com conta real):** Globo | Ofertas | Infoprodutos | Produtos físicos | Datas por país | Comparar países | Oportunidades | Fontes e saúde (`/radar?aba=…`).
+- Ofertas: nome, país, categoria, tendência (sem base = "sem base ainda", nunca "estável" inventado), "entrou no radar em", nota com critérios que faltam, fonte + selo (MANUAL/OBSERVADO), frescor, "Salvar no catálogo" (cria produto em rascunho com preço informado) e "Plano de teste".
+- Teto de Risco por projeto (`radar_risk_ceilings`); plano de teste (`radar_test_plans`) é só rascunho, nunca gasta. O gatilho do banco recusa plano acima do teto ou em outra moeda — verificado: tela bloqueia R$ 200 com teto R$ 150; inserção direta no banco com valor acima foi recusada (`test_plan_exceeds_risk_ceiling`); R$ 100 salvou e voltou após recarregar.
+- Cadastro manual e importação CSV/JSON (até 500 linhas) via função de servidor `importRadarOffers`: revalida, confere permissão de escrita e país, grava com `entry_mode` manual/importado (selo MANUAL) e entra no globo. Filtro "Nicho" do globo agora usa a categoria.
+- Datas por país: Nager.Date + datas do projeto (`radar_custom_dates`), sugestão ESTIMADA com a regra (janela ideal 30–45 dias antes; <7 dias = tarde) e contagem de sinais reais de atenção.
+- Comparar países (até 3): renda e internet (Banco Mundial), atenção Wikipédia, vídeos YouTube, ofertas, nota média, próxima data — cada célula com selo; sem dado = "—". O antigo quadro de comparação com números de exemplo saiu do Radar.
+- Oportunidades: ofertas ordenadas pela nota, com critérios usados/faltantes (pesos renormalizados).
+
+**F5 Tempo real (🟢 testado):** Realtime em `radar_collections`; a tela mostra "COLETANDO AGORA" assim que uma coleta começa e recarrega contadores/globo quando termina (teste: linha de coleta criada pelo servidor apareceu na tela sem recarregar). Pulsos no globo só para pontos com dado chegado nos últimos 10 min (nunca demonstração; desligados em modo Reduzido e com movimento reduzido). Varredura continua ligada a coletas rodando. Corrigido: o canal precisa do token do usuário, senão o banco não entrega inserções/atualizações.
+
+**F6 (🟢 parcial):** 18 testes novos em `src/services/radar/radar-f4.test.ts`; suíte completa 107 arquivos / 521 testes passando. Celular 390 px: sem rolagem lateral, abas roláveis, globo e Ofertas conferidos. Dados de teste (oferta, plano, teto) apagados depois.
+
+**Pendências:** coleta automática de hora em hora só depois de publicar; desempenho do globo medido só no navegador do sandbox (não em aparelho real); "Minhas vendas" continua aguardando o país do comprador no checkout; Mercado Livre, Merchant, Search Console, Planejador e Biblioteca da Meta seguem aguardando credenciais.
