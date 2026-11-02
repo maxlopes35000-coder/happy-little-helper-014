@@ -18,9 +18,9 @@ export const realFetchJson: FetchJson = async (url, init) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body ?? null, headers: { Accept: "application/json", ...(init?.headers ?? {}) }, signal: controller.signal });
+      const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body ?? null, headers: { Accept: "application/json", "User-Agent": "NinjaPromaxRadar/1.0", ...(init?.headers ?? {}) }, signal: controller.signal });
       if (res.status === 204 || res.status === 404) return null;
-      if (res.ok) return await res.json();
+      if (res.ok) return init?.as === "text" ? await res.text() : await res.json();
       let reason: string | null = null;
       try { const body = (await res.json()) as { error?: { errors?: Array<{ reason?: string }> } }; reason = body?.error?.errors?.[0]?.reason ?? null; } catch { /* body not JSON */ }
       const err = new RadarFetchError(`HTTP ${res.status} em ${where}${reason ? ` (${reason})` : ""}`, res.status, reason);
@@ -88,15 +88,18 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n] }, quotaLeft, step);
     const cycleDone = output.nextOffset == null;
 
+    // One row per natural_key per write (a feed can repeat a term; the upsert refuses duplicates in one batch).
+    const signals = [...new Map(output.signals.map((r) => [r.natural_key, r])).values()];
+    const dates = [...new Map(output.dates.map((r) => [r.natural_key, r])).values()];
     let rows = 0;
-    for (let i = 0; i < output.signals.length; i += CHUNK) {
-      const chunk = output.signals.slice(i, i + CHUNK).map((s) => ({ ...s, source_id: src.id, updated_at: now.toISOString() }));
+    for (let i = 0; i < signals.length; i += CHUNK) {
+      const chunk = signals.slice(i, i + CHUNK).map((s) => ({ ...s, source_id: src.id, updated_at: now.toISOString() }));
       const { error: e } = await db.from("radar_signals").upsert(chunk, { onConflict: "natural_key" });
       if (e) throw e;
       rows += chunk.length;
     }
-    for (let i = 0; i < output.dates.length; i += CHUNK) {
-      const chunk = output.dates.slice(i, i + CHUNK).map((d) => ({ ...d, source_id: src.id }));
+    for (let i = 0; i < dates.length; i += CHUNK) {
+      const chunk = dates.slice(i, i + CHUNK).map((d) => ({ ...d, source_id: src.id }));
       const { error: e } = await db.from("radar_dates").upsert(chunk, { onConflict: "natural_key" });
       if (e) throw e;
       rows += chunk.length;

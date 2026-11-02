@@ -40,7 +40,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -55,7 +55,8 @@ async function runSlice<T>(tasks: T[], step: Step, run: (task: T, indexInSlice: 
 }
 
 /** Returns parsed JSON, or null for "no content / not found" (204/404). Throws RadarFetchError otherwise. */
-export type FetchJson = (url: string, init?: { headers?: Record<string, string>; method?: "GET" | "POST"; body?: string }) => Promise<unknown | null>;
+/** `as: "text"` returns the raw body (used for official RSS/XML feeds). */
+export type FetchJson = (url: string, init?: { headers?: Record<string, string>; method?: "GET" | "POST"; body?: string; as?: "json" | "text" }) => Promise<unknown | null>;
 
 export class RadarFetchError extends Error {
   constructor(message: string, readonly status: number | null, readonly reason: string | null = null) { super(message); }
@@ -235,6 +236,66 @@ export async function collectYouTube(ctx: CollectorContext, quotaLeft: number | 
   return out;
 }
 
+// ───────────────────────── Google Trends — "Em alta agora" (feed RSS oficial e público, sem login)
+
+/** Countries read from the Google Trends trending-searches feed (Google supports ~125; this keeps each run small). */
+export const GOOGLE_TRENDS_COUNTRIES = [...PRIORITY_COUNTRIES] as const;
+
+const xmlText = (block: string, tag: string) => {
+  const m = block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
+  if (!m) return null;
+  return m[1]!.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
+};
+
+/** "20,000+" / "1000+" → 20000 / 1000 (Google's own lower bound). Null when absent. */
+export function parseApproxTraffic(v: string | null): number | null {
+  if (!v) return null;
+  const n = Number(v.replace(/[^0-9]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export function parseGoogleTrendsRss(xml: unknown, country: string, collectedAt: string): SignalRow[] {
+  if (typeof xml !== "string" || !xml.includes("<item>")) return [];
+  const items = xml.split("<item>").slice(1).map((b) => b.split("</item>")[0]!);
+  const out: SignalRow[] = [];
+  for (const it of items.slice(0, 25)) {
+    const term = xmlText(it, "title");
+    if (!term) continue;
+    const pub = xmlText(it, "pubDate");
+    const pubDate = pub && !Number.isNaN(Date.parse(pub)) ? new Date(pub) : new Date(collectedAt);
+    const day = pubDate.toISOString().slice(0, 10);
+    const news = xmlText(it, "ht:news_item_title");
+    out.push({
+      signal_type: "busca", country_code: country, category: "google:em-alta", term: term.slice(0, 300), trend: "alta",
+      value: parseApproxTraffic(xmlText(it, "ht:approx_traffic")), unit: "buscas no Google (mínimo aproximado informado pelo Google)",
+      window_label: `em alta desde ${day}`, collected_at: collectedAt, confidence: "media",
+      methodology: `Feed público oficial do Google Trends "Em alta agora" (trends.google.com/trending/rss?geo=${country}). Buscas que dispararam no país nas últimas horas; o número é a faixa mínima do Google, não o volume exato.${news ? ` Notícia ligada: ${news.slice(0, 160)}` : ""}`,
+      source_type: "observado", source_url: `https://trends.google.com/trends/explore?geo=${country}&q=${encodeURIComponent(term)}`,
+      natural_key: `gtr:${country}:${day}:${slugify(term)}`,
+    });
+  }
+  return out;
+}
+
+export async function collectGoogleTrendsRss(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const collectedAt = ctx.now.toISOString();
+  const out = emptyOutput();
+  const countries = GOOGLE_TRENDS_COUNTRIES.filter((c) => ctx.validCountries.has(c));
+  out.nextOffset = await runSlice(countries, step, async (cc, i) => {
+    if (i > 0) await pause(ctx, 400);
+    try {
+      out.calls++;
+      const xml = await ctx.fetchJson(`https://trends.google.com/trending/rss?geo=${cc}`, { as: "text", headers: { Accept: "application/rss+xml, application/xml" } });
+      out.signals.push(...parseGoogleTrendsRss(xml, cc, collectedAt));
+    } catch (e) {
+      out.partialErrors.push(errorText(`Google Trends ${cc}`, e));
+      if (e instanceof RadarFetchError && e.status === 429) return true;
+    }
+    return false;
+  });
+  return out;
+}
+
 // ───────────────────────── Mercado Livre (tendências de busca)
 
 /** Mercado Livre site per country (only countries where /trends exists). */
@@ -320,4 +381,5 @@ export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: numbe
   wikimedia_interesse: (ctx, _q, step) => collectWikimedia(ctx, step),
   youtube_populares: (ctx, q, step) => collectYouTube(ctx, q, step),
   ml_tendencias: (ctx, _q, step) => collectMlTrends(ctx, step),
+  google_trends_rss: (ctx, _q, step) => collectGoogleTrendsRss(ctx, step),
 };
