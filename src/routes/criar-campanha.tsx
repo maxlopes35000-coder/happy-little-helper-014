@@ -125,7 +125,7 @@ function Wizard({ projectId, draft, onClose }: { projectId: string; draft: Draft
     setErrors(e);
     if (Object.keys(e).length) return;
     if (!(await persist())) return;
-    setStep(stepIdx + 1 < STEPS.length ? STEPS[stepIdx + 1].id : "revisao");
+    setStep(STEPS[stepIdx + 1]?.id ?? "revisao");
   };
 
   const forecast = async () => {
@@ -227,7 +227,7 @@ function Wizard({ projectId, draft, onClose }: { projectId: string; draft: Draft
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-4">
         <button type="button" onClick={onClose} className="text-xs text-slate-400 hover:text-white">Fechar</button>
         <div className="flex gap-2">
-          {stepIdx > 0 ? <button type="button" onClick={() => setStep(STEPS[stepIdx - 1].id)} className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-2 text-sm text-white"><ChevronLeft size={14} />Voltar</button> : null}
+          {stepIdx > 0 ? <button type="button" onClick={() => setStep(STEPS[stepIdx - 1]?.id ?? "canal")} className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-2 text-sm text-white"><ChevronLeft size={14} />Voltar</button> : null}
           {step !== "revisao" ? <button type="button" onClick={next} disabled={save.isPending} className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50">Salvar e continuar<ChevronRight size={14} /></button>
             : <button type="button" onClick={() => void persist().then((s) => s && toast.success("Rascunho salvo."))} disabled={save.isPending || !dirty} className="rounded-lg border border-white/15 px-3 py-2 text-sm text-white disabled:opacity-40">Salvar rascunho</button>}
         </div>

@@ -379,7 +379,7 @@ const DEFS: CapabilityDef[] = [
     acceptance: ["Erro de envio aparece como erro, nunca como publicado"], limitations: ["Sem teste automático das regras ainda.", "Depende de conectar a conta Google."],
     nextAction: { label: "Abrir publicação gratuita", href: "/campaigns?aba=publicacao-gratuita" },
     intents: ["publicar no google", "youtube", "merchant", "google maps"] },
-  { id: "campanhas.criar", name: "Criar campanha (rascunho)", domain: "campanhas", screen: "campaigns/criar", href: "/criar-campanha",
+  { id: "campanhas.criar", name: "Criar campanha (rascunho)", domain: "publicidade", screen: "campaigns/criar", href: "/criar-campanha",
     description: "Assistente em 4 passos que salva a campanha como rascunho e calcula a previsão interna de qualidade.",
     objective: "Montar campanhas completas sem passar do teto de gasto.",
     inputs: ["Objetivo", "Canal", "Página", "Países", "Orçamento", "Títulos e descrições"], output: "Rascunho com checklist e previsão interna (não é a nota do Google/Meta/TikTok).",

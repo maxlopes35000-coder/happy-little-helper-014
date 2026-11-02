@@ -85,7 +85,7 @@ function SitesPage() {
   );
 }
 
-function SiteCard({ site, projectId, pages }: { site: SiteRow; projectId: string; pages: { id: string; site_url: string; slug: string; title: string }[] }) {
+function SiteCard({ site, projectId, pages }: { site: SiteRow; projectId: string; pages: { id: string; site_url: string; slug: string; title: string | null }[] }) {
   const qc = useQueryClient();
   const del = useDeleteSite(projectId);
   const [checking, setChecking] = useState(false);

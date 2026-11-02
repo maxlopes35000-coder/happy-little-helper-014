@@ -102,7 +102,7 @@ export function useWizardRefs(projectId?: string) {
 export function useSaveDraft(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (v: { id?: string; row: Omit<TablesInsert<"campaign_drafts">, "project_id"> }) => {
+    mutationFn: async (v: { id?: string | undefined; row: Omit<TablesInsert<"campaign_drafts">, "project_id"> }) => {
       if (v.id) {
         const { data, error } = await supabase.from("campaign_drafts").update(v.row as TablesUpdate<"campaign_drafts">).eq("id", v.id).select("*").single();
         if (error) throw error;
