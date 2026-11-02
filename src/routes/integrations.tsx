@@ -7,6 +7,8 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
 import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
+import { Link } from "@tanstack/react-router";
+import { canStartLogin, type ConnectSetup } from "../services/connect-setup";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -19,6 +21,7 @@ type ReadinessItem = IntegrationDefinition & {
   connectionId?: string;
   providerAccountId?: string;
   accountName?: string;
+  setup?: ConnectSetup;
 };
 
 type AuditLog = {
@@ -74,7 +77,6 @@ function IntegrationsPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("Entre na sua conta para conectar.");
-      toast.message("Abrindo o login do provedor…");
       const response = await fetch("/api/integrations/readiness?projectId=" + encodeURIComponent(projectId), {
         credentials: "include",
         headers: { Authorization: `Bearer ${token}` },
@@ -433,7 +435,8 @@ function IntegrationsPage() {
 }
 
 function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void> }) {
-  const oauthSupported = integration.auth === "oauth" && integration.status !== "soon";
+  // The button only appears when the server confirmed the login can really start (keys present, flow built, return address accepted).
+  const loginWorks = integration.setup ? canStartLogin(integration.setup) : false;
   return (
     <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -445,9 +448,10 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect 
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-400">{integration.description}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{capability}</span>)}</div>
+      {integration.setup ? <SetupNote setup={integration.setup} /> : null}
       <div className="mt-5 flex flex-wrap gap-2">
-        {oauthSupported && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
-        {oauthSupported && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar via OAuth</button>}
+        {loginWorks && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
+        {loginWorks && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar</button>}
         {integration.connectionId && integration.status === "connected" && <button type="button" onClick={() => void onDisconnect(integration.connectionId!)} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">Desconectar</button>}
         <button type="button" onClick={onToggle} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">{open ? "Ocultar detalhes" : "Ver detalhes"}</button>
       </div>
