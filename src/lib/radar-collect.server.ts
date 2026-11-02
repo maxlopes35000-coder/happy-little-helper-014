@@ -18,7 +18,7 @@ export const realFetchJson: FetchJson = async (url, init) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body, headers: { Accept: "application/json", ...(init?.headers ?? {}) }, signal: controller.signal });
+      const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body ?? null, headers: { Accept: "application/json", ...(init?.headers ?? {}) }, signal: controller.signal });
       if (res.status === 204 || res.status === 404) return null;
       if (res.ok) return await res.json();
       let reason: string | null = null;
