@@ -29,12 +29,14 @@ import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
 import { Route as CrmRouteImport } from './routes/crm'
+import { Route as CrmMensagensRouteImport } from './routes/crm-mensagens'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as DemandFinderRouteImport } from './routes/demand-finder'
 import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as DiagnosticoIaRouteImport } from './routes/diagnostico-ia'
 import { Route as ExperimentsRouteImport } from './routes/experiments'
 import { Route as ExtensionReportRouteImport } from './routes/extension-report'
+import { Route as FilaPublicacaoRouteImport } from './routes/fila-publicacao'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FunnelsRouteImport } from './routes/funnels'
 import { Route as HelpRouteImport } from './routes/help'
@@ -204,6 +206,11 @@ const CrmRoute = CrmRouteImport.update({
   path: '/crm',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CrmMensagensRoute = CrmMensagensRouteImport.update({
+  id: '/crm-mensagens',
+  path: '/crm-mensagens',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DataRoute = DataRouteImport.update({
   id: '/data',
   path: '/data',
@@ -232,6 +239,11 @@ const ExperimentsRoute = ExperimentsRouteImport.update({
 const ExtensionReportRoute = ExtensionReportRouteImport.update({
   id: '/extension-report',
   path: '/extension-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilaPublicacaoRoute = FilaPublicacaoRouteImport.update({
+  id: '/fila-publicacao',
+  path: '/fila-publicacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinanceRoute = FinanceRouteImport.update({
@@ -616,12 +628,14 @@ export interface FileRoutesByFullPath {
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
+  '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
+  '/fila-publicacao': typeof FilaPublicacaoRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -712,12 +726,14 @@ export interface FileRoutesByTo {
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
+  '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
+  '/fila-publicacao': typeof FilaPublicacaoRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -810,12 +826,14 @@ export interface FileRoutesById {
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
   '/crm': typeof CrmRoute
+  '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
+  '/fila-publicacao': typeof FilaPublicacaoRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -908,12 +926,14 @@ export interface FileRouteTypes {
     | '/core'
     | '/creator'
     | '/crm'
+    | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
     | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
+    | '/fila-publicacao'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -1004,12 +1024,14 @@ export interface FileRouteTypes {
     | '/core'
     | '/creator'
     | '/crm'
+    | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
     | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
+    | '/fila-publicacao'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -1101,12 +1123,14 @@ export interface FileRouteTypes {
     | '/core'
     | '/creator'
     | '/crm'
+    | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
     | '/diagnostico'
     | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
+    | '/fila-publicacao'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -1199,12 +1223,14 @@ export interface RootRouteChildren {
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
   CrmRoute: typeof CrmRoute
+  CrmMensagensRoute: typeof CrmMensagensRoute
   DataRoute: typeof DataRoute
   DemandFinderRoute: typeof DemandFinderRoute
   DiagnosticoRoute: typeof DiagnosticoRoute
   DiagnosticoIaRoute: typeof DiagnosticoIaRoute
   ExperimentsRoute: typeof ExperimentsRoute
   ExtensionReportRoute: typeof ExtensionReportRoute
+  FilaPublicacaoRoute: typeof FilaPublicacaoRoute
   FinanceRoute: typeof FinanceRoute
   FunnelsRoute: typeof FunnelsRoute
   HelpRoute: typeof HelpRoute
@@ -1415,6 +1441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrmRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crm-mensagens': {
+      id: '/crm-mensagens'
+      path: '/crm-mensagens'
+      fullPath: '/crm-mensagens'
+      preLoaderRoute: typeof CrmMensagensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/data': {
       id: '/data'
       path: '/data'
@@ -1455,6 +1488,13 @@ declare module '@tanstack/react-router' {
       path: '/extension-report'
       fullPath: '/extension-report'
       preLoaderRoute: typeof ExtensionReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fila-publicacao': {
+      id: '/fila-publicacao'
+      path: '/fila-publicacao'
+      fullPath: '/fila-publicacao'
+      preLoaderRoute: typeof FilaPublicacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/finance': {
@@ -1979,12 +2019,14 @@ const rootRouteChildren: RootRouteChildren = {
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
   CrmRoute: CrmRoute,
+  CrmMensagensRoute: CrmMensagensRoute,
   DataRoute: DataRoute,
   DemandFinderRoute: DemandFinderRoute,
   DiagnosticoRoute: DiagnosticoRoute,
   DiagnosticoIaRoute: DiagnosticoIaRoute,
   ExperimentsRoute: ExperimentsRoute,
   ExtensionReportRoute: ExtensionReportRoute,
+  FilaPublicacaoRoute: FilaPublicacaoRoute,
   FinanceRoute: FinanceRoute,
   FunnelsRoute: FunnelsRoute,
   HelpRoute: HelpRoute,

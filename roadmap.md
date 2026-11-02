@@ -40,7 +40,7 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] Chaves de API (02/11) — webhooks de saída ainda faltam
 - [x] Convites e papéis (02/11)
 - [x] Auditoria geral e alertas de fraude (02/11)
-- [ ] Distribution Radar (canais, custo detectado, resumo diário)
+- [x] Fila de publicação dos seus canais + Mensagens do CRM (02/11) — falta custo detectado/resumo diário do Distribution Radar
 - [ ] Telas ilustrativas: Orçamento e teto, Demanda/Palavras-chave; Criar campanha
 - [ ] País do comprador no checkout; relatório financeiro para contador; exportação de dados
 - [x] Ajuda, Contas conectadas, Registros de sincronização, Configurações → Segurança — 02/11/2026

@@ -246,6 +246,13 @@
       "when": 1793646917578,
       "tag": "0034_automations_experiments_custom_funnels",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1793647831216,
+      "tag": "0035_distribution_posts_and_crm_templates",
+      "breakpoints": true
     }
   ]
 }

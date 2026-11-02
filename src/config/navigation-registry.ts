@@ -90,12 +90,12 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "funil", label: "Funil", to: "/funnels" },
     { id: "relatorios", label: "Relatórios", to: "/reports" },
   ] },
-  { id: "automation", label: "Distribuição e Automação", group: "Distribuição e Automação", status: "live", to: "/automation", block: "B6", description: "Automações com aprovação, funis montados por você e testes A/B.", tabs: [
+  { id: "automation", label: "Distribuição e Automação", group: "Distribuição e Automação", status: "live", to: "/automation", block: "B6", description: "Automações com aprovação, mensagens do CRM, funis, testes A/B e fila de publicação.", tabs: [
     { id: "automacoes", label: "Automações", to: "/automation" },
-    { id: "crm", label: "CRM", status: "soon", block: "B6", soonNote: "O cadastro de contatos já está em Vendas → Clientes. Aqui ficará o envio de mensagens, só para quem aceitou receber." },
+    { id: "crm", label: "Mensagens do CRM", to: "/crm-mensagens" },
     { id: "funil", label: "Funis", to: "/meus-funis" },
     { id: "experimentos", label: "Experimentos", to: "/experiments" },
-    { id: "fila", label: "Fila de publicação", status: "soon", block: "B8", soonNote: "Fila de posts para os seus canais próprios. Posts em grupos de terceiros ficam para você enviar manualmente." },
+    { id: "fila", label: "Fila de publicação", to: "/fila-publicacao" },
   ] },
   { id: "integrations", label: "Integrações", group: "Integrações", status: "live", to: "/integrations", description: "Fontes, contas, webhooks e sincronização.", tabs: [
     { id: "fontes", label: "Todas as fontes", to: "/integrations" },
