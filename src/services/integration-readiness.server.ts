@@ -1,4 +1,65 @@
 import { createConfiguredAdsProviders } from "@/services/ads-command-runtime.server";
+import { OAUTH_PROVIDERS, type OAuthProviderId } from "@/services/integration-accounts.server";
+import { decideConnectSetup, googleRedirectVerdict, type ConnectSetup } from "@/services/connect-setup";
+
+/** Providers the platform already reaches through its own Lovable connection (no per-project login). */
+const PLATFORM_CONNECTIONS: Record<string, { env: string; usedIn: { label: string; to: string }[] }> = {
+  "google-ads": { env: "GOOGLE_ADS_API_KEY", usedIn: [{ label: "Pesquisa de demanda", to: "/demand-finder" }, { label: "Radar (Demanda de busca)", to: "/radar?aba=fontes" }, { label: "Previsão em Criar campanha", to: "/criar-campanha" }] },
+  "search-console": { env: "GOOGLE_SEARCH_CONSOLE_API_KEY", usedIn: [{ label: "Meus sites (Buscas no Google)", to: "/meus-sites" }] },
+};
+
+const CHECK_CACHE_MS = 10 * 60_000;
+const platformCache = new Map<string, { at: number; value: "verificado" | "nao_verificado" | "falhou" }>();
+const redirectCache = new Map<string, { at: number; value: "aceito" | "recusado" | "desconhecido" }>();
+
+async function verifyPlatformConnection(env: string): Promise<"verificado" | "nao_verificado" | "falhou"> {
+  const hit = platformCache.get(env);
+  if (hit && Date.now() - hit.at < CHECK_CACHE_MS) return hit.value;
+  const lovable = process.env.LOVABLE_API_KEY?.trim();
+  const key = process.env[env]?.trim();
+  let value: "verificado" | "nao_verificado" | "falhou" = "nao_verificado";
+  if (lovable && key) {
+    try {
+      const res = await fetch("https://connector-gateway.lovable.dev/api/v1/verify_credentials", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": key },
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { outcome?: string };
+        value = body.outcome === "verified" ? "verificado" : body.outcome === "failed" ? "falhou" : "nao_verificado";
+      } else {
+        console.error(`verify_credentials failed [${res.status}] for ${env}`);
+        value = res.status === 401 || res.status === 403 ? "falhou" : "nao_verificado";
+      }
+    } catch {
+      value = "nao_verificado";
+    }
+  }
+  platformCache.set(env, { at: Date.now(), value });
+  return value;
+}
+
+/** Asks Google (without signing anyone in) whether it accepts this return address for the app's client id. */
+async function checkGoogleRedirect(clientId: string, redirectUri: string): Promise<"aceito" | "recusado" | "desconhecido"> {
+  const cacheKey = `${clientId}|${redirectUri}`;
+  const hit = redirectCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CHECK_CACHE_MS) return hit.value;
+  let value: "aceito" | "recusado" | "desconhecido" = "desconhecido";
+  try {
+    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("redirect_uri", redirectUri);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("scope", "openid");
+    const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(8_000) });
+    value = googleRedirectVerdict(res.url, (await res.text()).slice(0, 200_000));
+  } catch {
+    value = "desconhecido";
+  }
+  redirectCache.set(cacheKey, { at: Date.now(), value });
+  return value;
+}
 import { checkCampaignProviderReadiness } from "@/services/campaign-data-provider";
 import { paymentProviderReadiness } from "@/services/payment-runtime.server";
 import { INTEGRATIONS, type IntegrationStatus } from "@/config/integrations";
