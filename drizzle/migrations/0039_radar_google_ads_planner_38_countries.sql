@@ -1,0 +1,1 @@
+UPDATE public.radar_sources SET coverage = '38 países, no idioma de cada país', updated_at = now() WHERE slug = 'google_ads_planejador';
