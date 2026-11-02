@@ -19,7 +19,7 @@ async function handler({ request }: { request: Request }) {
     const { data: membership, error: membershipError } = await supabaseAdmin.from("organization_members").select("role").eq("organization_id", project.organization_id).eq("user_id", auth.user.id).maybeSingle();
     if (membershipError || !membership) return Response.json({ error: "integration_readiness_forbidden" }, { status: 403 });
 
-    const integrations = await getIntegrationReadiness(projectId);
+    const integrations = await getIntegrationReadiness(projectId, { origin: url.origin });
     const connected = integrations.filter((item) => item.status === "connected").length;
     const configured = integrations.filter((item) => item.status === "configured").length;
 
