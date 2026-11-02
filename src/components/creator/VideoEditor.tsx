@@ -636,6 +636,31 @@ export function VideoEditor({ projectId }: { projectId: string }) {
                 <label className="mt-1 block text-[11px] text-slate-400">Duração: {sceneSeconds} s<input type="range" min={3} max={10} value={sceneSeconds} onChange={(e) => setSceneSeconds(Number(e.target.value))} className="mt-1 w-full accent-red-500" /></label>
                 <button type="button" onClick={() => void genScene()} disabled={busy || scenePrompt.trim().length < 3} className="mt-1 w-full rounded-lg bg-red-500 py-2 text-xs font-semibold text-white disabled:opacity-40">Criar cena</button>
               </div>
+              {sceneJobs.length ? (
+                <div className="rounded-xl border border-white/10 p-3" aria-label="Minhas cenas">
+                  <p className="text-xs font-semibold text-white">Minhas cenas</p>
+                  <p className="mt-1 text-[11px] text-slate-500">As cenas continuam sendo feitas mesmo se você parar de acompanhar.</p>
+                  <ul className="mt-2 space-y-2">
+                    {sceneJobs.map((s) => {
+                      const placed = Boolean(s.asset_id && timeline.clips.some((c) => c.assetId === s.asset_id));
+                      return (
+                        <li key={s.id} className="rounded-lg border border-white/10 bg-black/30 p-2">
+                          <p className="line-clamp-2 text-[11px] text-slate-200">{s.prompt}</p>
+                          <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
+                            <span className={s.status === "failed" ? "text-amber-300" : s.status === "completed" ? "text-emerald-300" : "text-slate-400"}>
+                              {SCENE_STATUS[s.status]}{s.status === "in_progress" || s.status === "queued" ? ` · ${s.progress}%` : ""}
+                            </span>
+                            {s.status === "completed" && s.asset_id ? (
+                              placed ? <span className="text-slate-500">Na linha do tempo</span> : <button type="button" onClick={() => void placeScene(s)} disabled={busy} className="rounded border border-red-500/40 px-2 py-0.5 font-semibold text-red-200 disabled:opacity-40">Pôr na linha do tempo</button>
+                            ) : null}
+                          </div>
+                          {s.status === "failed" && s.error_message ? <p className="mt-1 text-[10px] text-slate-500">{s.error_message}</p> : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </aside>
