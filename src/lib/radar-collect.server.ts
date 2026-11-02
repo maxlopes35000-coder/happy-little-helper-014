@@ -88,15 +88,18 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n] }, quotaLeft, step);
     const cycleDone = output.nextOffset == null;
 
+    // One row per natural_key per write (a feed can repeat a term; the upsert refuses duplicates in one batch).
+    const signals = [...new Map(output.signals.map((r) => [r.natural_key, r])).values()];
+    const dates = [...new Map(output.dates.map((r) => [r.natural_key, r])).values()];
     let rows = 0;
-    for (let i = 0; i < output.signals.length; i += CHUNK) {
-      const chunk = output.signals.slice(i, i + CHUNK).map((s) => ({ ...s, source_id: src.id, updated_at: now.toISOString() }));
+    for (let i = 0; i < signals.length; i += CHUNK) {
+      const chunk = signals.slice(i, i + CHUNK).map((s) => ({ ...s, source_id: src.id, updated_at: now.toISOString() }));
       const { error: e } = await db.from("radar_signals").upsert(chunk, { onConflict: "natural_key" });
       if (e) throw e;
       rows += chunk.length;
     }
-    for (let i = 0; i < output.dates.length; i += CHUNK) {
-      const chunk = output.dates.slice(i, i + CHUNK).map((d) => ({ ...d, source_id: src.id }));
+    for (let i = 0; i < dates.length; i += CHUNK) {
+      const chunk = dates.slice(i, i + CHUNK).map((d) => ({ ...d, source_id: src.id }));
       const { error: e } = await db.from("radar_dates").upsert(chunk, { onConflict: "natural_key" });
       if (e) throw e;
       rows += chunk.length;
