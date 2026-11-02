@@ -9,7 +9,7 @@ import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { Link } from "@tanstack/react-router";
 import { canStartLogin, type ConnectSetup } from "../services/connect-setup";
-import { linkParts } from "../components/diagnostics/PlatformHealthPanel";
+import { linkParts } from "../lib/link-parts";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;

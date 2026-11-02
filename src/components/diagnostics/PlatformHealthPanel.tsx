@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, HelpCircle, RefreshCw, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { linkParts } from "@/lib/link-parts";
 import { useRadarGlobeRows, useRadarSources } from "@/lib/radar-data";
 import { buildHealthChecks, healthSummary, type HealthIntegration, type HealthStatus } from "@/services/platform-health";
 
@@ -14,13 +15,6 @@ const STATUS_TONE: Record<HealthStatus, string> = {
   ok: "border-emerald-400/30 text-emerald-300",
 };
 const STATUS_ICON: Record<HealthStatus, typeof XCircle> = { falha: XCircle, nao_verificado: HelpCircle, atencao: AlertTriangle, ok: CheckCircle2 };
-
-/** Splits "/radar?aba=fontes" into a typed-router target. */
-export function linkParts(href: string): { to: never; search?: never } {
-  const [path, query] = href.split("?");
-  if (!query) return { to: path as never };
-  return { to: path as never, search: Object.fromEntries(new URLSearchParams(query)) as never };
-}
 
 function useIntegrationReadiness(projectId?: string) {
   return useQuery({
