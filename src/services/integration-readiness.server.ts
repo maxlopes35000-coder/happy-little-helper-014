@@ -81,6 +81,8 @@ export type IntegrationReadiness = {
   connectionId?: string | undefined;
   providerAccountId?: string | undefined;
   accountName?: string | undefined;
+  /** Whether "Conectar" can work now and, if not, what is missing. */
+  setup?: ConnectSetup | undefined;
 };
 
 function safeReason(input: unknown): string | undefined {
@@ -96,7 +98,7 @@ function envConfigured(names: string[]) {
   return names.every((name) => Boolean(process.env[name]?.trim()));
 }
 
-export async function getIntegrationReadiness(projectId?: string): Promise<IntegrationReadiness[]> {
+export async function getIntegrationReadiness(projectId?: string, options: { origin?: string } = {}): Promise<IntegrationReadiness[]> {
   const checkedAt = new Date().toISOString();
   const results = new Map<string, IntegrationReadiness>();
 
@@ -179,6 +181,41 @@ export async function getIntegrationReadiness(projectId?: string): Promise<Integ
         scopes: Array.isArray(connection.scopes) ? connection.scopes : undefined,
       });
     }
+  }
+
+  // Decide, per card, whether "Conectar" can work right now and what is missing otherwise.
+  const redirectUri = options.origin ? new URL("/api/integrations/oauth/callback", options.origin).toString() : "";
+  const googleClientId = process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() ?? "";
+  const googleNeeded = INTEGRATIONS.some((item) => {
+    const flow = OAUTH_PROVIDERS[item.id as OAuthProviderId];
+    return item.status !== "soon" && flow?.clientIdEnv === "GOOGLE_OAUTH_CLIENT_ID" && !PLATFORM_CONNECTIONS[item.id];
+  });
+  const googleRedirect = googleNeeded && googleClientId && redirectUri ? await checkGoogleRedirect(googleClientId, redirectUri) : "desconhecido";
+
+  for (const item of INTEGRATIONS) {
+    const current = results.get(item.id);
+    if (!current) continue;
+    const flow = OAUTH_PROVIDERS[item.id as OAuthProviderId];
+    const platformDef = PLATFORM_CONNECTIONS[item.id];
+    const platformPresent = Boolean(platformDef && process.env[platformDef.env]?.trim());
+    const platformVerified = platformPresent ? await verifyPlatformConnection(platformDef!.env) : "nao_verificado";
+    const setup = decideConnectSetup({
+      auth: item.auth,
+      soon: item.status === "soon",
+      flowExists: Boolean(flow),
+      missingKeys: flow ? [flow.clientIdEnv, flow.clientSecretEnv].filter((name) => !process.env[name]?.trim()) : [],
+      platform: platformDef ? { present: platformPresent, verified: platformVerified, usedIn: platformDef.usedIn } : undefined,
+      redirectCheck: flow?.clientIdEnv === "GOOGLE_OAUTH_CLIENT_ID" ? googleRedirect : "desconhecido",
+      redirectUri,
+    });
+    const next: IntegrationReadiness = { ...current, setup };
+    if (setup.kind === "plataforma" && current.status !== "connected") {
+      next.status = setup.verified === "verificado" ? "connected" : setup.verified === "falhou" ? "error" : "configured";
+      next.source = "platform-connector";
+      next.accountName = "Conexão da plataforma";
+      next.reason = setup.verified === "verificado" ? undefined : setup.verified === "falhou" ? "A conexão da plataforma foi recusada pelo provedor; quem criou a conexão precisa reconectá-la." : "A conexão da plataforma existe, mas a verificação não respondeu agora.";
+    }
+    results.set(item.id, next);
   }
 
   return [...results.values()];
