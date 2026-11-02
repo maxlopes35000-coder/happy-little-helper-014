@@ -15,6 +15,7 @@ import {
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { AlertsBell, EffectsMenu, PeriodPicker, ProjectSwitcher, SyncButton } from "@/components/layout/TopBar";
 import { useShellPreferences } from "@/lib/shell-preferences";
+import { useSignedIn } from "@/lib/session-retry";
 
 type IconType = ComponentType<{ size?: number; className?: string }>;
 
@@ -76,6 +77,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navLabel = (module: ModuleItem) => navigationMessages[module.id]?.label ?? module.label;
   const tabLabel = (module: ModuleItem, tabId: string, fallback: string) => navigationMessages[module.id]?.tabs?.[tabId] ?? fallback;
   const prefs = useShellPreferences();
+  // Every screen inside the shell needs a signed-in person: a visitor without a session goes to the sign-in page
+  // (and comes back to this screen afterwards) instead of seeing empty panels that look broken.
+  const signedIn = useSignedIn();
+  const [redirected, setRedirected] = useState(false);
+  useEffect(() => {
+    // Once only, and never from the sign-in page itself (the shell can stay mounted while the route changes).
+    if (signedIn !== false || redirected || location.pathname.startsWith("/auth")) return;
+    setRedirected(true);
+    const back = `${location.pathname}${location.searchStr ?? ""}`;
+    void navigate({ href: `/auth?next=${encodeURIComponent(back)}`, replace: true });
+  }, [signedIn, redirected, location.pathname, location.searchStr, navigate]);
   const forcedLayout = prefs.displayMode === "auto" ? undefined : prefs.displayMode;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

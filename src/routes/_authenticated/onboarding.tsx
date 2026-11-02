@@ -10,7 +10,7 @@ const steps = [["Seu objetivo", "Qual é a principal meta que você quer alcanç
 export const Route = createFileRoute("/_authenticated/onboarding")({ ssr: false, component: OnboardingPage });
 function OnboardingPage() {
   const navigate = useNavigate(); const [step, setStep] = useState(1); const [answer, setAnswer] = useState(""); const [answers, setAnswers] = useState<Record<string, string>>({}); const [loading, setLoading] = useState(true); const [authenticated, setAuthenticated] = useState(false); const [saving, setSaving] = useState(false); const [message, setMessage] = useState(""); const [loadError, setLoadError] = useState("");
-  useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) { navigate({ to: "/auth", replace: true }); return; } setAuthenticated(true); const { data, error } = await db.from("onboarding_progress").select("current_step, data, completed").eq("user_id", user.id).maybeSingle(); if (error) setLoadError("Não foi possível carregar seu progresso agora."); if (data?.completed) { navigate({ to: "/dashboard", replace: true }); return; } if (data) { const restored = isAnswerMap(data.data); const restoredStep = Math.min(8, Math.max(1, Number(data.current_step || 1))); setStep(restoredStep); setAnswers(restored); setAnswer(restored[String(restoredStep)] || ""); } setLoading(false); })(); }, [navigate]);
+  useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) { navigate({ to: "/auth", replace: true }); return; } setAuthenticated(true); const { data, error } = await db.from("onboarding_progress").select("current_step, data, completed").eq("user_id", user.id).maybeSingle(); if (error) setLoadError("Não foi possível carregar seu progresso agora."); if (data?.completed) { navigate({ href: afterOnboarding(), replace: true }); return; } if (data) { const restored = isAnswerMap(data.data); const restoredStep = Math.min(8, Math.max(1, Number(data.current_step || 1))); setStep(restoredStep); setAnswers(restored); setAnswer(restored[String(restoredStep)] || ""); } setLoading(false); })(); }, [navigate]);
   const saveStep = async (nextStep: number, completed = false) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
@@ -43,7 +43,7 @@ function OnboardingPage() {
           return;
         }
       }
-      navigate({ to: "/dashboard", replace: true }); return;
+      navigate({ href: afterOnboarding(), replace: true }); return;
     }
     setStep(nextStep); setAnswer(nextAnswers[String(nextStep)] || "");
   };
@@ -53,3 +53,10 @@ function OnboardingPage() {
   return <main className="mx-auto flex min-h-screen max-w-2xl items-center px-5 py-12"><section className="w-full rounded-2xl border border-border bg-card p-7"><p className="text-xs tracking-[.2em] text-muted-foreground">CONFIGURAÇÃO INICIAL {step}/8</p><div className="mt-3 h-2 overflow-hidden rounded bg-muted"><div className="h-full bg-primary transition-all" style={{ width: `${(step / 8) * 100}%` }} /></div><h1 className="mt-7 text-2xl font-bold">{title}</h1><p className="mt-2 text-muted-foreground">{question}</p><textarea value={answer} onChange={(e) => setAnswer(e.target.value)} className="mt-6 min-h-32 w-full rounded-xl border bg-background p-4" placeholder="Escreva sua resposta..." />{message && <p className="mt-3 text-sm text-destructive">{message}</p>}<div className="mt-6 flex justify-between gap-3"><button disabled={step === 1 || saving} onClick={() => { const prev = step - 1; setStep(prev); setAnswer(answers[String(prev)] || ""); }} className="rounded-xl border px-5 py-3 disabled:opacity-40">Voltar</button><button disabled={saving} onClick={() => saveStep(step === 8 ? 8 : step + 1, step === 8)} className="rounded-xl bg-primary px-5 py-3 text-primary-foreground">{saving ? "Salvando..." : step === 8 ? "Concluir" : "Salvar e continuar"}</button></div></section></main>;
 }
 function isAnswerMap(value: unknown): Record<string, string> { if (typeof value !== "object" || value === null) return {}; const record = value as Record<string, unknown>; return Object.fromEntries(Object.entries(record).filter(([, item]) => typeof item === "string")) as Record<string, string>; }
+
+/** Where to go after the first-time setup: the screen the person originally asked for (same-site paths only), else the dashboard. */
+function afterOnboarding(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/onboarding") ? next : "/dashboard";
+}
