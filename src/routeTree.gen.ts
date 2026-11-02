@@ -66,6 +66,8 @@ import { Route as ApiAdsSyncRouteImport } from './routes/api/ads/sync'
 import { Route as ApiCheckoutOrderRouteImport } from './routes/api/checkout/order'
 import { Route as ApiCheckoutPaymentRouteImport } from './routes/api/checkout/payment'
 import { Route as ApiCommerceStockRouteImport } from './routes/api/commerce/stock'
+import { Route as ApiCreatorNarrateRouteImport } from './routes/api/creator/narrate'
+import { Route as ApiCreatorTranscribeRouteImport } from './routes/api/creator/transcribe'
 import { Route as ApiCronAdsControlRouteImport } from './routes/api/cron/ads-control'
 import { Route as ApiExtensionAnalyzeRouteImport } from './routes/api/extension/analyze'
 import { Route as ApiExtensionTrackingDebugRouteImport } from './routes/api/extension/tracking-debug'
@@ -377,6 +379,16 @@ const ApiCommerceStockRoute = ApiCommerceStockRouteImport.update({
   path: '/api/commerce/stock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCreatorNarrateRoute = ApiCreatorNarrateRouteImport.update({
+  id: '/api/creator/narrate',
+  path: '/api/creator/narrate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCreatorTranscribeRoute = ApiCreatorTranscribeRouteImport.update({
+  id: '/api/creator/transcribe',
+  path: '/api/creator/transcribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCronAdsControlRoute = ApiCronAdsControlRouteImport.update({
   id: '/api/cron/ads-control',
   path: '/api/cron/ads-control',
@@ -575,6 +587,8 @@ export interface FileRoutesByFullPath {
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/commerce/stock': typeof ApiCommerceStockRoute
+  '/api/creator/narrate': typeof ApiCreatorNarrateRoute
+  '/api/creator/transcribe': typeof ApiCreatorTranscribeRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
   '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
@@ -658,6 +672,8 @@ export interface FileRoutesByTo {
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/commerce/stock': typeof ApiCommerceStockRoute
+  '/api/creator/narrate': typeof ApiCreatorNarrateRoute
+  '/api/creator/transcribe': typeof ApiCreatorTranscribeRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
   '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
@@ -743,6 +759,8 @@ export interface FileRoutesById {
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/commerce/stock': typeof ApiCommerceStockRoute
+  '/api/creator/narrate': typeof ApiCreatorNarrateRoute
+  '/api/creator/transcribe': typeof ApiCreatorTranscribeRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
   '/api/extension/tracking-debug': typeof ApiExtensionTrackingDebugRoute
@@ -828,6 +846,8 @@ export interface FileRouteTypes {
     | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/commerce/stock'
+    | '/api/creator/narrate'
+    | '/api/creator/transcribe'
     | '/api/cron/ads-control'
     | '/api/extension/analyze'
     | '/api/extension/tracking-debug'
@@ -911,6 +931,8 @@ export interface FileRouteTypes {
     | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/commerce/stock'
+    | '/api/creator/narrate'
+    | '/api/creator/transcribe'
     | '/api/cron/ads-control'
     | '/api/extension/analyze'
     | '/api/extension/tracking-debug'
@@ -995,6 +1017,8 @@ export interface FileRouteTypes {
     | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/commerce/stock'
+    | '/api/creator/narrate'
+    | '/api/creator/transcribe'
     | '/api/cron/ads-control'
     | '/api/extension/analyze'
     | '/api/extension/tracking-debug'
@@ -1077,6 +1101,8 @@ export interface RootRouteChildren {
   ApiCheckoutOrderRoute: typeof ApiCheckoutOrderRoute
   ApiCheckoutPaymentRoute: typeof ApiCheckoutPaymentRoute
   ApiCommerceStockRoute: typeof ApiCommerceStockRoute
+  ApiCreatorNarrateRoute: typeof ApiCreatorNarrateRoute
+  ApiCreatorTranscribeRoute: typeof ApiCreatorTranscribeRoute
   ApiCronAdsControlRoute: typeof ApiCronAdsControlRoute
   ApiExtensionAnalyzeRoute: typeof ApiExtensionAnalyzeRoute
   ApiExtensionTrackingDebugRoute: typeof ApiExtensionTrackingDebugRoute
@@ -1505,6 +1531,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCommerceStockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/creator/narrate': {
+      id: '/api/creator/narrate'
+      path: '/api/creator/narrate'
+      fullPath: '/api/creator/narrate'
+      preLoaderRoute: typeof ApiCreatorNarrateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/creator/transcribe': {
+      id: '/api/creator/transcribe'
+      path: '/api/creator/transcribe'
+      fullPath: '/api/creator/transcribe'
+      preLoaderRoute: typeof ApiCreatorTranscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/ads-control': {
       id: '/api/cron/ads-control'
       path: '/api/cron/ads-control'
@@ -1754,6 +1794,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCheckoutOrderRoute: ApiCheckoutOrderRoute,
   ApiCheckoutPaymentRoute: ApiCheckoutPaymentRoute,
   ApiCommerceStockRoute: ApiCommerceStockRoute,
+  ApiCreatorNarrateRoute: ApiCreatorNarrateRoute,
+  ApiCreatorTranscribeRoute: ApiCreatorTranscribeRoute,
   ApiCronAdsControlRoute: ApiCronAdsControlRoute,
   ApiExtensionAnalyzeRoute: ApiExtensionAnalyzeRoute,
   ApiExtensionTrackingDebugRoute: ApiExtensionTrackingDebugRoute,

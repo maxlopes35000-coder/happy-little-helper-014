@@ -816,6 +816,7 @@ export type Database = {
       }
       creator_projects: {
         Row: {
+          aspect: string
           created_at: string
           format: string
           hook: string
@@ -824,9 +825,11 @@ export type Database = {
           preset: string
           project_id: string
           status: string
+          timeline: Json
           updated_at: string
         }
         Insert: {
+          aspect?: string
           created_at?: string
           format?: string
           hook?: string
@@ -835,9 +838,11 @@ export type Database = {
           preset?: string
           project_id: string
           status?: string
+          timeline?: Json
           updated_at?: string
         }
         Update: {
+          aspect?: string
           created_at?: string
           format?: string
           hook?: string
@@ -846,6 +851,7 @@ export type Database = {
           preset?: string
           project_id?: string
           status?: string
+          timeline?: Json
           updated_at?: string
         }
         Relationships: [
@@ -4165,6 +4171,7 @@ export type Database = {
         }
         Returns: Json
       }
+      creator_media_project: { Args: { _name: string }; Returns: string }
       has_org_role: {
         Args: {
           _org: string
