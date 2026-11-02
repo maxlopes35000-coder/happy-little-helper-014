@@ -3647,6 +3647,88 @@ export type Database = {
           },
         ]
       }
+      seo_pages: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          description: string
+          id: string
+          image_url: string | null
+          locale: string
+          meta_description: string | null
+          price_cents: number | null
+          product_id: string | null
+          product_name: string
+          project_id: string
+          site_url: string
+          slug: string
+          title: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          description: string
+          id?: string
+          image_url?: string | null
+          locale?: string
+          meta_description?: string | null
+          price_cents?: number | null
+          product_id?: string | null
+          product_name: string
+          project_id: string
+          site_url: string
+          slug: string
+          title?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          description?: string
+          id?: string
+          image_url?: string | null
+          locale?: string
+          meta_description?: string | null
+          price_cents?: number | null
+          product_id?: string | null
+          product_name?: string
+          project_id?: string
+          site_url?: string
+          slug?: string
+          title?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_pages_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_pages_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_pages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shipping_rules: {
         Row: {
           active: boolean
