@@ -1903,3 +1903,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - 🟢 Editor de vídeo ganhou "Criar imagem" (entra como corte) e "Cena em vídeo com IA" (3–10 s, 720p, com som; imagem selecionada vira o começo da cena). O pedido da cena fica registrado no servidor e o vídeo é copiado para o armazenamento do projeto ao terminar.
 - E2E autenticado: imagem criada (16 s) → fundo removido (18 s) → faixa de texto → PNG 1080×1080 baixado; cena de 3 s pronta em 40 s e colocada na linha do tempo. Testes `image-doc.test.ts` 6/6; serviços 518/518; typecheck OK. Arquivos de teste apagados.
 - Corrigido: a área de prévia passava por cima dos painéis em telas médias; imagens geradas não eram salvas porque a política de segurança bloqueia `fetch` de `data:` (agora decodificado localmente).
+
+## Creator Studio — fechamento da sessão do editor (02/11/2026)
+- 🟢 "Minhas cenas" no painel IA do editor de vídeo: lista as 8 últimas cenas do projeto com estado (Na fila / Sendo feita / Pronta / Falhou). Cenas abandonadas continuam sendo acompanhadas a cada 10 s enquanto o editor está aberto; quando ficam prontas, o botão "Pôr na linha do tempo" insere no cursor. Cena cujo arquivo foi apagado aparece como "Arquivo apagado".
+- 🟢 Celular (390 px), conta real: editor de vídeo e de imagem sem rolagem lateral e sem erros de página; "Minhas cenas" visível. Typecheck OK; `video-timeline` + `image-doc` 18/18.
+- 🟡 Não testado: criar uma cena nova, parar de acompanhar e vê-la ficar pronta (gasta créditos). Exportação no celular não testada.
