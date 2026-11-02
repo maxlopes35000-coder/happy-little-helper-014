@@ -87,3 +87,4 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] Radar: fonte global de buscas do Google sem documentos — Google Trends 'Em alta agora' (02/11)
 - [x] Radar: volume de busca por produto via Planejador do Google Ads (conexão da Lovable, 20 países, semanal) (02/11)
 - [x] Pesquisa de demanda real (/demand-finder) e previsão do Google nos rascunhos de campanha; Radar do Planejador em 38 países (02/11)
+- [x] Search Console: painel de buscas em Meus sites + verificação guiada; site publicado verificado e sitemap enviado (02/11)
