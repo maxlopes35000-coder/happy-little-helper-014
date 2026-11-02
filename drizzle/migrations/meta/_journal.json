@@ -281,6 +281,13 @@
       "when": 1793657260749,
       "tag": "0039_radar_google_ads_planner_38_countries",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1793658187591,
+      "tag": "0040_site_search_snapshots",
+      "breakpoints": true
     }
   ]
 }
