@@ -1172,6 +1172,50 @@ export type Database = {
           },
         ]
       }
+      crm_message_templates: {
+        Row: {
+          body: string
+          channel: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          project_id: string
+          subject: string | null
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          channel: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          project_id: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          channel?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          project_id?: string
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_message_templates_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       custom_funnels: {
         Row: {
           created_at: string
@@ -1545,6 +1589,78 @@ export type Database = {
           },
           {
             foreignKeyName: "daily_metrics_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      distribution_posts: {
+        Row: {
+          body: string
+          channel: string
+          channel_kind: string
+          created_at: string
+          created_by: string | null
+          creator_asset_id: string | null
+          final_url: string | null
+          id: string
+          link_url: string | null
+          project_id: string
+          published_at: string | null
+          published_url: string | null
+          scheduled_for: string | null
+          status: string
+          updated_at: string
+          utm_campaign: string | null
+        }
+        Insert: {
+          body: string
+          channel: string
+          channel_kind?: string
+          created_at?: string
+          created_by?: string | null
+          creator_asset_id?: string | null
+          final_url?: string | null
+          id?: string
+          link_url?: string | null
+          project_id: string
+          published_at?: string | null
+          published_url?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          utm_campaign?: string | null
+        }
+        Update: {
+          body?: string
+          channel?: string
+          channel_kind?: string
+          created_at?: string
+          created_by?: string | null
+          creator_asset_id?: string | null
+          final_url?: string | null
+          id?: string
+          link_url?: string | null
+          project_id?: string
+          published_at?: string | null
+          published_url?: string | null
+          scheduled_for?: string | null
+          status?: string
+          updated_at?: string
+          utm_campaign?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distribution_posts_creator_asset_id_fkey"
+            columns: ["creator_asset_id"]
+            isOneToOne: false
+            referencedRelation: "creator_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distribution_posts_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
