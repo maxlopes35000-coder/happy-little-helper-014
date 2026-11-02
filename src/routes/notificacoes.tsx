@@ -6,8 +6,9 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
+import { notificationPrefsKey, useNotificationPreferences } from "../lib/notification-prefs";
 import {
-  CATEGORIES, CATEGORY_ORDER, categorize, panelCount, parsePreferences, preferenceFor, SEVERITY_LABEL,
+  CATEGORIES, CATEGORY_ORDER, categorize, panelCount, preferenceFor, SEVERITY_LABEL,
   type AlertCategory, type Preference, type Preferences, type Severity,
 } from "../services/notifications";
 
@@ -28,8 +29,6 @@ export const Route = createFileRoute("/notificacoes")({
   component: NotificationsPage,
 });
 
-export const notificationPrefsKey = (projectId?: string) => ["notification-preferences", projectId] as const;
-
 const LEVELS: Array<{ id: Severity; label: string }> = [
   { id: "info", label: "Todos" },
   { id: "warning", label: "Atenção e crítico" },
@@ -41,15 +40,7 @@ function NotificationsPage() {
   const projectId = project?.projectId;
   const qc = useQueryClient();
 
-  const prefs = useQuery({
-    enabled: Boolean(projectId),
-    queryKey: notificationPrefsKey(projectId),
-    queryFn: async (): Promise<Preferences> => {
-      const { data, error } = await supabase.from("notification_preferences").select("category, panel, min_severity").eq("project_id", projectId!);
-      if (error) throw error;
-      return parsePreferences(data ?? []);
-    },
-  });
+  const prefs = useNotificationPreferences(projectId);
   const open = useQuery({
     enabled: Boolean(projectId),
     queryKey: ["notification-open-alerts", projectId],
@@ -71,7 +62,6 @@ function NotificationsPage() {
       return;
     }
     toast.success("Preferência salva.");
-    void qc.invalidateQueries({ queryKey: ["topbar-open-alerts"] });
   };
 
   const current = prefs.data ?? {};
