@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildResetRedirect, isValidEmail, readRecoveryLinkError, validateNewPassword, GENERIC_RESET_NOTICE } from "./password-recovery";
+import { buildResetRedirect, isValidEmail, readRecoveryLinkError, validateNewPassword, validatePasswordChange, GENERIC_RESET_NOTICE } from "./password-recovery";
 
 describe("recuperação de senha", () => {
   it("rejeita e-mail inválido", () => {
@@ -39,5 +39,17 @@ describe("sessão de recovery", () => {
   it("não expõe detalhes internos", () => {
     expect(mapUpdatePasswordError("pq: internal db failure xyz")).toBe("Não foi possível atualizar sua senha. Tente novamente.");
     expect(mapUpdatePasswordError("JWT expired")).toBe(INVALID_RECOVERY_LINK);
+  });
+});
+
+describe("validatePasswordChange", () => {
+  it("requires the current password", () => { expect(validatePasswordChange("", "novasenha1", "novasenha1")).toMatch(/atual/); });
+  it("requires at least 8 characters and matching confirmation", () => {
+    expect(validatePasswordChange("velha123", "curta", "curta")).toMatch(/8/);
+    expect(validatePasswordChange("velha123", "novasenha1", "outra1234")).toMatch(/coincidem/);
+  });
+  it("new password must differ from the current one", () => {
+    expect(validatePasswordChange("mesma1234", "mesma1234", "mesma1234")).toMatch(/diferente/);
+    expect(validatePasswordChange("velha123", "novasenha1", "novasenha1")).toBeNull();
   });
 });

@@ -22,6 +22,7 @@ import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CommerceRouteImport } from './routes/commerce'
+import { Route as ConexoesRouteImport } from './routes/conexoes'
 import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
 import { Route as CoreRouteImport } from './routes/core'
 import { Route as CreatorRouteImport } from './routes/creator'
@@ -52,6 +53,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
+import { Route as SincronizacoesRouteImport } from './routes/sincronizacoes'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ViabilidadeRouteImport } from './routes/viabilidade'
@@ -61,6 +63,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
+import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiAdsCommandRouteImport } from './routes/api/ads/command'
 import { Route as ApiAdsStatusRouteImport } from './routes/api/ads/status'
@@ -160,6 +163,11 @@ const CapacidadesRoute = CapacidadesRouteImport.update({
 const CommerceRoute = CommerceRouteImport.update({
   id: '/commerce',
   path: '/commerce',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConexoesRoute = ConexoesRouteImport.update({
+  id: '/conexoes',
+  path: '/conexoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConversaIaRoute = ConversaIaRouteImport.update({
@@ -312,6 +320,11 @@ const SeoAutoRoute = SeoAutoRouteImport.update({
   path: '/seo-auto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SincronizacoesRoute = SincronizacoesRouteImport.update({
+  id: '/sincronizacoes',
+  path: '/sincronizacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -356,6 +369,11 @@ const EmBreveModuleIdRoute = EmBreveModuleIdRouteImport.update({
 const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
   id: '/settings/appearance',
   path: '/settings/appearance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
+  id: '/settings/security',
+  path: '/settings/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
@@ -567,6 +585,7 @@ export interface FileRoutesByFullPath {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
@@ -597,6 +616,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
+  '/sincronizacoes': typeof SincronizacoesRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -606,6 +626,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
@@ -656,6 +677,7 @@ export interface FileRoutesByTo {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
@@ -686,6 +708,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
+  '/sincronizacoes': typeof SincronizacoesRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -695,6 +718,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
@@ -747,6 +771,7 @@ export interface FileRoutesById {
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/commerce': typeof CommerceRoute
+  '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
   '/core': typeof CoreRoute
   '/creator': typeof CreatorRoute
@@ -777,6 +802,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
+  '/sincronizacoes': typeof SincronizacoesRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -786,6 +812,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
@@ -838,6 +865,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conexoes'
     | '/conversa-ia'
     | '/core'
     | '/creator'
@@ -868,6 +896,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sales'
     | '/seo-auto'
+    | '/sincronizacoes'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -877,6 +906,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
+    | '/settings/security'
     | '/.lovable/oauth/consent'
     | '/api/ads/command'
     | '/api/ads/status'
@@ -927,6 +957,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conexoes'
     | '/conversa-ia'
     | '/core'
     | '/creator'
@@ -957,6 +988,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sales'
     | '/seo-auto'
+    | '/sincronizacoes'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -966,6 +998,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
+    | '/settings/security'
     | '/.lovable/oauth/consent'
     | '/api/ads/command'
     | '/api/ads/status'
@@ -1017,6 +1050,7 @@ export interface FileRouteTypes {
     | '/campaigns'
     | '/capacidades'
     | '/commerce'
+    | '/conexoes'
     | '/conversa-ia'
     | '/core'
     | '/creator'
@@ -1047,6 +1081,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sales'
     | '/seo-auto'
+    | '/sincronizacoes'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -1056,6 +1091,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
+    | '/settings/security'
     | '/.lovable/oauth/consent'
     | '/api/ads/command'
     | '/api/ads/status'
@@ -1108,6 +1144,7 @@ export interface RootRouteChildren {
   CampaignsRoute: typeof CampaignsRoute
   CapacidadesRoute: typeof CapacidadesRoute
   CommerceRoute: typeof CommerceRoute
+  ConexoesRoute: typeof ConexoesRoute
   ConversaIaRoute: typeof ConversaIaRoute
   CoreRoute: typeof CoreRoute
   CreatorRoute: typeof CreatorRoute
@@ -1138,12 +1175,14 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
   SeoAutoRoute: typeof SeoAutoRoute
+  SincronizacoesRoute: typeof SincronizacoesRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   ViabilidadeRoute: typeof ViabilidadeRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
+  SettingsSecurityRoute: typeof SettingsSecurityRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiAdsCommandRoute: typeof ApiAdsCommandRoute
   ApiAdsStatusRoute: typeof ApiAdsStatusRoute
@@ -1273,6 +1312,13 @@ declare module '@tanstack/react-router' {
       path: '/commerce'
       fullPath: '/commerce'
       preLoaderRoute: typeof CommerceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conexoes': {
+      id: '/conexoes'
+      path: '/conexoes'
+      fullPath: '/conexoes'
+      preLoaderRoute: typeof ConexoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conversa-ia': {
@@ -1485,6 +1531,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeoAutoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sincronizacoes': {
+      id: '/sincronizacoes'
+      path: '/sincronizacoes'
+      fullPath: '/sincronizacoes'
+      preLoaderRoute: typeof SincronizacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -1546,6 +1599,13 @@ declare module '@tanstack/react-router' {
       path: '/settings/appearance'
       fullPath: '/settings/appearance'
       preLoaderRoute: typeof SettingsAppearanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/security': {
+      id: '/settings/security'
+      path: '/settings/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof SettingsSecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
@@ -1832,6 +1892,7 @@ const rootRouteChildren: RootRouteChildren = {
   CampaignsRoute: CampaignsRoute,
   CapacidadesRoute: CapacidadesRoute,
   CommerceRoute: CommerceRoute,
+  ConexoesRoute: ConexoesRoute,
   ConversaIaRoute: ConversaIaRoute,
   CoreRoute: CoreRoute,
   CreatorRoute: CreatorRoute,
@@ -1862,6 +1923,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
   SeoAutoRoute: SeoAutoRoute,
+  SincronizacoesRoute: SincronizacoesRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   ViabilidadeRoute: ViabilidadeRoute,
@@ -1869,6 +1931,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
   SettingsAppearanceRoute: SettingsAppearanceRoute,
+  SettingsSecurityRoute: SettingsSecurityRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiAdsCommandRoute: ApiAdsCommandRoute,
   ApiAdsStatusRoute: ApiAdsStatusRoute,
