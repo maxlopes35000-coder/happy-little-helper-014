@@ -135,7 +135,7 @@ export function CreatorProjects({ projectId }: { projectId: string }) {
                           <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-white/10 px-2 text-xs text-slate-300">Cancelar</button>
                         </form>
                       ) : <p className="truncate text-sm font-semibold text-white" title={r.name}>{r.name}</p>}
-                      <p className="mt-0.5 text-[11px] text-slate-400">{isImage ? "Imagem" : "Vídeo"} · {r.aspect}{aspect ? ` (${aspect.label})` : ""} · editado {when(r.updated_at)}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">{isImage ? "Imagem" : "Vídeo"} · {r.aspect}{aspect ? ` (${aspect.use})` : ""} · editado {when(r.updated_at)}</p>
                     </div>
                   </div>
                   <dl className="mt-3 grid grid-cols-3 gap-2 text-center">

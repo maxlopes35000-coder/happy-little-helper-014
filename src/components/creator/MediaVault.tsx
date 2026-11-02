@@ -157,7 +157,7 @@ export function MediaVault({ projectId }: { projectId: string }) {
 
       <section className="flex flex-wrap items-center gap-2" aria-label="Filtros do cofre">
         {(["all", "video", "image", "audio"] as const).map((t) => (
-          <button key={t} type="button" aria-pressed={filter.type === t} onClick={() => setFilter((f) => ({ ...f, type: t }))} className={chip(filter.type === t)}>{t === "all" ? "Todos" : `${TYPE_LABEL[t]}s`}</button>
+          <button key={t} type="button" aria-pressed={filter.type === t} onClick={() => setFilter((f) => ({ ...f, type: t }))} className={chip(filter.type === t)}>{({ all: "Todos", video: "Vídeos", image: "Imagens", audio: "Áudios" } as const)[t]}</button>
         ))}
         <select aria-label="Produto" value={filter.product} onChange={(e) => setFilter((f) => ({ ...f, product: e.target.value }))} className="h-8 rounded-lg border border-white/10 bg-black/40 px-2 text-xs text-white">
           <option value="all">Todos os produtos</option>
