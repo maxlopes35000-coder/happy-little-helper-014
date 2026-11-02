@@ -84,3 +84,4 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] C17 — Motor de inteligência global (nota de oportunidade, índice por país, rodada horária)
 - [ ] Conectar Search Console / Keyword Planner / YouTube / Reddit / Trends ao motor (aguarda credenciais)
 - [ ] Automação, CRM, membros, afiliados, antifraude, API/webhooks
+- [ ] Radar: fonte global de buscas do Google sem documentos (pedido 02/11) — Google Trends 'Em alta agora' (RSS oficial)
