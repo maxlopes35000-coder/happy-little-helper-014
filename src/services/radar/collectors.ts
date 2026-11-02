@@ -4,6 +4,7 @@
  * Each row carries a natural_key so running a collector twice never duplicates data.
  */
 
+import { ISO_NUMERIC_TO_ALPHA2 } from "./iso-numeric";
 export type SignalRow = {
   signal_type: "oferta" | "busca" | "video" | "best_seller" | "venda_propria" | "anuncio" | "interesse" | "contexto";
   country_code: string | null;
@@ -40,7 +41,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 2 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -296,6 +297,146 @@ export async function collectGoogleTrendsRss(ctx: CollectorContext, step: Step =
   return out;
 }
 
+// ───────────────────────── Google Ads — Planejador de Palavras-chave (via conexão Google Ads da Lovable)
+
+export const GOOGLE_ADS_GATEWAY = "https://connector-gateway.lovable.dev/google_ads";
+export const GOOGLE_ADS_API_VERSION = "v25";
+
+/** Language per country (Google Ads languageConstants) and the product-category seeds used in that language. */
+const GADS_LANG = {
+  pt: { id: 1014, seeds: ["air fryer", "fone bluetooth", "smartwatch", "skincare", "suplemento", "curso online", "tênis", "aspirador robô"] },
+  es: { id: 1003, seeds: ["freidora de aire", "audífonos bluetooth", "smartwatch", "skincare", "suplementos", "curso online", "zapatillas", "aspiradora robot"] },
+  en: { id: 1000, seeds: ["air fryer", "bluetooth headphones", "smartwatch", "skincare", "supplements", "online course", "sneakers", "robot vacuum"] },
+  fr: { id: 1002, seeds: ["friteuse sans huile", "écouteurs bluetooth", "montre connectée", "soin visage", "compléments alimentaires", "formation en ligne", "baskets", "aspirateur robot"] },
+  de: { id: 1001, seeds: ["heißluftfritteuse", "bluetooth kopfhörer", "smartwatch", "hautpflege", "nahrungsergänzungsmittel", "online kurs", "sneaker", "saugroboter"] },
+  it: { id: 1004, seeds: ["friggitrice ad aria", "cuffie bluetooth", "smartwatch", "skincare", "integratori", "corso online", "sneakers", "robot aspirapolvere"] },
+  ja: { id: 1005, seeds: ["ノンフライヤー", "ワイヤレスイヤホン", "スマートウォッチ", "スキンケア", "サプリメント", "オンライン講座", "スニーカー", "ロボット掃除機"] },
+} as const;
+type GadsLang = keyof typeof GADS_LANG;
+
+export const GOOGLE_ADS_COUNTRY_LANG: Record<string, GadsLang> = {
+  BR: "pt", PT: "pt", AO: "pt", MZ: "pt",
+  MX: "es", ES: "es", AR: "es", CO: "es", CL: "es", PE: "es",
+  US: "en", GB: "en", CA: "en", AU: "en", IN: "en", ZA: "en",
+  FR: "fr", DE: "de", IT: "it", JP: "ja",
+};
+
+/** Google Ads country criterion id = 2000 + ISO 3166-1 numeric (e.g. BR 076 → 2076). */
+export function googleAdsGeoId(iso2: string, numericToAlpha2: Record<string, string>): number | null {
+  const entry = Object.entries(numericToAlpha2).find(([, a2]) => a2 === iso2.toUpperCase());
+  return entry ? 2000 + Number(entry[0]) : null;
+}
+
+const MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+type GadsMonth = { month?: string; year?: string | number; monthlySearches?: string | number };
+type GadsIdea = { text?: string; keywordIdeaMetrics?: { avgMonthlySearches?: string | number; competition?: string; monthlySearchVolumes?: GadsMonth[]; lowTopOfPageBidMicros?: string | number; highTopOfPageBidMicros?: string | number } };
+
+/** Last 3 months vs the 3 before (Google's own monthly numbers). ±15% = stable; fewer than 6 months = no trend. */
+export function plannerTrend(months: GadsMonth[] | undefined): "alta" | "estavel" | "baixa" | null {
+  const sorted = (months ?? [])
+    .map((m) => ({ k: Number(m.year) * 12 + MONTHS.indexOf(String(m.month)), v: Number(m.monthlySearches) }))
+    .filter((m) => Number.isFinite(m.k) && m.k > 0 && Number.isFinite(m.v))
+    .sort((a, b) => a.k - b.k);
+  if (sorted.length < 6) return null;
+  const last = sorted.slice(-3).reduce((s, m) => s + m.v, 0);
+  const prev = sorted.slice(-6, -3).reduce((s, m) => s + m.v, 0);
+  if (prev <= 0) return last > 0 ? "alta" : null;
+  const change = (last - prev) / prev;
+  return change > 0.15 ? "alta" : change < -0.15 ? "baixa" : "estavel";
+}
+
+function latestMonthLabel(months: GadsMonth[] | undefined): string | null {
+  let best: { k: number; label: string } | null = null;
+  for (const m of months ?? []) {
+    const idx = MONTHS.indexOf(String(m.month));
+    const y = Number(m.year);
+    if (idx < 0 || !Number.isFinite(y)) continue;
+    const k = y * 12 + idx;
+    if (!best || k > best.k) best = { k, label: `${y}-${String(idx + 1).padStart(2, "0")}` };
+  }
+  return best?.label ?? null;
+}
+
+const COMPETITION_PT: Record<string, string> = { LOW: "baixa", MEDIUM: "média", HIGH: "alta" };
+
+export function parseKeywordIdeas(json: unknown, country: string, collectedAt: string, currency: string | null, limit = 20): SignalRow[] {
+  const results = (json as { results?: GadsIdea[] } | null)?.results;
+  if (!Array.isArray(results)) return [];
+  const ideas = results
+    .filter((r) => typeof r.text === "string" && r.text.trim() && r.keywordIdeaMetrics?.avgMonthlySearches != null && Number(r.keywordIdeaMetrics.avgMonthlySearches) > 0)
+    .sort((a, b) => Number(b.keywordIdeaMetrics!.avgMonthlySearches) - Number(a.keywordIdeaMetrics!.avgMonthlySearches))
+    .slice(0, limit);
+  return ideas.map((r) => {
+    const m = r.keywordIdeaMetrics!;
+    const term = r.text!.trim().slice(0, 300);
+    const month = latestMonthLabel(m.monthlySearchVolumes) ?? collectedAt.slice(0, 7);
+    const lo = m.lowTopOfPageBidMicros != null ? Number(m.lowTopOfPageBidMicros) / 1e6 : null;
+    const hi = m.highTopOfPageBidMicros != null ? Number(m.highTopOfPageBidMicros) / 1e6 : null;
+    const bid = lo != null && hi != null && currency ? ` Lance para o topo da página: ${lo.toFixed(2)}–${hi.toFixed(2)} ${currency} (moeda da conta).` : "";
+    const comp = m.competition && COMPETITION_PT[m.competition] ? ` Concorrência de anunciantes: ${COMPETITION_PT[m.competition]}.` : "";
+    return {
+      signal_type: "busca" as const, country_code: country, category: "google-ads:planejador", term, trend: plannerTrend(m.monthlySearchVolumes),
+      value: Number(m.avgMonthlySearches), unit: "buscas por mês no Google (média de 12 meses, arredondada pelo Google)",
+      window_label: `12 meses até ${month}`, collected_at: collectedAt, confidence: "alta" as const,
+      methodology: `Planejador de Palavras-chave do Google Ads (KeywordPlanIdeaService.GenerateKeywordIdeas), país ${country}. Tendência = últimos 3 meses contra os 3 anteriores (±15% = estável).${comp}${bid}`,
+      source_type: "observado" as const, source_url: `https://trends.google.com/trends/explore?geo=${country}&q=${encodeURIComponent(term)}`,
+      natural_key: `gads:${country}:${month}:${slugify(term)}`,
+    };
+  });
+}
+
+function googleAdsHeaders(ctx: CollectorContext): Record<string, string> | null {
+  const lovable = ctx.env("LOVABLE_API_KEY");
+  const conn = ctx.env("GOOGLE_ADS_API_KEY");
+  if (!lovable || !conn) return null;
+  return { Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": conn, "Content-Type": "application/json" };
+}
+
+/** Account used for planning: GOOGLE_ADS_CUSTOMER_ID when saved, otherwise the first account the connection can reach. */
+async function googleAdsAccount(ctx: CollectorContext, headers: Record<string, string>): Promise<{ id: string; currency: string | null } | null> {
+  let id = ctx.env("GOOGLE_ADS_CUSTOMER_ID")?.replace(/-/g, "") ?? null;
+  if (!id) {
+    const list = (await ctx.fetchJson(`${GOOGLE_ADS_GATEWAY}/${GOOGLE_ADS_API_VERSION}/customers:listAccessibleCustomers`, { headers })) as { resourceNames?: string[] } | null;
+    id = list?.resourceNames?.[0]?.split("/")[1] ?? null;
+  }
+  if (!id) return null;
+  let currency: string | null = null;
+  try {
+    const res = (await ctx.fetchJson(`${GOOGLE_ADS_GATEWAY}/${GOOGLE_ADS_API_VERSION}/customers/${id}/googleAds:search`, { method: "POST", headers, body: JSON.stringify({ query: "SELECT customer.currency_code FROM customer LIMIT 1" }) })) as { results?: Array<{ customer?: { currencyCode?: string } }> } | null;
+    currency = res?.results?.[0]?.customer?.currencyCode ?? null;
+  } catch { /* currency is only used to label bids; omitted when unreadable */ }
+  return { id, currency };
+}
+
+export async function collectGoogleAdsPlanner(ctx: CollectorContext, numericToAlpha2: Record<string, string>, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const collectedAt = ctx.now.toISOString();
+  const out = emptyOutput();
+  const headers = googleAdsHeaders(ctx);
+  if (!headers) { out.partialErrors.push("Google Ads não está conectado a este projeto."); return out; }
+  let account: { id: string; currency: string | null } | null;
+  try { out.calls++; account = await googleAdsAccount(ctx, headers); }
+  catch (e) { out.partialErrors.push(errorText("Google Ads (conta)", e)); return out; }
+  if (!account) { out.partialErrors.push("A conexão do Google Ads não tem nenhuma conta de anúncios."); return out; }
+  const countries = Object.keys(GOOGLE_ADS_COUNTRY_LANG).filter((c) => ctx.validCountries.has(c) && googleAdsGeoId(c, numericToAlpha2));
+  out.nextOffset = await runSlice(countries, step, async (cc, i) => {
+    if (i > 0) await pause(ctx, 1100); // planning requests are rate-limited (about 1 per second)
+    const lang = GADS_LANG[GOOGLE_ADS_COUNTRY_LANG[cc]!];
+    try {
+      out.calls++;
+      const json = await ctx.fetchJson(`${GOOGLE_ADS_GATEWAY}/${GOOGLE_ADS_API_VERSION}/customers/${account!.id}:generateKeywordIdeas`, {
+        method: "POST", headers,
+        body: JSON.stringify({ language: `languageConstants/${lang.id}`, geoTargetConstants: [`geoTargetConstants/${googleAdsGeoId(cc, numericToAlpha2)}`], keywordPlanNetwork: "GOOGLE_SEARCH", includeAdultKeywords: false, keywordSeed: { keywords: [...lang.seeds] }, pageSize: 200 }),
+      });
+      out.signals.push(...parseKeywordIdeas(json, cc, collectedAt, account!.currency));
+    } catch (e) {
+      out.partialErrors.push(errorText(`Google Ads ${cc}`, e));
+      if (e instanceof RadarFetchError && (e.status === 401 || e.status === 403 || e.status === 429)) return true;
+    }
+    return false;
+  });
+  return out;
+}
+
 // ───────────────────────── Mercado Livre (tendências de busca)
 
 /** Mercado Livre site per country (only countries where /trends exists). */
@@ -382,4 +523,5 @@ export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: numbe
   youtube_populares: (ctx, q, step) => collectYouTube(ctx, q, step),
   ml_tendencias: (ctx, _q, step) => collectMlTrends(ctx, step),
   google_trends_rss: (ctx, _q, step) => collectGoogleTrendsRss(ctx, step),
+  google_ads_planejador: (ctx, _q, step) => collectGoogleAdsPlanner(ctx, ISO_NUMERIC_TO_ALPHA2, step),
 };

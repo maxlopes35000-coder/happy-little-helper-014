@@ -1981,3 +1981,10 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Coletor do Mercado Livre (tendências de 7 países) pronto, mas desligado na prática até existir app de desenvolvedor (a usuária preferiu não usar documentos).
 - Correção: coletas com termo repetido no mesmo lote não falham mais (uma linha por chave).
 - Testes: google-trends (4), ml-trends (4); typecheck limpo.
+
+## 02/11/2026 — Radar: Planejador do Google Ads conectado (volume de busca por produto)
+- Conexão Google Ads da Lovable ("Maria's Google Ads", conta plumify, BRL) ligada ao projeto; nenhum token de desenvolvedor pedido à usuária. Só leitura: nenhum anúncio criado, nenhum gasto.
+- Fonte `google_ads_planejador` pronta: `collectGoogleAdsPlanner` em `src/services/radar/collectors.ts` chama GenerateKeywordIdeas por país (20 países, idioma de cada país, sementes fixas de categorias de produto) e grava as 20 palavras de maior média mensal como sinal de busca OBSERVADO, com tendência (3 últimos meses × 3 anteriores, ±15%), concorrência e faixa de lance na moeda da conta. Agenda semanal.
+- Coleta real (manual): 384 linhas em 20 países (JP 7, BR 18, AO 19, demais 20). Ex.: BR "air fryer" 1.220.000/mês; US "magnesium glycinate" 1.000.000/mês.
+- Testes: google-ads-planner (5); suíte de serviços 124 arquivos / 642 testes passando.
+- Pendente: coleta automática semanal só roda no site publicado.

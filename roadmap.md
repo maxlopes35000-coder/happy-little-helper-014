@@ -84,4 +84,5 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] C17 — Motor de inteligência global (nota de oportunidade, índice por país, rodada horária)
 - [ ] Conectar Search Console / Keyword Planner / YouTube / Reddit / Trends ao motor (aguarda credenciais)
 - [ ] Automação, CRM, membros, afiliados, antifraude, API/webhooks
-- [x] Radar: fonte global de buscas do Google sem documentos — Google Trends 'Em alta agora' (02/11); volume por produto depende de escolha da usuária (DataForSEO pago ou Planejador do Google Ads)
+- [x] Radar: fonte global de buscas do Google sem documentos — Google Trends 'Em alta agora' (02/11)
+- [x] Radar: volume de busca por produto via Planejador do Google Ads (conexão da Lovable, 20 países, semanal) (02/11)
