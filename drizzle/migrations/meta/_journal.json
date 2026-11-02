@@ -183,6 +183,13 @@
       "when": 1793583333955,
       "tag": "0025_seo_pages_builder",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1793586250747,
+      "tag": "0026_creator_video_editor",
+      "breakpoints": true
     }
   ]
 }
