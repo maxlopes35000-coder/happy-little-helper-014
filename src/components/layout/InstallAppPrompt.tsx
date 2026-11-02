@@ -69,8 +69,9 @@ export function InstallAppPrompt() {
 
   if (!visible || !platform || (platform === "native-prompt" && !deferred)) return null;
 
+  // <aside>, not <div>: global shell CSS forces direct child divs to position:relative.
   return (
-    <div
+    <aside
       role="dialog"
       aria-label="Instalar o app NINJA PROMAX"
       className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-sm animate-in fade-in slide-in-from-bottom-4 rounded-xl border border-primary/40 bg-card/95 p-4 text-card-foreground shadow-2xl backdrop-blur-xl lg:inset-x-auto lg:bottom-6 lg:right-6"
@@ -107,6 +108,6 @@ export function InstallAppPrompt() {
           No menu do Safari, clique em <span className="text-foreground">Arquivo → Adicionar ao Dock</span>.
         </p>
       )}
-    </div>
+    </aside>
   );
 }
