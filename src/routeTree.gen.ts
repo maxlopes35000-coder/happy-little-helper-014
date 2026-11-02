@@ -63,6 +63,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
+import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiAdsCommandRouteImport } from './routes/api/ads/command'
 import { Route as ApiAdsStatusRouteImport } from './routes/api/ads/status'
@@ -370,6 +371,11 @@ const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
   path: '/settings/appearance',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
+  id: '/settings/security',
+  path: '/settings/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -620,6 +626,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
@@ -711,6 +718,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
@@ -804,6 +812,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/ads/command': typeof ApiAdsCommandRoute
   '/api/ads/status': typeof ApiAdsStatusRoute
@@ -897,6 +906,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
+    | '/settings/security'
     | '/.lovable/oauth/consent'
     | '/api/ads/command'
     | '/api/ads/status'
@@ -988,6 +998,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
+    | '/settings/security'
     | '/.lovable/oauth/consent'
     | '/api/ads/command'
     | '/api/ads/status'
@@ -1080,6 +1091,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
+    | '/settings/security'
     | '/.lovable/oauth/consent'
     | '/api/ads/command'
     | '/api/ads/status'
@@ -1170,6 +1182,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
+  SettingsSecurityRoute: typeof SettingsSecurityRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiAdsCommandRoute: typeof ApiAdsCommandRoute
   ApiAdsStatusRoute: typeof ApiAdsStatusRoute
@@ -1588,6 +1601,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsAppearanceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/security': {
+      id: '/settings/security'
+      path: '/settings/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof SettingsSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -1911,6 +1931,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
   SettingsAppearanceRoute: SettingsAppearanceRoute,
+  SettingsSecurityRoute: SettingsSecurityRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiAdsCommandRoute: ApiAdsCommandRoute,
   ApiAdsStatusRoute: ApiAdsStatusRoute,

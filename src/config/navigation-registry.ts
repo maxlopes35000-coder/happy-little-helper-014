@@ -99,8 +99,8 @@ export const navigationRegistry: ModuleItem[] = [
   ] },
   { id: "integrations", label: "Integrações", group: "Integrações", status: "live", to: "/integrations", description: "Fontes, contas, webhooks e sincronização.", tabs: [
     { id: "fontes", label: "Todas as fontes", to: "/integrations" },
-    { id: "contas", label: "Contas conectadas", status: "soon", block: "B8", soonNote: "Lista das contas que você conectou (Meta, Google etc.), com validade de cada acesso." },
-    { id: "registros", label: "Registros de sincronização", status: "soon", block: "B8", soonNote: "Histórico de cada sincronização: quando rodou, o que trouxe e se deu erro." },
+    { id: "contas", label: "Contas conectadas", to: "/conexoes" },
+    { id: "registros", label: "Registros de sincronização", to: "/sincronizacoes" },
     { id: "api", label: "Chaves de API", status: "soon", block: "B6", soonNote: "Criar chaves para outros sistemas acessarem seus dados. A chave aparece completa uma única vez; guardamos só um resumo seguro." },
   ] },
   { id: "security", label: "Segurança e Auditoria", group: "Segurança e Auditoria", status: "live", to: "/core", description: "Conta, organização, permissões e segurança.", tabs: [
@@ -112,10 +112,10 @@ export const navigationRegistry: ModuleItem[] = [
   { id: "settings", label: "Configurações", group: "Configurações", status: "live", to: "/settings/appearance", description: "Preferências da conta e plataforma.", tabs: [
     { id: "aparencia", label: "Aparência", to: "/settings/appearance" },
     { id: "conta", label: "Conta", to: "/core" },
-    { id: "seguranca", label: "Segurança", status: "soon", block: "B10", soonNote: "Sessões abertas, troca de senha e verificação em duas etapas." },
+    { id: "seguranca", label: "Segurança", to: "/settings/security" },
     { id: "legal", label: "Legal e LGPD", to: "/privacy" },
   ] },
-  { id: "help", label: "Ajuda", group: "Ajuda", status: "soon", block: "B10", description: "Primeiros passos, glossário, novidades e suporte.", soonNote: "Base de conhecimento da NINJA PROMAX, glossário para iniciantes e abertura de chamado de suporte da própria plataforma." },
+  { id: "help", label: "Ajuda", group: "Ajuda", status: "live", to: "/help", description: "Primeiros passos, como ler os números e glossário." },
 ];
 
 export const navigationGroups = navigationRegistry.map((module) => module.group);
