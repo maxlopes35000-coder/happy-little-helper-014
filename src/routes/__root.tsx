@@ -23,7 +23,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({ meta: [
     { charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }, { title: "NINJA PROMAX — Centro de Comando para Negócios Digitais" },
-    { name: "description", content: "Plataforma profissional de comando para negócios digitais, com rastreamento, dados, inteligência e ação." }, { name: "author", content: "NINJA PROMAX" },
+    { name: "description", content: "Plataforma profissional de comando para negócios digitais, com rastreamento, dados, inteligência e ação." }, { name: "author", content: "NINJA PROMAX" }, { name: "google-site-verification", content: "m-lCgWu21ENDxaBonm0x59queOIyvNaEIVVisFycCPE" },
     { property: "og:title", content: "NINJA PROMAX — Centro de Comando para Negócios Digitais" }, { property: "og:description", content: "Plataforma profissional de comando para rastreamento, dados, inteligência e ação em negócios digitais." },
     { property: "og:type", content: "website" }, { property: "og:locale", content: "pt_BR" }, { name: "theme-color", content: "#FF0033" }, { name: "mobile-web-app-capable", content: "yes" }, { name: "apple-mobile-web-app-capable", content: "yes" }, { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" }, { name: "apple-mobile-web-app-title", content: "NINJA PROMAX" }, { name: "twitter:card", content: "summary_large_image" },
   ], links: [{ rel: "stylesheet", href: appCss }, { rel: "manifest", href: "/manifest.webmanifest" }, { rel: "icon", href: "/pwa/icon.svg", type: "image/svg+xml" }, { rel: "apple-touch-icon", href: "/pwa/icon.svg" }] }),
