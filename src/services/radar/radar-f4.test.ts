@@ -29,7 +29,7 @@ describe("importação de ofertas", () => {
   });
 
   it("aponta repetidas no mesmo arquivo e limita a 500 linhas", () => {
-    const dup = parseOfferImport("nome,pais,tipo\nA,BR,fisico\nA,BR,fisico");
+    const dup = parseOfferImport("nome,pais,tipo\nKit,BR,fisico\nKit,BR,fisico");
     expect(dup.rows).toHaveLength(1);
     expect(dup.errors[0]).toMatchObject({ line: 3 });
     const big = "nome,pais,tipo\n" + Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => `O${i},BR,fisico`).join("\n");
