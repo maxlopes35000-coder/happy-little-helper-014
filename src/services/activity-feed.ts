@@ -33,7 +33,8 @@ export function formatMoney(cents: number, currency: string): string {
 const PAID = new Set(["paid", "approved", "completed"]);
 const REFUND = new Set(["refunded", "chargeback", "canceled", "cancelled"]);
 const SEV: Record<string, string> = { info: "informação", warning: "atenção", critical: "crítico" };
-const ORGANIC: Record<string, string> = { pendente: "na fila", processando: "sendo enviada", sucesso: "enviada", erro: "falhou", cancelado: "cancelada" };
+const ORGANIC: Record<string, string> = { aguardando: "na fila", processando: "sendo enviada", sucesso: "enviada", erro: "falhou" };
+const VIA: Record<string, string> = { maps_local: "Google Maps", youtube_video: "YouTube", merchant_shopping: "Google Shopping", search_seo: "Pesquisa Google (SEO)" };
 const OUTCOME: Record<string, string> = { success: "deu certo", ok: "deu certo", failure: "falhou", error: "falhou", denied: "foi recusada" };
 
 export function buildActivity(input: ActivityInput, sinceIso: string): ActivityEvent[] {
@@ -59,7 +60,7 @@ export function buildActivity(input: ActivityInput, sinceIso: string): ActivityE
     push({ id: `ai-${a.id}`, at: a.created_at, category: "ia", title: `Ninja AI aplicou: ${a.suggested_action ?? "recomendação"}`, detail: a.response_summary, source: "Auditoria da Ninja AI", href: "/recomendacoes-ia" });
   }
   for (const p of input.creatorProjects ?? []) push({ id: `creator-${p.id}`, at: p.created_at, category: "criativos", title: `${p.kind === "image" ? "Imagem" : "Vídeo"} criado no editor: ${p.name}`, detail: null, source: "Projetos do editor", href: "/creator?aba=projetos" });
-  for (const q of input.organic ?? []) push({ id: `organic-${q.id}`, at: q.ultima_atualizacao ?? q.created_at, category: "publicacao", title: `Publicação gratuita ${ORGANIC[q.status_atual] ?? q.status_atual}`, detail: q.status_atual === "erro" && q.log_erro ? q.log_erro.slice(0, 160) : q.via_utilizada, source: "Fila de publicação", href: "/campaigns?aba=publicacao-gratuita" });
+  for (const q of input.organic ?? []) push({ id: `organic-${q.id}`, at: q.ultima_atualizacao ?? q.created_at, category: "publicacao", title: `Publicação gratuita ${ORGANIC[q.status_atual] ?? q.status_atual}`, detail: q.status_atual === "erro" && q.log_erro ? q.log_erro.slice(0, 160) : q.via_utilizada ? VIA[q.via_utilizada] ?? q.via_utilizada : null, source: "Fila de publicação", href: "/campaigns?aba=publicacao-gratuita" });
   for (const a of input.affiliate ?? []) {
     const money = formatMoney(a.commission_cents, a.currency);
     push({ id: `aff-${a.id}`, at: a.created_at, category: "afiliados", title: `Comissão de afiliado registrada · ${money}`, detail: `Situação: ${a.status}`, source: "Comissões de afiliados", href: "/afiliados" });
