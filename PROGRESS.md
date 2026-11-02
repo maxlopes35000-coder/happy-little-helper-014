@@ -1988,3 +1988,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Coleta real (manual): 384 linhas em 20 países (JP 7, BR 18, AO 19, demais 20). Ex.: BR "air fryer" 1.220.000/mês; US "magnesium glycinate" 1.000.000/mês.
 - Testes: google-ads-planner (5); suíte de serviços 124 arquivos / 642 testes passando.
 - Pendente: coleta automática semanal só roda no site publicado.
+
+## 02/11/2026 — Correção: erro interno na tela Core (sessões)
+- Causa: a atualização de segurança C13 nunca chegou ao banco; `/api/v1/security/sessions` respondia 500 ("ninja_list_user_sessions" inexistente) e o painel Ninja Shield quebrava ao ler a resposta.
+- Correção: migration aplica `ninja_security_audit`, `ninja_fraud_alerts` (só leitura para quem acessa o projeto) e as funções de sessão (apenas servidor). O gatilho antigo de fraude em pedidos NÃO foi reaplicado (antifraude atual fica no módulo de auditoria). Painel agora mostra "NÃO VERIFICADO" em vez de quebrar quando a leitura falha.
+- Verificado: conta temporária (apagada depois) concluiu a configuração inicial e abriu 48 telas logadas sem nenhuma resposta 5xx nem erro de tela.
