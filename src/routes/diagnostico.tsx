@@ -3,13 +3,14 @@ import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { PlatformHealthPanel } from "../components/diagnostics/PlatformHealthPanel";
 import { useCurrentProject } from "../lib/ninja-data";
 import { useDiagnosticReadings } from "../lib/diagnostics-data";
 import { formatDateTimeLocalized } from "@/i18n/runtime";
 import { VERDICT_LABEL, VERDICT_ORDER, buildDiagnosis, type Verdict } from "../services/system-diagnostics";
 
-const TITLE = "Diagnóstico do sistema — NINJA PROMAX";
-const DESCRIPTION = "Estado de cada tela da plataforma com as evidências disponíveis: registros no seu projeto, último registro e teste automático das regras.";
+const TITLE = "Saúde da plataforma — NINJA PROMAX";
+const DESCRIPTION = "O que está falhando agora na plataforma e como ajustar: globo, coletas do Radar, integrações e o estado de cada tela.";
 
 export const Route = createFileRoute("/diagnostico")({
   head: () => ({
@@ -38,23 +39,33 @@ function DiagnosticsPage() {
   const projectQuery = useCurrentProject();
   const project = projectQuery.data;
   const noProject = projectQuery.isSuccess && !project;
-  const readings = useDiagnosticReadings(project?.projectId);
+  const readings = useDiagnosticReadings(project?.projectId, project?.organizationId);
   const [filter, setFilter] = useState<Verdict | "todas">("todas");
   const { screens, counts } = useMemo(() => buildDiagnosis(readings.data?.readings ?? []), [readings.data]);
   const loaded = Boolean(readings.data);
   const visible = screens.filter((s) => filter === "todas" || s.verdict === filter);
+  const notVerified = useMemo(
+    () => (loaded ? screens.filter((s) => s.verdict === "nao_verificado").map((s) => ({ label: `${s.moduleLabel} · ${s.tabLabel}`, href: s.href })) : null),
+    [loaded, screens],
+  );
 
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-6 sm:p-8">
-        <PageHeader eyebrow="NINJA QUALITY GATE" title="Diagnóstico do sistema" description="Cada tela do menu com o que existe de prova de que funciona. Nada aparece como pronto sem registro lido agora ou teste automático das regras." />
+        <PageHeader eyebrow="NINJA QUALITY GATE" title="Saúde da plataforma" description="O que está falhando agora, o que precisa de você e o que já funciona — cada item com o caminho para ajustar. Nada aparece como pronto sem leitura feita agora." />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
-          <p>{project ? `Projeto: ${project.projectName}` : noProject ? "Nenhum projeto ainda" : "Carregando projeto…"}{readings.data ? ` · lido em ${formatDateTimeLocalized(readings.data.readAt)}` : ""}</p>
+        {noProject ? <p className="rounded-xl border border-orange-400/30 bg-orange-500/5 px-4 py-3 text-xs text-orange-200">Sua conta ainda não tem projeto, então não há registros para ler. <Link to="/onboarding" className="underline">Concluir a configuração inicial</Link></p> : null}
+
+        <PlatformHealthPanel projectId={project?.projectId} hasProject={projectQuery.isError ? null : projectQuery.isSuccess ? Boolean(project) : null} screensNotVerified={notVerified} />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-[11px] text-slate-400">
+          <div>
+            <h2 className="text-base font-semibold text-white">Estado de cada tela</h2>
+            <p>{project ? `Projeto: ${project.projectName}` : noProject ? "Nenhum projeto ainda" : "Carregando projeto…"}{readings.data ? ` · lido em ${formatDateTimeLocalized(readings.data.readAt)}` : ""}</p>
+          </div>
           <button type="button" onClick={() => readings.refetch()} disabled={readings.isFetching || !project} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-slate-200 disabled:opacity-50"><RefreshCw size={12} className={readings.isFetching ? "animate-spin" : ""} />{readings.isFetching ? "Lendo…" : "Ler de novo"}</button>
         </div>
 
-        {noProject ? <p className="rounded-xl border border-orange-400/30 bg-orange-500/5 px-4 py-3 text-xs text-orange-200">Sua conta ainda não tem projeto, então não há registros para ler. <Link to="/onboarding" className="underline">Concluir a configuração inicial</Link></p> : null}
         {readings.error ? <p role="alert" className="text-xs text-red-300">Não foi possível ler o estado das telas agora.</p> : null}
 
         <section className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6" aria-label="Resumo por situação">
@@ -67,7 +78,7 @@ function DiagnosticsPage() {
           ))}
         </section>
 
-        <p className="text-[11px] leading-5 text-slate-500">"Teste automático" indica que existe um arquivo de teste para as regras da tela; não substitui o uso real. Telas em <span className="text-orange-300">Demonstração</span> mostram exemplos e ainda não guardam dados seus.</p>
+        <p className="text-[11px] leading-5 text-slate-500">"Pronta, sem registros ainda" quer dizer que a tela funciona e só espera os seus dados. "Teste automático" indica que existe um arquivo de teste para as regras da tela; não substitui o uso real. Telas em <span className="text-orange-300">Demonstração</span> mostram exemplos e ainda não guardam dados seus.</p>
 
         <section className="rounded-2xl border border-white/8 bg-black/25" aria-label="Telas">
           <div className="flex items-center justify-between gap-3 border-b border-white/6 px-5 py-3">

@@ -6,7 +6,12 @@
  */
 import { navigationRegistry, tabStatus, type ModuleStatus } from "../config/navigation-registry";
 
-export type TableSpec = { name: string; timeColumn: string | null };
+/**
+ * project = rows filtered by project_id; organization = filtered by organization_id;
+ * global = shared public-market rows (Radar) read as a whole.
+ */
+export type TableScope = "project" | "organization" | "global";
+export type TableSpec = { name: string; timeColumn: string | null; scope?: TableScope };
 export type EvidenceSpec = {
   tables: TableSpec[];
   /** Test files (relative to project root) that cover this screen's rules. */
@@ -16,8 +21,18 @@ export type EvidenceSpec = {
   note?: string;
 };
 
-const t = (name: string, timeColumn: string | null = "created_at"): TableSpec => ({ name, timeColumn });
+const t = (name: string, timeColumn: string | null = "created_at"): TableSpec => ({ name, timeColumn, scope: TABLE_SCOPE[name] ?? "project" });
 const s = (file: string) => `src/services/${file}`;
+
+/** Tables that have no project_id column; filtering them by project made every read fail. */
+export const TABLE_SCOPE: Record<string, TableScope> = {
+  radar_signals: "global",
+  radar_dates: "global",
+  radar_sources: "global",
+  radar_collections: "global",
+  organization_members: "organization",
+  organization_invitations: "organization",
+};
 
 /** Key: `${moduleId}/${tabId}`. Every non-"soon" tab in the registry must have an entry (enforced by test). */
 export const EVIDENCE: Record<string, EvidenceSpec> = {
@@ -74,11 +89,12 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "security/organizacao": { tables: [], tests: [s("ninja-security-policy.test.ts")], note: "Dados da organização e do projeto; não guarda registros por projeto." },
   "security/permissoes": { tables: [t("organization_members"), t("organization_invitations")], tests: [s("team-roles.test.ts")], note: "Sempre um Dono; só Dono mexe em Dono; convite vale 7 dias, uma vez, só para o e-mail convidado." },
   "security/auditoria": { tables: [t("audit_events"), t("orders")], tests: [s("fraud-signals.test.ts")], note: "Registro gravado pelo banco (só nomes de campos); sinais de fraude por regras fixas sobre vendas reais, sem bloqueio automático." },
-  "security/diagnostico": { tables: [], tests: [s("system-diagnostics.test.ts")], note: "Esta própria tela." },
+  "overview/saude": { tables: [], tests: [s("system-diagnostics.test.ts"), s("platform-health.test.ts"), s("connect-setup.test.ts")], note: "Esta própria tela: o que falha agora (globo, coletas, integrações, telas) e o caminho para ajustar." },
   "settings/seguranca": { tables: [], tests: ["src/lib/password-recovery.test.ts"], note: "Troca de senha confirma a senha atual; verificação em duas etapas ainda não é oferecida." },
   "settings/aparencia": { tables: [], tests: ["src/lib/shell-preferences.test.ts"], note: "Preferências guardadas neste aparelho." },
   "settings/conta": { tables: [], tests: [], note: "Mesma tela de Organização." },
   "settings/legal": { tables: [], tests: [], note: "Página de texto." },
+  "help/help": { tables: [], tests: [s("help-center.test.ts")], note: "Primeiros passos, leitura dos números e glossário; textos fixos." },
 };
 
 export type TableReading = { table: string; count: number | null; latestAt: string | null; error: string | null };

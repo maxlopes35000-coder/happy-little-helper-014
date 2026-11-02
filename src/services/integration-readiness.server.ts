@@ -1,4 +1,65 @@
 import { createConfiguredAdsProviders } from "@/services/ads-command-runtime.server";
+import { OAUTH_PROVIDERS, type OAuthProviderId } from "@/services/integration-accounts.server";
+import { decideConnectSetup, googleRedirectVerdict, type ConnectSetup } from "@/services/connect-setup";
+
+/** Providers the platform already reaches through its own Lovable connection (no per-project login). */
+const PLATFORM_CONNECTIONS: Record<string, { env: string; usedIn: { label: string; to: string }[] }> = {
+  "google-ads": { env: "GOOGLE_ADS_API_KEY", usedIn: [{ label: "Pesquisa de demanda", to: "/demand-finder" }, { label: "Radar (Demanda de busca)", to: "/radar?aba=fontes" }, { label: "Previsão em Criar campanha", to: "/criar-campanha" }] },
+  "search-console": { env: "GOOGLE_SEARCH_CONSOLE_API_KEY", usedIn: [{ label: "Meus sites (Buscas no Google)", to: "/meus-sites" }] },
+};
+
+const CHECK_CACHE_MS = 10 * 60_000;
+const platformCache = new Map<string, { at: number; value: "verificado" | "nao_verificado" | "falhou" }>();
+const redirectCache = new Map<string, { at: number; value: "aceito" | "recusado" | "desconhecido" }>();
+
+async function verifyPlatformConnection(env: string): Promise<"verificado" | "nao_verificado" | "falhou"> {
+  const hit = platformCache.get(env);
+  if (hit && Date.now() - hit.at < CHECK_CACHE_MS) return hit.value;
+  const lovable = process.env.LOVABLE_API_KEY?.trim();
+  const key = process.env[env]?.trim();
+  let value: "verificado" | "nao_verificado" | "falhou" = "nao_verificado";
+  if (lovable && key) {
+    try {
+      const res = await fetch("https://connector-gateway.lovable.dev/api/v1/verify_credentials", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": key },
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { outcome?: string };
+        value = body.outcome === "verified" ? "verificado" : body.outcome === "failed" ? "falhou" : "nao_verificado";
+      } else {
+        console.error(`verify_credentials failed [${res.status}] for ${env}`);
+        value = res.status === 401 || res.status === 403 ? "falhou" : "nao_verificado";
+      }
+    } catch {
+      value = "nao_verificado";
+    }
+  }
+  platformCache.set(env, { at: Date.now(), value });
+  return value;
+}
+
+/** Asks Google (without signing anyone in) whether it accepts this return address for the app's client id. */
+async function checkGoogleRedirect(clientId: string, redirectUri: string): Promise<"aceito" | "recusado" | "desconhecido"> {
+  const cacheKey = `${clientId}|${redirectUri}`;
+  const hit = redirectCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CHECK_CACHE_MS) return hit.value;
+  let value: "aceito" | "recusado" | "desconhecido" = "desconhecido";
+  try {
+    const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("redirect_uri", redirectUri);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("scope", "openid");
+    const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(8_000) });
+    value = googleRedirectVerdict(res.url, (await res.text()).slice(0, 200_000));
+  } catch {
+    value = "desconhecido";
+  }
+  redirectCache.set(cacheKey, { at: Date.now(), value });
+  return value;
+}
 import { checkCampaignProviderReadiness } from "@/services/campaign-data-provider";
 import { paymentProviderReadiness } from "@/services/payment-runtime.server";
 import { INTEGRATIONS, type IntegrationStatus } from "@/config/integrations";
@@ -20,6 +81,8 @@ export type IntegrationReadiness = {
   connectionId?: string | undefined;
   providerAccountId?: string | undefined;
   accountName?: string | undefined;
+  /** Whether "Conectar" can work now and, if not, what is missing. */
+  setup?: ConnectSetup | undefined;
 };
 
 function safeReason(input: unknown): string | undefined {
@@ -35,7 +98,7 @@ function envConfigured(names: string[]) {
   return names.every((name) => Boolean(process.env[name]?.trim()));
 }
 
-export async function getIntegrationReadiness(projectId?: string): Promise<IntegrationReadiness[]> {
+export async function getIntegrationReadiness(projectId?: string, options: { origin?: string } = {}): Promise<IntegrationReadiness[]> {
   const checkedAt = new Date().toISOString();
   const results = new Map<string, IntegrationReadiness>();
 
@@ -118,6 +181,41 @@ export async function getIntegrationReadiness(projectId?: string): Promise<Integ
         scopes: Array.isArray(connection.scopes) ? connection.scopes : undefined,
       });
     }
+  }
+
+  // Decide, per card, whether "Conectar" can work right now and what is missing otherwise.
+  const redirectUri = options.origin ? new URL("/api/integrations/oauth/callback", options.origin).toString() : "";
+  const googleClientId = process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() ?? "";
+  const googleNeeded = INTEGRATIONS.some((item) => {
+    const flow = OAUTH_PROVIDERS[item.id as OAuthProviderId];
+    return item.status !== "soon" && flow?.clientIdEnv === "GOOGLE_OAUTH_CLIENT_ID" && !PLATFORM_CONNECTIONS[item.id];
+  });
+  const googleRedirect = googleNeeded && googleClientId && redirectUri ? await checkGoogleRedirect(googleClientId, redirectUri) : "desconhecido";
+
+  for (const item of INTEGRATIONS) {
+    const current = results.get(item.id);
+    if (!current) continue;
+    const flow = OAUTH_PROVIDERS[item.id as OAuthProviderId];
+    const platformDef = PLATFORM_CONNECTIONS[item.id];
+    const platformPresent = Boolean(platformDef && process.env[platformDef.env]?.trim());
+    const platformVerified = platformPresent ? await verifyPlatformConnection(platformDef!.env) : "nao_verificado";
+    const setup = decideConnectSetup({
+      auth: item.auth,
+      soon: item.status === "soon",
+      flowExists: Boolean(flow),
+      missingKeys: flow ? [flow.clientIdEnv, flow.clientSecretEnv].filter((name) => !process.env[name]?.trim()) : [],
+      platform: platformDef ? { present: platformPresent, verified: platformVerified, usedIn: platformDef.usedIn } : undefined,
+      redirectCheck: flow?.clientIdEnv === "GOOGLE_OAUTH_CLIENT_ID" ? googleRedirect : "desconhecido",
+      redirectUri,
+    });
+    const next: IntegrationReadiness = { ...current, setup };
+    if (setup.kind === "plataforma" && current.status !== "connected") {
+      next.status = setup.verified === "verificado" ? "connected" : setup.verified === "falhou" ? "error" : "configured";
+      next.source = "platform-connector";
+      next.accountName = "Conexão da plataforma";
+      next.reason = setup.verified === "verificado" ? undefined : setup.verified === "falhou" ? "A conexão da plataforma foi recusada pelo provedor; quem criou a conexão precisa reconectá-la." : "A conexão da plataforma existe, mas a verificação não respondeu agora.";
+    }
+    results.set(item.id, next);
   }
 
   return [...results.values()];

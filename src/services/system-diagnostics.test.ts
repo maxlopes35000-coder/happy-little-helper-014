@@ -37,6 +37,12 @@ describe("diagnóstico do sistema", () => {
     }
   });
 
+  it("todo módulo ativo sem abas também tem evidência registrada", () => {
+    for (const m of navigationRegistry) {
+      if (!m.tabs?.length && m.status !== "soon") expect(EVIDENCE[`${m.id}/${m.id}`], `${m.id}/${m.id}`).toBeDefined();
+    }
+  });
+
   it("todo arquivo de teste citado como evidência existe", () => {
     for (const [key, sp] of Object.entries(EVIDENCE)) for (const f of sp.tests) expect(existsSync(f), `${key}: ${f}`).toBe(true);
   });

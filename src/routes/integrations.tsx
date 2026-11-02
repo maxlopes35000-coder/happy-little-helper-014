@@ -7,6 +7,9 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
 import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
+import { Link } from "@tanstack/react-router";
+import { canStartLogin, type ConnectSetup } from "../services/connect-setup";
+import { linkParts } from "../lib/link-parts";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -19,6 +22,7 @@ type ReadinessItem = IntegrationDefinition & {
   connectionId?: string;
   providerAccountId?: string;
   accountName?: string;
+  setup?: ConnectSetup;
 };
 
 type AuditLog = {
@@ -74,7 +78,6 @@ function IntegrationsPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("Entre na sua conta para conectar.");
-      toast.message("Abrindo o login do provedor…");
       const response = await fetch("/api/integrations/readiness?projectId=" + encodeURIComponent(projectId), {
         credentials: "include",
         headers: { Authorization: `Bearer ${token}` },
@@ -433,7 +436,8 @@ function IntegrationsPage() {
 }
 
 function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void> }) {
-  const oauthSupported = integration.auth === "oauth" && integration.status !== "soon";
+  // The button only appears when the server confirmed the login can really start (keys present, flow built, return address accepted).
+  const loginWorks = integration.setup ? canStartLogin(integration.setup) : false;
   return (
     <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -445,9 +449,10 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect 
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-400">{integration.description}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{capability}</span>)}</div>
+      {integration.setup ? <SetupNote setup={integration.setup} /> : null}
       <div className="mt-5 flex flex-wrap gap-2">
-        {oauthSupported && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
-        {oauthSupported && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar via OAuth</button>}
+        {loginWorks && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
+        {loginWorks && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar</button>}
         {integration.connectionId && integration.status === "connected" && <button type="button" onClick={() => void onDisconnect(integration.connectionId!)} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">Desconectar</button>}
         <button type="button" onClick={onToggle} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">{open ? "Ocultar detalhes" : "Ver detalhes"}</button>
       </div>
@@ -460,6 +465,38 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect 
         </div>
       )}
     </article>
+  );
+}
+
+function SetupNote({ setup }: { setup: ConnectSetup }) {
+  const [copied, setCopied] = useState(false);
+  if (setup.kind === "pronto" || setup.kind === "nao_se_aplica") return null;
+  if (setup.kind === "plataforma") {
+    return (
+      <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-500/[.04] p-3 text-xs leading-5 text-slate-300">
+        <p className="font-semibold text-emerald-300">{setup.verified === "verificado" ? "Já ligado pela plataforma" : setup.verified === "falhou" ? "Conexão da plataforma recusada" : "Conexão da plataforma sem resposta agora"}</p>
+        <p className="mt-1">{setup.verified === "falhou" ? "Quem criou a conexão precisa reconectá-la nas conexões da Lovable." : "Não precisa conectar de novo aqui. Já está em uso em:"}</p>
+        {setup.verified !== "falhou" ? <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">{setup.usedIn.map((u) => <li key={u.to}><Link {...linkParts(u.to)} className="text-emerald-200 underline">{u.label}</Link></li>)}</ul> : null}
+      </div>
+    );
+  }
+  const title = setup.kind === "faltam_chaves" ? "Falta configurar antes de conectar" : setup.kind === "endereco_retorno" ? "O Google está recusando o login" : "Conexão por login ainda não existe";
+  return (
+    <div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-500/[.04] p-3 text-xs leading-5 text-slate-300" role="note">
+      <p className="font-semibold text-amber-300">{title}</p>
+      {setup.kind === "faltam_chaves" ? <p className="mt-1">O botão aparece quando estas chaves do aplicativo do provedor forem salvas no servidor: <span className="font-mono text-amber-100">{setup.keys.join(", ")}</span>.</p> : null}
+      {setup.kind === "endereco_retorno" ? (
+        <>
+          <p className="mt-1">No Google Cloud, abra Credenciais → seu cliente OAuth → "URIs de redirecionamento autorizados" e adicione este endereço:</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <code className="break-all rounded border border-white/10 bg-black/40 px-2 py-1 text-[11px] text-amber-100">{setup.redirectUri}</code>
+            <button type="button" onClick={() => { void navigator.clipboard?.writeText(setup.redirectUri).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 2000); }); }} className="rounded border border-amber-400/30 px-2 py-1 text-[11px] text-amber-100">{copied ? "Copiado" : "Copiar"}</button>
+          </div>
+          <p className="mt-1 text-slate-500">Depois de salvar, clique em "Verificar agora". O Google pode levar alguns minutos para aceitar.</p>
+        </>
+      ) : null}
+      {setup.kind === "sem_fluxo" ? <p className="mt-1">Esta plataforma ainda não tem conexão por login construída aqui. Nenhuma conexão é simulada.</p> : null}
+    </div>
   );
 }
 

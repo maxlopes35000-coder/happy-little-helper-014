@@ -31,6 +31,7 @@ export type ModuleItem = {
 export const navigationRegistry: ModuleItem[] = [
   { id: "overview", label: "Visão Geral", group: "Visão Geral", status: "live", to: "/dashboard", description: "Resumo operacional, alertas, recomendações e atividade.", tabs: [
     { id: "resumo", label: "Resumo", to: "/dashboard" },
+    { id: "saude", label: "Saúde da plataforma", to: "/diagnostico" },
     { id: "alertas", label: "Alertas", to: "/alerts" },
     { id: "capacidades", label: "Central de capacidades", to: "/capacidades" },
     { id: "notificacoes", label: "Notificações", to: "/notificacoes" },
@@ -107,7 +108,6 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "organizacao", label: "Organização", to: "/core" },
     { id: "permissoes", label: "Papéis e permissões", to: "/permissoes" },
     { id: "auditoria", label: "Auditoria e fraude", to: "/auditoria" },
-    { id: "diagnostico", label: "Diagnóstico do sistema", to: "/diagnostico" },
   ] },
   { id: "settings", label: "Configurações", group: "Configurações", status: "live", to: "/settings/appearance", description: "Preferências da conta e plataforma.", tabs: [
     { id: "aparencia", label: "Aparência", to: "/settings/appearance" },
