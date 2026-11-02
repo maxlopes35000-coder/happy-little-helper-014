@@ -12,6 +12,7 @@ import {
 } from "@/services/video-timeline";
 import { EditorTimeline } from "./EditorTimeline";
 import { EditorInspector } from "./EditorInspector";
+import { createScene, dataUrlToBlob, generateImage, saveImageAsset, waitScene } from "@/lib/creator-ai-client";
 
 const BUCKET = "creator-media";
 const VOICES = [
@@ -67,6 +68,10 @@ export function VideoEditor({ projectId }: { projectId: string }) {
   const [lang, setLang] = useState("pt");
   const [narration, setNarration] = useState("");
   const [voice, setVoice] = useState("Kore");
+  const [imgPrompt, setImgPrompt] = useState("");
+  const [scenePrompt, setScenePrompt] = useState("");
+  const [sceneSeconds, setSceneSeconds] = useState(5);
+  const [aiPreview, setAiPreview] = useState<{ url: string; final: boolean } | null>(null);
 
   const assetMap = useMemo(() => new Map(assets.map((a) => [a.id, a])), [assets]);
   const total = totalDuration(timeline);
@@ -135,7 +140,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
     (async () => {
       setLoading(true);
       const list = await loadAssets();
-      const { data } = await supabase.from("creator_projects").select("id, name, aspect, timeline, updated_at").eq("project_id", projectId).order("updated_at", { ascending: false }).limit(50);
+      const { data } = await supabase.from("creator_projects").select("id, name, aspect, timeline, updated_at").eq("project_id", projectId).eq("kind", "video").order("updated_at", { ascending: false }).limit(50);
       if (!alive) return;
       const rows = (data ?? []) as ProjectRow[];
       setProjects(rows);
@@ -181,7 +186,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
   // ───── Saving (automatic) ─────
   const save = useCallback(async () => {
     setSaveState("saving");
-    const payload = { project_id: projectId, name: name.trim() || "Vídeo sem título", aspect, format: aspect, timeline: timeline as unknown as Json, status: "draft" };
+    const payload = { project_id: projectId, kind: "video", name: name.trim() || "Vídeo sem título", aspect, format: aspect, timeline: timeline as unknown as Json, status: "draft" };
     if (current) {
       const { error } = await supabase.from("creator_projects").update(payload).eq("id", current);
       if (error) { setSaveState("error"); return; }
@@ -387,6 +392,53 @@ export function VideoEditor({ projectId }: { projectId: string }) {
     }
   };
 
+  // ───── AI: image as a clip ─────
+  const insertClipAtCursor = (asset: EditorAsset) => {
+    const t = tlRef.current;
+    const hit = locate(t, time);
+    const clips = [...t.clips];
+    clips.splice(hit ? hit.index + 1 : clips.length, 0, newClip(uid(), asset));
+    commit({ ...t, clips });
+  };
+  const genImageClip = async () => {
+    if (imgPrompt.trim().length < 3) { toast.error("Descreva a imagem."); return; }
+    setJob({ kind: "narration", label: "Criando a imagem", progress: 0.3 });
+    try {
+      const url = await generateImage({ projectId, prompt: imgPrompt.trim(), aspect }, (u, final) => setAiPreview({ url: u, final }));
+      const asset = await saveImageAsset(projectId, await dataUrlToBlob(url), `IA — ${imgPrompt.trim().slice(0, 40)}`, "ai_image", current);
+      await ensureMedia(asset);
+      setAssets((a) => [asset, ...a]);
+      insertClipAtCursor(asset);
+      setImgPrompt("");
+      toast.success("Imagem criada e colocada na linha do tempo.");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível criar a imagem."); }
+    finally { setJob(null); setAiPreview(null); }
+  };
+
+  // ───── AI: scene (short video clip) ─────
+  const genScene = async () => {
+    if (scenePrompt.trim().length < 3) { toast.error("Descreva a cena."); return; }
+    const sel = timeline.clips.find((c) => c.id === selectedId);
+    const startImage = sel && assetMap.get(sel.assetId)?.kind === "image" ? sel.assetId : null;
+    const ctrl = new AbortController();
+    setJob({ kind: "export", label: startImage ? "Animando a imagem selecionada" : "Criando a cena", progress: 0.02, abort: ctrl });
+    try {
+      const created = await createScene({ projectId, prompt: scenePrompt.trim(), aspect: aspect === "16:9" ? "16:9" : "9:16", seconds: sceneSeconds, imageAssetId: startImage });
+      const stored = await waitScene(projectId, created.id, (p, st) => setJob((j) => (j ? { ...j, progress: Math.max(0.03, p), label: st === "queued" ? "Na fila do gerador" : "Criando a cena (1 a 3 minutos)" } : j)), ctrl.signal);
+      const asset: EditorAsset = { id: stored.id, kind: "video", name: stored.name, path: stored.storage_path, duration: null };
+      await ensureMedia(asset);
+      asset.duration = await mediaDuration(urls.current.get(asset.id)!, "video");
+      if (asset.duration) void supabase.from("creator_assets").update({ metadata: { duration: asset.duration, scene_job: created.id } }).eq("id", asset.id);
+      setAssets((a) => [asset, ...a]);
+      insertClipAtCursor(asset);
+      setScenePrompt("");
+      toast.success("Cena pronta e colocada na linha do tempo.");
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") toast.message("Você parou de acompanhar. Se a cena terminar, ela não entra sozinha na linha do tempo.");
+      else toast.error(e instanceof Error ? e.message : "Não foi possível criar a cena.");
+    } finally { setJob(null); }
+  };
+
   // ───── Export ─────
   const exportVideo = async () => {
     const e = engineRef.current;
@@ -517,7 +569,19 @@ export function VideoEditor({ projectId }: { projectId: string }) {
                 <select aria-label="Voz" value={voice} onChange={(e) => setVoice(e.target.value)} className="mt-1 h-8 w-full rounded-lg border border-white/10 bg-black/40 px-2 text-xs text-white">{VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</select>
                 <button type="button" onClick={() => void narrate()} disabled={busy || narration.trim().length < 3} className="mt-2 w-full rounded-lg bg-red-500 py-2 text-xs font-semibold text-white disabled:opacity-40">Criar narração</button>
               </div>
-              <p className="text-[10px] text-slate-500">Gerar imagens e cenas e tirar o fundo de fotos chegam na próxima etapa (editor de imagens).</p>
+              <div className="rounded-xl border border-white/10 p-3">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-white"><Sparkles size={14} className="text-red-300" />Criar imagem</p>
+                <p className="mt-1 text-[11px] text-slate-500">Entra como um corte de 3 s no ponto do cursor. Gasta créditos de IA.</p>
+                <textarea aria-label="Descrição da imagem" value={imgPrompt} onChange={(e) => setImgPrompt(e.target.value.slice(0, 2000))} rows={3} placeholder="Ex.: mesa de café da manhã com bolo de cenoura, luz suave" className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-2 text-xs text-white" />
+                <button type="button" onClick={() => void genImageClip()} disabled={busy || imgPrompt.trim().length < 3} className="mt-1 w-full rounded-lg bg-red-500 py-2 text-xs font-semibold text-white disabled:opacity-40">Criar imagem</button>
+              </div>
+              <div className="rounded-xl border border-white/10 p-3">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-white"><Film size={14} className="text-red-300" />Cena em vídeo com IA</p>
+                <p className="mt-1 text-[11px] text-slate-500">Cria um trecho de vídeo com som (720p, {aspect === "16:9" ? "16:9" : "vertical"}). Se uma imagem estiver selecionada na linha do tempo, ela vira o começo da cena. Leva 1 a 3 minutos e gasta mais créditos.</p>
+                <textarea aria-label="Descrição da cena" value={scenePrompt} onChange={(e) => setScenePrompt(e.target.value.slice(0, 2000))} rows={3} placeholder="Ex.: câmera se aproxima devagar de um bolo sendo cortado, vapor subindo, música acústica suave" className="mt-2 w-full rounded-lg border border-white/10 bg-black/40 p-2 text-xs text-white" />
+                <label className="mt-1 block text-[11px] text-slate-400">Duração: {sceneSeconds} s<input type="range" min={3} max={10} value={sceneSeconds} onChange={(e) => setSceneSeconds(Number(e.target.value))} className="mt-1 w-full accent-red-500" /></label>
+                <button type="button" onClick={() => void genScene()} disabled={busy || scenePrompt.trim().length < 3} className="mt-1 w-full rounded-lg bg-red-500 py-2 text-xs font-semibold text-white disabled:opacity-40">Criar cena</button>
+              </div>
             </div>
           ) : null}
         </aside>
@@ -527,6 +591,7 @@ export function VideoEditor({ projectId }: { projectId: string }) {
           <div className="grid place-items-center rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_center,rgba(255,0,51,.06),transparent_60%)] p-3">
             <div className="relative overflow-hidden rounded-xl bg-black shadow-[0_0_60px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${w} / ${h}`, height: aspect === "16:9" ? "auto" : "min(62vh, 640px)", width: aspect === "16:9" ? "100%" : "auto" }}>
               <canvas ref={canvasRef} className="h-full w-full" aria-label="Prévia do vídeo" />
+              {aiPreview ? <img src={aiPreview.url} alt="Prévia da IA" className={`absolute inset-0 h-full w-full object-cover ${aiPreview.final ? "" : "blur-lg"}`} /> : null}
               {loading ? <div className="absolute inset-0 grid place-items-center text-xs text-slate-400"><Loader2 className="animate-spin" /></div> : null}
               {!loading && total <= 0 ? <div className="absolute inset-0 grid place-items-center p-6 text-center text-xs text-slate-400"><div><Film className="mx-auto mb-2" />Envie um vídeo ou foto para começar.</div></div> : null}
             </div>
