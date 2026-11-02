@@ -9,6 +9,7 @@ import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { Link } from "@tanstack/react-router";
 import { canStartLogin, type ConnectSetup } from "../services/connect-setup";
+import { linkParts } from "../components/diagnostics/PlatformHealthPanel";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -475,7 +476,7 @@ function SetupNote({ setup }: { setup: ConnectSetup }) {
       <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-500/[.04] p-3 text-xs leading-5 text-slate-300">
         <p className="font-semibold text-emerald-300">{setup.verified === "verificado" ? "Já ligado pela plataforma" : setup.verified === "falhou" ? "Conexão da plataforma recusada" : "Conexão da plataforma sem resposta agora"}</p>
         <p className="mt-1">{setup.verified === "falhou" ? "Quem criou a conexão precisa reconectá-la nas conexões da Lovable." : "Não precisa conectar de novo aqui. Já está em uso em:"}</p>
-        {setup.verified !== "falhou" ? <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">{setup.usedIn.map((u) => <li key={u.to}><Link to={u.to as never} className="text-emerald-200 underline">{u.label}</Link></li>)}</ul> : null}
+        {setup.verified !== "falhou" ? <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">{setup.usedIn.map((u) => <li key={u.to}><Link {...linkParts(u.to)} className="text-emerald-200 underline">{u.label}</Link></li>)}</ul> : null}
       </div>
     );
   }

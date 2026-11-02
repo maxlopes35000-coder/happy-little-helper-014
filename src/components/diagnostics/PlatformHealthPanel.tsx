@@ -15,6 +15,13 @@ const STATUS_TONE: Record<HealthStatus, string> = {
 };
 const STATUS_ICON: Record<HealthStatus, typeof XCircle> = { falha: XCircle, nao_verificado: HelpCircle, atencao: AlertTriangle, ok: CheckCircle2 };
 
+/** Splits "/radar?aba=fontes" into a typed-router target. */
+export function linkParts(href: string): { to: never; search?: never } {
+  const [path, query] = href.split("?");
+  if (!query) return { to: path as never };
+  return { to: path as never, search: Object.fromEntries(new URLSearchParams(query)) as never };
+}
+
 function useIntegrationReadiness(projectId?: string) {
   return useQuery({
     queryKey: ["platform-health", "integrations", projectId],
@@ -93,7 +100,7 @@ export function PlatformHealthPanel({ projectId, hasProject, screensNotVerified 
                 <p className="text-sm text-white">{c.title}</p>
                 <p className="text-xs leading-5 text-slate-400">{c.detail}</p>
               </div>
-              {c.href ? <Link to={c.href as never} className="w-fit rounded-lg border border-red-400/30 px-3 py-1.5 text-xs text-red-100 hover:bg-red-500/10">{c.fix ?? "Abrir"}</Link> : c.fix ? <span className="text-xs text-slate-500">{c.fix}</span> : null}
+              {c.href ? <Link {...linkParts(c.href)} className="w-fit rounded-lg border border-red-400/30 px-3 py-1.5 text-xs text-red-100 hover:bg-red-500/10">{c.fix ?? "Abrir"}</Link> : c.fix ? <span className="text-xs text-slate-500">{c.fix}</span> : null}
             </li>
           );
         })}
