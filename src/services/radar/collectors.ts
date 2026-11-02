@@ -303,7 +303,7 @@ export const GOOGLE_ADS_GATEWAY = "https://connector-gateway.lovable.dev/google_
 export const GOOGLE_ADS_API_VERSION = "v25";
 
 /** Language per country (Google Ads languageConstants) and the product-category seeds used in that language. */
-const GADS_LANG = {
+export const GADS_LANG = {
   pt: { id: 1014, seeds: ["air fryer", "fone bluetooth", "smartwatch", "skincare", "suplemento", "curso online", "tênis", "aspirador robô"] },
   es: { id: 1003, seeds: ["freidora de aire", "audífonos bluetooth", "smartwatch", "skincare", "suplementos", "curso online", "zapatillas", "aspiradora robot"] },
   en: { id: 1000, seeds: ["air fryer", "bluetooth headphones", "smartwatch", "skincare", "supplements", "online course", "sneakers", "robot vacuum"] },
@@ -312,13 +312,15 @@ const GADS_LANG = {
   it: { id: 1004, seeds: ["friggitrice ad aria", "cuffie bluetooth", "smartwatch", "skincare", "integratori", "corso online", "sneakers", "robot aspirapolvere"] },
   ja: { id: 1005, seeds: ["ノンフライヤー", "ワイヤレスイヤホン", "スマートウォッチ", "スキンケア", "サプリメント", "オンライン講座", "スニーカー", "ロボット掃除機"] },
 } as const;
-type GadsLang = keyof typeof GADS_LANG;
+export type GadsLang = keyof typeof GADS_LANG;
 
 export const GOOGLE_ADS_COUNTRY_LANG: Record<string, GadsLang> = {
   BR: "pt", PT: "pt", AO: "pt", MZ: "pt",
   MX: "es", ES: "es", AR: "es", CO: "es", CL: "es", PE: "es",
+  UY: "es", EC: "es", BO: "es", PY: "es", GT: "es", CR: "es", DO: "es", PA: "es",
   US: "en", GB: "en", CA: "en", AU: "en", IN: "en", ZA: "en",
-  FR: "fr", DE: "de", IT: "it", JP: "ja",
+  NZ: "en", IE: "en", SG: "en", PH: "en", NG: "en", KE: "en", MY: "en",
+  FR: "fr", BE: "fr", DE: "de", AT: "de", CH: "de", IT: "it", JP: "ja",
 };
 
 /** Google Ads country criterion id = 2000 + ISO 3166-1 numeric (e.g. BR 076 → 2076). */
@@ -385,7 +387,7 @@ export function parseKeywordIdeas(json: unknown, country: string, collectedAt: s
   });
 }
 
-function googleAdsHeaders(ctx: CollectorContext): Record<string, string> | null {
+export function googleAdsHeaders(ctx: Pick<CollectorContext, "env">): Record<string, string> | null {
   const lovable = ctx.env("LOVABLE_API_KEY");
   const conn = ctx.env("GOOGLE_ADS_API_KEY");
   if (!lovable || !conn) return null;
@@ -393,7 +395,7 @@ function googleAdsHeaders(ctx: CollectorContext): Record<string, string> | null 
 }
 
 /** Account used for planning: GOOGLE_ADS_CUSTOMER_ID when saved, otherwise the first account the connection can reach. */
-async function googleAdsAccount(ctx: CollectorContext, headers: Record<string, string>): Promise<{ id: string; currency: string | null } | null> {
+export async function googleAdsAccount(ctx: Pick<CollectorContext, "env" | "fetchJson">, headers: Record<string, string>): Promise<{ id: string; currency: string | null } | null> {
   let id = ctx.env("GOOGLE_ADS_CUSTOMER_ID")?.replace(/-/g, "") ?? null;
   if (!id) {
     const list = (await ctx.fetchJson(`${GOOGLE_ADS_GATEWAY}/${GOOGLE_ADS_API_VERSION}/customers:listAccessibleCustomers`, { headers })) as { resourceNames?: string[] } | null;
