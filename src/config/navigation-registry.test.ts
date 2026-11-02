@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { navigationRegistry, tabHref, tabStatus, moduleHref } from "./navigation-registry";
 
 // Routes whose data tables do not exist yet (CRM, API keys, audit/fraud, experiments, support).
-const BLOCKED_ROUTES = ["/crm", "/funnels", "/experiments", "/api-keys", "/help", "/automation"];
+const BLOCKED_ROUTES = ["/experiments", "/api-keys", "/help", "/automation"];
 
 describe("registro de módulos", () => {
   it("cada aba ativa de um espaço abre uma tela diferente (sem abas falsas repetidas)", () => {

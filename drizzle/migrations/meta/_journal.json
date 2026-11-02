@@ -225,6 +225,13 @@
       "when": 1793590400438,
       "tag": "0031_notification_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1793591674978,
+      "tag": "0032_crm_contacts_and_interactions",
+      "breakpoints": true
     }
   ]
 }
