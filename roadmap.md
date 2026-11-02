@@ -37,9 +37,9 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] CRM / Clientes + Funil por etapas (D1) — 02/11/2026
 - [ ] Automações com aprovação humana
 - [ ] Aba Assinaturas
-- [ ] Chaves de API + webhooks de saída
-- [ ] Convites e papéis
-- [ ] Auditoria geral e alertas de fraude (código atual aponta para tabelas inexistentes)
+- [x] Chaves de API (02/11) — webhooks de saída ainda faltam
+- [x] Convites e papéis (02/11)
+- [x] Auditoria geral e alertas de fraude (02/11)
 - [ ] Distribution Radar (canais, custo detectado, resumo diário)
 - [ ] Telas ilustrativas: Orçamento e teto, Demanda/Palavras-chave; Criar campanha
 - [ ] País do comprador no checkout; relatório financeiro para contador; exportação de dados
