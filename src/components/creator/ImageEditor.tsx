@@ -17,7 +17,7 @@ const COLORS = ["#FFFFFF", "#000000", "#0D0E12", "#FF0033", "#FFE14D", "#3DDC97"
 type ProjectRow = { id: string; name: string; aspect: string; timeline: Json };
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 
-export function ImageEditor({ projectId }: { projectId: string }) {
+export function ImageEditor({ projectId, initialProjectId }: { projectId: string; initialProjectId?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -97,10 +97,10 @@ export function ImageEditor({ projectId }: { projectId: string }) {
     for (const a of list.slice(0, 24)) void ensureImage(a);
     const { data: rows } = await supabase.from("creator_projects").select("id, name, aspect, timeline").eq("project_id", projectId).eq("kind", "image").order("updated_at", { ascending: false }).limit(50);
     setProjects((rows ?? []) as ProjectRow[]);
-    const first = rows?.[0];
+    const first = rows?.find((r) => r.id === initialProjectId) ?? rows?.[0];
     if (first) await open(first as ProjectRow, list);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId, ensureImage]);
+  }, [projectId, initialProjectId, ensureImage]);
   useEffect(() => { void loadAll(); }, [loadAll]);
 
   const open = async (row: ProjectRow, list = assets) => {

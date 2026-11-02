@@ -383,14 +383,14 @@ const DEFS: CapabilityDef[] = [
     objective: "Produzir criativos sem ferramenta paga.",
     inputs: ["Imagem", "Texto"], output: "Criativo exportado.",
     dataSources: ["Arquivos do seu aparelho"], permission: "editar_projeto",
-    acceptance: ["Exporta o arquivo editado"], limitations: ["Os projetos ainda não são salvos na sua conta."],
+    acceptance: ["Exporta o arquivo editado"], limitations: ["Exportação acontece no navegador (Chrome/Edge no computador recomendados)."],
     nextAction: { label: "Abrir editor", href: "/creator" },
     intents: ["criativo", "editar imagem", "arte", "banner", "editor"] },
-  { id: "conteudo.cofre", name: "Cofre de mídia", domain: "conteudo", declared: "planejado",
+  { id: "conteudo.cofre", name: "Cofre de mídia", domain: "conteudo", screen: "creator/biblioteca", href: "/creator?aba=biblioteca",
     description: "Fotos e vídeos para anunciar, organizados por produto, com direitos de uso.",
     objective: "Achar e reaproveitar materiais próprios.", inputs: ["Arquivos"], output: "Biblioteca organizada.",
     dataSources: ["Armazenamento de arquivos"], permission: "editar_projeto",
-    acceptance: ["Registra direito de uso"], limitations: ["Ainda não existe (bloco B9)."], nextAction: { label: "Abrir editor", href: "/creator" },
+    acceptance: ["Registra direito de uso"], limitations: ["O direito de uso é declarado por você; o app não confere licenças."], nextAction: { label: "Abrir cofre", href: "/creator?aba=biblioteca" },
     intents: ["guardar fotos", "vídeos", "arquivos", "mídia"] },
 
   // ── Dados e métricas
