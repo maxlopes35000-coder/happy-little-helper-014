@@ -9,6 +9,8 @@ import { missingCredentials, type RadarSource } from "@/services/radar/sources";
 const TIMEOUT_MS = 12_000;
 const RETRY_DELAYS_MS = [600, 1800];
 const CHUNK = 500;
+/** Max tasks per manual run for slow sources (the rest continues on the next scheduled ticks). */
+const MANUAL_STEP: Record<string, number> = { google_ads_planejador: 4 };
 
 export const realFetchJson: FetchJson = async (url, init) => {
   const u = new URL(url);
@@ -84,7 +86,8 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const { data: countries, error: cErr } = await db.from("radar_countries").select("iso2");
     if (cErr) throw cErr;
     const cursor = (source as unknown as { cursor?: number }).cursor ?? 0;
-    const step = opts.trigger === "manual" ? FULL_RUN : { offset: cursor, size: STEP_SIZE[slug] ?? 4 };
+    // Slow sources (several seconds per call) never run the whole cycle in one request, not even when started by hand.
+    const step = opts.trigger === "manual" && !MANUAL_STEP[slug] ? FULL_RUN : { offset: cursor, size: opts.trigger === "manual" ? MANUAL_STEP[slug]! : STEP_SIZE[slug] ?? 4 };
     const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n] }, quotaLeft, step);
     const cycleDone = output.nextOffset == null;
 

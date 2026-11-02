@@ -1993,3 +1993,10 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Causa: a atualização de segurança C13 nunca chegou ao banco; `/api/v1/security/sessions` respondia 500 ("ninja_list_user_sessions" inexistente) e o painel Ninja Shield quebrava ao ler a resposta.
 - Correção: migration aplica `ninja_security_audit`, `ninja_fraud_alerts` (só leitura para quem acessa o projeto) e as funções de sessão (apenas servidor). O gatilho antigo de fraude em pedidos NÃO foi reaplicado (antifraude atual fica no módulo de auditoria). Painel agora mostra "NÃO VERIFICADO" em vez de quebrar quando a leitura falha.
 - Verificado: conta temporária (apagada depois) concluiu a configuração inicial e abriu 48 telas logadas sem nenhuma resposta 5xx nem erro de tela.
+
+## 02/11/2026 — Google Ads: pesquisa de demanda, previsão do Google e Radar em 38 países
+- /demand-finder (Radar → Demanda e SEO → Palavras-chave) virou pesquisa real: até 10 palavras por país (38 países), buscas por mês, tendência, concorrência, faixa de lance na moeda da conta, gráfico de 12 meses e até 30 ideias relacionadas do Google. Selo OBSERVADO · GOOGLE ADS. Só leitura, nada gravado.
+- /criar-campanha: rascunhos do Google ganharam "Ver previsão do Google" (próximos 30 dias: cliques, gasto, custo por clique) via GenerateKeywordForecastMetrics. Selo PREVISÃO DO GOOGLE; não é guardada, nenhuma campanha é criada e nada é gasto.
+- Radar: Planejador ampliado de 20 para 38 países; coleta em passos de 1 país (agendada) / 4 países (manual) porque cada consulta do Google leva 3–7 s.
+- Verificado com conta temporária (apagada): pesquisa "air fryer" + "fone bluetooth" no Brasil = 1.220.000 e 90.500 buscas/mês, 30 ideias; previsão do Google para R$ 30/dia = 479 cliques, R$ 900,00, R$ 1,88 por clique; nenhuma resposta 5xx. Testes: keyword-research (7) + google-ads-planner (5).
+- Não disponível pela conexão Google Ads: Search Console e Merchant Center (outras conexões); dados de desempenho de campanhas só quando existirem campanhas na conta.
