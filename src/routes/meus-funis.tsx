@@ -111,13 +111,13 @@ function FunnelView({ projectId, funnel, onEdit }: { projectId: string; funnel: 
       {result ? (
         <>
           {!result.measured ? (
-            <p className="mt-4 rounded-lg border border-dashed border-white/10 p-4 text-sm text-slate-400">Não medida: ninguém fez a primeira etapa ("{funnel.steps[0].label}") neste período. O funil enche quando o código de rastreamento estiver no seu site. <Link to="/track" className="text-red-300 underline">Ver rastreamento</Link></p>
+            <p className="mt-4 rounded-lg border border-dashed border-white/10 p-4 text-sm text-slate-400">Não medida: ninguém fez a primeira etapa ("{funnel.steps[0]?.label ?? ""}") neste período. O funil enche quando o código de rastreamento estiver no seu site. <Link to="/track" className="text-red-300 underline">Ver rastreamento</Link></p>
           ) : null}
           <ol className="mt-4 space-y-2">
             {result.steps.map((s, i) => (
               <li key={i} className={`rounded-xl border p-3 ${drop === i ? "border-orange-400/40" : "border-white/8"}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-sm text-white"><span className="mr-2 font-mono text-xs text-slate-500">{i + 1}</span>{s.label} <span className="text-[10px] text-slate-500">({funnel.steps[i].event_name}{funnel.steps[i].url_contains ? ` · endereço contém "${funnel.steps[i].url_contains}"` : ""})</span></p>
+                  <p className="text-sm text-white"><span className="mr-2 font-mono text-xs text-slate-500">{i + 1}</span>{s.label} <span className="text-[10px] text-slate-500">({funnel.steps[i]?.event_name}{funnel.steps[i]?.url_contains ? ` · endereço contém "${funnel.steps[i]?.url_contains}"` : ""})</span></p>
                   <p className="font-mono text-lg text-white">{result.measured ? s.people.toLocaleString("pt-BR") : "—"}</p>
                 </div>
                 <div className="mt-2 h-2 rounded-full bg-white/5" aria-hidden><div className="h-2 rounded-full bg-red-500/70" style={{ width: result.measured ? `${(s.people / max) * 100}%` : "0%" }} /></div>
@@ -140,7 +140,7 @@ function FunnelEditor({ projectId, initial, seen, onDone }: { projectId: string;
   const [error, setError] = useState<string | null>(null);
   const options = [...new Set([...seen, ...SUGGESTED_EVENTS])];
   const setStep = (i: number, patch: Partial<FunnelStepDef>) => setSteps(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
-  const move = (i: number, d: -1 | 1) => { const n = [...steps]; [n[i], n[i + d]] = [n[i + d], n[i]]; setSteps(n); };
+  const move = (i: number, d: -1 | 1) => { const a = steps[i], b = steps[i + d]; if (!a || !b) return; const n = [...steps]; n[i] = b; n[i + d] = a; setSteps(n); };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,7 +148,7 @@ function FunnelEditor({ projectId, initial, seen, onDone }: { projectId: string;
     const msg = validateSteps(name, norm, windowDays);
     setError(msg);
     if (msg) return;
-    save.mutate({ id: initial?.id, name: name.trim(), window_days: windowDays, steps: norm }, {
+    save.mutate({ ...(initial ? { id: initial.id } : {}), name: name.trim(), window_days: windowDays, steps: norm }, {
       onSuccess: () => { toast.success("Funil salvo."); onDone(initial?.id); },
       onError: (er) => toast.error(dbErrorMessage(er)),
     });
