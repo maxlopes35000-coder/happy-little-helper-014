@@ -9,6 +9,8 @@ import { useCurrentProject } from "../lib/ninja-data";
 import { formatDateTimeLocalized } from "@/i18n/runtime";
 import { friendlyDbError, useDeleteDraft, useDrafts, useSaveDraft, useWizardRefs, type DraftRow } from "../lib/sites-campaigns-data";
 import { forecastCampaignDraft } from "../lib/sites-campaigns.functions";
+import { forecastDraftWithGoogle } from "../lib/google-ads.functions";
+import type { GoogleForecast } from "../services/keyword-research";
 import { CHANNEL_LABEL, OBJECTIVE_LABEL, STEPS, dailyCap, parseMoneyToCents, readiness, splitCountries, splitLines, validateStep, type DraftForm, type Objective, type StepId, type WizardChannel } from "../services/campaign-wizard";
 import type { PrequalResult } from "../services/campaign-prequalification";
 
@@ -104,6 +106,8 @@ function Wizard({ projectId, draft, onClose }: { projectId: string; draft: Draft
   const [step, setStep] = useState<StepId | "revisao">("canal");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [forecasting, setForecasting] = useState(false);
+  const [gForecast, setGForecast] = useState<{ forecast: GoogleForecast; skipped: string[]; keywords: number; at: string } | null>(null);
+  const [gLoading, setGLoading] = useState(false);
   const cap = dailyCap(refs.data?.guardrails ?? []);
   const set = <K extends keyof DraftForm>(k: K, v: DraftForm[K]) => setForm((f) => ({ ...f, [k]: v }));
   const dirty = !current || JSON.stringify(toForm(current)) !== JSON.stringify(form);
@@ -143,6 +147,20 @@ function Wizard({ projectId, draft, onClose }: { projectId: string; draft: Draft
     } catch { toast.error("Não foi possível calcular agora."); }
     finally { setForecasting(false); }
   };
+
+  const googleForecast = async () => {
+    const saved = dirty ? await persist() : current;
+    if (!saved) return;
+    setGLoading(true);
+    try {
+      const r = await forecastDraftWithGoogle({ data: { draftId: saved.id } });
+      if (r.status !== "ok") { setGForecast(null); toast.error(r.message); return; }
+      setGForecast({ forecast: r.forecast, skipped: r.skippedCountries, keywords: r.keywords, at: new Date().toISOString() });
+    } catch { toast.error("Não foi possível falar com o Google agora."); }
+    finally { setGLoading(false); }
+  };
+  useEffect(() => { if (dirty) setGForecast(null); }, [dirty]);
+  const money = (v: number | null, c: string) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + c;
 
   const err = (k: string) => errors[k] ? <span role="alert" className="mt-1 block text-xs text-red-300">{errors[k]}</span> : null;
 
@@ -215,6 +233,25 @@ function Wizard({ projectId, draft, onClose }: { projectId: string; draft: Draft
               </div>
             ) : <p className="mt-2 text-xs text-slate-500">{current?.prequal && dirty ? "Você alterou a campanha; a previsão anterior não vale mais." : "Ainda sem previsão para este conteúdo."}</p>}
           </div>
+
+          {form.channel === "google" ? (
+            <div className="rounded-lg border border-white/10 bg-black/30 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-white"><Gauge size={15} />Previsão do Google (próximos 30 dias)</h3>
+                <button type="button" onClick={googleForecast} disabled={gLoading} className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white hover:border-red-400/50 disabled:opacity-50">{gLoading ? "Consultando o Google…" : gForecast ? "Consultar de novo" : "Ver previsão do Google"}</button>
+              </div>
+              {gForecast ? (
+                <div className="mt-3 space-y-2">
+                  <dl className="grid gap-3 sm:grid-cols-3">
+                    <div><dt className="text-xs text-slate-500">Cliques previstos</dt><dd className="text-2xl font-bold text-white">{gForecast.forecast.clicks?.toLocaleString("pt-BR") ?? "—"}</dd></div>
+                    <div><dt className="text-xs text-slate-500">Gasto previsto</dt><dd className="text-2xl font-bold text-white">{money(gForecast.forecast.cost, gForecast.forecast.currency)}</dd></div>
+                    <div><dt className="text-xs text-slate-500">Custo médio por clique</dt><dd className="text-2xl font-bold text-white">{money(gForecast.forecast.averageCpc, gForecast.forecast.currency)}</dd></div>
+                  </dl>
+                  <p className="text-[11px] text-slate-500">PREVISÃO DO GOOGLE · Planejador do Google Ads, {gForecast.keywords} palavra(s) em correspondência ampla, lance automático para máximo de cliques dentro do orçamento diário. É estimativa do Google, não resultado; nenhuma campanha foi criada e nada foi gasto.{gForecast.skipped.length ? ` Países ignorados (sigla desconhecida): ${gForecast.skipped.join(", ")}.` : ""}</p>
+                </div>
+              ) : <p className="mt-2 text-xs text-slate-500">Mostra quantos cliques e quanto gasto o Google prevê para estas palavras, países e orçamento.</p>}
+            </div>
+          ) : null}
 
           <div className="rounded-lg border border-white/10 p-4 text-sm">
             {ready.ready ? <p className="inline-flex items-center gap-2 text-emerald-300"><CheckCircle2 size={15} />Rascunho completo.</p> : <p className="text-orange-300">Falta: {ready.missing.join(", ")}.</p>}
