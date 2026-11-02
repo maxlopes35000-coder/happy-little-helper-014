@@ -47,3 +47,12 @@ export function mapUpdatePasswordError(message: string): string {
   if (m.includes("session") || m.includes("jwt") || m.includes("expired")) return INVALID_RECOVERY_LINK;
   return "Não foi possível atualizar sua senha. Tente novamente.";
 }
+
+/** Troca de senha com a sessão aberta: exige a senha atual e uma nova diferente dela. */
+export function validatePasswordChange(current: string, password: string, confirmation: string): string | null {
+  if (!current) return "Informe a senha atual.";
+  const base = validateNewPassword(password, confirmation);
+  if (base) return base;
+  if (password === current) return "A nova senha precisa ser diferente da senha atual.";
+  return null;
+}

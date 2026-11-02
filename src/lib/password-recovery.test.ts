@@ -41,3 +41,16 @@ describe("sessão de recovery", () => {
     expect(mapUpdatePasswordError("JWT expired")).toBe(INVALID_RECOVERY_LINK);
   });
 });
+
+import { validatePasswordChange } from "./password-recovery";
+describe("validatePasswordChange", () => {
+  it("requires the current password", () => { expect(validatePasswordChange("", "novasenha1", "novasenha1")).toMatch(/atual/); });
+  it("requires at least 8 characters and matching confirmation", () => {
+    expect(validatePasswordChange("velha123", "curta", "curta")).toMatch(/8/);
+    expect(validatePasswordChange("velha123", "novasenha1", "outra1234")).toMatch(/coincidem/);
+  });
+  it("new password must differ from the current one", () => {
+    expect(validatePasswordChange("mesma1234", "mesma1234", "mesma1234")).toMatch(/diferente/);
+    expect(validatePasswordChange("velha123", "novasenha1", "novasenha1")).toBeNull();
+  });
+});
