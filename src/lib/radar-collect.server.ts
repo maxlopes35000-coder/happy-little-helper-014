@@ -18,9 +18,9 @@ export const realFetchJson: FetchJson = async (url, init) => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body ?? null, headers: { Accept: "application/json", ...(init?.headers ?? {}) }, signal: controller.signal });
+      const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body ?? null, headers: { Accept: "application/json", "User-Agent": "NinjaPromaxRadar/1.0", ...(init?.headers ?? {}) }, signal: controller.signal });
       if (res.status === 204 || res.status === 404) return null;
-      if (res.ok) return await res.json();
+      if (res.ok) return init?.as === "text" ? await res.text() : await res.json();
       let reason: string | null = null;
       try { const body = (await res.json()) as { error?: { errors?: Array<{ reason?: string }> } }; reason = body?.error?.errors?.[0]?.reason ?? null; } catch { /* body not JSON */ }
       const err = new RadarFetchError(`HTTP ${res.status} em ${where}${reason ? ` (${reason})` : ""}`, res.status, reason);
