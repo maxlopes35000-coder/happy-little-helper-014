@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { navigationRegistry, tabHref, tabStatus, moduleHref } from "./navigation-registry";
 
-// Routes whose data tables do not exist yet (CRM, API keys, audit/fraud, experiments, support).
-const BLOCKED_ROUTES = ["/experiments", "/automation"];
+// Routes whose data tables do not exist yet. Automations, experiments and custom funnels got their
+// tables on 02/11/2026 and left this list.
+const BLOCKED_ROUTES: string[] = [];
+
+describe("automação liberada com tabelas reais", () => {
+  it("Automações, Funis e Experimentos abrem telas próprias; Fila e CRM continuam Em breve", () => {
+    const m = navigationRegistry.find((x) => x.id === "automation")!;
+    const tab = (id: string) => m.tabs!.find((t) => t.id === id)!;
+    expect(tabHref(m, tab("automacoes"))).toBe("/automation");
+    expect(tabHref(m, tab("funil"))).toBe("/meus-funis");
+    expect(tabHref(m, tab("experimentos"))).toBe("/experiments");
+    expect(tabStatus(m, tab("fila"))).toBe("soon");
+    expect(tabStatus(m, tab("crm"))).toBe("soon");
+  });
+});
 
 describe("registro de módulos", () => {
   it("cada aba ativa de um espaço abre uma tela diferente (sem abas falsas repetidas)", () => {
