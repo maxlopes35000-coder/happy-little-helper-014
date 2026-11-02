@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { withSessionRetry } from "@/lib/session-retry";
 import { GLOBE_CACHE_MS } from "@/lib/global-intelligence-data";
 import type { CountryRef, GlobeViewRow, RadarOffer, Trend } from "@/services/radar/globe-points";
 import type { RadarSource } from "@/services/radar/sources";
@@ -27,22 +28,22 @@ export const radarKeys = {
 export function useRadarSources(enabled = true) {
   return useQuery({
     queryKey: radarKeys.sources, enabled, staleTime: 60_000,
-    queryFn: async (): Promise<RadarSource[]> => {
+    queryFn: withSessionRetry(async (): Promise<RadarSource[]> => {
       const { data, error } = await supabase.from("radar_sources").select("*").order("sort_order");
       if (error) throw error;
       return (data ?? []) as unknown as RadarSource[];
-    },
+    }),
   });
 }
 
 export function useRadarCountries(enabled = true) {
   return useQuery({
     queryKey: radarKeys.countries, enabled, staleTime: 24 * 3_600_000, gcTime: 24 * 3_600_000,
-    queryFn: async (): Promise<CountryRef[]> => {
+    queryFn: withSessionRetry(async (): Promise<CountryRef[]> => {
       const { data, error } = await supabase.from("radar_countries").select("iso2,name_pt,lat,lng,languages,continent").order("name_pt");
       if (error) throw error;
       return (data ?? []).map((c) => ({ ...c, iso2: c.iso2.trim() }));
-    },
+    }),
   });
 }
 
@@ -50,7 +51,7 @@ export function useRadarCountries(enabled = true) {
 export function useRadarGlobeRows(enabled = true) {
   return useQuery({
     queryKey: radarKeys.globe, enabled, staleTime: GLOBE_CACHE_MS, refetchOnWindowFocus: false,
-    queryFn: async (): Promise<GlobeViewRow[]> => {
+    queryFn: withSessionRetry(async (): Promise<GlobeViewRow[]> => {
       const { data, error } = await supabase.from("radar_globe_points").select("*");
       if (error) throw error;
       return (data ?? []).filter((r) => r.iso2 && r.layer).map((r) => ({
@@ -58,7 +59,7 @@ export function useRadarGlobeRows(enabled = true) {
         signals: Number(r.signals ?? 0), last_collected_at: r.last_collected_at, sources: r.sources ?? [], cadence_minutes: r.cadence_minutes,
         trend_up: Number(r.trend_up ?? 0), trend_stable: Number(r.trend_stable ?? 0), trend_down: Number(r.trend_down ?? 0), next_date: r.next_date,
       }));
-    },
+    }),
   });
 }
 
@@ -67,18 +68,18 @@ export type RadarCollection = { id: string; source_id: string; started_at: strin
 export function useRadarCollections(enabled = true) {
   return useQuery({
     queryKey: radarKeys.collections, enabled, staleTime: 15_000, refetchInterval: 30_000,
-    queryFn: async (): Promise<RadarCollection[]> => {
+    queryFn: withSessionRetry(async (): Promise<RadarCollection[]> => {
       const { data, error } = await supabase.from("radar_collections").select("id,source_id,started_at,finished_at,status,rows_written,quota_used,error,trigger").order("started_at", { ascending: false }).limit(60);
       if (error) throw error;
       return (data ?? []) as RadarCollection[];
-    },
+    }),
   });
 }
 
 export function useRadarCounters(enabled = true) {
   return useQuery({
     queryKey: radarKeys.counters, enabled, staleTime: 60_000, refetchInterval: 120_000,
-    queryFn: async () => {
+    queryFn: withSessionRetry(async () => {
       const since = new Date(Date.now() - 86_400_000).toISOString();
       const [s, d] = await Promise.all([
         supabase.from("radar_signals").select("id", { count: "exact", head: true }).gte("collected_at", since),
@@ -87,7 +88,7 @@ export function useRadarCounters(enabled = true) {
       if (s.error) throw s.error;
       if (d.error) throw d.error;
       return { signals24h: (s.count ?? 0) + (d.count ?? 0) };
-    },
+    }),
   });
 }
 
@@ -96,7 +97,7 @@ type ScoreRow = { opportunity_score: number; trend: string; missing_criteria: st
 export function useRadarOffers(projectId?: string) {
   return useQuery({
     queryKey: radarKeys.offers(projectId), enabled: Boolean(projectId), staleTime: GLOBE_CACHE_MS,
-    queryFn: async (): Promise<RadarOffer[]> => {
+    queryFn: withSessionRetry(async (): Promise<RadarOffer[]> => {
       const { data, error } = await supabase.from("market_radar_offers")
         .select("id,offer_name,country_code,offer_type,trend,last_seen_at,first_seen_at,trend_basis,category,entry_mode,source,source_url,saved_product_id,opportunity_scores(opportunity_score,trend,missing_criteria)")
         .eq("project_id", projectId!).order("last_seen_at", { ascending: false }).limit(500);
@@ -114,7 +115,7 @@ export function useRadarOffers(projectId?: string) {
           sourceUrl: row.source_url, savedProductId: row.saved_product_id,
         };
       });
-    },
+    }),
   });
 }
 
@@ -124,7 +125,7 @@ export type CountryDate = { id: string; date: string; name: string; local_name: 
 export function useRadarCountryDetail(iso2: string | null) {
   return useQuery({
     queryKey: radarKeys.country(iso2), enabled: Boolean(iso2), staleTime: 5 * 60_000,
-    queryFn: async () => {
+    queryFn: withSessionRetry(async () => {
       const today = new Date().toISOString().slice(0, 10);
       const until = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
       const [sig, dates] = await Promise.all([
@@ -139,7 +140,7 @@ export function useRadarCountryDetail(iso2: string | null) {
         return { ...(r as unknown as CountrySignal), source_slug: src?.slug ?? "", source_name: src?.name ?? "", cadence_minutes: src?.cadence_minutes ?? null };
       });
       return { signals, dates: (dates.data ?? []) as CountryDate[] };
-    },
+    }),
   });
 }
 
@@ -147,11 +148,11 @@ export function useRadarCountryDetail(iso2: string | null) {
 export function useRiskCeiling(projectId?: string) {
   return useQuery({
     queryKey: radarKeys.ceiling(projectId), enabled: Boolean(projectId), staleTime: 60_000,
-    queryFn: async (): Promise<(RiskCeiling & { updatedAt: string }) | null> => {
+    queryFn: withSessionRetry(async (): Promise<(RiskCeiling & { updatedAt: string }) | null> => {
       const { data, error } = await supabase.from("radar_risk_ceilings").select("max_test_cost_cents,currency,updated_at").eq("project_id", projectId!).maybeSingle();
       if (error) throw error;
       return data ? { maxTestCostCents: data.max_test_cost_cents, currency: data.currency, updatedAt: data.updated_at } : null;
-    },
+    }),
   });
 }
 
@@ -160,22 +161,22 @@ export type TestPlanRow = { id: string; offer_id: string; max_cost_cents: number
 export function useTestPlans(projectId?: string) {
   return useQuery({
     queryKey: radarKeys.plans(projectId), enabled: Boolean(projectId), staleTime: 30_000,
-    queryFn: async (): Promise<TestPlanRow[]> => {
+    queryFn: withSessionRetry(async (): Promise<TestPlanRow[]> => {
       const { data, error } = await supabase.from("radar_test_plans").select("id,offer_id,max_cost_cents,currency,risk_ceiling_cents,duration_days,hypothesis,stop_rule,status,created_at").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return data ?? [];
-    },
+    }),
   });
 }
 
 export function useCustomDates(projectId?: string) {
   return useQuery({
     queryKey: radarKeys.customDates(projectId), enabled: Boolean(projectId), staleTime: 60_000,
-    queryFn: async (): Promise<RadarDateItem[]> => {
+    queryFn: withSessionRetry(async (): Promise<RadarDateItem[]> => {
       const { data, error } = await supabase.from("radar_custom_dates").select("id,date,name,country_code").eq("project_id", projectId!).order("date").limit(500);
       if (error) throw error;
       return (data ?? []).map((d) => ({ id: d.id, date: d.date, name: d.name, countryCode: d.country_code.trim(), source: "meu" as const }));
-    },
+    }),
   });
 }
 
@@ -183,13 +184,13 @@ export function useCustomDates(projectId?: string) {
 export function useRadarCountryDates(iso2: string) {
   return useQuery({
     queryKey: radarKeys.dates(iso2), enabled: Boolean(iso2), staleTime: 10 * 60_000,
-    queryFn: async (): Promise<(RadarDateItem & { collectedAt: string })[]> => {
+    queryFn: withSessionRetry(async (): Promise<(RadarDateItem & { collectedAt: string })[]> => {
       const today = new Date().toISOString().slice(0, 10);
       const until = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
       const { data, error } = await supabase.from("radar_dates").select("id,date,name,local_name,country_code,collected_at").eq("country_code", iso2).gte("date", today).lte("date", until).order("date").limit(60);
       if (error) throw error;
       return (data ?? []).map((d) => ({ id: d.id, date: d.date, name: d.local_name && d.local_name !== d.name ? `${d.name} (${d.local_name})` : d.name, countryCode: d.country_code.trim(), source: "nager" as const, collectedAt: d.collected_at }));
-    },
+    }),
   });
 }
 
@@ -197,13 +198,13 @@ export function useRadarCountryDates(iso2: string) {
 export function useRadarAttentionCounts() {
   return useQuery({
     queryKey: radarKeys.attention, staleTime: 10 * 60_000,
-    queryFn: async (): Promise<Record<string, number>> => {
+    queryFn: withSessionRetry(async (): Promise<Record<string, number>> => {
       const { data, error } = await supabase.from("radar_globe_points").select("iso2,layer,signals").in("layer", ["interesse", "video"]);
       if (error) throw error;
       const out: Record<string, number> = {};
       for (const r of data ?? []) { const iso = String(r.iso2 ?? "").trim(); if (iso) out[iso] = (out[iso] ?? 0) + Number(r.signals ?? 0); }
       return out;
-    },
+    }),
   });
 }
 
@@ -211,7 +212,7 @@ export function useRadarAttentionCounts() {
 export function useRadarCompare(isos: string[]) {
   return useQuery({
     queryKey: radarKeys.compare(isos), enabled: isos.length > 0, staleTime: 10 * 60_000,
-    queryFn: async () => {
+    queryFn: withSessionRetry(async () => {
       const today = new Date().toISOString().slice(0, 10);
       const until = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
       const [sig, dates] = await Promise.all([
@@ -228,6 +229,6 @@ export function useRadarCompare(isos: string[]) {
       const nextDates: Record<string, { date: string; name: string; collectedAt: string }> = {};
       for (const d of dates.data ?? []) { const iso = String(d.country_code).trim(); if (!nextDates[iso]) nextDates[iso] = { date: d.date, name: d.name, collectedAt: d.collected_at }; }
       return { signals, nextDates };
-    },
+    }),
   });
 }

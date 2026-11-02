@@ -31,6 +31,7 @@ export function RadarCountryPanel({ iso2, country, offers, demoMode, onClose }: 
       </div>
 
       {demoMode ? <p className="mt-3 border border-radar-attention/40 p-2 text-xs text-radar-attention">Modo Demonstração ligado: os pontos do globo são fictícios. Desligue em Configurações → Aparência para ver os dados reais deste país.</p> : null}
+      {detail.isError ? <p role="alert" className="mt-3 border border-radar-danger/40 p-2 text-xs text-radar-danger">Não foi possível ler os sinais deste país agora — os campos abaixo podem estar vazios por isso, não por falta de dado. <button type="button" className="underline" onClick={() => void detail.refetch()}>Tentar de novo</button></p> : null}
 
       <Section title="Nota de oportunidade">
         {scores.length ? <p className="text-2xl font-semibold text-radar-silver-bright">{Math.round(Math.max(...scores))}<span className="ml-1 text-xs text-radar-muted">/100 · maior nota entre {scores.length} oferta(s)</span></p>
