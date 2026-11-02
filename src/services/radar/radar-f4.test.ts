@@ -13,7 +13,7 @@ describe("importação de ofertas", () => {
   });
 
   it("aceita JSON e recusa linha sem país válido com o número da linha", () => {
-    const r = parseOfferImport(JSON.stringify([{ name: "A", country: "US", type: "fisico" }, { name: "B", country: "Brasil", type: "fisico" }]));
+    const r = parseOfferImport(JSON.stringify([{ name: "Fone", country: "US", type: "fisico" }, { name: "Mochila", country: "Brasil", type: "fisico" }]));
     expect(r.rows).toHaveLength(1);
     expect(r.errors).toEqual([{ line: 2, message: expect.stringContaining("2 letras") }]);
   });
