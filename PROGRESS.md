@@ -1941,3 +1941,13 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - E2E autenticado: chave criada e mostrada uma vez; API respondeu produtos/pedidos/métricas/campanhas/criativos/receita com chave certa, recusou sem chave e com permissão faltando, deduplicou evento repetido; convite criado com link; auditoria registrou "criou Convite" e "criou Chave de API"; 390 px ok. Chaves, convite e evento de teste cancelados/apagados.
 - Não verificado: aceitar convite com uma segunda conta real; recurso de atribuição da API (tabela não existe; permissão não oferecida na tela).
 - Menu: 52 de 61 itens abertos (85%).
+
+## 02/11/2026 — Desbloqueio lote 3: Automações, Funis montados por você, Experimentos A/B
+- Banco: `automation_rules` + `automation_runs` (execuções gravadas só pelo banco). Gatilhos: contato cadastrado, mudança de etapa, venda paga OBSERVED. Ações de baixo risco (etiqueta, etapa, anotação, alerta) rodam sozinhas; mensagem sempre exige aprovação e só para contato com aceite; aprovar mensagem só registra (o app não envia). Automação não dispara outra (`app.automation_running`). Aprovação via `decide_automation_run` (confere `can_write_project`). Falha numa regra fica registrada como "Falhou" e não bloqueia o cadastro/venda.
+- `experiments` + `experiment_results`: fonte = duas campanhas reais (cliques → conversões de `daily_metrics`, OBSERVED) ou números lançados (MANUAL); conversões > amostra recusado; teste encerrado não aceita lançamentos. Vencedor só com amostra mínima e 95% (`experiments.ts`).
+- `custom_funnels`: 2–8 etapas por evento rastreado (+ trecho do endereço), ordem por visitante, primeira etapa vazia = "não medida" (`custom-funnels.ts`).
+- Telas: `/automation` (reescrita; a antiga usava tabelas inexistentes), `/experiments` (reescrita), `/meus-funis` (nova).
+- Testes: `automation-rules.test.ts`, `experiments.test.ts`, `custom-funnels.test.ts` (21) + registro/diagnóstico/capacidades atualizados; typecheck limpo. Na suíte com `bun test`, 21 testes de provedores de anúncios (Meta/TikTok/comando) falham por usarem recursos do vitest — não tocados neste lote.
+- Banco testado com dados reais temporários: etiqueta e alerta executados, mensagem pulada sem aceite e aguardando com aceite, etapa mudada pela automação não disparou outra regra, mudança manual disparou; recusas de números impossíveis, funil de 1 etapa e teste encerrado. Dados apagados.
+- Não verificado: telas com conta logada (sem sessão disponível nesta rodada) — telas abrem sem erro deslogadas.
+- Menu: 55 de 61 itens abertos (90%).
