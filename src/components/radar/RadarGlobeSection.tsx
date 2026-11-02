@@ -10,6 +10,7 @@ import {
 import { formatDuration, freshnessLabel } from "@/services/radar/sources";
 import { RadarGlobe2D } from "./RadarGlobe2D";
 import { RadarCountryPanel } from "./RadarCountryPanel";
+import { useSignedIn } from "@/lib/session-retry";
 
 const RadarGlobe3D = lazy(() => import("./RadarGlobe3D"));
 
@@ -38,6 +39,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
     setWebgl(detectWebGL((kind) => canvas.getContext(kind)) ? "ok" : "none");
   }, []);
 
+  const signedIn = useSignedIn();
   const rows = useRadarGlobeRows();
   const countries = useRadarCountries();
   const offers = useRadarOffers(projectId);
@@ -67,6 +69,9 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
   const loading = rows.isLoading || countries.isLoading;
   const failed = rows.error || countries.error;
   const noRealData = !loading && !failed && !(rows.data?.length) && !(offers.data ?? []).some((o) => o.countryCode);
+  const signedOut = signedIn === false;
+  // The per-layer "waiting" list is only true when the data really loaded; after a failure or without sign-in it would lie.
+  const showLayerStatus = !demo && !signedOut && !noRealData && !loading && !failed;
   const languages = useMemo(() => [...new Set((countries.data ?? []).flatMap((c) => c.languages))].filter((l) => LANG_LABEL[l]).sort(), [countries.data]);
 
   const toggleLayer = (id: LayerId) => setLayers((prev) => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; });
@@ -125,10 +130,16 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
           </div>
 
           <div className="relative overflow-hidden">
-            {loading || !hydrated || webgl === "checking" ? (
+            {signedOut && !demo ? (
+              <div role="status" className="flex aspect-[2/1] w-full flex-col items-center justify-center gap-2 border border-radar-line p-6 text-center text-sm text-radar-silver">
+                <p className="font-medium text-radar-silver-bright">Entre na sua conta para ver o Radar ao vivo.</p>
+                <p className="max-w-md text-xs text-radar-muted">Os sinais coletados (feriados, Wikipédia, YouTube) só aparecem para quem está conectado.</p>
+                <Link to="/auth" className="underline">Entrar</Link>
+              </div>
+            ) : loading || !hydrated || webgl === "checking" ? (
               <div className="flex aspect-square max-h-[680px] w-full items-center justify-center" aria-busy><div className="h-3/4 w-3/4 animate-pulse rounded-full border border-radar-line bg-radar-surface" /></div>
             ) : failed ? (
-              <div role="alert" className="flex aspect-[2/1] w-full flex-col items-center justify-center gap-2 border border-radar-danger/40 p-6 text-center text-sm text-radar-danger">Não foi possível carregar os dados do globo.<button type="button" className="underline" onClick={() => { void rows.refetch(); void countries.refetch(); }}>Tentar de novo</button></div>
+              <div role="alert" className="flex aspect-[2/1] w-full flex-col items-center justify-center gap-2 border border-radar-danger/40 p-6 text-center text-sm text-radar-danger">Não foi possível carregar os dados do globo.<span className="text-xs text-radar-muted">{(rows.error ?? countries.error) instanceof Error ? (rows.error ?? countries.error)!.message : "Erro ao ler os dados."} Se a sua sessão expirou, entre de novo.</span><button type="button" className="underline" onClick={() => { void rows.refetch(); void countries.refetch(); void counters.refetch(); void sources.refetch(); }}>Tentar de novo</button></div>
             ) : mode === "desligado" || webgl === "none" ? (
               <div>
                 <RadarGlobe2D points={shown} countries={countries.data ?? []} selectedIso={selectedIso} onSelectCountry={setSelectedIso} />
@@ -147,14 +158,14 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
 
           {/* Honest states */}
           {demo ? <p className="mt-2 border border-radar-attention/40 p-2 text-xs text-radar-attention" role="status">Modo Demonstração ligado: todos os pontos são fictícios e os dados reais estão escondidos. <Link to="/settings/appearance" className="underline">Desligar em Configurações → Aparência</Link>.</p> : null}
-          {!demo && noRealData ? (
+          {!demo && !signedOut && noRealData ? (
             <div className="mt-2 border border-radar-line p-3 text-xs text-radar-silver" role="status">
               <p className="font-medium text-radar-silver-bright">Nenhum sinal ainda — aguardando conexão.</p>
               <p className="mt-1 text-radar-muted">O globo fica parado até chegar um dado real. As fontes gratuitas coletam sozinhas de hora em hora; você também pode coletar agora.</p>
               <button type="button" onClick={onOpenSources} className="mt-2 underline">Abrir Fontes e saúde</button>
             </div>
           ) : null}
-          {!demo && !noRealData && !loading ? (
+          {showLayerStatus ? (
             <ul className="mt-2 space-y-0.5 text-[11px] text-radar-muted" role="status">
               {LAYERS.filter((l) => layers.has(l.id) && !layerHasData(l.id)).map((l) => <li key={l.id}>• {l.label}: {l.waitingReason ?? (l.id === "ofertas" ? "nenhuma oferta com país registrada ainda." : "sem dados.")}</li>)}
               {built.stale.length ? <li>• {built.stale.length} ponto(s) apagados por estarem DESATUALIZADOS (mais de 2× o tempo normal de coleta).</li> : null}
