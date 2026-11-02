@@ -4,6 +4,7 @@
  * Each row carries a natural_key so running a collector twice never duplicates data.
  */
 
+import { ISO_NUMERIC_TO_ALPHA2 } from "./iso-numeric";
 export type SignalRow = {
   signal_type: "oferta" | "busca" | "video" | "best_seller" | "venda_propria" | "anuncio" | "interesse" | "contexto";
   country_code: string | null;
