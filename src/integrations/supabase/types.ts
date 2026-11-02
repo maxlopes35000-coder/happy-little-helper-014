@@ -446,6 +446,42 @@ export type Database = {
           },
         ]
       }
+      audit_events: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          changed_fields: string[]
+          created_at: string
+          id: string
+          organization_id: string
+          project_id: string | null
+          target_id: string | null
+          target_table: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          changed_fields?: string[]
+          created_at?: string
+          id?: string
+          organization_id: string
+          project_id?: string | null
+          target_id?: string | null
+          target_table: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          changed_fields?: string[]
+          created_at?: string
+          id?: string
+          organization_id?: string
+          project_id?: string | null
+          target_id?: string | null
+          target_table?: string
+        }
+        Relationships: []
+      }
       campaign_guardrails: {
         Row: {
           auto_pause_on_limit: boolean
@@ -2436,6 +2472,139 @@ export type Database = {
           },
         ]
       }
+      ninja_api_audit: {
+        Row: {
+          api_key_id: string | null
+          id: string
+          method: string
+          occurred_at: string
+          project_id: string
+          request_id: string
+          resource: string
+          response_status: number
+        }
+        Insert: {
+          api_key_id?: string | null
+          id?: string
+          method: string
+          occurred_at?: string
+          project_id: string
+          request_id: string
+          resource: string
+          response_status: number
+        }
+        Update: {
+          api_key_id?: string | null
+          id?: string
+          method?: string
+          occurred_at?: string
+          project_id?: string
+          request_id?: string
+          resource?: string
+          response_status?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_api_audit_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "ninja_api_keys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ninja_api_audit_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_api_idempotency: {
+        Row: {
+          created_at: string
+          idempotency_key: string
+          project_id: string
+          request_hash: string
+          response_body: Json
+          response_status: number
+        }
+        Insert: {
+          created_at?: string
+          idempotency_key: string
+          project_id: string
+          request_hash: string
+          response_body?: Json
+          response_status: number
+        }
+        Update: {
+          created_at?: string
+          idempotency_key?: string
+          project_id?: string
+          request_hash?: string
+          response_body?: Json
+          response_status?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_api_idempotency_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ninja_api_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          project_id: string
+          revoked_at: string | null
+          scopes: string[]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          project_id: string
+          revoked_at?: string | null
+          scopes: string[]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          project_id?: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ninja_api_keys_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ninja_autopilot_audit: {
         Row: {
           action_name: string
@@ -2959,6 +3128,56 @@ export type Database = {
             columns: ["sku_id"]
             isOneToOne: false
             referencedRelation: "physical_skus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          organization_id: string
+          revoked_at: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          token_hash: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          organization_id: string
+          revoked_at?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          organization_id?: string
+          revoked_at?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -4342,6 +4561,10 @@ export type Database = {
       }
     }
     Functions: {
+      accept_organization_invitation: {
+        Args: { _token: string }
+        Returns: string
+      }
       can_access_project: { Args: { _project: string }; Returns: boolean }
       can_write_project: { Args: { _project: string }; Returns: boolean }
       commerce_adjust_stock: {
@@ -4378,6 +4601,18 @@ export type Database = {
         Returns: boolean
       }
       is_org_member: { Args: { _org: string }; Returns: boolean }
+      organization_member_directory: {
+        Args: { _org: string }
+        Returns: {
+          email: string
+          full_name: string
+          is_me: boolean
+          joined_at: string
+          member_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role:
