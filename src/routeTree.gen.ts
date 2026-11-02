@@ -66,7 +66,9 @@ import { Route as ApiAdsSyncRouteImport } from './routes/api/ads/sync'
 import { Route as ApiCheckoutOrderRouteImport } from './routes/api/checkout/order'
 import { Route as ApiCheckoutPaymentRouteImport } from './routes/api/checkout/payment'
 import { Route as ApiCommerceStockRouteImport } from './routes/api/commerce/stock'
+import { Route as ApiCreatorImageRouteImport } from './routes/api/creator/image'
 import { Route as ApiCreatorNarrateRouteImport } from './routes/api/creator/narrate'
+import { Route as ApiCreatorSceneRouteImport } from './routes/api/creator/scene'
 import { Route as ApiCreatorTranscribeRouteImport } from './routes/api/creator/transcribe'
 import { Route as ApiCronAdsControlRouteImport } from './routes/api/cron/ads-control'
 import { Route as ApiExtensionAnalyzeRouteImport } from './routes/api/extension/analyze'
@@ -379,9 +381,19 @@ const ApiCommerceStockRoute = ApiCommerceStockRouteImport.update({
   path: '/api/commerce/stock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCreatorImageRoute = ApiCreatorImageRouteImport.update({
+  id: '/api/creator/image',
+  path: '/api/creator/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCreatorNarrateRoute = ApiCreatorNarrateRouteImport.update({
   id: '/api/creator/narrate',
   path: '/api/creator/narrate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCreatorSceneRoute = ApiCreatorSceneRouteImport.update({
+  id: '/api/creator/scene',
+  path: '/api/creator/scene',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCreatorTranscribeRoute = ApiCreatorTranscribeRouteImport.update({
@@ -587,7 +599,9 @@ export interface FileRoutesByFullPath {
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/commerce/stock': typeof ApiCommerceStockRoute
+  '/api/creator/image': typeof ApiCreatorImageRoute
   '/api/creator/narrate': typeof ApiCreatorNarrateRoute
+  '/api/creator/scene': typeof ApiCreatorSceneRoute
   '/api/creator/transcribe': typeof ApiCreatorTranscribeRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
@@ -672,7 +686,9 @@ export interface FileRoutesByTo {
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/commerce/stock': typeof ApiCommerceStockRoute
+  '/api/creator/image': typeof ApiCreatorImageRoute
   '/api/creator/narrate': typeof ApiCreatorNarrateRoute
+  '/api/creator/scene': typeof ApiCreatorSceneRoute
   '/api/creator/transcribe': typeof ApiCreatorTranscribeRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
@@ -759,7 +775,9 @@ export interface FileRoutesById {
   '/api/checkout/order': typeof ApiCheckoutOrderRoute
   '/api/checkout/payment': typeof ApiCheckoutPaymentRoute
   '/api/commerce/stock': typeof ApiCommerceStockRoute
+  '/api/creator/image': typeof ApiCreatorImageRoute
   '/api/creator/narrate': typeof ApiCreatorNarrateRoute
+  '/api/creator/scene': typeof ApiCreatorSceneRoute
   '/api/creator/transcribe': typeof ApiCreatorTranscribeRoute
   '/api/cron/ads-control': typeof ApiCronAdsControlRoute
   '/api/extension/analyze': typeof ApiExtensionAnalyzeRoute
@@ -846,7 +864,9 @@ export interface FileRouteTypes {
     | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/commerce/stock'
+    | '/api/creator/image'
     | '/api/creator/narrate'
+    | '/api/creator/scene'
     | '/api/creator/transcribe'
     | '/api/cron/ads-control'
     | '/api/extension/analyze'
@@ -931,7 +951,9 @@ export interface FileRouteTypes {
     | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/commerce/stock'
+    | '/api/creator/image'
     | '/api/creator/narrate'
+    | '/api/creator/scene'
     | '/api/creator/transcribe'
     | '/api/cron/ads-control'
     | '/api/extension/analyze'
@@ -1017,7 +1039,9 @@ export interface FileRouteTypes {
     | '/api/checkout/order'
     | '/api/checkout/payment'
     | '/api/commerce/stock'
+    | '/api/creator/image'
     | '/api/creator/narrate'
+    | '/api/creator/scene'
     | '/api/creator/transcribe'
     | '/api/cron/ads-control'
     | '/api/extension/analyze'
@@ -1101,7 +1125,9 @@ export interface RootRouteChildren {
   ApiCheckoutOrderRoute: typeof ApiCheckoutOrderRoute
   ApiCheckoutPaymentRoute: typeof ApiCheckoutPaymentRoute
   ApiCommerceStockRoute: typeof ApiCommerceStockRoute
+  ApiCreatorImageRoute: typeof ApiCreatorImageRoute
   ApiCreatorNarrateRoute: typeof ApiCreatorNarrateRoute
+  ApiCreatorSceneRoute: typeof ApiCreatorSceneRoute
   ApiCreatorTranscribeRoute: typeof ApiCreatorTranscribeRoute
   ApiCronAdsControlRoute: typeof ApiCronAdsControlRoute
   ApiExtensionAnalyzeRoute: typeof ApiExtensionAnalyzeRoute
@@ -1531,11 +1557,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCommerceStockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/creator/image': {
+      id: '/api/creator/image'
+      path: '/api/creator/image'
+      fullPath: '/api/creator/image'
+      preLoaderRoute: typeof ApiCreatorImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/creator/narrate': {
       id: '/api/creator/narrate'
       path: '/api/creator/narrate'
       fullPath: '/api/creator/narrate'
       preLoaderRoute: typeof ApiCreatorNarrateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/creator/scene': {
+      id: '/api/creator/scene'
+      path: '/api/creator/scene'
+      fullPath: '/api/creator/scene'
+      preLoaderRoute: typeof ApiCreatorSceneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/creator/transcribe': {
@@ -1794,7 +1834,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCheckoutOrderRoute: ApiCheckoutOrderRoute,
   ApiCheckoutPaymentRoute: ApiCheckoutPaymentRoute,
   ApiCommerceStockRoute: ApiCommerceStockRoute,
+  ApiCreatorImageRoute: ApiCreatorImageRoute,
   ApiCreatorNarrateRoute: ApiCreatorNarrateRoute,
+  ApiCreatorSceneRoute: ApiCreatorSceneRoute,
   ApiCreatorTranscribeRoute: ApiCreatorTranscribeRoute,
   ApiCronAdsControlRoute: ApiCronAdsControlRoute,
   ApiExtensionAnalyzeRoute: ApiExtensionAnalyzeRoute,

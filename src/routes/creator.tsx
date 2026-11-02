@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { useState } from "react";
+import { Film, Image as ImageIcon } from "lucide-react";
 import { VideoEditor } from "../components/creator/VideoEditor";
+import { ImageEditor } from "../components/creator/ImageEditor";
 import { useCurrentProject } from "../lib/ninja-data";
 import { parseModelingBrief, type ModelingBrief } from "../services/ad-library-reference";
 
@@ -12,7 +15,7 @@ export const Route = createFileRoute("/creator")({
   },
   head: () => ({
     meta: [
-      { title: "Editor de vídeo — NINJA Creator Studio" },
+      { title: "Editor de vídeo e imagem — NINJA Creator Studio" },
       { name: "description", content: "Editor de vídeo com linha do tempo, cortes, textos, legendas automáticas, narração com voz e exportação para Reels, feed e YouTube." },
       { property: "og:title", content: "Editor de vídeo — NINJA Creator Studio" },
       { property: "og:description", content: "Monte criativos em vídeo com legendas automáticas, narração e exportação nos formatos 9:16, 1:1, 4:5 e 16:9." },
@@ -40,12 +43,17 @@ function ModelingBriefBanner({ brief }: { brief: ModelingBrief }) {
 function CreatorStudioPage() {
   const { brief } = Route.useSearch();
   const { data: project } = useCurrentProject();
+  const [mode, setMode] = useState<"video" | "imagem">("video");
   return (
     <AppShell>
       <main className="mx-auto max-w-[1700px] space-y-5 p-4 sm:p-6">
-        <PageHeader eyebrow="NINJA CREATOR STUDIO" title="Editor de vídeo" description="Corte, junte, escreva textos, gere legendas e narração e exporte para Reels, feed ou YouTube." />
+        <PageHeader eyebrow="NINJA CREATOR STUDIO" title={mode === "video" ? "Editor de vídeo" : "Editor de imagem"} description={mode === "video" ? "Corte, junte, escreva textos, gere legendas, narração, imagens e cenas com IA e exporte para Reels, feed ou YouTube." : "Monte criativos com camadas, textos e formas; crie imagens, tire o fundo e melhore fotos com IA."} />
+        <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1" role="tablist" aria-label="Tipo de editor">
+          <button type="button" role="tab" aria-selected={mode === "video"} onClick={() => setMode("video")} className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm ${mode === "video" ? "bg-red-500/20 text-red-100" : "text-slate-400"}`}><Film size={15} />Vídeo</button>
+          <button type="button" role="tab" aria-selected={mode === "imagem"} onClick={() => setMode("imagem")} className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm ${mode === "imagem" ? "bg-red-500/20 text-red-100" : "text-slate-400"}`}><ImageIcon size={15} />Imagem</button>
+        </div>
         {brief ? <ModelingBriefBanner brief={brief} /> : null}
-        {project?.projectId ? <VideoEditor key={project.projectId} projectId={project.projectId} /> : <p className="text-sm text-slate-400">Entre na sua conta e escolha um projeto para editar.</p>}
+        {project?.projectId ? (mode === "video" ? <VideoEditor key={project.projectId} projectId={project.projectId} /> : <ImageEditor key={project.projectId} projectId={project.projectId} />) : <p className="text-sm text-slate-400">Entre na sua conta e escolha um projeto para editar.</p>}
       </main>
     </AppShell>
   );
