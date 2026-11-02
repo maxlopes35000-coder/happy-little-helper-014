@@ -35,7 +35,6 @@ const BUCKETS: { id: Bucket; label: string; tone: string }[] = [
   { id: "publicado", label: "Publicados", tone: "text-emerald-300" },
   { id: "cancelado", label: "Cancelados", tone: "text-slate-500" },
 ];
-const toLocalInput = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
 
 function QueuePage() {
   const { data: project, isLoading: projectLoading } = useCurrentProject();
@@ -206,7 +205,6 @@ function PostCard({ projectId, p }: { projectId: string; p: PostRow }) {
           {error ? <p role="alert" className="text-[11px] text-red-300 sm:col-span-3">{error}</p> : null}
         </div>
       ) : null}
-      {p.status === "scheduled" && p.scheduled_for ? <input type="hidden" value={toLocalInput(p.scheduled_for)} readOnly /> : null}
     </li>
   );
 }

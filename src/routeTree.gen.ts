@@ -35,6 +35,7 @@ import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as DiagnosticoIaRouteImport } from './routes/diagnostico-ia'
 import { Route as ExperimentsRouteImport } from './routes/experiments'
 import { Route as ExtensionReportRouteImport } from './routes/extension-report'
+import { Route as FilaPublicacaoRouteImport } from './routes/fila-publicacao'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FunnelsRouteImport } from './routes/funnels'
 import { Route as HelpRouteImport } from './routes/help'
@@ -232,6 +233,11 @@ const ExperimentsRoute = ExperimentsRouteImport.update({
 const ExtensionReportRoute = ExtensionReportRouteImport.update({
   id: '/extension-report',
   path: '/extension-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilaPublicacaoRoute = FilaPublicacaoRouteImport.update({
+  id: '/fila-publicacao',
+  path: '/fila-publicacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinanceRoute = FinanceRouteImport.update({
@@ -622,6 +628,7 @@ export interface FileRoutesByFullPath {
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
+  '/fila-publicacao': typeof FilaPublicacaoRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -718,6 +725,7 @@ export interface FileRoutesByTo {
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
+  '/fila-publicacao': typeof FilaPublicacaoRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -816,6 +824,7 @@ export interface FileRoutesById {
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
   '/extension-report': typeof ExtensionReportRoute
+  '/fila-publicacao': typeof FilaPublicacaoRoute
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
@@ -914,6 +923,7 @@ export interface FileRouteTypes {
     | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
+    | '/fila-publicacao'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -1010,6 +1020,7 @@ export interface FileRouteTypes {
     | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
+    | '/fila-publicacao'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -1107,6 +1118,7 @@ export interface FileRouteTypes {
     | '/diagnostico-ia'
     | '/experiments'
     | '/extension-report'
+    | '/fila-publicacao'
     | '/finance'
     | '/funnels'
     | '/help'
@@ -1205,6 +1217,7 @@ export interface RootRouteChildren {
   DiagnosticoIaRoute: typeof DiagnosticoIaRoute
   ExperimentsRoute: typeof ExperimentsRoute
   ExtensionReportRoute: typeof ExtensionReportRoute
+  FilaPublicacaoRoute: typeof FilaPublicacaoRoute
   FinanceRoute: typeof FinanceRoute
   FunnelsRoute: typeof FunnelsRoute
   HelpRoute: typeof HelpRoute
@@ -1455,6 +1468,13 @@ declare module '@tanstack/react-router' {
       path: '/extension-report'
       fullPath: '/extension-report'
       preLoaderRoute: typeof ExtensionReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fila-publicacao': {
+      id: '/fila-publicacao'
+      path: '/fila-publicacao'
+      fullPath: '/fila-publicacao'
+      preLoaderRoute: typeof FilaPublicacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/finance': {
@@ -1985,6 +2005,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiagnosticoIaRoute: DiagnosticoIaRoute,
   ExperimentsRoute: ExperimentsRoute,
   ExtensionReportRoute: ExtensionReportRoute,
+  FilaPublicacaoRoute: FilaPublicacaoRoute,
   FinanceRoute: FinanceRoute,
   FunnelsRoute: FunnelsRoute,
   HelpRoute: HelpRoute,
