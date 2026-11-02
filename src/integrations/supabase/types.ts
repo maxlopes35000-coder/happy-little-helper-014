@@ -771,6 +771,7 @@ export type Database = {
           id: string
           metadata: Json
           name: string
+          product_id: string | null
           project_id: string
           source: string
           storage_path: string | null
@@ -782,6 +783,7 @@ export type Database = {
           id?: string
           metadata?: Json
           name: string
+          product_id?: string | null
           project_id: string
           source?: string
           storage_path?: string | null
@@ -793,6 +795,7 @@ export type Database = {
           id?: string
           metadata?: Json
           name?: string
+          product_id?: string | null
           project_id?: string
           source?: string
           storage_path?: string | null
@@ -803,6 +806,13 @@ export type Database = {
             columns: ["creator_project_id"]
             isOneToOne: false
             referencedRelation: "creator_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_assets_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
