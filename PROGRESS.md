@@ -1896,3 +1896,10 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - E2E autenticado: envio → título → dividir → legendas (5 linhas corretas) → narração → exportar 1080×1920 com áudio. Testes `video-timeline.test.ts` 12/12; serviços 512/512; typecheck OK. Dados de teste apagados.
 - Corrigido: a política de segurança do site bloqueava vídeo/áudio locais (faltava `media-src`).
 - 🟡 Próxima fase: gerar imagens e cenas com IA, tirar fundo e melhorar foto (editor de imagens). Exportação depende do navegador (Chrome/Edge no computador recomendados).
+
+## Creator Studio — Editor de imagem + IA de imagem e cenas
+- 🟢 Editor de imagem (aba Imagem): camadas de foto, texto (Título forte, Faixa de oferta, Preço, Texto comum) e formas; mover com encaixe no centro/bordas, redimensionar, girar, espelhar, sombra, cantos, brilho/contraste/saturação/desfoque, transparência, ordem e visibilidade das camadas, desfazer/refazer, atalhos; formatos 9:16, 1:1, 4:5, 16:9; salvamento automático; baixar PNG/JPG; "Usar no vídeo" manda o design para a Mídia do editor de vídeo.
+- 🟢 IA de imagem: criar imagem (com prévia borrada enquanto gera, opção de fundo transparente), tirar fundo, melhorar foto e editar com texto — a original fica guardada.
+- 🟢 Editor de vídeo ganhou "Criar imagem" (entra como corte) e "Cena em vídeo com IA" (3–10 s, 720p, com som; imagem selecionada vira o começo da cena). O pedido da cena fica registrado no servidor e o vídeo é copiado para o armazenamento do projeto ao terminar.
+- E2E autenticado: imagem criada (16 s) → fundo removido (18 s) → faixa de texto → PNG 1080×1080 baixado; cena de 3 s pronta em 40 s e colocada na linha do tempo. Testes `image-doc.test.ts` 6/6; serviços 518/518; typecheck OK. Arquivos de teste apagados.
+- Corrigido: a área de prévia passava por cima dos painéis em telas médias; imagens geradas não eram salvas porque a política de segurança bloqueia `fetch` de `data:` (agora decodificado localmente).
