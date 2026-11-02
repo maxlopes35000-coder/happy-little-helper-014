@@ -41,7 +41,7 @@ export function MediaVault({ projectId }: { projectId: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const signUrls = useCallback(async (list: Row[]) => {
-    const visual = list.filter((r) => r.type !== "audio" || true).map((r) => r.path);
+    const visual = list.map((r) => r.path);
     if (!visual.length) return;
     const { data } = await supabase.storage.from(BUCKET).createSignedUrls(visual, 3600);
     const byPath = new Map((data ?? []).filter((d) => d.signedUrl && d.path).map((d) => [d.path!, d.signedUrl]));
