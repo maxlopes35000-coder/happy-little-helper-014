@@ -34,7 +34,7 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] M8 Ajuda, acessibilidade e idiomas (§30–§32)
 
 ## Lacunas do Master Blueprint (análise de 02/11/2026 — docs/LACUNAS_BLUEPRINT_2026-11-02.md)
-- [ ] CRM / Clientes (tabelas novas) + Funil por etapas (D1)
+- [x] CRM / Clientes + Funil por etapas (D1) — 02/11/2026
 - [ ] Automações com aprovação humana
 - [ ] Aba Assinaturas
 - [ ] Chaves de API + webhooks de saída

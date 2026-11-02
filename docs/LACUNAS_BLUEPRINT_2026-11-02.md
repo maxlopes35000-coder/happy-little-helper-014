@@ -7,8 +7,8 @@ das tabelas existentes no banco e das rotas atuais.
 ## A. Não existe ainda (dá para fazer sem chaves da usuária)
 | # | Blueprint | O que falta |
 |---|---|---|
-| 1 | §31 NINJA CRM | Clientes com histórico de compras, etiquetas, leads, interações. Tabelas não existem. |
-| 2 | §15/§32 NINJA FUNNELS | Funil por etapas com abandono, comparação e simulação de oferta (pedido D1 ainda não feito). |
+| 1 | §31 NINJA CRM | FEITO 02/11: Vendas → Clientes (contatos, etapa, etiquetas, compras pagas, histórico, aceite). Falta envio de mensagens. |
+| 2 | §15/§32 NINJA FUNNELS | FEITO 02/11: Dados → Funil (etapas, desistência, canal, campanhas, regras com hipóteses, simulação de preço). Falta funil montado pelo usuário. |
 | 3 | §33 AUTOMATION / §38 AUTOPILOT | Automações gatilho→ação com aprovação humana; detecção de fadiga de criativo/anomalias. |
 | 4 | §61 EXPERIMENTOS | Laboratório A/B com amostra e significância. |
 | 5 | Vendas → Assinaturas | Aba própria de assinaturas (renovação, cancelamento, inadimplência). |

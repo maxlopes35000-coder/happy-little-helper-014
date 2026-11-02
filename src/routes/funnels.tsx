@@ -242,7 +242,7 @@ function OfferSimulator({ result, products }: { result: FunnelResult; products: 
           <label className="block text-xs text-slate-300">Quanto a conversão muda (%)<input value={change} onChange={(e) => setChange(e.target.value)} inputMode="decimal" placeholder="-10" className={f} /><span className="mt-0.5 block text-[10px] text-slate-500">Suposição sua: −10 = 10% menos compradores.</span></label>
         </div>
         <div className="rounded-xl border border-white/6 bg-white/[.02] p-4">
-          {error ? <p className="text-sm text-slate-400">{error}</p> : sim ? (
+          {(!useObserved && !rateInput.trim()) || !newPrice.trim() ? <p className="text-sm text-slate-400">Preencha a conversão atual e o novo preço para ver a conta.</p> : error ? <p className="text-sm text-slate-400">{error}</p> : sim ? (
             <div className="space-y-3 text-sm">
               <table className="w-full text-left text-xs">
                 <thead className="text-slate-500"><tr><th className="font-normal" /><th className="font-normal">Hoje</th><th className="font-normal">Simulado</th></tr></thead>
