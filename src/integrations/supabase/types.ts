@@ -3842,6 +3842,59 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_provider_setups: {
+        Row: {
+          account_reference: string | null
+          created_at: string
+          id: string
+          last_verified_at: string | null
+          mode: string
+          notes: string | null
+          project_id: string
+          provider: string
+          required_secret_names: string[]
+          status: string
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          account_reference?: string | null
+          created_at?: string
+          id?: string
+          last_verified_at?: string | null
+          mode?: string
+          notes?: string | null
+          project_id: string
+          provider: string
+          required_secret_names?: string[]
+          status?: string
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          account_reference?: string | null
+          created_at?: string
+          id?: string
+          last_verified_at?: string | null
+          mode?: string
+          notes?: string | null
+          project_id?: string
+          provider?: string
+          required_secret_names?: string[]
+          status?: string
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_provider_setups_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_webhook_events: {
         Row: {
           id: string

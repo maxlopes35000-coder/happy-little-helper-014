@@ -1,3 +1,18 @@
+## PONTO DE RESTAURAÇÃO — 2026-11-03 23:36 UTC (antes da rodada C0–C4)
+
+- Versão atual antes de mexer: commit `3bd9aa787642d8e6028f45d729fda68945434c2f` (2026-11-02 23:57 UTC). Para voltar, restaure esta versão pelo histórico do projeto.
+- Nada foi apagado: conexões (Google Ads, Search Console), tabelas, dados e imagens continuam como estavam.
+
+## C0 — Diagnóstico de conexões (2026-11-03) — CAUSA RAIZ ENCONTRADA E CORRIGIDA
+
+- 🔴→🟢 **Causa raiz de "Nenhum projeto", globo com erro, "Sem dados" e botões que davam erro no site publicado:** o site publicado conversava com um **banco antigo e vazio** (`piyqajwbrhewxisgkzgg`), não com o banco real do app. Evidência: no site publicado, logado, as leituras `radar_countries`, `radar_globe_points`, `radar_sources`, `radar_collections` responderam **HTTP 404** nesse endereço antigo; o arquivo publicado `assets/client-EN_5cU_R.js` contém só o endereço antigo. Na visualização (banco real), a mesma conta vê o projeto "NINJA PROMAX", 97 pontos no globo e 1.144 sinais em 24h.
+- Por quê: o arquivo `.env` (que guarda só o endereço público do banco) foi tirado do repositório no commit `b2d0b95`; a publicação passou a ser montada sem ele e o código caiu no endereço antigo escrito como "reserva".
+- Correção: `src/config/public-backend.ts` + `vite.config.ts` injetam o endereço público correto sempre que a publicação não o fornece. Prova: build feito sem `.env` agora contém o endereço real. Teste `src/config/public-backend.test.ts` (4/4).
+- 🟢 Tabela `payment_provider_setups` (tela Vendas) não existia no banco (HTTP 404). Recriada com permissões por projeto; "verificado" só pode ser marcado pelo servidor.
+- 🟢 Integrações: categorias, etiquetas (Leitura, Escrita, Sincronização) e tipo de acesso traduzidos.
+- 🟡 Só passa a valer no site publicado **depois de publicar de novo**.
+- Detalhes: `docs/DIAGNOSTICO_CONEXOES.md`.
+
 ## M1 — Avaliar: Viabilidade, margem e validação de produto — 2026-10-24
 
 Pedido do usuário no chat: executar a Missão Central "tudo por completo, uma área de cada vez". Ordem das áreas registrada em `roadmap.md` (M1–M8).

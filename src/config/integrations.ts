@@ -44,6 +44,26 @@ export const INTEGRATION_CATEGORIES: readonly { id: IntegrationCategory; label: 
   { id: "developer", label: "Desenvolvimento" },
 ];
 
+/** Portuguese labels shown on the cards (the ids stay in English internally). */
+export const CAPABILITY_LABELS: Record<IntegrationDefinition["capabilities"][number], string> = {
+  read: "Leitura",
+  write: "Escrita",
+  sync: "Sincronização",
+  webhook: "Webhook (recebe avisos)",
+};
+
+export const AUTH_LABELS: Record<IntegrationDefinition["auth"], string> = {
+  oauth: "Login na conta do provedor (OAuth)",
+  server_secret: "Chave secreta guardada no servidor",
+  webhook: "Aviso automático (webhook)",
+  api_key: "Chave de API",
+  none: "Sem credencial",
+};
+
+export function categoryLabel(id: IntegrationCategory): string {
+  return INTEGRATION_CATEGORIES.find((item) => item.id === id)?.label ?? id;
+}
+
 export function getIntegration(id: string) {
   return INTEGRATIONS.find((integration) => integration.id === id);
 }
