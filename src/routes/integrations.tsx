@@ -117,13 +117,13 @@ function IntegrationsPage() {
     const oauth = params.get("oauth");
     const code = params.get("code");
     if (oauth === "success") setError("OAuth concluído. Atualizando o estado das integrações…");
-    if (oauth === "cancelled") setError("Autorização cancelada pelo provider. Nenhuma conexão foi alterada.");
+    if (oauth === "cancelled") setError("Autorização cancelada na plataforma. Nenhuma conexão foi alterada.");
     if (oauth === "error") {
       setError(code === "provider_not_configured"
-        ? "O provider ainda não está configurado no servidor."
+        ? "Esta plataforma ainda não está configurada no servidor."
         : code === "forbidden"
           ? "Seu usuário não tem permissão para gerenciar integrações deste projeto."
-          : "A autorização não pôde ser concluída. Verifique a configuração do provider.");
+          : "A autorização não pôde ser concluída. Verifique a configuração da plataforma.");
     }
     if (oauth && projectId) void refreshReadiness();
   }, [projectId, refreshReadiness]);
@@ -164,7 +164,7 @@ function IntegrationsPage() {
       });
       const payload = await response.json().catch(() => ({})) as { error?: string; message?: string; rows?: unknown[] };
       if (!response.ok) throw new Error(payload.message ?? payload.error ?? "Sincronização falhou.");
-      setSyncMessage(`OBSERVADO: ${payload.rows?.length ?? 0} linhas retornadas pelo provider.`);
+      setSyncMessage(`OBSERVADO: ${payload.rows?.length ?? 0} linhas retornadas pela plataforma.`);
       await refreshReadiness();
       await refreshAudit(selectedItem.id);
     } catch (cause) {
@@ -293,10 +293,10 @@ function IntegrationsPage() {
       });
       const payload = (await response.json().catch(() => ({}))) as { authorizationUrl?: string; error?: string };
       if (!response.ok || !payload.authorizationUrl) {
-        if (payload.error === "oauth_provider_not_configured") throw new Error("OAuth deste provider ainda não está configurado no servidor.");
+        if (payload.error === "oauth_provider_not_configured") throw new Error("O login desta plataforma ainda não está configurado no servidor.");
         if (payload.error === "integration_management_forbidden") throw new Error("Seu usuário não tem permissão de Owner, Admin ou Manager neste projeto.");
         if (payload.error === "authentication_required" || payload.error === "invalid_session") throw new Error("Sessão expirada. Entre novamente para conectar.");
-        throw new Error("Não foi possível iniciar a conexão com este provider.");
+        throw new Error("Não foi possível iniciar a conexão com esta plataforma.");
       }
       window.location.assign(payload.authorizationUrl);
     } catch (cause) {
@@ -310,7 +310,7 @@ function IntegrationsPage() {
     <AppShell>
       <main className="ninja-system-init mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <PageHeader
-          eyebrow="NINJA INTEGRATIONS"
+          eyebrow="NINJA INTEGRAÇÕES"
           title="Central de Integrações"
           description="Contas, escopos, validade, sincronização e auditoria por projeto — sem expor segredos no navegador."
         />
@@ -318,7 +318,7 @@ function IntegrationsPage() {
         <section className="mt-6 grid gap-3 sm:grid-cols-3">
           <StatusCard label="Conectadas" value={connected} detail="Somente conexões validadas neste projeto." />
           <StatusCard label="Configuradas" value={configured} detail="Credenciais detectadas sem prova externa suficiente." />
-          <StatusCard label="Catálogo" value={effective.length} detail="Providers registrados no sistema." />
+          <StatusCard label="Catálogo" value={effective.length} detail="Plataformas cadastradas no sistema." />
           <div className="sm:col-span-3 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3">
             <button type="button" onClick={() => void refreshReadiness()} disabled={loading || !projectId} className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 disabled:opacity-50">{loading ? "Verificando…" : "Verificar agora"}</button>
             <span className="text-xs text-slate-500">{readiness[0]?.checkedAt ? `Última verificação: ${formatDateTimeLocalized(readiness[0].checkedAt)}` : "Aguardando verificação do projeto ativo."}</span>
@@ -364,7 +364,7 @@ function IntegrationsPage() {
             </div>
             {selectedItem.id === "meta-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
               <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SINCRONIZAÇÃO REAL · SÓ LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">Informe o ID da conta de anúncios Meta (com ou sem act_).</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input value={metaAdsTarget} onChange={(event) => setMetaAdsTarget(event.target.value)} placeholder="Ex.: 123456789012345" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
@@ -376,7 +376,7 @@ function IntegrationsPage() {
 
             {selectedItem.id === "tiktok-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
               <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SINCRONIZAÇÃO REAL · SÓ LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">Informe o Advertiser ID autorizado no TikTok for Business.</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input value={tiktokAdsTarget} onChange={(event) => setTiktokAdsTarget(event.target.value)} placeholder="Ex.: 1234567890123456789" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
@@ -388,7 +388,7 @@ function IntegrationsPage() {
 
             {selectedItem.id === "google-ads" && selectedItem.status === "connected" && selectedItem.connectionId && (
               <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SINCRONIZAÇÃO REAL · SÓ LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">Informe o ID de cliente do Google Ads. Pode usar 123-456-7890 ou 1234567890.</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input value={googleAdsTarget} onChange={(event) => setGoogleAdsTarget(event.target.value)} placeholder="Ex.: 123-456-7890" className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
@@ -399,7 +399,7 @@ function IntegrationsPage() {
             )}
             {(selectedItem.id === "google-analytics" || selectedItem.id === "search-console") && selectedItem.status === "connected" && selectedItem.connectionId && (
               <div className="mt-5 rounded-xl border border-red-400/15 bg-red-500/[.03] p-4">
-                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SYNC REAL · SOMENTE LEITURA</p>
+                <p className="text-xs font-semibold tracking-[.14em] text-red-300">SINCRONIZAÇÃO REAL · SÓ LEITURA</p>
                 <p className="mt-1 text-xs text-slate-500">{selectedItem.id === "google-analytics" ? "Informe o Property ID do GA4." : "Informe a URL exata da propriedade verificada no Search Console."}</p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input value={googleTarget} onChange={(event) => setGoogleTarget(event.target.value)} placeholder={selectedItem.id === "google-analytics" ? "Ex.: 123456789" : "https://www.exemplo.com/"} className="min-h-10 flex-1 rounded-lg border border-white/10 bg-black/30 px-3 text-xs text-white outline-none focus:border-red-400/40" />
@@ -415,10 +415,10 @@ function IntegrationsPage() {
                 {audit.length ? audit.slice(0, 8).map((entry) => (
                   <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs">
                     <span className="text-slate-300">{entry.action}</span>
-                    <span className={entry.outcome === "success" ? "text-emerald-300" : entry.outcome === "blocked" ? "text-amber-300" : "text-red-300"}>{entry.outcome.toUpperCase()}</span>
+                    <span className={entry.outcome === "success" ? "text-emerald-300" : entry.outcome === "blocked" ? "text-amber-300" : "text-red-300"}>{entry.outcome === "success" ? "SUCESSO" : entry.outcome === "blocked" ? "BLOQUEADO" : "FALHA"}</span>
                     <span className="text-slate-600">{formatDateTimeLocalized(entry.created_at)}</span>
                   </div>
-                )) : <p className="text-xs text-slate-600">Nenhum evento de auditoria observado para este provider.</p>}
+                )) : <p className="text-xs text-slate-600">Nenhum evento de auditoria registrado para esta plataforma.</p>}
               </div>
             </div>
           </section>
