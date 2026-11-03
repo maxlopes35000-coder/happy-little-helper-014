@@ -4,7 +4,7 @@ import { formatDateTimeLocalized } from "@/i18n/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
-import { INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
+import { AUTH_LABELS, CAPABILITY_LABELS, categoryLabel, INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
 import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { Link } from "@tanstack/react-router";
@@ -442,13 +442,13 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect 
     <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs tracking-[.14em] text-slate-600">{integration.category.toUpperCase()}</p>
+          <p className="text-xs tracking-[.14em] text-slate-600">{categoryLabel(integration.category).toUpperCase()}</p>
           <h2 className="mt-1 font-semibold text-white">{integration.name}</h2>
         </div>
         <span className={"rounded-full border px-2 py-1 text-[10px] font-semibold tracking-wider " + statusClass[integration.status]}>{statusLabel[integration.status]}</span>
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-400">{integration.description}</p>
-      <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{capability}</span>)}</div>
+      <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{CAPABILITY_LABELS[capability] ?? capability}</span>)}</div>
       {integration.setup ? <SetupNote setup={integration.setup} /> : null}
       <div className="mt-5 flex flex-wrap gap-2">
         {loginWorks && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
@@ -458,7 +458,7 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect 
       </div>
       {open && (
         <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
-          <p className="text-[10px] font-semibold tracking-[.15em] text-slate-500">AUTENTICAÇÃO · {integration.auth.toUpperCase()}</p>
+          <p className="text-[10px] font-semibold tracking-[.15em] text-slate-500">COMO CONECTA · {(AUTH_LABELS[integration.auth] ?? integration.auth).toUpperCase()}</p>
           <ul className="mt-3 space-y-2 text-xs text-slate-400">{integration.requirements.map((item) => <li key={item}>• {item}</li>)}</ul>
           {integration.reason && <p className="mt-3 text-xs text-amber-300">{integration.reason}</p>}
           {integration.lastError && <div className="mt-3 rounded-lg border border-amber-400/15 bg-amber-500/[.04] p-2.5"><p className="text-[10px] font-semibold tracking-[.12em] text-amber-300">ÚLTIMO ERRO DE SYNC</p><p className="mt-1 text-xs leading-5 text-slate-400">{integration.lastError}</p></div>}
