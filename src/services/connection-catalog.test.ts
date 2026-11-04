@@ -29,7 +29,7 @@ describe("catalogCardState", () => {
   });
   it("approval cards wait for approval; assisted cards never show connected (NP-INT-104)", () => {
     expect(catalogCardState(entry("NP-INT-003"), new Map())).toBe("aguardando_aprovacao");
-    expect(catalogCardState(entry("NP-INT-075"), new Map())).toBe("aguardando_aprovacao");
+    expect(catalogCardState(entry("NP-INT-077"), new Map())).toBe("aguardando_aprovacao");
     const assisted: CatalogEntry = { ...entry("NP-INT-034"), integrationId: "meta-ads" };
     expect(catalogCardState(assisted, new Map([["meta-ads", "connected"]]))).toBe("modo_assistido");
   });
