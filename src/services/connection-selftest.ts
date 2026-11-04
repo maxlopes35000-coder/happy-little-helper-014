@@ -22,9 +22,9 @@ export type SelfTestRow = { id: string; name: string; tone: Tone; checks: Check[
 
 const WORST: Tone[] = ["vermelho", "amarelo", "verde", "cinza"];
 function worst(tones: Tone[]): Tone {
-  const relevant = tones.filter((t) => t !== "cinza");
+  const relevant = tones.filter((t): t is Exclude<Tone, "cinza"> => t !== "cinza");
   if (!relevant.length) return "cinza";
-  return WORST.find((t) => relevant.includes(t)) ?? "cinza";
+  return WORST.find((t) => (relevant as Tone[]).includes(t)) ?? "cinza";
 }
 
 export function buildSelfTest(items: readonly SelfTestInput[], facts: { presentSecretNames: ReadonlySet<string>; canWrite: boolean }): SelfTestRow[] {
