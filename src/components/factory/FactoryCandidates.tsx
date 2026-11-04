@@ -128,7 +128,7 @@ function AnalysisForm({ c }: { c: CandidateRow }) {
       if (r.googleMessage) toast.warning(`Google Ads: ${r.googleMessage}`);
       if (r.aiMessage) toast.warning(`Público: ${r.aiMessage}`);
       toast.success(`Análise: ${r.result.verdictLabel}`);
-      qc.invalidateQueries({ queryKey: factoryKey() .slice(0, 1) });
+      qc.invalidateQueries({ queryKey: ["product-factory"] });
     } catch { toast.error("A análise falhou. Tente de novo."); } finally { setBusy(false); }
   }
   return (
