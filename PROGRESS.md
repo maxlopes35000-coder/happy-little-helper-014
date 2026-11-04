@@ -1,3 +1,17 @@
+## PONTO DE RESTAURAÇÃO — 2026-11-04 01:02 UTC (antes da rodada "verificação total" com Google Ads + Analytics)
+
+- Versão antes de mexer: commit `a457806913d9c7cfbed0c4615d539795f249bf1a`. Nada foi apagado (conexões Google Ads, Search Console e Analytics intactas).
+
+## Rodada 2026-11-04 — webhooks de vendas, autoteste e Analytics
+
+- 🟢 **Webhook genérico + Kiwify + Hotmart (C2/C3):** botões "Gerar URL do webhook", "Receber evento de teste", "Copiar URL" e "Desativar" (com confirmação) nos cartões Webhooks, Kiwify e Hotmart. Kiwify: HMAC-SHA1 do corpo bruto com o token (doc oficial docs.kiwify.com.br); Hotmart: cabeçalho X-HOTMART-HOTTOK (doc developers.hotmart.com 2.0.0); genérico: código na URL + assinatura opcional HMAC-SHA256. Duplicatas descartadas (Kiwify: pedido + tipo de evento; Hotmart: id do evento). Sucesso só depois de gravar e reler. E-mail do comprador guardado mascarado. Segredos numa tabela só do servidor (sem acesso de usuário). Tabelas `inbound_webhook_endpoints/_secrets/_events`.
+  - Evidência: `inbound-webhooks.test.ts` 8/8; no servidor de desenvolvimento, aviso Kiwify assinado → 200 gravado; repetido → 200 "deduplicated"; assinatura errada / sem assinatura / corpo alterado → 401; URL inexistente → 404. Endereço temporário apagado depois.
+  - 🟡 Avisos ainda não viram pedidos em Vendas (próximo passo). Só funciona para plataformas externas depois de publicar.
+- 🟢 **Testar conexões** (`/diagnostico/conexoes`, menu Integrações → Testar conexões): botão "Testar tudo" roda no servidor e mostra por integração 5 checagens (servidor responde, segredos por nome, endereço de retorno, permissão de gravar, conta/token) com verde/amarelo/vermelho, causa e "Corrigir". Teste `connection-selftest.test.ts` 5/5.
+- 🟡 **Google Analytics:** cartão passa a mostrar "Contagem de visitas (site publicado)" como CONFIGURADO, nunca CONECTADO — o Google não oferece teste externo do código de medição (testado: um código inventado também responde 200). Ler relatórios dentro do NINJA exige a conexão de leitura ("Read analytics insights"), ainda não ligada.
+- 🟡 Telas logadas desta rodada NÃO verificadas no navegador: a conta da dona não pôde ser aberta automaticamente (várias contas no app). Verificado: typecheck limpo, telas novas redirecionam para login sem erro, testes focados 26/26.
+- ⏸ Sem mudança: Meta, TikTok, Mercado Livre, Merchant Center, Telegram, e-mail de alertas (dependem de chaves/conexões do dono); Stripe para o fim; catálogo 07a ainda não colado.
+
 ## PONTO DE RESTAURAÇÃO — 2026-11-03 23:36 UTC (antes da rodada C0–C4)
 
 - Versão atual antes de mexer: commit `3bd9aa787642d8e6028f45d729fda68945434c2f` (2026-11-02 23:57 UTC). Para voltar, restaure esta versão pelo histórico do projeto.

@@ -47,3 +47,13 @@ Na visualização, com a conta do dono: 97 pontos, 1.144 sinais em 24h, 5 de 13 
 8. Textos em inglês nas Integrações — corrigido.
 9. Mensagens de erro genéricas — corrigido em 2026-11-04 (caixa única com causa, próximo passo, código e copiar detalhes).
 10. Endereço antigo ainda escrito como reserva no cliente do banco — neutralizado pelo build; remover quando o arquivo for regenerado.
+
+## Atualização 2026-11-04 — webhooks de vendas e autoteste
+
+| Tela | Botão | Chama | Resposta | Erro exato | Causa | Correção | Esforço |
+|---|---|---|---|---|---|---|---|
+| Integrações › Webhooks / Kiwify / Hotmart | (não existia) | — | — | Só "Ver detalhes" | Recebimento de vendas por webhook não construído | "Gerar URL do webhook", "Receber evento de teste", "Desativar"; URL pública `/api/public/webhooks/inbound/<id>` | Feito |
+| Integrações › Google Analytics | Testar agora | `/api/integrations/readiness` | NÃO CONECTADO | `redirect_uri_mismatch` no login Google próprio | Conexão ligada é só a contagem de visitas (código de medição), sem leitura | Cartão mostra "Contagem de visitas (site publicado)" como CONFIGURADO; leitura de relatórios segue pendente | Feito (parcial) |
+| Integrações › Testar conexões | Testar tudo | `runConnectionSelfTest` | linhas por integração | — | Página pedida na C0 não existia | `/diagnostico/conexoes` | Feito |
+
+Evidência do webhook (servidor de desenvolvimento, endereço temporário já apagado): assinado 200; repetido 200 deduplicated; assinatura errada 401 `invalid_signature`; sem assinatura 401 `missing_signature`; corpo alterado 401; URL inexistente 404.

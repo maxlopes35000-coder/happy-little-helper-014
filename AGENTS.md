@@ -38,3 +38,4 @@
 - Google Ads only via the Lovable connector gateway, server-side (`google_ads_planejador` collector, `src/lib/google-ads.functions.ts`; pure rules in `src/services/keyword-research.ts`); read-only planning endpoints only — no campaign creation or spend without an explicit approval flow.
 - AppShell screens require a session: signed-out → /auth?next=<screen> → /onboarding?next= → back; empty signed-out panels looked broken.
 - Browser backend address: src/config/public-backend.ts, injected by vite.config.ts when the build lacks VITE_SUPABASE_* (.env is git-ignored) — else the published site used an old empty backend.
+- Inbound sale webhooks: public /api/public/webhooks/inbound/$endpointId runs src/lib/inbound-webhook.server.ts (pure checks in src/services/inbound-webhooks.ts); secrets sit in inbound_webhook_secrets (service role only) and endpoints/events are written only by the server — unsigned posts never land.
