@@ -227,7 +227,8 @@ export async function getIntegrationReadiness(projectId?: string, options: { ori
   }
 
   // Google Analytics visit counting (Measurement ID): Google offers no external check of the id.
-  const measurementId = String(import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY ?? "").trim();
+  const buildId = String(import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY ?? "").trim();
+  const measurementId = isValidMeasurementId(buildId) ? buildId : (process.env.GOOGLE_ANALYTICS_API_KEY?.trim() ?? "");
   const ga = results.get("google-analytics");
   if (ga && ga.status !== "connected" && isValidMeasurementId(measurementId)) {
     results.set("google-analytics", {

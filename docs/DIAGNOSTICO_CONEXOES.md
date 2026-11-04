@@ -57,3 +57,15 @@ Na visualização, com a conta do dono: 97 pontos, 1.144 sinais em 24h, 5 de 13 
 | Integrações › Testar conexões | Testar tudo | `runConnectionSelfTest` | linhas por integração | — | Página pedida na C0 não existia | `/diagnostico/conexoes` | Feito |
 
 Evidência do webhook (servidor de desenvolvimento, endereço temporário já apagado): assinado 200; repetido 200 deduplicated; assinatura errada 401 `invalid_signature`; sem assinatura 401 `missing_signature`; corpo alterado 401; URL inexistente 404.
+
+## Atualização 2026-11-04 (2) — Catálogo de conexões (Volume 07) e conexões que falhavam
+
+| Tela | Área | Problema | Causa | Correção | Evidência |
+|---|---|---|---|---|---|
+| Site publicado | Contagem de visitas (Google Analytics) | Código de medição ausente no build | `.env` regenerado sem `VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY` (e git-ignored) | Navegador pede o código à conexão do servidor (`getAnalyticsMeasurementId`, só formato `G-…`) | Chamada real devolveu `G-R…`; cartão GA = CONFIGURADO |
+| Integrações › Shopify | Conectar | "Conexão por login ainda não existe" | Catálogo NP-INT-044 pede chave, não login; Shopify parou de criar apps no painel em 01/01/2026 | Chave colada: `SHOPIFY_STORE_DOMAIN` + `SHOPIFY_CLIENT_ID`/`SHOPIFY_CLIENT_SECRET` (ou token antigo); Conectado só após `{ shop { name } }` responder | Testes `shopify-connection.test.ts`; sem chaves = NÃO CONECTADO |
+| Integrações › cartões OAuth | Detalhes | Endereço de retorno só aparecia quando recusado | — | NP-INT-098: endereços publicado e visualização com Copiar | Captura do cartão GA |
+| Integrações | Catálogo completo | 104 itens do Volume 07 não existiam no app | — | `src/config/connection-catalog.ts` + painel com filtros; estados decididos por `connection-catalog.ts` | 104 itens, 3 conectados e verificados ao vivo na conta do dono |
+
+Continuam dependendo do dono: Meta Ads (chaves do app ou conexão Meta da Lovable), TikTok Ads (aprovação), Mercado Livre (chaves), leitura de relatórios do Google Analytics (conexão "Read analytics insights").
+Teste da plataforma (conta do dono, 38 telas): 0 erros de JavaScript, 0 respostas 5xx, 0 leituras do banco com erro.
