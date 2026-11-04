@@ -78,7 +78,7 @@ export const huntProducts = createServerFn({ method: "POST" })
     }
 
     const sources = ["radar_ofertas", "oportunidades_renda", "radar_sinais", ...(demand.google.status === "ok" ? ["google_ads"] : [])];
-    const method = `Busca por “${data.query}” nas ofertas do Radar e oportunidades do projeto, nos sinais oficiais dos últimos 30 dias${data.useGoogleAds ? " e no Planejador do Google Ads" : ""}.`;
+    const method = (`Busca por “${data.query}” nas ofertas do Radar e oportunidades do projeto, nos sinais oficiais dos últimos 30 dias${data.useGoogleAds ? " e no Planejador do Google Ads" : ""}.`).slice(0, 300);
     const db = await admin();
     const { data: job, error } = await db.from("product_research_jobs").insert({
       project_id: data.projectId, query: data.query, country: data.country?.toUpperCase() ?? null, method, sources,
