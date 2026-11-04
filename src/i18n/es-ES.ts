@@ -30,6 +30,7 @@ export const esES = {
     "ads-library": { label: "Biblioteca de Anuncios", description: "Investigación y organización de referencias de anuncios.", tabs: { "em-alta":"Tendencias", salvos:"Colecciones guardadas", modelar:"Modelar" } },
     campaigns: { label: "Campañas", description: "Campañas, canales, anuncios, presupuesto e historial.", tabs: { visao:"Vista general", criar:"Crear campaña", orcamento:"Presupuesto y límite", "publicacao-gratuita":"Publicación gratuita", historico:"Historial" } },
     creator: { label: "Creativos y Editor", description: "Producción creativa y proyectos.", tabs: { editor:"Editor", biblioteca:"Bóveda de medios", projetos:"Proyectos" } },
+    factory: { label: "Fábrica de Productos", description: "Encontrar, analizar, crear y lanzar productos digitales originales con derechos verificados.", tabs: { cacador:"Cazador", candidatos:"Candidatos y derechos", criar:"Crear y lanzar" } },
     seo: { label: "Sitios y SEO", description: "SEO, indexación y operación de sitios.", tabs: { "seo-auto":"SEO e indexación", sites:"Mis sitios", "palavras-chave":"Palabras clave" } },
     sales: { label: "Ventas", description: "Productos, checkout, pedidos, clientes y miembros.", tabs: { produtos:"Productos", checkout:"Checkout", pedidos:"Pedidos", clientes:"Clientes", assinaturas:"Suscripciones", afiliados:"Afiliados", membros:"Área de miembros" } },
     data: { label: "Datos y Métricas", description: "Datos, seguimiento, atribución e informes.", tabs: { dados:"Datos", rastreamento:"Seguimiento", funil:"Embudo", relatorios:"Informes" } },

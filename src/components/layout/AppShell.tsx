@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity, Bot, Database, Funnel, LayoutDashboard, LogOut, Radar, ShieldCheck, ShoppingCart,
   Settings, Search, Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole, Plug,
-  Clapperboard, LifeBuoy,
+  Clapperboard, LifeBuoy, Factory,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getMessages, useLocaleSettings } from "@/i18n/runtime";
@@ -26,6 +26,7 @@ const iconByModule: Record<string, IconType> = {
   "ads-library": Search,
   campaigns: Funnel,
   creator: Clapperboard,
+  factory: Factory,
   seo: Globe,
   sales: ShoppingCart,
   data: Database,
