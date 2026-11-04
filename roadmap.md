@@ -22,6 +22,16 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [ ] Fase E.3 — próximo: SEO · E.4 Content Factory · E.5 Funnel Lab
 - [ ] Fase F — Automações e integrações · Fase G — Aprendizagem/UX · Fase H — Validação final
 
+## NINJA PRODUCT FACTORY (pedido de 04/11/2026, prompt-62) — auditar, reaproveitar, depois criar
+- [ ] Auditoria (o que existe × o que falta) em docs/PRODUCT_FACTORY.md
+- [ ] Investigação do Drive de Pobre (acesso, robots, termos, direitos)
+- [ ] Banco: candidatos, fontes/observações, evidências de direitos, análises, versões, lançamentos, histórico de pesquisas (RLS por projeto)
+- [ ] Regras puras: direitos (8 classes, venda só com direito compatível), decisão comercial (5 veredictos com evidências), portão de lançamento, prontidão do PDF
+- [ ] Tela /product-factory com os 5 motores (Hunter, Intelligence, Factory, Rights, Launch) e estados reais
+- [ ] PDF Intelligence: plano → capítulos (IA) → revisão → PDF exportado igual à prévia
+- [ ] Ligações: Radar de Ofertas → candidatos; Viabilidade → margem; Vendas → produto; Ninja AI → fatos
+- [ ] Testes + PROGRESS.md + registro de módulos/capacidades
+
 ## Missão Central (pedido de 24/10/2026: "tudo por completo, uma área de cada vez até 100%")
 Ordem por impacto e dependência; cada área só avança quando a anterior estiver testada.
 - [x] M1 Avaliar — Calculadora de margem (§12.2), Portão de Viabilidade/ROI Gate (§21) e Checklist de Validação de Produto (§9) com registro salvo por projeto (/viabilidade)
