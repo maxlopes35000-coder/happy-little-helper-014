@@ -45,5 +45,5 @@ Na visualização, com a conta do dono: 97 pontos, 1.144 sinais em 24h, 5 de 13 
 6. Mercado Livre sem chaves — depende do dono.
 7. Shopify sem fluxo de login — planejado.
 8. Textos em inglês nas Integrações — corrigido.
-9. Mensagens de erro genéricas em 9 pontos — planejado (componente único de erro).
+9. Mensagens de erro genéricas — corrigido em 2026-11-04 (caixa única com causa, próximo passo, código e copiar detalhes).
 10. Endereço antigo ainda escrito como reserva no cliente do banco — neutralizado pelo build; remover quando o arquivo for regenerado.
