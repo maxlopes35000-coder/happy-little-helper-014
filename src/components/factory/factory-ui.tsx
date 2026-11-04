@@ -16,7 +16,7 @@ export function Panel({ title, children, right }: { title: string; children: Rea
   );
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string | undefined }) {
   return (
     <label className="block text-xs text-slate-400">
       {label}

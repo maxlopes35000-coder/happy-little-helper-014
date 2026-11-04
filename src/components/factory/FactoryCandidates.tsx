@@ -23,7 +23,7 @@ export function FactoryCandidates({ projectId, onCreate }: { projectId: string; 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        {[["ativos", "Ativos"], ["todos", "Todos"], ...Object.entries(STATUS_LABEL)].map(([k, l]) => (
+        {([["ativos", "Ativos"], ["todos", "Todos"], ...Object.entries(STATUS_LABEL)] as [string, string][]).map(([k, l]) => (
           <button key={k} className={`rounded-full border px-3 py-1 text-xs ${filter === k ? "border-red-400/50 text-white" : "border-white/10 text-slate-400"}`} onClick={() => setFilter(k)}>{l}</button>
         ))}
       </div>
