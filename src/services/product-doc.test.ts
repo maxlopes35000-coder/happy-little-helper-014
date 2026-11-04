@@ -74,6 +74,10 @@ describe("launch gate", () => {
     const issues = checkOfferClaims({ ...offer, description: "Últimas vagas! Resultado garantido. 90% aprovam." }, sampleDoc);
     expect(issues.length).toBeGreaterThanOrEqual(3);
   });
+  it("a rule that forbids a tactic is not a claim, but a pressure line still is", () => {
+    expect(checkOfferClaims({ ...offer, affiliateKit: "Regras: não use depoimentos inventados e evite urgência como últimas vagas." }, sampleDoc)).toEqual([]);
+    expect(checkOfferClaims({ ...offer, affiliateKit: "Não perca: últimas vagas!" }, sampleDoc).length).toBe(1);
+  });
   it("benefits must point to an existing chapter", () => {
     expect(checkOfferClaims({ ...offer, benefits: [{ text: "x", chapter: 9 }] }, sampleDoc).length).toBe(1);
   });
