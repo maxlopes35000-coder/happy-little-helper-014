@@ -47,7 +47,7 @@ export const createInboundWebhook = createServerFn({ method: "POST" })
 export const sendInboundTestEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ endpointId: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }): Promise<{ status: "ok"; eventId?: string; deduplicated?: boolean } | Fail> => {
+  .handler(async ({ data, context }): Promise<{ status: "ok"; eventId?: string | undefined; deduplicated?: boolean | undefined } | Fail> => {
     const { data: endpoint } = await context.supabase.from("inbound_webhook_endpoints").select("id, project_id, provider, active").eq("id", data.endpointId).maybeSingle();
     if (!endpoint) return { status: "not_found", message: "URL não encontrada neste projeto." };
     const { data: canWrite } = await context.supabase.rpc("can_write_project", { _project: endpoint.project_id });
