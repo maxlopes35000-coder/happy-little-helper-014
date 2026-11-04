@@ -17,7 +17,7 @@ const TYPE_LABEL: Record<string, string> = {
 
 function hex(h: string): RGB {
   const m = /^#?([0-9a-f]{6})$/i.exec(h);
-  const n = m ? parseInt(m[1], 16) : 0;
+  const n = m?.[1] ? parseInt(m[1], 16) : 0;
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 const mix = (c: RGB, t: number): RGB => rgb(c.red + (1 - c.red) * t, c.green + (1 - c.green) * t, c.blue + (1 - c.blue) * t);
@@ -202,13 +202,13 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
   const tocPagesList: PDFPage[] = [];
   for (let t = 0; t < tocPages; t++) tocPagesList.push(pdf.insertPage(1 + t, [W, H]));
   if (tocPages) {
-    let ti = 0; let tp = tocPagesList[0]; let ty = TOP;
+    let ti = 0; let tp = tocPagesList[0]!; let ty = TOP;
     tp.drawText("Sumário", { x: M, y: ty - 22, size: 22, font: fonts.b, color: INK }); ty -= 70;
     entries.forEach((e, idx) => {
       const key = e.label.match(/^(\d+)\. /) ? `ch-${Number(e.label.split(".")[0]) - 1}` : e.label;
       const pageNo = (starts.get(key) ?? 0) + pageOffset + 1;
       const lines = wrap(e.label, fonts.r, 12, CW - 50);
-      if (ty - lines.length * tocLineH < BOTTOM) { ti++; tp = tocPagesList[Math.min(ti, tocPagesList.length - 1)]; ty = TOP; }
+      if (ty - lines.length * tocLineH < BOTTOM) { ti++; tp = tocPagesList[Math.min(ti, tocPagesList.length - 1)]!; ty = TOP; }
       lines.forEach((l, li) => {
         tp.drawText(l, { x: M, y: ty - 12, size: 12, font: idx >= 0 ? fonts.r : fonts.b, color: INK });
         if (li === lines.length - 1) {

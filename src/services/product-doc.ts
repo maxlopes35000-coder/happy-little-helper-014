@@ -5,7 +5,7 @@
 
 export type DocSection = { heading: string; body: string };
 export type DocChapter = { id: string; title: string; objective: string; sections: DocSection[]; exercises: string[] };
-export type DocReference = { id: number; name: string; url: string; accessedAt: string; author?: string; usedFor: string; license?: string };
+export type DocReference = { id: number; name: string; url: string; accessedAt: string; author?: string | undefined; usedFor: string; license?: string | undefined };
 export type DocAttachment = { path: string; name: string; bytes: number; mime: string };
 
 export type ProductDoc = {
@@ -29,7 +29,7 @@ export const THEMES: DocTheme[] = [
   { id: "oceano", label: "Oceano", primary: "#0B2A4A", accent: "#1FA2C9", coverText: "#FFFFFF", serif: false },
   { id: "floresta", label: "Floresta", primary: "#14301F", accent: "#C9A227", coverText: "#FFFFFF", serif: true },
 ];
-export const themeById = (id: unknown): DocTheme => THEMES.find((t) => t.id === id) ?? THEMES[0];
+export const themeById = (id: unknown): DocTheme => THEMES.find((t) => t.id === id) ?? THEMES[0]!;
 
 export const EMPTY_DOC: ProductDoc = { subtitle: "", author: "NINJA PROMAX", audience: "", problem: "", transformation: "", intro: "", chapters: [], conclusion: "", references: [], attachments: [] };
 
