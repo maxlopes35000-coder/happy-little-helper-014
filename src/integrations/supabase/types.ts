@@ -2051,6 +2051,133 @@ export type Database = {
           },
         ]
       }
+      inbound_webhook_endpoints: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          disabled_at: string | null
+          id: string
+          label: string
+          last_event_at: string | null
+          project_id: string
+          provider: string
+          secret_hint: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          disabled_at?: string | null
+          id?: string
+          label: string
+          last_event_at?: string | null
+          project_id: string
+          provider: string
+          secret_hint?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          disabled_at?: string | null
+          id?: string
+          label?: string
+          last_event_at?: string | null
+          project_id?: string
+          provider?: string
+          secret_hint?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbound_webhook_endpoints_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inbound_webhook_events: {
+        Row: {
+          endpoint_id: string
+          event_key: string
+          event_type: string | null
+          id: string
+          is_test: boolean
+          project_id: string
+          provider: string
+          received_at: string
+          signed: boolean
+          summary: Json
+        }
+        Insert: {
+          endpoint_id: string
+          event_key: string
+          event_type?: string | null
+          id?: string
+          is_test?: boolean
+          project_id: string
+          provider: string
+          received_at?: string
+          signed?: boolean
+          summary?: Json
+        }
+        Update: {
+          endpoint_id?: string
+          event_key?: string
+          event_type?: string | null
+          id?: string
+          is_test?: boolean
+          project_id?: string
+          provider?: string
+          received_at?: string
+          signed?: boolean
+          summary?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbound_webhook_events_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "inbound_webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inbound_webhook_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inbound_webhook_secrets: {
+        Row: {
+          created_at: string
+          endpoint_id: string
+          secret: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint_id: string
+          secret: string
+        }
+        Update: {
+          created_at?: string
+          endpoint_id?: string
+          secret?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbound_webhook_secrets_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: true
+            referencedRelation: "inbound_webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       income_opportunities: {
         Row: {
           commission_text: string | null
