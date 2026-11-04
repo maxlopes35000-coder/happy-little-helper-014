@@ -73,7 +73,10 @@ const SHORT_TYPES = new Set(["checklist", "planilha", "template", "kit", "materi
 const EXERCISE_TYPES = new Set(["caderno_exercicios", "apostila", "curso", "minicurso"]);
 export const minChapters = (type: string) => (SHORT_TYPES.has(type) ? 1 : 2);
 
-export const PLACEHOLDER_RE = /lorem ipsum|\[(?:preencher|inserir|todo|completar)[^\]]*\]|\bTODO\b|\bXXX\b|\(\s*adicionar[^)]*\)/i;
+// TODO/XXX are case-sensitive: "todo" is an ordinary Portuguese word.
+export const PLACEHOLDER_RE = /lorem ipsum|\[(?:preencher|inserir|todo|completar)[^\]]*\]|\(\s*adicionar[^)]*\)/i;
+const PLACEHOLDER_CASE_RE = /\bTODO\b|\bXXX\b/;
+export const isPlaceholder = (t: string) => PLACEHOLDER_RE.test(t) || PLACEHOLDER_CASE_RE.test(t);
 export const OVERPROMISE_RE = /(?<!\p{L})(garantid[oa]s?|resultado garantido|fique rico|renda garantida|sem esforço|100% de (?:sucesso|resultado)|enriquecer rápido|dinheiro fácil)(?!\p{L})/iu;
 const STAT_RE = /(\d+(?:[.,]\d+)?\s?%|\bestudos? (?:mostra|comprova|revela)m?|\bpesquisas? (?:mostra|comprova|revela)m?|\bsegundo (?:a|o) (?:pesquisa|estudo))/i;
 const CITE_RE = /\[(\d{1,3})\]/g;
@@ -116,7 +119,7 @@ export function runQualityChecks(input: { title: string; productType: string; de
   const emptySections = doc.chapters.flatMap((c, i) => c.sections.filter((s) => !s.body.trim()).map((s) => `Cap. ${i + 1} · ${s.heading || "sem título"}`));
   add("secoes_vazias", "Nenhuma seção vazia", emptySections.length === 0, emptySections.length ? emptySections.slice(0, 5).join(", ") : "ok");
   add("intro_conclusao", "Introdução e conclusão escritas", Boolean(doc.intro.trim() && doc.conclusion.trim()), "Escreva a introdução e a conclusão.");
-  const ph = paras.filter((p) => PLACEHOLDER_RE.test(p.text)).map((p) => p.where);
+  const ph = paras.filter((p) => isPlaceholder(p.text)).map((p) => p.where);
   add("marcadores", "Sem textos provisórios (lorem ipsum, [preencher], TODO)", ph.length === 0, ph.length ? ph.slice(0, 5).join(", ") : "ok");
   const badCites = paras.flatMap((p) => [...p.text.matchAll(CITE_RE)].map((m) => Number(m[1])).filter((n) => !refIds.has(n)).map((n) => `[${n}] em ${p.where}`));
   add("citacoes", "Toda citação [n] aponta para uma referência", badCites.length === 0, badCites.length ? badCites.slice(0, 5).join(", ") : "ok");

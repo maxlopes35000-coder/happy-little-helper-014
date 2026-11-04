@@ -49,6 +49,18 @@ export function normalizeOffer(raw: unknown): Offer {
 /** Pressure tactics and fabricated proof the offer must never contain. */
 export const MANIPULATION_RE = /(?<!\p{L})(últimas? (?:vagas|unidades|horas)|vagas limitadas|só hoje|oferta acaba|depoimentos?|clientes satisfeitos|milhares de (?:alunos|clientes|pessoas)|mais vendido|best[- ]?seller|aprovado por especialistas)(?!\p{L})/iu;
 
+/** An instruction that forbids the tactic ("não use depoimentos", "evite urgência") is not a claim. */
+const FORBIDDING_RE = /(?:(?:não|nunca|jamais)\s+(?:use|usar|utilize|utilizar|invente|inventar|prometa|prometer|cite|citar|crie|criar|publique|publicar|divulgue|divulgar|mencione|mencionar|afirme|afirmar|fale|falar)|evite|evitar|proibid[oa]s?|sem\s+(?:usar|inventar|prometer))\b[^.!?\n]*$/iu;
+function claimMatches(text: string, re: RegExp): string[] {
+  const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`);
+  const out: string[] = [];
+  for (const m of text.matchAll(g)) {
+    const before = text.slice(Math.max(0, (m.index ?? 0) - 80), m.index ?? 0);
+    if (!FORBIDDING_RE.test(before)) out.push(m[0]);
+  }
+  return out;
+}
+
 export type ClaimIssue = { where: string; text: string; reason: string };
 
 export function checkOfferClaims(offer: Offer, doc: ProductDoc): ClaimIssue[] {
@@ -66,10 +78,10 @@ export function checkOfferClaims(offer: Offer, doc: ProductDoc): ClaimIssue[] {
   const docText = [doc.intro, doc.conclusion, ...doc.chapters.flatMap((c) => [c.title, ...c.sections.map((x) => x.body)])].join(" ");
   for (const [where, text] of fields) {
     if (!text) continue;
-    const m1 = text.match(OVERPROMISE_RE);
-    if (m1) issues.push({ where, text: m1[0], reason: "Promessa de resultado que o produto não pode garantir." });
-    const m2 = text.match(MANIPULATION_RE);
-    if (m2) issues.push({ where, text: m2[0], reason: "Escassez, urgência ou prova social sem comprovação." });
+    const m1 = claimMatches(text, OVERPROMISE_RE)[0];
+    if (m1) issues.push({ where, text: m1, reason: "Promessa de resultado que o produto não pode garantir." });
+    const m2 = claimMatches(text, MANIPULATION_RE)[0];
+    if (m2) issues.push({ where, text: m2, reason: "Escassez, urgência ou prova social sem comprovação." });
     for (const n of text.match(/\b\d+(?:[.,]\d+)?\s?%/g) ?? []) if (!docText.includes(n)) issues.push({ where, text: n, reason: "Número que não aparece no conteúdo do produto." });
   }
   offer.benefits.forEach((b, i) => {
