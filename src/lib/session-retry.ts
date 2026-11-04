@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { needsRefresh } from "./auth-messages";
 
 /** True when the backend refused the request because the sign-in expired or is invalid. */
 export function isAuthError(e: unknown): boolean {
@@ -26,14 +27,51 @@ export function withSessionRetry<A extends unknown[], T>(fn: (...args: A) => Pro
   };
 }
 
-/** "checking" until the stored session is read; then whether someone is signed in. */
+/**
+ * Access token that is still valid for a few minutes: renews the session first when it is about to expire,
+ * so calls to our own server never arrive with an expired sign-in.
+ */
+export async function getFreshAccessToken(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  const session = data.session;
+  if (!session) return null;
+  if (needsRefresh(session.expires_at, Math.floor(Date.now() / 1000), 60)) {
+    const { data: renewed } = await supabase.auth.refreshSession();
+    return renewed.session?.access_token ?? session.access_token;
+  }
+  return session.access_token;
+}
+
+/**
+ * "checking" until the stored session is read; then whether someone is signed in.
+ * A missing session is confirmed once more after a short pause (and a renewal attempt) before saying
+ * "signed out", so a slow read of the saved sign-in never throws the person back to the sign-in page.
+ */
 export function useSignedIn(): "checking" | boolean {
   const [state, setState] = useState<"checking" | boolean>("checking");
   useEffect(() => {
     let alive = true;
-    void supabase.auth.getSession().then(({ data }) => { if (alive) setState(Boolean(data.session)); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setState(Boolean(session)));
-    return () => { alive = false; sub.subscription.unsubscribe(); };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const confirmMissing = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) { if (alive) setState(true); return; }
+        const { data: renewed } = await supabase.auth.refreshSession().catch(() => ({ data: { session: null } }));
+        if (alive) setState(Boolean(renewed.session));
+      }, 700);
+    };
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      if (data.session) setState(true); else confirmMissing();
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!alive) return;
+      if (session) { if (timer) clearTimeout(timer); setState(true); return; }
+      // Only an explicit sign-out ends the session right away.
+      if (event === "SIGNED_OUT") { if (timer) clearTimeout(timer); setState(false); }
+    });
+    return () => { alive = false; if (timer) clearTimeout(timer); sub.subscription.unsubscribe(); };
   }, []);
   return state;
 }

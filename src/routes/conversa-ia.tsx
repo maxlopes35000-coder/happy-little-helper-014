@@ -59,8 +59,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
     prepareSendMessagesRequest: async ({ messages }) => {
       const last = messages[messages.length - 1];
       const text = last?.parts.map((p) => (p.type === "text" ? p.text : "")).join("") ?? "";
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
+      const token = await getFreshAccessToken();
       return {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: { projectId, message: { id: last?.id ?? "", text } },
