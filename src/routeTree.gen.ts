@@ -69,6 +69,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as DiagnosticoConexoesRouteImport } from './routes/diagnostico_.conexoes'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
 import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
@@ -411,6 +412,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const DiagnosticoConexoesRoute = DiagnosticoConexoesRouteImport.update({
+  id: '/diagnostico_/conexoes',
+  path: '/diagnostico/conexoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmBreveModuleIdRoute = EmBreveModuleIdRouteImport.update({
   id: '/em-breve/$moduleId',
   path: '/em-breve/$moduleId',
@@ -694,6 +700,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
@@ -796,6 +803,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
@@ -900,6 +908,7 @@ export interface FileRoutesById {
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/diagnostico_/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
@@ -1004,6 +1013,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
     | '/settings/security'
@@ -1106,6 +1116,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
     | '/settings/security'
@@ -1209,6 +1220,7 @@ export interface FileRouteTypes {
     | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
+    | '/diagnostico_/conexoes'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
     | '/settings/security'
@@ -1310,6 +1322,7 @@ export interface RootRouteChildren {
   TrackRoute: typeof TrackRoute
   ViabilidadeRoute: typeof ViabilidadeRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  DiagnosticoConexoesRoute: typeof DiagnosticoConexoesRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
@@ -1775,6 +1788,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/diagnostico_/conexoes': {
+      id: '/diagnostico_/conexoes'
+      path: '/diagnostico/conexoes'
+      fullPath: '/diagnostico/conexoes'
+      preLoaderRoute: typeof DiagnosticoConexoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/em-breve/$moduleId': {
       id: '/em-breve/$moduleId'
       path: '/em-breve/$moduleId'
@@ -2139,6 +2159,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViabilidadeRoute: ViabilidadeRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  DiagnosticoConexoesRoute: DiagnosticoConexoesRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
   SettingsAppearanceRoute: SettingsAppearanceRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,

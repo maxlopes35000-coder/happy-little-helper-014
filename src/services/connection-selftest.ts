@@ -18,7 +18,7 @@ export type SelfTestInput = {
 };
 
 export type Check = { label: string; tone: Tone; detail: string };
-export type SelfTestRow = { id: string; name: string; tone: Tone; checks: Check[]; cause: string; fix: { label: string; to: string } | null };
+export type SelfTestRow = { id: string; name: string; tone: Tone; checks: Check[]; cause: string; fix: { label: string; to: "/integrations" | "/permissoes" } | null };
 
 const WORST: Tone[] = ["vermelho", "amarelo", "verde", "cinza"];
 function worst(tones: Tone[]): Tone {
@@ -63,7 +63,7 @@ export function buildSelfTest(items: readonly SelfTestInput[], facts: { presentS
     const tone = worst(checks.map((c) => c.tone));
     const firstBad = checks.find((c) => c.tone === "vermelho") ?? checks.find((c) => c.tone === "amarelo");
     const cause = firstBad ? `${firstBad.label}: ${firstBad.detail}` : "Tudo certo nesta integração.";
-    const fix = tone === "verde" ? null : facts.canWrite ? { label: "Corrigir", to: "/integrations" } : { label: "Ver papéis", to: "/permissoes" };
+    const fix: SelfTestRow["fix"] = tone === "verde" ? null : facts.canWrite ? { label: "Corrigir", to: "/integrations" } : { label: "Ver papéis", to: "/permissoes" };
     return { id: item.id, name: item.name, tone, checks, cause, fix };
   });
 }
