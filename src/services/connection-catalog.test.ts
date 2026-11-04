@@ -27,10 +27,14 @@ describe("catalogCardState", () => {
     expect(catalogCardState(entry("NP-INT-012"), new Map([["google-analytics", "configured"]]))).toBe("configurada");
     expect(catalogCardState(entry("NP-INT-044"), new Map([["shopify", "error"]]))).toBe("com_erro");
   });
-  it("approval and assisted cards never show connected (NP-INT-104)", () => {
-    const approval: CatalogEntry = { ...entry("NP-INT-003"), accessKind: "aprovacao" };
-    expect(catalogCardState(approval, new Map([["tiktok-ads", "connected"]]))).toBe("aguardando_aprovacao");
-    expect(catalogCardState(entry("NP-INT-034"), new Map())).toBe("modo_assistido");
+  it("approval cards wait for approval; assisted cards never show connected (NP-INT-104)", () => {
+    expect(catalogCardState(entry("NP-INT-003"), new Map())).toBe("aguardando_aprovacao");
+    expect(catalogCardState(entry("NP-INT-075"), new Map())).toBe("aguardando_aprovacao");
+    const assisted: CatalogEntry = { ...entry("NP-INT-034"), integrationId: "meta-ads" };
+    expect(catalogCardState(assisted, new Map([["meta-ads", "connected"]]))).toBe("modo_assistido");
+  });
+  it("an approval card linked to a verified integration is connected (the real call proves approval)", () => {
+    expect(catalogCardState(entry("NP-INT-003"), new Map([["tiktok-ads", "connected"]]))).toBe("conectado_verificado");
   });
   it("'Em breve' items stay em breve", () => {
     expect(catalogCardState(entry("NP-INT-063"), new Map())).toBe("em_breve");

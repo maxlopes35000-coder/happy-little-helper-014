@@ -44,9 +44,10 @@ export function catalogCardState(entry: CatalogEntry, live: ReadonlyMap<string, 
   if (entry.accessKind === "regra") return "regra";
   if (entry.phase === "EM BREVE" || entry.accessKind === "em_breve") return "em_breve";
   const status = entry.integrationId ? live.get(entry.integrationId) : undefined;
-  // Approval/assisted cards never show "Conectado" (NP-INT-104), even if something is configured.
+  // Assisted cards (no public API) never show "Conectado" (NP-INT-104). Approval cards only do when a
+  // real call through a linked integration succeeded — that call is the proof the approval exists.
   if (entry.accessKind === "assistido") return "modo_assistido";
-  if (status === "connected" && entry.accessKind !== "aprovacao") return "conectado_verificado";
+  if (status === "connected") return "conectado_verificado";
   if (status === "error") return "com_erro";
   if (status === "configured") return "configurada";
   if (entry.accessKind === "aprovacao") return "aguardando_aprovacao";
