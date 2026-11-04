@@ -3,6 +3,7 @@ import { OAUTH_PROVIDERS, type OAuthProviderId } from "@/services/integration-ac
 import { decideConnectSetup, googleRedirectVerdict, type ConnectSetup } from "@/services/connect-setup";
 import { CARD_PROVIDER } from "@/services/inbound-webhooks";
 import { isValidMeasurementId } from "@/services/analytics-tracking";
+import { shopifyPlan, verifyShopify } from "@/services/shopify-connection.server";
 
 /** Providers the platform already reaches through its own Lovable connection (no per-project login). */
 const PLATFORM_CONNECTIONS: Record<string, { env: string; usedIn: { label: string; to: string }[] }> = {
@@ -201,6 +202,27 @@ export async function getIntegrationReadiness(projectId?: string, options: { ori
       } else if (hasEndpoint) {
         results.set(cardId, { ...current, status: "configured", source: "inbound-webhook", reason: "URL do webhook criada. Aguardando o primeiro aviso real da plataforma (o evento de teste não conta)." });
       }
+    }
+  }
+
+  // Shopify (NP-INT-044): pasted keys, connected only after the store answers a real request.
+  const shopify = results.get("shopify");
+  if (shopify && shopify.status !== "connected") {
+    const plan = shopifyPlan();
+    if (plan.kind === "missing") {
+      if (plan.invalidDomain) {
+        results.set("shopify", { ...shopify, status: "error", source: "server-environment", reason: "O endereço da loja precisa ser o .myshopify.com (por exemplo minhaloja.myshopify.com), não o domínio próprio." });
+      }
+    } else {
+      const verdict = await verifyShopify(plan);
+      results.set("shopify", {
+        ...shopify,
+        status: verdict.status,
+        source: "shopify-check",
+        accountName: verdict.shopName ?? plan.domain,
+        reason: verdict.reason,
+        lastError: verdict.status === "error" ? verdict.reason : undefined,
+      });
     }
   }
 
