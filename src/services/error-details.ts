@@ -81,7 +81,7 @@ function codeFromMessage(lower: string): string {
 }
 
 /** Text placed on the clipboard by "Copiar detalhes do erro". Never contains secrets. */
-export function formatErrorReport(details: ErrorDetails, context: { screen: string; at: string; raw?: string }): string {
+export function formatErrorReport(details: ErrorDetails, context: { screen: string; at: string; raw?: string | undefined }): string {
   const lines = [
     "NINJA PROMAX — detalhes do erro",
     `Tela: ${context.screen}`,
