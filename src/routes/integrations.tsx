@@ -10,6 +10,9 @@ import { useCurrentProject } from "../lib/ninja-data";
 import { Link } from "@tanstack/react-router";
 import { canStartLogin, type ConnectSetup } from "../services/connect-setup";
 import { linkParts } from "../lib/link-parts";
+import { ErrorDetailsBox } from "../components/ui/ErrorDetailsBox";
+import type { ErrorInput } from "../services/error-details";
+import { buildTodoList, secretInventory, type TodoItem } from "../services/project-secrets";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -69,24 +72,32 @@ function IntegrationsPage() {
   const [syncLoading, setSyncLoading] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ErrorInput | null>(null);
+  const [presentSecretNames, setPresentSecretNames] = useState<string[] | null>(null);
 
   const refreshReadiness = useCallback(async () => {
     if (!projectId) return;
     setLoading(true);
     setError(null);
+    setFailure(null);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("Entre na sua conta para conectar.");
+      if (!token) { setFailure({ action: "verificar as integrações", serverCode: "authentication_required", error: "Entre na sua conta para conectar." }); return; }
       const response = await fetch("/api/integrations/readiness?projectId=" + encodeURIComponent(projectId), {
         credentials: "include",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error("Não foi possível verificar as integrações.");
-      const payload = (await response.json()) as { integrations?: ReadinessItem[] };
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        setFailure({ action: "verificar as integrações", status: response.status, ...(body.error ? { serverCode: body.error, error: body.error } : {}) });
+        return;
+      }
+      const payload = (await response.json()) as { integrations?: ReadinessItem[]; presentSecretNames?: string[] };
       setReadiness(payload.integrations ?? []);
+      setPresentSecretNames(payload.presentSecretNames ?? []);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Falha ao verificar integrações.");
+      setFailure({ action: "verificar as integrações", error: cause });
     } finally {
       setLoading(false);
     }
@@ -272,7 +283,7 @@ function IntegrationsPage() {
       await refreshReadiness();
       await refreshAudit();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Falha ao desconectar.");
+      setFailure({ action: "desconectar esta conta", error: cause });
     }
   };
 
@@ -301,7 +312,7 @@ function IntegrationsPage() {
       window.location.assign(payload.authorizationUrl);
     } catch (cause) {
       const text = cause instanceof Error ? cause.message : "Falha ao iniciar a conexão.";
-      setError(text);
+      setFailure({ action: "iniciar a conexão", error: cause });
       toast.error(text);
     }
   };
@@ -324,7 +335,20 @@ function IntegrationsPage() {
             <span className="text-xs text-slate-500">{readiness[0]?.checkedAt ? `Última verificação: ${formatDateTimeLocalized(readiness[0].checkedAt)}` : "Aguardando verificação do projeto ativo."}</span>
             {error && <span className="text-xs text-amber-300">{error}</span>}
           </div>
+          {failure ? <div className="sm:col-span-3"><ErrorDetailsBox input={failure} onRetry={() => void refreshReadiness()} compact /></div> : null}
         </section>
+
+        {presentSecretNames ? (
+          <OwnerTodoPanel
+            projectId={projectId ?? ""}
+            items={buildTodoList({
+              presentNames: new Set(presentSecretNames),
+              redirectRefused: effective.flatMap((item) => item.setup?.kind === "endereco_retorno" ? [{ integrationId: item.id, name: item.name, redirectUri: item.setup.redirectUri }] : []),
+              connectedIds: new Set(effective.filter((item) => item.status === "connected").map((item) => item.id)),
+            })}
+          />
+        ) : null}
+        {presentSecretNames ? <SecretsPanel present={new Set(presentSecretNames)} /> : null}
 
         <section className="mt-6 rounded-2xl border border-red-400/20 bg-red-500/[.03] p-5">
           <p className="text-xs font-semibold tracking-[.18em] text-red-300">REGRA DE EVIDÊNCIA</p>
