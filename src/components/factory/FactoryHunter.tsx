@@ -1,0 +1,169 @@
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Search, ShieldAlert, Plus } from "lucide-react";
+import { huntProducts, importCandidates, type HuntResult, type CandidateInput } from "@/lib/product-factory.functions";
+import { factoryKey, useResearchJobs } from "@/lib/product-factory-data";
+import { PRODUCT_SOURCES, DRIVE_DE_POBRE_INVESTIGATION, sourceForUrl } from "@/services/product-sources";
+import { Field, KindTag, Panel, btn, btnPrimary, input, toCents } from "./factory-ui";
+
+const FORMATS = ["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"] as const;
+
+export function FactoryHunter({ projectId }: { projectId: string }) {
+  const qc = useQueryClient();
+  const hunt = useServerFn(huntProducts);
+  const importFn = useServerFn(importCandidates);
+  const jobs = useResearchJobs(projectId);
+  const [query, setQuery] = useState("");
+  const [country, setCountry] = useState("BR");
+  const [useAds, setUseAds] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<HuntResult | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+
+  async function run() {
+    setBusy(true);
+    try {
+      const r = await hunt({ data: { projectId, query, country: country.trim() ? country.trim().toUpperCase() : null, useGoogleAds: useAds } });
+      if (r.status !== "ok") { toast.error(r.message); return; }
+      setResult(r);
+      setPicked(new Set(r.proposals.filter((p) => !p.duplicate).map((p) => p.key)));
+      qc.invalidateQueries({ queryKey: factoryKey(projectId) });
+    } catch { toast.error("A busca falhou. Tente de novo."); } finally { setBusy(false); }
+  }
+
+  async function importPicked() {
+    if (!result) return;
+    const rows: CandidateInput[] = result.proposals.filter((p) => picked.has(p.key)).map((p) => ({ title: p.title.slice(0, 200), category: p.category?.slice(0, 80) ?? null, niche: result.query.slice(0, 120), country: p.country, product_kind: "digital", format: p.format as CandidateInput["format"], source_id: p.source_id, source_url: p.source_url, collected_at: p.collected_at, radar_offer_id: p.radar_offer_id }));
+    if (!rows.length) return;
+    setBusy(true);
+    try {
+      const r = await importFn({ data: { projectId, jobId: result.jobId, rows } });
+      if (r.status !== "ok") { toast.error(r.message); return; }
+      toast.success(`${r.imported} importado(s), ${r.duplicates} duplicado(s) ignorado(s). Todos começam com direitos desconhecidos.`);
+      setResult(null);
+      qc.invalidateQueries({ queryKey: factoryKey(projectId) });
+    } catch { toast.error("Não foi possível importar."); } finally { setBusy(false); }
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="space-y-4">
+        <Panel title="Buscar oportunidades">
+          <div className="grid gap-3 sm:grid-cols-[1fr_90px]">
+            <Field label="Tema, nicho ou problema"><input className={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ex.: planilha de orçamento familiar" maxLength={120} /></Field>
+            <Field label="País"><input className={input} value={country} onChange={(e) => setCountry(e.target.value.slice(0, 2))} placeholder="BR" /></Field>
+          </div>
+          <label className="mt-3 flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" checked={useAds} onChange={(e) => setUseAds(e.target.checked)} /> Consultar também o Planejador do Google Ads (só leitura, sem gasto)</label>
+          <button className={`${btnPrimary} mt-3`} disabled={busy || query.trim().length < 2} onClick={run}><Search className="h-4 w-4" /> {busy ? "Buscando…" : "Buscar"}</button>
+          <p className="mt-2 text-xs text-slate-500">A busca lê só o que já existe no app (ofertas do Radar, oportunidades e sinais oficiais) e, se marcado, o Google Ads. Nada é baixado de sites de terceiros.</p>
+        </Panel>
+
+        {result ? (
+          <Panel title={`Resultado — ${result.proposals.length} encontrado(s)`} right={<button className={btnPrimary} disabled={busy || !picked.size} onClick={importPicked}>Importar {picked.size} selecionado(s)</button>}>
+            <p className="mb-3 text-xs text-slate-500">{result.method}</p>
+            {result.errors.length ? <ul className="mb-3 space-y-1 text-xs text-orange-300">{result.errors.map((e) => <li key={e}>• {e}</li>)}</ul> : null}
+            <div className="mb-4 grid gap-2 sm:grid-cols-2">
+              <div className="rounded-lg border border-white/10 p-3 text-sm">
+                <div className="flex items-center gap-2 text-slate-300"><KindTag kind={result.demand.radarSignals ? "observado" : "indisponivel"} /> Sinais do Radar (30 dias)</div>
+                <p className="mt-1 text-slate-400">{result.demand.radarSignals} sinal(is) · países: {result.demand.countries.join(", ") || "—"}</p>
+              </div>
+              <div className="rounded-lg border border-white/10 p-3 text-sm">
+                <div className="flex items-center gap-2 text-slate-300"><KindTag kind={result.demand.google.status === "ok" ? "observado" : "indisponivel"} /> Google Ads</div>
+                {result.demand.google.status === "ok" ? result.demand.google.rows?.map((r) => (
+                  <p key={r.term} className="mt-1 text-slate-400">“{r.term}”: {r.avgMonthlySearches ?? "—"} buscas/mês · tendência {r.trend ?? "—"} · concorrência {r.competition ?? "—"}{r.lowBid != null ? ` · lance estimado ${result.demand.google.currency} ${r.lowBid.toFixed(2)}–${r.highBid?.toFixed(2)}` : ""}</p>
+                )) : <p className="mt-1 text-slate-500">{result.demand.google.message ?? "Não consultado."}</p>}
+              </div>
+            </div>
+            {result.proposals.length === 0 ? <p className="text-sm text-slate-500">Nenhuma oferta ou oportunidade sua tem esse termo. Você pode cadastrar manualmente ao lado ou criar um produto original na aba Criar.</p> : (
+              <ul className="divide-y divide-white/5">
+                {result.proposals.map((p) => (
+                  <li key={p.key} className="flex items-start gap-3 py-2">
+                    <input type="checkbox" className="mt-1" disabled={p.duplicate} checked={picked.has(p.key)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(p.key); else n.delete(p.key); setPicked(n); }} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-white">{p.title}</p>
+                      <p className="text-xs text-slate-500">{p.detail}{p.country ? ` · ${p.country}` : ""}{p.duplicate ? " · já está nos candidatos" : ""}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        ) : null}
+
+        <ManualAdd projectId={projectId} />
+      </div>
+
+      <div className="space-y-4">
+        <Panel title="Fontes e o que cada uma prova">
+          <ul className="space-y-3">
+            {PRODUCT_SOURCES.map((s) => (
+              <li key={s.id} className="text-sm">
+                <div className="flex items-center gap-2"><span className="text-white">{s.name}</span><span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${s.mode === "bloqueada" ? "bg-orange-500/15 text-orange-300" : s.mode === "automatica" ? "bg-emerald-500/10 text-emerald-300" : "bg-white/5 text-slate-400"}`}>{s.mode === "bloqueada" ? "coleta bloqueada" : s.mode}</span></div>
+                <p className="text-xs text-slate-400">Prova: {s.proves} · Não prova: {s.limits}</p>
+              </li>
+            ))}
+          </ul>
+          <details className="mt-4 rounded-lg border border-orange-400/20 bg-orange-500/5 p-3 text-xs text-slate-300">
+            <summary className="flex cursor-pointer items-center gap-2 text-orange-200"><ShieldAlert className="h-4 w-4" /> Investigação do Drive de Pobre</summary>
+            <p className="mt-2 text-slate-400">{DRIVE_DE_POBRE_INVESTIGATION.method} ({new Date(DRIVE_DE_POBRE_INVESTIGATION.checkedAt).toLocaleDateString("pt-BR")})</p>
+            <ul className="mt-2 list-disc space-y-1 pl-4">{DRIVE_DE_POBRE_INVESTIGATION.findings.map((f) => <li key={f}>{f}</li>)}</ul>
+            <p className="mt-2 font-semibold text-orange-200">{DRIVE_DE_POBRE_INVESTIGATION.decision}</p>
+          </details>
+        </Panel>
+
+        <Panel title="Histórico de buscas">
+          {jobs.isLoading ? <p className="text-sm text-slate-500">Carregando…</p> : jobs.isError ? <p className="text-sm text-orange-300">Não foi possível ler o histórico (não verificado).</p> : !jobs.data?.length ? <p className="text-sm text-slate-500">Nenhuma busca ainda.</p> : (
+            <ul className="space-y-2 text-xs">
+              {jobs.data.map((j) => (
+                <li key={j.id} className="rounded-lg border border-white/5 p-2">
+                  <p className="text-sm text-white">“{j.query}” {j.country ? `· ${j.country}` : ""}</p>
+                  <p className="text-slate-500">{new Date(j.created_at).toLocaleString("pt-BR")} · fontes: {j.sources.join(", ")}</p>
+                  <p className="text-slate-400">{j.found} encontrado(s) · {j.imported} importado(s) · {j.duplicates} duplicado(s) · {j.blocked_rights} bloqueado(s) por direitos{j.errors.length ? ` · ${j.errors.length} erro(s)` : ""}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+function ManualAdd({ projectId }: { projectId: string }) {
+  const qc = useQueryClient();
+  const importFn = useServerFn(importCandidates);
+  const [f, setF] = useState({ title: "", url: "", niche: "", audience: "", description: "", format: "ebook" as (typeof FORMATS)[number], kind: "digital" as "digital" | "fisico", price: "", currency: "BRL", model: "", country: "", language: "pt-BR" });
+  const [busy, setBusy] = useState(false);
+  const src = f.url.trim() ? sourceForUrl(f.url.trim()) : "manual";
+  async function save() {
+    if (f.url.trim() && !/^https?:\/\//i.test(f.url.trim())) { toast.error("O endereço precisa começar com http:// ou https://"); return; }
+    setBusy(true);
+    try {
+      const r = await importFn({ data: { projectId, jobId: null, rows: [{ title: f.title.trim(), source_id: f.url.trim() ? "url_manual" : "manual", source_url: f.url.trim() || null, niche: f.niche || null, audience: f.audience || null, description: f.description || null, format: f.format, product_kind: f.kind, observed_price_cents: toCents(f.price), currency: f.price.trim() ? f.currency.toUpperCase() : null, distribution_model: f.model || null, country: f.country.trim() ? f.country.toUpperCase() : null, language: f.language || null }] } });
+      if (r.status !== "ok") { toast.error(r.message); return; }
+      toast.success(r.imported ? "Candidato salvo com direitos desconhecidos." : "Esse candidato já existe.");
+      setF({ ...f, title: "", url: "", description: "", price: "" });
+      qc.invalidateQueries({ queryKey: factoryKey(projectId) });
+    } catch { toast.error("Não foi possível salvar."); } finally { setBusy(false); }
+  }
+  return (
+    <Panel title="Cadastrar manualmente (endereço que você viu)">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Título"><input className={input} value={f.title} maxLength={200} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
+        <Field label="Endereço da página (opcional)" hint={src === "drive_de_pobre" ? "Fonte com coleta bloqueada: fica só como referência, direitos desconhecidos." : undefined}><input className={input} value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} placeholder="https://" /></Field>
+        <Field label="Nicho"><input className={input} value={f.niche} maxLength={120} onChange={(e) => setF({ ...f, niche: e.target.value })} /></Field>
+        <Field label="Público"><input className={input} value={f.audience} maxLength={500} onChange={(e) => setF({ ...f, audience: e.target.value })} /></Field>
+        <Field label="Formato"><select className={input} value={f.format} onChange={(e) => setF({ ...f, format: e.target.value as (typeof FORMATS)[number] })}>{FORMATS.map((x) => <option key={x} value={x}>{x}</option>)}</select></Field>
+        <Field label="Tipo"><select className={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as "digital" | "fisico" })}><option value="digital">Digital</option><option value="fisico">Físico</option></select></Field>
+        <Field label="Preço que você viu (opcional)"><input className={input} value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder="47,00" /></Field>
+        <Field label="Moeda"><input className={input} value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value.toUpperCase().slice(0, 3) })} /></Field>
+        <Field label="Modelo de distribuição"><input className={input} value={f.model} maxLength={120} onChange={(e) => setF({ ...f, model: e.target.value })} placeholder="ex.: venda única, afiliação" /></Field>
+        <Field label="País / idioma"><div className="flex gap-2"><input className={input} value={f.country} placeholder="BR" onChange={(e) => setF({ ...f, country: e.target.value.slice(0, 2) })} /><input className={input} value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} /></div></Field>
+      </div>
+      <Field label="Descrição (o que você viu)"><textarea className={`${input} min-h-20`} value={f.description} maxLength={4000} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+      <button className={`${btn} mt-3`} disabled={busy || f.title.trim().length < 2} onClick={save}><Plus className="h-4 w-4" /> Salvar candidato</button>
+    </Panel>
+  );
+}
