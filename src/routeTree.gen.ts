@@ -109,6 +109,7 @@ import { Route as ApiPublicCronOrganicPublicationRouteImport } from './routes/ap
 import { Route as ApiPublicCronRadarCollectRouteImport } from './routes/api/public/cron/radar-collect'
 import { Route as ApiPublicCronSearchConsoleRouteImport } from './routes/api/public/cron/search-console'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
+import { Route as ApiPublicWebhooksInboundEndpointIdRouteImport } from './routes/api/public/webhooks/inbound/$endpointId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -626,6 +627,12 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksInboundEndpointIdRoute =
+  ApiPublicWebhooksInboundEndpointIdRouteImport.update({
+    id: '/api/public/webhooks/inbound/$endpointId',
+    path: '/api/public/webhooks/inbound/$endpointId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -727,6 +734,7 @@ export interface FileRoutesByFullPath {
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -828,6 +836,7 @@ export interface FileRoutesByTo {
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -931,6 +940,7 @@ export interface FileRoutesById {
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1034,6 +1044,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/inbound/$endpointId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1135,6 +1146,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/inbound/$endpointId'
   id:
     | '__root__'
     | '/'
@@ -1237,6 +1249,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/inbound/$endpointId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1337,6 +1350,7 @@ export interface RootRouteChildren {
   ApiPublicCronRadarCollectRoute: typeof ApiPublicCronRadarCollectRoute
   ApiPublicCronSearchConsoleRoute: typeof ApiPublicCronSearchConsoleRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
+  ApiPublicWebhooksInboundEndpointIdRoute: typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -2041,6 +2055,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/inbound/$endpointId': {
+      id: '/api/public/webhooks/inbound/$endpointId'
+      path: '/api/public/webhooks/inbound/$endpointId'
+      fullPath: '/api/public/webhooks/inbound/$endpointId'
+      preLoaderRoute: typeof ApiPublicWebhooksInboundEndpointIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -2158,6 +2179,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCronRadarCollectRoute: ApiPublicCronRadarCollectRoute,
   ApiPublicCronSearchConsoleRoute: ApiPublicCronSearchConsoleRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
+  ApiPublicWebhooksInboundEndpointIdRoute:
+    ApiPublicWebhooksInboundEndpointIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
