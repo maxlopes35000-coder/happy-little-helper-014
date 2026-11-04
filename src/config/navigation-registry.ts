@@ -102,6 +102,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "fontes", label: "Todas as fontes", to: "/integrations" },
     { id: "contas", label: "Contas conectadas", to: "/conexoes" },
     { id: "registros", label: "Registros de sincronização", to: "/sincronizacoes" },
+    { id: "teste", label: "Testar conexões", to: "/diagnostico/conexoes" },
     { id: "api", label: "Chaves de API", to: "/api-keys" },
   ] },
   { id: "security", label: "Segurança e Auditoria", group: "Segurança e Auditoria", status: "live", to: "/core", description: "Conta, organização, permissões e segurança.", tabs: [

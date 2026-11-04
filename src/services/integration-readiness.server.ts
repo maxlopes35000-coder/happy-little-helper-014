@@ -1,6 +1,8 @@
 import { createConfiguredAdsProviders } from "@/services/ads-command-runtime.server";
 import { OAUTH_PROVIDERS, type OAuthProviderId } from "@/services/integration-accounts.server";
 import { decideConnectSetup, googleRedirectVerdict, type ConnectSetup } from "@/services/connect-setup";
+import { CARD_PROVIDER } from "@/services/inbound-webhooks";
+import { isValidMeasurementId } from "@/services/analytics-tracking";
 
 /** Providers the platform already reaches through its own Lovable connection (no per-project login). */
 const PLATFORM_CONNECTIONS: Record<string, { env: string; usedIn: { label: string; to: string }[] }> = {
@@ -181,6 +183,38 @@ export async function getIntegrationReadiness(projectId?: string, options: { ori
         scopes: Array.isArray(connection.scopes) ? connection.scopes : undefined,
       });
     }
+  }
+
+  // Inbound webhooks: "connected" only after a real (non-test) signed delivery arrived.
+  if (projectId) {
+    const [{ data: endpoints }, { data: realEvents }] = await Promise.all([
+      supabaseAdmin.from("inbound_webhook_endpoints").select("provider").eq("project_id", projectId).eq("active", true),
+      supabaseAdmin.from("inbound_webhook_events").select("provider, received_at").eq("project_id", projectId).eq("is_test", false).order("received_at", { ascending: false }).limit(100),
+    ]);
+    for (const [cardId, provider] of Object.entries(CARD_PROVIDER)) {
+      const current = results.get(cardId);
+      if (!current || current.status === "connected") continue;
+      const hasEndpoint = (endpoints ?? []).some((e) => e.provider === provider);
+      const lastReal = (realEvents ?? []).find((e) => e.provider === provider);
+      if (hasEndpoint && lastReal) {
+        results.set(cardId, { ...current, status: "connected", source: "inbound-webhook", lastSyncAt: lastReal.received_at, syncStatus: "AVISO REAL RECEBIDO", reason: undefined });
+      } else if (hasEndpoint) {
+        results.set(cardId, { ...current, status: "configured", source: "inbound-webhook", reason: "URL do webhook criada. Aguardando o primeiro aviso real da plataforma (o evento de teste não conta)." });
+      }
+    }
+  }
+
+  // Google Analytics visit counting (Measurement ID): Google offers no external check of the id.
+  const measurementId = String(import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY ?? "").trim();
+  const ga = results.get("google-analytics");
+  if (ga && ga.status !== "connected" && isValidMeasurementId(measurementId)) {
+    results.set("google-analytics", {
+      ...ga,
+      status: "configured",
+      source: "platform-connector",
+      accountName: "Contagem de visitas (site publicado)",
+      reason: "Contagem de visitas ligada no site publicado. O Google não oferece teste externo do código de medição: confira em Google Analytics → Relatórios → Tempo real. Ler relatórios aqui dentro exige a conexão de leitura (ainda não ligada).",
+    });
   }
 
   // Decide, per card, whether "Conectar" can work right now and what is missing otherwise.

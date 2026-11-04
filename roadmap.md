@@ -88,3 +88,12 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] Radar: volume de busca por produto via Planejador do Google Ads (conexão da Lovable, 20 países, semanal) (02/11)
 - [x] Pesquisa de demanda real (/demand-finder) e previsão do Google nos rascunhos de campanha; Radar do Planejador em 38 países (02/11)
 - [x] Search Console: painel de buscas em Meus sites + verificação guiada; site publicado verificado e sitemap enviado (02/11)
+
+## Rodada 2026-11-04 (verificação total pós Google Ads + Analytics)
+- [x] Webhook genérico + Kiwify + Hotmart (gerar URL, evento de teste, desativar, assinatura, duplicatas)
+- [x] Página Testar conexões (/diagnostico/conexoes)
+- [x] Google Analytics: cartão honesto (contagem de visitas configurada; leitura pendente)
+- [ ] Avisos de venda (Kiwify/Hotmart) virarem pedidos em Vendas — próximo passo
+- [ ] Ligar leitura de relatórios do Google Analytics — depende da dona escolher "Read analytics insights" na conexão
+- [ ] Conferir telas logadas no navegador — depende de saber com qual conta entrar
+- [ ] Meta, TikTok, Mercado Livre, Merchant Center, Telegram, e-mail — dependem de chaves/conexões da dona

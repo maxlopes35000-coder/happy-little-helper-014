@@ -69,6 +69,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as DiagnosticoConexoesRouteImport } from './routes/diagnostico_.conexoes'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
 import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
@@ -109,6 +110,7 @@ import { Route as ApiPublicCronOrganicPublicationRouteImport } from './routes/ap
 import { Route as ApiPublicCronRadarCollectRouteImport } from './routes/api/public/cron/radar-collect'
 import { Route as ApiPublicCronSearchConsoleRouteImport } from './routes/api/public/cron/search-console'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
+import { Route as ApiPublicWebhooksInboundEndpointIdRouteImport } from './routes/api/public/webhooks/inbound/$endpointId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -410,6 +412,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const DiagnosticoConexoesRoute = DiagnosticoConexoesRouteImport.update({
+  id: '/diagnostico_/conexoes',
+  path: '/diagnostico/conexoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmBreveModuleIdRoute = EmBreveModuleIdRouteImport.update({
   id: '/em-breve/$moduleId',
   path: '/em-breve/$moduleId',
@@ -626,6 +633,12 @@ const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   path: '/api/public/webhooks/stripe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebhooksInboundEndpointIdRoute =
+  ApiPublicWebhooksInboundEndpointIdRouteImport.update({
+    id: '/api/public/webhooks/inbound/$endpointId',
+    path: '/api/public/webhooks/inbound/$endpointId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -687,6 +700,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
@@ -727,6 +741,7 @@ export interface FileRoutesByFullPath {
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -788,6 +803,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
@@ -828,6 +844,7 @@ export interface FileRoutesByTo {
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -891,6 +908,7 @@ export interface FileRoutesById {
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/diagnostico_/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
@@ -931,6 +949,7 @@ export interface FileRoutesById {
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
+  '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -994,6 +1013,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
     | '/settings/security'
@@ -1034,6 +1054,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/inbound/$endpointId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1095,6 +1116,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
     | '/settings/security'
@@ -1135,6 +1157,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/inbound/$endpointId'
   id:
     | '__root__'
     | '/'
@@ -1197,6 +1220,7 @@ export interface FileRouteTypes {
     | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
+    | '/diagnostico_/conexoes'
     | '/em-breve/$moduleId'
     | '/settings/appearance'
     | '/settings/security'
@@ -1237,6 +1261,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
+    | '/api/public/webhooks/inbound/$endpointId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1297,6 +1322,7 @@ export interface RootRouteChildren {
   TrackRoute: typeof TrackRoute
   ViabilidadeRoute: typeof ViabilidadeRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  DiagnosticoConexoesRoute: typeof DiagnosticoConexoesRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
@@ -1337,6 +1363,7 @@ export interface RootRouteChildren {
   ApiPublicCronRadarCollectRoute: typeof ApiPublicCronRadarCollectRoute
   ApiPublicCronSearchConsoleRoute: typeof ApiPublicCronSearchConsoleRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
+  ApiPublicWebhooksInboundEndpointIdRoute: typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1761,6 +1788,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/diagnostico_/conexoes': {
+      id: '/diagnostico_/conexoes'
+      path: '/diagnostico/conexoes'
+      fullPath: '/diagnostico/conexoes'
+      preLoaderRoute: typeof DiagnosticoConexoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/em-breve/$moduleId': {
       id: '/em-breve/$moduleId'
       path: '/em-breve/$moduleId'
@@ -2041,6 +2075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWebhooksStripeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/webhooks/inbound/$endpointId': {
+      id: '/api/public/webhooks/inbound/$endpointId'
+      path: '/api/public/webhooks/inbound/$endpointId'
+      fullPath: '/api/public/webhooks/inbound/$endpointId'
+      preLoaderRoute: typeof ApiPublicWebhooksInboundEndpointIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -2118,6 +2159,7 @@ const rootRouteChildren: RootRouteChildren = {
   ViabilidadeRoute: ViabilidadeRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  DiagnosticoConexoesRoute: DiagnosticoConexoesRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
   SettingsAppearanceRoute: SettingsAppearanceRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
@@ -2158,6 +2200,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCronRadarCollectRoute: ApiPublicCronRadarCollectRoute,
   ApiPublicCronSearchConsoleRoute: ApiPublicCronSearchConsoleRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
+  ApiPublicWebhooksInboundEndpointIdRoute:
+    ApiPublicWebhooksInboundEndpointIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
