@@ -63,7 +63,7 @@ function friendlyError(error: unknown): string {
   const msg = error instanceof Error ? error.message : "";
   if (/row-level security|permission|42501/i.test(msg)) return "Seu papel neste projeto não permite editar coleções.";
   if (/coleção|anúncio|projeto|nome/i.test(msg)) return msg;
-  return "Não foi possível concluir. Tente novamente.";
+  return msg ? `Não foi possível concluir. Causa: ${msg.slice(0, 160)}. Se continuar, copie esta mensagem e cole no chat.` : "Não foi possível concluir: o servidor não informou o motivo. Confira a internet e repita; se continuar, avise no chat.";
 }
 
 function useProjectId() {

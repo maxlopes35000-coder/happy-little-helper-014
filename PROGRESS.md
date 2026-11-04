@@ -13,6 +13,15 @@
 - 🟡 Só passa a valer no site publicado **depois de publicar de novo**.
 - Detalhes: `docs/DIAGNOSTICO_CONEXOES.md`.
 
+## C1/C2 — revisão de 2026-11-04 (pedido "todas as fases estão ok?")
+
+- 🟢 Site publicado já usa o banco certo: o arquivo publicado `assets/client-BCa_5Fpo.js` traz `VITE_SUPABASE_URL` = endereço real (o antigo só aparece como reserva não usada).
+- 🟢 Caixa única de erro (`ErrorDetailsBox` + regras puras `src/services/error-details.ts`): o que aconteceu, causa provável, próximo passo, código e "Copiar detalhes do erro" sem segredos. Usada em Integrações, Relatórios e em `UxError` quando recebe o erro; mensagens "Tente novamente" sem causa trocadas em Segurança, Onboarding, Biblioteca de anúncios e recuperação de senha. Testes: `error-details.test.ts` (6/6).
+- 🟢 Integrações: painel "O que falta eu fazer" (lista ordenada, botão "Abrir o site", "Copiar endereço/pedido", caixa "Feito" guardada no aparelho) e painel "Segredos do projeto" (só nomes + Sim/Não; servidor devolve apenas nomes existentes). Botão "Testar agora" em cada cartão; "Desconectar" pede confirmação. Testes: `project-secrets.test.ts` (6/6). E2E com a conta do dono na visualização: 8 passos listados, 12 botões "Testar agora", "Feito" persistiu após recarregar, sem erro de página.
+- 🟡 Ainda não feito (planejado): botões "Colar chave"/"Gerar URL do webhook"/"Receber evento de teste" por tipo; abas Contas conectadas/Registros com "Sincronizar agora" por fonte; verificação periódica agendada das conexões; página `/diagnostico/conexoes` separada (hoje é "Saúde da plataforma" em /diagnostico).
+- 🔴 C3 (conectores): Google Ads e Search Console 🟢; Google Analytics espera endereço de retorno; Meta, TikTok, Mercado Livre, Hotmart, Kiwify, WooCommerce, Mercado Pago esperam chaves do dono; webhook genérico, Kiwify/Hotmart por webhook, Merchant Center, Telegram e e-mail de alertas ainda não construídos. Stripe fica para o fim por decisão do dono.
+- ⏸ Seção 8 (catálogo completo de conexões): aguardando o dono colar o arquivo `07a_CATALOGO_DE_CONEXOES.md`.
+
 ## M1 — Avaliar: Viabilidade, margem e validação de produto — 2026-10-24
 
 Pedido do usuário no chat: executar a Missão Central "tudo por completo, uma área de cada vez". Ordem das áreas registrada em `roadmap.md` (M1–M8).

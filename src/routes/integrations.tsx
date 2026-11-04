@@ -10,6 +10,9 @@ import { useCurrentProject } from "../lib/ninja-data";
 import { Link } from "@tanstack/react-router";
 import { canStartLogin, type ConnectSetup } from "../services/connect-setup";
 import { linkParts } from "../lib/link-parts";
+import { ErrorDetailsBox } from "../components/ui/ErrorDetailsBox";
+import type { ErrorInput } from "../services/error-details";
+import { buildTodoList, secretInventory, type TodoItem } from "../services/project-secrets";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -69,24 +72,32 @@ function IntegrationsPage() {
   const [syncLoading, setSyncLoading] = useState(false);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ErrorInput | null>(null);
+  const [presentSecretNames, setPresentSecretNames] = useState<string[] | null>(null);
 
   const refreshReadiness = useCallback(async () => {
     if (!projectId) return;
     setLoading(true);
     setError(null);
+    setFailure(null);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("Entre na sua conta para conectar.");
+      if (!token) { setFailure({ action: "verificar as integrações", serverCode: "authentication_required", error: "Entre na sua conta para conectar." }); return; }
       const response = await fetch("/api/integrations/readiness?projectId=" + encodeURIComponent(projectId), {
         credentials: "include",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error("Não foi possível verificar as integrações.");
-      const payload = (await response.json()) as { integrations?: ReadinessItem[] };
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        setFailure({ action: "verificar as integrações", status: response.status, ...(body.error ? { serverCode: body.error, error: body.error } : {}) });
+        return;
+      }
+      const payload = (await response.json()) as { integrations?: ReadinessItem[]; presentSecretNames?: string[] };
       setReadiness(payload.integrations ?? []);
+      setPresentSecretNames(payload.presentSecretNames ?? []);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Falha ao verificar integrações.");
+      setFailure({ action: "verificar as integrações", error: cause });
     } finally {
       setLoading(false);
     }
@@ -272,7 +283,7 @@ function IntegrationsPage() {
       await refreshReadiness();
       await refreshAudit();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Falha ao desconectar.");
+      setFailure({ action: "desconectar esta conta", error: cause });
     }
   };
 
@@ -301,7 +312,7 @@ function IntegrationsPage() {
       window.location.assign(payload.authorizationUrl);
     } catch (cause) {
       const text = cause instanceof Error ? cause.message : "Falha ao iniciar a conexão.";
-      setError(text);
+      setFailure({ action: "iniciar a conexão", error: cause });
       toast.error(text);
     }
   };
@@ -324,7 +335,20 @@ function IntegrationsPage() {
             <span className="text-xs text-slate-500">{readiness[0]?.checkedAt ? `Última verificação: ${formatDateTimeLocalized(readiness[0].checkedAt)}` : "Aguardando verificação do projeto ativo."}</span>
             {error && <span className="text-xs text-amber-300">{error}</span>}
           </div>
+          {failure ? <div className="sm:col-span-3"><ErrorDetailsBox input={failure} onRetry={() => void refreshReadiness()} compact /></div> : null}
         </section>
+
+        {presentSecretNames ? (
+          <OwnerTodoPanel
+            projectId={projectId ?? ""}
+            items={buildTodoList({
+              presentNames: new Set(presentSecretNames),
+              redirectRefused: effective.flatMap((item) => item.setup?.kind === "endereco_retorno" ? [{ integrationId: item.id, name: item.name, redirectUri: item.setup.redirectUri }] : []),
+              connectedIds: new Set(effective.filter((item) => item.status === "connected").map((item) => item.id)),
+            })}
+          />
+        ) : null}
+        {presentSecretNames ? <SecretsPanel present={new Set(presentSecretNames)} /> : null}
 
         <section className="mt-6 rounded-2xl border border-red-400/20 bg-red-500/[.03] p-5">
           <p className="text-xs font-semibold tracking-[.18em] text-red-300">REGRA DE EVIDÊNCIA</p>
@@ -343,7 +367,7 @@ function IntegrationsPage() {
         <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((integration) => {
             const open = selected === integration.id;
-            return <IntegrationCard key={integration.id} integration={integration} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} onDisconnect={disconnect} />;
+            return <IntegrationCard key={integration.id} integration={integration} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} onDisconnect={disconnect} onTest={refreshReadiness} testing={loading} />;
           })}
         </section>
 
@@ -435,7 +459,7 @@ function IntegrationsPage() {
   );
 }
 
-function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void> }) {
+function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect, onTest, testing }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void>; onTest: () => Promise<void>; testing: boolean }) {
   // The button only appears when the server confirmed the login can really start (keys present, flow built, return address accepted).
   const loginWorks = integration.setup ? canStartLogin(integration.setup) : false;
   return (
@@ -453,7 +477,8 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect 
       <div className="mt-5 flex flex-wrap gap-2">
         {loginWorks && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
         {loginWorks && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar</button>}
-        {integration.connectionId && integration.status === "connected" && <button type="button" onClick={() => void onDisconnect(integration.connectionId!)} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">Desconectar</button>}
+        {integration.status !== "soon" && <button type="button" onClick={() => void onTest()} disabled={testing} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5 disabled:opacity-50">{testing ? "Testando…" : "Testar agora"}</button>}
+        {integration.connectionId && integration.status === "connected" && <button type="button" onClick={() => { if (window.confirm(`Desconectar ${integration.name} deste projeto? A coleta de dados dessa conta para até você conectar de novo.`)) void onDisconnect(integration.connectionId!); }} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">Desconectar</button>}
         <button type="button" onClick={onToggle} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">{open ? "Ocultar detalhes" : "Ver detalhes"}</button>
       </div>
       {open && (
@@ -497,6 +522,86 @@ function SetupNote({ setup }: { setup: ConnectSetup }) {
       ) : null}
       {setup.kind === "sem_fluxo" ? <p className="mt-1">Esta plataforma ainda não tem conexão por login construída aqui. Nenhuma conexão é simulada.</p> : null}
     </div>
+  );
+}
+
+/** "O que falta eu fazer": one ordered list of what only the owner can do, with a "feito" box kept on this device. */
+function OwnerTodoPanel({ projectId, items }: { projectId: string; items: TodoItem[] }) {
+  const storageKey = `ninja:todo-done:${projectId}`;
+  const [done, setDone] = useState<Set<string>>(new Set());
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  useEffect(() => {
+    try { setDone(new Set(JSON.parse(window.localStorage.getItem(storageKey) ?? "[]") as string[])); } catch { setDone(new Set()); }
+  }, [storageKey]);
+  const toggle = (id: string) => {
+    setDone((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      try { window.localStorage.setItem(storageKey, JSON.stringify([...next])); } catch { /* storage full or blocked: keep in memory */ }
+      return next;
+    });
+  };
+  const copy = (item: TodoItem) => {
+    if (!item.copyText) return;
+    void navigator.clipboard?.writeText(item.copyText).then(() => { setCopiedId(item.id); window.setTimeout(() => setCopiedId(null), 2000); });
+  };
+  return (
+    <section className="mt-6 rounded-2xl border border-amber-400/20 bg-amber-500/[.04] p-5" aria-labelledby="todo-title">
+      <p className="text-xs font-semibold tracking-[.18em] text-amber-300">O QUE FALTA EU FAZER</p>
+      <h2 id="todo-title" className="mt-1 text-lg font-semibold text-white">{items.length ? `${items.length} ${items.length === 1 ? "passo depende" : "passos dependem"} de você` : "Nada depende de você agora"}</h2>
+      <p className="mt-1 text-xs leading-5 text-slate-400">O que é isso? São as coisas que só você pode fazer (criar o app no site da empresa, colar chaves, cadastrar endereço). Em ordem: primeiro o que é grátis e sem aprovação. A lista se atualiza sozinha quando você clica em "Verificar agora".</p>
+      {items.length ? (
+        <ol className="mt-4 space-y-3">
+          {items.map((item, index) => {
+            const isDone = done.has(item.id);
+            return (
+              <li key={item.id} className={"rounded-xl border border-white/10 bg-black/25 p-4 " + (isDone ? "opacity-60" : "")}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <p className="text-sm font-medium text-white">{index + 1}. {item.title}</p>
+                  <label className="flex min-h-10 cursor-pointer items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={isDone} onChange={() => toggle(item.id)} className="h-4 w-4 accent-red-500" />Feito</label>
+                </div>
+                <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-400">{item.steps.map((step) => <li key={step}>• {step}</li>)}</ul>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {item.url ? <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-lg border border-red-400/30 px-3 text-xs text-red-100 transition hover:bg-red-500/10">Abrir o site</a> : null}
+                  {item.copyText ? <button type="button" onClick={() => copy(item)} className="min-h-10 rounded-lg border border-white/10 px-3 text-xs text-slate-300 transition hover:bg-white/5">{copiedId === item.id ? "Copiado" : item.id.startsWith("redirect:") ? "Copiar endereço" : "Copiar pedido para o chat"}</button> : null}
+                </div>
+                {item.copyText && item.id.startsWith("redirect:") ? <code className="mt-2 block break-all rounded border border-white/10 bg-black/40 px-2 py-1 text-[11px] text-amber-100">{item.copyText}</code> : null}
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+    </section>
+  );
+}
+
+/** "Segredos do projeto": which secret NAMES each integration needs and whether they exist. Values are never shown. */
+function SecretsPanel({ present }: { present: ReadonlySet<string> }) {
+  const rows = secretInventory(present);
+  return (
+    <section className="mt-6 rounded-2xl border border-white/10 bg-black/25 p-5" aria-labelledby="secrets-title">
+      <p className="text-xs font-semibold tracking-[.18em] text-slate-500">SEGREDOS DO PROJETO</p>
+      <h2 id="secrets-title" className="mt-1 text-lg font-semibold text-white">Chaves guardadas no servidor</h2>
+      <p className="mt-1 text-xs leading-5 text-slate-400">O que é isso? A lista das chaves que cada conexão precisa. Aqui aparece só o nome e se ela já existe — nunca o valor. Google Ads e Search Console não precisam de chave: já funcionam pela conexão da plataforma.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {rows.map(({ requirement, secrets, complete }) => (
+          <article key={requirement.integrationId} className="rounded-xl border border-white/10 bg-black/20 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-white">{requirement.integrationName}</p>
+              <span className={"rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider " + (complete ? statusClass.connected : statusClass.error)}>{complete ? "COMPLETO" : "FALTA CHAVE"}</span>
+            </div>
+            <ul className="mt-2 space-y-1">
+              {secrets.map((secret) => (
+                <li key={secret.name} className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="break-all font-mono text-slate-400">{secret.name}</span>
+                  <span className={secret.present ? "text-emerald-300" : "text-amber-300"}>{secret.present ? "Sim" : "Não"}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 

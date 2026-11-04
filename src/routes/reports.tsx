@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { ErrorDetailsBox } from "../components/ui/ErrorDetailsBox";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 
 export const Route = createFileRoute("/reports")({ component: ReportsPage });
@@ -36,9 +37,7 @@ function ReportsPage() {
         ) : null}
 
         {metrics.isError ? (
-          <section className="mt-6 rounded-2xl border border-red-400/30 bg-red-500/10 p-6 text-red-100" role="alert">
-            Não foi possível carregar os dados do relatório. Verifique a conexão com o banco e tente novamente.
-          </section>
+          <section className="mt-6"><ErrorDetailsBox input={{ action: "carregar os dados do relatório", error: metrics.error }} onRetry={() => void metrics.refetch()} /></section>
         ) : null}
 
         {!metrics.isLoading && !metrics.isError ? (

@@ -21,7 +21,7 @@ function OnboardingPage() {
       { onConflict: "user_id" },
     );
     setSaving(false);
-    if (error) { setMessage("Não foi possível salvar agora. Tente novamente."); return; }
+    if (error) { setMessage(`Não foi possível salvar sua resposta. Causa: ${(error.message ?? "motivo não informado").slice(0, 160)}. Saia, entre de novo e repita; se continuar, copie esta mensagem e cole no chat.`); return; }
     setAnswers(nextAnswers);
     if (completed) {
       // Bootstrap the tenant context before entering the cockpit.

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getIntegrationReadiness } from "@/services/integration-readiness.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { allSecretNames } from "@/services/project-secrets";
 
 async function handler({ request }: { request: Request }) {
   if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405 });
@@ -28,6 +29,8 @@ async function handler({ request }: { request: Request }) {
       checkedAt: new Date().toISOString(),
       summary: { connected, configured, catalog: integrations.length },
       integrations,
+      // Only the NAMES of server secrets that exist — never their values.
+      presentSecretNames: allSecretNames().filter((name) => Boolean(process.env[name]?.trim())),
     });
   } catch {
     return Response.json({ error: "integration_readiness_failed" }, { status: 500 });
