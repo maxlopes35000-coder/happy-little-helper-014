@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MANUAL_CHECKS, normalizeDoc, parseBody, runQualityChecks, type ProductDoc } from "./product-doc";
+import { MANUAL_CHECKS, normalizeDoc, parseBody, runQualityChecks, type ProductDoc, isPlaceholder } from "./product-doc";
 import { checkOfferClaims, EMPTY_OFFER, launchGate, type LaunchGateInput } from "./product-launch";
 import { renderProductPdf } from "@/lib/product-pdf";
 
@@ -31,6 +31,11 @@ describe("product doc quality", () => {
     const r = runQualityChecks({ title: "X Y", productType: "guia", depth: "completo", doc: bad, manual: allManual, pdf: { pages: 5, emptyPages: [], brokenWords: 0 } });
     const failed = r.checks.filter((c) => !c.ok).map((c) => c.key);
     expect(failed).toEqual(expect.arrayContaining(["marcadores", "citacoes"]));
+  });
+
+  it("the Portuguese word 'todo' is not a placeholder, but TODO is", () => {
+    expect(isPlaceholder("Combine um momento para revisar todo o plano.")).toBe(false);
+    expect(isPlaceholder("TODO escrever esta parte")).toBe(true);
   });
 
   it("flags short chapters by depth", () => {
