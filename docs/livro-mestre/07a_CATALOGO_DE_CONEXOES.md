@@ -128,4 +128,4 @@ Como ler: cada item é um cartão da Central de Integrações. Campos: Libera (o
 - NP-INT-101 [P1][AGORA] A tela Segredos do projeto lista, por integração, os NOMES de segredo exigidos e se existem (sim ou não), sem nunca mostrar valor.
 - NP-INT-102 [P1][AGORA] Cada conexão tem cadência e cota visíveis (por exemplo YouTube 10.000 unidades por dia) e para sozinha ao esgotar a cota, marcando "Cota esgotada" até o dia seguinte.
 - NP-INT-103 [P1][AGORA] Cada dado que entra por uma conexão grava source, source_type, collected_at, updated_at, confidence e methodology e leva o selo OBSERVADO; dado de webhook leva também o identificador do evento para deduplicar.
-- NP-INT-104 [P2][DEPOIS] Se um serviço aparecer neste catálogo sem API pública confirmada, o cartão fica como Assistido ou Aprovação, nunca como "Conectado"; deixa isso agora tudo conclua tudo testa a plataforma se deu algum bug ou erro corrige tudo pra nada sair da nossa linha elite.
+- NP-INT-104 [P2][DEPOIS] Se um serviço aparecer neste catálogo sem API pública confirmada, o cartão fica como Assistido ou Aprovação, nunca como "Conectado".
