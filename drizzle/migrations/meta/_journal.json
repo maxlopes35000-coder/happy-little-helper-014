@@ -316,6 +316,13 @@
       "when": 1793834893741,
       "tag": "0044_product_factory",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1793834947961,
+      "tag": "0045_product_builds_fill_downgrade",
+      "breakpoints": true
     }
   ]
 }
