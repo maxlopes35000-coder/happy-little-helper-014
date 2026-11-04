@@ -2045,3 +2045,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Site não verificado: passo a passo dentro do app — "Pegar código do Google" → colar no <head> → "Já colei, verificar" (verifica, adiciona ao Search Console e lê os dados).
 - Site publicado do NINJA PROMAX: tag de verificação no <head> raiz + public/sitemap.xml (/, /privacy, /terms) + linha Sitemap no robots.txt; publicado, verificado (dono: conta Google conectada), adicionado ao Search Console e sitemap enviado em 02/11.
 - Verificado com conta temporária (apagada): painel mostrou "não verificado" e devolveu o código real do Google; sem erros 5xx. Testes: search-console (7).
+
+## 04/11/2026 — Catálogo de conexões (Volume 07) + correções de conexões
+- Catálogo salvo em `docs/livro-mestre/07a_CATALOGO_DE_CONEXOES.md` (texto original) e exibido em Integrações → "Catálogo completo" (104 cartões, filtros por prioridade/área/estado). Todo cartão nasce "Não configurada"; só vira "Conectado e verificado" com verificação real; assistidos nunca viram conectados.
+- Shopify por chave colada com verificação real na loja; endereços de retorno com Copiar nos cartões de login; contagem de visitas do Google volta a ter o código de medição no site publicado.
+- Evidência: 144 arquivos / 761 testes, typecheck limpo, tour autenticado em 38 telas sem erro de JS, 5xx ou leitura com erro.
+- Pendências do dono: Meta Ads, TikTok Ads (aprovação), Mercado Livre, Shopify (chaves), leitura de relatórios do Google Analytics.

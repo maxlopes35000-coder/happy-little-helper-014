@@ -38,3 +38,4 @@
 - Google Ads only via the Lovable connector gateway, server-side (`google_ads_planejador` collector, `src/lib/google-ads.functions.ts`; pure rules in `src/services/keyword-research.ts`); read-only planning endpoints only — no campaign creation or spend without an explicit approval flow.
 - AppShell screens require a session: signed-out → /auth?next=<screen> → /onboarding?next= → back; empty signed-out panels looked broken.
 - Browser backend address: src/config/public-backend.ts, injected by vite.config.ts when the build lacks VITE_SUPABASE_* (.env is git-ignored) — else the published site used an old empty backend.
+- Connection catalog (Volume 07) lives in src/config/connection-catalog.ts, generated from docs/livro-mestre/07a_CATALOGO_DE_CONEXOES.md; card states come only from pure src/services/connection-catalog.ts over live readiness — a card is "Conectado" only after a real check.
