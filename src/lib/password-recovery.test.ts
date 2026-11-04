@@ -37,7 +37,7 @@ describe("sessão de recovery", () => {
     expect(isRecoveryLink("", "?code=abc")).toBe(true);
   });
   it("não expõe detalhes internos", () => {
-    expect(mapUpdatePasswordError("pq: internal db failure xyz")).toBe("Não foi possível atualizar sua senha. Tente novamente.");
+    expect(mapUpdatePasswordError("pq: internal db failure xyz")).toBe("Não foi possível atualizar sua senha: o servidor de login recusou sem dizer o motivo. Saia, entre de novo e repita; se continuar, use \"Esqueci a senha\".");
     expect(mapUpdatePasswordError("JWT expired")).toBe(INVALID_RECOVERY_LINK);
   });
 });

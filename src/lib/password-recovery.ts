@@ -45,7 +45,7 @@ export function mapUpdatePasswordError(message: string): string {
   if (m.includes("different from the old")) return "A nova senha precisa ser diferente da senha atual.";
   if (m.includes("weak") || m.includes("pwned") || m.includes("at least")) return "Senha fraca ou já exposta em vazamentos. Escolha outra senha.";
   if (m.includes("session") || m.includes("jwt") || m.includes("expired")) return INVALID_RECOVERY_LINK;
-  return "Não foi possível atualizar sua senha. Tente novamente.";
+  return "Não foi possível atualizar sua senha: o servidor de login recusou sem dizer o motivo. Saia, entre de novo e repita; se continuar, use \"Esqueci a senha\".";
 }
 
 /** Troca de senha com a sessão aberta: exige a senha atual e uma nova diferente dela. */

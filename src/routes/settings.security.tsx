@@ -68,7 +68,7 @@ function SecurityPage() {
       setCurrent(""); setNext(""); setConfirm("");
       toast.success("Senha alterada.");
     } catch {
-      setError("Não foi possível alterar a senha. Tente novamente.");
+      setError("Não foi possível alterar a senha: a internet caiu ou o servidor de login não respondeu. Confira a conexão e repita.");
     } finally { setSaving(false); }
   };
 
@@ -77,7 +77,7 @@ function SecurityPage() {
     setSigningOut(true);
     const { error: outError } = await supabase.auth.signOut({ scope: "others" });
     setSigningOut(false);
-    if (outError) toast.error("Não foi possível encerrar os outros acessos. Tente novamente.");
+    if (outError) toast.error(`Não foi possível encerrar os outros acessos. Causa: ${outError.message.slice(0, 120)}. Saia e entre de novo, depois repita.`);
     else toast.success("Os outros aparelhos foram desconectados.");
   };
 
