@@ -2,13 +2,13 @@
 import { createParser } from "eventsource-parser";
 import { flushSync } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { getFreshAccessToken } from "@/lib/session-retry";
 import type { EditorAsset } from "@/services/video-timeline";
 
 type ImagePayload = { type?: string; b64_json?: string; error?: { message?: string; code?: string } };
 
 async function token(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  const t = data.session?.access_token;
+  const t = await getFreshAccessToken();
   if (!t) throw new Error("Entre na sua conta.");
   return t;
 }

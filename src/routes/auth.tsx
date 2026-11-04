@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { buildResetRedirect, GENERIC_RESET_NOTICE, isValidEmail } from "@/lib/password-recovery";
+import { LAST_EMAIL_KEY, SIGN_IN_MESSAGES, signInErrorMessage } from "@/lib/auth-messages";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -28,6 +29,11 @@ function AuthPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
   const [resending, setResending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  useEffect(() => {
+    // Fill in the last e-mail used on this device (never the password) so signing in again is one step.
+    try { const saved = localStorage.getItem(LAST_EMAIL_KEY); if (saved) setEmail(saved); } catch { /* storage may be unavailable */ }
+  }, []);
   useEffect(() => {
     let active = true;
     void import("@/integrations/supabase/client")
@@ -62,12 +68,13 @@ function AuthPage() {
           return;
         }
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (signInError) throw signInError;
       }
+      try { localStorage.setItem(LAST_EMAIL_KEY, email.trim()); } catch { /* storage may be unavailable */ }
       window.location.assign(safeNext());
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Não foi possível continuar.");
+      setError(signInErrorMessage(submitError));
     } finally {
       setLoading(false);
     }
@@ -78,22 +85,15 @@ function AuthPage() {
     setNotice(null);
     setLoading(true);
     try {
-      const { supabase } = await import("@/integrations/supabase/client");
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: window.location.origin + "/auth",
-          skipBrowserRedirect: false,
-        },
-      });
-      if (oauthError) throw oauthError;
+      // Return to the public sign-in page (with the same ?next=), which forwards once the session is saved.
+      const { lovable } = await import("@/integrations/lovable");
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.href });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      window.location.assign(safeNext());
     } catch (oauthError) {
-      const message = oauthError instanceof Error ? oauthError.message : "Não foi possível iniciar o acesso com o Google.";
-      setError(
-        message.includes("provider") || message.includes("not enabled")
-          ? "O acesso com Google ainda não está habilitado no provedor de autenticação. Configure o Google no Supabase e tente novamente."
-          : message,
-      );
+      const message = signInErrorMessage(oauthError);
+      setError(message === SIGN_IN_MESSAGES.outro ? "Não foi possível entrar com o Google agora. Tente de novo ou use e-mail e senha." : message);
       setLoading(false);
     }
   };
@@ -111,9 +111,22 @@ function AuthPage() {
         </div>
 
         <form onSubmit={submit} className="mt-8 space-y-4">
-          {mode === "signup" && <Field label="Nome" value={name} onChange={setName} type="text" placeholder="Seu nome" required />}
-          <Field label="E-mail" value={email} onChange={setEmail} type="email" placeholder="voce@empresa.com" required />
-          <Field label="Senha" value={password} onChange={setPassword} type="password" placeholder="••••••••" required />
+          {mode === "signup" && <Field label="Nome" value={name} onChange={setName} type="text" placeholder="Seu nome" autoComplete="name" required />}
+          <Field label="E-mail" value={email} onChange={setEmail} type="email" placeholder="voce@empresa.com" autoComplete="email" required />
+          <Field
+            label="Senha"
+            value={password}
+            onChange={setPassword}
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••"
+            autoComplete={mode === "signin" ? "current-password" : "new-password"}
+            required
+            trailing={
+              <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Esconder senha" : "Mostrar senha"} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted-foreground hover:text-foreground">
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            }
+          />
           {error && <p className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive-foreground">{error}</p>}
           {notice && <p className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-xs text-foreground">{notice}</p>}
           <button type="submit" disabled={loading} className="ninja-action inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 disabled:opacity-60">
@@ -164,7 +177,7 @@ function AuthPage() {
                 if (error) throw error;
                 setNotice("Novo e-mail de confirmação solicitado. Se não aparecer, confira Spam/Promoções.");
               } catch (resendError) {
-                setError(resendError instanceof Error ? resendError.message : "Não foi possível reenviar a confirmação.");
+                setError(signInErrorMessage(resendError));
               } finally {
                 setResending(false);
               }
@@ -191,25 +204,33 @@ function AuthPage() {
   );
 }
 
-function Field({ label, value, onChange, type, placeholder, required }: {
+function Field({ label, value, onChange, type, placeholder, required, autoComplete, trailing }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   type: string;
   placeholder: string;
   required?: boolean;
+  autoComplete?: string;
+  trailing?: React.ReactNode;
 }) {
   return (
     <label className="block">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <input
-        className="mt-1 w-full rounded-lg border border-border bg-input/40 px-3 py-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:shadow-[0_0_18px_rgba(255,0,51,.12)]"
-        value={value}
-        type={type}
-        placeholder={placeholder}
-        required={required}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <span className="relative mt-1 block">
+        <input
+          className={`w-full rounded-lg border border-border bg-input/40 px-3 py-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:shadow-[0_0_18px_rgba(255,0,51,.12)] ${trailing ? "pr-11" : ""}`}
+          value={value}
+          type={type}
+          placeholder={placeholder}
+          required={required}
+          autoComplete={autoComplete}
+          autoCapitalize="none"
+          spellCheck={false}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {trailing}
+      </span>
     </label>
   );
 }

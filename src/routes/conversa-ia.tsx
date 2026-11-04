@@ -14,7 +14,7 @@ import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea,
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "../components/ai-elements/reasoning";
 import { Shimmer } from "../components/ai-elements/shimmer";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "../components/ui/alert-dialog";
-import { supabase } from "../integrations/supabase/client";
+import { getFreshAccessToken } from "../lib/session-retry";
 import { useCurrentProject } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import avatar from "../assets/ninja-ai-avatar.png";
@@ -59,8 +59,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
     prepareSendMessagesRequest: async ({ messages }) => {
       const last = messages[messages.length - 1];
       const text = last?.parts.map((p) => (p.type === "text" ? p.text : "")).join("") ?? "";
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
+      const token = await getFreshAccessToken();
       return {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: { projectId, message: { id: last?.id ?? "", text } },
