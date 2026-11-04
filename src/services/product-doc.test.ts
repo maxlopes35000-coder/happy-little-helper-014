@@ -3,11 +3,11 @@ import { MANUAL_CHECKS, normalizeDoc, parseBody, runQualityChecks, type ProductD
 import { checkOfferClaims, EMPTY_OFFER, launchGate, type LaunchGateInput } from "./product-launch";
 import { renderProductPdf } from "@/lib/product-pdf";
 
-const words = (n: number) => Array.from({ length: n }, (_, i) => `palavra${i % 37}`).join(" ");
+const words = (n: number, seed = 0) => Array.from({ length: n }, (_, i) => `palavra${(i + seed) % 37}`).join(" ");
 export const sampleDoc: ProductDoc = normalizeDoc({
   subtitle: "Um método simples", audience: "Iniciantes", problem: "Contas desorganizadas", transformation: "Controle mensal",
   intro: `Introdução. ${words(60)}`,
-  chapters: [1, 2].map((i) => ({ id: `c${i}`, title: `Capítulo ${i}`, objective: "Objetivo", sections: [{ heading: "Parte", body: `${words(320)}\n\n- item um\n- item dois\n\n> Cuidado com isto.\n\n|Coluna A|Coluna B|\n|---|---|\n|1|2|` }], exercises: ["Faça a lista."] })),
+  chapters: [1, 2].map((i) => ({ id: `c${i}`, title: `Capítulo ${i}`, objective: "Objetivo", sections: [{ heading: "Parte", body: `${words(320, i)}\n\n- item um\n- item dois\n\n> Cuidado com isto.\n\n|Coluna A|Coluna B|\n|---|---|\n|1|2|` }], exercises: ["Faça a lista."] })),
   conclusion: `Fim. ${words(40)}`,
   references: [{ id: 1, name: "Fonte", url: "https://exemplo.org", accessedAt: "2026-11-04", usedFor: "definição" }],
 });

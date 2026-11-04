@@ -74,7 +74,7 @@ const EXERCISE_TYPES = new Set(["caderno_exercicios", "apostila", "curso", "mini
 export const minChapters = (type: string) => (SHORT_TYPES.has(type) ? 1 : 2);
 
 export const PLACEHOLDER_RE = /lorem ipsum|\[(?:preencher|inserir|todo|completar)[^\]]*\]|\bTODO\b|\bXXX\b|\(\s*adicionar[^)]*\)/i;
-export const OVERPROMISE_RE = /\b(garantid[oa]s?|resultado garantido|fique rico|renda garantida|sem esforço|100% de (?:sucesso|resultado)|enriquecer rápido|dinheiro fácil)\b/i;
+export const OVERPROMISE_RE = /(?<!\p{L})(garantid[oa]s?|resultado garantido|fique rico|renda garantida|sem esforço|100% de (?:sucesso|resultado)|enriquecer rápido|dinheiro fácil)(?!\p{L})/iu;
 const STAT_RE = /(\d+(?:[.,]\d+)?\s?%|\bestudos? (?:mostra|comprova|revela)m?|\bpesquisas? (?:mostra|comprova|revela)m?|\bsegundo (?:a|o) (?:pesquisa|estudo))/i;
 const CITE_RE = /\[(\d{1,3})\]/g;
 const URL_RE = /\bhttps?:\/\/[^\s)\]]+/gi;

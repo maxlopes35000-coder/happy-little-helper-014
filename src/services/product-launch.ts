@@ -47,7 +47,7 @@ export function normalizeOffer(raw: unknown): Offer {
 }
 
 /** Pressure tactics and fabricated proof the offer must never contain. */
-export const MANIPULATION_RE = /\b(últimas? (?:vagas|unidades|horas)|vagas limitadas|só hoje|oferta acaba|depoimentos?|clientes satisfeitos|milhares de (?:alunos|clientes|pessoas)|mais vendido|best[- ]?seller|aprovado por especialistas)\b/i;
+export const MANIPULATION_RE = /(?<!\p{L})(últimas? (?:vagas|unidades|horas)|vagas limitadas|só hoje|oferta acaba|depoimentos?|clientes satisfeitos|milhares de (?:alunos|clientes|pessoas)|mais vendido|best[- ]?seller|aprovado por especialistas)(?!\p{L})/iu;
 
 export type ClaimIssue = { where: string; text: string; reason: string };
 

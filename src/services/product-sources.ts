@@ -92,7 +92,8 @@ export function dedupeKey(title: string, url?: string | null): string {
   const t = title
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9à-ÿ]+/g, " ");
+    .replace(/[^a-z0-9à-ÿ]+/g, " ")
+    .trim();
   const u = url
     ? url
         .trim()
