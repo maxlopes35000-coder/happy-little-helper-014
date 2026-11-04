@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { buildResetRedirect, GENERIC_RESET_NOTICE, isValidEmail } from "@/lib/password-recovery";
-import { LAST_EMAIL_KEY, signInErrorMessage } from "@/lib/auth-messages";
+import { LAST_EMAIL_KEY, SIGN_IN_MESSAGES, signInErrorMessage } from "@/lib/auth-messages";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -92,9 +92,8 @@ function AuthPage() {
       if (result.redirected) return;
       window.location.assign(safeNext());
     } catch (oauthError) {
-      setError(signInErrorMessage(oauthError) === "Não foi possível entrar agora. Tente de novo em instantes."
-        ? "Não foi possível entrar com o Google agora. Tente de novo ou use e-mail e senha."
-        : signInErrorMessage(oauthError));
+      const message = signInErrorMessage(oauthError);
+      setError(message === SIGN_IN_MESSAGES.outro ? "Não foi possível entrar com o Google agora. Tente de novo ou use e-mail e senha." : message);
       setLoading(false);
     }
   };
