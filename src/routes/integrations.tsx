@@ -15,6 +15,8 @@ import type { ErrorInput } from "../services/error-details";
 import { buildTodoList, secretInventory, type TodoItem } from "../services/project-secrets";
 import { CARD_PROVIDER } from "../services/inbound-webhooks";
 import { WebhookPanel } from "../components/integrations/WebhookPanel";
+import { ConnectionCatalogPanel } from "../components/integrations/ConnectionCatalogPanel";
+import { PUBLISHED_ORIGIN } from "../services/inbound-webhooks";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -450,6 +452,16 @@ function IntegrationsPage() {
           </section>
         )}
 
+        <ConnectionCatalogPanel
+          live={new Map(effective.map((item) => [item.id, item.status]))}
+          onOpenCard={(id) => {
+            setCategory("all");
+            setSelected(id);
+            void refreshAudit(id);
+            window.setTimeout(() => document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+          }}
+        />
+
         <section className="mt-6 rounded-2xl border border-amber-400/20 bg-amber-500/[.04] p-5">
           <h2 className="font-semibold text-white">Camada operacional B3</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">
@@ -465,7 +477,7 @@ function IntegrationCard({ integration, projectId, open, onToggle, onConnect, on
   // The button only appears when the server confirmed the login can really start (keys present, flow built, return address accepted).
   const loginWorks = integration.setup ? canStartLogin(integration.setup) : false;
   return (
-    <article className="rounded-2xl border border-white/10 bg-black/25 p-5">
+    <article id={`card-${integration.id}`} className={"scroll-mt-24 rounded-2xl border bg-black/25 p-5 " + (open ? "border-red-400/30" : "border-white/10")}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs tracking-[.14em] text-slate-600">{categoryLabel(integration.category).toUpperCase()}</p>
@@ -488,11 +500,36 @@ function IntegrationCard({ integration, projectId, open, onToggle, onConnect, on
         <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
           <p className="text-[10px] font-semibold tracking-[.15em] text-slate-500">COMO CONECTA · {(AUTH_LABELS[integration.auth] ?? integration.auth).toUpperCase()}</p>
           <ul className="mt-3 space-y-2 text-xs text-slate-400">{integration.requirements.map((item) => <li key={item}>• {item}</li>)}</ul>
+          {integration.auth === "oauth" && integration.status !== "soon" && integration.setup?.kind !== "plataforma" ? <ReturnAddresses /> : null}
           {integration.reason && <p className="mt-3 text-xs text-amber-300">{integration.reason}</p>}
           {integration.lastError && <div className="mt-3 rounded-lg border border-amber-400/15 bg-amber-500/[.04] p-2.5"><p className="text-[10px] font-semibold tracking-[.12em] text-amber-300">ÚLTIMO ERRO DE SYNC</p><p className="mt-1 text-xs leading-5 text-slate-400">{integration.lastError}</p></div>}
         </div>
       )}
     </article>
+  );
+}
+
+/** NP-INT-098: the exact return addresses (published and preview) to register in the provider's developer app. */
+function ReturnAddresses() {
+  const [copied, setCopied] = useState<string | null>(null);
+  const [here, setHere] = useState<string | null>(null);
+  useEffect(() => { setHere(window.location.origin); }, []);
+  const path = "/api/integrations/oauth/callback";
+  const rows = [{ label: "Site publicado", url: `${PUBLISHED_ORIGIN}${path}` }];
+  if (here && here !== PUBLISHED_ORIGIN) rows.push({ label: "Esta janela (visualização)", url: `${here}${path}` });
+  return (
+    <div className="mt-3 rounded-lg border border-white/10 bg-black/30 p-2.5">
+      <p className="text-[10px] font-semibold tracking-[.12em] text-slate-500">ENDEREÇOS DE RETORNO PARA CADASTRAR NO APP DO PROVEDOR</p>
+      <ul className="mt-2 space-y-2">
+        {rows.map((row) => (
+          <li key={row.url} className="flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="text-slate-500">{row.label}:</span>
+            <code className="break-all rounded border border-white/10 bg-black/40 px-2 py-0.5 text-slate-200">{row.url}</code>
+            <button type="button" onClick={() => { void navigator.clipboard?.writeText(row.url).then(() => { setCopied(row.url); window.setTimeout(() => setCopied(null), 2000); }); }} className="rounded border border-white/15 px-2 py-0.5 text-slate-300">{copied === row.url ? "Copiado" : "Copiar"}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
