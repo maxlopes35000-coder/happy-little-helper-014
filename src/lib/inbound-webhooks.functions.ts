@@ -39,7 +39,7 @@ export const createInboundWebhook = createServerFn({ method: "POST" })
       await supabaseAdmin.from("inbound_webhook_endpoints").delete().eq("id", endpoint.id);
       return { status: "error", message: "Não foi possível guardar o código de verificação." };
     }
-    await supabaseAdmin.from("ninja_security_audit").insert({ actor_user_id: context.userId, project_id: data.projectId, action: "inbound_webhook.created", safe_metadata: { provider, endpoint_id: endpoint.id } as never } as never);
+    await supabaseAdmin.from("ninja_security_audit").insert({ actor_user_id: context.userId, project_id: data.projectId, action: "inbound_webhook.created", target_type: "inbound_webhook", target_id: endpoint.id, metadata: { provider } as never } as never);
     return { status: "ok", endpointId: endpoint.id, path: webhookPath(endpoint.id), ...(provider === "generic" ? { secretOnce: secret } : {}) };
   });
 
@@ -79,6 +79,6 @@ export const disableInboundWebhook = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("inbound_webhook_endpoints").update({ active: false, disabled_at: new Date().toISOString() }).eq("id", endpoint.id);
     if (error) return { status: "error", message: "Não foi possível desativar agora." };
-    await supabaseAdmin.from("ninja_security_audit").insert({ actor_user_id: context.userId, project_id: endpoint.project_id, action: "inbound_webhook.disabled", safe_metadata: { endpoint_id: endpoint.id } as never } as never);
+    await supabaseAdmin.from("ninja_security_audit").insert({ actor_user_id: context.userId, project_id: endpoint.project_id, action: "inbound_webhook.disabled", target_type: "inbound_webhook", target_id: endpoint.id, metadata: {} as never } as never);
     return { status: "ok" };
   });
