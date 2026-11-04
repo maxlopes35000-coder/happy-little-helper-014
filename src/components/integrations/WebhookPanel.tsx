@@ -28,6 +28,10 @@ const STEPS: Record<InboundProvider, { before: string[]; after: string[]; secret
   },
 };
 
+function money(cents: number, currency: string): string {
+  try { return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency }); } catch { return `${(cents / 100).toFixed(2)} ${currency}`; }
+}
+
 /** "Gerar URL do webhook", "Receber evento de teste", "Desativar" and the received events, for one provider. */
 export function WebhookPanel({ projectId, provider }: { projectId: string | undefined; provider: InboundProvider }) {
   const [endpoints, setEndpoints] = useState<Endpoint[] | null>(null);
@@ -181,7 +185,7 @@ export function WebhookPanel({ projectId, provider }: { projectId: string | unde
                     <span className={"rounded border px-1.5 py-0.5 text-[9px] font-semibold " + (ev.is_test ? "border-orange-400/40 text-orange-300" : "border-emerald-400/30 text-emerald-300")}>{ev.is_test ? "TESTE" : "OBSERVADO"}</span>
                     <span className="text-slate-300">{ev.event_type ?? "evento"}</span>
                     {s.product ? <span className="text-slate-500">{s.product}</span> : null}
-                    {typeof s.amount_cents === "number" && s.currency ? <span className="text-slate-400">{(s.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: s.currency })}</span> : null}
+                    {typeof s.amount_cents === "number" && s.currency ? <span className="text-slate-400">{money(s.amount_cents, s.currency)}</span> : null}
                     <span className="ml-auto text-slate-600">{formatDateTimeLocalized(ev.received_at)}</span>
                   </li>
                 );

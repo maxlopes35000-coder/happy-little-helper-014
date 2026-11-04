@@ -13,6 +13,8 @@ import { linkParts } from "../lib/link-parts";
 import { ErrorDetailsBox } from "../components/ui/ErrorDetailsBox";
 import type { ErrorInput } from "../services/error-details";
 import { buildTodoList, secretInventory, type TodoItem } from "../services/project-secrets";
+import { CARD_PROVIDER } from "../services/inbound-webhooks";
+import { WebhookPanel } from "../components/integrations/WebhookPanel";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -367,7 +369,7 @@ function IntegrationsPage() {
         <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((integration) => {
             const open = selected === integration.id;
-            return <IntegrationCard key={integration.id} integration={integration} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} onDisconnect={disconnect} onTest={refreshReadiness} testing={loading} />;
+            return <IntegrationCard key={integration.id} integration={integration} projectId={projectId} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} onDisconnect={disconnect} onTest={refreshReadiness} testing={loading} />;
           })}
         </section>
 
@@ -459,7 +461,7 @@ function IntegrationsPage() {
   );
 }
 
-function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect, onTest, testing }: { integration: ReadinessItem; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void>; onTest: () => Promise<void>; testing: boolean }) {
+function IntegrationCard({ integration, projectId, open, onToggle, onConnect, onDisconnect, onTest, testing }: { integration: ReadinessItem; projectId: string | undefined; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void>; onTest: () => Promise<void>; testing: boolean }) {
   // The button only appears when the server confirmed the login can really start (keys present, flow built, return address accepted).
   const loginWorks = integration.setup ? canStartLogin(integration.setup) : false;
   return (
@@ -474,6 +476,7 @@ function IntegrationCard({ integration, open, onToggle, onConnect, onDisconnect,
       <p className="mt-3 text-sm leading-6 text-slate-400">{integration.description}</p>
       <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{CAPABILITY_LABELS[capability] ?? capability}</span>)}</div>
       {integration.setup ? <SetupNote setup={integration.setup} /> : null}
+      {CARD_PROVIDER[integration.id] ? <WebhookPanel projectId={projectId} provider={CARD_PROVIDER[integration.id]!} /> : null}
       <div className="mt-5 flex flex-wrap gap-2">
         {loginWorks && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
         {loginWorks && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar</button>}
