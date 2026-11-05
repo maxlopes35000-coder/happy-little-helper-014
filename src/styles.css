@@ -93,6 +93,22 @@
   --radar-positive: #2FBF71;
   --radar-info: #7AA2F7;
   --radar-danger: #FF4D4D;
+  /* Cor de cada seção: identifica a função do espaço (o vermelho segue sendo a marca da plataforma). */
+  --section-overview: #E6EBF2;
+  --section-ai: #FF1F4B;
+  --section-radar: #22D3EE;
+  --section-ads-library: #F472B6;
+  --section-campaigns: #FF7A1A;
+  --section-creator: #A78BFA;
+  --section-factory: #FACC15;
+  --section-seo: #2DD4BF;
+  --section-sales: #22C55E;
+  --section-data: #60A5FA;
+  --section-automation: #818CF8;
+  --section-integrations: #A3E635;
+  --section-security: #F59E9E;
+  --section-settings: #94A3B8;
+  --section-help: #FDBA74;
 }
 
 @layer base {
