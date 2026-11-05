@@ -23,14 +23,16 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [ ] Fase F — Automações e integrações · Fase G — Aprendizagem/UX · Fase H — Validação final
 
 ## NINJA PRODUCT FACTORY (pedido de 04/11/2026, prompt-62) — auditar, reaproveitar, depois criar
-- [ ] Auditoria (o que existe × o que falta) em docs/PRODUCT_FACTORY.md
-- [ ] Investigação do Drive de Pobre (acesso, robots, termos, direitos)
-- [ ] Banco: candidatos, fontes/observações, evidências de direitos, análises, versões, lançamentos, histórico de pesquisas (RLS por projeto)
-- [ ] Regras puras: direitos (8 classes, venda só com direito compatível), decisão comercial (5 veredictos com evidências), portão de lançamento, prontidão do PDF
-- [ ] Tela /product-factory com os 5 motores (Hunter, Intelligence, Factory, Rights, Launch) e estados reais
-- [ ] PDF Intelligence: plano → capítulos (IA) → revisão → PDF exportado igual à prévia
-- [ ] Ligações: Radar de Ofertas → candidatos; Viabilidade → margem; Vendas → produto; Ninja AI → fatos
-- [ ] Testes + PROGRESS.md + registro de módulos/capacidades
+- [x] Auditoria (o que existe × o que falta) em docs/PRODUCT_FACTORY.md
+- [x] Investigação do Drive de Pobre (acesso, robots, termos, direitos) — coleta automática bloqueada
+- [x] Banco: candidatos, evidências de direitos, análises, produtos, versões, lançamentos, histórico de pesquisas (RLS por projeto)
+- [x] Regras puras: direitos, decisão comercial, portão de lançamento, prontidão do PDF
+- [x] Tela /fabrica (Caçador, Candidatos e direitos, Criar e lançar) com estados reais
+- [x] PDF Intelligence: plano → capítulos (IA) → revisão → PDF exportado igual à prévia
+- [x] Ligações: Radar/Google Ads/Search Console → análise; Viabilidade → margem; Vendas → produto; Campanhas → rascunho
+- [x] Testes + PROGRESS.md + registro de módulos
+- [ ] Ler PDFs enviados pela pessoa como referência (não iniciado)
+- [ ] Exportar EPUB/DOCX (não iniciado)
 
 ## Missão Central (pedido de 24/10/2026: "tudo por completo, uma área de cada vez até 100%")
 Ordem por impacto e dependência; cada área só avança quando a anterior estiver testada.
