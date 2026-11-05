@@ -10,6 +10,8 @@ import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
 import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
 
 const PERIOD = "30 dias" as const;
+/** Every message is kept forever; this is how many of the most recent ones the AI reads per answer. */
+const CONTEXT_MESSAGES = 300;
 const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string() }) });
 
 const json = (status: number, error: string) => Response.json({ error }, { status });
@@ -56,7 +58,8 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   // History comes from the database, never from the browser.
   const { startIso, endIso } = periodRange(PERIOD);
   const [history, orders, campaigns, products] = await Promise.all([
-    sb.from("ninja_ai_chat_messages").select("message_id, role, parts").eq("project_id", projectId).eq("user_id", userId).order("created_at", { ascending: true }).limit(200),
+    // Newest messages first, then flipped: the AI always remembers the latest part of a long conversation.
+    sb.from("ninja_ai_chat_messages").select("message_id, role, parts, created_at").eq("project_id", projectId).eq("user_id", userId).order("created_at", { ascending: false }).limit(CONTEXT_MESSAGES),
     sb.from("orders").select("amount_cents, fee_cents, status, currency, data_kind").eq("project_id", projectId).gte("created_at", startIso).lt("created_at", endIso).limit(5000),
     sb.from("campaigns").select("name, channel, spend_cents, clicks, impressions, conversions, data_kind").eq("project_id", projectId).gte("created_at", startIso).lt("created_at", endIso).limit(2000),
     sb.from("products").select("name, price_cents, cost_cents, status").eq("project_id", projectId).limit(1000),
@@ -73,7 +76,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     return json(500, "Não foi possível salvar sua mensagem. Tente de novo.");
   }
 
-  const previous = rowsToMessages(history.data ?? []).filter((m) => m.id !== userMessage.id) as unknown as UIMessage[];
+  const previous = rowsToMessages([...(history.data ?? [])].reverse()).filter((m) => m.id !== userMessage.id) as unknown as UIMessage[];
   const messages: UIMessage[] = [...previous, userMessage];
   const facts = buildDiagnosisFacts({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] });
 

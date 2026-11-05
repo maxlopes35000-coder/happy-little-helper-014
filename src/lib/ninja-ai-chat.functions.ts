@@ -15,11 +15,11 @@ export const loadNinjaChat = createServerFn({ method: "POST" })
       .select("message_id, role, parts")
       .eq("project_id", data.projectId)
       .eq("user_id", context.userId)
-      .order("created_at", { ascending: true })
-      .limit(200);
+      .order("created_at", { ascending: false })
+      .limit(500);
     if (error) throw new Error("Não foi possível carregar a conversa.");
     // Sent as JSON text: message parts are free-form objects.
-    return { messagesJson: JSON.stringify(rowsToMessages(rows ?? [])) };
+    return { messagesJson: JSON.stringify(rowsToMessages([...(rows ?? [])].reverse())) };
   });
 
 /** Deletes only the signed-in user's conversation in this project. */
