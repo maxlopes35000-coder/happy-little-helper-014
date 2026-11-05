@@ -36,7 +36,7 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
   const [bubble, setBubble] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [hop, setHop] = useState(0);
+  const [hopping, setHopping] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null);
   const lastInteraction = useRef(Date.now());
@@ -139,7 +139,9 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
   useEffect(() => {
     if (!mounted) return;
     setTipIndex(0);
-    setHop((h) => h + 1);
+    setHopping(true);
+    const t = window.setTimeout(() => setHopping(false), 900);
+    return () => window.clearTimeout(t);
   }, [moduleId, mounted]);
 
   useEffect(() => {
@@ -194,8 +196,7 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
   return (
     <div
       ref={rootRef}
-      key={`hop-${hop}`}
-      className={`promax fixed z-[60] ${hop > 1 ? "promax-hop" : ""}`}
+      className={`promax fixed z-[60] ${hopping ? "promax-hop" : ""}`}
       style={style}
       data-state={state}
       data-idle={idle}
