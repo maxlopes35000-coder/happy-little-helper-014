@@ -128,6 +128,7 @@ export const SECTION_TIPS: Record<string, string[]> = {
 export const GENERIC_TIPS = [
   "Use Ctrl+K para buscar qualquer tela da plataforma.",
   "Me arraste para onde quiser na tela. Eu lembro da posição.",
+  "Pode falar comigo aqui mesmo, em qualquer aba: a conversa fica salva e eu lembro dela.",
 ];
 
 export function tipsFor(moduleId: string | undefined): string[] {

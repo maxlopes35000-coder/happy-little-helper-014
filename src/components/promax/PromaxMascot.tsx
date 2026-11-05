@@ -1,7 +1,7 @@
-import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowRight, ChevronRight, MessageSquare, Minus, X } from "lucide-react";
+import { ChevronRight, Minus, X } from "lucide-react";
 import { PromaxCharacter } from "./PromaxCharacter";
+import { PromaxChat } from "./PromaxChat";
 import {
   PROMAX_EVENT, STATE_LABEL, TRANSIENT_MS, clampPosition, nextPromaxState, parseStoredMascot, tipsFor,
   type PromaxEvent, type PromaxState,
@@ -25,7 +25,6 @@ function readStored() {
  * reacts to the Ninja AI chat and gives tips about the screen. It never acts on its own.
  */
 export function PromaxMascot({ moduleId, moduleLabel }: Props) {
-  const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [minimized, setMinimized] = useState(false);
@@ -34,7 +33,6 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
   const [open, setOpen] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
   const [bubble, setBubble] = useState<string | null>(null);
-  const [question, setQuestion] = useState("");
   const [dragging, setDragging] = useState(false);
   const [hopping, setHopping] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -55,7 +53,7 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
     let first = false;
     try { first = !sessionStorage.getItem(SESSION_KEY); sessionStorage.setItem(SESSION_KEY, "1"); } catch { /* storage unavailable */ }
     dispatch({ type: "mount", firstVisitThisSession: first });
-    if (first) setBubble("Pronto para a missão! Me toque para dicas desta tela.");
+    if (first) setBubble("Pronto para a missão! Me toque para conversar aqui mesmo.");
     setMounted(true);
   }, [dispatch]);
 
@@ -185,13 +183,6 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
   const panelUp = pos.y + size / 2 > vh / 2;
   const style = { left: pos.x, top: pos.y, "--section-color": sectionColorVar(moduleId) } as CSSProperties;
 
-  const ask = () => {
-    const q = question.trim();
-    setOpen(false);
-    setQuestion("");
-    dispatch({ type: "chat", phase: q ? "typing" : "ready" });
-    void navigate({ to: "/conversa-ia", search: q ? { pergunta: q.slice(0, 500) } : {} });
-  };
 
   return (
     <div
@@ -212,7 +203,7 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
         <div
           role="dialog"
           aria-label="PROMAX — assistente"
-          className={`promax-panel absolute w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border bg-card/95 p-3 text-card-foreground backdrop-blur-xl ${panelLeft ? "right-0" : "left-0"} ${panelUp ? "bottom-full mb-2" : "top-full mt-2"}`}
+          className={`promax-panel absolute w-[min(24rem,calc(100vw-1.5rem))] rounded-2xl border bg-card/95 p-3 text-card-foreground backdrop-blur-xl ${panelLeft ? "right-0" : "left-0"} ${panelUp ? "bottom-full mb-2" : "top-full mt-2"}`}
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="flex items-start gap-2">
@@ -237,20 +228,7 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
             </button>
           )}
 
-          <form className="mt-3 flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-            <input
-              value={question}
-              onChange={(e) => { setQuestion(e.target.value); if (e.target.value && state !== "listening") dispatch({ type: "chat", phase: "typing" }); }}
-              placeholder="Pergunte ao Ninja AI…"
-              aria-label="Pergunta para o Ninja AI"
-              className="min-w-0 flex-1 rounded-lg border border-border bg-background/70 px-2.5 py-2 text-[12px] outline-none focus:border-ring"
-            />
-            <button type="submit" aria-label="Levar pergunta para a conversa" className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border"><ArrowRight size={15} className="promax-accent-text" /></button>
-          </form>
-          <button type="button" onClick={ask} className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground">
-            <MessageSquare size={12} /> Abrir conversa completa
-          </button>
-          <p className="mt-2 text-[10px] text-muted-foreground">A pergunta abre na conversa para você revisar e enviar. Eu não faço nada sozinho.</p>
+          <PromaxChat />
         </div>
       )}
 
