@@ -17,6 +17,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { getFreshAccessToken } from "../lib/session-retry";
 import { useCurrentProject } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
+import { emitPromax } from "../services/promax-mascot";
 import avatar from "../assets/ninja-ai-avatar.png";
 
 const TITLE = "Conversa com o Ninja AI — NINJA PROMAX";
@@ -33,6 +34,8 @@ export const Route = createFileRoute("/conversa-ia")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { pergunta?: string } =>
+    typeof search.pergunta === "string" && search.pergunta.trim() ? { pergunta: search.pergunta.slice(0, 500) } : {},
   component: ConversationPage,
 });
 
@@ -52,7 +55,9 @@ function errorText(error: Error): string {
 }
 
 function ChatWindow({ projectId, initialMessages }: { projectId: string; initialMessages: UIMessage[] }) {
-  const [input, setInput] = useState("");
+  // A question brought by the PROMAX mascot is only pre-filled: the person reviews and sends it.
+  const { pergunta } = Route.useSearch();
+  const [input, setInput] = useState(pergunta ?? "");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const transport = useMemo(() => new DefaultChatTransport({
     api: "/api/ninja-ai/chat",
@@ -77,6 +82,13 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
 
   useEffect(() => {
     if (status === "ready" || status === "error") textareaRef.current?.focus();
+  }, [status]);
+
+  // Mirror the chat on the PROMAX mascot (listening / thinking / speaking / done).
+  const firstStatus = useRef(true);
+  useEffect(() => {
+    if (firstStatus.current) { firstStatus.current = false; return; }
+    emitPromax({ type: "chat", phase: status });
   }, [status]);
 
   const send = (text: string) => {
@@ -132,7 +144,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
 
       <div className="sticky bottom-0 mx-auto w-full max-w-3xl bg-background/90 pb-3 pt-2 backdrop-blur">
         <PromptInput onSubmit={onSubmit}>
-          <PromptInputTextarea ref={textareaRef} autoFocus value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
+          <PromptInputTextarea ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
           <PromptInputFooter className="justify-between">
             <span className="pl-2 text-[10px] text-muted-foreground">Feito com IA. Confira antes de agir — ela só conversa, não altera nada.</span>
             <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim()} />

@@ -16,8 +16,10 @@ import { CommandPalette } from "@/components/ui/CommandPalette";
 import { AlertsBell, EffectsMenu, PeriodPicker, ProjectSwitcher, SyncButton } from "@/components/layout/TopBar";
 import { useShellPreferences } from "@/lib/shell-preferences";
 import { useSignedIn } from "@/lib/session-retry";
+import { PromaxMascot } from "@/components/promax/PromaxMascot";
+import { sectionColorVar } from "@/config/section-colors";
 
-type IconType = ComponentType<{ size?: number; className?: string }>;
+type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
 
 const iconByModule: Record<string, IconType> = {
   overview: LayoutDashboard,
@@ -167,7 +169,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeTabId = currentTab?.id ?? (soonModuleId ? new URLSearchParams(searchStr).get("aba") ?? undefined : undefined);
 
   return (
-    <div data-layout={forcedLayout} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
+    <div data-layout={forcedLayout} style={{ "--section-color": sectionColorVar(activeModuleId) } as React.CSSProperties} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
@@ -211,9 +213,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   const open = expanded === m.id && (m.tabs?.length ?? 0) > 0;
                   return (
                     <div key={m.id}>
-                      <div className={`group flex items-center rounded-lg border transition ${active ? "border-red-400/25 bg-white/[.03] text-white shadow-[inset_2px_0_0_#FF0033]" : "border-transparent text-slate-400 hover:bg-white/[.025] hover:text-white"}`}>
+                      <div className={`group flex items-center rounded-lg border transition ${active ? "border-white/10 bg-white/[.03] text-white shadow-[inset_2px_0_0_var(--section-color)]" : "border-transparent text-slate-400 hover:bg-white/[.025] hover:text-white"}`}>
                         <button type="button" onClick={() => go(moduleHref(m))} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm">
-                          <Icon size={16} className={`shrink-0 ${active ? "text-[#FF0033]" : ""}`} />
+                          <Icon size={16} className={`shrink-0 transition-opacity ${active ? "opacity-100 drop-shadow-[0_0_6px_currentColor]" : "opacity-70 group-hover:opacity-100"}`} style={{ color: sectionColorVar(m.id) }} />
                           <span className="min-w-0 flex-1 truncate">{navLabel(m)}</span>
                           <StatusBadge status={m.status} />
                         </button>
@@ -288,7 +290,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => go(tabHref(tabModule, t))}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition ${active ? "border-red-400/30 bg-white/[.04] text-white shadow-[inset_0_-2px_0_#FF0033]" : status === "soon" ? "border-transparent text-slate-600 hover:text-slate-400" : "border-transparent text-slate-400 hover:border-white/10 hover:text-white"}`}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition ${active ? "border-white/10 bg-white/[.04] text-white shadow-[inset_0_-2px_0_var(--section-color)]" : status === "soon" ? "border-transparent text-slate-600 hover:text-slate-400" : "border-transparent text-slate-400 hover:border-white/10 hover:text-white"}`}
                     >
                       {tabLabel(tabModule, t.id, t.label)}
                       {status === "soon" && <LockKeyhole size={10} />}
@@ -324,7 +326,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div key={m.id} className={`rounded-xl border bg-[#0D0E12] ${activeModuleId === m.id ? "border-red-400/25" : "border-white/[.06]"}`}>
                     <div className="flex items-center">
                       <button type="button" onClick={() => (hasTabs ? setExpanded(open ? null : m.id) : go(moduleHref(m)))} aria-expanded={hasTabs ? open : undefined} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 text-left">
-                        <Icon size={17} className={`shrink-0 ${activeModuleId === m.id ? "text-[#FF0033]" : "text-slate-400"}`} />
+                        <Icon size={17} className={`shrink-0 ${activeModuleId === m.id ? "opacity-100" : "opacity-75"}`} style={{ color: sectionColorVar(m.id) }} />
                         <span className="min-w-0 flex-1 truncate text-sm text-slate-100">{navLabel(m)}</span>
                         <StatusBadge status={m.status} />
                         {hasTabs && <ChevronRight size={15} className={`shrink-0 text-slate-500 transition-transform ${open ? "rotate-90" : ""}`} />}
@@ -364,8 +366,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const active = activeModuleId === id;
             return (
               <button key={id} type="button" aria-current={active ? "page" : undefined} onClick={() => m && go(moduleHref(m))} className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] transition ${active ? "text-white" : "text-slate-500 hover:text-slate-200"}`}>
-                {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-[#FF0033] shadow-[0_0_8px_#FF0033]" />}
-                <Icon size={19} className={active ? "text-[#FF0033]" : ""} /><span className="w-full truncate text-center">{label}</span>
+                {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-[var(--section-color)] shadow-[0_0_8px_var(--section-color)]" />}
+                <Icon size={19} style={active ? { color: sectionColorVar(id) } : undefined} /><span className="w-full truncate text-center">{label}</span>
               </button>
             );
           })}
@@ -374,6 +376,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </nav>
+
+      {signedIn && <PromaxMascot moduleId={activeModuleId} moduleLabel={tabModule ? navLabel(tabModule) : undefined} />}
     </div>
   );
 }
