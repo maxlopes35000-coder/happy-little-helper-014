@@ -1,3 +1,10 @@
+## Rodada 2026-11-05 — NINJA PRODUCT FACTORY (prompt-62)
+
+- 🟢 **Fábrica de Produtos** (`/fabrica`, menu próprio): Caçador (Radar de Ofertas, oportunidades, sinais oficiais, Google Ads só leitura, cadastro manual, histórico com contagens), Direitos (8 classes, licença exige documento https + confirmação; vencida bloqueia), Análise (5 veredictos com evidências marcadas, margem pela calculadora existente, orçamento de teste ≤ teto de risco), Criar (IA escreve conteúdo original a partir do planejamento; só cita referências cadastradas), Revisão (checagens automáticas + PDF renderizado no servidor + 5 confirmações manuais), PDF (prévia = arquivo exportado; versões imutáveis em pasta privada), Lançamento (oferta sem escassez/depoimentos/promessas; aprovação só pelo servidor; rascunho de campanha sem envio).
+  - Evidência: testes de regras 29/29 + menu 4/4; navegador com conta temporária (apagada): fluxo completo até "Aprovado para venda" 9/9 e rascunho Google; sem checkout ativo a aprovação é recusada; aprovação direta pelo banco recusada (`server_check_required`).
+- 🔴 **Drive de Pobre:** HTTP 403 com verificação anti-robô; robots proíbe download/api. Coleta automática bloqueada; só endereço manual com "Direitos desconhecidos". Detalhes em `docs/PRODUCT_FACTORY.md`.
+- 🟡 Não feito: leitura de PDFs enviados, EPUB/DOCX. Venda real depende do checkout (Stripe no fim).
+
 ## PONTO DE RESTAURAÇÃO — 2026-11-04 01:02 UTC (antes da rodada "verificação total" com Google Ads + Analytics)
 
 - Versão antes de mexer: commit `a457806913d9c7cfbed0c4615d539795f249bf1a`. Nada foi apagado (conexões Google Ads, Search Console e Analytics intactas).

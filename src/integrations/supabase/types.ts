@@ -4157,6 +4157,536 @@ export type Database = {
           },
         ]
       }
+      product_analyses: {
+        Row: {
+          candidate_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          inputs: Json
+          project_id: string
+          result: Json
+          verdict: string
+        }
+        Insert: {
+          candidate_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          inputs: Json
+          project_id: string
+          result: Json
+          verdict: string
+        }
+        Update: {
+          candidate_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          inputs?: Json
+          project_id?: string
+          result?: Json
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_analyses_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "product_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_analyses_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_build_versions: {
+        Row: {
+          build_id: string
+          created_at: string
+          created_by: string | null
+          doc: Json
+          file_bytes: number | null
+          file_path: string | null
+          id: string
+          note: string | null
+          page_count: number | null
+          project_id: string
+          version: number
+        }
+        Insert: {
+          build_id: string
+          created_at?: string
+          created_by?: string | null
+          doc: Json
+          file_bytes?: number | null
+          file_path?: string | null
+          id?: string
+          note?: string | null
+          page_count?: number | null
+          project_id: string
+          version: number
+        }
+        Update: {
+          build_id?: string
+          created_at?: string
+          created_by?: string | null
+          doc?: Json
+          file_bytes?: number | null
+          file_path?: string | null
+          id?: string
+          note?: string | null
+          page_count?: number | null
+          project_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_build_versions_build_id_fkey"
+            columns: ["build_id"]
+            isOneToOne: false
+            referencedRelation: "product_builds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_build_versions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_builds: {
+        Row: {
+          approval_checks: Json | null
+          approved_at: string | null
+          approved_by: string | null
+          audience: string | null
+          candidate_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          depth: string
+          doc: Json
+          goal: string | null
+          id: string
+          language: string
+          manual_checks: Json
+          own_content_confirmed: boolean
+          payment_fee_pct: number | null
+          planned_price_cents: number | null
+          product_type: string
+          project_id: string
+          published_at: string | null
+          quality: Json | null
+          quality_checked_at: string | null
+          rights_basis: string
+          sales_product_id: string | null
+          status: string
+          tax_pct: number | null
+          theme: Json
+          title: string
+          unit_cost_cents: number | null
+          updated_at: string
+        }
+        Insert: {
+          approval_checks?: Json | null
+          approved_at?: string | null
+          approved_by?: string | null
+          audience?: string | null
+          candidate_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          depth?: string
+          doc?: Json
+          goal?: string | null
+          id?: string
+          language?: string
+          manual_checks?: Json
+          own_content_confirmed?: boolean
+          payment_fee_pct?: number | null
+          planned_price_cents?: number | null
+          product_type: string
+          project_id: string
+          published_at?: string | null
+          quality?: Json | null
+          quality_checked_at?: string | null
+          rights_basis?: string
+          sales_product_id?: string | null
+          status?: string
+          tax_pct?: number | null
+          theme?: Json
+          title: string
+          unit_cost_cents?: number | null
+          updated_at?: string
+        }
+        Update: {
+          approval_checks?: Json | null
+          approved_at?: string | null
+          approved_by?: string | null
+          audience?: string | null
+          candidate_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          depth?: string
+          doc?: Json
+          goal?: string | null
+          id?: string
+          language?: string
+          manual_checks?: Json
+          own_content_confirmed?: boolean
+          payment_fee_pct?: number | null
+          planned_price_cents?: number | null
+          product_type?: string
+          project_id?: string
+          published_at?: string | null
+          quality?: Json | null
+          quality_checked_at?: string | null
+          rights_basis?: string
+          sales_product_id?: string | null
+          status?: string
+          tax_pct?: number | null
+          theme?: Json
+          title?: string
+          unit_cost_cents?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_builds_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "product_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_builds_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_builds_sales_product_id_fkey"
+            columns: ["sales_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_candidates: {
+        Row: {
+          audience: string | null
+          category: string | null
+          collected_at: string
+          confidence: string
+          country: string | null
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          dedupe_key: string
+          description: string | null
+          distribution_model: string | null
+          format: string
+          id: string
+          language: string | null
+          niche: string | null
+          notes: string | null
+          observed_price_cents: number | null
+          product_kind: string
+          project_id: string
+          radar_offer_id: string | null
+          research_job_id: string | null
+          source_id: string
+          source_url: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audience?: string | null
+          category?: string | null
+          collected_at?: string
+          confidence?: string
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          dedupe_key: string
+          description?: string | null
+          distribution_model?: string | null
+          format?: string
+          id?: string
+          language?: string | null
+          niche?: string | null
+          notes?: string | null
+          observed_price_cents?: number | null
+          product_kind?: string
+          project_id: string
+          radar_offer_id?: string | null
+          research_job_id?: string | null
+          source_id: string
+          source_url?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string | null
+          category?: string | null
+          collected_at?: string
+          confidence?: string
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          dedupe_key?: string
+          description?: string | null
+          distribution_model?: string | null
+          format?: string
+          id?: string
+          language?: string | null
+          niche?: string | null
+          notes?: string | null
+          observed_price_cents?: number | null
+          product_kind?: string
+          project_id?: string
+          radar_offer_id?: string | null
+          research_job_id?: string | null
+          source_id?: string
+          source_url?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_candidates_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_candidates_radar_offer_id_fkey"
+            columns: ["radar_offer_id"]
+            isOneToOne: false
+            referencedRelation: "market_radar_offers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_candidates_research_job_id_fkey"
+            columns: ["research_job_id"]
+            isOneToOne: false
+            referencedRelation: "product_research_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_launches: {
+        Row: {
+          build_id: string
+          campaign_draft_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          offer: Json
+          project_id: string
+          updated_at: string
+        }
+        Insert: {
+          build_id: string
+          campaign_draft_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          offer?: Json
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          build_id?: string
+          campaign_draft_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          offer?: Json
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_launches_build_id_fkey"
+            columns: ["build_id"]
+            isOneToOne: true
+            referencedRelation: "product_builds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_launches_campaign_draft_id_fkey"
+            columns: ["campaign_draft_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_drafts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_launches_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_research_jobs: {
+        Row: {
+          blocked_rights: number
+          country: string | null
+          created_at: string
+          created_by: string | null
+          duplicates: number
+          errors: Json
+          found: number
+          id: string
+          imported: number
+          method: string
+          needs_review: boolean
+          project_id: string
+          query: string
+          result: Json | null
+          sources: string[]
+        }
+        Insert: {
+          blocked_rights?: number
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          duplicates?: number
+          errors?: Json
+          found?: number
+          id?: string
+          imported?: number
+          method: string
+          needs_review?: boolean
+          project_id: string
+          query: string
+          result?: Json | null
+          sources?: string[]
+        }
+        Update: {
+          blocked_rights?: number
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          duplicates?: number
+          errors?: Json
+          found?: number
+          id?: string
+          imported?: number
+          method?: string
+          needs_review?: boolean
+          project_id?: string
+          query?: string
+          result?: Json | null
+          sources?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_research_jobs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_rights_evidence: {
+        Row: {
+          approved_by: string | null
+          can_distribute: boolean
+          can_modify: boolean
+          can_resell: boolean
+          candidate_id: string
+          confirmed: boolean
+          created_at: string
+          holder: string | null
+          id: string
+          license_doc_url: string | null
+          origin: string | null
+          project_id: string
+          restrictions: string | null
+          rights_class: string
+          updated_at: string
+          url: string | null
+          valid_until: string | null
+          verified_at: string | null
+        }
+        Insert: {
+          approved_by?: string | null
+          can_distribute?: boolean
+          can_modify?: boolean
+          can_resell?: boolean
+          candidate_id: string
+          confirmed?: boolean
+          created_at?: string
+          holder?: string | null
+          id?: string
+          license_doc_url?: string | null
+          origin?: string | null
+          project_id: string
+          restrictions?: string | null
+          rights_class?: string
+          updated_at?: string
+          url?: string | null
+          valid_until?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          approved_by?: string | null
+          can_distribute?: boolean
+          can_modify?: boolean
+          can_resell?: boolean
+          candidate_id?: string
+          confirmed?: boolean
+          created_at?: string
+          holder?: string | null
+          id?: string
+          license_doc_url?: string | null
+          origin?: string | null
+          project_id?: string
+          restrictions?: string | null
+          rights_class?: string
+          updated_at?: string
+          url?: string | null
+          valid_until?: string | null
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_rights_evidence_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: true
+            referencedRelation: "product_candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_rights_evidence_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_viability_assessments: {
         Row: {
           checklist: Json
@@ -5542,6 +6072,10 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }[]
+      }
+      product_dedupe_key: {
+        Args: { _title: string; _url: string }
+        Returns: string
       }
     }
     Enums: {

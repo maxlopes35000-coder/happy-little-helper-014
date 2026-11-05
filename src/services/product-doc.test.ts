@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { MANUAL_CHECKS, normalizeDoc, parseBody, runQualityChecks, type ProductDoc, isPlaceholder } from "./product-doc";
+import { checkOfferClaims, EMPTY_OFFER, launchGate, type LaunchGateInput } from "./product-launch";
+import { renderProductPdf } from "@/lib/product-pdf";
+
+const words = (n: number, seed = 0) => Array.from({ length: n }, (_, i) => `palavra${(i + seed) % 37}`).join(" ");
+export const sampleDoc: ProductDoc = normalizeDoc({
+  subtitle: "Um método simples", audience: "Iniciantes", problem: "Contas desorganizadas", transformation: "Controle mensal",
+  intro: `Introdução. ${words(60)}`,
+  chapters: [1, 2].map((i) => ({ id: `c${i}`, title: `Capítulo ${i}`, objective: "Objetivo", sections: [{ heading: "Parte", body: `${words(320, i)}\n\n- item um\n- item dois\n\n> Cuidado com isto.\n\n|Coluna A|Coluna B|\n|---|---|\n|1|2|` }], exercises: ["Faça a lista."] })),
+  conclusion: `Fim. ${words(40)}`,
+  references: [{ id: 1, name: "Fonte", url: "https://exemplo.org", accessedAt: "2026-11-04", usedFor: "definição" }],
+});
+const allManual = Object.fromEntries(MANUAL_CHECKS.map((m) => [m.key, true]));
+
+describe("product doc quality", () => {
+  it("a complete document with a clean PDF and all confirmations passes", async () => {
+    const { stats } = await renderProductPdf({ title: "Meu Guia", productType: "guia", doc: sampleDoc });
+    const r = runQualityChecks({ title: "Meu Guia", productType: "guia", depth: "completo", doc: sampleDoc, manual: allManual, pdf: stats });
+    expect(r.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(r.ok).toBe(true);
+  });
+
+  it("is never ready without the PDF or without the manual confirmations", () => {
+    expect(runQualityChecks({ title: "Meu Guia", productType: "guia", depth: "completo", doc: sampleDoc, manual: allManual, pdf: null }).ok).toBe(false);
+    expect(runQualityChecks({ title: "Meu Guia", productType: "guia", depth: "completo", doc: sampleDoc, manual: {}, pdf: { pages: 8, emptyPages: [], brokenWords: 0 } }).ok).toBe(false);
+  });
+
+  it("flags placeholders, unsourced statistics and citations without a reference", () => {
+    const bad = normalizeDoc({ ...sampleDoc, intro: "Estudos mostram que 87% das pessoas [preencher] erram. Veja [7]." });
+    const r = runQualityChecks({ title: "X Y", productType: "guia", depth: "completo", doc: bad, manual: allManual, pdf: { pages: 5, emptyPages: [], brokenWords: 0 } });
+    const failed = r.checks.filter((c) => !c.ok).map((c) => c.key);
+    expect(failed).toEqual(expect.arrayContaining(["marcadores", "citacoes"]));
+  });
+
+  it("the Portuguese word 'todo' is not a placeholder, but TODO is", () => {
+    expect(isPlaceholder("Combine um momento para revisar todo o plano.")).toBe(false);
+    expect(isPlaceholder("TODO escrever esta parte")).toBe(true);
+  });
+
+  it("flags short chapters by depth", () => {
+    const r = runQualityChecks({ title: "X Y", productType: "guia", depth: "aprofundado", doc: sampleDoc, manual: allManual, pdf: { pages: 5, emptyPages: [], brokenWords: 0 } });
+    expect(r.checks.find((c) => c.key === "conteudo")?.ok).toBe(false);
+  });
+
+  it("parses bullets, notes and tables", () => {
+    const b = parseBody("Texto\n\n- a\n> nota\n\n|x|y|\n|-|-|\n|1|2|");
+    expect(b.map((x) => x.t)).toEqual(["p", "li", "note", "table"]);
+  });
+
+  it("renders a real PDF with cover, table of contents and numbered pages", async () => {
+    const { bytes, stats } = await renderProductPdf({ title: "Guia com acentuação — ç ã é", productType: "ebook", doc: sampleDoc, themeId: "papel" });
+    expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+    expect(stats.pages).toBeGreaterThanOrEqual(6);
+    expect(stats.emptyPages).toEqual([]);
+  });
+});
+
+describe("launch gate", () => {
+  const offer = { ...EMPTY_OFFER, name: "Guia", description: "Descrição real", benefits: [{ text: "Aprende a lista", chapter: 1 }] };
+  const ok: LaunchGateInput = {
+    rightsBasis: "own_content", ownContentConfirmed: true, candidateRights: null, qualityOk: true, qualityStale: false, exportedVersions: 1,
+    plannedPriceCents: 4700, unitCostCents: 0, paymentFeePct: 5, taxPct: 6, currency: "BRL", offer, doc: sampleDoc,
+    salesProduct: { id: "p", price_cents: 4700, currency: "BRL" }, activeCheckoutOffers: 1, explicitApproval: true,
+  };
+  it("passes only when every check passes", () => {
+    expect(launchGate(ok).ok).toBe(true);
+  });
+  it("blocks third-party material with unknown rights", () => {
+    const r = launchGate({ ...ok, rightsBasis: "licensed_candidate", candidateRights: { rights_class: "unknown" } });
+    expect(r.checks.find((c) => c.key === "direitos")?.ok).toBe(false);
+  });
+  it("blocks without explicit approval, active checkout or matching price", () => {
+    expect(launchGate({ ...ok, explicitApproval: false }).ok).toBe(false);
+    expect(launchGate({ ...ok, activeCheckoutOffers: 0 }).ok).toBe(false);
+    expect(launchGate({ ...ok, salesProduct: { id: "p", price_cents: 3900, currency: "BRL" } }).ok).toBe(false);
+  });
+  it("offer claims: no fake scarcity, testimonials or numbers that are not in the product", () => {
+    const issues = checkOfferClaims({ ...offer, description: "Últimas vagas! Resultado garantido. 90% aprovam." }, sampleDoc);
+    expect(issues.length).toBeGreaterThanOrEqual(3);
+  });
+  it("a rule that forbids a tactic is not a claim, but a pressure line still is", () => {
+    expect(checkOfferClaims({ ...offer, affiliateKit: "Regras: não use depoimentos inventados e evite urgência como últimas vagas." }, sampleDoc)).toEqual([]);
+    expect(checkOfferClaims({ ...offer, affiliateKit: "Não perca: últimas vagas!" }, sampleDoc).length).toBe(1);
+  });
+  it("benefits must point to an existing chapter", () => {
+    expect(checkOfferClaims({ ...offer, benefits: [{ text: "x", chapter: 9 }] }, sampleDoc).length).toBe(1);
+  });
+});

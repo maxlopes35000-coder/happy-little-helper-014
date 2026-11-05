@@ -68,6 +68,11 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "biblioteca", label: "Cofre de mídia", to: "/creator?aba=biblioteca" },
     { id: "projetos", label: "Projetos", to: "/creator?aba=projetos" },
   ] },
+  { id: "factory", label: "Fábrica de Produtos", group: "Fábrica de Produtos", status: "live", to: "/fabrica", description: "Encontrar, analisar, criar e lançar produtos digitais originais com direitos conferidos.", tabs: [
+    { id: "cacador", label: "Caçador", to: "/fabrica" },
+    { id: "candidatos", label: "Candidatos e direitos", to: "/fabrica?aba=candidatos" },
+    { id: "criar", label: "Criar e lançar", to: "/fabrica?aba=criar" },
+  ] },
   { id: "seo", label: "Sites e SEO", group: "Sites e SEO", status: "live", to: "/seo-auto", description: "SEO, indexação e operação de sites.", tabs: [
     { id: "seo-auto", label: "SEO e indexação", to: "/seo-auto" },
     { id: "sites", label: "Meus sites", to: "/meus-sites" },
