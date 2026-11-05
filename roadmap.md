@@ -109,3 +109,9 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] Ligar leitura de relatórios do Google Analytics — depende da dona escolher "Read analytics insights" na conexão
 - [ ] Conferir telas logadas no navegador — depende de saber com qual conta entrar
 - [ ] Meta, TikTok, Mercado Livre, Merchant Center, Telegram, e-mail — dependem de chaves/conexões da dona
+
+## Master Expansion Elite V1 (prompt-64)
+- [x] Parte 3 — Mascote PROMAX (arrastável, estados, dicas por espaço, liga com a conversa) + cor própria por espaço no menu
+- [ ] Parte 4 — Globo 3D mais realista
+- [ ] Parte 2 — Ninja AI multimodal (arquivos, projetos de conversa, memória, voz)
+- [ ] Partes 5–16 — aguardam escolha de ordem pelo usuário
