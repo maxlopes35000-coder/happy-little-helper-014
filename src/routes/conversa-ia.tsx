@@ -144,7 +144,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
 
       <div className="sticky bottom-0 mx-auto w-full max-w-3xl bg-background/90 pb-3 pt-2 backdrop-blur">
         <PromptInput onSubmit={onSubmit}>
-          <PromptInputTextarea ref={textareaRef} autoFocus value={input} onChange={(e) => setInput(e.currentTarget.value)} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
+          <PromptInputTextarea ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
           <PromptInputFooter className="justify-between">
             <span className="pl-2 text-[10px] text-muted-foreground">Feito com IA. Confira antes de agir — ela só conversa, não altera nada.</span>
             <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim()} />
