@@ -14,7 +14,7 @@ const SIZE = 84;
 const MINI = 48;
 const IDLE_VARIANTS = ["look-left", "look-right", "nod", "stretch", "hop"] as const;
 
-type Props = { moduleId?: string; moduleLabel?: string };
+type Props = { moduleId?: string | undefined; moduleLabel?: string | undefined };
 
 function readStored() {
   try { return parseStoredMascot(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null")); } catch { return null; }

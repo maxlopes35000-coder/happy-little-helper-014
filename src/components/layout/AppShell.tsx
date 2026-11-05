@@ -19,7 +19,7 @@ import { useSignedIn } from "@/lib/session-retry";
 import { PromaxMascot } from "@/components/promax/PromaxMascot";
 import { sectionColorVar } from "@/config/section-colors";
 
-type IconType = ComponentType<{ size?: number; className?: string }>;
+type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
 
 const iconByModule: Record<string, IconType> = {
   overview: LayoutDashboard,
