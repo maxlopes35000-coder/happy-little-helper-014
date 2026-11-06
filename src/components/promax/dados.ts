@@ -65,5 +65,3 @@ export function dicasDa(rota: string): string[] {
   const k = Object.keys(DICAS).find(k => k !== 'padrao' && rota.includes(k));
   return [...(k ? DICAS[k] : []), ...DICAS.padrao];
 }
-
-Fim da parte A2. Espere a A2b.
