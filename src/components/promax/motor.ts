@@ -50,8 +50,9 @@ export function criarMotor(comps: Comp[], seed: number, relogio: () => number = 
       if (tot <= 0) { hist.length = Math.max(0, hist.length - 3); alvo = comps[Math.floor(rnd() * comps.length)]; }
       else { let r = rnd() * tot; for (let i = 0; i < comps.length; i++) { r -= ps[i]!; if (r <= 0) { alvo = comps[i]; break; } } alvo = alvo || comps[comps.length - 1]!; }
     }
+    if (!alvo) alvo = comps[0]!;
     hist.push({ id: alvo.id, cat: alvo.cat, t: relogio() }); if (hist.length > 60) hist.shift();
-    if (alvo.depois && rnd() < 0.22) fila = alvo.depois[Math.floor(rnd() * alvo.depois.length)];
+    if (alvo.depois && rnd() < 0.22) fila = alvo.depois[Math.floor(rnd() * alvo.depois.length)] ?? null;
     const vel = +entre(0.85, 1.25).toFixed(2); let dur = Math.round(entre(alvo.dur[0], alvo.dur[1]));
     if (alvo.ciclo) { const n = Math.max(1, Math.round(dur * vel / alvo.ciclo)); dur = Math.round(n * alvo.ciclo / vel); } // termina no fim de um ciclo
     return { id: alvo.id, dur, vel, espelho: rnd() < 0.5 };
