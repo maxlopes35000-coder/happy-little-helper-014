@@ -6,7 +6,7 @@ import { isPromaxPose, POSE_EYES } from "@/services/promax-poses";
  * ice-blue eyes, silver scarf and an aura in the current workspace color. Idle poses come from
  * `pose` (see src/services/promax-poses.ts); all motion lives in src/styles/promax.css.
  */
-export function PromaxCharacter({ state, size = 88, pose }: { state: PromaxState; size?: number; pose?: string }) {
+export function PromaxCharacter({ state, size = 88, pose }: { state: PromaxState; size?: number; pose?: string | undefined }) {
   const activePose = state === "idle" && isPromaxPose(pose) ? pose : undefined;
   return (
     <svg

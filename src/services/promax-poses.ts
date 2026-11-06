@@ -31,5 +31,5 @@ export function isPromaxPose(value: unknown): value is PromaxPose {
 export function pickPose(random: number, previous?: string): PromaxPose {
   const pool = PROMAX_POSES.filter((p) => p !== previous);
   const r = Math.min(Math.max(Number.isFinite(random) ? random : 0, 0), 0.999999);
-  return pool[Math.floor(r * pool.length)];
+  return pool[Math.floor(r * pool.length)] ?? PROMAX_POSES[0];
 }
