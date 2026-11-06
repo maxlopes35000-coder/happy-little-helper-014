@@ -16,7 +16,7 @@ import { CommandPalette } from "@/components/ui/CommandPalette";
 import { AlertsBell, EffectsMenu, PeriodPicker, ProjectSwitcher, SyncButton } from "@/components/layout/TopBar";
 import { useShellPreferences } from "@/lib/shell-preferences";
 import { useSignedIn } from "@/lib/session-retry";
-import { PromaxMascot } from "@/components/promax/PromaxMascot";
+import { MascoteNinjaMount } from "@/components/promax/MascoteNinjaMount";
 import { sectionColorVar } from "@/config/section-colors";
 
 type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
@@ -377,7 +377,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {signedIn && <PromaxMascot moduleId={activeModuleId} moduleLabel={tabModule ? navLabel(tabModule) : undefined} />}
+      {signedIn && <MascoteNinjaMount />}
     </div>
   );
 }
