@@ -48,10 +48,10 @@ export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar
   // entrada diferente a cada aba/tela; posição inicial sorteada por aba, salvo se o dono fixou
   useEffect(() => {
     const salvo = LS.ler<{ fx: number; fy: number } | null>('promax:pos', null);
-    const sorteio = [[1, .78], [0, .78], [1, .45], [0, .45]][Math.floor(motor.rnd() * 4)];
+    const sorteio = ([[1, .78], [0, .78], [1, .45], [0, .45]] as const)[Math.floor(motor.rnd() * 4)] ?? [1, .78] as const;
     if (cfg.current.fixo && salvo) colocar(salvo.fx, salvo.fy); else colocar(sorteio[0], sorteio[1]);
     const e = forcarEntrada || escolherEntrada(motor.rnd, LS.ler<string | null>('promax:ultimaEntrada', null));
-    LS.gravar('promax:ultimaEntrada', e); setEnt(e); const t = setTimeout(() => setEnt(''), 1500);
+    LS.gravar('promax:ultimaEntrada', e); setEnt(e ?? ''); const t = setTimeout(() => setEnt(''), 1500);
     const rs = () => setPos(p => ({ x: Math.min(p.x, innerWidth - W - M), y: Math.min(p.y, innerHeight - H - M) }));
     addEventListener('resize', rs); return () => { clearTimeout(t); removeEventListener('resize', rs); };
   }, []); // eslint-disable-line
