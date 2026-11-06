@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { toast } from "sonner";
-import { Loader2, Trash2 } from "lucide-react";
+import { ImagePlus, Loader2, Trash2, X } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "../components/ai-elements/conversation";
@@ -64,10 +64,11 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
     prepareSendMessagesRequest: async ({ messages }) => {
       const last = messages[messages.length - 1];
       const text = last?.parts.map((p) => (p.type === "text" ? p.text : "")).join("") ?? "";
+      const images = (last?.parts ?? []).flatMap((p) => (p.type === "file" && p.mediaType.startsWith("image/") ? [p.url] : []));
       const token = await getFreshAccessToken();
       return {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: { projectId, message: { id: last?.id ?? "", text } },
+        body: { projectId, message: { id: last?.id ?? "", text, ...(images.length ? { images } : {}) } },
       };
     },
   }), [projectId]);
@@ -91,11 +92,22 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
     emitPromax({ type: "chat", phase: status });
   }, [status]);
 
+  const [imgs, setImgs] = useState<{ url: string; mediaType: string }[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const addFiles = (files: FileList | File[] | null) => {
+    for (const f of Array.from(files ?? [])) {
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { toast.error("Envie imagens PNG, JPG, WEBP ou GIF."); continue; }
+      if (f.size > 5 * 1024 * 1024) { toast.error(`${f.name}: imagem acima de 5 MB.`); continue; }
+      const r = new FileReader();
+      r.onload = () => setImgs((cur) => (cur.length >= 4 ? (toast.error("Até 4 imagens por mensagem."), cur) : [...cur, { url: String(r.result), mediaType: f.type }]));
+      r.readAsDataURL(f);
+    }
+  };
   const send = (text: string) => {
     const clean = text.trim();
-    if (!clean || busy) return;
-    void sendMessage({ text: clean });
-    setInput("");
+    if ((!clean && imgs.length === 0) || busy) return;
+    void sendMessage({ text: clean || "Analise esta imagem.", files: imgs.map((i) => ({ type: "file" as const, mediaType: i.mediaType, url: i.url })) });
+    setInput(""); setImgs([]);
   };
   const onSubmit = (msg: PromptInputMessage) => send(msg.text ?? "");
   const last = messages[messages.length - 1];
@@ -124,6 +136,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
                 <MessageContent className="group-[.is-user]:bg-[var(--primary)] group-[.is-user]:text-[var(--primary-foreground)]">
                   {m.parts.map((part, i) => {
                     if (part.type === "text") return m.role === "assistant" ? <MessageResponse key={i} isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse> : <p key={i} className="whitespace-pre-wrap">{part.text}</p>;
+                    if (part.type === "file" && part.mediaType.startsWith("image/")) return <img key={i} src={part.url} alt="Imagem enviada" className="max-h-48 rounded-lg" />;
                     if (part.type === "reasoning" && part.text.trim()) return (
                       <Reasoning key={i} isStreaming={busy && m.id === last?.id && i === m.parts.length - 1} defaultOpen={false}>
                         <ReasoningTrigger getThinkingMessage={(streaming) => streaming ? <Shimmer duration={1}>Pensando…</Shimmer> : <p>Ver raciocínio</p>} />
@@ -143,11 +156,23 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
       </Conversation>
 
       <div className="sticky bottom-0 mx-auto w-full max-w-3xl bg-background/90 pb-3 pt-2 backdrop-blur">
+        {imgs.length > 0 && (
+          <div className="mb-2 flex gap-2">
+            {imgs.map((im, i) => (
+              <div key={i} className="relative">
+                <img src={im.url} alt={`Imagem ${i + 1}`} className="h-16 w-16 rounded-lg border border-border object-cover" />
+                <button type="button" aria-label="Remover imagem" onClick={() => setImgs((c) => c.filter((_, j) => j !== i))} className="absolute -right-1.5 -top-1.5 rounded-full border border-border bg-background p-0.5"><X size={12} /></button>
+              </div>
+            ))}
+          </div>
+        )}
+        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ""; }} />
         <PromptInput onSubmit={onSubmit}>
-          <PromptInputTextarea ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
+          <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); addFiles(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
           <PromptInputFooter className="justify-between">
-            <span className="pl-2 text-[10px] text-muted-foreground">Feito com IA. Confira antes de agir — ela só conversa, não altera nada.</span>
-            <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim()} />
+            <button type="button" aria-label="Enviar imagem" title="Enviar imagem (até 4)" onClick={() => fileRef.current?.click()} className="ml-1 rounded-md p-1.5 text-muted-foreground hover:text-foreground"><ImagePlus size={16} /></button>
+            <span className="flex-1 pl-2 text-[10px] text-muted-foreground">Feito com IA. Confira antes de agir — ela só conversa, não altera nada.</span>
+            <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim() && imgs.length === 0} />
           </PromptInputFooter>
         </PromptInput>
       </div>
