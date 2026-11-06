@@ -12,7 +12,8 @@ import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rows
 const PERIOD = "30 dias" as const;
 /** Every message is kept forever; this is how many of the most recent ones the AI reads per answer. */
 const CONTEXT_MESSAGES = 300;
-const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string() }) });
+const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string(),
+  images: z.array(z.string().max(7_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/)).max(4).optional() }) });
 
 const json = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -46,7 +47,8 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   let body: z.infer<typeof Body>;
   try { body = Body.parse(await request.json()); } catch { return json(400, "Mensagem inválida."); }
   const text = cleanUserText(body.message.text);
-  if (!text) return json(400, "Escreva uma mensagem.");
+  const images = body.message.images ?? [];
+  if (!text && images.length === 0) return json(400, "Escreva uma mensagem ou envie uma imagem.");
   const { projectId } = body;
 
   const { data: canAccess } = await sb.rpc("can_access_project", { _project: projectId });
@@ -66,7 +68,14 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   ]);
   if (history.error || orders.error || campaigns.error || products.error) return json(500, "Não foi possível ler os dados do projeto agora.");
 
-  const userMessage: UIMessage = { id: body.message.id, role: "user", parts: [{ type: "text", text }] };
+  const shownText = text || "Analise esta imagem.";
+  const note = images.length ? `\n\n[${images.length} imagem(ns) enviada(s) nesta mensagem]` : "";
+  // Saved history keeps a note, not the raw image; the image goes to the AI only for this answer.
+  const userMessage: UIMessage = { id: body.message.id, role: "user", parts: [{ type: "text", text: shownText + note }] };
+  const modelUserMessage: UIMessage = { ...userMessage, parts: [
+    { type: "text", text: shownText },
+    ...images.map((url) => ({ type: "file" as const, mediaType: url.slice(5, url.indexOf(";")), url })),
+  ] };
   const saved = await sb.from("ninja_ai_chat_messages").upsert(
     { project_id: projectId, user_id: userId, message_id: userMessage.id, role: "user", parts: userMessage.parts as unknown as Json },
     { onConflict: "project_id,user_id,message_id", ignoreDuplicates: true },
@@ -91,7 +100,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const result = streamText({
     model: provider.responses(DEFAULT_AI_MODEL),
     instructions: chatInstructions(facts, `últimos ${PERIOD}`),
-    messages: await convertToModelMessages(messages),
+    messages: await convertToModelMessages([...previous, modelUserMessage]),
     abortSignal: request.signal,
     maxRetries: 0,
     providerOptions: {
