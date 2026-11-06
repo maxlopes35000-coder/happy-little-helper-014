@@ -14,7 +14,7 @@ export function mulberry32(a: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 export function sementeDaAba(): number {
-  try { const a = new Uint32Array(2); crypto.getRandomValues(a); return (a[0] ^ (Date.now() & 0xffffffff) ^ a[1]) >>> 0; }
+  try { const a = new Uint32Array(2); crypto.getRandomValues(a); return (a[0]! ^ (Date.now() & 0xffffffff) ^ a[1]!) >>> 0; }
   catch { return (Date.now() ^ ((Math.random() * 4294967296) | 0)) >>> 0; }
 }
 
@@ -31,11 +31,11 @@ export function criarMotor(comps: Comp[], seed: number, relogio: () => number = 
     if (hist.slice(-JANELA).some(h => h.id === c.id)) return 0;
     const ult = [...hist].reverse().find(h => h.id === c.id);
     if (ult && agora - ult.t < c.recarga) return 0;
-    if (hist.length && hist[hist.length - 1].cat === c.cat) return 0; // nunca a mesma categoria em seguida
+    if (hist.length && hist[hist.length - 1]!.cat === c.cat) return 0; // nunca a mesma categoria em seguida
     let p = c.peso;
     const noite = x.hora >= 23 || x.hora < 5;
     if (noite && c.noite) p *= c.noite;
-    for (const k in c.rotas || {}) if (x.rota.includes(k)) p *= c.rotas![k];
+    for (const k in c.rotas || {}) if (x.rota.includes(k)) p *= c.rotas![k]!;
     const folga = ult ? Math.min(3, 0.4 + (agora - ult.t) / (c.recarga * 2)) : 2; // quem não aparece há tempo ganha chance
     p *= folga;
     if (x.ociosoMs > 300000 && c.id === 'dormir') p *= 6;
@@ -48,7 +48,7 @@ export function criarMotor(comps: Comp[], seed: number, relogio: () => number = 
     if (!alvo) {
       const ps = comps.map(c => pesar(c, x)); const tot = ps.reduce((a, b) => a + b, 0);
       if (tot <= 0) { hist.length = Math.max(0, hist.length - 3); alvo = comps[Math.floor(rnd() * comps.length)]; }
-      else { let r = rnd() * tot; for (let i = 0; i < comps.length; i++) { r -= ps[i]; if (r <= 0) { alvo = comps[i]; break; } } alvo = alvo || comps[comps.length - 1]; }
+      else { let r = rnd() * tot; for (let i = 0; i < comps.length; i++) { r -= ps[i]!; if (r <= 0) { alvo = comps[i]; break; } } alvo = alvo || comps[comps.length - 1]!; }
     }
     hist.push({ id: alvo.id, cat: alvo.cat, t: relogio() }); if (hist.length > 60) hist.shift();
     if (alvo.depois && rnd() < 0.22) fila = alvo.depois[Math.floor(rnd() * alvo.depois.length)];

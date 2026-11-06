@@ -63,5 +63,5 @@ export function tela(rota: string): string {
 }
 export function dicasDa(rota: string): string[] {
   const k = Object.keys(DICAS).find(k => k !== 'padrao' && rota.includes(k));
-  return [...(k ? DICAS[k] : []), ...DICAS.padrao];
+  return [...(k ? DICAS[k] ?? [] : []), ...(DICAS.padrao ?? [])];
 }
