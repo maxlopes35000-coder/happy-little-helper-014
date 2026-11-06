@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronRight, Minus, X } from "lucide-react";
 import { PromaxCharacter } from "./PromaxCharacter";
+import { pickPose, POSE_MS } from "@/services/promax-poses";
 import { PromaxChat } from "./PromaxChat";
 import {
   PROMAX_EVENT, STATE_LABEL, TRANSIENT_MS, clampPosition, nextPromaxState, parseStoredMascot, tipsFor,
@@ -12,7 +13,6 @@ const STORAGE_KEY = "ninja:promax-mascot:v1";
 const SESSION_KEY = "ninja:promax-greeted";
 const SIZE = 84;
 const MINI = 48;
-const IDLE_VARIANTS = ["look-left", "look-right", "nod", "stretch", "hop"] as const;
 
 type Props = { moduleId?: string | undefined; moduleLabel?: string | undefined };
 
@@ -30,6 +30,7 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
   const [minimized, setMinimized] = useState(false);
   const [state, setState] = useState<PromaxState>("idle");
   const [idle, setIdle] = useState<string | undefined>();
+  const lastPose = useRef<string | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
   const [bubble, setBubble] = useState<string | null>(null);
@@ -104,9 +105,11 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
     if (state !== "idle") return;
     let clear: number | undefined;
     const t = window.setTimeout(() => {
-      setIdle(IDLE_VARIANTS[Math.floor(Math.random() * IDLE_VARIANTS.length)]);
-      clear = window.setTimeout(() => setIdle(undefined), 1500);
-    }, 5000 + Math.random() * 6000);
+      const pose = pickPose(Math.random(), lastPose.current);
+      lastPose.current = pose;
+      setIdle(pose);
+      clear = window.setTimeout(() => setIdle(undefined), POSE_MS[pose]);
+    }, 4000 + Math.random() * 5000);
     return () => { window.clearTimeout(t); if (clear) window.clearTimeout(clear); };
   }, [state, idle]);
 
@@ -244,7 +247,7 @@ export function PromaxMascot({ moduleId, moduleLabel }: Props) {
         className="promax-avatar block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
         style={{ width: size, height: size }}
       >
-        <PromaxCharacter state={state} size={size} />
+        <PromaxCharacter state={state} size={size} pose={idle} />
       </button>
     </div>
   );

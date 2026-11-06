@@ -1,7 +1,8 @@
 /* PROMAX mascot — character palette + all motion. Section color arrives as --section-color. */
 .promax {
   --promax-color: var(--section-color, var(--section-ai));
-  --promax-eye: var(--promax-color);
+  --promax-eye: #9CC9FF;
+  --promax-attention: #FF9F1C;
   --promax-carbon-hi: #2A2D36;
   --promax-carbon: #15171D;
   --promax-carbon-lo: #07080B;
@@ -95,7 +96,6 @@
 .promax-svg .fx-sparkle path:nth-child(3) { animation-delay: .6s; }
 
 .promax-svg[data-state="speaking"] .promax-mouth { transform-origin: center; animation: promax-talk .42s ease-in-out infinite; }
-.promax-svg[data-state="welcome"] .promax-head { animation: promax-wave-hello 1.4s ease-in-out 2; }
 .promax-svg[data-state="success"] .promax-body-group { animation: promax-hop .8s ease-out 2; }
 .promax-svg[data-state="discovery"] .promax-body-group { animation: promax-hop .7s ease-out 3; }
 .promax-svg[data-state="error"] .promax-head,
@@ -105,12 +105,106 @@
 .promax-svg[data-state="sleeping"] .promax-scarf,
 .promax-svg[data-state="sleeping"] .promax-band-tails { animation-duration: 6s; }
 
-/* Random idle variations (set by the widget for ~1.5s) */
-.promax[data-idle="look-left"] .promax-svg[data-state="idle"] .promax-eyes { transform: translate(-4px, 0); }
-.promax[data-idle="look-right"] .promax-svg[data-state="idle"] .promax-eyes { transform: translate(4px, 0); }
-.promax[data-idle="nod"] .promax-svg[data-state="idle"] .promax-head { animation: promax-nod 1.2s ease-in-out; }
-.promax[data-idle="stretch"] .promax-svg[data-state="idle"] .promax-body-group { animation: promax-stretch 1.3s ease-in-out; }
-.promax[data-idle="hop"] .promax-svg[data-state="idle"] .promax-body-group { animation: promax-hop .8s ease-out; }
+/* ===== Idle poses (data-pose on the svg, only while idle) ===== */
+.promax-svg .prop { opacity: 0; transition: opacity .25s ease; }
+.promax-svg .promax-arm { transform-origin: 50% 8%; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.promax-svg .promax-leg { transform-origin: 50% 0%; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.promax-svg .promax-head { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.promax-svg[data-eyes] .eyes-open { display: none; }
+.promax-svg[data-eyes="open"] .eyes-open,
+.promax-svg[data-eyes="happy"] .eyes-happy,
+.promax-svg[data-eyes="closed"] .eyes-closed { display: inline; }
+
+@keyframes pose-wave { 0%,100% { transform: rotate(-150deg) } 50% { transform: rotate(-120deg) } }
+@keyframes pose-look { 0%,100% { transform: translate(0,0) } 25% { transform: translate(-3.5px,0) } 65% { transform: translate(3.5px,0) } }
+@keyframes pose-scratch { 0%,100% { transform: rotate(-165deg) } 50% { transform: rotate(-150deg) } }
+@keyframes pose-throw { 0% { transform: rotate(-150deg) } 40% { transform: rotate(-170deg) } 60%,100% { transform: rotate(-60deg) } }
+@keyframes pose-fly { 0%,45% { opacity: 0; transform: translate(-24px,26px) rotate(0) } 55% { opacity: 1 } 100% { opacity: 0; transform: translate(14px,-20px) rotate(720deg) } }
+@keyframes pose-clone { 0%,100% { filter: drop-shadow(0 0 0 transparent) } 30%,70% { filter: drop-shadow(-16px 0 0 color-mix(in oklab, var(--promax-eye) 30%, transparent)) drop-shadow(32px 0 0 color-mix(in oklab, var(--promax-eye) 18%, transparent)) } }
+@keyframes pose-levitate { 0%,100% { transform: translateY(-6px) } 50% { transform: translateY(-10px) } }
+@keyframes pose-sip { 0%,100% { transform: rotate(-40deg) } 45%,60% { transform: rotate(-120deg) } }
+@keyframes pose-jump { 0%,100% { transform: translateY(0) } 25% { transform: translateY(3px) scale(1.05,.94) } 55% { transform: translateY(-16px) } }
+@keyframes pose-flip { 0% { transform: translateY(0) rotate(0) } 20% { transform: translateY(3px) rotate(0) } 60% { transform: translateY(-18px) rotate(200deg) } 100% { transform: translateY(0) rotate(360deg) } }
+@keyframes pose-dance { 0%,100% { transform: rotate(-8deg) translateX(-2px) } 50% { transform: rotate(8deg) translateX(2px) } }
+@keyframes pose-arm-l-dance { 0%,100% { transform: rotate(60deg) } 50% { transform: rotate(140deg) } }
+@keyframes pose-arm-r-dance { 0%,100% { transform: rotate(-140deg) } 50% { transform: rotate(-60deg) } }
+@keyframes pose-balance { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
+@keyframes pose-sharpen-l { 0%,100% { transform: rotate(-40deg) translateX(0) } 50% { transform: rotate(-40deg) translateX(-3px) } }
+@keyframes pose-sharpen-r { 0%,100% { transform: rotate(40deg) translateX(0) } 50% { transform: rotate(40deg) translateX(3px) } }
+@keyframes pose-blade { 0%,100% { transform: translateX(0) } 50% { transform: translateX(-4px) } }
+@keyframes pose-spark { 0%,100% { opacity: 0 } 50% { opacity: 1 } }
+@keyframes pose-cheer-l { 0%,100% { transform: rotate(150deg) } 50% { transform: rotate(120deg) } }
+@keyframes pose-cheer-r { 0%,100% { transform: rotate(-120deg) } 50% { transform: rotate(-150deg) } }
+@keyframes pose-confetti { 0% { transform: translateY(-6px); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(30px) rotate(160deg); opacity: 0 } }
+@keyframes pose-notes { 0% { transform: translateY(4px); opacity: 0 } 50% { opacity: 1 } 100% { transform: translateY(-8px); opacity: 0 } }
+@keyframes pose-steam { 0% { transform: translateY(2px); opacity: 0 } 50% { opacity: .8 } 100% { transform: translateY(-5px); opacity: 0 } }
+
+.promax-svg[data-pose="olhar"] .promax-eyes { animation: pose-look 2.4s ease-in-out; }
+.promax-svg[data-pose="olhar"] .promax-head { transform: rotate(-4deg); }
+.promax-svg[data-pose="acenar"] .promax-arm-r { animation: pose-wave .45s ease-in-out infinite; }
+.promax-svg[data-pose="acenar"] .promax-head { transform: rotate(5deg); }
+.promax-svg[data-pose="cocar"] .promax-arm-r { animation: pose-scratch .3s ease-in-out infinite; }
+.promax-svg[data-pose="cocar"] .promax-head { transform: rotate(8deg); }
+.promax-svg[data-pose="cocar"] .promax-eyes { transform: translate(2px,-1px); }
+.promax-svg[data-pose="alongar"] .promax-arm-l { transform: rotate(165deg); }
+.promax-svg[data-pose="alongar"] .promax-arm-r { transform: rotate(-165deg); }
+.promax-svg[data-pose="alongar"] .promax-body-group { animation: promax-stretch 1.1s ease-in-out 2; }
+.promax-svg[data-pose="shuriken"] .promax-arm-r { animation: pose-throw .9s ease-out forwards; }
+.promax-svg[data-pose="shuriken"] .prop-shuriken-fly { animation: pose-fly 1.2s ease-out forwards; }
+.promax-svg[data-pose="shuriken"] .fx-sparkle { opacity: 1; }
+.promax-svg[data-pose="clone"] .promax-body-group { animation: pose-clone 2s ease-in-out; }
+.promax-svg[data-pose="meditar"] .promax-body-group { animation: pose-levitate 2.4s ease-in-out infinite; }
+.promax-svg[data-pose="meditar"] .promax-arm-l { transform: rotate(-30deg); }
+.promax-svg[data-pose="meditar"] .promax-arm-r { transform: rotate(30deg); }
+.promax-svg[data-pose="meditar"] .promax-leg-l { transform: rotate(-55deg) translateY(-3px); }
+.promax-svg[data-pose="meditar"] .promax-leg-r { transform: rotate(55deg) translateY(-3px); }
+.promax-svg[data-pose="meditar"] .prop-ring { opacity: .6; animation: promax-aura 2.4s ease-in-out infinite; }
+.promax-svg[data-pose="cha"] .promax-arm-r { animation: pose-sip 3s ease-in-out; transform: rotate(-40deg); }
+.promax-svg[data-pose="cha"] .prop-tea { opacity: 1; }
+.promax-svg[data-pose="cha"] .prop-steam { opacity: 1; animation: pose-steam 1.2s ease-out infinite; }
+.promax-svg[data-pose="ler"] .prop-scroll { opacity: 1; }
+.promax-svg[data-pose="ler"] .promax-arm-l { transform: rotate(-35deg); }
+.promax-svg[data-pose="ler"] .promax-arm-r { transform: rotate(35deg); }
+.promax-svg[data-pose="ler"] .promax-eyes { transform: translate(0, 2px); }
+.promax-svg[data-pose="ler"] .promax-head { transform: rotate(4deg) translateY(1px); }
+.promax-svg[data-pose="pular"] .promax-body-group { animation: pose-jump .7s ease-out 2; }
+.promax-svg[data-pose="pular"] .promax-arm-l { transform: rotate(140deg); }
+.promax-svg[data-pose="pular"] .promax-arm-r { transform: rotate(-140deg); }
+.promax-svg[data-pose="mortal"] .promax-body-group { transform-origin: 50% 60%; animation: pose-flip 1.1s cubic-bezier(.3,.7,.3,1); }
+.promax-svg[data-pose="mortal"] .promax-leg { transform: rotate(0); }
+.promax-svg[data-pose="dancar"] .promax-body-group { animation: pose-dance .6s ease-in-out infinite; }
+.promax-svg[data-pose="dancar"] .promax-arm-l { animation: pose-arm-l-dance .6s ease-in-out infinite; }
+.promax-svg[data-pose="dancar"] .promax-arm-r { animation: pose-arm-r-dance .6s ease-in-out infinite; }
+.promax-svg[data-pose="dancar"] .prop-notes { opacity: 1; animation: pose-notes 1.2s ease-out infinite; }
+.promax-svg[data-pose="postura"] .promax-arm-l { transform: rotate(-70deg) translate(2px,2px); }
+.promax-svg[data-pose="postura"] .promax-arm-r { transform: rotate(70deg) translate(-2px,2px); }
+.promax-svg[data-pose="postura"] .promax-leg-l { transform: rotate(12deg); }
+.promax-svg[data-pose="postura"] .promax-leg-r { transform: rotate(-12deg); }
+.promax-svg[data-pose="equilibrio"] .promax-body-group { animation: pose-balance 1.4s ease-in-out infinite; }
+.promax-svg[data-pose="equilibrio"] .promax-arm-l { transform: rotate(80deg); }
+.promax-svg[data-pose="equilibrio"] .promax-arm-r { transform: rotate(-80deg); }
+.promax-svg[data-pose="equilibrio"] .promax-leg-r { transform: rotate(-70deg) translateY(-2px); }
+.promax-svg[data-pose="afiar"] .prop-blade { opacity: 1; animation: pose-blade .5s ease-in-out infinite; }
+.promax-svg[data-pose="afiar"] .prop-blade .spark { animation: pose-spark .25s steps(2) infinite; }
+.promax-svg[data-pose="afiar"] .promax-arm-l { animation: pose-sharpen-l .5s ease-in-out infinite; }
+.promax-svg[data-pose="afiar"] .promax-arm-r { animation: pose-sharpen-r .5s ease-in-out infinite; }
+.promax-svg[data-pose="afiar"] .promax-eyes { transform: translate(0, 2px); }
+.promax-svg[data-pose="dormir"] .promax-head { transform: rotate(-14deg) translateY(2px); }
+.promax-svg[data-pose="dormir"] .promax-body-group { animation: promax-breathe 2.4s ease-in-out infinite; }
+.promax-svg[data-pose="dormir"] .fx-sleeping { opacity: 1; }
+.promax-svg[data-pose="celebrar"] .promax-arm-l { animation: pose-cheer-l .35s ease-in-out infinite; }
+.promax-svg[data-pose="celebrar"] .promax-arm-r { animation: pose-cheer-r .35s ease-in-out infinite; }
+.promax-svg[data-pose="celebrar"] .promax-body-group { animation: pose-jump .7s ease-out 2; }
+.promax-svg[data-pose="celebrar"] .prop-confetti { opacity: 1; }
+.promax-svg[data-pose="celebrar"] .prop-confetti rect { animation: pose-confetti 1.1s ease-in infinite; }
+.promax-svg[data-pose="celebrar"] .prop-confetti rect:nth-child(even) { animation-delay: .4s; }
+
+/* Arms follow the mood in non-idle states too */
+.promax-svg[data-state="welcome"] .promax-arm-r { animation: pose-wave .45s ease-in-out 4; }
+.promax-svg[data-state="success"] .promax-arm-l { transform: rotate(140deg); }
+.promax-svg[data-state="success"] .promax-arm-r { transform: rotate(-140deg); }
+.promax-svg[data-state="thinking"] .promax-arm-r { transform: rotate(-160deg); }
+.promax-svg[data-state="listening"] .promax-head { transform: rotate(-6deg); }
 .promax-hop .promax-svg .promax-body-group { animation: promax-hop .8s ease-out; }
 
 /* Quick panel */
@@ -126,7 +220,8 @@ html[data-ninja-effects="off"] .promax-svg *,
 html[data-ninja-hidden="true"] .promax-svg * { animation: none !important; }
 html[data-ninja-effects="reduced"] .promax-svg .promax-scarf,
 html[data-ninja-effects="reduced"] .promax-svg .promax-band-tails,
-html[data-ninja-effects="reduced"] .promax-svg .promax-aura { animation: none; }
+html[data-ninja-effects="reduced"] .promax-svg .promax-aura,
+html[data-ninja-effects="reduced"] .promax-svg[data-pose] * { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .promax-svg *, .promax-panel { animation: none !important; }
 }
