@@ -10,7 +10,7 @@ const STATE_LABEL: Record<SourceState, string> = {
   sempre_disponivel: "Disponível agora",
 };
 const STATE_CLASS: Record<SourceState, string> = {
-  conectada: "border-success/40 text-success",
+  conectada: "border-primary/60 text-primary",
   aguardando: "border-border text-muted-foreground",
   erro: "border-destructive/50 text-destructive",
   sempre_disponivel: "border-primary/40 text-foreground",

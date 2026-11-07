@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BookmarkPlus, ExternalLink, FolderPlus, Image as ImageIcon, Import, KeyRound, Layers, Loader2, RefreshCw, Search, Trash2, Video, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
+import { LibrarySourcesWizard } from "../components/ad-library/LibrarySourcesWizard";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { supabase } from "../integrations/supabase/client";
@@ -177,6 +178,10 @@ function TrendingTab({ projectId, onModel }: { projectId?: string | undefined; o
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <LibrarySourcesWizard facts={{ metaLibraryConnected: search.isSuccess ? connected : undefined, metaLibraryError: search.isError ? friendlyError(search.error) : undefined, metaAppConfigured: search.data?.setup?.metaAppConfigured === true }} publicUrl={metaPublicSearch} onImport={() => setImportOpen(true)} />
+        <span className="text-xs text-muted-foreground">Ranking de SINAIS, não de lucro.</span>
+      </div>
       <form onSubmit={(e) => { e.preventDefault(); setFilters(draft); }} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,auto)_auto]">
         <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 sm:col-span-2 lg:col-span-1">
           <Search size={16} className="text-muted-foreground" aria-hidden />
