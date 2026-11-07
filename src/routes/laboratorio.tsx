@@ -79,7 +79,7 @@ function LabPage() {
 
             {plans.isError ? <p className="text-sm text-destructive">Não foi possível ler seus testes agora.</p> : plans.isLoading ? <p className="text-sm text-muted-foreground">Carregando testes…</p> : list.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-                Nenhum teste ainda. Crie o primeiro na aba <Link to="/radar" search={{ aba: "ofertas" } as never} className="underline">Ofertas do Radar</Link>, no botão "Plano de teste" de uma oferta.
+                Nenhum teste ainda. Crie o primeiro na aba <Link to="/radar" search={{ aba: "ofertas" }} className="underline">Ofertas do Radar</Link>, no botão "Plano de teste" de uma oferta.
               </div>
             ) : (
               <ul className="space-y-3">{list.map((p) => <PlanCard key={p.id} plan={p} offerName={names.get(p.offer_id)} projectId={projectId} />)}</ul>
