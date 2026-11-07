@@ -8,7 +8,7 @@ export type Pais = { id?: undefined | string | number; properties: { name: strin
 export type Props = {
   pontos: Ponto[]; arcos?: undefined | Arco[]; pulsos?: undefined | string[]; paises?: undefined | Pais[]; modo?: undefined | 'terra' | 'noite' | 'prata'; hora?: undefined | Date; varrendo?: undefined | boolean;
   texturaDia?: undefined | string; texturaNoite?: undefined | string; texturaAgua?: undefined | string; qualidade?: undefined | 'completo' | 'reduzido'; selecionado?: undefined | string | number | null;
-  onPais?: undefined | (p: { id: string; nome: string; lat: number; lng: number } | null) => void; onPonto?: undefined | (p: Ponto) => void; onSemWebGL?: undefined | () => void; className?: undefined | string;
+  onPais?: undefined | ((p: { id: string; nome: string; lat: number; lng: number } | null) => void); onPonto?: undefined | ((p: Ponto) => void); onSemWebGL?: undefined | (() => void); className?: undefined | string;
 };
 export type GlobeHandle = { voarPara: (lat: number, lng: number) => void };
 
