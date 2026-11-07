@@ -115,7 +115,7 @@ export function LiveKeywordSearch({ iso2 }: { iso2: string }) {
       </div>
       {res ? res.status === "ok" ? (
         <ul className="mt-1 space-y-0.5">{[...res.searched, ...res.ideas].slice(0, 10).map((r, i) => (
-          <li key={i} className="flex justify-between gap-2"><span className="truncate text-radar-silver-bright">{r.term}</span><span className="shrink-0 text-radar-muted">{r.avgMonthlySearches != null ? `${r.avgMonthlySearches.toLocaleString("pt-BR")}/mês` : "sem volume"}</span></li>
+          <li key={i} className="flex justify-between gap-2"><span className="truncate text-radar-silver-bright">{r.term}</span><span className="shrink-0 text-radar-muted">{r.avgMonthlySearches != null ? `${r.avgMonthlySearches.toLocaleString("pt-BR")}/mês` : "sem volume"}{r.competition ? ` · concorrência ${r.competition}` : ""}</span></li>
         ))}<li className="text-[10px] text-radar-muted">Fonte: Google Ads (Planejador de Palavras-chave) · OBSERVADO · sem gasto</li></ul>
       ) : <p className="mt-1 text-radar-muted">{res.message}</p> : null}
     </form>
