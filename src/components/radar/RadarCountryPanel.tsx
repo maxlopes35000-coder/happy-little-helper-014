@@ -4,10 +4,11 @@ import { useRadarCountryDetail, type CountrySignal } from "@/lib/radar-data";
 import { daysUntil, type CountryRef, type RadarOffer } from "@/services/radar/globe-points";
 import { freshness, freshnessLabel } from "@/services/radar/sources";
 import { EvidenceBadge } from "./EvidenceBadge";
+import { RadarProductsSection, Translatable } from "./RadarProductsSection";
 
 const nf = (v: number, max = 1) => v.toLocaleString("pt-BR", { maximumFractionDigits: max });
 
-export function RadarCountryPanel({ iso2, country, offers, demoMode, onClose }: { iso2: string; country: CountryRef | undefined; offers: RadarOffer[]; demoMode: boolean; onClose: () => void }) {
+export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, onClose }: { projectId?: string | undefined; iso2: string; country: CountryRef | undefined; offers: RadarOffer[]; demoMode: boolean; onClose: () => void }) {
   const detail = useRadarCountryDetail(demoMode ? null : iso2);
   const now = new Date();
   const countryOffers = offers.filter((o) => o.countryCode?.toUpperCase() === iso2);
@@ -51,6 +52,8 @@ export function RadarCountryPanel({ iso2, country, offers, demoMode, onClose }: 
         ) : <p className="text-xs text-radar-muted">Nenhuma oferta registrada para este país.</p>}
       </Section>
 
+      {!demoMode ? <RadarProductsSection projectId={projectId} iso2={iso2} demandSignals={interest.length + videos.length} searchTerm={interest[0]?.term ?? country?.name_pt ?? iso2} /> : null}
+
       <Section title="Datas próximas (60 dias)" icon={<CalendarClock size={13} />}>
         {detail.isLoading ? <p className="text-xs text-radar-muted">Carregando…</p> : detail.data?.dates.length ? (
           <ul className="space-y-1.5">{detail.data.dates.slice(0, 6).map((d) => {
@@ -80,7 +83,7 @@ export function RadarCountryPanel({ iso2, country, offers, demoMode, onClose }: 
       </Section>
 
       {videos.length ? <Section title="Atenção em vídeo (YouTube)">
-        <ul className="space-y-1">{videos.map((v) => <li key={v.id} className="truncate text-xs"><a href={v.source_url ?? "#"} target="_blank" rel="noreferrer" className="text-radar-silver-bright hover:underline">{v.term}</a></li>)}</ul>
+        <ul className="space-y-1">{videos.map((v) => <li key={v.id} className="truncate text-xs"><a href={v.source_url ?? "#"} target="_blank" rel="noreferrer" className="text-radar-silver-bright hover:underline">{v.term}</a><Translatable text={v.term} hideOriginal /></li>)}</ul>
       </Section> : null}
 
       <Section title="Fontes que contribuíram">

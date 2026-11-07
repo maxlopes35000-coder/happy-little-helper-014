@@ -180,7 +180,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
 
         <div className="min-w-0">
           {selectedIso ? (
-            <RadarCountryPanel iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} />
+            <RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} />
           ) : (
             <div className="radar-cut border border-radar-line bg-radar-surface p-4">
               <p className="font-mono text-[10px] tracking-[.18em] text-radar-muted">PAÍSES COM SINAL</p>

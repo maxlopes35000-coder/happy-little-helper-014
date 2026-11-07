@@ -5119,6 +5119,69 @@ export type Database = {
           },
         ]
       }
+      radar_products: {
+        Row: {
+          affiliate_url: string | null
+          commission_pct: number | null
+          country_code: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          id: string
+          natural_key: string
+          origin: string
+          platform: string
+          price: number | null
+          product_kind: string
+          project_id: string
+          sales_signal: number | null
+          sales_signal_label: string | null
+          title: string
+          title_lang: string | null
+          updated_at: string
+        }
+        Insert: {
+          affiliate_url?: string | null
+          commission_pct?: number | null
+          country_code: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          id?: string
+          natural_key: string
+          origin?: string
+          platform: string
+          price?: number | null
+          product_kind?: string
+          project_id: string
+          sales_signal?: number | null
+          sales_signal_label?: string | null
+          title: string
+          title_lang?: string | null
+          updated_at?: string
+        }
+        Update: {
+          affiliate_url?: string | null
+          commission_pct?: number | null
+          country_code?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          id?: string
+          natural_key?: string
+          origin?: string
+          platform?: string
+          price?: number | null
+          product_kind?: string
+          project_id?: string
+          sales_signal?: number | null
+          sales_signal_label?: string | null
+          title?: string
+          title_lang?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       radar_risk_ceilings: {
         Row: {
           currency: string
@@ -5389,6 +5452,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      radar_translations: {
+        Row: {
+          created_at: string
+          target_lang: string
+          text_hash: string
+          translated: string
+        }
+        Insert: {
+          created_at?: string
+          target_lang?: string
+          text_hash: string
+          translated: string
+        }
+        Update: {
+          created_at?: string
+          target_lang?: string
+          text_hash?: string
+          translated?: string
+        }
+        Relationships: []
       }
       seo_pages: {
         Row: {
