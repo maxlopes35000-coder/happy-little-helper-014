@@ -2066,3 +2066,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Regras puras em src/services/radar/globe-terra.ts: opacidade por frescor (15 min/2 h/24 h), "AO VIVO" só < 15 min com fonte de cadência ≤ 15 min, marcadores sem vermelho, qualidade automática (≤ 4 núcleos ou < 40 FPS por 3 s).
 - Testes: 12 novos (globe-terra.test.ts); Radar 72/72 passando; typecheck limpo.
 - Ainda NÃO feito (depende da A3b): componente GlobeTerraReal, troca da camada visual, seletor Terra/Noite/Prata, Configurações > Aparência > Globo, aceite 1–11 com capturas.
+
+## A3b — Globo Terra real (2026-11-07)
+- FEITO e conferido (captura logada): `src/components/radar/GlobeTerraReal.tsx` (conteúdo da A3b; só tipos ajustados) ligado ao Radar por `RadarGlobeTerra.tsx` com os mesmos dados/cache; seletor Terra/Noite/Prata; sol pelo horário real; clique em país abre o painel existente. Sem erros no console.
+- Reserva: `RadarGlobe3D` continua e aparece se o globo novo falhar ou sem WebGL. Remover só após o aceite completo.
+- PLANEJADO: arcos de venda (falta país-base), opção do globo em Configurações, aceite completo da seção 8 com capturas (arrastar, zoom, celular, queda de qualidade).
