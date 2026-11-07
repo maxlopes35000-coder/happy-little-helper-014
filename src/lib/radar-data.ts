@@ -148,21 +148,25 @@ export function useRadarCountryDetail(iso2: string | null) {
 export function useRiskCeiling(projectId?: string) {
   return useQuery({
     queryKey: radarKeys.ceiling(projectId), enabled: Boolean(projectId), staleTime: 60_000,
-    queryFn: withSessionRetry(async (): Promise<(RiskCeiling & { updatedAt: string }) | null> => {
-      const { data, error } = await supabase.from("radar_risk_ceilings").select("max_test_cost_cents,currency,updated_at").eq("project_id", projectId!).maybeSingle();
+    queryFn: withSessionRetry(async (): Promise<(RiskCeiling & { updatedAt: string; dailyCapCents: number | null; weeklyCapCents: number | null; monthlyCapCents: number | null }) | null> => {
+      const { data, error } = await supabase.from("radar_risk_ceilings").select("max_test_cost_cents,currency,updated_at,daily_cap_cents,weekly_cap_cents,monthly_cap_cents").eq("project_id", projectId!).maybeSingle();
       if (error) throw error;
-      return data ? { maxTestCostCents: data.max_test_cost_cents, currency: data.currency, updatedAt: data.updated_at } : null;
+      return data ? { maxTestCostCents: data.max_test_cost_cents, currency: data.currency, updatedAt: data.updated_at, dailyCapCents: data.daily_cap_cents, weeklyCapCents: data.weekly_cap_cents, monthlyCapCents: data.monthly_cap_cents } : null;
     }),
   });
 }
 
-export type TestPlanRow = { id: string; offer_id: string; max_cost_cents: number; currency: string; risk_ceiling_cents: number; duration_days: number; hypothesis: string; stop_rule: string; status: string; created_at: string };
+export type TestPlanRow = {
+  id: string; offer_id: string; max_cost_cents: number; currency: string; risk_ceiling_cents: number; duration_days: number; hypothesis: string; stop_rule: string; status: string; created_at: string;
+  evidence_level: number | null; target_metric: string | null; cooling_started_at: string | null; started_at: string | null; ended_at: string | null;
+  result: string | null; learning: string | null; outcome: string | null; spent_cents: number | null; revenue_cents: number | null; escalation_justification: string | null;
+};
 
 export function useTestPlans(projectId?: string) {
   return useQuery({
     queryKey: radarKeys.plans(projectId), enabled: Boolean(projectId), staleTime: 30_000,
     queryFn: withSessionRetry(async (): Promise<TestPlanRow[]> => {
-      const { data, error } = await supabase.from("radar_test_plans").select("id,offer_id,max_cost_cents,currency,risk_ceiling_cents,duration_days,hypothesis,stop_rule,status,created_at").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(200);
+      const { data, error } = await supabase.from("radar_test_plans").select("id,offer_id,max_cost_cents,currency,risk_ceiling_cents,duration_days,hypothesis,stop_rule,status,created_at,evidence_level,target_metric,cooling_started_at,started_at,ended_at,result,learning,outcome,spent_cents,revenue_cents,escalation_justification").eq("project_id", projectId!).order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return data ?? [];
     }),
