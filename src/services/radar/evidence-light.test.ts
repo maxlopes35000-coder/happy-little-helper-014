@@ -16,3 +16,13 @@ describe("semáforo", () => {
   it("renormaliza faltando 40%", () => expect(trafficLight({ procura: 100, tendencia: 100, custo: 100, concorrencia: null }).color).toBe("verde"));
   it("tendência +15% é boa, -16% ruim", () => { expect(trendScore(15)).toBe(100); expect(trendScore(-16)).toBe(0); });
 });
+
+import { rankTrending } from "./evidence-light";
+describe("em alta agora", () => {
+  const base = { title: "x", product_kind: "info" as const, country_code: "BR", price: null, currency: null, created_at: "2026-01-01", updated_at: "2026-01-01" };
+  it("observado com sinal vem antes de manual", () => {
+    const r = rankTrending([{ ...base, id: "m", origin: "MANUAL", sales_signal: null }, { ...base, id: "o", origin: "OBSERVED", sales_signal: 5 }]);
+    expect(r[0]!.id).toBe("o"); expect(r[1]!.evidence.level).toBe(1);
+  });
+  it("sem critérios o semáforo fica cinza", () => expect(rankTrending([{ ...base, id: "m", origin: "MANUAL", sales_signal: null }])[0]!.light.color).toBe("cinza"));
+});

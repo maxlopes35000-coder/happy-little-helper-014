@@ -48,3 +48,20 @@ export function trendScore(growthPct: number | null): number | null {
   if (growthPct > -15) return 50;
   return 0;
 }
+
+/** Card view for "Em alta agora", built only from a stored product row. */
+export type TrendingRow = { id: string; title: string; product_kind: "info" | "fisico"; country_code: string; price: number | null; currency: string | null; sales_signal: number | null; origin: "OBSERVED" | "MANUAL"; created_at: string; updated_at: string };
+
+export function trendingCard(p: TrendingRow) {
+  const ev = evidenceLevel({ ownSaleObserved: false, officialRankRising: false, adsOver30Days: false, demandGrowing: false,
+    hasKeywordDemand: false, hasAds: false, hasAttentionOrManual: true });
+  if (p.origin === "OBSERVED" && p.sales_signal != null) Object.assign(ev, { level: 2, rule: "Um sinal observado, ainda sem histórico de subida.", weak: true });
+  // No demand/trend/competition/cost data attached to products yet: the light stays grey by rule, never guessed.
+  const light = trafficLight({});
+  return { ...p, evidence: ev, light };
+}
+
+export function rankTrending(rows: TrendingRow[]) {
+  return rows.map(trendingCard).sort((a, b) =>
+    b.evidence.level - a.evidence.level || (b.sales_signal ?? -1) - (a.sales_signal ?? -1) || b.updated_at.localeCompare(a.updated_at));
+}

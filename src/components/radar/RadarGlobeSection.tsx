@@ -10,6 +10,7 @@ import {
 import { formatDuration, freshnessLabel } from "@/services/radar/sources";
 import { RadarGlobe2D } from "./RadarGlobe2D";
 import { RadarCountryPanel } from "./RadarCountryPanel";
+import { RadarTrendingStrip } from "./RadarTrendingStrip";
 import { useSignedIn } from "@/lib/session-retry";
 
 const RadarGlobe3D = lazy(() => import("./RadarGlobe3D"));
@@ -176,6 +177,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
             </ul>
           ) : null}
           <Legend />
+          <RadarTrendingStrip projectId={projectId} demo={demo} onSelectCountry={setSelectedIso} />
         </div>
 
         <div className="min-w-0">
