@@ -150,7 +150,7 @@ export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar
       role="button" tabIndex={0} aria-label="PROMAX, assistente. Clique para perguntar. Arraste para mover." aria-expanded={aberto}>
       {bolha && !aberto && <div className="pm-bolha" role="status">{bolha}</div>}
       <div className="pm-ent" data-ent={ent}>
-        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={{ ['--rp' as any]: `${3.2 + motor.rnd() * 1.4}s` }}>
+        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={{ ['--rp' as any]: `${rp}s` }}>
           <Figura u={u} />
         </div>
       </div>
