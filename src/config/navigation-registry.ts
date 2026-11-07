@@ -31,6 +31,7 @@ export type ModuleItem = {
 export const navigationRegistry: ModuleItem[] = [
   { id: "overview", label: "Visão Geral", group: "Visão Geral", status: "live", to: "/dashboard", description: "Resumo operacional, alertas, recomendações e atividade.", tabs: [
     { id: "resumo", label: "Resumo", to: "/dashboard" },
+    { id: "hoje", label: "Hoje", to: "/hoje" },
     { id: "saude", label: "Saúde da plataforma", to: "/diagnostico" },
     { id: "alertas", label: "Alertas", to: "/alerts" },
     { id: "capacidades", label: "Central de capacidades", to: "/capacidades" },
@@ -50,6 +51,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "demanda", label: "Demanda", to: "/demand-finder" },
     { id: "viabilidade", label: "Viabilidade e margem", to: "/viabilidade" },
     { id: "renda", label: "Oportunidades de renda", to: "/oportunidades-renda" },
+    { id: "laboratorio", label: "Laboratório de testes", to: "/laboratorio" },
   ] },
   { id: "ads-library", label: "Biblioteca de Anúncios", group: "Biblioteca de Anúncios", status: "live", to: "/ad-library", description: "Pesquisa e organização de referências de anúncios.", tabs: [
     { id: "em-alta", label: "Em alta", to: "/ad-library" },

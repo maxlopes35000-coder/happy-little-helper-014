@@ -52,3 +52,17 @@ describe("Meu histórico", () => {
     expect(daysLeft({ status: "em_andamento", started_at: "2026-11-05T12:00:00Z", duration_days: 7 }, now)).toBe(5);
   });
 });
+
+import { salesTodayByCurrency } from "./test-lab";
+describe("Hoje: vendas do dia", () => {
+  it("only OBSERVED paid orders from today, per currency; DEMO excluded", () => {
+    const now = new Date("2026-11-07T12:00:00Z");
+    const r = salesTodayByCurrency([
+      { data_kind: "OBSERVED", status: "paid", amount_cents: 2700, currency: "BRL", paid_at: "2026-11-07T01:00:00Z", created_at: "2026-11-07T01:00:00Z" },
+      { data_kind: "DEMO", status: "paid", amount_cents: 9999, currency: "BRL", paid_at: "2026-11-07T02:00:00Z", created_at: "2026-11-07T02:00:00Z" },
+      { data_kind: "OBSERVED", status: "paid", amount_cents: 5000, currency: "BRL", paid_at: "2026-11-06T23:00:00Z", created_at: "2026-11-06T23:00:00Z" },
+      { data_kind: "OBSERVED", status: "pending", amount_cents: 1000, currency: "BRL", paid_at: null, created_at: "2026-11-07T03:00:00Z" },
+    ], new Set(["paid"]), now);
+    expect(r).toEqual([{ currency: "BRL", cents: 2700, count: 1 }]);
+  });
+});

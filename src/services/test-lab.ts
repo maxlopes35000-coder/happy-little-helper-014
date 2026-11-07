@@ -110,3 +110,16 @@ export function labDbError(message: string): string {
   ];
   return map.find(([k]) => message.includes(k))?.[1] ?? "Não foi possível salvar agora.";
 }
+
+/** "Hoje": paid OBSERVED sales since 00:00 UTC, summed per currency (never converted). */
+export function salesTodayByCurrency(orders: Array<{ data_kind: string; status: string; amount_cents: number; currency: string; paid_at: string | null; created_at: string }>, paidStatuses: Set<string>, now: Date = new Date()): Array<{ currency: string; cents: number; count: number }> {
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const map = new Map<string, { cents: number; count: number }>();
+  for (const o of orders) {
+    if (o.data_kind !== "OBSERVED" || !paidStatuses.has(o.status.toLowerCase())) continue;
+    if (Date.parse(o.paid_at ?? o.created_at) < start) continue;
+    const cur = map.get(o.currency) ?? { cents: 0, count: 0 };
+    map.set(o.currency, { cents: cur.cents + o.amount_cents, count: cur.count + 1 });
+  }
+  return [...map].map(([currency, v]) => ({ currency, ...v }));
+}
