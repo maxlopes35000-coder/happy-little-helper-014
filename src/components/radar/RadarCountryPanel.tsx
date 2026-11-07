@@ -4,10 +4,11 @@ import { useRadarCountryDetail, type CountrySignal } from "@/lib/radar-data";
 import { daysUntil, type CountryRef, type RadarOffer } from "@/services/radar/globe-points";
 import { freshness, freshnessLabel } from "@/services/radar/sources";
 import { EvidenceBadge } from "./EvidenceBadge";
+import { RadarProductsSection } from "./RadarProductsSection";
 
 const nf = (v: number, max = 1) => v.toLocaleString("pt-BR", { maximumFractionDigits: max });
 
-export function RadarCountryPanel({ iso2, country, offers, demoMode, onClose }: { iso2: string; country: CountryRef | undefined; offers: RadarOffer[]; demoMode: boolean; onClose: () => void }) {
+export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, onClose }: { projectId?: string; iso2: string; country: CountryRef | undefined; offers: RadarOffer[]; demoMode: boolean; onClose: () => void }) {
   const detail = useRadarCountryDetail(demoMode ? null : iso2);
   const now = new Date();
   const countryOffers = offers.filter((o) => o.countryCode?.toUpperCase() === iso2);
@@ -50,6 +51,8 @@ export function RadarCountryPanel({ iso2, country, offers, demoMode, onClose }: 
           </div>
         ) : <p className="text-xs text-radar-muted">Nenhuma oferta registrada para este país.</p>}
       </Section>
+
+      {!demoMode ? <RadarProductsSection projectId={projectId} iso2={iso2} demandSignals={interest.length + videos.length} searchTerm={interest[0]?.term ?? country?.name_pt ?? iso2} /> : null}
 
       <Section title="Datas próximas (60 dias)" icon={<CalendarClock size={13} />}>
         {detail.isLoading ? <p className="text-xs text-radar-muted">Carregando…</p> : detail.data?.dates.length ? (
