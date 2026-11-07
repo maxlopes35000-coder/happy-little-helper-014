@@ -63,6 +63,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "criar", label: "Criar campanha", to: "/criar-campanha" },
     { id: "orcamento", label: "Orçamento e teto", to: "/media-amplifier" },
     { id: "publicacao-gratuita", label: "Publicação gratuita", to: "/campaigns?aba=publicacao-gratuita" },
+    { id: "organica", label: "Ninja Orgânica", to: "/ninja-organica" },
     { id: "historico", label: "Histórico", to: "/reports" },
   ] },
   { id: "creator", label: "Criativos e Editor", group: "Criativos e Editor", status: "live", to: "/creator", description: "Produção criativa e projetos.", tabs: [
@@ -104,7 +105,6 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "funil", label: "Funis", to: "/meus-funis" },
     { id: "experimentos", label: "Experimentos", to: "/experiments" },
     { id: "fila", label: "Fila de publicação", to: "/fila-publicacao" },
-    { id: "organica", label: "Ninja Orgânica", to: "/ninja-organica" },
   ] },
   { id: "integrations", label: "Integrações", group: "Integrações", status: "live", to: "/integrations", description: "Fontes, contas, webhooks e sincronização.", tabs: [
     { id: "fontes", label: "Todas as fontes", to: "/integrations" },
