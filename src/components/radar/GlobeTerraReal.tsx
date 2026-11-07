@@ -113,23 +113,23 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     };
     // arrastar com inércia, zoom por roda e por pinça
     const dedos = new Map<number, { x: number; y: number }>(); let d0 = 0, mov = 0, ini = { x: 0, y: 0 }; const cv = renderer.domElement;
-    cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); mov = 0; ini = { x: e.clientX, y: e.clientY }; s.idle = 0; s.alvo = null; cv.style.cursor = 'grabbing'; if (dedos.size === 2) { const [a, b] = [...dedos.values()]; d0 = Math.hypot(a.x - b.x, a.y - b.y); } };
+    cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); mov = 0; ini = { x: e.clientX, y: e.clientY }; s.idle = 0; s.alvo = null; cv.style.cursor = 'grabbing'; if (dedos.size === 2) { const [a, b] = [...dedos.values()] as [{ x: number; y: number }, { x: number; y: number }]; d0 = Math.hypot(a.x - b.x, a.y - b.y); } };
     cv.onpointermove = e => { const p = dedos.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; s.idle = 0;
-      if (dedos.size === 2) { const [a, b] = [...dedos.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); dist = Math.min(base * 1.45, Math.max(base * 0.5, dist * (d0 / d))); d0 = d; return; }
+      if (dedos.size === 2) { const [a, b] = [...dedos.values()] as [{ x: number; y: number }, { x: number; y: number }]; const d = Math.hypot(a.x - b.x, a.y - b.y); dist = Math.min(base * 1.45, Math.max(base * 0.5, dist * (d0 / d))); d0 = d; return; }
       mov += Math.abs(dx) + Math.abs(dy); const k = 0.0045 * dist / 3.9; s.yaw += dx * k; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * k)); s.vy = dx * k; s.vp = dy * k; };
     cv.onpointerup = e => { dedos.delete(e.pointerId); cv.style.cursor = 'grab'; if (mov < 6 && dedos.size === 0) clique(e.clientX, e.clientY); };
     cv.onwheel = e => { e.preventDefault(); dist = Math.min(base * 1.45, Math.max(base * 0.5, dist * (1 + e.deltaY * 0.001))); }; cv.addEventListener('wheel', cv.onwheel as any, { passive: false });
 
     const ro = new ResizeObserver(() => { const w = el.clientWidth || 600, h = el.clientHeight || 600; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       const novo = 1 / Math.sin(0.82 * Math.atan(Math.tan(cam.fov * D2R / 2) * Math.min(1, cam.aspect))); dist = Math.min(Math.max(dist * novo / base, novo * 0.5), novo * 1.45); base = novo; }); ro.observe(el);   // o globo ocupa ~82% da menor dimensão da área
-    let visivel = true, raf = 0, ult = performance.now(); const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }); io.observe(el);
+    let visivel = true, raf = 0, ult = performance.now(); const io = new IntersectionObserver(([e]) => { visivel = e!.isIntersecting; }); io.observe(el);
     const loop = (now: number) => { raf = requestAnimationFrame(loop); if (!visivel || document.hidden) { ult = now; return; }
       const dt = Math.min(0.05, (now - ult) / 1000); ult = now; const t = now / 1000;
       if (s.alvo) { const dy = Math.atan2(Math.sin(s.alvo.yaw - s.yaw), Math.cos(s.alvo.yaw - s.yaw)); s.yaw += dy * Math.min(1, dt * 4); s.pitch += (s.alvo.pitch - s.pitch) * Math.min(1, dt * 4); if (Math.abs(dy) < .002) s.alvo = null; }
       else if (!dedos.size) { s.yaw += s.vy; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + s.vp)); s.vy *= 0.94; s.vp *= 0.94; s.idle += dt; if (!reduzido && s.idle > 4) s.yaw += dt * 0.05; }
       globo.rotation.set(s.pitch, s.yaw, 0); globo.updateMatrixWorld(); U.uSolV.value.copy(U.uSol.value).applyQuaternion(globo.quaternion).normalize(); cam.position.z += (dist - cam.position.z) * Math.min(1, dt * 6);
       U.uT.value = t; U.uVarre.value += ((P.current.varrendo ? 1 : 0) - U.uVarre.value) * Math.min(1, dt * 5); stars.rotation.y = t * 0.002;
-      for (let i = efeitos.length - 1; i >= 0; i--) { const f = efeitos[i], k = (t - f.t0) / f.dur;
+      for (let i = efeitos.length - 1; i >= 0; i--) { const f = efeitos[i]!, k = (t - f.t0) / f.dur;
         if (k >= 1) { (f.m.parent || scene).remove(f.m); (f.m as any).geometry?.dispose(); f.mat.dispose(); efeitos.splice(i, 1); continue; }
         if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else { f.mat.uniforms.uP.value = Math.min(1.3, k * 1.6); f.mat.uniforms.uF.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }
       renderer.render(scene, cam); };
