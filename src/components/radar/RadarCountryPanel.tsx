@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, ExternalLink, Scale, Sparkles, X } from "lucide-react";
+import { CalendarClock, ExternalLink, Scale, Search, Sparkles, X } from "lucide-react";
 import { useRadarCountryDetail, type CountrySignal } from "@/lib/radar-data";
 import { daysUntil, type CountryRef, type RadarOffer } from "@/services/radar/globe-points";
 import { freshness, freshnessLabel } from "@/services/radar/sources";
 import { EvidenceBadge } from "./EvidenceBadge";
-import { RadarProductsSection, Translatable } from "./RadarProductsSection";
+import { LiveKeywordSearch, RadarProductsSection, Translatable } from "./RadarProductsSection";
 
 const nf = (v: number, max = 1) => v.toLocaleString("pt-BR", { maximumFractionDigits: max });
 
@@ -18,6 +18,7 @@ export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, 
   const context = signals.filter((s) => s.signal_type === "contexto");
   const interest = signals.filter((s) => s.signal_type === "interesse").slice(0, 6);
   const videos = signals.filter((s) => s.signal_type === "video").slice(0, 5);
+  const searches = signals.filter((s) => s.signal_type === "busca").slice(0, 10);
   const sources = new Map<string, CountrySignal>();
   for (const s of signals) if (!sources.has(s.source_slug)) sources.set(s.source_slug, s);
 
@@ -52,7 +53,16 @@ export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, 
         ) : <p className="text-xs text-radar-muted">Nenhuma oferta registrada para este país.</p>}
       </Section>
 
-      {!demoMode ? <RadarProductsSection projectId={projectId} iso2={iso2} demandSignals={interest.length + videos.length} searchTerm={interest[0]?.term ?? country?.name_pt ?? iso2} /> : null}
+      {!demoMode ? <RadarProductsSection projectId={projectId} iso2={iso2} demandSignals={interest.length + videos.length + searches.length} searchTerm={searches[0]?.term ?? interest[0]?.term ?? country?.name_pt ?? iso2} /> : null}
+
+      {!demoMode ? <Section title="Buscas no Google e marketplaces" icon={<Search size={13} />}>
+        {searches.length ? <ul className="space-y-1">{searches.map((s) => (
+          <li key={s.id} className="flex items-start justify-between gap-2 text-xs">
+            <span className="min-w-0"><span className="text-radar-silver-bright">{s.term}</span>{s.value != null ? <span className="text-radar-muted"> · {nf(s.value, 0)}{s.unit ? ` ${s.unit}` : ""}</span> : null}<Translatable text={s.term} hideOriginal /></span>
+            <EvidenceBadge badge="OBSERVADO" provenance={{ source: s.source_name, collectedAt: s.collected_at, window: s.window_label, method: s.methodology, confidence: "Média", limitations: "Mostra procura, não garante venda.", url: s.source_url }} />
+          </li>))}</ul> : <p className="text-xs text-radar-muted">{detail.isLoading ? "Carregando…" : "Nenhuma busca coletada deste país ainda (Google Trends, Google Ads e Mercado Livre)."}</p>}
+        <LiveKeywordSearch iso2={iso2} />
+      </Section> : null}
 
       <Section title="Datas próximas (60 dias)" icon={<CalendarClock size={13} />}>
         {detail.isLoading ? <p className="text-xs text-radar-muted">Carregando…</p> : detail.data?.dates.length ? (
