@@ -37,7 +37,7 @@ export function competitionFor(demandSignals: number, productCount: number): Com
   return { state: "alta", reason: `${productCount} produtos registrados para ${demandSignals} sinal(is) de procura.` };
 }
 
-export type ProductRowInput = { platform: string; product_kind: string; country_code: string; title: string; price?: number | null; currency?: string | null; commission_pct?: number | null; affiliate_url?: string | null };
+export type ProductRowInput = { platform: string; product_kind: string; country_code: string; title: string; price?: number | null | undefined; currency?: string | null | undefined; commission_pct?: number | null | undefined; affiliate_url?: string | null | undefined };
 export type ValidProductRow = { platform: ProductPlatform; product_kind: "info" | "fisico"; country_code: string; title: string; price: number | null; currency: string | null; commission_pct: number | null; affiliate_url: string | null };
 
 export function validateProductRow(r: ProductRowInput): { ok: true; row: ValidProductRow } | { ok: false; message: string } {

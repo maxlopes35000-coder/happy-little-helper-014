@@ -8,7 +8,7 @@ import { RadarProductsSection, Translatable } from "./RadarProductsSection";
 
 const nf = (v: number, max = 1) => v.toLocaleString("pt-BR", { maximumFractionDigits: max });
 
-export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, onClose }: { projectId?: string; iso2: string; country: CountryRef | undefined; offers: RadarOffer[]; demoMode: boolean; onClose: () => void }) {
+export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, onClose }: { projectId?: string | undefined; iso2: string; country: CountryRef | undefined; offers: RadarOffer[]; demoMode: boolean; onClose: () => void }) {
   const detail = useRadarCountryDetail(demoMode ? null : iso2);
   const now = new Date();
   const countryOffers = offers.filter((o) => o.countryCode?.toUpperCase() === iso2);

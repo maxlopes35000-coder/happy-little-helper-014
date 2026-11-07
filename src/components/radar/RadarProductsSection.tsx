@@ -7,7 +7,7 @@ import { DEFAULT_LOW_TICKET_MAX, PLATFORM_LABEL, PRODUCT_PLATFORMS, adLibraryUrl
 
 const CONNECTED: ProductPlatform[] = []; // No affiliate platform account is connected yet — shown honestly as "aguardando conexão".
 
-export function RadarProductsSection({ projectId, iso2, demandSignals, searchTerm }: { projectId?: string; iso2: string; demandSignals: number; searchTerm: string }) {
+export function RadarProductsSection({ projectId, iso2, demandSignals, searchTerm }: { projectId?: string | undefined; iso2: string; demandSignals: number; searchTerm: string }) {
   const list = useServerFn(listRadarProducts);
   const save = useServerFn(saveRadarProduct);
   const qc = useQueryClient();
