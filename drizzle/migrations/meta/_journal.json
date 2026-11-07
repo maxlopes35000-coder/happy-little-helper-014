@@ -337,6 +337,13 @@
       "when": 1794009664216,
       "tag": "0047_radar_countries_iso_num",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1794013434581,
+      "tag": "0048_radar_products_translations",
+      "breakpoints": true
     }
   ]
 }
