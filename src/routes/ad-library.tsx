@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BookmarkPlus, ExternalLink, FolderPlus, Image as ImageIcon, Import, KeyRound, Layers, Loader2, RefreshCw, Search, Trash2, Video, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
+import { AdDetailDrawer } from "../components/ad-library/AdDetailDrawer";
 import { LibrarySourcesWizard } from "../components/ad-library/LibrarySourcesWizard";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -262,6 +263,7 @@ function ConnectMetaPanel({ message, metaAppConfigured, publicSearchUrl, onImpor
 
 function OfferCard({ offer, sat, projectId, onModel }: { offer: Offer; sat: ReturnType<typeof classifySaturation>; projectId?: string | undefined; onModel: () => void }) {
   const [saveOpen, setSaveOpen] = useState(false);
+  const [detail, setDetail] = useState(false);
   const MediaIcon = offer.mediaType === "VIDEO" ? Video : offer.mediaType === "IMAGE" ? ImageIcon : Layers;
   const satTone = sat.label === "SATURADO" ? "text-warning" : sat.label === "FAIXA SAUDÁVEL" ? "text-foreground" : "text-muted-foreground";
   return (
@@ -281,6 +283,7 @@ function OfferCard({ offer, sat, projectId, onModel }: { offer: Offer; sat: Retu
       <p className="mt-2 text-xs text-muted-foreground">{sat.explanation} Contagem feita sobre os anúncios retornados nesta busca.</p>
       <p className="mt-2 text-xs"><span className="text-muted-foreground">Gatilhos:</span> {offer.analysis.gatilhos.join(", ")}</p>
       <div className="mt-4 flex flex-wrap gap-2 pt-1">
+        <button type="button" onClick={() => setDetail(true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50">Detalhes</button>
         <a href={offer.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><ExternalLink size={13} /> Ver na Meta</a>
         <button type="button" onClick={() => setSaveOpen((v) => !v)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><BookmarkPlus size={13} /> Salvar</button>
         <button type="button" onClick={onModel} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"><WandSparkles size={13} /> Modelar</button>
@@ -291,6 +294,7 @@ function OfferCard({ offer, sat, projectId, onModel }: { offer: Offer; sat: Retu
           mediaType: offer.mediaType, platforms: offer.platforms, structure: offer.analysis,
         }} />
       ) : null}
+      {detail ? <AdDetailDrawer onClose={() => setDetail(false)} onModel={onModel} ad={{ title: offer.offerName, libraryId: offer.libraryId, libraryUrl: offer.sourceUrl, seal: "OBSERVADO", mediaType: offer.mediaType ? MEDIA_LABEL[offer.mediaType] ?? offer.mediaType : null, platforms: offer.platforms, deliveryStart: offer.deliveryStart, activeVariations: offer.saturation.activeDistinctAds, triggers: offer.analysis.gatilhos, offerStructure: offer.analysis.estruturaOferta }} /> : null}
     </article>
   );
 }
@@ -427,6 +431,7 @@ function CollectionsTab({ projectId, onModel }: { projectId?: string | undefined
 }
 
 function ReferenceRow({ item, onModel, onDelete }: { item: AdReferenceItem; onModel: () => void; onDelete: () => void }) {
+  const [detail, setDetail] = useState(false);
   return (
     <li className="flex flex-wrap items-center gap-3 py-3 text-sm">
       <div className="min-w-0 flex-1">
@@ -437,6 +442,8 @@ function ReferenceRow({ item, onModel, onDelete }: { item: AdReferenceItem; onMo
         </p>
         {item.notes ? <p className="mt-1 text-xs text-muted-foreground">“{item.notes}”</p> : null}
       </div>
+      <button type="button" onClick={() => setDetail(true)} className="inline-flex min-h-9 items-center rounded-lg border border-border px-3 text-xs hover:border-primary/50">Detalhes</button>
+      {detail ? <AdDetailDrawer onClose={() => setDetail(false)} onModel={onModel} ad={{ title: item.page_name || (item.library_id ? `Anúncio #${item.library_id}` : "Referência"), libraryId: item.library_id, libraryUrl: item.library_url, seal: item.source === "manual_import" ? "MANUAL" : "OBSERVADO", mediaType: item.media_type, platforms: item.platforms, deliveryStart: null, activeVariations: null, triggers: item.structure?.gatilhos ?? [], offerStructure: item.structure?.estruturaOferta, notes: item.notes }} /> : null}
       {item.library_url ? <a href={item.library_url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><ExternalLink size={13} /> Abrir</a> : null}
       <button type="button" onClick={onModel} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"><WandSparkles size={13} /> Modelar</button>
       <button type="button" aria-label="Remover referência" onClick={onDelete} className="rounded-md p-2 text-muted-foreground hover:text-destructive"><Trash2 size={14} /></button>

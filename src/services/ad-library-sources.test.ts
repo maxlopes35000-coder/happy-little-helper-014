@@ -27,3 +27,20 @@ describe("evaluateValidated", () => {
     expect(r.conditions[1]?.met).toBeNull();
   });
 });
+
+import { daysLiveSince, estimateDailySpendRange } from "./ad-library-sources";
+describe("estimateDailySpendRange", () => {
+  it("needs reach, days and CPM", () => {
+    expect(estimateDailySpendRange({ reach: 100000, daysLive: 10, cpmCents: null })).toBeNull();
+    expect(estimateDailySpendRange({ reach: null, daysLive: 10, cpmCents: 2000 })).toBeNull();
+  });
+  it("reach 100000 over 10 days at CPM R$20 = R$200/day, range R$100 to R$400", () => {
+    expect(estimateDailySpendRange({ reach: 100000, daysLive: 10, cpmCents: 2000 })).toEqual({ midCents: 20000, lowCents: 10000, highCents: 40000 });
+  });
+});
+describe("daysLiveSince", () => {
+  it("counts whole days and rejects unknown dates", () => {
+    expect(daysLiveSince("2026-01-01T00:00:00Z", new Date("2026-01-31T12:00:00Z"))).toBe(30);
+    expect(daysLiveSince(null)).toBeNull();
+  });
+});
