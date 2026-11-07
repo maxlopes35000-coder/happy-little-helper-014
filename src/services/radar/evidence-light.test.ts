@@ -13,6 +13,6 @@ describe("semáforo", () => {
   it("verde a partir de 65", () => expect(trafficLight({ procura: 65, tendencia: 65, concorrencia: 65, custo: 65, concordancia: 65 }).color).toBe("verde"));
   it("vermelho abaixo de 40", () => expect(trafficLight({ procura: 39, tendencia: 39, concorrencia: 39, custo: 39, concordancia: 39 }).color).toBe("vermelho"));
   it("cinza se faltar mais de 40% do peso", () => expect(trafficLight({ procura: 100, custo: 100, concordancia: 100 }).color).toBe("cinza"));
-  it("renormaliza faltando 40%", () => expect(trafficLight({ procura: 100, tendencia: 100, concorrencia: null }).color).toBe("verde"));
+  it("renormaliza faltando 40%", () => expect(trafficLight({ procura: 100, tendencia: 100, custo: 100, concorrencia: null }).color).toBe("verde"));
   it("tendência +15% é boa, -16% ruim", () => { expect(trendScore(15)).toBe(100); expect(trendScore(-16)).toBe(0); });
 });
