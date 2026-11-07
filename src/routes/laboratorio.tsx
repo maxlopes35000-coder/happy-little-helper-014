@@ -7,6 +7,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { RiskCapsEditor } from "../components/lab/RiskCapsEditor";
 import { supabase } from "../integrations/supabase/client";
+import type { Database } from "../integrations/supabase/types";
 import { formatMoney, useCurrentProject } from "../lib/ninja-data";
 import { radarKeys, useRadarOffers, useTestPlans, type TestPlanRow } from "../lib/radar-data";
 import { parseMoneyToCents } from "../services/radar/test-plan";
@@ -101,7 +102,7 @@ function PlanCard({ plan, offerName, projectId }: { plan: TestPlanRow; offerName
   const cooling = coolingRemainingMs(plan.cooling_started_at, now);
   const left = daysLeft(plan, now);
 
-  const update = async (patch: Record<string, unknown>, ok: string) => {
+  const update = async (patch: Database["public"]["Tables"]["radar_test_plans"]["Update"], ok: string) => {
     setBusy(true);
     const { error } = await supabase.from("radar_test_plans").update(patch).eq("id", plan.id);
     setBusy(false);
