@@ -24,6 +24,8 @@ export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar
   const [s, setS] = useState<Escolha | null>(null);
   const [ev, setEv] = useState<string | null>(null);          // estado por evento: celebrar, alerta, pensar, erro, ouvir, falar
   const [piscar, setPiscar] = useState(false);
+  const [rp, setRp] = useState(3.9);
+  useEffect(() => { setRp(3.2 + Math.random() * 1.4); }, []);
   const [aberto, setAberto] = useState(false);
   const [arrastando, setArrastando] = useState(false);
   const [bolha, setBolha] = useState('');
@@ -150,7 +152,7 @@ export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar
       role="button" tabIndex={0} aria-label="PROMAX, assistente. Clique para perguntar. Arraste para mover." aria-expanded={aberto}>
       {bolha && !aberto && <div className="pm-bolha" role="status">{bolha}</div>}
       <div className="pm-ent" data-ent={ent}>
-        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={{ ['--rp' as any]: `${3.2 + motor.rnd() * 1.4}s` }}>
+        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={{ ['--rp' as any]: `${rp}s` }}>
           <Figura u={u} />
         </div>
       </div>
