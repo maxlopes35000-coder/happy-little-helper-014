@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Languages, Package, Plus } from "lucide-react";
 import { listRadarProducts, saveRadarProduct, translateText } from "@/lib/radar-products.functions";
+import { researchKeywords } from "@/lib/google-ads.functions";
 import { DEFAULT_LOW_TICKET_MAX, PLATFORM_LABEL, PRODUCT_PLATFORMS, adLibraryUrl, competitionFor, isLowTicket, rankProducts, type ProductPlatform } from "@/services/radar/product-heat";
 
 const CONNECTED: ProductPlatform[] = []; // No affiliate platform account is connected yet — shown honestly as "aguardando conexão".
@@ -97,5 +98,26 @@ export function Translatable({ text, hideOriginal }: { text: string; hideOrigina
       <button type="button" disabled={busy} onClick={async () => { setBusy(true); const r = await tr({ data: { text } }).catch(() => ({ ok: false, text: "Não foi possível traduzir agora." })); setOut(r.text); setBusy(false); }} className="ml-1 inline-flex items-center gap-0.5 align-middle text-[10px] text-radar-muted underline" aria-label="Traduzir"><Languages size={10} />{busy ? "…" : "Traduzir"}</button>
       {out ? <span className="block text-[11px] italic text-radar-silver">{out}</span> : null}
     </span>
+  );
+}
+
+/** Live, read-only Google Ads Keyword Planner lookup for one country. No spend. */
+export function LiveKeywordSearch({ iso2 }: { iso2: string }) {
+  const run = useServerFn(researchKeywords);
+  const [term, setTerm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<Awaited<ReturnType<typeof researchKeywords>> | null>(null);
+  return (
+    <form className="mt-2 text-[11px]" onSubmit={async (e) => { e.preventDefault(); if (!term.trim()) return; setBusy(true); setRes(await run({ data: { text: term, country: iso2 } }).catch(() => ({ status: "error" as const, message: "Não foi possível pesquisar agora." }))); setBusy(false); }}>
+      <div className="flex gap-1">
+        <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Pesquisar ao vivo no Google (ex.: renda extra)" className="flex-1 border border-radar-line bg-transparent px-2 py-1" />
+        <button type="submit" disabled={busy} className="border border-radar-silver/40 px-2 py-1 text-radar-silver-bright">{busy ? "…" : "Pesquisar"}</button>
+      </div>
+      {res ? res.status === "ok" ? (
+        <ul className="mt-1 space-y-0.5">{[...res.searched, ...res.ideas].slice(0, 10).map((r, i) => (
+          <li key={i} className="flex justify-between gap-2"><span className="truncate text-radar-silver-bright">{r.term}</span><span className="shrink-0 text-radar-muted">{r.avgMonthlySearches != null ? `${r.avgMonthlySearches.toLocaleString("pt-BR")}/mês` : "sem volume"}</span></li>
+        ))}<li className="text-[10px] text-radar-muted">Fonte: Google Ads (Planejador de Palavras-chave) · OBSERVADO · sem gasto</li></ul>
+      ) : <p className="mt-1 text-radar-muted">{res.message}</p> : null}
+    </form>
   );
 }
