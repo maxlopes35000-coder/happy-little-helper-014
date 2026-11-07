@@ -4978,6 +4978,7 @@ export type Database = {
         Row: {
           continent: string
           currencies: string[]
+          iso_num: string | null
           iso2: string
           languages: string[]
           lat: number
@@ -4989,6 +4990,7 @@ export type Database = {
         Insert: {
           continent: string
           currencies?: string[]
+          iso_num?: string | null
           iso2: string
           languages?: string[]
           lat: number
@@ -5000,6 +5002,7 @@ export type Database = {
         Update: {
           continent?: string
           currencies?: string[]
+          iso_num?: string | null
           iso2?: string
           languages?: string[]
           lat?: number

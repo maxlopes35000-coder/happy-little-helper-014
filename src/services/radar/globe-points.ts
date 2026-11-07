@@ -37,7 +37,7 @@ export type RadarOffer = {
   entryMode?: OfferEntryMode; firstSeenAt?: string; source?: string; sourceUrl?: string | null; savedProductId?: string | null;
 };
 
-export type CountryRef = { iso2: string; name_pt: string; lat: number; lng: number; languages: string[]; continent: string };
+export type CountryRef = { iso2: string; name_pt: string; lat: number; lng: number; languages: string[]; continent: string; iso_num?: string | null };
 
 export type GlobePoint = {
   key: string; layer: LayerId; iso2: string; name: string; lat: number; lng: number;

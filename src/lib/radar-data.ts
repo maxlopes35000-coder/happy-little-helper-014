@@ -40,7 +40,7 @@ export function useRadarCountries(enabled = true) {
   return useQuery({
     queryKey: radarKeys.countries, enabled, staleTime: 24 * 3_600_000, gcTime: 24 * 3_600_000,
     queryFn: withSessionRetry(async (): Promise<CountryRef[]> => {
-      const { data, error } = await supabase.from("radar_countries").select("iso2,name_pt,lat,lng,languages,continent").order("name_pt");
+      const { data, error } = await supabase.from("radar_countries").select("iso2,name_pt,lat,lng,languages,continent,iso_num").order("name_pt");
       if (error) throw error;
       return (data ?? []).map((c) => ({ ...c, iso2: c.iso2.trim() }));
     }),
