@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, ExternalLink, Plus, ShieldAlert, ShieldCheck, ShieldQuestion, Trash2 } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
+import { TrendingNowBlock } from "../components/radar/TrendingNowBlock";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 import { formatDateTimeLocalized } from "@/i18n/runtime";
@@ -132,6 +133,8 @@ function IncomeDiscoveryPage() {
     <AppShell>
       <div className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <PageHeader eyebrow="RADAR DE MERCADO // OPORTUNIDADES DE RENDA" title="Descoberta de oportunidades" description="Registre as oportunidades que você encontrou e passe cada uma pelo checklist contra golpes. A NINJA não inventa programas nem comissões: tudo aqui é o que a fonte informa, com o link para conferir." />
+
+        <div className="mb-5"><TrendingNowBlock title="Radar de oportunidades" /></div>
 
         {!projectId ? (
           <div className="rounded-xl border border-dashed border-white/10 bg-black/20 p-6 text-sm text-slate-400">Entre na sua conta e selecione um projeto para registrar oportunidades. <Link to="/auth" className="text-red-300 underline">Entrar</Link></div>
