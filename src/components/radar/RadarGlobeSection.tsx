@@ -13,6 +13,7 @@ import { RadarCountryPanel } from "./RadarCountryPanel";
 import { useSignedIn } from "@/lib/session-retry";
 
 const RadarGlobe3D = lazy(() => import("./RadarGlobe3D"));
+const RadarGlobeTerra = lazy(() => import("./RadarGlobeTerra"));
 
 const DEFAULT_LAYERS: LayerId[] = ["ofertas", "datas", "interesse", "video", "busca", "anuncios", "vendas"];
 const LANG_LABEL: Record<string, string> = { por: "Português", spa: "Espanhol", eng: "Inglês", fra: "Francês", deu: "Alemão", ita: "Italiano", jpn: "Japonês" };
@@ -148,8 +149,9 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
             ) : (
               <Suspense fallback={<div className="flex aspect-square max-h-[680px] w-full items-center justify-center"><div className="h-3/4 w-3/4 animate-pulse rounded-full border border-radar-line" /></div>}>
                 <div className="relative">
-                  <RadarGlobe3D points={shown} mode={mode} reducedMotion={reducedMotion} selectedIso={selectedIso} onSelectCountry={setSelectedIso} pulseKeys={pulses} />
-                  {running.length && !reducedMotion && mode === "completo" ? <div className="radar-sweep" aria-hidden /> : null}
+                  <RadarGlobeTerra points={shown} countries={countries.data ?? []} pulseKeys={pulses} runningCollections={running.length} demo={demo} now={now}
+                    reduced={reducedMotion || mode !== "completo"} selectedIso={selectedIso} onSelectCountry={setSelectedIso}
+                    fallback={<RadarGlobe3D points={shown} mode={mode} reducedMotion={reducedMotion} selectedIso={selectedIso} onSelectCountry={setSelectedIso} pulseKeys={pulses} />} />
                 </div>
               </Suspense>
             )}
