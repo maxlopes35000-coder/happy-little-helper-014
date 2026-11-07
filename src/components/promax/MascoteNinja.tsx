@@ -24,6 +24,8 @@ export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar
   const [s, setS] = useState<Escolha | null>(null);
   const [ev, setEv] = useState<string | null>(null);          // estado por evento: celebrar, alerta, pensar, erro, ouvir, falar
   const [piscar, setPiscar] = useState(false);
+  const [rp, setRp] = useState(3.9);
+  useEffect(() => { setRp(3.2 + Math.random() * 1.4); }, []);
   const [aberto, setAberto] = useState(false);
   const [arrastando, setArrastando] = useState(false);
   const [bolha, setBolha] = useState('');
