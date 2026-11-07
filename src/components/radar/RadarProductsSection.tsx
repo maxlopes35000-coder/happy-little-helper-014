@@ -87,13 +87,13 @@ function AddForm({ iso2, onDone }: { iso2: string; onDone: (row: Row | null) => 
   );
 }
 
-export function Translatable({ text }: { text: string }) {
+export function Translatable({ text, hideOriginal }: { text: string; hideOriginal?: boolean }) {
   const tr = useServerFn(translateText);
   const [out, setOut] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
     <span>
-      {text}
+      {hideOriginal ? null : text}
       <button type="button" disabled={busy} onClick={async () => { setBusy(true); const r = await tr({ data: { text } }).catch(() => ({ ok: false, text: "Não foi possível traduzir agora." })); setOut(r.text); setBusy(false); }} className="ml-1 inline-flex items-center gap-0.5 align-middle text-[10px] text-radar-muted underline" aria-label="Traduzir"><Languages size={10} />{busy ? "…" : "Traduzir"}</button>
       {out ? <span className="block text-[11px] italic text-radar-silver">{out}</span> : null}
     </span>

@@ -4,7 +4,7 @@ import { useRadarCountryDetail, type CountrySignal } from "@/lib/radar-data";
 import { daysUntil, type CountryRef, type RadarOffer } from "@/services/radar/globe-points";
 import { freshness, freshnessLabel } from "@/services/radar/sources";
 import { EvidenceBadge } from "./EvidenceBadge";
-import { RadarProductsSection } from "./RadarProductsSection";
+import { RadarProductsSection, Translatable } from "./RadarProductsSection";
 
 const nf = (v: number, max = 1) => v.toLocaleString("pt-BR", { maximumFractionDigits: max });
 
@@ -83,7 +83,7 @@ export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, 
       </Section>
 
       {videos.length ? <Section title="Atenção em vídeo (YouTube)">
-        <ul className="space-y-1">{videos.map((v) => <li key={v.id} className="truncate text-xs"><a href={v.source_url ?? "#"} target="_blank" rel="noreferrer" className="text-radar-silver-bright hover:underline">{v.term}</a></li>)}</ul>
+        <ul className="space-y-1">{videos.map((v) => <li key={v.id} className="truncate text-xs"><a href={v.source_url ?? "#"} target="_blank" rel="noreferrer" className="text-radar-silver-bright hover:underline">{v.term}</a><Translatable text={v.term} hideOriginal /></li>)}</ul>
       </Section> : null}
 
       <Section title="Fontes que contribuíram">
