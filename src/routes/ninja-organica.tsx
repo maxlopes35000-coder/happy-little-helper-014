@@ -113,7 +113,7 @@ function OrganicPage() {
             {!linkOk && <p className="text-xs text-orange-300">Use um endereço começando com https://</p>}
             <label className="mt-3 block text-xs text-slate-400">Descanso entre posts (mínimo {MIN_REST_MIN} min)<input type="number" min={MIN_REST_MIN} className={input} value={c.rest} onChange={(e) => setC({ ...c, rest: Number(e.target.value) })} /></label>
             <p className="mt-2 text-xs text-slate-500">Fotos e vídeos: anexe direto no Facebook quando abrir o grupo. Até 40 posts por dia; o resto passa para o dia seguinte.</p>
-            <p className="mt-3 text-sm text-slate-300">{chosen.length} grupos marcados · {plan.slots.length} posts{plan.skipped.length ? ` · ${plan.skipped.length} pulados (não aceitam link)` : ""}{plan.slots.length ? ` · termina ${plan.slots[plan.slots.length - 1].at.toLocaleString("pt-BR")}` : ""}</p>
+            <p className="mt-3 text-sm text-slate-300">{chosen.length} grupos marcados · {plan.slots.length} posts{plan.skipped.length ? ` · ${plan.skipped.length} pulados (não aceitam link)` : ""}{plan.slots.length ? ` · termina ${plan.slots[plan.slots.length - 1]?.at.toLocaleString("pt-BR")}` : ""}</p>
             <button disabled={!plan.slots.length || !c.body.trim() || !linkOk || launch.isPending} onClick={() => launch.mutate()} className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Lançar campanha</button>
           </section>
 
