@@ -112,6 +112,6 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 
 ## Master Expansion Elite V1 (prompt-64)
 - [x] Parte 3 — Mascote PROMAX (arrastável, estados, dicas por espaço, liga com a conversa) + cor própria por espaço no menu
-- [ ] Parte 4 — Globo 3D mais realista
+- [ ] Parte 4 — Globo 3D mais realista: A3 preparo feito (imagens, iso_num, fronteiras, hook); aguarda A3b (componente + troca visual + aceite)
 - [ ] Parte 2 — Ninja AI multimodal (arquivos, projetos de conversa, memória, voz)
 - [ ] Partes 5–16 — aguardam escolha de ordem pelo usuário
