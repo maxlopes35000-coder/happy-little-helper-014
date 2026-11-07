@@ -2,13 +2,13 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react
 import * as THREE from 'three';
 
 export type Tend = 'alta' | 'estavel' | 'baixa' | 'atencao';
-export type Ponto = { iso2: string; lat: number; lng: number; valor: number; tendencia: Tend; frescorMin: number; rotulo?: string };
+export type Ponto = { iso2: string; lat: number; lng: number; valor: number; tendencia: Tend; frescorMin: number; rotulo?: undefined | string };
 export type Arco = { id: string; de: [number, number]; para: [number, number] };           // SÓ eventos reais (venda minha, coleta chegando)
-export type Pais = { id?: string | number; properties: { name: string }; geometry: any };   // feições GeoJSON (world-atlas)
+export type Pais = { id?: undefined | string | number; properties: { name: string }; geometry: any };   // feições GeoJSON (world-atlas)
 export type Props = {
-  pontos: Ponto[]; arcos?: Arco[]; pulsos?: string[]; paises?: Pais[]; modo?: 'terra' | 'noite' | 'prata'; hora?: Date; varrendo?: boolean;
-  texturaDia?: string; texturaNoite?: string; texturaAgua?: string; qualidade?: 'completo' | 'reduzido'; selecionado?: string | number | null;
-  onPais?: (p: { id: string; nome: string; lat: number; lng: number } | null) => void; onPonto?: (p: Ponto) => void; onSemWebGL?: () => void; className?: string;
+  pontos: Ponto[]; arcos?: undefined | Arco[]; pulsos?: undefined | string[]; paises?: undefined | Pais[]; modo?: undefined | 'terra' | 'noite' | 'prata'; hora?: undefined | Date; varrendo?: undefined | boolean;
+  texturaDia?: undefined | string; texturaNoite?: undefined | string; texturaAgua?: undefined | string; qualidade?: undefined | 'completo' | 'reduzido'; selecionado?: undefined | string | number | null;
+  onPais?: undefined | (p: { id: string; nome: string; lat: number; lng: number } | null) => void; onPonto?: undefined | (p: Ponto) => void; onSemWebGL?: undefined | () => void; className?: undefined | string;
 };
 export type GlobeHandle = { voarPara: (lat: number, lng: number) => void };
 
@@ -45,15 +45,15 @@ const FS_ATM = `uniform vec3 uSol; varying vec3 vNL; varying vec3 vNV; void main
 
 function pontoEmPoligono(lat: number, lng: number, g: any): boolean {
   const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-  for (const poly of polys) { const a = poly[0]; let dentro = false;
-    for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const [xi, yi] = a[i], [xj, yj] = a[j];
+  for (const poly of polys) { const a = poly[0]!; let dentro = false;
+    for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const [xi, yi] = a[i]!, [xj, yj] = a[j]!;
       if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) dentro = !dentro; }
     if (dentro) return true; }
   return false;
 }
 function segmentos(g: any, r: number): Float32Array {
   const out: number[] = []; const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-  for (const poly of polys) for (const ring of poly) for (let i = 1; i < ring.length; i++) { const a = ring[i - 1], b = ring[i]; if (Math.abs(a[0] - b[0]) > 180) continue;
+  for (const poly of polys) for (const ring of poly) for (let i = 1; i < ring.length; i++) { const a = ring[i - 1]!, b = ring[i]!; if (Math.abs(a[0] - b[0]) > 180) continue;
     const p = ll(a[1], a[0], r), q = ll(b[1], b[0], r); out.push(p.x, p.y, p.z, q.x, q.y, q.z); }
   return new Float32Array(out);
 }
@@ -62,9 +62,9 @@ function texturaProcedural(paises: Pais[]): THREE.CanvasTexture {
   const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!;
   const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d3558'); gr.addColorStop(.5, '#0b4a7a'); gr.addColorStop(1, '#0d3558'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   for (const f of paises) { const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-    for (const poly of polys) { const a = Math.abs(poly[0].reduce((s: number, p: number[]) => s + p[1], 0) / poly[0].length);
+    for (const poly of polys) { const a = Math.abs(poly[0].reduce((s: number, p: number[]) => s + p[1]!, 0) / poly[0].length);
       x.fillStyle = a > 66 ? '#e8eef5' : a > 50 ? '#56704f' : a > 33 ? '#4f7d45' : a > 15 ? '#b39a62' : '#3f7a3b'; x.beginPath();
-      for (const ring of poly) ring.forEach(([lo, la]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.fill('evenodd'); } }
+      for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.fill('evenodd'); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
