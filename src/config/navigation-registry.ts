@@ -104,6 +104,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "funil", label: "Funis", to: "/meus-funis" },
     { id: "experimentos", label: "Experimentos", to: "/experiments" },
     { id: "fila", label: "Fila de publicação", to: "/fila-publicacao" },
+    { id: "organica", label: "Ninja Orgânica", to: "/ninja-organica" },
   ] },
   { id: "integrations", label: "Integrações", group: "Integrações", status: "live", to: "/integrations", description: "Fontes, contas, webhooks e sincronização.", tabs: [
     { id: "fontes", label: "Todas as fontes", to: "/integrations" },

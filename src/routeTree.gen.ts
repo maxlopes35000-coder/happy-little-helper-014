@@ -51,6 +51,7 @@ import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as MeusFunisRouteImport } from './routes/meus-funis'
 import { Route as MeusSitesRouteImport } from './routes/meus-sites'
+import { Route as NinjaOrganicaRouteImport } from './routes/ninja-organica'
 import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
@@ -322,6 +323,11 @@ const MeusFunisRoute = MeusFunisRouteImport.update({
 const MeusSitesRoute = MeusSitesRouteImport.update({
   id: '/meus-sites',
   path: '/meus-sites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NinjaOrganicaRoute = NinjaOrganicaRouteImport.update({
+  id: '/ninja-organica',
+  path: '/ninja-organica',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificacoesRoute = NotificacoesRouteImport.update({
@@ -700,6 +706,7 @@ export interface FileRoutesByFullPath {
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
   '/meus-sites': typeof MeusSitesRoute
+  '/ninja-organica': typeof NinjaOrganicaRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -806,6 +813,7 @@ export interface FileRoutesByTo {
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
   '/meus-sites': typeof MeusSitesRoute
+  '/ninja-organica': typeof NinjaOrganicaRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -914,6 +922,7 @@ export interface FileRoutesById {
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
   '/meus-sites': typeof MeusSitesRoute
+  '/ninja-organica': typeof NinjaOrganicaRoute
   '/notificacoes': typeof NotificacoesRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
@@ -1022,6 +1031,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/meus-funis'
     | '/meus-sites'
+    | '/ninja-organica'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1128,6 +1138,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/meus-funis'
     | '/meus-sites'
+    | '/ninja-organica'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1235,6 +1246,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/meus-funis'
     | '/meus-sites'
+    | '/ninja-organica'
     | '/notificacoes'
     | '/offer-mining'
     | '/oportunidades-renda'
@@ -1343,6 +1355,7 @@ export interface RootRouteChildren {
   MembersRoute: typeof MembersRoute
   MeusFunisRoute: typeof MeusFunisRoute
   MeusSitesRoute: typeof MeusSitesRoute
+  NinjaOrganicaRoute: typeof NinjaOrganicaRoute
   NotificacoesRoute: typeof NotificacoesRoute
   OfferMiningRoute: typeof OfferMiningRoute
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
@@ -1699,6 +1712,13 @@ declare module '@tanstack/react-router' {
       path: '/meus-sites'
       fullPath: '/meus-sites'
       preLoaderRoute: typeof MeusSitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ninja-organica': {
+      id: '/ninja-organica'
+      path: '/ninja-organica'
+      fullPath: '/ninja-organica'
+      preLoaderRoute: typeof NinjaOrganicaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notificacoes': {
@@ -2203,6 +2223,7 @@ const rootRouteChildren: RootRouteChildren = {
   MembersRoute: MembersRoute,
   MeusFunisRoute: MeusFunisRoute,
   MeusSitesRoute: MeusSitesRoute,
+  NinjaOrganicaRoute: NinjaOrganicaRoute,
   NotificacoesRoute: NotificacoesRoute,
   OfferMiningRoute: OfferMiningRoute,
   OportunidadesRendaRoute: OportunidadesRendaRoute,
