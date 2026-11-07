@@ -5185,26 +5185,35 @@ export type Database = {
       radar_risk_ceilings: {
         Row: {
           currency: string
+          daily_cap_cents: number | null
           max_test_cost_cents: number
+          monthly_cap_cents: number | null
           project_id: string
           updated_at: string
           updated_by: string | null
+          weekly_cap_cents: number | null
           workspace_id: string
         }
         Insert: {
           currency: string
+          daily_cap_cents?: number | null
           max_test_cost_cents: number
+          monthly_cap_cents?: number | null
           project_id: string
           updated_at?: string
           updated_by?: string | null
+          weekly_cap_cents?: number | null
           workspace_id: string
         }
         Update: {
           currency?: string
+          daily_cap_cents?: number | null
           max_test_cost_cents?: number
+          monthly_cap_cents?: number | null
           project_id?: string
           updated_at?: string
           updated_by?: string | null
+          weekly_cap_cents?: number | null
           workspace_id?: string
         }
         Relationships: [
@@ -5382,50 +5391,83 @@ export type Database = {
       }
       radar_test_plans: {
         Row: {
+          cooling_started_at: string | null
           created_at: string
           created_by: string | null
           currency: string
           duration_days: number
+          ended_at: string | null
+          escalation_justification: string | null
+          evidence_level: number | null
           hypothesis: string
           id: string
+          learning: string | null
           max_cost_cents: number
           offer_id: string
+          outcome: string | null
           project_id: string
+          result: string | null
+          revenue_cents: number | null
           risk_ceiling_cents: number
+          spent_cents: number | null
+          started_at: string | null
           status: string
           stop_rule: string
+          target_metric: string | null
           updated_at: string
           workspace_id: string
         }
         Insert: {
+          cooling_started_at?: string | null
           created_at?: string
           created_by?: string | null
           currency: string
           duration_days: number
+          ended_at?: string | null
+          escalation_justification?: string | null
+          evidence_level?: number | null
           hypothesis: string
           id?: string
+          learning?: string | null
           max_cost_cents: number
           offer_id: string
+          outcome?: string | null
           project_id: string
+          result?: string | null
+          revenue_cents?: number | null
           risk_ceiling_cents: number
+          spent_cents?: number | null
+          started_at?: string | null
           status?: string
           stop_rule: string
+          target_metric?: string | null
           updated_at?: string
           workspace_id: string
         }
         Update: {
+          cooling_started_at?: string | null
           created_at?: string
           created_by?: string | null
           currency?: string
           duration_days?: number
+          ended_at?: string | null
+          escalation_justification?: string | null
+          evidence_level?: number | null
           hypothesis?: string
           id?: string
+          learning?: string | null
           max_cost_cents?: number
           offer_id?: string
+          outcome?: string | null
           project_id?: string
+          result?: string | null
+          revenue_cents?: number | null
           risk_ceiling_cents?: number
+          spent_cents?: number | null
+          started_at?: string | null
           status?: string
           stop_rule?: string
+          target_metric?: string | null
           updated_at?: string
           workspace_id?: string
         }

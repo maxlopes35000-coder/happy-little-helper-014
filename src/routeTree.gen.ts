@@ -42,8 +42,10 @@ import { Route as FilaPublicacaoRouteImport } from './routes/fila-publicacao'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FunnelsRouteImport } from './routes/funnels'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as HojeRouteImport } from './routes/hoje'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
+import { Route as LaboratorioRouteImport } from './routes/laboratorio'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
@@ -277,6 +279,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HojeRoute = HojeRouteImport.update({
+  id: '/hoje',
+  path: '/hoje',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
@@ -285,6 +292,11 @@ const IntegrationsRoute = IntegrationsRouteImport.update({
 const IntelligenceRoute = IntelligenceRouteImport.update({
   id: '/intelligence',
   path: '/intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaboratorioRoute = LaboratorioRouteImport.update({
+  id: '/laboratorio',
+  path: '/laboratorio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -679,8 +691,10 @@ export interface FileRoutesByFullPath {
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
+  '/hoje': typeof HojeRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/laboratorio': typeof LaboratorioRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
@@ -783,8 +797,10 @@ export interface FileRoutesByTo {
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
+  '/hoje': typeof HojeRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/laboratorio': typeof LaboratorioRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
@@ -889,8 +905,10 @@ export interface FileRoutesById {
   '/finance': typeof FinanceRoute
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
+  '/hoje': typeof HojeRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
+  '/laboratorio': typeof LaboratorioRoute
   '/mcp': typeof McpRoute
   '/media-amplifier': typeof MediaAmplifierRoute
   '/members': typeof MembersRoute
@@ -995,8 +1013,10 @@ export interface FileRouteTypes {
     | '/finance'
     | '/funnels'
     | '/help'
+    | '/hoje'
     | '/integrations'
     | '/intelligence'
+    | '/laboratorio'
     | '/mcp'
     | '/media-amplifier'
     | '/members'
@@ -1099,8 +1119,10 @@ export interface FileRouteTypes {
     | '/finance'
     | '/funnels'
     | '/help'
+    | '/hoje'
     | '/integrations'
     | '/intelligence'
+    | '/laboratorio'
     | '/mcp'
     | '/media-amplifier'
     | '/members'
@@ -1204,8 +1226,10 @@ export interface FileRouteTypes {
     | '/finance'
     | '/funnels'
     | '/help'
+    | '/hoje'
     | '/integrations'
     | '/intelligence'
+    | '/laboratorio'
     | '/mcp'
     | '/media-amplifier'
     | '/members'
@@ -1310,8 +1334,10 @@ export interface RootRouteChildren {
   FinanceRoute: typeof FinanceRoute
   FunnelsRoute: typeof FunnelsRoute
   HelpRoute: typeof HelpRoute
+  HojeRoute: typeof HojeRoute
   IntegrationsRoute: typeof IntegrationsRoute
   IntelligenceRoute: typeof IntelligenceRoute
+  LaboratorioRoute: typeof LaboratorioRoute
   McpRoute: typeof McpRoute
   MediaAmplifierRoute: typeof MediaAmplifierRoute
   MembersRoute: typeof MembersRoute
@@ -1612,6 +1638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hoje': {
+      id: '/hoje'
+      path: '/hoje'
+      fullPath: '/hoje'
+      preLoaderRoute: typeof HojeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/integrations': {
       id: '/integrations'
       path: '/integrations'
@@ -1624,6 +1657,13 @@ declare module '@tanstack/react-router' {
       path: '/intelligence'
       fullPath: '/intelligence'
       preLoaderRoute: typeof IntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/laboratorio': {
+      id: '/laboratorio'
+      path: '/laboratorio'
+      fullPath: '/laboratorio'
+      preLoaderRoute: typeof LaboratorioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -2154,8 +2194,10 @@ const rootRouteChildren: RootRouteChildren = {
   FinanceRoute: FinanceRoute,
   FunnelsRoute: FunnelsRoute,
   HelpRoute: HelpRoute,
+  HojeRoute: HojeRoute,
   IntegrationsRoute: IntegrationsRoute,
   IntelligenceRoute: IntelligenceRoute,
+  LaboratorioRoute: LaboratorioRoute,
   McpRoute: McpRoute,
   MediaAmplifierRoute: MediaAmplifierRoute,
   MembersRoute: MembersRoute,

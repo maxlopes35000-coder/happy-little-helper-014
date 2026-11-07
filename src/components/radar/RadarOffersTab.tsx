@@ -8,7 +8,8 @@ import { importRadarOffers } from "@/lib/radar-offers.functions";
 import { radarKeys, useRadarCountries, useRadarOffers, useRiskCeiling, useTestPlans } from "@/lib/radar-data";
 import { offerKind, type RadarOffer, type Trend } from "@/services/radar/globe-points";
 import { IMPORT_TEMPLATE_CSV, parseOfferImport, type ImportError } from "@/services/radar/offer-import";
-import { checkTestPlan, parseMoneyToCents, testPlanDbError } from "@/services/radar/test-plan";
+import { checkTestPlan, parseMoneyToCents } from "@/services/radar/test-plan";
+import { checkAgainstCaps, labDbError, needsEscalationJustification } from "@/services/test-lab";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { RadarRiskCeiling } from "./RadarRiskCeiling";
 import { CURRENCIES, EmptyState, FILLED_BY_DATABASE, FieldLabel, Panel, agoLabel, btnCls, formatMoney, ghostBtnCls, inputCls } from "./radar-ui";
@@ -158,9 +159,16 @@ function TestPlanForm({ offer, projectId, onDone }: { offer: RadarOffer; project
   const [hypothesis, setHypothesis] = useState(`Pessoas em ${offer.countryCode ?? "este país"} compram "${offer.name}" com um anúncio simples.`);
   const [stopRule, setStopRule] = useState("Parar se gastar o máximo sem nenhuma venda.");
   const [busy, setBusy] = useState(false);
+  const [metric, setMetric] = useState("Pelo menos 1 venda");
+  const [evidence, setEvidence] = useState("");
+  const [why, setWhy] = useState("");
+  const plans = useTestPlans(projectId);
   const c = ceiling.data ?? null;
   const cents = parseMoneyToCents(maxCost);
-  const check = checkTestPlan({ maxCostCents: cents, currency: c?.currency ?? "", ceiling: c, hypothesis, stopRule, durationDays: Number(days) });
+  const baseCheck = checkTestPlan({ maxCostCents: cents, currency: c?.currency ?? "", ceiling: c, hypothesis, stopRule, durationDays: Number(days) });
+  const capCheck = c && cents != null && baseCheck.ok ? checkAgainstCaps({ maxCostCents: cents, durationDays: Number(days), caps: c, plans: plans.data ?? [] }) : { ok: true as const };
+  const needWhy = cents != null && needsEscalationJustification(plans.data ?? [], cents);
+  const check = !baseCheck.ok ? baseCheck : !capCheck.ok ? capCheck : needWhy && why.trim().length < 20 ? { ok: false as const, reason: "Você teve perda nos últimos 30 dias e este plano é maior que o anterior. Escreva por quê (pelo menos 20 letras)." } : baseCheck;
 
   const save = async () => {
     if (!check.ok || cents == null || !c) { toast.error(check.ok ? "Revise os campos." : check.reason); return; }
@@ -168,9 +176,10 @@ function TestPlanForm({ offer, projectId, onDone }: { offer: RadarOffer; project
     const { error } = await supabase.from("radar_test_plans").insert({
       offer_id: offer.id, project_id: projectId, workspace_id: FILLED_BY_DATABASE, max_cost_cents: cents, currency: c.currency,
       risk_ceiling_cents: c.maxTestCostCents, duration_days: Number(days), hypothesis, stop_rule: stopRule,
+      target_metric: metric.trim() || null, evidence_level: evidence ? Number(evidence) : null, escalation_justification: why.trim() || null,
     });
     setBusy(false);
-    if (error) { toast.error(testPlanDbError(error.message)); return; }
+    if (error) { toast.error(labDbError(error.message)); return; }
     toast.success("Plano de teste salvo como rascunho. Nenhum gasto foi feito.");
     void qc.invalidateQueries({ queryKey: radarKeys.plans(projectId) });
     onDone();
@@ -187,6 +196,11 @@ function TestPlanForm({ offer, projectId, onDone }: { offer: RadarOffer; project
       </div>
       <FieldLabel label="Hipótese (o que você quer descobrir)"><textarea value={hypothesis} onChange={(e) => setHypothesis(e.target.value)} rows={2} maxLength={500} className={inputCls} disabled={!c} /></FieldLabel>
       <FieldLabel label="Quando parar"><input value={stopRule} onChange={(e) => setStopRule(e.target.value)} maxLength={300} className={inputCls} disabled={!c} /></FieldLabel>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <FieldLabel label="Métrica-alvo"><input value={metric} onChange={(e) => setMetric(e.target.value)} maxLength={200} className={inputCls} disabled={!c} /></FieldLabel>
+        <FieldLabel label="Evidência usada (régua 1 a 5)"><select value={evidence} onChange={(e) => setEvidence(e.target.value)} className={inputCls} disabled={!c}><option value="">Não sei</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} de 5</option>)}</select></FieldLabel>
+      </div>
+      {needWhy ? <FieldLabel label="Por que um plano maior depois de uma perda? (obrigatório)"><textarea value={why} onChange={(e) => setWhy(e.target.value)} rows={2} maxLength={1000} className={inputCls} /></FieldLabel> : null}
       {!check.ok && c && maxCost ? <p className="text-[11px] text-radar-attention" role="status">{check.reason}</p> : null}
       <div className="flex items-center gap-2">
         <button type="button" onClick={save} disabled={busy || !check.ok} className={btnCls}>{busy ? "Salvando…" : "Salvar plano (rascunho)"}</button>

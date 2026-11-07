@@ -344,6 +344,20 @@
       "when": 1794013434581,
       "tag": "0048_radar_products_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1794017301581,
+      "tag": "0049_elite_c2_c3_risk_caps_test_lab",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794017349615,
+      "tag": "0050_elite_c2_cooling_uses_stored_time",
+      "breakpoints": true
     }
   ]
 }
