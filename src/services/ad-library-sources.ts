@@ -65,3 +65,23 @@ export function evaluateValidated(ad: AdFacts, rule: ValidatedRule = DEFAULT_VAL
   if (rule.requireRepeat) conditions.push({ label: "Anunciante repetiu a oferta em outra data, país ou plataforma", met: ad.repeatedElsewhere });
   return { validated: conditions.every((c) => c.met === true), conditions };
 }
+
+/**
+ * "Faixa de investimento por dia" (ESTIMADO). Only with observed reach AND a CPM that is
+ * OBSERVED (my campaigns) or MANUAL. Formula: reach ÷ days live × CPM ÷ 1000, shown from half to double.
+ * Returns null when any input is missing — never a guessed number.
+ */
+export function estimateDailySpendRange(input: { reach: number | null; daysLive: number | null; cpmCents: number | null }): { lowCents: number; highCents: number; midCents: number } | null {
+  const { reach, daysLive, cpmCents } = input;
+  if (reach == null || daysLive == null || cpmCents == null || reach <= 0 || daysLive <= 0 || cpmCents <= 0) return null;
+  const mid = (reach / daysLive) * cpmCents / 1000;
+  return { midCents: Math.round(mid), lowCents: Math.round(mid / 2), highCents: Math.round(mid * 2) };
+}
+
+/** Whole days between a start date and now (UTC); null when unknown or in the future. */
+export function daysLiveSince(startIso: string | null | undefined, now: Date = new Date()): number | null {
+  if (!startIso) return null;
+  const t = Date.parse(startIso);
+  if (Number.isNaN(t) || t > now.getTime()) return null;
+  return Math.floor((now.getTime() - t) / 86_400_000);
+}
