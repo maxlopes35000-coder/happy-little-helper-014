@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
+import { TrendingNowBlock } from "../components/radar/TrendingNowBlock";
 import { PageHeader } from "../components/ui/PageHeader";
 import { researchKeywords } from "../lib/google-ads.functions";
 import { RESEARCH_COUNTRIES, RESEARCH_MAX_TERMS, parseResearchTerms, type ResearchRow } from "../services/keyword-research";
@@ -102,6 +103,8 @@ function DemandFinderPage() {
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-6 sm:p-8">
         <PageHeader eyebrow="NINJA DEMAND FINDER" title="Pesquisa de demanda" description="Quantas vezes por mês cada produto é buscado no Google, por país. Dados do Planejador do Google Ads: só leitura, sem anúncio e sem gasto." />
+
+        <div className="mb-5"><TrendingNowBlock title="Em alta agora" /></div>
 
         <form onSubmit={search} className="ninja-panel grid gap-4 rounded-2xl p-5 sm:grid-cols-[1fr_220px]">
           <label className="text-xs text-slate-400">Produtos ou palavras (até {RESEARCH_MAX_TERMS}, um por linha ou separados por vírgula)
