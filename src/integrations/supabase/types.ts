@@ -1688,6 +1688,7 @@ export type Database = {
           final_url: string | null
           id: string
           link_url: string | null
+          organic_group_id: string | null
           project_id: string
           published_at: string | null
           published_url: string | null
@@ -1706,6 +1707,7 @@ export type Database = {
           final_url?: string | null
           id?: string
           link_url?: string | null
+          organic_group_id?: string | null
           project_id: string
           published_at?: string | null
           published_url?: string | null
@@ -1724,6 +1726,7 @@ export type Database = {
           final_url?: string | null
           id?: string
           link_url?: string | null
+          organic_group_id?: string | null
           project_id?: string
           published_at?: string | null
           published_url?: string | null
@@ -1738,6 +1741,13 @@ export type Database = {
             columns: ["creator_asset_id"]
             isOneToOne: false
             referencedRelation: "creator_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distribution_posts_organic_group_id_fkey"
+            columns: ["organic_group_id"]
+            isOneToOne: false
+            referencedRelation: "organic_groups"
             referencedColumns: ["id"]
           },
           {
@@ -3862,6 +3872,50 @@ export type Database = {
             columns: ["sku_id"]
             isOneToOne: false
             referencedRelation: "physical_skus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organic_groups: {
+        Row: {
+          allows_links: boolean
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          niche: string
+          project_id: string
+          rules_note: string | null
+          url: string
+        }
+        Insert: {
+          allows_links?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          niche: string
+          project_id: string
+          rules_note?: string | null
+          url: string
+        }
+        Update: {
+          allows_links?: boolean
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          niche?: string
+          project_id?: string
+          rules_note?: string | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organic_groups_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
