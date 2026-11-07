@@ -2058,3 +2058,11 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Shopify por chave colada com verificação real na loja; endereços de retorno com Copiar nos cartões de login; contagem de visitas do Google volta a ter o código de medição no site publicado.
 - Evidência: 144 arquivos / 761 testes, typecheck limpo, tour autenticado em 38 telas sem erro de JS, 5xx ou leitura com erro.
 - Pendências do dono: Meta Ads, TikTok Ads (aprovação), Mercado Livre, Shopify (chaves), leitura de relatórios do Google Analytics.
+
+## 07/11/2026 — A3 · Globo com a Terra real (preparo; camada visual aguarda A3b)
+- Imagens: earth-blue-marble.jpg (1,46 MB), earth-night.jpg (0,72 MB) e earth-water.png (0,43 MB) copiadas dos exemplos do three-globe (licença MIT conferida no pacote; imagens da NASA) para public/texturas/. O caminho `three-globe/example/img/...` não é importável (o pacote só exporta o código), por isso foi usado o plano B do pedido. Conferido: as três respondem HTTP 200 no servidor local. Carregamento tardio + falha individual por imagem em src/lib/globe-terra-assets.ts.
+- Fronteiras: coluna radar_countries.iso_num (3 dígitos, formato validado, única). Banco conferido: 249 de 250 países preenchidos, Brasil = 076; só Kosovo fica sem código (não tem código numérico oficial ISO). Fronteiras world-atlas 110m + topojson-client ligadas por iso_num; o painel usa sempre name_pt (teste: forma 076 → "Brasil", nunca "Brazil").
+- Dados (seção 6): hook useGlobeTerraData monta pontos (1 por país, a partir dos mesmos pontos do Radar — mesmo cache de 20 min e Realtime), pulsos (só dado real recém-chegado), varrendo (só com coleta "rodando"). Arcos: vazios com motivo — o checkout grava o país do comprador, mas o negócio ainda não tem país-base (destino) → planejado.
+- Regras puras em src/services/radar/globe-terra.ts: opacidade por frescor (15 min/2 h/24 h), "AO VIVO" só < 15 min com fonte de cadência ≤ 15 min, marcadores sem vermelho, qualidade automática (≤ 4 núcleos ou < 40 FPS por 3 s).
+- Testes: 12 novos (globe-terra.test.ts); Radar 72/72 passando; typecheck limpo.
+- Ainda NÃO feito (depende da A3b): componente GlobeTerraReal, troca da camada visual, seletor Terra/Noite/Prata, Configurações > Aparência > Globo, aceite 1–11 com capturas.
