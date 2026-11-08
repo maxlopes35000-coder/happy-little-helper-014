@@ -66,3 +66,26 @@ describe("inbound webhooks — identity and summary", () => {
     expect(webhookBaseOrigin({ hostname: "meusite.com", origin: "https://meusite.com" })).toBe("https://meusite.com");
   });
 });
+
+describe("zypher webhooks", () => {
+  const secret = "zypher-client-secret-123";
+  const raw = JSON.stringify({ type: "cashin", status: "confirmed", amount: 123.45, currency: "BRL", e2e: "E1" });
+  const req = (ts: string, sig: string) => ({ raw, url: "https://x/api", headers: new Headers({ "x-webhook-timestamp": ts, "x-webhook-signature-v2": sig }) });
+  it("accepts a V2 signature over timestamp.body", async () => {
+    const sig = await hmacHex("SHA-256", secret, `1800000000.${raw}`);
+    expect(await verifyInbound("zypher", secret, req("1800000000", sig), 1800000100)).toEqual({ ok: true, signed: true });
+  });
+  it("refuses a signature older than 5 minutes", async () => {
+    const sig = await hmacHex("SHA-256", secret, `1800000000.${raw}`);
+    expect((await verifyInbound("zypher", secret, req("1800000000", sig), 1800000301)).ok).toBe(false);
+  });
+  it("refuses a wrong secret", async () => {
+    const sig = await hmacHex("SHA-256", "other", `1800000000.${raw}`);
+    expect((await verifyInbound("zypher", secret, req("1800000000", sig), 1800000000)).ok).toBe(false);
+  });
+  it("reads amount and currency only as stated", () => {
+    const s = summarize("zypher", JSON.parse(raw));
+    expect(s.amount_cents).toBe(12345);
+    expect(s.currency).toBe("BRL");
+  });
+});

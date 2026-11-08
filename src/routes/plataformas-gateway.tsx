@@ -4,7 +4,7 @@ import { CreditCard, ExternalLink, RotateCw } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { WebhookPanel } from "../components/integrations/WebhookPanel";
-import { useCurrentProject } from "../hooks/useCurrentProject";
+import { useCurrentProject } from "../lib/ninja-data";
 
 const TITLE = "Plataformas gateway — NINJA PROMAX";
 const DESCRIPTION = "As plataformas onde você vende seus infoprodutos, abertas dentro do NINJA PROMAX.";
