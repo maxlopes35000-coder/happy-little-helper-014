@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Copy, Download, Monitor, ShieldAlert } from "lucide-react";
+import { AlertTriangle, Copy, Download, ExternalLink, Monitor, ShieldAlert } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import pacote from "@/assets/postador-automatico.zip.asset.json";
@@ -41,6 +41,11 @@ function PostadorPage() {
     const ua = navigator.userAgent;
     setChrome(/Chrome|Chromium|Edg\//.test(ua) && !/Mobile|Android|iPhone/.test(ua));
   }, []);
+  const abrir = () => {
+    const w = window.open(painel, "_blank");
+    if (!w) { void copiar(painel, "O navegador bloqueou. Endereço copiado: cole numa aba nova."); return; }
+    toast.message("Se a aba abrir com erro, atualize a extensão para a versão 7.7.1 (passo 4 abaixo).");
+  };
   const salvar = (v: string) => { setPainel(v); window.localStorage.setItem(PAINEL_KEY, v); };
 
   return (
@@ -60,8 +65,8 @@ function PostadorPage() {
 
         <section className="rounded-xl border border-white/10 bg-[#0D0E12] p-4">
           <h2 className="font-semibold text-white">1. Baixar a extensão</h2>
-          <p className="mt-1 text-sm text-white/60">Versão 7.7 · {(pacote.size / 1024 / 1024).toFixed(1)} MB · ZIP (abre sem WinRAR)</p>
-          <a href={pacote.url} download="postador-automatico-v7.7.zip" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#FF4D4D]/50 bg-[#FF4D4D]/10 px-4 py-2 text-sm font-semibold text-white hover:bg-[#FF4D4D]/20">
+          <p className="mt-1 text-sm text-white/60">Versão 7.7.1 · {(pacote.size / 1024 / 1024).toFixed(1)} MB · ZIP (abre sem WinRAR)</p>
+          <a href={pacote.url} download="postador-automatico-v7.7.1.zip" className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#FF4D4D]/50 bg-[#FF4D4D]/10 px-4 py-2 text-sm font-semibold text-white hover:bg-[#FF4D4D]/20">
             <Download className="h-4 w-4" /> Baixar extensão
           </a>
         </section>
@@ -76,11 +81,24 @@ function PostadorPage() {
 
         <section className="rounded-xl border border-white/10 bg-[#0D0E12] p-4">
           <h2 className="font-semibold text-white">3. Abrir o painel</h2>
-          <p className="mt-1 flex items-start gap-2 text-sm text-white/60"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> O Chrome não deixa um site abrir o painel da extensão direto. Copie o endereço e cole numa aba nova. Em outro computador o código muda: cole aqui o endereço novo e ele fica salvo neste navegador.</p>
+          <button type="button" onClick={abrir} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#FF4D4D]/60 bg-[#FF4D4D]/15 px-5 py-2.5 text-sm font-bold text-white hover:bg-[#FF4D4D]/25">
+            <ExternalLink className="h-4 w-4" /> Abrir postador
+          </button>
+          <p className="mt-1 flex items-start gap-2 text-sm text-white/60"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> O botão funciona com a versão 7.7.1 instalada. Se não abrir, copie o endereço e cole numa aba nova. Em outro computador o código muda: cole aqui o endereço novo e ele fica salvo neste navegador.</p>
           <input value={painel} onChange={(e) => salvar(e.target.value.trim())} className="mt-3 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs text-white outline-none focus:border-[#FF4D4D]/50" aria-label="Endereço do painel da extensão" />
           <button type="button" onClick={() => copiar(painel, "Endereço do painel copiado. Cole numa aba nova.")} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#FF4D4D]/50 bg-[#FF4D4D]/10 px-4 py-2 text-sm font-semibold text-white hover:bg-[#FF4D4D]/20">
             <Copy className="h-4 w-4" /> Copiar endereço do painel
           </button>
+        </section>
+
+        <section className="rounded-xl border border-white/10 bg-[#0D0E12] p-4">
+          <h2 className="font-semibold text-white">4. Já instalou a versão antiga? Atualize sem perder dados</h2>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-white/80">
+            <li>Baixe a versão 7.7.1 acima e extraia.</li>
+            <li>Copie os arquivos para dentro da pasta onde a extensão já está, substituindo os antigos. Não remova a extensão.</li>
+            <li>Em chrome://extensions, clique em Recarregar no cartão dela.</li>
+            <li>Volte aqui e clique em “Abrir postador”.</li>
+          </ol>
         </section>
       </div>
     </AppShell>
