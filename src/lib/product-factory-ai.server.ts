@@ -22,7 +22,7 @@ export async function runFactoryJson<T>(schema: z.ZodType<T>, prompt: string, ef
       prompt,
       output: Output.object({ schema }),
       maxRetries: 0,
-      providerOptions: ai.providerOptions,
+      ...(ai.providerOptions ? { providerOptions: ai.providerOptions } : {}),
     });
     let raw: unknown;
     try {

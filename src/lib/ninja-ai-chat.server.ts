@@ -106,9 +106,9 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     messages: await convertToModelMessages([...previous, modelUserMessage]),
     abortSignal: request.signal,
     maxRetries: 0,
-    providerOptions: ghModel ? undefined : {
+    ...(ghModel ? {} : { providerOptions: {
       openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
-    },
+    } }),
   });
 
   return withLovableAiGatewayRunIdHeader(

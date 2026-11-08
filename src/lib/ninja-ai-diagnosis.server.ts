@@ -21,9 +21,7 @@ export async function runDiagnosisModel(facts: DiagnosisFacts, periodLabel: stri
       prompt: diagnosisPrompt(facts, periodLabel),
       output: Output.object({ schema: Schema }),
       maxRetries: 0,
-      providerOptions: {
-        openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
-      },
+      ...(ai.providerOptions ? { providerOptions: ai.providerOptions } : {}),
     });
     let raw: unknown;
     try {
