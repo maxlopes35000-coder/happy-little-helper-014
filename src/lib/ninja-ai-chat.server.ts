@@ -38,14 +38,12 @@ function userClient(token: string) {
 export async function handleNinjaChat(request: Request): Promise<Response> {
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
   if (token.split(".").length !== 3) return json(401, "Entre na sua conta para conversar.");
-  console.log("[dbg]",'const sb = userClien',Date.now());
   const sb = userClient(token);
   if (!sb) return json(500, "O app não está configurado.");
   const { data: claims, error: claimsError } = await sb.auth.getClaims(token);
   const userId = claims?.claims?.sub;
   if (claimsError || !userId) return json(401, "Sua sessão expirou. Entre de novo.");
 
-  console.log("[dbg]",'let body: z.infer',Date.now());
   let body: z.infer<typeof Body>;
   try { body = Body.parse(await request.json()); } catch { return json(400, "Mensagem inválida."); }
   const text = cleanUserText(body.message.text);
@@ -53,11 +51,9 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   if (!text && images.length === 0) return json(400, "Escreva uma mensagem ou envie uma imagem.");
   const { projectId } = body;
 
-  console.log("[dbg]",'const { data: canAcc',Date.now());
   const { data: canAccess } = await sb.rpc("can_access_project", { _project: projectId });
   if (canAccess !== true) return json(403, "Você não tem acesso a este projeto.");
 
-  console.log("[dbg]",'const ghToken',Date.now());
   const ghToken = githubModelsToken();
   const apiKey = process.env.LOVABLE_API_KEY ?? "";
   if (!ghToken && !apiKey) return json(500, chatErrorMessage(0, true));
@@ -73,7 +69,6 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   ]);
   if (history.error || orders.error || campaigns.error || products.error) return json(500, "Não foi possível ler os dados do projeto agora.");
 
-  console.log("[dbg]",'const shownText',Date.now());
   const shownText = text || "Analise esta imagem.";
   const note = images.length ? `\n\n[${images.length} imagem(ns) enviada(s) nesta mensagem]` : "";
   // Saved history keeps a note, not the raw image; the image goes to the AI only for this answer.
@@ -91,7 +86,6 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     return json(500, "Não foi possível salvar sua mensagem. Tente de novo.");
   }
 
-  console.log("[dbg]",'const previous =',Date.now());
   const previous = rowsToMessages([...(history.data ?? [])].reverse()).filter((m) => m.id !== userMessage.id) as unknown as UIMessage[];
   const messages: UIMessage[] = [...previous, userMessage];
   const facts = buildDiagnosisFacts({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] });
@@ -117,7 +111,6 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     } }),
   });
 
-  console.log("[dbg]",'return withLovable',Date.now());
   return withLovableAiGatewayRunIdHeader(
     result.toUIMessageStreamResponse({
       originalMessages: messages,
