@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { eventKey, maskEmail, summarize, testPayload, validateProviderSecret, verifyInbound, webhookBaseOrigin } from "./inbound-webhooks";
+import { eventKey, hmacHex, maskEmail, summarize, testPayload, validateProviderSecret, verifyInbound, webhookBaseOrigin } from "./inbound-webhooks";
 
 const h = (map: Record<string, string> = {}) => ({ get: (n: string) => map[n.toLowerCase()] ?? null });
 
