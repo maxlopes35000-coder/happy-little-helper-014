@@ -1,4 +1,5 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import MascoteNinja from "./MascoteNinja";
 import { getFreshAccessToken } from "@/lib/session-retry";
@@ -41,5 +42,9 @@ export function MascoteNinjaMount() {
     return out.trim() || "Não consegui responder agora. Tente de novo em instantes.";
   }, [projectId]);
 
-  return <MascoteNinja rota={location.pathname} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} />;
+  // Portal no <body>: dentro do shell, efeitos com transform/filter viram o "chão" do position:fixed e o mascote caía para fora da tela.
+  const [alvo, setAlvo] = useState<HTMLElement | null>(null);
+  useEffect(() => { setAlvo(document.body); }, []);
+  if (!alvo) return null;
+  return createPortal(<MascoteNinja rota={location.pathname} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} />, alvo);
 }
