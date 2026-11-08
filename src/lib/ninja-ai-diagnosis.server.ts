@@ -1,6 +1,6 @@
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
-import { createGatewayProvider, DEFAULT_AI_MODEL, gatewayErrorMessage } from "@/lib/ai-gateway.server";
+import { createTextModel, gatewayErrorMessage } from "@/lib/ai-gateway.server";
 import { DIAGNOSIS_INSTRUCTIONS, diagnosisPrompt, validateDiagnosis, type Diagnosis, type DiagnosisFacts } from "@/services/ninja-ai-diagnosis";
 
 // Small, constraint-free schema; limits are stated in the prompt and enforced by validateDiagnosis.
@@ -14,16 +14,14 @@ const Schema = z.object({
 export async function runDiagnosisModel(facts: DiagnosisFacts, periodLabel: string): Promise<{ ok: true; diagnosis: Diagnosis } | { ok: false; message: string }> {
   const ids = facts.facts.map((f) => f.id);
   try {
-    const { provider } = createGatewayProvider();
+    const ai = createTextModel("low");
     const result = streamText({
-      model: provider.responses(DEFAULT_AI_MODEL),
+      model: ai.model,
       instructions: DIAGNOSIS_INSTRUCTIONS,
       prompt: diagnosisPrompt(facts, periodLabel),
       output: Output.object({ schema: Schema }),
       maxRetries: 0,
-      providerOptions: {
-        openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
-      },
+      ...(ai.providerOptions ? { providerOptions: ai.providerOptions } : {}),
     });
     let raw: unknown;
     try {

@@ -2,7 +2,7 @@
 // person's own planning fields and the references they registered; it never receives third-party files.
 import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
-import { createGatewayProvider, DEFAULT_AI_MODEL, gatewayErrorMessage } from "@/lib/ai-gateway.server";
+import { createTextModel, gatewayErrorMessage } from "@/lib/ai-gateway.server";
 
 export const FACTORY_RULES = `Você é o editor da NINJA PROMAX Product Factory e escreve em português do Brasil (a menos que outro idioma seja pedido).
 Regras obrigatórias:
@@ -15,14 +15,14 @@ Regras obrigatórias:
 
 export async function runFactoryJson<T>(schema: z.ZodType<T>, prompt: string, effort: "low" | "medium" = "low"): Promise<{ ok: true; value: T } | { ok: false; message: string }> {
   try {
-    const { provider } = createGatewayProvider();
+    const ai = createTextModel(effort);
     const result = streamText({
-      model: provider.responses(DEFAULT_AI_MODEL),
+      model: ai.model,
       instructions: FACTORY_RULES,
       prompt,
       output: Output.object({ schema }),
       maxRetries: 0,
-      providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: effort, reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
+      ...(ai.providerOptions ? { providerOptions: ai.providerOptions } : {}),
     });
     let raw: unknown;
     try {
