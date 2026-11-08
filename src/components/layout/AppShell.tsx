@@ -17,6 +17,7 @@ import { AlertsBell, EffectsMenu, PeriodPicker, ProjectSwitcher, SyncButton } fr
 import { useShellPreferences } from "@/lib/shell-preferences";
 import { useSignedIn } from "@/lib/session-retry";
 import { MascoteNinjaMount } from "@/components/promax/MascoteNinjaMount";
+import { OrganicRestToast } from "@/components/organic/OrganicRestToast";
 import { sectionColorVar } from "@/config/section-colors";
 
 type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
@@ -378,6 +379,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       {signedIn && <MascoteNinjaMount />}
+      {signedIn && <OrganicRestToast />}
     </div>
   );
 }
