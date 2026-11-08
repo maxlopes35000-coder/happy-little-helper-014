@@ -1,5 +1,5 @@
 /* PROMAX: só tokens do tema (preto carbono + prata). Sem imagem, tudo SVG + CSS. */
-.pm-wrap{position:fixed;left:0;top:0;z-index:2147483000;width:92px;height:108px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;
+.pm-wrap{position:fixed !important;left:0;top:0;z-index:2147483000;width:92px;height:108px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none;
   transition:transform .42s cubic-bezier(.2,1.35,.4,1)}
 .pm-wrap[data-arr="1"]{transition:none;cursor:grabbing}
 .pm-wrap:focus-visible .pm-svg{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px #7AA2F7)}

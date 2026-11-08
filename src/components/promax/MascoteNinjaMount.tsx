@@ -1,9 +1,11 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import MascoteNinja from "./MascoteNinja";
 import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 
+const SEM_CREDITO = "Os créditos de IA do espaço de trabalho acabaram. Adicione créditos para eu voltar a responder.";
 const NAO_CONECTADA = "A Ninja AI ainda não está conectada. Veja Ninja AI > Sala de controle.";
 
 /** Liga o MascoteNinja à conversa real da Ninja AI (mesma conversa salva do projeto atual). */
@@ -27,7 +29,7 @@ export function MascoteNinjaMount() {
     }
     const reader = res.body.getReader();
     const dec = new TextDecoder();
-    let buf = "", out = "";
+    let buf = "", out = "", erro = "";
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
@@ -35,11 +37,19 @@ export function MascoteNinjaMount() {
       const linhas = buf.split("\n"); buf = linhas.pop() ?? "";
       for (const l of linhas) {
         if (!l.startsWith("data:")) continue;
-        try { const ev = JSON.parse(l.slice(5).trim()) as { type?: string; delta?: string }; if (ev.type === "text-delta" && ev.delta) out += ev.delta; } catch { /* [DONE] */ }
+        try {
+          const ev = JSON.parse(l.slice(5).trim()) as { type?: string; delta?: string; errorText?: string };
+          if (ev.type === "text-delta" && ev.delta) out += ev.delta;
+          if (ev.type === "error") erro = /payment|402|cr[eé]dito/i.test(ev.errorText ?? "") ? SEM_CREDITO : (ev.errorText || "");
+        } catch { /* [DONE] */ }
       }
     }
-    return out.trim() || "Não consegui responder agora. Tente de novo em instantes.";
+    return out.trim() || erro || "Não consegui responder agora. Tente de novo em instantes.";
   }, [projectId]);
 
-  return <MascoteNinja rota={location.pathname} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} />;
+  // Portal no <body>: dentro do shell, efeitos com transform/filter viram o "chão" do position:fixed e o mascote caía para fora da tela.
+  const [alvo, setAlvo] = useState<HTMLElement | null>(null);
+  useEffect(() => { setAlvo(document.body); }, []);
+  if (!alvo) return null;
+  return createPortal(<MascoteNinja rota={location.pathname} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} />, alvo);
 }
