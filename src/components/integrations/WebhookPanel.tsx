@@ -22,6 +22,12 @@ const STEPS: Record<InboundProvider, { before: string[]; after: string[]; secret
     before: ["Na Hotmart, abra Ferramentas → Ver todas → Webhook (API e notificações).", "Na parte Autenticação, copie o Hottok e cole abaixo.", "Clique em \"Gerar URL do webhook\"."],
     after: ["Na Hotmart, clique em Cadastrar webhook, escolha a versão 2.0.0 e cole a URL abaixo.", "Marque os eventos de compra e salve.", "Use \"Receber evento de teste\" aqui para conferir."],
   },
+  zypher: {
+    secretLabel: "Client Secret da Zypher",
+    secretHelp: "Na Zypher: Integrações → API → gerar credenciais. Copie só o Client Secret e cole aqui. Ele fica guardado no servidor e serve apenas para conferir a assinatura de cada venda.",
+    before: ["Na Zypher, abra Integrações → API e gere as credenciais.", "Copie o Client Secret e cole no campo abaixo.", "Clique em \"Gerar URL do webhook\"."],
+    after: ["Na Zypher, cole a URL abaixo no campo de webhook / URL de notificação e salve.", "Use \"Receber evento de teste\" aqui para conferir.", "A partir daí, cada venda aprovada aparece aqui na hora."],
+  },
   generic: {
     before: ["Dê um nome (ex.: \"Minha plataforma de checkout\") e clique em \"Gerar URL do webhook\"."],
     after: ["Copie a URL completa AGORA: o código no final aparece só uma vez.", "Cole na outra plataforma, no campo de webhook / notificação (método POST, corpo JSON).", "Opcional: para assinar, envie o cabeçalho X-Ninja-Signature = HMAC-SHA256 do corpo com o mesmo código."],

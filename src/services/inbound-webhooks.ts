@@ -5,16 +5,19 @@
  *
  * - Kiwify: `?signature=` = HMAC-SHA1 (hex) of the raw body, key = the webhook token (docs.kiwify.com.br).
  * - Hotmart: header `X-HOTMART-HOTTOK` must equal the account hottok (developers.hotmart.com, webhook 2.0.0).
+ * - Zypher: `X-Webhook-Signature-V2` = HMAC-SHA256 (hex) of "{X-Webhook-Timestamp}.{raw body}", key = the
+ *   account client_secret; timestamps older than 5 min are refused (zypher.lat/docs/webhooks).
  * - Generic: `?token=` must equal the endpoint secret; when `X-Ninja-Signature` is sent it must be
  *   HMAC-SHA256 (hex, optional "sha256=" prefix) of the raw body with the same secret.
  */
 
-export type InboundProvider = "generic" | "kiwify" | "hotmart";
+export type InboundProvider = "generic" | "kiwify" | "hotmart" | "zypher";
 
 export const PROVIDER_LABEL: Record<InboundProvider, string> = {
   generic: "Webhook genérico",
   kiwify: "Kiwify",
   hotmart: "Hotmart",
+  zypher: "Zypher",
 };
 
 /** Integration card id → inbound provider. */
@@ -60,8 +63,18 @@ export type InboundRequest = { raw: string; url: string; headers: { get(name: st
 
 export type VerifyResult = { ok: true; signed: boolean } | { ok: false; reason: "missing_signature" | "invalid_signature" | "missing_token" | "invalid_token" };
 
-export async function verifyInbound(provider: InboundProvider, secret: string, req: InboundRequest): Promise<VerifyResult> {
+export const ZYPHER_MAX_SKEW_SECONDS = 300;
+
+export async function verifyInbound(provider: InboundProvider, secret: string, req: InboundRequest, nowSeconds = Math.floor(Date.now() / 1000)): Promise<VerifyResult> {
   const params = new URL(req.url).searchParams;
+  if (provider === "zypher") {
+    const ts = (req.headers.get("x-webhook-timestamp") ?? "").trim();
+    const sig = (req.headers.get("x-webhook-signature-v2") ?? "").trim().toLowerCase();
+    if (!ts || !sig) return { ok: false, reason: "missing_signature" };
+    if (!/^\d{9,11}$/.test(ts) || Math.abs(nowSeconds - Number(ts)) > ZYPHER_MAX_SKEW_SECONDS) return { ok: false, reason: "invalid_signature" };
+    const expected = await hmacHex("SHA-256", secret, `${ts}.${req.raw}`);
+    return constantTimeEqual(sig, expected) ? { ok: true, signed: true } : { ok: false, reason: "invalid_signature" };
+  }
   if (provider === "kiwify") {
     const signature = (params.get("signature") ?? "").trim().toLowerCase();
     if (!signature) return { ok: false, reason: "missing_signature" };
@@ -96,6 +109,11 @@ export async function eventKey(provider: InboundProvider, body: Json, raw: strin
   if (provider === "hotmart") {
     const id = str(body.id);
     if (id) return id.slice(0, 300);
+  }
+  if (provider === "zypher") {
+    const id = str(body.e2e) ?? str(body.transaction_id) ?? str(body.request_number);
+    const status = str(body.status);
+    if (id && status) return `${id}:${status}`.slice(0, 300);
   }
   if (provider === "generic") {
     const id = str(headers.get("x-ninja-event-id")) ?? str(body.event_id) ?? str(body.id);
@@ -159,6 +177,16 @@ export function summarize(provider: InboundProvider, body: Json): InboundSummary
       keys,
     };
   }
+  if (provider === "zypher") {
+    return {
+      event_type: [str(body.type), str(body.status)].filter(Boolean).join(".") || undefined,
+      order_id: str(body.external_id) ?? str(body.transaction_id) ?? str(body.request_number),
+      status: str(body.status),
+      amount_cents: centsFromDecimal(body.amount),
+      currency: str(body.currency)?.toUpperCase(),
+      keys,
+    };
+  }
   const amount = typeof body.amount_cents === "number" && Number.isInteger(body.amount_cents) && body.amount_cents >= 0 ? body.amount_cents : undefined;
   return {
     event_type: str(body.event) ?? str(body.type) ?? str(body.event_type),
@@ -180,6 +208,9 @@ export function testPayload(provider: InboundProvider, nonce: string): Json {
   if (provider === "hotmart") {
     return { id: `teste-${nonce}`, event: "PURCHASE_APPROVED", version: "2.0.0", data: { product: { name: "EVENTO DE TESTE NINJA" }, purchase: { transaction: `TESTE${nonce}`, status: "APPROVED", price: { value: 1, currency_value: "BRL" } }, buyer: { email: "teste@ninja.invalid" } }, ninja_test: true };
   }
+  if (provider === "zypher") {
+    return { type: "cashin", status: "confirmed", amount: 1, fee: 0, currency: "BRL", request_number: `teste-${nonce}`, transaction_id: `teste-${nonce}`, e2e: `TESTE${nonce}`, provider: "Zypher Global", ninja_test: true };
+  }
   return { event_id: `teste-${nonce}`, event: "teste", status: "ok", product: "EVENTO DE TESTE NINJA", ninja_test: true };
 }
 
@@ -193,6 +224,7 @@ export const VERIFY_MESSAGE: Record<Exclude<VerifyResult, { ok: true }>["reason"
 export function validateProviderSecret(provider: InboundProvider, value: string): string | null {
   if (provider === "generic") return null;
   const v = value.trim();
+  if (v.length < 8 && provider === "zypher") return "Cole o Client Secret da Zypher (pelo menos 8 caracteres).";
   if (v.length < 8) return provider === "kiwify" ? "Cole o token do webhook da Kiwify (pelo menos 8 caracteres)." : "Cole o Hottok de verificação da Hotmart (pelo menos 8 caracteres).";
   if (v.length > 500 || /\s/.test(v)) return "O código não pode ter espaços nem mais de 500 caracteres.";
   return null;
