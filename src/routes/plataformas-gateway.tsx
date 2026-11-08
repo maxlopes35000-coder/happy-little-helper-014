@@ -3,6 +3,8 @@ import { useState } from "react";
 import { CreditCard, ExternalLink, RotateCw } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { WebhookPanel } from "../components/integrations/WebhookPanel";
+import { useCurrentProject } from "../hooks/useCurrentProject";
 
 const TITLE = "Plataformas gateway — NINJA PROMAX";
 const DESCRIPTION = "As plataformas onde você vende seus infoprodutos, abertas dentro do NINJA PROMAX.";
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/plataformas-gateway")({
 
 function GatewaysPage() {
   const [recarga, setRecarga] = useState(0);
+  const projectId = useCurrentProject().data?.projectId;
   return (
     <AppShell>
       <PageHeader eyebrow="PLATAFORMAS GATEWAY" title="Plataformas gateway" description="Suas plataformas de venda num lugar só. Novas plataformas entram aqui como novos blocos." />
@@ -43,6 +46,11 @@ function GatewaysPage() {
           <p className="text-xs text-muted-foreground">
             O login é guardado pelo próprio {p.nome}. Se o navegador não mantiver você conectada aqui dentro, use "Abrir em nova aba" e marque "lembrar de mim" lá.
           </p>
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold">Vendas da {p.nome} no NINJA</h3>
+            <p className="text-xs text-muted-foreground">Cada venda confirmada na {p.nome} chega aqui na hora, com a assinatura conferida. Saques e transferências nunca são feitos por aqui.</p>
+            <WebhookPanel projectId={projectId} provider="zypher" />
+          </div>
           <iframe key={recarga} src={p.url} title={p.nome} className="h-[80vh] w-full rounded border border-border bg-background" />
         </section>
       ))}
