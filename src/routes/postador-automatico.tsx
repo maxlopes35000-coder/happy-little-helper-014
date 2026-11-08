@@ -9,7 +9,7 @@ import pacote from "@/assets/postador-automatico.zip.asset.json";
 const TITLE = "Postador automático — NINJA PROMAX";
 const DESCRIPTION = "Baixe e instale a extensão do Postador automático para grupos do Facebook em qualquer computador, direto da plataforma.";
 const PAINEL_KEY = "ninja.postador.painel";
-const PAINEL_PADRAO = "chrome-extension://ogiadehbpmmdalccjjceeogfignjepkn/panel.html";
+const PAINEL_PADRAO = "chrome-extension://mfhpjlikokmnnkafafjckfkeeehiipig/panel.html";
 
 export const Route = createFileRoute("/postador-automatico")({
   head: () => ({ meta: [
