@@ -45,7 +45,7 @@ function PostadorPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Postador automático" subtitle="Extensão de computador que publica nos seus grupos do Facebook. Separado do postador manual da Ninja Orgânica." />
+      <PageHeader eyebrow="Campanhas" title="Postador automático" description="Extensão de computador que publica nos seus grupos do Facebook. Separado do postador manual da Ninja Orgânica." />
       <div className="mx-auto grid max-w-4xl gap-4 p-4">
         <section className="rounded-xl border border-[#FF6600]/40 bg-[#FF6600]/5 p-4 text-sm text-white/85">
           <div className="flex items-center gap-2 font-semibold text-[#FF6600]"><ShieldAlert className="h-4 w-4" /> Antes de usar</div>
