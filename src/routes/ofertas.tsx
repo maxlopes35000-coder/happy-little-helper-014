@@ -21,7 +21,7 @@ function OfertasPage() {
   const [recarga, setRecarga] = useState(0);
   return (
     <AppShell>
-      <PageHeader title="Ofertas" description="Ofertas já pesquisadas por equipes parceiras. Depois entram aqui também as que você salvar do globo e da Biblioteca." />
+      <PageHeader eyebrow="OFERTAS" title="Ofertas" description="Ofertas já pesquisadas por equipes parceiras. Depois entram aqui também as que você salvar do globo e da Biblioteca." />
       <section className="rounded-lg border border-border bg-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
