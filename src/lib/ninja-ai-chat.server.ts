@@ -1,6 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { createClient } from "@supabase/supabase-js";
-import { convertToModelMessages, streamText, type UIMessage } from "ai";
+import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, generateText, streamText, type UIMessage } from "ai";
 import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { AI_GATEWAY_URL, DEFAULT_AI_MODEL, GITHUB_DEFAULT_MODEL, GITHUB_MODELS_URL, githubModelsToken } from "@/lib/ai-gateway.server";
@@ -12,6 +12,10 @@ import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rows
 const PERIOD = "30 dias" as const;
 /** Every message is kept forever; this is how many of the most recent ones the AI reads per answer. */
 const CONTEXT_MESSAGES = 300;
+/** GitHub's free tier accepts only small requests, so it reads just the newest messages. */
+const GITHUB_CONTEXT_MESSAGES = 16;
+/** If GitHub has not answered by then, the Ninja answers with the backup AI instead of staying silent. */
+const GITHUB_TIMEOUT_MS = 20_000;
 const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string(),
   images: z.array(z.string().max(7_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/)).max(4).optional() }) });
 
@@ -98,38 +102,70 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     fetch: runIdFetch.fetch,
   });
 
-  // GitHub Models first (no Lovable credits); Lovable gateway only when no GitHub token is saved.
-  const ghModel = ghToken ? createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: ghToken, name: "github" }).chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL) : null;
-  const result = streamText({
-    model: ghModel ?? provider.responses(DEFAULT_AI_MODEL),
-    instructions: chatInstructions(facts, `últimos ${PERIOD}`),
-    messages: await convertToModelMessages([...previous, modelUserMessage]),
-    abortSignal: request.signal,
-    maxRetries: 0,
-    ...(ghModel ? {} : { providerOptions: {
-      openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
-    } }),
+  const instructions = chatInstructions(facts, `últimos ${PERIOD}`);
+  const onError = (error: unknown) => {
+    const status = typeof error === "object" && error && "statusCode" in error ? Number((error as { statusCode?: number }).statusCode) : 0;
+    console.error("[ninja-ai-chat] gateway failed", status, error instanceof Error ? error.message : error);
+    return chatErrorMessage(status);
+  };
+
+  // GitHub Models first (no Lovable credits). If it fails or stalls, the Lovable gateway answers so the chat never goes silent.
+  let githubText: string | null = null;
+  if (ghToken) {
+    try {
+      const gh = createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: ghToken, name: "github" }).chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL);
+      const out = await generateText({
+        model: gh,
+        system: instructions,
+        messages: await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), modelUserMessage]),
+        abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(GITHUB_TIMEOUT_MS)]),
+        maxRetries: 0,
+      });
+      githubText = out.text.trim() || null;
+      if (!githubText) console.error("[ninja-ai-chat] github returned empty text, using backup AI");
+    } catch (error) {
+      console.error("[ninja-ai-chat] github failed, using backup AI", error instanceof Error ? error.message : error);
+    }
+  }
+  if (!githubText && !apiKey) return json(502, "A IA do GitHub não respondeu e não há IA reserva configurada. Tente de novo.");
+
+  const stream = createUIMessageStream({
+    originalMessages: messages,
+    onError,
+    execute: async ({ writer }) => {
+      if (githubText) {
+        writer.write({ type: "start" });
+        writer.write({ type: "text-start", id: "gh" });
+        writer.write({ type: "text-delta", id: "gh", delta: githubText });
+        writer.write({ type: "text-end", id: "gh" });
+        writer.write({ type: "finish" });
+        return;
+      }
+      const result = streamText({
+        model: provider.responses(DEFAULT_AI_MODEL),
+        instructions,
+        messages: await convertToModelMessages([...previous, modelUserMessage]),
+        abortSignal: request.signal,
+        maxRetries: 0,
+        providerOptions: {
+          openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
+        },
+      });
+      writer.merge(result.toUIMessageStream({ sendReasoning: true, onError }));
+    },
+    onFinish: async ({ responseMessage }) => {
+      const parts = (responseMessage.parts ?? []) as unknown as ChatPart[];
+      if (!hasVisibleText(parts)) return;
+      const { error } = await sb.from("ninja_ai_chat_messages").upsert(
+        { project_id: projectId, user_id: userId, message_id: responseMessage.id, role: "assistant", parts: parts as unknown as Json },
+        { onConflict: "project_id,user_id,message_id", ignoreDuplicates: true },
+      );
+      if (error) console.error("[ninja-ai-chat] save assistant message failed", error.message);
+    },
   });
 
   return withLovableAiGatewayRunIdHeader(
-    result.toUIMessageStreamResponse({
-      originalMessages: messages,
-      sendReasoning: true,
-      onError: (error) => {
-        const status = typeof error === "object" && error && "statusCode" in error ? Number((error as { statusCode?: number }).statusCode) : 0;
-        console.error("[ninja-ai-chat] gateway failed", status, error instanceof Error ? error.message : error);
-        return chatErrorMessage(status);
-      },
-      onFinish: async ({ responseMessage }) => {
-        const parts = (responseMessage.parts ?? []) as unknown as ChatPart[];
-        if (!hasVisibleText(parts)) return;
-        const { error } = await sb.from("ninja_ai_chat_messages").upsert(
-          { project_id: projectId, user_id: userId, message_id: responseMessage.id, role: "assistant", parts: parts as unknown as Json },
-          { onConflict: "project_id,user_id,message_id", ignoreDuplicates: true },
-        );
-        if (error) console.error("[ninja-ai-chat] save assistant message failed", error.message);
-      },
-    }),
+    createUIMessageStreamResponse({ stream }),
     runIdFetch,
   );
 }
