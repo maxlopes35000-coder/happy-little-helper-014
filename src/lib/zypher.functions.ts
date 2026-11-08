@@ -20,7 +20,7 @@ export const getZypherBalance = createServerFn({ method: "POST" })
     if (!ep) return { error: "Gere primeiro a URL do aviso de venda da Zypher para liberar o saldo." };
     const { data: proj } = await supabaseAdmin.from("projects").select("organization_id").eq("id", ep.project_id).maybeSingle();
     if (!proj) return { error: "Não verificado." };
-    const { data: allowed } = await context.supabase.rpc("has_org_role", { _org: proj.organization_id, _roles: ["Owner", "Admin"] as never });
+    const { data: allowed } = await context.supabase.rpc("has_org_role", { _org: proj.organization_id, _roles: ["Owner", "Admin"] });
     if (!allowed) return { error: "Só a dona da conta Zypher pode ver este saldo." };
 
     try {

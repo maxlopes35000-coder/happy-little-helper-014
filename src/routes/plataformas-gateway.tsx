@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CreditCard, ExternalLink, RotateCw } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { ZypherBalancePanel } from "../components/integrations/ZypherBalancePanel";
 import { WebhookPanel } from "../components/integrations/WebhookPanel";
 import { useCurrentProject } from "../lib/ninja-data";
 
@@ -51,6 +52,7 @@ function GatewaysPage() {
             <p className="text-xs text-muted-foreground">Cada venda confirmada na {p.nome} chega aqui na hora, com a assinatura conferida. Saques e transferências nunca são feitos por aqui.</p>
             <WebhookPanel projectId={projectId} provider="zypher" />
           </div>
+          {p.id === "zypher" && <ZypherBalancePanel />}
           <iframe key={recarga} src={p.url} title={p.nome} className="h-[80vh] w-full rounded border border-border bg-background" />
         </section>
       ))}
