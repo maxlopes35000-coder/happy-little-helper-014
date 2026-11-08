@@ -9,7 +9,7 @@ import { useCurrentProject } from "../lib/ninja-data";
 const TITLE = "Plataformas gateway — NINJA PROMAX";
 const DESCRIPTION = "As plataformas onde você vende seus infoprodutos, abertas dentro do NINJA PROMAX.";
 
-const PLATAFORMAS = [{ id: "zypher", nome: "Zypher", url: "https://zypher.lat/login" }];
+const PLATAFORMAS = [{ id: "zypher", nome: "Zypher", url: "https://zypher.lat/overview" }];
 
 export const Route = createFileRoute("/plataformas-gateway")({
   head: () => ({ meta: [
