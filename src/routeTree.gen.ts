@@ -58,6 +58,7 @@ import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-r
 import { Route as OrigemVendasRouteImport } from './routes/origem-vendas'
 import { Route as PermissoesRouteImport } from './routes/permissoes'
 import { Route as PluginsRouteImport } from './routes/plugins'
+import { Route as PostadorAutomaticoRouteImport } from './routes/postador-automatico'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as RecomendacoesIaRouteImport } from './routes/recomendacoes-ia'
@@ -358,6 +359,11 @@ const PermissoesRoute = PermissoesRouteImport.update({
 const PluginsRoute = PluginsRouteImport.update({
   id: '/plugins',
   path: '/plugins',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PostadorAutomaticoRoute = PostadorAutomaticoRouteImport.update({
+  id: '/postador-automatico',
+  path: '/postador-automatico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -713,6 +719,7 @@ export interface FileRoutesByFullPath {
   '/origem-vendas': typeof OrigemVendasRoute
   '/permissoes': typeof PermissoesRoute
   '/plugins': typeof PluginsRoute
+  '/postador-automatico': typeof PostadorAutomaticoRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/recomendacoes-ia': typeof RecomendacoesIaRoute
@@ -820,6 +827,7 @@ export interface FileRoutesByTo {
   '/origem-vendas': typeof OrigemVendasRoute
   '/permissoes': typeof PermissoesRoute
   '/plugins': typeof PluginsRoute
+  '/postador-automatico': typeof PostadorAutomaticoRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/recomendacoes-ia': typeof RecomendacoesIaRoute
@@ -929,6 +937,7 @@ export interface FileRoutesById {
   '/origem-vendas': typeof OrigemVendasRoute
   '/permissoes': typeof PermissoesRoute
   '/plugins': typeof PluginsRoute
+  '/postador-automatico': typeof PostadorAutomaticoRoute
   '/privacy': typeof PrivacyRoute
   '/radar': typeof RadarRoute
   '/recomendacoes-ia': typeof RecomendacoesIaRoute
@@ -1038,6 +1047,7 @@ export interface FileRouteTypes {
     | '/origem-vendas'
     | '/permissoes'
     | '/plugins'
+    | '/postador-automatico'
     | '/privacy'
     | '/radar'
     | '/recomendacoes-ia'
@@ -1145,6 +1155,7 @@ export interface FileRouteTypes {
     | '/origem-vendas'
     | '/permissoes'
     | '/plugins'
+    | '/postador-automatico'
     | '/privacy'
     | '/radar'
     | '/recomendacoes-ia'
@@ -1253,6 +1264,7 @@ export interface FileRouteTypes {
     | '/origem-vendas'
     | '/permissoes'
     | '/plugins'
+    | '/postador-automatico'
     | '/privacy'
     | '/radar'
     | '/recomendacoes-ia'
@@ -1362,6 +1374,7 @@ export interface RootRouteChildren {
   OrigemVendasRoute: typeof OrigemVendasRoute
   PermissoesRoute: typeof PermissoesRoute
   PluginsRoute: typeof PluginsRoute
+  PostadorAutomaticoRoute: typeof PostadorAutomaticoRoute
   PrivacyRoute: typeof PrivacyRoute
   RadarRoute: typeof RadarRoute
   RecomendacoesIaRoute: typeof RecomendacoesIaRoute
@@ -1761,6 +1774,13 @@ declare module '@tanstack/react-router' {
       path: '/plugins'
       fullPath: '/plugins'
       preLoaderRoute: typeof PluginsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/postador-automatico': {
+      id: '/postador-automatico'
+      path: '/postador-automatico'
+      fullPath: '/postador-automatico'
+      preLoaderRoute: typeof PostadorAutomaticoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -2230,6 +2250,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrigemVendasRoute: OrigemVendasRoute,
   PermissoesRoute: PermissoesRoute,
   PluginsRoute: PluginsRoute,
+  PostadorAutomaticoRoute: PostadorAutomaticoRoute,
   PrivacyRoute: PrivacyRoute,
   RadarRoute: RadarRoute,
   RecomendacoesIaRoute: RecomendacoesIaRoute,

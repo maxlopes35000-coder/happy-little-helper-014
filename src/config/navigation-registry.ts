@@ -64,6 +64,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "orcamento", label: "Orçamento e teto", to: "/media-amplifier" },
     { id: "publicacao-gratuita", label: "Publicação gratuita", to: "/campaigns?aba=publicacao-gratuita" },
     { id: "organica", label: "Ninja Orgânica", to: "/ninja-organica" },
+    { id: "postador-automatico", label: "Postador automático", to: "/postador-automatico" },
     { id: "historico", label: "Histórico", to: "/reports" },
   ] },
   { id: "creator", label: "Criativos e Editor", group: "Criativos e Editor", status: "live", to: "/creator", description: "Produção criativa e projetos.", tabs: [
