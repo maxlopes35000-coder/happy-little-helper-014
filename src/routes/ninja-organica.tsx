@@ -8,6 +8,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 import { buildTrackedUrl } from "../services/distribution-queue";
+import { startRest, useOrganicRest } from "../lib/organic-rest";
 import { DEFAULT_REST_MIN, MIN_REST_MIN, nicheRadar, planSchedule, searchGroups, validateGroup } from "../services/ninja-organica";
 
 const TITLE = "Ninja Orgânica — NINJA PROMAX";
@@ -84,11 +85,52 @@ function OrganicPage() {
     if (grp) window.open(grp.url, "_blank", "noopener");
   };
 
+  // quick post (one group, manual publish)
+  const rest = useOrganicRest();
+  const resting = (!!rest.endsAt && rest.endsAt > now) || rest.pausedLeftMs != null;
+  const [open, setOpen] = useState<Group | null>(null);
+  const [media, setMedia] = useState<{ url: string; video: boolean } | null>(null);
+  const quickText = () => { const f = c.link.trim() ? buildTrackedUrl(c.link, "facebook_group", c.title || "ninja-organica") : null; const t = [c.title.trim(), c.body.trim()].filter(Boolean).join("\n\n"); return { text: f && open?.allows_links ? `${t}\n\n${f}` : t, final: f }; };
+  const quickOpen = async () => { if (!open) return; try { await navigator.clipboard.writeText(quickText().text); toast.success("Texto copiado. Anexe a foto/vídeo, cole e publique."); } catch { toast.error("Copie o texto manualmente."); } window.open(open.url, "_blank", "noopener"); };
+  const quickDone = useMutation({ mutationFn: async () => {
+    const { text, final } = quickText();
+    const { error } = await supabase.from("distribution_posts").insert({ project_id: pid!, channel: "facebook_group" as const, body: text, link_url: c.link.trim() || null, final_url: final, utm_campaign: c.title.trim().slice(0, 80) || null, scheduled_for: new Date().toISOString(), status: "published" as const, organic_group_id: open!.id });
+    if (error) throw error;
+  }, onSuccess: () => { startRest(c.rest, open?.name ?? null); toast.success(`Registrado. Descanso de ${c.rest} min começou.`); setOpen(null); refresh(); }, onError: () => toast.error("Não deu para registrar a publicação.") });
+
   return (
     <AppShell>
       <main className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
         <PageHeader eyebrow="DISTRIBUIÇÃO // ORGÂNICA" title="Ninja Orgânica" description="Divulgue sem gastar nos grupos do Facebook. Você escolhe os grupos e escreve o post uma vez, e a plataforma monta a fila com descanso entre um post e outro. Na hora certa, um clique copia o texto e abre o grupo: é só colar e publicar. O Facebook não deixa nenhum aplicativo publicar em grupos sozinho, por isso o último clique é seu." />
         {!pid ? <p className="rounded-xl border border-dashed border-white/10 p-6 text-sm text-slate-400">Entre e selecione um projeto. <Link to="/auth" className="text-red-300 underline">Entrar</Link></p> : (<>
+        <section className="rounded-2xl border border-white/10 bg-black/30 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-bold text-white">Conta do Facebook</h2>
+            <button disabled title="O Facebook não libera grupos para aplicativos" className="rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-300 opacity-60">Conectar Facebook · aguardando conexão</button>
+          </div>
+          <p className="mt-2 text-xs text-slate-400">Desde 2024 o Facebook não entrega a lista de grupos nem deixa aplicativos publicarem neles. Por isso você usa a sua conta normalmente em outra aba, e aqui fica o passo a passo:</p>
+          <ol className="mt-2 grid gap-1 text-sm text-slate-300 sm:grid-cols-2">
+            <li>1. Pesquise o nicho e escolha um grupo (ou use o radar).</li>
+            <li>2. Clique no nome do grupo e monte o post: foto/vídeo, título, texto e link.</li>
+            <li>3. "Copiar e abrir grupo": cole, anexe a mídia e você mesmo publica.</li>
+            <li>4. "Publiquei": começa o descanso. O aviso aparece em qualquer tela, com Pausar/Continuar.</li>
+          </ol>
+        </section>
+
+        {open && <section className="rounded-2xl border border-red-500/40 bg-black/50 p-5">
+          <div className="flex items-center justify-between"><h2 className="text-lg font-bold text-white">Post para: {open.name}</h2><button onClick={() => setOpen(null)} className="text-sm text-slate-400">Fechar</button></div>
+          <label className="mt-3 block text-xs text-slate-400">Foto ou vídeo (só pré-visualização; anexe no Facebook)<input type="file" accept="image/*,video/*" className={input} onChange={(e) => { const f = e.target.files?.[0]; if (media) URL.revokeObjectURL(media.url); setMedia(f ? { url: URL.createObjectURL(f), video: f.type.startsWith("video") } : null); }} /></label>
+          {media && (media.video ? <video src={media.url} controls className="mt-2 max-h-48 rounded" /> : <img src={media.url} alt="Pré-visualização" className="mt-2 max-h-48 rounded" />)}
+          <label className="mt-3 block text-xs text-slate-400">Título<input className={input} value={c.title} onChange={(e) => setC({ ...c, title: e.target.value })} /></label>
+          <label className="mt-3 block text-xs text-slate-400">Texto<textarea rows={4} className={input} value={c.body} onChange={(e) => setC({ ...c, body: e.target.value })} /></label>
+          <label className="mt-3 block text-xs text-slate-400">Link {open.allows_links ? "" : "(este grupo não aceita link; ele não vai no texto)"}<input className={input} value={c.link} onChange={(e) => setC({ ...c, link: e.target.value })} placeholder="https://" /></label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={quickOpen} disabled={resting || !c.body.trim() || !linkOk} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"><ExternalLink className="mr-1 inline h-4 w-4" />Copiar e abrir grupo</button>
+            <button onClick={() => quickDone.mutate()} disabled={resting || !c.body.trim() || quickDone.isPending} className="rounded-lg border border-emerald-400/40 px-4 py-2 text-sm text-emerald-300 disabled:opacity-40"><CheckCircle2 className="mr-1 inline h-4 w-4" />Publiquei</button>
+          </div>
+          {resting && <p className="mt-2 text-xs text-orange-300">Em descanso. Espere o aviso ou continue quando liberar.</p>}
+        </section>}
+
         <section className="rounded-2xl border border-red-500/30 bg-black/40 p-5">
           <h2 className="flex items-center gap-2 text-lg font-bold text-white"><Rocket className="h-5 w-5 text-red-400" /> Modo Turbo</h2>
           {!next ? <p className="mt-2 text-sm text-slate-400">Nada na fila. Crie uma campanha abaixo.</p> : (
@@ -119,6 +161,7 @@ function OrganicPage() {
 
           <section className="rounded-2xl border border-white/10 bg-black/30 p-5">
             <h2 className="text-lg font-bold text-white">2. Escolha os grupos</h2>
+            {radar.length > 0 && <p className="mt-2 text-xs text-slate-500">Radar dos seus nichos (grupos salvos por nicho; o Facebook não informa atividade dos grupos):</p>}
             {radar.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{radar.map((r) => <button key={r.niche} onClick={() => setQ(r.niche)} className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">{r.niche} · {r.count}</button>)}</div>}
             <input className={input} placeholder="Pesquisar nicho (ex.: receitas)" value={q} onChange={(e) => setQ(e.target.value)} />
             <div className="mt-2 flex gap-2 text-xs">
@@ -129,7 +172,7 @@ function OrganicPage() {
             <ul className="mt-3 max-h-72 space-y-1 overflow-auto">
               {found.map((x) => <li key={x.id} className="flex items-center gap-2 text-sm text-slate-200">
                 <input type="checkbox" checked={sel.has(x.id)} onChange={(e) => { const s = new Set(sel); if (e.target.checked) s.add(x.id); else s.delete(x.id); setSel(s); }} />
-                <span className="flex-1">{x.name} <span className="text-xs text-slate-500">· {x.niche}{x.allows_links ? "" : " · sem link"}</span></span>
+                <span className="flex-1"><button onClick={() => setOpen(x)} className="text-left underline-offset-2 hover:underline">{x.name}</button> <span className="text-xs text-slate-500">· {x.niche}{x.allows_links ? "" : " · sem link"}</span></span>
                 <button aria-label="Remover grupo" onClick={() => delGroup.mutate(x.id)}><Trash2 className="h-4 w-4 text-slate-500" /></button>
               </li>)}
               {!found.length && <li className="text-sm text-slate-500">Nenhum grupo salvo{q ? " nesse nicho" : ""}. Adicione os grupos de que você participa abaixo.</li>}
