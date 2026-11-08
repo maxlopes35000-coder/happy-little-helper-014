@@ -1,0 +1,2 @@
+ALTER TABLE public.inbound_webhook_endpoints DROP CONSTRAINT inbound_webhook_endpoints_provider_check;
+ALTER TABLE public.inbound_webhook_endpoints ADD CONSTRAINT inbound_webhook_endpoints_provider_check CHECK (provider = ANY (ARRAY['generic'::text, 'kiwify'::text, 'hotmart'::text, 'zypher'::text]));
