@@ -18,7 +18,7 @@ export const createInboundWebhook = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     projectId: z.string().uuid(),
-    provider: z.enum(["generic", "kiwify", "hotmart"]),
+    provider: z.enum(["generic", "kiwify", "hotmart", "zypher"]),
     label: z.string().trim().min(1).max(80),
     providerSecret: z.string().max(500).optional(),
   }).parse(d))
@@ -61,6 +61,7 @@ export const sendInboundTestEvent = createServerFn({ method: "POST" })
     const headers = new Headers({ "content-type": "application/json" });
     if (provider === "kiwify") url.searchParams.set("signature", await hmacHex("SHA-1", secretRow.secret, raw));
     if (provider === "hotmart") headers.set("x-hotmart-hottok", secretRow.secret);
+    if (provider === "zypher") { const ts = String(Math.floor(Date.now() / 1000)); headers.set("x-webhook-timestamp", ts); headers.set("x-webhook-signature-v2", await hmacHex("SHA-256", secretRow.secret, `${ts}.${raw}`)); }
     if (provider === "generic") { url.searchParams.set("token", secretRow.secret); headers.set("x-ninja-signature", `sha256=${await hmacHex("SHA-256", secretRow.secret, raw)}`); }
     const { processInbound } = await import("@/lib/inbound-webhook.server");
     const outcome = await processInbound(endpoint.id, { raw, url: url.toString(), headers }, { isTest: true });
