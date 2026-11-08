@@ -56,6 +56,9 @@ export const navigationRegistry: ModuleItem[] = [
   { id: "offers", label: "Ofertas", group: "Ofertas", status: "live", to: "/ofertas", description: "Ofertas escaladas de equipes parceiras e ofertas salvas.", tabs: [
     { id: "trip-angle", label: "Trip Angle", to: "/ofertas" },
   ] },
+  { id: "gateways", label: "Plataformas gateway", group: "Plataformas gateway", status: "live", to: "/plataformas-gateway", description: "Plataformas onde você vende seus infoprodutos, abertas dentro do app.", tabs: [
+    { id: "zypher", label: "Zypher", to: "/plataformas-gateway" },
+  ] },
   { id: "ads-library", label: "Biblioteca de Anúncios", group: "Biblioteca de Anúncios", status: "live", to: "/ad-library", description: "Pesquisa e organização de referências de anúncios.", tabs: [
     { id: "em-alta", label: "Em alta", to: "/ad-library" },
     { id: "salvos", label: "Coleções salvas", to: "/ad-library?aba=colecoes" },

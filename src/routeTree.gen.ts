@@ -58,6 +58,7 @@ import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
 import { Route as OrigemVendasRouteImport } from './routes/origem-vendas'
 import { Route as PermissoesRouteImport } from './routes/permissoes'
+import { Route as PlataformasGatewayRouteImport } from './routes/plataformas-gateway'
 import { Route as PluginsRouteImport } from './routes/plugins'
 import { Route as PostadorAutomaticoRouteImport } from './routes/postador-automatico'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -360,6 +361,11 @@ const OrigemVendasRoute = OrigemVendasRouteImport.update({
 const PermissoesRoute = PermissoesRouteImport.update({
   id: '/permissoes',
   path: '/permissoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlataformasGatewayRoute = PlataformasGatewayRouteImport.update({
+  id: '/plataformas-gateway',
+  path: '/plataformas-gateway',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PluginsRoute = PluginsRouteImport.update({
@@ -725,6 +731,7 @@ export interface FileRoutesByFullPath {
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
   '/permissoes': typeof PermissoesRoute
+  '/plataformas-gateway': typeof PlataformasGatewayRoute
   '/plugins': typeof PluginsRoute
   '/postador-automatico': typeof PostadorAutomaticoRoute
   '/privacy': typeof PrivacyRoute
@@ -834,6 +841,7 @@ export interface FileRoutesByTo {
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
   '/permissoes': typeof PermissoesRoute
+  '/plataformas-gateway': typeof PlataformasGatewayRoute
   '/plugins': typeof PluginsRoute
   '/postador-automatico': typeof PostadorAutomaticoRoute
   '/privacy': typeof PrivacyRoute
@@ -945,6 +953,7 @@ export interface FileRoutesById {
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
   '/permissoes': typeof PermissoesRoute
+  '/plataformas-gateway': typeof PlataformasGatewayRoute
   '/plugins': typeof PluginsRoute
   '/postador-automatico': typeof PostadorAutomaticoRoute
   '/privacy': typeof PrivacyRoute
@@ -1056,6 +1065,7 @@ export interface FileRouteTypes {
     | '/oportunidades-renda'
     | '/origem-vendas'
     | '/permissoes'
+    | '/plataformas-gateway'
     | '/plugins'
     | '/postador-automatico'
     | '/privacy'
@@ -1165,6 +1175,7 @@ export interface FileRouteTypes {
     | '/oportunidades-renda'
     | '/origem-vendas'
     | '/permissoes'
+    | '/plataformas-gateway'
     | '/plugins'
     | '/postador-automatico'
     | '/privacy'
@@ -1275,6 +1286,7 @@ export interface FileRouteTypes {
     | '/oportunidades-renda'
     | '/origem-vendas'
     | '/permissoes'
+    | '/plataformas-gateway'
     | '/plugins'
     | '/postador-automatico'
     | '/privacy'
@@ -1386,6 +1398,7 @@ export interface RootRouteChildren {
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
   OrigemVendasRoute: typeof OrigemVendasRoute
   PermissoesRoute: typeof PermissoesRoute
+  PlataformasGatewayRoute: typeof PlataformasGatewayRoute
   PluginsRoute: typeof PluginsRoute
   PostadorAutomaticoRoute: typeof PostadorAutomaticoRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1787,6 +1800,13 @@ declare module '@tanstack/react-router' {
       path: '/permissoes'
       fullPath: '/permissoes'
       preLoaderRoute: typeof PermissoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plataformas-gateway': {
+      id: '/plataformas-gateway'
+      path: '/plataformas-gateway'
+      fullPath: '/plataformas-gateway'
+      preLoaderRoute: typeof PlataformasGatewayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plugins': {
@@ -2270,6 +2290,7 @@ const rootRouteChildren: RootRouteChildren = {
   OportunidadesRendaRoute: OportunidadesRendaRoute,
   OrigemVendasRoute: OrigemVendasRoute,
   PermissoesRoute: PermissoesRoute,
+  PlataformasGatewayRoute: PlataformasGatewayRoute,
   PluginsRoute: PluginsRoute,
   PostadorAutomaticoRoute: PostadorAutomaticoRoute,
   PrivacyRoute: PrivacyRoute,
