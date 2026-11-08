@@ -39,11 +39,11 @@ export const translateText = createServerFn({ method: "POST" })
     const key = textHash(data.text);
     const { data: cached } = await context.supabase.from("radar_translations").select("translated").eq("text_hash", key).maybeSingle();
     if (cached?.translated) return { ok: true, text: cached.translated };
-    const { createGatewayProvider, gatewayErrorMessage, DEFAULT_AI_MODEL } = await import("@/lib/ai-gateway.server");
+    const { createTextModel, gatewayErrorMessage } = await import("@/lib/ai-gateway.server");
     try {
       const { generateText } = await import("ai");
-      const { provider } = createGatewayProvider();
-      const out = await generateText({ model: provider.responses(DEFAULT_AI_MODEL), system: "Traduza para português do Brasil. Responda só com a tradução, sem comentários.", prompt: data.text });
+      const ai = createTextModel();
+      const out = await generateText({ model: ai.model, system: "Traduza para português do Brasil. Responda só com a tradução, sem comentários.", prompt: data.text });
       const text = out.text.trim();
       if (text) await context.supabase.from("radar_translations").insert({ text_hash: key, translated: text });
       return { ok: true, text };

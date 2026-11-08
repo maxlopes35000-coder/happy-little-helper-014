@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
-import { AI_GATEWAY_URL, DEFAULT_AI_MODEL } from "@/lib/ai-gateway.server";
+import { AI_GATEWAY_URL, DEFAULT_AI_MODEL, GITHUB_DEFAULT_MODEL, GITHUB_MODELS_URL, githubModelsToken } from "@/lib/ai-gateway.server";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "@/lib/ai-run-id.server";
 import { periodRange } from "@/lib/executive-data";
 import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
@@ -54,8 +54,9 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const { data: canAccess } = await sb.rpc("can_access_project", { _project: projectId });
   if (canAccess !== true) return json(403, "Você não tem acesso a este projeto.");
 
-  const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) return json(500, chatErrorMessage(0, true));
+  const ghToken = githubModelsToken();
+  const apiKey = process.env.LOVABLE_API_KEY ?? "";
+  if (!ghToken && !apiKey) return json(500, chatErrorMessage(0, true));
 
   // History comes from the database, never from the browser.
   const { startIso, endIso } = periodRange(PERIOD);
@@ -97,13 +98,15 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     fetch: runIdFetch.fetch,
   });
 
+  // GitHub Models first (no Lovable credits); Lovable gateway only when no GitHub token is saved.
+  const ghModel = ghToken ? createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: ghToken, name: "github" }).chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL) : null;
   const result = streamText({
-    model: provider.responses(DEFAULT_AI_MODEL),
+    model: ghModel ?? provider.responses(DEFAULT_AI_MODEL),
     instructions: chatInstructions(facts, `últimos ${PERIOD}`),
     messages: await convertToModelMessages([...previous, modelUserMessage]),
     abortSignal: request.signal,
     maxRetries: 0,
-    providerOptions: {
+    providerOptions: ghModel ? undefined : {
       openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
     },
   });

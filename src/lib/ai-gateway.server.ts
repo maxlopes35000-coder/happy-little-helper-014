@@ -34,9 +34,37 @@ export function createGatewayProvider() {
   return { provider, getRunId: runIdFetch.getRunId };
 }
 
+/** GitHub Models (free tier, billed to GitHub, never to Lovable credits). OpenAI-compatible chat API. */
+export const GITHUB_MODELS_URL = "https://models.github.ai/inference";
+export const GITHUB_DEFAULT_MODEL = "openai/gpt-4.1-mini";
+
+export function githubModelsToken(): string | undefined {
+  return process.env.GITHUB_MODELS_TOKEN?.trim() || undefined;
+}
+
+/**
+ * Picks the AI brain: GitHub Models when GITHUB_MODELS_TOKEN is saved (no Lovable credits used),
+ * otherwise the Lovable AI Gateway. `providerOptions` is only for the Lovable Responses model.
+ */
+export function createTextModel(effort: "low" | "medium" = "low") {
+  const gh = githubModelsToken();
+  if (gh) {
+    const provider = createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: gh, name: "github" });
+    return { source: "github" as const, model: provider.chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL), providerOptions: undefined };
+  }
+  const { provider } = createGatewayProvider();
+  return {
+    source: "lovable" as const,
+    model: provider.responses(DEFAULT_AI_MODEL),
+    providerOptions: { openai: { store: false, forceReasoning: true, reasoningEffort: effort, reasoningSummary: "auto", include: ["reasoning.encrypted_content"] } },
+  };
+}
+
 /** Maps gateway failures to messages a business owner can act on. */
 export function gatewayErrorMessage(error: unknown): string {
   const status = typeof error === "object" && error && "statusCode" in error ? Number((error as { statusCode?: number }).statusCode) : 0;
+  if (status === 401 && githubModelsToken()) return "A chave do GitHub foi recusada. Gere outra com a permissão models:read.";
+  if (status === 429 && githubModelsToken()) return "O limite gratuito do GitHub para hoje foi atingido. Tente mais tarde.";
   if (status === 402) return "Os créditos de IA acabaram. Adicione créditos no seu plano para gerar novos diagnósticos.";
   if (status === 429) return "Muitas análises seguidas. Espere um minuto e tente de novo.";
   if (status === 403) return "O uso de IA está bloqueado nesta conta. Fale com quem administra o espaço de trabalho.";
