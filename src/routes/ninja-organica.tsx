@@ -84,6 +84,31 @@ function OrganicPage() {
     try { await navigator.clipboard.writeText(next.body); toast.success("Texto copiado. Cole no grupo e publique."); } catch { toast.error("Copie o texto manualmente."); }
     if (grp) window.open(grp.url, "_blank", "noopener");
   };
+  // fila rápida: avisa (som + notificação) quando o descanso do próximo termina
+  const [alerta, setAlerta] = useState(false);
+  const avisado = useRef<string | null>(null);
+  useEffect(() => {
+    if (!alerta || !next || wait > 0 || avisado.current === next.id) return;
+    avisado.current = next.id;
+    try { const ctx = new AudioContext(); const o = ctx.createOscillator(); o.frequency.value = 880; o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.4); } catch { /* sem som */ }
+    if ("Notification" in window && Notification.permission === "granted") new Notification("Ninja Orgânica", { body: "Pode publicar no próximo grupo." });
+    toast.success("Pode publicar no próximo grupo.");
+  }, [alerta, next, wait]);
+  const ligarAlerta = async () => {
+    if (!alerta && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch { /* ignorado */ } }
+    setAlerta((v) => !v);
+  };
+  const publiqueiEAbrir = async () => {
+    if (!next) return;
+    await mark.mutateAsync({ id: next.id, status: "published" });
+    const seguinte = items[1];
+    if (seguinte && (!seguinte.scheduled_for || Date.parse(seguinte.scheduled_for) <= Date.now())) {
+      const grp = seguinte.organic_group_id ? byId.get(seguinte.organic_group_id) : undefined;
+      try { await navigator.clipboard.writeText(seguinte.body); } catch { /* manual */ }
+      if (grp) window.open(grp.url, "_blank", "noopener");
+      toast.success("Próximo grupo aberto e texto copiado.");
+    } else toast.message("Registrado. Aviso quando o próximo liberar.");
+  };
 
   // quick post (one group, manual publish)
   const rest = useOrganicRest();
@@ -141,6 +166,8 @@ function OrganicPage() {
               <div className="flex flex-wrap gap-2">
                 <button onClick={openNext} disabled={wait > 0} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"><ExternalLink className="mr-1 inline h-4 w-4" />Copiar e abrir grupo</button>
                 <button onClick={() => mark.mutate({ id: next.id, status: "published" })} className="rounded-lg border border-emerald-400/40 px-4 py-2 text-sm text-emerald-300"><CheckCircle2 className="mr-1 inline h-4 w-4" />Publiquei → próximo</button>
+                <button onClick={() => void publiqueiEAbrir()} disabled={mark.isPending} className="rounded-lg border border-red-400/40 px-4 py-2 text-sm font-bold text-red-200 disabled:opacity-40"><Rocket className="mr-1 inline h-4 w-4" />Publiquei → abrir próximo</button>
+                <button onClick={() => void ligarAlerta()} className="rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-300">{alerta ? "Aviso ligado" : "Avisar quando liberar"}</button>
                 <button onClick={() => mark.mutate({ id: next.id, status: "canceled" })} className="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-400">Pular grupo</button>
               </div>
             </div>)}

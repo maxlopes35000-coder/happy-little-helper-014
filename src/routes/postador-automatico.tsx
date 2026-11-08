@@ -35,6 +35,8 @@ async function copiar(texto: string, msg: string) {
 function PostadorPage() {
   const [painel, setPainel] = useState(PAINEL_PADRAO);
   const [chrome, setChrome] = useState<boolean | null>(null);
+  const [dentro, setDentro] = useState(false);
+  const [recarga, setRecarga] = useState(0);
   useEffect(() => {
     const salvo = window.localStorage.getItem(PAINEL_KEY);
     if (salvo) setPainel(salvo);
@@ -89,6 +91,22 @@ function PostadorPage() {
           <button type="button" onClick={() => copiar(painel, "Endereço do painel copiado. Cole numa aba nova.")} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#FF4D4D]/50 bg-[#FF4D4D]/10 px-4 py-2 text-sm font-semibold text-white hover:bg-[#FF4D4D]/20">
             <Copy className="h-4 w-4" /> Copiar endereço do painel
           </button>
+        </section>
+
+        <section className="rounded-xl border border-[#FF4D4D]/40 bg-[#0D0E12] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold text-white">Postador dentro da plataforma</h2>
+            <button type="button" onClick={() => setDentro((v) => !v)} className="inline-flex items-center gap-2 rounded-lg border border-[#FF4D4D]/60 bg-[#FF4D4D]/15 px-4 py-2 text-sm font-bold text-white hover:bg-[#FF4D4D]/25">
+              <Monitor className="h-4 w-4" /> {dentro ? "Fechar painel" : "Abrir aqui dentro"}
+            </button>
+          </div>
+          <p className="mt-1 text-sm text-white/60">Mostra o painel da extensão nesta aba, sem abrir outra. Só funciona no computador onde a extensão está instalada. Se aparecer um quadro cinza ou “bloqueado”, a extensão não está instalada neste navegador ou o código do endereço é outro (passo 3).</p>
+          {dentro && (
+            <iframe key={recarga} src={painel} title="Painel do Postador automático" className="mt-3 h-[80vh] w-full rounded-lg border border-white/10 bg-black" />
+          )}
+          {dentro && (
+            <button type="button" onClick={() => setRecarga((n) => n + 1)} className="mt-2 rounded-lg border border-white/15 px-3 py-1.5 text-sm text-white/85 hover:bg-white/5">Recarregar painel</button>
+          )}
         </section>
 
         <section className="rounded-xl border border-white/10 bg-[#0D0E12] p-4">
