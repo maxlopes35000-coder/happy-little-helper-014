@@ -22,6 +22,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
+import { Route as CerebroProjetoRouteImport } from './routes/cerebro-projeto'
 import { Route as CommerceRouteImport } from './routes/commerce'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
 import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
@@ -181,6 +182,11 @@ const CampaignsRoute = CampaignsRouteImport.update({
 const CapacidadesRoute = CapacidadesRouteImport.update({
   id: '/capacidades',
   path: '/capacidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CerebroProjetoRoute = CerebroProjetoRouteImport.update({
+  id: '/cerebro-projeto',
+  path: '/cerebro-projeto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommerceRoute = CommerceRouteImport.update({
@@ -695,6 +701,7 @@ export interface FileRoutesByFullPath {
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
+  '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
@@ -805,6 +812,7 @@ export interface FileRoutesByTo {
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
+  '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
@@ -917,6 +925,7 @@ export interface FileRoutesById {
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
+  '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
@@ -1029,6 +1038,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/campaigns'
     | '/capacidades'
+    | '/cerebro-projeto'
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
@@ -1139,6 +1149,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/campaigns'
     | '/capacidades'
+    | '/cerebro-projeto'
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
@@ -1250,6 +1261,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/campaigns'
     | '/capacidades'
+    | '/cerebro-projeto'
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
@@ -1362,6 +1374,7 @@ export interface RootRouteChildren {
   AutomationRoute: typeof AutomationRoute
   CampaignsRoute: typeof CampaignsRoute
   CapacidadesRoute: typeof CapacidadesRoute
+  CerebroProjetoRoute: typeof CerebroProjetoRoute
   CommerceRoute: typeof CommerceRoute
   ConexoesRoute: typeof ConexoesRoute
   ConversaIaRoute: typeof ConversaIaRoute
@@ -1548,6 +1561,13 @@ declare module '@tanstack/react-router' {
       path: '/capacidades'
       fullPath: '/capacidades'
       preLoaderRoute: typeof CapacidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cerebro-projeto': {
+      id: '/cerebro-projeto'
+      path: '/cerebro-projeto'
+      fullPath: '/cerebro-projeto'
+      preLoaderRoute: typeof CerebroProjetoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/commerce': {
@@ -2254,6 +2274,7 @@ const rootRouteChildren: RootRouteChildren = {
   AutomationRoute: AutomationRoute,
   CampaignsRoute: CampaignsRoute,
   CapacidadesRoute: CapacidadesRoute,
+  CerebroProjetoRoute: CerebroProjetoRoute,
   CommerceRoute: CommerceRoute,
   ConexoesRoute: ConexoesRoute,
   ConversaIaRoute: ConversaIaRoute,
