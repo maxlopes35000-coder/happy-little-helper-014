@@ -75,12 +75,45 @@ export type TestResult = {
   rate?: { limit?: number | undefined; remaining?: number | undefined };
 };
 
+async function diagnoseRepoAccess(token: string, wanted: string): Promise<{ message: string; fixedRepository?: string }> {
+  const [user, repos] = await Promise.all([
+    github(token, "user"),
+    github(token, "user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member"),
+  ]);
+  const login = user.status === 200 ? (user.body as { login?: string }).login ?? null : null;
+  const list = repos.status === 200 && Array.isArray(repos.body) ? (repos.body as { full_name: string; name: string }[]) : [];
+  const wantedName = wanted.split("/").pop()?.toLowerCase() ?? "";
+  const match = list.find((r) => r.full_name.toLowerCase() === wanted.toLowerCase()) ?? list.find((r) => r.name.toLowerCase() === wantedName);
+  if (match && match.full_name !== wanted) return { message: "", fixedRepository: match.full_name };
+  const who = login ? `Esta chave é da conta "${login}"` : "Esta chave";
+  if (list.length === 0) {
+    return { message: `${who} não enxerga nenhum repositório. No GitHub, edite a chave: em "Repository access" escolha "Only select repositories" e marque ${wanted.split("/").pop()}; em Permissions, Contents: Read-only.` };
+  }
+  const names = list.slice(0, 5).map((r) => r.full_name).join(", ");
+  const owner = wanted.split("/")[0];
+  const ownerHint = login && owner && login.toLowerCase() !== owner.toLowerCase() ? ` A chave precisa ser criada logada na conta "${owner}".` : "";
+  return { message: `${who} enxerga ${list.length} repositório(s) (${names}${list.length > 5 ? ", …" : ""}), mas não ${wanted}.${ownerHint} Edite a chave no GitHub e marque esse repositório.` };
+}
+
 export async function testConnection(projectId: string, userId: string): Promise<TestResult> {
   const loaded = await loadConnection(projectId);
   if (!loaded) return { ok: false, message: "Nenhuma chave do GitHub guardada para este projeto." };
   const { conn, token } = loaded;
   const repo = await github(token, `repos/${conn.repository}`);
   const now = new Date().toISOString();
+  if (repo.status === 404) {
+    // Diagnóstico: de qual conta é a chave e quais repositórios ela enxerga (nomes não são segredo).
+    const diag = await diagnoseRepoAccess(token, conn.repository);
+    if (diag.fixedRepository) {
+      await db.from("github_brain_connections").update({ repository: diag.fixedRepository, updated_at: now }).eq("project_id", projectId);
+      await logTool(projectId, userId, "conexao_corrigir_nome", `${conn.repository} -> ${diag.fixedRepository}`, "nome do repositório ajustado ao que a chave enxerga");
+      return testConnection(projectId, userId);
+    }
+    const message = diag.message;
+    await db.from("github_brain_connections").update({ status: "failed", last_test_at: now, last_test: { ok: false, message } as Json, updated_at: now }).eq("project_id", projectId);
+    await logTool(projectId, userId, "conexao_testar", conn.repository, message, false);
+    return { ok: false, message };
+  }
   if (repo.status !== 200) {
     const message = repo.status === 401 ? "O GitHub recusou a chave (inválida ou vencida)." : repo.status === 404 ? "O GitHub não mostrou este repositório para esta chave. Confira o nome e se o repositório foi escolhido na chave." : `O GitHub respondeu ${repo.status}.`;
     await db.from("github_brain_connections").update({ status: "failed", last_test_at: now, last_test: { ok: false, message } as Json, updated_at: now }).eq("project_id", projectId);
