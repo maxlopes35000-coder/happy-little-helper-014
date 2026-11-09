@@ -71,7 +71,7 @@ export async function saveToken(input: { projectId: string; userId: string; repo
 
 export type TestResult = {
   ok: boolean; message: string; repository?: string; private?: boolean; defaultBranch?: string;
-  permissions?: Record<string, boolean>; expiresAt?: string | null; writeProof?: { status: number; verdict: string };
+  permissions?: Record<string, boolean> | undefined; expiresAt?: string | null; writeProof?: { status: number; verdict: string };
   rate?: { limit?: number | undefined; remaining?: number | undefined };
 };
 
