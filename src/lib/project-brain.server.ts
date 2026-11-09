@@ -87,7 +87,7 @@ async function diagnoseRepoAccess(token: string, wanted: string): Promise<{ mess
   if (match && match.full_name !== wanted) return { message: "", fixedRepository: match.full_name };
   const who = login ? `Esta chave é da conta "${login}"` : "Esta chave";
   if (list.length === 0) {
-    return { message: `${who} não enxerga nenhum repositório. No GitHub, edite a chave: em "Repository access" escolha "Only select repositories" e marque ${wanted.split("/").pop()}; em Permissions, Contents: Read-only.` };
+    return { message: `${who}${login ? " e" : ""} não enxerga nenhum repositório. No GitHub, edite a chave: em "Repository access" escolha "Only select repositories" e marque ${wanted.split("/").pop()}; em Permissions, Contents: Read-only.` };
   }
   const names = list.slice(0, 5).map((r) => r.full_name).join(", ");
   const owner = wanted.split("/")[0];
