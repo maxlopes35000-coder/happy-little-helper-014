@@ -117,10 +117,10 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] Partes 5–16 — aguardam escolha de ordem pelo usuário
 
 ## A8 — Cérebro do Projeto: Ninja AI lendo o GitHub (pedido de 09/11/2026, prompt-119; repo maxlopes35000-coder/happy-little-helper-014, Nível 2, Groq + Cloudflare)
-- [ ] E0 auditoria só leitura
-- [ ] E1 conexão segura (chave guardada cifrada, testar leitura, prova de recusa no Nível 1, validade, revogar, registro de uso)
-- [ ] E2 redação, exclusões, indexação incremental (busca por texto, sem vetores)
-- [ ] E3 ferramentas, caixa "Plataforma (GitHub)", mascote; webhook = planejado
-- [ ] E4 CLAUDE.md/AGENTS.md + docs/cerebro/*
-- [ ] E5 testes + PROGRESS.md
+- [x] E0 auditoria só leitura
+- [x] E1 conexão segura (teste real aguarda a chave do Max) (chave guardada cifrada, testar leitura, prova de recusa no Nível 1, validade, revogar, registro de uso)
+- [x] E2 redação, exclusões, indexação incremental (busca por texto, sem vetores)
+- [x] E3 ferramentas (respostas reais aguardam chaves Groq/Cloudflare), caixa "Plataforma (GitHub)", mascote; webhook = planejado
+- [x] E4 CLAUDE.md/AGENTS.md + docs/cerebro/*
+- [x] E5 testes + PROGRESS.md
 - Planejado (não fazer): Nível 3 (Pull Request), provedor premium pago
