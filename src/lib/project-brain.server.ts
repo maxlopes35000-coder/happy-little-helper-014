@@ -210,7 +210,7 @@ export async function runIndex(projectId: string, userId: string | null): Promis
 export function privateProviders() {
   const list: Array<{ id: "groq" | "cloudflare"; label: string; make: () => ReturnType<ReturnType<typeof createOpenAI>["chat"]> }> = [];
   const groq = process.env.GROQ_API_KEY?.trim();
-  if (groq) list.push({ id: "groq", label: "Groq", make: () => createOpenAI({ baseURL: "https://api.groq.com/openai/v1", apiKey: groq, name: "groq" }).chat(process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile") });
+  if (groq) list.push({ id: "groq", label: "Groq", make: () => createOpenAI({ baseURL: "https://api.groq.com/openai/v1", apiKey: groq, name: "groq" }).chat(process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b") });
   const cfAccount = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const cfToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
   if (cfAccount && cfToken) list.push({ id: "cloudflare", label: "Cloudflare", make: () => createOpenAI({ baseURL: `https://api.cloudflare.com/client/v4/accounts/${cfAccount}/ai/v1`, apiKey: cfToken, name: "cloudflare" }).chat(process.env.CLOUDFLARE_AI_MODEL?.trim() || "@cf/meta/llama-3.3-70b-instruct-fp8-fast") });
