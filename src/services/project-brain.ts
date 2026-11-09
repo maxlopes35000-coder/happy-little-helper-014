@@ -197,6 +197,15 @@ export function interpretarProvaEscrita(status: number): "recusado" | "permitido
   return "indeterminado";
 }
 
+const STOPWORDS = new Set("a o e é de da do das dos em no na nos nas um uma uns umas para por com sem que qual quais onde como quando ou se meu minha isso esta este essa esse ele ela eles elas ao aos à às the and for with what where how is are está estão fica ficam tem ter foi ser sobre mais menos muito".split(" "));
+
+/** Pergunta em linguagem comum → busca por "qualquer palavra" (OU), sem palavras vazias. */
+export function consultaBusca(question: string): string {
+  const words = question.toLowerCase().normalize("NFC").match(/[\p{L}\p{N}_]{3,}/gu) ?? [];
+  const uniq = [...new Set(words.filter((w) => !STOPWORDS.has(w)))].slice(0, 12);
+  return uniq.join(" or ");
+}
+
 export type BriefingKind = "correcao" | "nova_funcao" | "auditoria";
 
 /** Prompt pronto para colar na Lovable, no formato das partes do Max, citando só caminhos reais. */
