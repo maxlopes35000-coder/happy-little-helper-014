@@ -5,7 +5,7 @@
 - **Nível escolhido:** 2 (ler + anotar issues, sempre com cartão de confirmação mostrando o texto exato). Nível 3 (propor código por Pull Request) fica **planejado**: a Lovable publica na branch principal e uma proteção de branch pode atrapalhar a sincronização — só decidir depois de testar numa cópia.
 - **Chave do GitHub:** fine-grained, só este repositório, 90 dias; guardada cifrada (AES-256-GCM) numa tabela sem acesso de usuário, não em segredo global, para permitir "Revogar" pela tela. Por quê: o pedido exige apagar pela plataforma e nunca mostrar a chave.
 - **Busca por texto do Postgres** (português + simples), sem vetores. Por quê: grátis, privada e suficiente para achar arquivos; vetores só se não bastar e depois de perguntar.
-- **Provedores privados:** Groq e Cloudflare (escolha do dono: os dois). Código do repositório nunca vai para GitHub Models nem para o gateway da Lovable. Sem eles: "indisponível agora".
+- **Provedores privados:** Groq e Cloudflare (escolha do dono: os dois). Código do repositório nunca vai para GitHub Models nem para o gateway da Lovable. Sem eles: "indisponível agora". Groq usa `openai/gpt-oss-120b` (o Llama 3.3 não está liberado na conta); Cloudflare usa Llama 3.3 70B.
 - **Indexação em partes** (35 arquivos por chamada; a tela continua sozinha; agendamento a cada 30 min). Por quê: limite de chamadas por execução no servidor.
 - **Prova do Nível 1 sem criar nada:** pedido de issue com corpo vazio — 403 = recusado, 422 = teria permissão.
 - **Webhook do GitHub:** planejado (precisa de segredo compartilhado; a leitura a cada 30 min já cobre).

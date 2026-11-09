@@ -12,7 +12,8 @@ Decisões do dono: repositório `maxlopes35000-coder/happy-little-helper-014`, N
   - Não testado com dados reais (sem chave do GitHub nem chaves Groq/Cloudflare).
 - 🟢 **Cérebro no repositório:** `CLAUDE.md` = `AGENTS.md` (guia no topo, regras técnicas preservadas), `docs/cerebro/` (00_LEIA_PRIMEIRO, ARQUITETURA, REGRAS, MODULOS, DECISOES, GLOSSARIO, COMO_TESTAR, COMO_TRABALHAR_COM_IA), `docs/briefings/`.
 - ⏸ Planejado: Nível 3 (Pull Request), webhook do GitHub (HMAC), provedor premium pago, vetores (pgvector).
-- Depende do Max: criar a chave do GitHub (Contents Read-only, Issues Read and write); chaves Groq e Cloudflare.
+- 🟢 Chaves Groq e Cloudflare guardadas e testadas: as duas responderam 200 (Groq com `openai/gpt-oss-120b`, o modelo liberado na conta; Cloudflare com Llama 3.3).
+- Depende do Max: criar a chave do GitHub (Contents Read-only, Issues Read and write).
 
 ## Rodada 2026-11-05 — NINJA PRODUCT FACTORY (prompt-62)
 
