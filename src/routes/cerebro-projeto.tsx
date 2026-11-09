@@ -34,6 +34,9 @@ export const Route = createFileRoute("/cerebro-projeto")({
   component: BrainPage,
 });
 
+const BTN = "inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500 disabled:opacity-50";
+const GHOST = "inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-slate-200 hover:border-white/30 disabled:opacity-40";
+const INPUT = "rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-[13px] text-white placeholder:text-slate-600 focus:border-red-400/50 focus:outline-none";
 const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Algo deu errado.");
 
@@ -195,10 +198,10 @@ function ConnectionPanel({ projectId, conn, onChange }: { projectId: string; con
           {exp.kind === "vence_logo" && <p className="flex items-center gap-1.5 text-[12px] text-amber-300"><AlertTriangle size={13} /> A chave vence em {exp.days} dias. Crie outra no GitHub e troque aqui.</p>}
           <p className="text-[12px] text-slate-500">O que ela NÃO pode fazer: mexer no código, em workflows, em configurações, em Actions ou em segredos do repositório.</p>
           <div className="flex flex-wrap gap-2">
-            <button className="btn-ninja" onClick={() => testM.mutate()} disabled={testM.isPending}>{testM.isPending ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />} Testar conexão</button>
-            <button className="btn-ninja-ghost" onClick={() => levelM.mutate(conn.level === 1 ? 2 : 1)} disabled={levelM.isPending}>Mudar para Nível {conn.level === 1 ? 2 : 1}</button>
-            <button className="btn-ninja-ghost" onClick={() => setEditing(true)}><KeyRound size={13} /> Trocar chave</button>
-            <button className="btn-ninja-ghost text-red-300" onClick={() => setRevokeOpen(true)}><Trash2 size={13} /> Revogar</button>
+            <button className={BTN} onClick={() => testM.mutate()} disabled={testM.isPending}>{testM.isPending ? <Loader2 size={13} className="animate-spin" /> : <ShieldCheck size={13} />} Testar conexão</button>
+            <button className={GHOST} onClick={() => levelM.mutate(conn.level === 1 ? 2 : 1)} disabled={levelM.isPending}>Mudar para Nível {conn.level === 1 ? 2 : 1}</button>
+            <button className={GHOST} onClick={() => setEditing(true)}><KeyRound size={13} /> Trocar chave</button>
+            <button className={`${GHOST} text-red-300`} onClick={() => setRevokeOpen(true)}><Trash2 size={13} /> Revogar</button>
           </div>
         </div>
       ) : (
@@ -214,17 +217,17 @@ function ConnectionPanel({ projectId, conn, onChange }: { projectId: string; con
             <li>Copie a chave (começa com <code>github_pat_</code>) e cole abaixo.</li>
           </ol>
           <label className="block"><span className="text-[12px] text-slate-400">Repositório</span>
-            <input className="input-ninja mt-1 w-full" value={repo} onChange={(e) => setRepo(e.target.value)} required pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" /></label>
+            <input className={`${INPUT} mt-1 w-full`} value={repo} onChange={(e) => setRepo(e.target.value)} required pattern="[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+" /></label>
           <fieldset className="flex flex-wrap gap-3 text-[12px] text-slate-300">
             <legend className="mb-1 text-slate-400">Nível</legend>
             <label className="flex items-center gap-1.5"><input type="radio" checked={level === 1} onChange={() => setLevel(1)} /> 1 · Só ler</label>
             <label className="flex items-center gap-1.5"><input type="radio" checked={level === 2} onChange={() => setLevel(2)} /> 2 · Ler e anotar tarefas (issues)</label>
           </fieldset>
           <label className="block"><span className="text-[12px] text-slate-400">Chave do GitHub</span>
-            <input className="input-ninja mt-1 w-full" type="password" autoComplete="off" spellCheck={false} value={token} onChange={(e) => setToken(e.target.value)} placeholder="github_pat_…" required /></label>
+            <input className={`${INPUT} mt-1 w-full`} type="password" autoComplete="off" spellCheck={false} value={token} onChange={(e) => setToken(e.target.value)} placeholder="github_pat_…" required /></label>
           <div className="flex gap-2">
-            <button className="btn-ninja" type="submit" disabled={saveM.isPending || token.trim().length < 20}>{saveM.isPending ? <Loader2 size={13} className="animate-spin" /> : <Lock size={13} />} Guardar e testar</button>
-            {conn && conn.status !== "revoked" && <button type="button" className="btn-ninja-ghost" onClick={() => setEditing(false)}>Cancelar</button>}
+            <button className={BTN} type="submit" disabled={saveM.isPending || token.trim().length < 20}>{saveM.isPending ? <Loader2 size={13} className="animate-spin" /> : <Lock size={13} />} Guardar e testar</button>
+            {conn && conn.status !== "revoked" && <button type="button" className={GHOST} onClick={() => setEditing(false)}>Cancelar</button>}
           </div>
         </form>
       )}
@@ -293,8 +296,8 @@ function IndexPanel({ projectId, index, enabled, onChange }: { projectId: string
           {index?.error && <p className="text-[12px] text-red-300">{index.error}</p>}
           {progress && running && <p className="text-[12px] text-slate-400">{progress}</p>}
           <div className="flex flex-wrap gap-2">
-            <button className="btn-ninja" onClick={run} disabled={running}>{running ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} {running ? "Lendo o código…" : "Reindexar"}</button>
-            <button className="btn-ninja-ghost" onClick={() => setShowIgnored((v) => !v)}>Ver ignorados ({ignored.length})</button>
+            <button className={BTN} onClick={run} disabled={running}>{running ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} {running ? "Lendo o código…" : "Reindexar"}</button>
+            <button className={GHOST} onClick={() => setShowIgnored((v) => !v)}>Ver ignorados ({ignored.length})</button>
           </div>
           <Help>A Ninja guarda pedaços do código (já sem nada que pareça chave) e procura neles por palavras, de graça e sem mandar nada para fora. A cada leitura ela só baixa os arquivos que mudaram. Também lê sozinha a cada 30 minutos.</Help>
           {showIgnored && (
@@ -326,8 +329,8 @@ function AskPanel({ projectId, focus }: { projectId: string; focus: boolean }) {
     <Panel title="Plataforma (GitHub) — pergunte sobre o código" icon={<Search size={16} className="text-red-300" />} id="perguntar">
       <p className="mb-2 text-[12px] text-slate-400"><ShieldCheck size={12} className="mr-1 inline" />Modo privado: o código só vai para provedores que não treinam com seus dados (Groq ou Cloudflare). Sem eles, a resposta é “indisponível agora”.</p>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (q.trim().length >= 2) m.mutate(q.trim()); }}>
-        <input ref={input} className="input-ninja flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: onde fica a tela de afiliados?" maxLength={1000} />
-        <button className="btn-ninja" disabled={m.isPending || q.trim().length < 2}>{m.isPending ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />} Perguntar</button>
+        <input ref={input} className={`${INPUT} flex-1`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: onde fica a tela de afiliados?" maxLength={1000} />
+        <button className={BTN} disabled={m.isPending || q.trim().length < 2}>{m.isPending ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />} Perguntar</button>
       </form>
       <div className="mt-2 flex flex-wrap gap-1.5">{quick.map((x) => <button key={x} className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-slate-300 hover:border-white/25" onClick={() => { setQ(x); m.mutate(x); }}>{x}</button>)}</div>
       {m.data && (
@@ -397,19 +400,19 @@ function BriefingPanel({ projectId, level, focus }: { projectId: string; level: 
   return (
     <Panel title="Escrever meu próximo prompt para a Lovable" icon={<Copy size={16} className="text-red-300" />} id="briefing">
       <form className="grid gap-2 sm:grid-cols-[160px_1fr_auto]" onSubmit={(e) => { e.preventDefault(); genM.mutate(); }}>
-        <select className="input-ninja" value={kind} onChange={(e) => setKind(e.target.value as BriefingKind)} aria-label="Tipo de briefing">
+        <select className={INPUT} value={kind} onChange={(e) => setKind(e.target.value as BriefingKind)} aria-label="Tipo de briefing">
           <option value="correcao">Correção</option><option value="nova_funcao">Nova função</option><option value="auditoria">Auditoria</option>
         </select>
-        <input className="input-ninja" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Objetivo em palavras simples. Ex.: o botão de afiliados não salva" minLength={5} maxLength={800} required />
-        <button className="btn-ninja" disabled={genM.isPending || goal.trim().length < 5}>{genM.isPending ? <Loader2 size={13} className="animate-spin" /> : <Brain size={13} />} Gerar</button>
+        <input className={INPUT} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Objetivo em palavras simples. Ex.: o botão de afiliados não salva" minLength={5} maxLength={800} required />
+        <button className={BTN} disabled={genM.isPending || goal.trim().length < 5}>{genM.isPending ? <Loader2 size={13} className="animate-spin" /> : <Brain size={13} />} Gerar</button>
       </form>
       {text && (
         <div className="mt-3 space-y-2">
-          <textarea ref={area} className="input-ninja h-64 w-full font-mono text-[12px]" value={text} onChange={(e) => setText(e.target.value)} aria-label="Prompt gerado" />
+          <textarea ref={area} className={`${INPUT} h-64 w-full font-mono text-[12px]`} value={text} onChange={(e) => setText(e.target.value)} aria-label="Prompt gerado" />
           <div className="flex flex-wrap gap-2">
-            <button className="btn-ninja" onClick={() => { void navigator.clipboard.writeText(text); toast.success("Prompt copiado. Cole no chat da Lovable."); }}><Copy size={13} /> Copiar</button>
+            <button className={BTN} onClick={() => { void navigator.clipboard.writeText(text); toast.success("Prompt copiado. Cole no chat da Lovable."); }}><Copy size={13} /> Copiar</button>
             {level === 2
-              ? <button className="btn-ninja-ghost" onClick={() => setConfirmOpen(true)} disabled={issueM.isPending}>{issueM.isPending ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />} Salvar como issue no GitHub</button>
+              ? <button className={GHOST} onClick={() => setConfirmOpen(true)} disabled={issueM.isPending}>{issueM.isPending ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle2 size={13} />} Salvar como issue no GitHub</button>
               : <span className="text-[11px] text-slate-500">Salvar como issue exige o Nível 2.</span>}
           </div>
         </div>
