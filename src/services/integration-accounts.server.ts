@@ -156,7 +156,7 @@ function encryptionKey(): Buffer {
   throw new Error("integration_encryption_key_must_be_32_bytes");
 }
 
-function encryptSecret(value: string): string {
+export function encryptSecret(value: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
   const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
@@ -164,7 +164,7 @@ function encryptSecret(value: string): string {
   return `v1.${iv.toString("base64url")}.${tag.toString("base64url")}.${ciphertext.toString("base64url")}`;
 }
 
-function decryptSecret(value: string): string {
+export function decryptSecret(value: string): string {
   const [version, ivRaw, tagRaw, ciphertextRaw] = value.split(".");
   if (version !== "v1" || !ivRaw || !tagRaw || !ciphertextRaw) throw new Error("invalid_encrypted_secret");
   const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(ivRaw, "base64url"));

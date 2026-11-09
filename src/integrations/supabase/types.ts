@@ -818,6 +818,130 @@ export type Database = {
           },
         ]
       }
+      cerebro_indice: {
+        Row: {
+          chunks: number
+          error: string | null
+          files_indexed: number
+          files_pending: number
+          files_total: number
+          ignored: Json
+          indexed_at: string | null
+          last_commit_sha: string | null
+          last_run_deleted: number
+          last_run_files: number
+          organization_id: string | null
+          project_id: string
+          started_at: string | null
+          status: string
+          suspicious: Json
+          tree_etag: string | null
+          updated_at: string
+          workspace_id: string | null
+        }
+        Insert: {
+          chunks?: number
+          error?: string | null
+          files_indexed?: number
+          files_pending?: number
+          files_total?: number
+          ignored?: Json
+          indexed_at?: string | null
+          last_commit_sha?: string | null
+          last_run_deleted?: number
+          last_run_files?: number
+          organization_id?: string | null
+          project_id: string
+          started_at?: string | null
+          status?: string
+          suspicious?: Json
+          tree_etag?: string | null
+          updated_at?: string
+          workspace_id?: string | null
+        }
+        Update: {
+          chunks?: number
+          error?: string | null
+          files_indexed?: number
+          files_pending?: number
+          files_total?: number
+          ignored?: Json
+          indexed_at?: string | null
+          last_commit_sha?: string | null
+          last_run_deleted?: number
+          last_run_files?: number
+          organization_id?: string | null
+          project_id?: string
+          started_at?: string | null
+          status?: string
+          suspicious?: Json
+          tree_etag?: string | null
+          updated_at?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cerebro_indice_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cerebro_trechos: {
+        Row: {
+          chunk_no: number
+          content: string
+          file_sha: string
+          id: string
+          line_end: number
+          line_start: number
+          organization_id: string | null
+          path: string
+          project_id: string
+          tsv: unknown
+          updated_at: string
+          workspace_id: string | null
+        }
+        Insert: {
+          chunk_no: number
+          content: string
+          file_sha: string
+          id?: string
+          line_end: number
+          line_start: number
+          organization_id?: string | null
+          path: string
+          project_id: string
+          tsv?: unknown
+          updated_at?: string
+          workspace_id?: string | null
+        }
+        Update: {
+          chunk_no?: number
+          content?: string
+          file_sha?: string
+          id?: string
+          line_end?: number
+          line_start?: number
+          organization_id?: string | null
+          path?: string
+          project_id?: string
+          tsv?: unknown
+          updated_at?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cerebro_trechos_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       checkout_offer_steps: {
         Row: {
           created_at: string
@@ -2054,6 +2178,144 @@ export type Database = {
           },
           {
             foreignKeyName: "geo_demand_index_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      github_brain_connections: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          default_branch: string | null
+          expires_at: string | null
+          last_test: Json
+          last_test_at: string | null
+          level: number
+          organization_id: string | null
+          project_id: string
+          rate_limit: number | null
+          rate_remaining: number | null
+          rate_reset_at: string | null
+          repository: string
+          status: string
+          updated_at: string
+          workspace_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          default_branch?: string | null
+          expires_at?: string | null
+          last_test?: Json
+          last_test_at?: string | null
+          level?: number
+          organization_id?: string | null
+          project_id: string
+          rate_limit?: number | null
+          rate_remaining?: number | null
+          rate_reset_at?: string | null
+          repository: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          default_branch?: string | null
+          expires_at?: string | null
+          last_test?: Json
+          last_test_at?: string | null
+          level?: number
+          organization_id?: string | null
+          project_id?: string
+          rate_limit?: number | null
+          rate_remaining?: number | null
+          rate_reset_at?: string | null
+          repository?: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "github_brain_connections_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      github_brain_secrets: {
+        Row: {
+          project_id: string
+          token_ciphertext: string
+          updated_at: string
+        }
+        Insert: {
+          project_id: string
+          token_ciphertext: string
+          updated_at?: string
+        }
+        Update: {
+          project_id?: string
+          token_ciphertext?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "github_brain_secrets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "github_brain_connections"
+            referencedColumns: ["project_id"]
+          },
+        ]
+      }
+      ia_ferramentas_log: {
+        Row: {
+          created_at: string
+          id: string
+          input_summary: string
+          ok: boolean
+          organization_id: string | null
+          project_id: string
+          result: string
+          tool: string
+          user_id: string | null
+          workspace_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          input_summary?: string
+          ok?: boolean
+          organization_id?: string | null
+          project_id: string
+          result?: string
+          tool: string
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          input_summary?: string
+          ok?: boolean
+          organization_id?: string | null
+          project_id?: string
+          result?: string
+          tool?: string
+          user_id?: string | null
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_ferramentas_log_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
@@ -6190,6 +6452,16 @@ export type Database = {
       }
       can_access_project: { Args: { _project: string }; Returns: boolean }
       can_write_project: { Args: { _project: string }; Returns: boolean }
+      cerebro_buscar: {
+        Args: { _limit?: number; _project: string; _q: string }
+        Returns: {
+          content: string
+          line_end: number
+          line_start: number
+          path: string
+          rank: number
+        }[]
+      }
       commerce_adjust_stock: {
         Args: { _delta: number; _reason: string; _sku: string }
         Returns: number

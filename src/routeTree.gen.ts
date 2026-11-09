@@ -22,6 +22,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
+import { Route as CerebroProjetoRouteImport } from './routes/cerebro-projeto'
 import { Route as CommerceRouteImport } from './routes/commerce'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
 import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
@@ -114,6 +115,7 @@ import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/i
 import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
 import { Route as ApiPublicCronGlobalIntelligenceRouteImport } from './routes/api/public/cron/global-intelligence'
 import { Route as ApiPublicCronOrganicPublicationRouteImport } from './routes/api/public/cron/organic-publication'
+import { Route as ApiPublicCronProjectBrainRouteImport } from './routes/api/public/cron/project-brain'
 import { Route as ApiPublicCronRadarCollectRouteImport } from './routes/api/public/cron/radar-collect'
 import { Route as ApiPublicCronSearchConsoleRouteImport } from './routes/api/public/cron/search-console'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
@@ -181,6 +183,11 @@ const CampaignsRoute = CampaignsRouteImport.update({
 const CapacidadesRoute = CapacidadesRouteImport.update({
   id: '/capacidades',
   path: '/capacidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CerebroProjetoRoute = CerebroProjetoRouteImport.update({
+  id: '/cerebro-projeto',
+  path: '/cerebro-projeto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommerceRoute = CommerceRouteImport.update({
@@ -658,6 +665,12 @@ const ApiPublicCronOrganicPublicationRoute =
     path: '/api/public/cron/organic-publication',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronProjectBrainRoute =
+  ApiPublicCronProjectBrainRouteImport.update({
+    id: '/api/public/cron/project-brain',
+    path: '/api/public/cron/project-brain',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCronRadarCollectRoute =
   ApiPublicCronRadarCollectRouteImport.update({
     id: '/api/public/cron/radar-collect',
@@ -695,6 +708,7 @@ export interface FileRoutesByFullPath {
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
+  '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
@@ -787,6 +801,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
+  '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -805,6 +820,7 @@ export interface FileRoutesByTo {
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
+  '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
@@ -897,6 +913,7 @@ export interface FileRoutesByTo {
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
+  '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -917,6 +934,7 @@ export interface FileRoutesById {
   '/automation': typeof AutomationRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
+  '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
@@ -1009,6 +1027,7 @@ export interface FileRoutesById {
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
+  '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
@@ -1029,6 +1048,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/campaigns'
     | '/capacidades'
+    | '/cerebro-projeto'
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
@@ -1121,6 +1141,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
     | '/api/public/cron/organic-publication'
+    | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
@@ -1139,6 +1160,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/campaigns'
     | '/capacidades'
+    | '/cerebro-projeto'
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
@@ -1231,6 +1253,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
     | '/api/public/cron/organic-publication'
+    | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
@@ -1250,6 +1273,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/campaigns'
     | '/capacidades'
+    | '/cerebro-projeto'
     | '/commerce'
     | '/conexoes'
     | '/conversa-ia'
@@ -1342,6 +1366,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
     | '/api/public/cron/organic-publication'
+    | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
     | '/api/public/webhooks/stripe'
@@ -1362,6 +1387,7 @@ export interface RootRouteChildren {
   AutomationRoute: typeof AutomationRoute
   CampaignsRoute: typeof CampaignsRoute
   CapacidadesRoute: typeof CapacidadesRoute
+  CerebroProjetoRoute: typeof CerebroProjetoRoute
   CommerceRoute: typeof CommerceRoute
   ConexoesRoute: typeof ConexoesRoute
   ConversaIaRoute: typeof ConversaIaRoute
@@ -1451,6 +1477,7 @@ export interface RootRouteChildren {
   ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
   ApiPublicCronGlobalIntelligenceRoute: typeof ApiPublicCronGlobalIntelligenceRoute
   ApiPublicCronOrganicPublicationRoute: typeof ApiPublicCronOrganicPublicationRoute
+  ApiPublicCronProjectBrainRoute: typeof ApiPublicCronProjectBrainRoute
   ApiPublicCronRadarCollectRoute: typeof ApiPublicCronRadarCollectRoute
   ApiPublicCronSearchConsoleRoute: typeof ApiPublicCronSearchConsoleRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
@@ -1548,6 +1575,13 @@ declare module '@tanstack/react-router' {
       path: '/capacidades'
       fullPath: '/capacidades'
       preLoaderRoute: typeof CapacidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cerebro-projeto': {
+      id: '/cerebro-projeto'
+      path: '/cerebro-projeto'
+      fullPath: '/cerebro-projeto'
+      preLoaderRoute: typeof CerebroProjetoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/commerce': {
@@ -2194,6 +2228,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronOrganicPublicationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/project-brain': {
+      id: '/api/public/cron/project-brain'
+      path: '/api/public/cron/project-brain'
+      fullPath: '/api/public/cron/project-brain'
+      preLoaderRoute: typeof ApiPublicCronProjectBrainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/radar-collect': {
       id: '/api/public/cron/radar-collect'
       path: '/api/public/cron/radar-collect'
@@ -2254,6 +2295,7 @@ const rootRouteChildren: RootRouteChildren = {
   AutomationRoute: AutomationRoute,
   CampaignsRoute: CampaignsRoute,
   CapacidadesRoute: CapacidadesRoute,
+  CerebroProjetoRoute: CerebroProjetoRoute,
   CommerceRoute: CommerceRoute,
   ConexoesRoute: ConexoesRoute,
   ConversaIaRoute: ConversaIaRoute,
@@ -2344,6 +2386,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
   ApiPublicCronGlobalIntelligenceRoute: ApiPublicCronGlobalIntelligenceRoute,
   ApiPublicCronOrganicPublicationRoute: ApiPublicCronOrganicPublicationRoute,
+  ApiPublicCronProjectBrainRoute: ApiPublicCronProjectBrainRoute,
   ApiPublicCronRadarCollectRoute: ApiPublicCronRadarCollectRoute,
   ApiPublicCronSearchConsoleRoute: ApiPublicCronSearchConsoleRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,

@@ -8,6 +8,7 @@ type Props = {
   onPerguntar?: (texto: string, ctx: { rota: string }) => Promise<string>; // liga na Edge Function ia_responder (modo rápido)
   onAbrirConversa?: () => void;                   // navega para /conversa-ia
   falar?: (texto: string) => void;                // voz premium opcional (Edge Function ia_voz); padrão: voz do navegador
+  extras?: string[]; // perguntas rápidas extras (ex.: Cérebro do Projeto)
   forcar?: string; forcarEntrada?: string;        // só para teste visual
 };
 const LS = {
@@ -16,7 +17,7 @@ const LS = {
 };
 const W = 92, H = 108, M = 10;
 
-export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar, forcar, forcarEntrada }: Props) {
+export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConversa, falar, forcar, forcarEntrada }: Props) {
   const u = useId().replace(/:/g, '');
   const motor = useMemo(() => criarMotor(COMPORTAMENTOS, sementeDaAba()), []);
   const reduzido = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,6 +93,7 @@ export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar
   useEffect(() => {
     const h = (e: Event) => { const d = (e as CustomEvent).detail || {}; const m: Record<string, [string, number]> = {
       venda: ['celebrar', 2600], meta: ['celebrar', 2600], alerta: ['alerta', 2400], erro: ['erro', 2600], coleta_ok: ['positivo', 1800], pensando: ['pensar', 0] };
+      if (d.tipo === 'pensando_fim') { setEv(null); if (d.texto) mostrar(String(d.texto)); return; }
       const x = m[d.tipo]; if (!x) return; if (Date.now() < cfg.current.silencioAte) return;
       if (x[0] === 'positivo') { setS({ id: 'positivo', dur: 1800, vel: 1, espelho: false }); setTimeout(() => setS(null), 1800); }
       else { setEv(x[0]); if (x[1]) setTimeout(() => setEv(null), x[1]); }
@@ -142,7 +144,7 @@ export default function MascoteNinja({ rota, onPerguntar, onAbrirConversa, falar
   const estado = forcar ? forcar : arrastando ? 'carregado' : ev || (s?.id ?? 'idle');
   const olhos = ['dormir', 'meditar', 'bocejar', 'alongar'].includes(estado) ? (estado === 'dormir' || estado === 'bocejar' ? 'sono' : 'fechado')
     : ['celebrar', 'acenar', 'positivo', 'dancar', 'cha', 'pular', 'mortal', 'falar'].includes(estado) ? 'feliz' : 'normal';
-  const sugestoes = rota.includes('radar') ? ['O que está em alta hoje?', 'Como leio o globo?'] : rota.includes('ad-library') ? ['Como escolher um anúncio para modelar?'] : ['O que posso fazer nesta tela?', 'Qual o próximo passo?'];
+  const sugestoes = [...(extras ?? []), ...(rota.includes('radar') ? ['O que está em alta hoje?', 'Como leio o globo?'] : rota.includes('ad-library') ? ['Como escolher um anúncio para modelar?'] : ['O que posso fazer nesta tela?', 'Qual o próximo passo?'])].slice(0, 6);
   const estilo = { transform: `translate3d(${pos.x}px,${pos.y}px,0)`, ['--d' as any]: `${s?.dur ?? 3000}ms`, ['--v' as any]: s?.vel ?? 1, ['--lx' as any]: 0, ['--ly' as any]: 0 } as React.CSSProperties;
   const cima = pos.y > 360, abre = lado === 'd' ? 'e' : 'd';
 

@@ -4,6 +4,11 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import MascoteNinja from "./MascoteNinja";
 import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
+import { useServerFn } from "@tanstack/react-start";
+import { askProjectBrain, getBrainOverview } from "@/lib/project-brain.functions";
+
+/** Perguntas rápidas do Cérebro do Projeto (A8): respondidas com o repositório do GitHub, nunca inventadas. */
+const REPO_PERGUNTAS = ["O que mudou hoje?", "O que está quebrado?", "Escreva meu próximo prompt para a Lovable", "Onde fica isso?"] as const;
 
 const SEM_CREDITO = "Os créditos de IA do espaço de trabalho acabaram. Adicione créditos para eu voltar a responder.";
 const NAO_CONECTADA = "A Ninja AI ainda não está conectada. Veja Ninja AI > Sala de controle.";
@@ -15,7 +20,39 @@ export function MascoteNinjaMount() {
   const { data: project } = useCurrentProject();
   const projectId = project?.projectId ?? null;
 
+  const overview = useServerFn(getBrainOverview);
+  const ask = useServerFn(askProjectBrain);
+
+  const perguntarRepo = useCallback(async (texto: string, rota: string): Promise<string> => {
+    if (!projectId) return "Crie ou escolha um projeto para conversarmos.";
+    try {
+      if (texto === "Escreva meu próximo prompt para a Lovable") {
+        void navigate({ to: "/cerebro-projeto", search: { aba: "briefing" } });
+        return "Abri o Cérebro do Projeto na parte de briefing: escreva o objetivo e eu monto o prompt citando arquivos reais.";
+      }
+      if (texto === "Onde fica isso?") {
+        const r = await ask({ data: { projectId, question: `Onde fica no código a tela ${rota}? rota ${rota.replace(/^\//, "")}` } });
+        const refs = r.citations.slice(0, 3).map((c) => `${c.path}:${c.lineStart}-${c.lineEnd}`).join(", ");
+        return r.unavailable ? `${r.answer}${refs ? ` Arquivos encontrados: ${refs}.` : ""}` : r.answer;
+      }
+      const o = await overview({ data: { projectId } });
+      if (!o.connected) return "O GitHub ainda não está conectado. Abra Ninja AI > Cérebro do Projeto para conectar.";
+      if (texto === "O que mudou hoje?") {
+        if (!o.commitsOk) return "Não consegui ler as mudanças no GitHub agora.";
+        if (!o.recent.length) return "Nenhuma mudança publicada no repositório nas últimas 24 horas.";
+        return `${o.recent.length} mudança(s) nas últimas 24h: ` + o.recent.slice(0, 5).map((c) => `${c.message} (${c.sha})`).join("; ") + ".";
+      }
+      const ruins = o.map.filter((m) => m.status === "quebrado" || m.status === "parcial");
+      if (!o.mapOk) return "Não consegui ler o PROGRESS.md no repositório.";
+      if (!ruins.length) return "O PROGRESS.md não marca nada como quebrado ou parcial.";
+      return `Pelo PROGRESS.md: ` + ruins.slice(0, 5).map((m) => `${m.titulo} (${m.status === "quebrado" ? "quebrado" : "parcial"})`).join("; ") + ". Isso é o que está escrito, não um teste novo.";
+    } catch (e) {
+      return e instanceof Error ? e.message : "Não consegui consultar o repositório agora.";
+    }
+  }, [projectId, navigate, overview, ask]);
+
   const perguntar = useCallback(async (texto: string, ctx: { rota: string }) => {
+    if ((REPO_PERGUNTAS as readonly string[]).includes(texto)) return perguntarRepo(texto, ctx.rota);
     if (!projectId) return "Crie ou escolha um projeto para conversarmos.";
     const token = await getFreshAccessToken();
     const res = await fetch("/api/ninja-ai/chat", {
@@ -45,11 +82,11 @@ export function MascoteNinjaMount() {
       }
     }
     return out.trim() || erro || "Não consegui responder agora. Tente de novo em instantes.";
-  }, [projectId]);
+  }, [projectId, perguntarRepo]);
 
   // Portal no <body>: dentro do shell, efeitos com transform/filter viram o "chão" do position:fixed e o mascote caía para fora da tela.
   const [alvo, setAlvo] = useState<HTMLElement | null>(null);
   useEffect(() => { setAlvo(document.body); }, []);
   if (!alvo) return null;
-  return createPortal(<MascoteNinja rota={location.pathname} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} />, alvo);
+  return createPortal(<MascoteNinja rota={location.pathname} extras={[...REPO_PERGUNTAS]} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} />, alvo);
 }
