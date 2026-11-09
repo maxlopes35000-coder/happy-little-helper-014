@@ -72,7 +72,7 @@ export async function saveToken(input: { projectId: string; userId: string; repo
 export type TestResult = {
   ok: boolean; message: string; repository?: string; private?: boolean; defaultBranch?: string;
   permissions?: Record<string, boolean>; expiresAt?: string | null; writeProof?: { status: number; verdict: string };
-  rate?: { limit?: number; remaining?: number };
+  rate?: { limit?: number | undefined; remaining?: number | undefined };
 };
 
 export async function testConnection(projectId: string, userId: string): Promise<TestResult> {
@@ -137,7 +137,7 @@ export async function runIndex(projectId: string, userId: string | null): Promis
   };
   try {
     const branch = conn.default_branch || "main";
-    const head = await github(token, `repos/${conn.repository}/commits/${encodeURIComponent(branch)}`, { headers: { Accept: "application/vnd.github.sha" }, etag: idx?.files_pending ? null : idx?.tree_etag });
+    const head = await github(token, `repos/${conn.repository}/commits/${encodeURIComponent(branch)}`, { headers: { Accept: "application/vnd.github.sha" }, etag: idx?.files_pending ? null : (idx?.tree_etag ?? null) });
     if (head.status === 304 && idx?.last_commit_sha) {
       await db.from("cerebro_indice").update({ status: "ok", indexed_at: new Date().toISOString(), last_run_files: 0, last_run_deleted: 0, updated_at: new Date().toISOString() }).eq("project_id", projectId);
       await logTool(projectId, userId, "github_indexar", conn.repository, "sem mudanças (304, não gasta cota)");

@@ -132,7 +132,7 @@ export const getBrainOverview = createServerFn({ method: "POST" })
     ]);
     type C = { sha: string; commit: { message: string; author?: { date?: string } } };
     const list = commits.status === 200 ? (commits.body as C[]) : [];
-    const recent = list.map((c) => ({ sha: c.sha.slice(0, 7), message: redigir(c.commit.message.split("\n")[0]).text.slice(0, 160), date: c.commit.author?.date ?? null }));
+    const recent = list.map((c) => ({ sha: c.sha.slice(0, 7), message: redigir(c.commit.message.split("\n")[0] ?? "").text.slice(0, 160), date: c.commit.author?.date ?? null }));
     const lastProgress = progressCommit.status === 200 ? (progressCommit.body as C[])[0] : undefined;
     const latest = await github(token, `repos/${conn.repository}/commits?per_page=1`);
     const latestCommit = latest.status === 200 ? (latest.body as C[])[0] : undefined;
@@ -159,7 +159,7 @@ export const generateBriefing = createServerFn({ method: "POST" })
     const { data: idx } = await context.supabase.from("cerebro_indice").select("last_commit_sha").eq("project_id", data.projectId).maybeSingle();
     const { logTool } = await import("./project-brain.server");
     await logTool(data.projectId, context.userId, "gerar_briefing", `${data.kind}: ${data.objetivo}`, `${arquivos.length} arquivos citados`);
-    return { text: montarBriefing({ kind: data.kind, objetivo: redigir(data.objetivo).text, arquivos, commit: idx?.last_commit_sha }) };
+    return { text: montarBriefing({ kind: data.kind, objetivo: redigir(data.objetivo).text, arquivos, commit: idx?.last_commit_sha ?? null }) };
   });
 
 /** Nível 2 apenas. O texto exato foi mostrado no cartão de confirmação e volta aqui com confirmed=true. */

@@ -249,11 +249,11 @@ export function mapaDoProgresso(progress: string, limit = 60): ModuleRow[] {
     const line = raw.trim();
     const m = /^- (?:[^\w\s]*\s*)?(🟢|🟡|🔴|⏸|🔴→🟢)\s*\*\*([^*]+)\*\*:?\s*(.*)$/u.exec(line);
     if (!m) continue;
-    const mark = m[1];
+    const mark = m[1] ?? "";
     const status: ModuleStatus = mark === "🟢" || mark === "🔴→🟢" ? "pronto" : mark === "🟡" ? "parcial" : mark === "🔴" ? "quebrado" : "planejado";
-    const evid = m[3].trim();
+    const evid = (m[3] ?? "").trim();
     const hasEvidence = /evid[eê]ncia|teste|testad|\d+\/\d+|playwright|navegador/i.test(evid);
-    rows.push({ titulo: m[2].trim().replace(/[:.]$/, ""), status: status === "pronto" && !hasEvidence ? "sem_teste" : status, evidencia: evid.slice(0, 280) || "sem descrição" });
+    rows.push({ titulo: (m[2] ?? "").trim().replace(/[:.]$/, ""), status: status === "pronto" && !hasEvidence ? "sem_teste" : status, evidencia: evid.slice(0, 280) || "sem descrição" });
     if (rows.length >= limit) break;
   }
   return rows;
