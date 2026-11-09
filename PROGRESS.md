@@ -2088,3 +2088,5 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - FEITO e conferido (captura logada): `src/components/radar/GlobeTerraReal.tsx` (conteúdo da A3b; só tipos ajustados) ligado ao Radar por `RadarGlobeTerra.tsx` com os mesmos dados/cache; seletor Terra/Noite/Prata; sol pelo horário real; clique em país abre o painel existente. Sem erros no console.
 - Reserva: `RadarGlobe3D` continua e aparece se o globo novo falhar ou sem WebGL. Remover só após o aceite completo.
 - PLANEJADO: arcos de venda (falta país-base), opção do globo em Configurações, aceite completo da seção 8 com capturas (arrastar, zoom, celular, queda de qualidade).
+
+- 2026-11-09 — Cérebro do Projeto: teste da chave GitHub agora diz de qual conta é a chave e quais repositórios ela enxerga; ajusta sozinho o nome se só a grafia/dono divergir. Testado com a chave real guardada: conta certa (maxlopes35000-coder), mas a chave não enxerga nenhum repositório. Pendente: dona editar a chave no GitHub.
