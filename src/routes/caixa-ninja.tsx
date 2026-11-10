@@ -115,7 +115,7 @@ function CaixaPage() {
 }
 
 function Card({ i, busy, onDecide }: { i: Item; busy: boolean; onDecide: (d: "assumir" | "lovable" | "descartar") => void }) {
-  const peso = PESO[i.peso] ?? PESO.pesado;
+  const peso = PESO[i.peso] ?? { label: "PESADO", cls: "border-[#FF6600]/50 text-[#FF6600]" };
   const bloqueado = i.peso === "bloqueado";
   const assumirLabel = i.acao === "tentar_coleta_de_novo" ? "Assumir o risco (tentar de novo)" : "Assumir o risco (abrir tarefa no GitHub)";
   return (

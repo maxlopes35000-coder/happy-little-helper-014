@@ -59,7 +59,7 @@ export async function rodarVigia(opts: { projectIds?: string[] } = {}): Promise<
     for (const projectId of projetos.slice(0, MAX_PROJETOS)) {
       const { data: hoje } = await sb.from("caixa_ninja").select("ref").eq("project_id", projectId).like("ref", `retry:%:${dia}:%`);
       const tentativas: Record<string, number> = {};
-      for (const r of hoje ?? []) { const slug = r.ref.split(":")[1]; tentativas[slug] = (tentativas[slug] ?? 0) + 1; }
+      for (const r of hoje ?? []) { const slug = r.ref.split(":")[1] ?? ""; tentativas[slug] = (tentativas[slug] ?? 0) + 1; }
       const { data: banco } = await sb.from("infra_estado").select("estado").eq("project_id", projectId).eq("provedor", "banco").maybeSingle();
       const findings = ((banco?.estado as { findings?: DbFinding[] } | null)?.findings ?? []);
       const achados: Achado[] = finalizar([...analisarFontes(fontes, tentativas, dia), ...analisarBanco(findings)]);
