@@ -1,5 +1,12 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-10 — Saúde da plataforma (A9)
+- **Tela própria `/infraestrutura`** (menu Visão Geral), ao lado da `/diagnostico` existente — não substitui nada.
+- **Auditoria do banco pelo servidor:** a função que lê o catálogo só roda com a chave do servidor, depois de conferir que quem pede é Owner. Nunca corrige; só mostra o que fazer.
+- **Tabelas só do servidor** (`*_secrets`, `*_oauth_states`, `*_idempotency`, `*_webhook_events`, `*_engine_runs`) com proteção sem regra contam como "trancada de propósito", não como problema.
+- **Aviso só quando muda:** um aviso por mudança real de estado, nunca a cada leitura; primeira leitura limpa não avisa.
+- **Coletores externos ficaram planejados:** sem chave não há o que ler, e nenhum cartão fica verde sem leitura real.
+
 ## 2026-11-09 — Cérebro do Projeto (A8)
 - **Repositório confirmado pelo dono:** `maxlopes35000-coder/happy-little-helper-014`.
 - **Nível escolhido:** 2 (ler + anotar issues, sempre com cartão de confirmação mostrando o texto exato). Nível 3 (propor código por Pull Request) fica **planejado**: a Lovable publica na branch principal e uma proteção de branch pode atrapalhar a sincronização — só decidir depois de testar numa cópia.

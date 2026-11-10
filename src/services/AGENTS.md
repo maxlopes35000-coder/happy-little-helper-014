@@ -1,0 +1,2 @@
+# src/services rules
+- Infra health (A9, /infraestrutura): pure rules/catalog in src/services/infra-health.ts, server fns in src/lib/infra-health.functions.ts; DB audit reads the catalog via service-role-only infra_auditar_banco_catalogo() and never fixes anything; infra_eventos are created only when the infra_estado signature changes (unique ref = idempotent) — one alert per real change, never per run.
