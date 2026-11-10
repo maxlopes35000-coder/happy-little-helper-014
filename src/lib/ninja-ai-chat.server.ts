@@ -1,6 +1,5 @@
-import { createOpenAI } from "@ai-sdk/openai";
 import { createClient } from "@supabase/supabase-js";
-import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, generateText, type UIMessage } from "ai";
+import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
 import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { configuredFreeProviders, runFreeText } from "@/lib/free-ai.server";
@@ -14,7 +13,6 @@ const CONTEXT_MESSAGES = 300;
 /** GitHub's free tier accepts only small requests, so it reads just the newest messages. */
 const GITHUB_CONTEXT_MESSAGES = 16;
 /** If GitHub has not answered by then, the Ninja answers with the backup AI instead of staying silent. */
-const GITHUB_TIMEOUT_MS = 20_000;
 const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string(),
   images: z.array(z.string().max(7_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/)).max(4).optional() }) });
 
@@ -75,10 +73,6 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const note = images.length ? `\n\n[${images.length} imagem(ns) enviada(s) nesta mensagem]` : "";
   // Saved history keeps a note, not the raw image; the image goes to the AI only for this answer.
   const userMessage: UIMessage = { id: body.message.id, role: "user", parts: [{ type: "text", text: shownText + note }] };
-  const modelUserMessage: UIMessage = { ...userMessage, parts: [
-    { type: "text", text: shownText },
-    ...images.map((url) => ({ type: "file" as const, mediaType: url.slice(5, url.indexOf(";")), url })),
-  ] };
   const saved = await sb.from("ninja_ai_chat_messages").upsert(
     { project_id: projectId, user_id: userId, message_id: userMessage.id, role: "user", parts: userMessage.parts as unknown as Json },
     { onConflict: "project_id,user_id,message_id", ignoreDuplicates: true },
