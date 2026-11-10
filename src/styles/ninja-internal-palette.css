@@ -12,6 +12,10 @@
   --background:#050508; --card:#0D0E12; --popover:#0D0E12; --secondary:#16171D; --muted:#15161C; --muted-foreground:#9CA0AB;
   --accent:#1A1B22; --border:rgba(255,255,255,.08); --input:rgba(255,255,255,.12); --primary:#CC0000; --ring:#FF4D4D;
   --color-border:rgba(255,255,255,.08);
+  /* D2 semantic tokens: aliases of the current palette (zero visual change). Other colours from briefings map here. */
+  --fundo:var(--nx-bg); --superficie:var(--nx-surface); --superficie-2:var(--nx-surface-2); --borda:var(--nx-line);
+  --texto:var(--nx-white); --texto-suave:var(--nx-muted); --led:var(--nx-red); --atencao:var(--nx-amber);
+  --perigo:var(--nx-red); --perigo-texto:#FF9A5C; --info:#C9CED6; --positivo:#C9CED6;
   color:var(--nx-white);
   background:var(--nx-bg);
 }

@@ -59,4 +59,4 @@ Implementação proposta: aliases `--fundo: var(--nx-bg)` etc. — zero mudança
 - Estados vazios: `EmptyViz` local em dashboard.tsx; não há esqueleto com brilho padronizado.
 
 ## Conflito a decidir com o Max
-O tema "Comando" do briefing usa turquesa/dourado/azul e fonte Orbitron. A regra salva do Max diz: nunca trocar as cores originais. Até o Max decidir, F2 fica "planejado".
+O tema "Comando" do briefing usa turquesa/dourado/azul e fonte Orbitron. A regra salva do Max diz: nunca trocar as cores originais. Decisão do Max (10/11): sem tema turquesa; usar só a paleta da plataforma.

@@ -139,6 +139,6 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 
 ## D2 — Interior denso e motivador (prompt-138)
 - [x] F0 auditoria (docs/TEMAS_AUDITORIA.md)
-- [ ] F1 tokens semânticos + prova prata sem mudança
-- [ ] F2 tema "Comando" — aguarda o Max: turquesa do briefing x regra "cores originais"
+- [x] F1 tokens semânticos como apelidos das cores atuais (sem mudança visual)
+- [x] F2 decidido: sem tema turquesa; cores de briefings viram as da plataforma
 - [ ] F3 PainelComando e Metrica · F4 Hoje no comando · F5 Visão Geral densa · F6 testes
