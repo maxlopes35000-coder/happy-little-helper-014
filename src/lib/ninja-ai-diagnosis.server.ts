@@ -1,6 +1,5 @@
-import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
-import { createTextModel, gatewayErrorMessage } from "@/lib/ai-gateway.server";
+import { runFreeJson } from "@/lib/free-ai.server";
 import { DIAGNOSIS_INSTRUCTIONS, diagnosisPrompt, validateDiagnosis, type Diagnosis, type DiagnosisFacts } from "@/services/ninja-ai-diagnosis";
 
 // Small, constraint-free schema; limits are stated in the prompt and enforced by validateDiagnosis.
@@ -13,29 +12,9 @@ const Schema = z.object({
 
 export async function runDiagnosisModel(facts: DiagnosisFacts, periodLabel: string): Promise<{ ok: true; diagnosis: Diagnosis } | { ok: false; message: string }> {
   const ids = facts.facts.map((f) => f.id);
-  try {
-    const ai = createTextModel("low");
-    const result = streamText({
-      model: ai.model,
-      instructions: DIAGNOSIS_INSTRUCTIONS,
-      prompt: diagnosisPrompt(facts, periodLabel),
-      output: Output.object({ schema: Schema }),
-      maxRetries: 0,
-      ...(ai.providerOptions ? { providerOptions: ai.providerOptions } : {}),
-    });
-    let raw: unknown;
-    try {
-      raw = await result.output;
-    } catch (error) {
-      if (NoObjectGeneratedError.isInstance(error) && error.text) {
-        try { raw = JSON.parse(error.text); } catch { raw = null; }
-      } else throw error;
-    }
-    const diagnosis = validateDiagnosis(raw, ids);
-    if (!diagnosis) return { ok: false, message: "A IA não conseguiu montar um diagnóstico apoiado nos seus dados. Tente de novo." };
-    return { ok: true, diagnosis };
-  } catch (error) {
-    console.error("[ninja-ai-diagnosis] gateway failed", error instanceof Error ? error.message : error);
-    return { ok: false, message: gatewayErrorMessage(error) };
-  }
+  const res = await runFreeJson(Schema, { task: "diagnostico", privacy: "privado", system: DIAGNOSIS_INSTRUCTIONS, prompt: diagnosisPrompt(facts, periodLabel) });
+  if (!res.ok) return res;
+  const diagnosis = validateDiagnosis(res.value, ids);
+  if (!diagnosis) return { ok: false, message: "A IA não conseguiu montar um diagnóstico apoiado nos seus dados. Tente de novo." };
+  return { ok: true, diagnosis };
 }

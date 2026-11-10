@@ -1,8 +1,7 @@
 // Server-only AI helpers for the Product Factory. The model only writes original text from the
 // person's own planning fields and the references they registered; it never receives third-party files.
-import { NoObjectGeneratedError, Output, streamText } from "ai";
 import { z } from "zod";
-import { createTextModel, gatewayErrorMessage } from "@/lib/ai-gateway.server";
+import { runFreeJson } from "@/lib/free-ai.server";
 
 export const FACTORY_RULES = `Você é o editor da NINJA PROMAX Product Factory e escreve em português do Brasil (a menos que outro idioma seja pedido).
 Regras obrigatórias:
@@ -13,32 +12,9 @@ Regras obrigatórias:
 - Exemplos devem ser claramente ilustrativos ("por exemplo, imagine…"), nunca apresentados como casos reais.
 - Marcação permitida no texto: parágrafos separados por linha em branco, "- " para listas, "> " para quadro de atenção, "|a|b|" para tabelas (mesmo número de colunas em todas as linhas).`;
 
-export async function runFactoryJson<T>(schema: z.ZodType<T>, prompt: string, effort: "low" | "medium" = "low"): Promise<{ ok: true; value: T } | { ok: false; message: string }> {
-  try {
-    const ai = createTextModel(effort);
-    const result = streamText({
-      model: ai.model,
-      instructions: FACTORY_RULES,
-      prompt,
-      output: Output.object({ schema }),
-      maxRetries: 0,
-      ...(ai.providerOptions ? { providerOptions: ai.providerOptions } : {}),
-    });
-    let raw: unknown;
-    try {
-      raw = await result.output;
-    } catch (error) {
-      if (NoObjectGeneratedError.isInstance(error) && error.text) {
-        try { raw = JSON.parse(error.text); } catch { raw = null; }
-      } else throw error;
-    }
-    const parsed = schema.safeParse(raw);
-    if (!parsed.success) return { ok: false, message: "A IA devolveu um formato inesperado. Tente de novo." };
-    return { ok: true, value: parsed.data };
-  } catch (error) {
-    console.error("[product-factory-ai] gateway failed", error instanceof Error ? error.message : error);
-    return { ok: false, message: gatewayErrorMessage(error).replace("diagnósticos", "conteúdos").replace("o diagnóstico", "o conteúdo") };
-  }
+export async function runFactoryJson<T>(schema: z.ZodType<T>, prompt: string, _effort: "low" | "medium" = "low"): Promise<{ ok: true; value: T } | { ok: false; message: string }> {
+  const res = await runFreeJson(schema, { task: "conteudo", privacy: "privado", system: FACTORY_RULES, prompt });
+  return res.ok ? { ok: true, value: res.value } : res;
 }
 
 export const OutlineSchema = z.object({
