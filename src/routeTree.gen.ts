@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdLibraryRouteImport } from './routes/ad-library'
 import { Route as AfiliadosRouteImport } from './routes/afiliados'
@@ -71,6 +70,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as SincronizacoesRouteImport } from './routes/sincronizacoes'
+import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ViabilidadeRouteImport } from './routes/viabilidade'
@@ -123,11 +123,6 @@ import { Route as ApiPublicCronSearchConsoleRouteImport } from './routes/api/pub
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as ApiPublicWebhooksInboundEndpointIdRouteImport } from './routes/api/public/webhooks/inbound/$endpointId'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -432,6 +427,11 @@ const SincronizacoesRoute = SincronizacoesRouteImport.update({
   path: '/sincronizacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -708,7 +708,7 @@ const ApiPublicWebhooksInboundEndpointIdRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedRouteRouteWithChildren
   '/ad-library': typeof AdLibraryRoute
   '/afiliados': typeof AfiliadosRoute
   '/alerts': typeof AlertsRoute
@@ -769,6 +769,7 @@ export interface FileRoutesByFullPath {
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
+  '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -822,7 +823,7 @@ export interface FileRoutesByFullPath {
   '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedRouteRouteWithChildren
   '/ad-library': typeof AdLibraryRoute
   '/afiliados': typeof AfiliadosRoute
   '/alerts': typeof AlertsRoute
@@ -883,6 +884,7 @@ export interface FileRoutesByTo {
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
+  '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -937,7 +939,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ad-library': typeof AdLibraryRoute
   '/afiliados': typeof AfiliadosRoute
@@ -999,6 +1000,7 @@ export interface FileRoutesById {
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
+  '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -1115,6 +1117,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/seo-auto'
     | '/sincronizacoes'
+    | '/sobre'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -1229,6 +1232,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/seo-auto'
     | '/sincronizacoes'
+    | '/sobre'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -1282,7 +1286,6 @@ export interface FileRouteTypes {
     | '/api/public/webhooks/inbound/$endpointId'
   id:
     | '__root__'
-    | '/'
     | '/_authenticated'
     | '/ad-library'
     | '/afiliados'
@@ -1344,6 +1347,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/seo-auto'
     | '/sincronizacoes'
+    | '/sobre'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -1398,7 +1402,6 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdLibraryRoute: typeof AdLibraryRoute
   AfiliadosRoute: typeof AfiliadosRoute
@@ -1460,6 +1463,7 @@ export interface RootRouteChildren {
   SalesRoute: typeof SalesRoute
   SeoAutoRoute: typeof SeoAutoRoute
   SincronizacoesRoute: typeof SincronizacoesRoute
+  SobreRoute: typeof SobreRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   ViabilidadeRoute: typeof ViabilidadeRoute
@@ -1512,13 +1516,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
@@ -1946,6 +1943,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SincronizacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -2322,7 +2326,6 @@ const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdLibraryRoute: AdLibraryRoute,
   AfiliadosRoute: AfiliadosRoute,
@@ -2384,6 +2387,7 @@ const rootRouteChildren: RootRouteChildren = {
   SalesRoute: SalesRoute,
   SeoAutoRoute: SeoAutoRoute,
   SincronizacoesRoute: SincronizacoesRoute,
+  SobreRoute: SobreRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   ViabilidadeRoute: ViabilidadeRoute,
