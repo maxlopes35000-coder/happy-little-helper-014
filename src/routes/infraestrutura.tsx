@@ -82,7 +82,7 @@ function InfraPage() {
   const { aba = "painel" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: project, isLoading: loadingProject } = useCurrentProject();
-  const projectId = project?.id;
+  const projectId = project?.projectId;
   const qc = useQueryClient();
   const getFn = useServerFn(getInfraHealth);
   const auditFn = useServerFn(runDbAudit);
