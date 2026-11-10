@@ -2141,3 +2141,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - F0 auditoria em docs/TEMAS_AUDITORIA.md. F1 tokens semânticos (--fundo, --superficie, --led...) como apelidos das cores atuais. F2: Max recusou tema turquesa — cores de briefings viram as da plataforma.
 - F3: src/components/comando/PainelComando.tsx (PainelComando, Metrica, SeloDado, Esqueleto); Visão Geral usa Metrica nos 4 números (selo, "De onde vem este número", contagem só no primeiro dado real, pulso só quando o valor muda). Teste: PainelComando.test.ts (3 passando). Print autenticado conferido: 4 cartões com selo AGUARDANDO CONEXÃO.
 - Planejado: PainelComando no Radar, F4 Hoje no comando (missões/XP/conquistas), F5 Visão Geral densa, F6 testes com prints, comparação pixel a pixel.
+
+## A11 · Vigia das IAs + Caixa Ninja (10/11/2026)
+- Feito: tabela caixa_ninja (RLS só Owner, escrita só servidor), regras puras + 7 testes (ninja-vigia.test.ts), vigia de hora em hora (agenda ninja-vigia-hourly, :50), tela /caixa-ninja com [Assumir o risco] / [Mandar para a Lovable] / Descartar.
+- Evidência: rodada real gravou 34 itens em 17 projetos — 17 leves resolvidos (nova tentativa do Google Ads Planejador) e 17 pesados aguardando (Mercado Livre sem chave). Typecheck limpo; 919/919 testes.
+- Não testado: tela no navegador e os botões com login; abrir tarefa no GitHub (exige Nível 2).
+- Planejado: IA escrever a correção de código sugerida; mais tipos de ação leve.
