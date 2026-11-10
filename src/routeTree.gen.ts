@@ -76,6 +76,7 @@ import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ViabilidadeRouteImport } from './routes/viabilidade'
+import { Route as VpnNinjaRouteImport } from './routes/vpn-ninja'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -460,6 +461,11 @@ const ViabilidadeRoute = ViabilidadeRouteImport.update({
   path: '/viabilidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VpnNinjaRoute = VpnNinjaRouteImport.update({
+  id: '/vpn-ninja',
+  path: '/vpn-ninja',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
@@ -792,6 +798,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
+  '/vpn-ninja': typeof VpnNinjaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -909,6 +916,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
+  '/vpn-ninja': typeof VpnNinjaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -1028,6 +1036,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
+  '/vpn-ninja': typeof VpnNinjaRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -1147,6 +1156,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/viabilidade'
+    | '/vpn-ninja'
     | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
@@ -1264,6 +1274,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/viabilidade'
+    | '/vpn-ninja'
     | '/.well-known/oauth-protected-resource'
     | '/checkout'
     | '/dashboard'
@@ -1382,6 +1393,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/track'
     | '/viabilidade'
+    | '/vpn-ninja'
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
@@ -1501,6 +1513,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   ViabilidadeRoute: typeof ViabilidadeRoute
+  VpnNinjaRoute: typeof VpnNinjaRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DiagnosticoConexoesRoute: typeof DiagnosticoConexoesRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
@@ -2020,6 +2033,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ViabilidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vpn-ninja': {
+      id: '/vpn-ninja'
+      path: '/vpn-ninja'
+      fullPath: '/vpn-ninja'
+      preLoaderRoute: typeof VpnNinjaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.well-known/oauth-protected-resource': {
       id: '/.well-known/oauth-protected-resource'
       path: '/.well-known/oauth-protected-resource'
@@ -2449,6 +2469,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   ViabilidadeRoute: ViabilidadeRoute,
+  VpnNinjaRoute: VpnNinjaRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DiagnosticoConexoesRoute: DiagnosticoConexoesRoute,

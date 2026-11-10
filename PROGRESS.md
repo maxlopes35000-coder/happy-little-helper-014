@@ -2155,3 +2155,6 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 ## 2026-11-10 — Escudo em níveis: E0 auditoria concluída (docs/SEGURANCA.md). E1–E7 planejados.
 
 ## 2026-11-10 — Cadastro fechado: novas contas desligadas no login e na tela (botão Criar conta removido). Contas antigas mantidas até decisão do Max.
+
+## VPN Ninja (10/11/2026)
+- /vpn-ninja: leitura do IP/país (OBSERVADO via ipwho.is), comparação antes/depois, guia de VPNs com link oficial (sem preços). Testes: 5 passando. Não verificado no navegador.
