@@ -59,7 +59,7 @@ function VpnPage() {
 
   return (
     <AppShell>
-      <PageHeader title="VPN Ninja" subtitle="O site não é uma VPN: ele confere sua saída. A troca de servidor é feita no app da VPN." />
+      <PageHeader eyebrow="SEGURANÇA" title="VPN Ninja" description="O site não é uma VPN: ele confere sua saída. A troca de servidor é feita no app da VPN." />
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={CARD}>
           <div className="mb-3 flex items-center justify-between">
