@@ -21,3 +21,6 @@
 
 ## 10/11/2026 — A10 E1: ponte única de IA grátis
 Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade decididas por regras puras em `src/services/free-ai-router.ts`. A IA da Lovable deixou de responder diagnóstico, Product Factory, tradução e chat. GitHub Models saiu (serviço encerrado em 30/07/2026, informado pelo dono). Provedores bônus só ligam com chave E nome de modelo salvos.
+
+## 10/11/2026 — D1 Entrada cinematográfica
+- `/` e `/auth` usam o mesmo componente de entrada (src/components/entry); a apresentação antiga foi para `/sobre`. Cena three.js e gsap só por import() dinâmico na entrada. Paleta/fonte originais da plataforma por decisão do Max.

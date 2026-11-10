@@ -71,6 +71,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as SincronizacoesRouteImport } from './routes/sincronizacoes'
+import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ViabilidadeRouteImport } from './routes/viabilidade'
@@ -432,6 +433,11 @@ const SincronizacoesRoute = SincronizacoesRouteImport.update({
   path: '/sincronizacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -769,6 +775,7 @@ export interface FileRoutesByFullPath {
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
+  '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -883,6 +890,7 @@ export interface FileRoutesByTo {
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
+  '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -999,6 +1007,7 @@ export interface FileRoutesById {
   '/sales': typeof SalesRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
+  '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
@@ -1115,6 +1124,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/seo-auto'
     | '/sincronizacoes'
+    | '/sobre'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -1229,6 +1239,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/seo-auto'
     | '/sincronizacoes'
+    | '/sobre'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -1344,6 +1355,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/seo-auto'
     | '/sincronizacoes'
+    | '/sobre'
     | '/terms'
     | '/track'
     | '/viabilidade'
@@ -1460,6 +1472,7 @@ export interface RootRouteChildren {
   SalesRoute: typeof SalesRoute
   SeoAutoRoute: typeof SeoAutoRoute
   SincronizacoesRoute: typeof SincronizacoesRoute
+  SobreRoute: typeof SobreRoute
   TermsRoute: typeof TermsRoute
   TrackRoute: typeof TrackRoute
   ViabilidadeRoute: typeof ViabilidadeRoute
@@ -1946,6 +1959,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SincronizacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -2384,6 +2404,7 @@ const rootRouteChildren: RootRouteChildren = {
   SalesRoute: SalesRoute,
   SeoAutoRoute: SeoAutoRoute,
   SincronizacoesRoute: SincronizacoesRoute,
+  SobreRoute: SobreRoute,
   TermsRoute: TermsRoute,
   TrackRoute: TrackRoute,
   ViabilidadeRoute: ViabilidadeRoute,
