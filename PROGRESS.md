@@ -2107,3 +2107,13 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - 2026-11-10 01:40 UTC — Chat da Ninja sem resposta: causa = IA reserva Lovable com créditos esgotados (402); quando o GitHub Models falhava/demorava, o chat ficava mudo. Agora a ordem é GitHub → Groq → Cloudflare → Lovable (20 s por tentativa; Groq/Cloudflare recebem só o texto, sem imagem). Testado: GitHub 200, Groq e Cloudflare respondem pelo mesmo SDK do chat, Lovable 402; typecheck limpo. Não verificado: conversa pela tela logada (sem sessão de teste) e no site publicado (precisa publicar).
 
 - 2026-11-10 01:45 UTC — Por pedido da dona, o chat da Ninja (e do mascote) não usa mais a IA da Lovable: responde só GitHub → Groq → Cloudflare; se nenhum responder, mostra "Nenhuma IA respondeu agora". Typecheck limpo. Não verificado pela tela logada.
+
+## A10 · Ponte única de IA grátis — etapas E0 e E1 (10/11/2026)
+**E0 – busca no código (só leitura):**
+- Usavam a IA paga da Lovable: diagnóstico Ninja (`ninja-ai-diagnosis.server.ts`), Product Factory (`product-factory-ai.server.ts`), tradução do Radar (`radar-products.functions.ts`), Creator (imagem, narração, transcrição, cenas em `creator-ai.server.ts`).
+- Chat Ninja e Cérebro (A8) chamavam Groq/Cloudflare direto; chat ainda tentava GitHub Models (encerrado).
+- `LOVABLE_API_KEY` em `search-console.server.ts` e `radar/collectors.ts` é só a ponte de conectores Google (não é IA).
+**E1 – feito:** ponte única `src/lib/free-ai.server.ts` + regras puras `src/services/free-ai-router.ts` (ordem por tarefa, pula provedor sem chave, caixa privado nunca vai para Gemini/Mistral/OpenRouter). Diagnóstico, Product Factory, tradução do Radar e chat agora passam só por ela. GitHub Models removido.
+**Testado:** 6 testes novos da ponte + testes Ninja (34 passaram); typecheck limpo; tradução real “Good morning, friend” → “Bom dia, amigo” via Groq.
+**Ainda usa Lovable (planejado E5):** Creator imagem/narração/transcrição/cenas. Cérebro (A8) ainda chama Groq/Cloudflare direto (planejado migrar).
+**Planejado:** tabelas ia_modelos/ia_uso e botão “Atualizar modelos”; fila ia_fila + ia_retomar; modo economia, cache e painel de consumo; busca web Brave e dados públicos; imagem Cloudflare, PDF e Central de Arquivos; imagens no chat (visão).
