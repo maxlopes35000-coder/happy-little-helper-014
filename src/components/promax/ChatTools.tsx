@@ -207,10 +207,10 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
   };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
   const waitIdle = async () => { while (onRef.current && (busyRef.current || speakingNow)) { setPhase(speakingNow ? "falando" : "pensando"); await new Promise((r) => setTimeout(r, 300)); } };
-  const listenOnce = (s: MediaStream, ac: AudioContext) => new Promise<Blob[] & { mime?: string }>((resolve) => {
+  const listenOnce = (s: MediaStream, ac: AudioContext) => new Promise<Blob[] & { mime?: string | undefined }>((resolve) => {
     const mime = pickMime();
     const mr = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
-    const chunks: Blob[] & { mime?: string } = []; chunks.mime = mr.mimeType || mime;
+    const chunks: Blob[] & { mime?: string | undefined } = []; chunks.mime = mr.mimeType || mime;
     const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(s); src.connect(an);
     const buf = new Uint8Array(an.fftSize); let heard = false; let lastLoud = Date.now(); const began = Date.now();
     mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
