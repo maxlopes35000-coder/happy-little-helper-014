@@ -36,7 +36,7 @@ const PESO: Record<string, { label: string; cls: string }> = {
 type Item = Awaited<ReturnType<typeof listCaixa>>[number];
 
 function CaixaPage() {
-  const { project } = useCurrentProject();
+  const { data: project } = useCurrentProject();
   const projectId = project?.projectId;
   const qc = useQueryClient();
   const list = useServerFn(listCaixa);
@@ -68,7 +68,7 @@ function CaixaPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Caixa Ninja" subtitle="As IAs vigiam a plataforma de hora em hora. O leve elas resolvem; o arriscado espera você aqui." />
+      <PageHeader eyebrow="VIGIA DAS IAs" title="Caixa Ninja" description="As IAs vigiam a plataforma de hora em hora. O leve elas resolvem; o arriscado espera você aqui." />
       <div className="mx-auto max-w-5xl space-y-5 p-4">
         <section className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
           <Bot className="h-5 w-5 text-[var(--section-color,var(--radar-danger))]" />

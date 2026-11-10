@@ -20,6 +20,7 @@ import { Route as AtividadeRouteImport } from './routes/atividade'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AutomationRouteImport } from './routes/automation'
+import { Route as CaixaNinjaRouteImport } from './routes/caixa-ninja'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CerebroProjetoRouteImport } from './routes/cerebro-projeto'
@@ -177,6 +178,11 @@ const AuthRoute = AuthRouteImport.update({
 const AutomationRoute = AutomationRouteImport.update({
   id: '/automation',
   path: '/automation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaixaNinjaRoute = CaixaNinjaRouteImport.update({
+  id: '/caixa-ninja',
+  path: '/caixa-ninja',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CampaignsRoute = CampaignsRouteImport.update({
@@ -730,6 +736,7 @@ export interface FileRoutesByFullPath {
   '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
+  '/caixa-ninja': typeof CaixaNinjaRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
@@ -846,6 +853,7 @@ export interface FileRoutesByTo {
   '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
+  '/caixa-ninja': typeof CaixaNinjaRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
@@ -964,6 +972,7 @@ export interface FileRoutesById {
   '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
   '/automation': typeof AutomationRoute
+  '/caixa-ninja': typeof CaixaNinjaRoute
   '/campaigns': typeof CampaignsRoute
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
@@ -1082,6 +1091,7 @@ export interface FileRouteTypes {
     | '/auditoria'
     | '/auth'
     | '/automation'
+    | '/caixa-ninja'
     | '/campaigns'
     | '/capacidades'
     | '/cerebro-projeto'
@@ -1198,6 +1208,7 @@ export interface FileRouteTypes {
     | '/auditoria'
     | '/auth'
     | '/automation'
+    | '/caixa-ninja'
     | '/campaigns'
     | '/capacidades'
     | '/cerebro-projeto'
@@ -1315,6 +1326,7 @@ export interface FileRouteTypes {
     | '/auditoria'
     | '/auth'
     | '/automation'
+    | '/caixa-ninja'
     | '/campaigns'
     | '/capacidades'
     | '/cerebro-projeto'
@@ -1433,6 +1445,7 @@ export interface RootRouteChildren {
   AuditoriaRoute: typeof AuditoriaRoute
   AuthRoute: typeof AuthRoute
   AutomationRoute: typeof AutomationRoute
+  CaixaNinjaRoute: typeof CaixaNinjaRoute
   CampaignsRoute: typeof CampaignsRoute
   CapacidadesRoute: typeof CapacidadesRoute
   CerebroProjetoRoute: typeof CerebroProjetoRoute
@@ -1613,6 +1626,13 @@ declare module '@tanstack/react-router' {
       path: '/automation'
       fullPath: '/automation'
       preLoaderRoute: typeof AutomationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/caixa-ninja': {
+      id: '/caixa-ninja'
+      path: '/caixa-ninja'
+      fullPath: '/caixa-ninja'
+      preLoaderRoute: typeof CaixaNinjaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/campaigns': {
@@ -2373,6 +2393,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuditoriaRoute: AuditoriaRoute,
   AuthRoute: AuthRoute,
   AutomationRoute: AutomationRoute,
+  CaixaNinjaRoute: CaixaNinjaRoute,
   CampaignsRoute: CampaignsRoute,
   CapacidadesRoute: CapacidadesRoute,
   CerebroProjetoRoute: CerebroProjetoRoute,
