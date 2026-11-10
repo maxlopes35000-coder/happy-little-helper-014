@@ -11,6 +11,8 @@ import { formatDuration, freshnessLabel } from "@/services/radar/sources";
 import { RadarGlobe2D } from "./RadarGlobe2D";
 import { RadarCountryPanel } from "./RadarCountryPanel";
 import { RadarTrendingStrip } from "./RadarTrendingStrip";
+import { RadarCaptureDesk } from "./RadarCaptureDesk";
+import { LiveHud } from "./RadarLiveHud";
 import { useSignedIn } from "@/lib/session-retry";
 
 const RadarGlobe3D = lazy(() => import("./RadarGlobe3D"));
@@ -156,6 +158,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
                 </div>
               </Suspense>
             )}
+            <LiveHud points={shown.length} pulses={pulses.size} live={live?.connected ?? false} />
             {demo ? <div className="radar-watermark" aria-hidden>DEMONSTRAÇÃO</div> : null}
           </div>
 
@@ -184,22 +187,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
           {selectedIso ? (
             <RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} />
           ) : (
-            <div className="radar-cut border border-radar-line bg-radar-surface p-4">
-              <p className="font-mono text-[10px] tracking-[.18em] text-radar-muted">PAÍSES COM SINAL</p>
-              <p className="mt-1 text-xs text-radar-muted">Toque em um país no globo ou na lista para ver ofertas, datas, contexto e fontes.</p>
-              {shown.length ? (
-                <ul className="mt-3 max-h-[560px] space-y-1 overflow-y-auto pr-1" aria-label="Lista de pontos do globo (alternativa acessível)">
-                  {shown.slice(0, 120).map((p) => (
-                    <li key={p.key}>
-                      <button type="button" onClick={() => setSelectedIso(p.iso2)} className="flex w-full items-center justify-between gap-2 border border-transparent px-2 py-1.5 text-left text-xs hover:border-radar-line">
-                        <span className="min-w-0"><span className="font-mono text-[10px] text-radar-muted">{p.iso2}</span> <span className="text-radar-silver-bright">{p.name}</span><span className="block truncate text-[10px] text-radar-muted">{LAYERS.find((l) => l.id === p.layer)?.label} · {p.label}</span></span>
-                        <span className="shrink-0 text-right text-[10px] text-radar-muted">{p.demo ? "DEMONSTRAÇÃO" : freshnessLabel({ lastCollectedAt: p.lastCollectedAt, cadenceMinutes: p.cadenceMinutes, sourceSlug: p.sources[0], now }).split(" · ")[0]}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="mt-3 text-xs text-radar-muted">{loading ? "Carregando…" : "Nenhum ponto com as camadas e filtros atuais."}</p>}
-            </div>
+            <RadarCaptureDesk points={shown} now={now} onSelect={setSelectedIso} loading={loading} />
           )}
         </div>
       </div>
