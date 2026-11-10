@@ -35,6 +35,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "saude", label: "Saúde da plataforma", to: "/diagnostico" },
     { id: "infraestrutura", label: "Infraestrutura", to: "/infraestrutura" },
     { id: "caixa-ninja", label: "Caixa Ninja", to: "/caixa-ninja" },
+    { id: "vpn-ninja", label: "VPN Ninja", to: "/vpn-ninja" },
     { id: "alertas", label: "Alertas", to: "/alerts" },
     { id: "capacidades", label: "Central de capacidades", to: "/capacidades" },
     { id: "notificacoes", label: "Notificações", to: "/notificacoes" },
