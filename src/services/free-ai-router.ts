@@ -60,7 +60,7 @@ export function pickProviders(input: {
 /** Pulls the first JSON object out of a model reply (free models often wrap it in prose or ```json). */
 export function extractJson(text: string): unknown {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const body = fenced ? fenced[1] : text;
+  const body = fenced?.[1] ?? text;
   const start = body.indexOf("{");
   const end = body.lastIndexOf("}");
   if (start < 0 || end <= start) return null;

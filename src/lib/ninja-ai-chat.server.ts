@@ -71,7 +71,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
 
   const shownText = text || "Analise esta imagem.";
   const note = images.length ? `\n\n[${images.length} imagem(ns) enviada(s) nesta mensagem]` : "";
-  // Saved history keeps a note, not the raw image; the image goes to the AI only for this answer.
+  // Saved history keeps a note, not the raw image; the free text models read the note only (vision is planned).
   const userMessage: UIMessage = { id: body.message.id, role: "user", parts: [{ type: "text", text: shownText + note }] };
   const saved = await sb.from("ninja_ai_chat_messages").upsert(
     { project_id: projectId, user_id: userId, message_id: userMessage.id, role: "user", parts: userMessage.parts as unknown as Json },
