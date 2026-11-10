@@ -9,6 +9,8 @@ export const SECTION_COLORS: Record<string, SectionColor> = {
   overview: { token: "--section-overview", meaning: "Visão geral do negócio" },
   ai: { token: "--section-ai", meaning: "Inteligência e conversa" },
   radar: { token: "--section-radar", meaning: "Mercados e descoberta" },
+  offers: { token: "--section-offers", meaning: "Ofertas parceiras e salvas" },
+  gateways: { token: "--section-gateways", meaning: "Plataformas onde você vende" },
   "ads-library": { token: "--section-ads-library", meaning: "Referências de anúncios" },
   campaigns: { token: "--section-campaigns", meaning: "Tráfego e campanhas" },
   creator: { token: "--section-creator", meaning: "Criação e edição" },
