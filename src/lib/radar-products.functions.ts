@@ -39,17 +39,11 @@ export const translateText = createServerFn({ method: "POST" })
     const key = textHash(data.text);
     const { data: cached } = await context.supabase.from("radar_translations").select("translated").eq("text_hash", key).maybeSingle();
     if (cached?.translated) return { ok: true, text: cached.translated };
-    const { createTextModel, gatewayErrorMessage } = await import("@/lib/ai-gateway.server");
-    try {
-      const { generateText } = await import("ai");
-      const ai = createTextModel();
-      const out = await generateText({ model: ai.model, system: "Traduza para português do Brasil. Responda só com a tradução, sem comentários.", prompt: data.text });
-      const text = out.text.trim();
-      if (text) await context.supabase.from("radar_translations").insert({ text_hash: key, translated: text });
-      return { ok: true, text };
-    } catch (e) {
-      return { ok: false, text: gatewayErrorMessage(e).replace("gerar novos diagnósticos", "traduzir") };
-    }
+    const { runFreeText } = await import("@/lib/free-ai.server");
+    const res = await runFreeText({ task: "traduzir", privacy: "normal", system: "Traduza para português do Brasil. Responda só com a tradução, sem comentários.", prompt: data.text });
+    if (!res.ok) return { ok: false, text: res.message };
+    await context.supabase.from("radar_translations").insert({ text_hash: key, translated: res.text });
+    return { ok: true, text: res.text };
   });
 
 export const listTrendingProducts = createServerFn({ method: "POST" })

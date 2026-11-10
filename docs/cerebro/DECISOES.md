@@ -18,3 +18,6 @@
 - **Webhook do GitHub:** planejado (precisa de segredo compartilhado; a leitura a cada 30 min já cobre).
 - **CLAUDE.md = cópia de AGENTS.md** (o AGENTS.md já existia com regras técnicas; o guia foi colocado no topo, sem apagar nada).
 - **Chat sem créditos Lovable:** a dona escolheu que o chat responda só por GitHub → Groq → Cloudflare; a IA da Lovable foi retirada do chat.
+
+## 10/11/2026 — A10 E1: ponte única de IA grátis
+Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade decididas por regras puras em `src/services/free-ai-router.ts`. A IA da Lovable deixou de responder diagnóstico, Product Factory, tradução e chat. GitHub Models saiu (serviço encerrado em 30/07/2026, informado pelo dono). Provedores bônus só ligam com chave E nome de modelo salvos.

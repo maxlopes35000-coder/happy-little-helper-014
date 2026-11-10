@@ -1,0 +1,1 @@
+- AI text calls go only through the free bridge free-ai.server.ts (order/privacy rules pure in src/services/free-ai-router.ts); private content never reaches providers that may train on data, never the Lovable gateway — owner forbids paid AI.
