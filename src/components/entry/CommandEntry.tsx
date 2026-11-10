@@ -106,7 +106,7 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
   useEffect(() => {
     const vis = () => (document.hidden ? sceneRef.current?.pause() : sceneRef.current?.resume());
     document.addEventListener("visibilitychange", vis);
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? sceneRef.current?.resume() : sceneRef.current?.pause()));
+    const io = new IntersectionObserver(([e]) => (e?.isIntersecting && !document.hidden ? sceneRef.current?.resume() : sceneRef.current?.pause()));
     if (rootRef.current) io.observe(rootRef.current);
     return () => { document.removeEventListener("visibilitychange", vis); io.disconnect(); };
   }, []);

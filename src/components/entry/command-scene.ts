@@ -113,10 +113,10 @@ export function createCommandScene(canvas: HTMLCanvasElement, startMode: Exclude
     raf = requestAnimationFrame(loop);
     const dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
     const j = state.jump, s = state.scroll;
-    (nebula.material as THREE.ShaderMaterial).uniforms.t.value = t;
-    (nebula.material as THREE.ShaderMaterial).uniforms.j.value = j + state.flash;
-    (nebula.material as THREE.ShaderMaterial).uniforms.s.value = s;
-    gridMat.uniforms.t.value = t; gridMat.uniforms.j.value = j;
+    const nu = (nebula.material as THREE.ShaderMaterial).uniforms as Record<string, { value: number }>;
+    nu.t!.value = t; nu.j!.value = j + state.flash; nu.s!.value = s;
+    const gu = gridMat.uniforms as Record<string, { value: number }>;
+    gu.t!.value = t; gu.j!.value = j;
     // particles drift towards the camera; much faster during the jump
     const n = pGeo.drawRange.count === Infinity ? MAXP : Math.min(pGeo.drawRange.count, MAXP);
     const speed = (0.8 + j * 60) * dt;
