@@ -621,6 +621,77 @@ export type Database = {
           },
         ]
       }
+      caixa_ninja: {
+        Row: {
+          acao: string | null
+          alvo: string | null
+          area: string
+          criado_em: string
+          decidido_em: string | null
+          decidido_por: string | null
+          explicacao: string
+          id: string
+          organization_id: string | null
+          peso: string
+          project_id: string
+          ref: string
+          resultado: string | null
+          selo: string
+          status: string
+          sugestao: string
+          titulo: string
+          workspace_id: string | null
+        }
+        Insert: {
+          acao?: string | null
+          alvo?: string | null
+          area: string
+          criado_em?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          explicacao?: string
+          id?: string
+          organization_id?: string | null
+          peso: string
+          project_id: string
+          ref: string
+          resultado?: string | null
+          selo?: string
+          status?: string
+          sugestao?: string
+          titulo: string
+          workspace_id?: string | null
+        }
+        Update: {
+          acao?: string | null
+          alvo?: string | null
+          area?: string
+          criado_em?: string
+          decidido_em?: string | null
+          decidido_por?: string | null
+          explicacao?: string
+          id?: string
+          organization_id?: string | null
+          peso?: string
+          project_id?: string
+          ref?: string
+          resultado?: string | null
+          selo?: string
+          status?: string
+          sugestao?: string
+          titulo?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caixa_ninja_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_drafts: {
         Row: {
           audience_note: string | null
@@ -6478,6 +6549,21 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      vigia_trava: {
+        Row: {
+          expira_em: string
+          id: string
+        }
+        Insert: {
+          expira_em: string
+          id: string
+        }
+        Update: {
+          expira_em?: string
+          id?: string
+        }
+        Relationships: []
       }
       workspaces: {
         Row: {

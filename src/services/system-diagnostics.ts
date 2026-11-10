@@ -39,6 +39,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "overview/resumo": { tables: [t("orders"), t("campaigns"), t("daily_metrics")], tests: [s("executive-overview.test.ts"), s("ninja-command-center-observed.test.ts")] },
   "overview/hoje": { tables: [t("alerts"), t("orders")], tests: [s("test-lab.test.ts")], note: "Resumo do dia montado com alertas abertos, vendas confirmadas de hoje e testes em andamento." },
   "overview/infraestrutura": { tables: [], tests: [s("infra-health.test.ts")], note: "Auditoria só de leitura do banco e das fontes; fontes externas e custos oficiais ainda não verificados." },
+  "overview/caixa-ninja": { tables: [t("caixa_ninja", "criado_em")], tests: [s("ninja-vigia.test.ts")], note: "Vigia de hora em hora: só tenta de novo coletas do globo; banco, código e chaves vão para o Caixa; dinheiro e apagar dados bloqueados." },
   "ai/cerebro": { tables: [], tests: [s("project-brain.test.ts")], note: "Leitura do repositório GitHub com chave guardada cifrada; o estado da conexão aparece na própria tela." },
   "radar/laboratorio": { tables: [t("radar_test_plans")], tests: [s("test-lab.test.ts")] },
   "offers/trip-angle": { tables: [], tests: [], note: "Abre o site público da equipe parceira dentro do app; nenhum dado é salvo aqui." },
