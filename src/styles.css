@@ -334,7 +334,7 @@
   *:hover { transition-duration: 0s; }
 }
 @media (display-mode: standalone) {
-  body { padding-top: env(safe-area-inset-top); -webkit-user-select: none; user-select: none; }
+  body { -webkit-user-select: none; user-select: none; }
   input, textarea, [contenteditable="true"], p, pre, code { -webkit-user-select: text; user-select: text; }
 }
 @media (prefers-reduced-motion: reduce) {
