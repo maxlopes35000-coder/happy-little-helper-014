@@ -10,4 +10,4 @@
 - **Prova do Nível 1 sem criar nada:** pedido de issue com corpo vazio — 403 = recusado, 422 = teria permissão.
 - **Webhook do GitHub:** planejado (precisa de segredo compartilhado; a leitura a cada 30 min já cobre).
 - **CLAUDE.md = cópia de AGENTS.md** (o AGENTS.md já existia com regras técnicas; o guia foi colocado no topo, sem apagar nada).
-- **Chat com reservas gratuitas:** GitHub → Groq → Cloudflare antes da Lovable, para o chat não ficar mudo sem créditos.
+- **Chat sem créditos Lovable:** a dona escolheu que o chat responda só por GitHub → Groq → Cloudflare; a IA da Lovable foi retirada do chat.
