@@ -2136,3 +2136,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Comparado com src/components/entry: nebulosa em shader, chão de grade com pulso, partículas com paralaxe, riscos do salto, núcleo holográfico, controle de desempenho que só baixa, modo leve em CSS, caixa de vidro com LED girando (borda com pointer-events:none) e botão com varredura/preenchimento já existem.
 - Adaptado: paleta turquesa/dourado do briefing trocada pelas cores originais (preto carbono, vermelho #FF4D4D, prata), regra do Max. Nenhum código novo necessário.
 - Não verificado: FPS real em GPU, sensação do salto.
+
+## D2 — Interior denso (10/11/2026, prompt-138/139)
+- F0 auditoria em docs/TEMAS_AUDITORIA.md. F1 tokens semânticos (--fundo, --superficie, --led...) como apelidos das cores atuais. F2: Max recusou tema turquesa — cores de briefings viram as da plataforma.
+- F3: src/components/comando/PainelComando.tsx (PainelComando, Metrica, SeloDado, Esqueleto); Visão Geral usa Metrica nos 4 números (selo, "De onde vem este número", contagem só no primeiro dado real, pulso só quando o valor muda). Teste: PainelComando.test.ts (3 passando). Print autenticado conferido: 4 cartões com selo AGUARDANDO CONEXÃO.
+- Planejado: PainelComando no Radar, F4 Hoje no comando (missões/XP/conquistas), F5 Visão Geral densa, F6 testes com prints, comparação pixel a pixel.

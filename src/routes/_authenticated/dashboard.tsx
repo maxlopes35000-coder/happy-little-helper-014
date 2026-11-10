@@ -107,7 +107,7 @@ function Index() {
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
       <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => <Metrica key={metric.id} rotulo={metric.label} valor={metric.value} selo={hasData && metric.value !== "—" ? "OBSERVADO" : "AGUARDANDO CONEXÃO"} pontos={metric.id === "revenue" ? series : []} fonte={hasData ? `${metric.status} Calculado a partir dos pedidos e eventos observados do projeto no período "${period}".` : `${metric.status} Conecte uma fonte de vendas ou anúncios em Conexões para este número aparecer.`} />)}
       </section>
 
