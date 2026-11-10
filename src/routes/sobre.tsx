@@ -15,7 +15,7 @@ import { NinjaImmersiveShell } from "@/components/landing/NinjaImmersiveShell";
 
 const SITE = "https://happy-little-helper-014.lovable.app";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
       { title: "NINJA PROMAX — Command Center de Negócios Digitais" },
