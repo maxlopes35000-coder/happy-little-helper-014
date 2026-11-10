@@ -11,6 +11,7 @@ import { ExecutiveOverview } from "../../components/dashboard/ExecutiveOverview"
 import { DailyPlanPanel, FunnelAttributionPanel } from "../../components/modules/DenseStructureDepth";
 import { CommandCenterC7Modules } from "../../components/dashboard/CommandCenterC7Modules";
 import { useDashboardLayout, usePersistedFilter } from "../../lib/ninja-ux";
+import { Metrica } from "../../components/comando/PainelComando";
 import { isFeatureEnabled } from "../../lib/ninja-feature-flags";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -106,11 +107,8 @@ function Index() {
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
       <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        {metrics.map((metric) => <article key={metric.id} className="ninja-cyber-panel rounded-xl p-4">
-          <div className="flex items-center justify-between"><span className="font-mono text-[10px] tracking-[.16em] text-slate-400">{metric.label.toUpperCase()}</span><span className={metric.health==="success" ? "text-red-300" : "text-amber-400"}>●</span></div>
-          <p className="mt-4 text-2xl font-semibold tracking-tight text-white">{metric.value}</p><p className="mt-2 min-h-8 text-[10px] leading-4 text-slate-500">{metric.status}</p>
-        </article>)}
+      <section className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {metrics.map((metric) => <Metrica key={metric.id} rotulo={metric.label} valor={metric.value} selo={hasData && metric.value !== "—" ? "OBSERVADO" : "AGUARDANDO CONEXÃO"} pontos={metric.id === "revenue" ? series : []} fonte={hasData ? `${metric.status} Calculado a partir dos pedidos e eventos observados do projeto no período "${period}".` : `${metric.status} Conecte uma fonte de vendas ou anúncios em Conexões para este número aparecer.`} />)}
       </section>
 
       <section data-ninja-widget="desempenho" style={widgetStyle("desempenho")} className="mt-3 grid gap-3 xl:grid-cols-[1.45fr_.72fr_.83fr]">
