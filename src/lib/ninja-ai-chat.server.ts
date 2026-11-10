@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, generateText, type UIMessage } from "ai";
 import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
-import { GITHUB_DEFAULT_MODEL, GITHUB_MODELS_URL, githubModelsToken } from "@/lib/ai-gateway.server";
+import { configuredFreeProviders, runFreeText } from "@/lib/free-ai.server";
 import { periodRange } from "@/lib/executive-data";
 import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
 import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
@@ -57,9 +57,8 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const { data: canAccess } = await sb.rpc("can_access_project", { _project: projectId });
   if (canAccess !== true) return json(403, "Você não tem acesso a este projeto.");
 
-  const ghToken = githubModelsToken();
-  // The owner chose: the chat never uses Lovable AI credits — only GitHub, Groq and Cloudflare answer.
-  if (!ghToken && !process.env.GROQ_API_KEY && !process.env.CLOUDFLARE_API_TOKEN) return json(500, chatErrorMessage(0, true));
+  // The owner chose: the chat never uses Lovable AI credits — only the free bridge answers.
+  if (configuredFreeProviders().length === 0) return json(500, chatErrorMessage(0, true));
 
   // History comes from the database, never from the browser.
   const { startIso, endIso } = periodRange(PERIOD);
@@ -99,34 +98,15 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     return "Não foi possível responder agora. Tente de novo em instantes.";
   };
 
-  // Free providers in order (GitHub → Groq → Cloudflare); no Lovable credits are ever used.
-  const freeProviders: Array<{ id: string; vision: boolean; make: () => ReturnType<ReturnType<typeof createOpenAI>["chat"]> }> = [];
-  if (ghToken) freeProviders.push({ id: "github", vision: true, make: () => createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: ghToken, name: "github" }).chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL) });
-  const groqKey = process.env.GROQ_API_KEY?.trim();
-  if (groqKey) freeProviders.push({ id: "groq", vision: false, make: () => createOpenAI({ baseURL: "https://api.groq.com/openai/v1", apiKey: groqKey, name: "groq" }).chat(process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b") });
-  const cfAccount = process.env.CLOUDFLARE_ACCOUNT_ID?.trim(), cfToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
-  if (cfAccount && cfToken) freeProviders.push({ id: "cloudflare", vision: false, make: () => createOpenAI({ baseURL: `https://api.cloudflare.com/client/v4/accounts/${cfAccount}/ai/v1`, apiKey: cfToken, name: "cloudflare" }).chat(process.env.CLOUDFLARE_AI_MODEL?.trim() || "@cf/meta/llama-3.3-70b-instruct-fp8-fast") });
-  if (freeProviders.length === 0) return json(500, chatErrorMessage(0, true));
-
-  let githubText: string | null = null;
-  for (const p of freeProviders) {
-    try {
-      // Text-only providers get the saved note instead of the raw image.
-      const last = p.vision ? modelUserMessage : userMessage;
-      const out = await generateText({
-        model: p.make(),
-        system: instructions,
-        messages: await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), last]),
-        abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(GITHUB_TIMEOUT_MS)]),
-        maxRetries: 0,
-      });
-      githubText = out.text.trim() || null;
-      if (githubText) break;
-      console.error(`[ninja-ai-chat] ${p.id} returned empty text, trying next AI`);
-    } catch (error) {
-      console.error(`[ninja-ai-chat] ${p.id} failed, trying next AI`, error instanceof Error ? error.message : error);
-    }
-  }
+  // Single free bridge (A10): private privacy, so only Groq/Cloudflare see project facts.
+  const res = await runFreeText({
+    task: "conversa",
+    privacy: "privado",
+    system: instructions,
+    messages: await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), userMessage]),
+    signal: request.signal,
+  });
+  const githubText = res.ok ? res.text : null;
   if (!githubText) return json(502, "Nenhuma IA respondeu agora. Tente de novo em instantes.");
 
   const stream = createUIMessageStream({
