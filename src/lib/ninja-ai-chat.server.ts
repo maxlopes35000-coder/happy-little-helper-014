@@ -60,7 +60,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
 
   const ghToken = githubModelsToken();
   const apiKey = process.env.LOVABLE_API_KEY ?? "";
-  if (!ghToken && !apiKey) return json(500, chatErrorMessage(0, true));
+  if (!ghToken && !apiKey && !process.env.GROQ_API_KEY && !process.env.CLOUDFLARE_API_TOKEN) return json(500, chatErrorMessage(0, true));
 
   // History comes from the database, never from the browser.
   const { startIso, endIso } = periodRange(PERIOD);
@@ -109,25 +109,35 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     return chatErrorMessage(status);
   };
 
-  // GitHub Models first (no Lovable credits). If it fails or stalls, the Lovable gateway answers so the chat never goes silent.
+  // Free providers in order (GitHub → Groq → Cloudflare); the Lovable gateway is the last backup, so the chat never goes silent.
+  const freeProviders: Array<{ id: string; vision: boolean; make: () => ReturnType<ReturnType<typeof createOpenAI>["chat"]> }> = [];
+  if (ghToken) freeProviders.push({ id: "github", vision: true, make: () => createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: ghToken, name: "github" }).chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL) });
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  if (groqKey) freeProviders.push({ id: "groq", vision: false, make: () => createOpenAI({ baseURL: "https://api.groq.com/openai/v1", apiKey: groqKey, name: "groq" }).chat(process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b") });
+  const cfAccount = process.env.CLOUDFLARE_ACCOUNT_ID?.trim(), cfToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  if (cfAccount && cfToken) freeProviders.push({ id: "cloudflare", vision: false, make: () => createOpenAI({ baseURL: `https://api.cloudflare.com/client/v4/accounts/${cfAccount}/ai/v1`, apiKey: cfToken, name: "cloudflare" }).chat(process.env.CLOUDFLARE_AI_MODEL?.trim() || "@cf/meta/llama-3.3-70b-instruct-fp8-fast") });
+  if (freeProviders.length === 0 && !apiKey) return json(500, chatErrorMessage(0, true));
+
   let githubText: string | null = null;
-  if (ghToken) {
+  for (const p of freeProviders) {
     try {
-      const gh = createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: ghToken, name: "github" }).chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL);
+      // Text-only providers get the saved note instead of the raw image.
+      const last = p.vision ? modelUserMessage : userMessage;
       const out = await generateText({
-        model: gh,
+        model: p.make(),
         system: instructions,
-        messages: await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), modelUserMessage]),
+        messages: await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), last]),
         abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(GITHUB_TIMEOUT_MS)]),
         maxRetries: 0,
       });
       githubText = out.text.trim() || null;
-      if (!githubText) console.error("[ninja-ai-chat] github returned empty text, using backup AI");
+      if (githubText) break;
+      console.error(`[ninja-ai-chat] ${p.id} returned empty text, trying next AI`);
     } catch (error) {
-      console.error("[ninja-ai-chat] github failed, using backup AI", error instanceof Error ? error.message : error);
+      console.error(`[ninja-ai-chat] ${p.id} failed, trying next AI`, error instanceof Error ? error.message : error);
     }
   }
-  if (!githubText && !apiKey) return json(502, "A IA do GitHub não respondeu e não há IA reserva configurada. Tente de novo.");
+  if (!githubText && !apiKey) return json(502, "Nenhuma IA respondeu agora. Tente de novo em instantes.");
 
   const stream = createUIMessageStream({
     originalMessages: messages,
