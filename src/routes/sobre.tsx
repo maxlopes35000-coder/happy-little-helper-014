@@ -18,7 +18,7 @@ const SITE = "https://happy-little-helper-014.lovable.app";
 export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
-      { title: "NINJA PROMAX — Command Center de Negócios Digitais" },
+      { title: "Sobre o NINJA PROMAX — Command Center de Negócios Digitais" },
       { name: "description", content: "Tracking, dados, atribuição, inteligência e ação em uma só plataforma para operações digitais que precisam de números confiáveis." },
       { property: "og:title", content: "NINJA PROMAX — Command Center de Negócios Digitais" },
       { property: "og:description", content: "Do tráfego ao lucro: rastreamento, atribuição, inteligência e automação em um único sistema." },
