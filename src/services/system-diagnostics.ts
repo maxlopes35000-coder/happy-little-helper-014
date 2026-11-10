@@ -38,6 +38,7 @@ export const TABLE_SCOPE: Record<string, TableScope> = {
 export const EVIDENCE: Record<string, EvidenceSpec> = {
   "overview/resumo": { tables: [t("orders"), t("campaigns"), t("daily_metrics")], tests: [s("executive-overview.test.ts"), s("ninja-command-center-observed.test.ts")] },
   "overview/hoje": { tables: [t("alerts"), t("orders")], tests: [s("test-lab.test.ts")], note: "Resumo do dia montado com alertas abertos, vendas confirmadas de hoje e testes em andamento." },
+  "overview/infraestrutura": { tables: [], tests: [s("infra-health.test.ts")], note: "Auditoria só de leitura do banco e das fontes; fontes externas e custos oficiais ainda não verificados." },
   "overview/alertas": { tables: [t("alerts")], tests: [s("ninja-alert-engine.test.ts")] },
   "overview/notificacoes": { tables: [t("notification_preferences", "updated_at"), t("alerts")], tests: [s("notifications.test.ts")], note: "Escolha por tipo de alerta do que aparece no sino; cada pessoa só vê e muda as próprias escolhas. E-mail ainda não é enviado (domínio de e-mail não configurado)." },
   "overview/atividade": { tables: [t("orders"), t("campaigns"), t("alerts"), t("ninja_ai_audit"), t("creator_projects")], tests: [s("activity-feed.test.ts")], note: "Linha do tempo montada só com registros reais do projeto (demonstração fica de fora); fonte que falhou aparece como não verificada." },
