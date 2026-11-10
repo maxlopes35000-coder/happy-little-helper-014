@@ -280,7 +280,7 @@ export function DictateButton({ value, onChange, disabled, className = "" }: { v
   const base = useRef(""); const finals = useRef(""); const want = useRef(false);
   const changeRef = useRef(onChange); changeRef.current = onChange;
   useEffect(() => { setSupported(!!getSR()); return () => { want.current = false; rec.current?.stop(); }; }, []);
-  if (!supported) return <MicButton disabled={disabled} className={className} onText={(t) => onChange(value ? `${value} ${t}` : t)} />;
+  if (!supported) return <MicButton disabled={!!disabled} className={className} onText={(t) => onChange(value ? `${value} ${t}` : t)} />;
 
   const listen = () => {
     const C = getSR(); if (!C) return;
