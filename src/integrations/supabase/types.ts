@@ -2519,6 +2519,112 @@ export type Database = {
           },
         ]
       }
+      infra_estado: {
+        Row: {
+          assinatura: string
+          estado: Json
+          organization_id: string | null
+          project_id: string
+          provedor: string
+          selo: string
+          verificado_em: string
+          workspace_id: string | null
+        }
+        Insert: {
+          assinatura: string
+          estado?: Json
+          organization_id?: string | null
+          project_id: string
+          provedor: string
+          selo?: string
+          verificado_em?: string
+          workspace_id?: string | null
+        }
+        Update: {
+          assinatura?: string
+          estado?: Json
+          organization_id?: string | null
+          project_id?: string
+          provedor?: string
+          selo?: string
+          verificado_em?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "infra_estado_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      infra_eventos: {
+        Row: {
+          coletado_em: string
+          id: string
+          lido_em: string | null
+          mostrado_em: string | null
+          ocorrido_em: string
+          organization_id: string | null
+          project_id: string
+          provedor: string
+          ref_externa: string
+          resumo_redigido: string
+          selo: string
+          severidade: string
+          silenciado_em: string | null
+          tipo: string
+          titulo: string
+          workspace_id: string | null
+        }
+        Insert: {
+          coletado_em?: string
+          id?: string
+          lido_em?: string | null
+          mostrado_em?: string | null
+          ocorrido_em?: string
+          organization_id?: string | null
+          project_id: string
+          provedor: string
+          ref_externa: string
+          resumo_redigido?: string
+          selo?: string
+          severidade?: string
+          silenciado_em?: string | null
+          tipo: string
+          titulo: string
+          workspace_id?: string | null
+        }
+        Update: {
+          coletado_em?: string
+          id?: string
+          lido_em?: string | null
+          mostrado_em?: string | null
+          ocorrido_em?: string
+          organization_id?: string | null
+          project_id?: string
+          provedor?: string
+          ref_externa?: string
+          resumo_redigido?: string
+          selo?: string
+          severidade?: string
+          silenciado_em?: string | null
+          tipo?: string
+          titulo?: string
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "infra_eventos_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integration_audit_logs: {
         Row: {
           action: string
@@ -6499,6 +6605,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      infra_auditar_banco_catalogo: { Args: never; Returns: Json }
       is_org_member: { Args: { _org: string }; Returns: boolean }
       ninja_list_user_sessions: {
         Args: { p_user_id: string }
