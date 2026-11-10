@@ -155,3 +155,6 @@
 .cmd-glass .ninja-live { color: var(--cmd-led); border-color: color-mix(in oklab, var(--cmd-led) 40%, transparent); }
 .cmd-glass .ninja-live::before { background: var(--cmd-led); box-shadow: 0 0 8px var(--cmd-led); }
 .cmd-main, .cmd-cursor { z-index: 2; }
+.cmd-online { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .2em; color: var(--cmd-led); }
+.cmd-online i { width: 7px; height: 7px; border-radius: 50%; background: var(--cmd-led); box-shadow: 0 0 8px var(--cmd-led); animation: cmd-pulse 1.6s infinite; }
+.cmd-brand { font-size: 1.05rem; line-height: 1.2; font-weight: 700; letter-spacing: .14em; color: var(--cmd-texto); }
