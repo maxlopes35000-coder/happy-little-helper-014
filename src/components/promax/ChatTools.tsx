@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { AudioLines, FileText, Loader2, Mic, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, FileText, Loader2, Mic, Pause, Play, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
 import { getFreshAccessToken } from "@/lib/session-retry";
 
 /** Text files the AI can read (their text goes into the message). Images go to the free vision models. */
@@ -262,4 +262,56 @@ export function HandsFreeButton({ on, phase, onToggle, className = "" }: { on: b
 export function lastAssistantText(messages: { id: string; role: string; parts: { type: string; text?: string }[] }[]) {
   const m = [...messages].reverse().find((x) => x.role === "assistant");
   return m ? { id: m.id, text: m.parts.map((p) => (p.type === "text" ? p.text ?? "" : "")).join("") } : null;
+}
+
+// ---------- Ditado ao vivo: um clique, o texto aparece enquanto fala; pausar/continuar ----------
+type SR = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
+function getSR(): (new () => SR) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+/** Live dictation into the text box (free, device speech recognition). Falls back to MicButton when unsupported. */
+export function DictateButton({ value, onChange, disabled, className = "" }: { value: string; onChange: (t: string) => void; disabled?: boolean; className?: string }) {
+  const [state, setState] = useState<"idle" | "on" | "paused">("idle");
+  const [supported, setSupported] = useState(true);
+  const rec = useRef<SR | null>(null);
+  const base = useRef(""); const finals = useRef(""); const want = useRef(false);
+  const changeRef = useRef(onChange); changeRef.current = onChange;
+  useEffect(() => { setSupported(!!getSR()); return () => { want.current = false; rec.current?.stop(); }; }, []);
+  if (!supported) return <MicButton disabled={!!disabled} className={className} onText={(t) => onChange(value ? `${value} ${t}` : t)} />;
+
+  const listen = () => {
+    const C = getSR(); if (!C) return;
+    const r = new C(); r.lang = "pt-BR"; r.continuous = true; r.interimResults = true;
+    r.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i]!; if (res.isFinal) finals.current += res[0].transcript + " "; else interim += res[0].transcript; }
+      const spoken = (finals.current + interim).trim();
+      changeRef.current(base.current ? `${base.current} ${spoken}` : spoken);
+    };
+    r.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { want.current = false; setState("idle"); toast.error(micHelp()); } };
+    r.onend = () => { if (want.current) { try { r.start(); } catch { /* reinício */ } } };
+    rec.current = r; want.current = true;
+    try { r.start(); } catch { toast.error(micHelp()); want.current = false; setState("idle"); return; }
+  };
+  const start = () => { base.current = value.trim(); finals.current = ""; listen(); setState("on"); };
+  const pause = () => { want.current = false; rec.current?.stop(); setState("paused"); };
+  const resume = () => { base.current = value.trim(); finals.current = ""; listen(); setState("on"); };
+  const stop = () => { want.current = false; rec.current?.stop(); setState("idle"); };
+
+  const btn = "grid h-9 w-9 shrink-0 place-items-center rounded-lg border disabled:opacity-40";
+  if (state === "idle") return (
+    <button type="button" aria-label="Falar e escrever" title="Falar e escrever" disabled={disabled} onClick={start} className={`${btn} border-border text-muted-foreground hover:text-foreground ${className}`}><Mic size={15} /></button>
+  );
+  return (
+    <span className="flex gap-1">
+      <button type="button" aria-label={state === "on" ? "Pausar ditado" : "Continuar ditado"} title={state === "on" ? "Pausar" : "Continuar"} onClick={state === "on" ? pause : resume}
+        className={`${btn} ${state === "on" ? "animate-pulse border-destructive text-destructive" : "border-border text-foreground"} ${className}`}>
+        {state === "on" ? <Pause size={14} /> : <Play size={14} />}
+      </button>
+      <button type="button" aria-label="Encerrar ditado" title="Encerrar ditado" onClick={stop} className={`${btn} border-border text-muted-foreground hover:text-foreground ${className}`}><Square size={12} /></button>
+    </span>
+  );
 }

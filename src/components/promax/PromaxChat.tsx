@@ -9,7 +9,7 @@ import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
 import { emitPromax } from "@/services/promax-mascot";
-import { AttachButton, AttachPreview, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
+import { AttachButton, AttachPreview, HandsFreeButton, DictateButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
 
 function errorText(error: Error): string {
   try {
@@ -133,7 +133,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
           onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }}
           className="max-h-28 min-h-9 min-w-0 flex-1 resize-none rounded-lg border border-border bg-background/70 px-2.5 py-2 text-[12.5px] outline-none focus:border-ring"
         />
-        <MicButton disabled={busy} onText={(t) => send(input ? `${input} ${t}` : t)} />
+        <DictateButton disabled={busy} value={input} onChange={setInput} />
         <SpeakToggle on={voice.on} onToggle={voice.toggle} />
         <HandsFreeButton on={hands.on} phase={hands.phase} onToggle={hands.toggle} />
         {busy ? (
