@@ -154,40 +154,12 @@ export function LoginPanel({ beforeLeave }: { beforeLeave?: () => Promise<void> 
           </button>
         )}
 
-        {mode === "signin" && (
-          <button
-            type="button"
-            disabled={loading || resending || !email.trim()}
-            onClick={async () => {
-              setError(null); setNotice(null); setResending(true);
-              try {
-                const { supabase } = await import("@/integrations/supabase/client");
-                const { error } = await supabase.auth.resend({
-                  type: "signup",
-                  email: email.trim(),
-                  options: { emailRedirectTo: window.location.origin + "/auth" },
-                });
-                if (error) throw error;
-                setNotice("Novo e-mail de confirmação solicitado. Se não aparecer, confira Spam/Promoções.");
-              } catch (resendError) {
-                setError(signInErrorMessage(resendError));
-              } finally {
-                setResending(false);
-              }
-            }}
-            className="mt-3 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline disabled:opacity-50"
-          >
-            {resending ? "Reenviando confirmação..." : "Reenviar confirmação por e-mail"}
-          </button>
-        )}
 
         <button type="button" onClick={google} disabled={loading} className="ninja-action mt-3 w-full rounded-lg border border-border px-4 py-3 text-sm text-foreground transition hover:bg-accent disabled:opacity-60">
           Continuar com Google
         </button>
 
-        <button type="button" onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="mt-6 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
-          {mode === "signin" ? "Ainda não tem conta? Criar conta" : "Já tem conta? Entrar"}
-        </button>
+        <p className="mt-6 text-center text-xs text-muted-foreground">Acesso exclusivo do dono. Novos cadastros estão fechados.</p>
 
         <p className="mt-6 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
           <ShieldCheck size={13} /> Acesso protegido — <a href="/" className="underline-offset-4 hover:underline">voltar ao site</a>
