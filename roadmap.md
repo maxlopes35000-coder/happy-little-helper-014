@@ -129,3 +129,10 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] E0 auditoria, E2 auditoria do banco, cartões das fontes, painel, avisos sem repetição
 - [ ] Formulário seguro + coletas Monitor/Sentry/Vercel/Railway/Cloudflare/Stripe restrita — aguarda as chaves do Max
 - [ ] Auditoria agendada, resumo na Visão Geral, teto de gasto digitado
+
+## Design por fileira (pedido 10/11/2026, prompt-136: "faça por fileira até concluir tudo")
+- [x] 1. Visão Geral (/dashboard): textos pequenos legíveis, vermelho único #FF4D4D, símbolo "$" solto corrigido
+- [ ] 2. Menu e navegação
+- [ ] 3. Radar / globo 3D (A3b)
+- [ ] 4. Chat da Ninja e mascote
+- [ ] 5. Demais telas, uma por vez, na ordem do menu
