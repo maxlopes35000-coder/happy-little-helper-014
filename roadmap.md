@@ -124,3 +124,8 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] E4 CLAUDE.md/AGENTS.md + docs/cerebro/*
 - [x] E5 testes + PROGRESS.md
 - Planejado (não fazer): Nível 3 (Pull Request), provedor premium pago
+
+## A9 — Saúde da plataforma (2026-11-10)
+- [x] E0 auditoria, E2 auditoria do banco, cartões das fontes, painel, avisos sem repetição
+- [ ] Formulário seguro + coletas Monitor/Sentry/Vercel/Railway/Cloudflare/Stripe restrita — aguarda as chaves do Max
+- [ ] Auditoria agendada, resumo na Visão Geral, teto de gasto digitado
