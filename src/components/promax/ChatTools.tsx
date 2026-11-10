@@ -79,7 +79,7 @@ async function openMic() {
   return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
 }
 async function transcribe(chunks: Blob[], mime: string): Promise<string | null> {
-  const type = (mime || "audio/webm").split(";")[0];
+  const type = (mime || "audio/webm").split(";")[0] ?? "audio/webm";
   const form = new FormData();
   form.append("audio", new Blob(chunks, { type }), type.includes("mp4") || type.includes("aac") ? "voz.mp4" : type.includes("ogg") ? "voz.ogg" : "voz.webm");
   const token = await getFreshAccessToken();
