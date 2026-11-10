@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { AudioLines, FileText, Loader2, Mic, Pause, Play, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
 import { getFreshAccessToken } from "@/lib/session-retry";
 import { isBargeIn, judgeHeard } from "@/services/voice-call";
+import { haptic, keepScreenOn } from "@/lib/device-feel";
 
 /** Text files the AI can read (their text goes into the message). Images go to the free vision models. */
 const TEXT_EXT = /\.(txt|md|csv|json|tsv|html?|xml|log)$/i;
@@ -202,11 +203,15 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
   busyRef.current = busy; textRef.current = onText;
   const stream = useRef<MediaStream | null>(null); const ctx = useRef<AudioContext | null>(null);
   const stop = () => {
-    onRef.current = false; setOn(false); setPhase("off"); setHeard("");
+    onRef.current = false; setOn(false); setPhase("off"); setHeard(""); void keepScreenOn(false);
     stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null;
     void ctx.current?.close().catch(() => {}); ctx.current = null; stopSpeaking();
   };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const onVis = () => { if (document.hidden && onRef.current) { stop(); toast("Conversa pausada: o celular corta o microfone com a tela apagada ou o app em segundo plano. Toque em Conversa para voltar."); } else if (!document.hidden && onRef.current) void keepScreenOn(true); };
+    document.addEventListener("visibilitychange", onVis); return () => document.removeEventListener("visibilitychange", onVis);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [heard, setHeard] = useState("");
   // Enquanto o PROMAX pensa/fala, vigia o microfone: se o Max falar por cima, ele para de falar e volta a ouvir.
   const waitIdle = async () => {
@@ -254,7 +259,7 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
         const v = judgeHeard(await transcribe(chunks, chunks.mime ?? ""));
         if (!onRef.current || v.kind === "ignore") continue;
         if (v.kind === "stop") { toast.success("Conversa encerrada. Até já, Max."); stop(); break; }
-        setHeard(v.text); textRef.current(v.text); await new Promise((r) => setTimeout(r, 600));
+        haptic("tap"); setHeard(v.text); textRef.current(v.text); await new Promise((r) => setTimeout(r, 600));
       }
       catch { toast.error("Falha ao enviar o áudio. Continuo ouvindo."); }
     }
@@ -265,7 +270,7 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
       stream.current = await openMic();
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctx.current = new AC(); await ctx.current.resume();
-      onRef.current = true; setOn(true); void loop();
+      onRef.current = true; setOn(true); void loop(); haptic("start"); void keepScreenOn(true);
       toast.success("Chamada ligada. Pode falar, Max. Fale por cima para me interromper, ou diga \"encerrar conversa\".");
     } catch (e) { stop(); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
   };
@@ -319,7 +324,7 @@ export function DictateButton({ value, onChange, disabled, className = "" }: { v
     rec.current = r; want.current = true;
     try { r.start(); } catch { toast.error(micHelp()); want.current = false; setState("idle"); return; }
   };
-  const start = () => { base.current = value.trim(); finals.current = ""; listen(); setState("on"); };
+  const start = () => { haptic("start"); base.current = value.trim(); finals.current = ""; listen(); setState("on"); };
   const pause = () => { want.current = false; rec.current?.stop(); setState("paused"); };
   const resume = () => { base.current = value.trim(); finals.current = ""; listen(); setState("on"); };
   const stop = () => { want.current = false; rec.current?.stop(); setState("idle"); };
