@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { FileText, Loader2, Mic, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, FileText, Loader2, Mic, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
 import { getFreshAccessToken } from "@/lib/session-retry";
 
 /** Text files the AI can read (their text goes into the message). Images go to the free vision models. */
@@ -64,33 +64,51 @@ export function AttachButton({ onFiles, className = "" }: { onFiles: (f: FileLis
   );
 }
 
-/** Hold-free voice: tap to record, tap again to stop; the speech becomes text (free Whisper on Groq). */
+function pickMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/aac"]) if (MediaRecorder.isTypeSupported?.(t)) return t;
+  return "";
+}
+function micHelp() {
+  if (typeof window !== "undefined" && window.self !== window.top) return "O editor bloqueia o microfone. Abra o app em uma aba própria (ou no site publicado).";
+  if (typeof window !== "undefined" && !window.isSecureContext) return "O microfone só funciona em endereço seguro (https).";
+  return "Libere o microfone para este site nas configurações do navegador e tente de novo.";
+}
+async function openMic() {
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("Seu navegador não permite gravar áudio. No iPhone, use o Safari atualizado.");
+  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+}
+async function transcribe(chunks: Blob[], mime: string): Promise<string | null> {
+  const type = (mime || "audio/webm").split(";")[0] ?? "audio/webm";
+  const form = new FormData();
+  form.append("audio", new Blob(chunks, { type }), type.includes("mp4") || type.includes("aac") ? "voz.mp4" : type.includes("ogg") ? "voz.ogg" : "voz.webm");
+  const token = await getFreshAccessToken();
+  const res = await fetch("/api/ninja-ai/transcribe", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form });
+  const out = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
+  if (!res.ok || !out.text?.trim()) { if (!res.ok) toast.error(out.error ?? "Não consegui entender o áudio."); return null; }
+  return out.text.trim();
+}
+
+/** Tap to record, tap again to stop; the speech becomes text (free Whisper on Groq). */
 export function MicButton({ onText, disabled, className = "" }: { onText: (t: string) => void; disabled?: boolean; className?: string }) {
   const [state, setState] = useState<"idle" | "rec" | "busy">("idle");
   const rec = useRef<MediaRecorder | null>(null);
   const start = async () => {
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") { toast.error("Seu navegador não permite gravar áudio."); return; }
+    unlockSpeech();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mr = new MediaRecorder(stream); const chunks: Blob[] = [];
+      const stream = await openMic();
+      const mime = pickMime();
+      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
       mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       mr.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         setState("busy");
-        try {
-          const type = mr.mimeType || "audio/webm";
-          const form = new FormData();
-          form.append("audio", new Blob(chunks, { type }), type.includes("mp4") ? "voz.mp4" : type.includes("ogg") ? "voz.ogg" : "voz.webm");
-          const token = await getFreshAccessToken();
-          const res = await fetch("/api/ninja-ai/transcribe", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form });
-          const out = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
-          if (!res.ok || !out.text) toast.error(out.error ?? "Não consegui entender o áudio.");
-          else onText(out.text);
-        } catch { toast.error("Não consegui enviar o áudio. Tente de novo."); }
+        try { const t = await transcribe(chunks, mr.mimeType || mime); if (t) onText(t); else toast.error("Não ouvi nada. Fale mais perto do microfone."); }
+        catch { toast.error("Não consegui enviar o áudio. Tente de novo."); }
         setState("idle");
       };
-      rec.current = mr; mr.start(); setState("rec");
-    } catch { toast.error("Libere o microfone no navegador para falar com o PROMAX. Se estiver no editor, abra o app em uma aba própria."); }
+      rec.current = mr; mr.start(250); setState("rec");
+    } catch (e) { toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
   };
   const label = state === "rec" ? "Parar e enviar áudio" : "Falar por áudio";
   return (
@@ -101,26 +119,67 @@ export function MicButton({ onText, disabled, className = "" }: { onText: (t: st
   );
 }
 
+// ---------- Voz do PROMAX: grátis, do próprio aparelho, masculina e o mais natural possível ----------
+const MALE = /(antonio|antônio|daniel|felipe|donato|fabio|fábio|humberto|julio|júlio|nicolau|valerio|valério|thiago|ricardo|duarte|cristiano|male|mascul|homem)/i;
+const FEMALE = /(francisca|maria|luciana|joana|fernanda|helena|leila|let[ií]cia|manuela|yara|giovanna|brenda|elza|raquel|thalita|camila|vit[oó]ria|female|femin|mulher)/i;
+const NATURAL = /(natural|online|neural|premium|enhanced|aprimorad)/i;
+export function pickMaleVoice(voices: SpeechSynthesisVoice[]) {
+  const pt = voices.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith("pt"));
+  const score = (v: SpeechSynthesisVoice) => (MALE.test(v.name) ? 100 : 0) - (FEMALE.test(v.name) ? 100 : 0) + (NATURAL.test(v.name) ? 30 : 0) + (v.lang.toLowerCase().includes("br") ? 10 : 0) + (v.localService ? 0 : 5);
+  const best = [...pt].sort((a, b) => score(b) - score(a))[0];
+  return best ? { voice: best, male: MALE.test(best.name) && !FEMALE.test(best.name) } : null;
+}
+let speakingNow = false;
+const speakListeners = new Set<() => void>();
+function setSpeaking(v: boolean) { speakingNow = v; speakListeners.forEach((f) => f()); }
+export function isSpeaking() { return speakingNow; }
+let unlocked = false;
+/** iPhone/Android só liberam a voz depois de um toque: falamos um "nada" no primeiro toque. */
+export function unlockSpeech() {
+  if (unlocked || typeof speechSynthesis === "undefined") return;
+  unlocked = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch { /* ignore */ }
+}
+function loadVoices(): Promise<SpeechSynthesisVoice[]> {
+  const now = speechSynthesis.getVoices();
+  if (now.length) return Promise.resolve(now);
+  return new Promise((r) => { const done = () => r(speechSynthesis.getVoices()); speechSynthesis.addEventListener("voiceschanged", done, { once: true }); setTimeout(done, 1500); });
+}
+export async function speak(text: string) {
+  if (typeof speechSynthesis === "undefined") return;
+  const clean = text.replace(/```[\s\S]*?```/g, " ").replace(/\[F\d+\]/g, " ").replace(/[*#_`>|[\]()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
+  if (!clean) return;
+  const picked = pickMaleVoice(await loadVoices());
+  // Frases curtas: o Chrome corta falas longas e assim soa menos robótico.
+  const parts = clean.match(/[^.!?;:]+[.!?;:]?/g)?.map((x) => x.trim()).filter(Boolean) ?? [clean];
+  speechSynthesis.cancel(); setSpeaking(true);
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p); u.lang = picked?.voice.lang ?? "pt-BR";
+    if (picked) u.voice = picked.voice;
+    u.rate = 1.02; u.pitch = picked?.male ? 0.95 : 0.7; // voz feminina do aparelho fica mais grave
+    if (i === parts.length - 1) { u.onend = () => setSpeaking(false); u.onerror = () => setSpeaking(false); }
+    speechSynthesis.speak(u);
+  });
+}
+export function stopSpeaking() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); setSpeaking(false); }
+
 const SPEAK_KEY = "ninja.chat.voz";
-/** Reads finished assistant answers aloud with the browser's own voice (free, nothing leaves the device). */
-export function useSpeakReplies(lastAssistant: { id: string; text: string } | null, done: boolean) {
+/** Reads finished assistant answers aloud with the device's own voice (free, nothing leaves the device). */
+export function useSpeakReplies(lastAssistant: { id: string; text: string } | null, done: boolean, force = false) {
   const [on, setOn] = useState(false);
   const spoken = useRef<string | null>(null);
   useEffect(() => { setOn(localStorage.getItem(SPEAK_KEY) === "1"); }, []);
+  const active = on || force;
   useEffect(() => {
-    if (!on || !done || !lastAssistant || spoken.current === lastAssistant.id || typeof speechSynthesis === "undefined") return;
+    if (!active || !done || !lastAssistant || spoken.current === lastAssistant.id) return;
     if (spoken.current === null) { spoken.current = lastAssistant.id; return; } // don't read old history on open
     spoken.current = lastAssistant.id;
-    const clean = lastAssistant.text.replace(/[*#_`>|[\]()]/g, " ").replace(/\s+/g, " ").slice(0, 3000);
-    const u = new SpeechSynthesisUtterance(clean); u.lang = "pt-BR";
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith("pt"));
-    if (voice) u.voice = voice;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  }, [on, done, lastAssistant]);
+    void speak(lastAssistant.text);
+  }, [active, done, lastAssistant]);
   useEffect(() => { if (lastAssistant && spoken.current === null) spoken.current = lastAssistant.id; }, [lastAssistant]);
   const toggle = () => {
+    unlockSpeech();
     const next = !on; setOn(next); localStorage.setItem(SPEAK_KEY, next ? "1" : "0");
-    if (!next && typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    if (!next) stopSpeaking();
   };
   return { on, toggle };
 }
@@ -130,6 +189,72 @@ export function SpeakToggle({ on, onToggle, className = "" }: { on: boolean; onT
   return (
     <button type="button" aria-label={label} title={label} aria-pressed={on} onClick={onToggle} className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${on ? "border-ring text-foreground" : "border-border text-muted-foreground"} hover:text-foreground ${className}`}>
       {on ? <Volume2 size={15} /> : <VolumeX size={15} />}
+    </button>
+  );
+}
+
+/** Conversa livre: ouve, percebe quando você parou de falar, envia, espera a resposta ser lida e volta a ouvir. */
+export function useHandsFree(onText: (t: string) => void, busy: boolean) {
+  const [on, setOn] = useState(false);
+  const [phase, setPhase] = useState<"off" | "ouvindo" | "pensando" | "falando">("off");
+  const onRef = useRef(false); const busyRef = useRef(busy); const textRef = useRef(onText);
+  busyRef.current = busy; textRef.current = onText;
+  const stream = useRef<MediaStream | null>(null); const ctx = useRef<AudioContext | null>(null);
+  const stop = () => {
+    onRef.current = false; setOn(false); setPhase("off");
+    stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null;
+    void ctx.current?.close().catch(() => {}); ctx.current = null; stopSpeaking();
+  };
+  useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const waitIdle = async () => { while (onRef.current && (busyRef.current || speakingNow)) { setPhase(speakingNow ? "falando" : "pensando"); await new Promise((r) => setTimeout(r, 300)); } };
+  const listenOnce = (s: MediaStream, ac: AudioContext) => new Promise<Blob[] & { mime?: string | undefined }>((resolve) => {
+    const mime = pickMime();
+    const mr = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
+    const chunks: Blob[] & { mime?: string | undefined } = []; chunks.mime = mr.mimeType || mime;
+    const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(s); src.connect(an);
+    const buf = new Uint8Array(an.fftSize); let heard = false; let lastLoud = Date.now(); const began = Date.now();
+    mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    mr.onstop = () => { src.disconnect(); resolve(heard ? chunks : Object.assign([], { mime: chunks.mime })); };
+    mr.start(250);
+    const tick = setInterval(() => {
+      if (!onRef.current) { clearInterval(tick); if (mr.state !== "inactive") mr.stop(); return; }
+      an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
+      const rms = Math.sqrt(sum / buf.length);
+      if (rms > 6) { heard = true; lastLoud = Date.now(); }
+      const quiet = Date.now() - lastLoud;
+      if ((heard && quiet > 1300) || (!heard && Date.now() - began > 15000) || Date.now() - began > 60000) { clearInterval(tick); mr.stop(); }
+    }, 100);
+  });
+  const loop = async () => {
+    while (onRef.current) {
+      await waitIdle(); if (!onRef.current || !stream.current || !ctx.current) break;
+      setPhase("ouvindo");
+      const chunks = await listenOnce(stream.current, ctx.current);
+      if (!onRef.current || !chunks.length) continue;
+      setPhase("pensando");
+      try { const t = await transcribe(chunks, chunks.mime ?? ""); if (t && onRef.current) { textRef.current(t); await new Promise((r) => setTimeout(r, 600)); } }
+      catch { toast.error("Falha ao enviar o áudio. Continuo ouvindo."); }
+    }
+  };
+  const start = async () => {
+    unlockSpeech();
+    try {
+      stream.current = await openMic();
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ctx.current = new AC(); await ctx.current.resume();
+      onRef.current = true; setOn(true); void loop();
+      toast.success("Conversa livre ligada. Pode falar, Max.");
+    } catch (e) { stop(); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
+  };
+  return { on, phase, toggle: () => (onRef.current ? stop() : void start()) };
+}
+
+export function HandsFreeButton({ on, phase, onToggle, className = "" }: { on: boolean; phase: string; onToggle: () => void; className?: string }) {
+  const label = on ? `Conversa livre: ${phase}. Toque para desligar` : "Conversa livre por voz (sem digitar)";
+  return (
+    <button type="button" aria-label={label} title={label} aria-pressed={on} onClick={onToggle}
+      className={`flex h-9 shrink-0 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold ${on ? "border-destructive text-destructive" : "border-border text-muted-foreground hover:text-foreground"} ${className}`}>
+      <AudioLines size={14} className={on && phase === "ouvindo" ? "animate-pulse" : ""} />{on ? phase : "Conversa"}
     </button>
   );
 }

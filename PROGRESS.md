@@ -2147,3 +2147,7 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Evidência: rodada real gravou 34 itens em 17 projetos — 17 leves resolvidos (nova tentativa do Google Ads Planejador) e 17 pesados aguardando (Mercado Livre sem chave). Typecheck limpo; 919/919 testes.
 - Não testado: tela no navegador e os botões com login; abrir tarefa no GitHub (exige Nível 2).
 - Planejado: IA escrever a correção de código sugerida; mais tipos de ação leve.
+
+## Voz do PROMAX (10/11/2026)
+- Feito: voz masculina do próprio aparelho (grátis), preferindo vozes "Natural/Online"; frases curtas; microfone com formato certo por aparelho (iPhone/Android/PC) e avisos claros; botão "Conversa" (mãos livres: ouve, envia ao parar de falar, lê a resposta, volta a ouvir). Ninja chama o dono de Max em toda resposta.
+- Testado: escolha de voz (2 testes), typecheck. Planejado/não testado: microfone real e voz em celular e notebook.
