@@ -2153,3 +2153,5 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Testado: escolha de voz (2 testes), typecheck. Planejado/não testado: microfone real e voz em celular e notebook.
 
 ## 2026-11-10 — Escudo em níveis: E0 auditoria concluída (docs/SEGURANCA.md). E1–E7 planejados.
+
+## 2026-11-10 — Cadastro fechado: novas contas desligadas no login e na tela (botão Criar conta removido). Contas antigas mantidas até decisão do Max.
