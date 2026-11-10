@@ -184,7 +184,7 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
 
         <section className="cmd-sec cmd-fontes" data-sec="fontes">
           <div className="cmd-visual">
-            <svg viewBox="0 0 400 260" className="cmd-net" aria-label="Fontes oficiais ligadas ao comando">
+            <svg viewBox="0 -14 400 292" className="cmd-net" aria-label="Fontes oficiais ligadas ao comando">
               {SOURCES.map((s, i) => <path key={s.n} d={`M200 130 C ${200 + (s.x - 200) / 2} 130, ${200 + (s.x - 200) / 2} ${s.y}, ${s.x} ${s.y}`} className="cmd-wire" style={{ ["--i" as string]: i }} />)}
               <circle cx="200" cy="130" r="22" className="cmd-hub" /><text x="200" y="135" textAnchor="middle" className="cmd-hub-t">N</text>
               {SOURCES.map((s) => <g key={s.n} className="cmd-node"><circle cx={s.x} cy={s.y} r="7" /><text x={s.x} y={s.y + (s.y < 130 ? -14 : 22)} textAnchor="middle">{s.n}</text></g>)}
