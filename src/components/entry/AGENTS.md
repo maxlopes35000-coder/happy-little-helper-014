@@ -1,0 +1,1 @@
+- Login logic only in LoginPanel.tsx; three.js scene + gsap load by dynamic import() only on the entry, quality from escolherModo() with a down-only FPS governor and CSS fallback — keeps the panel light and old laptops smooth.
