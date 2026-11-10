@@ -1,10 +1,9 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { createClient } from "@supabase/supabase-js";
-import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, generateText, streamText, type UIMessage } from "ai";
+import { convertToModelMessages, createUIMessageStream, createUIMessageStreamResponse, generateText, type UIMessage } from "ai";
 import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
-import { AI_GATEWAY_URL, DEFAULT_AI_MODEL, GITHUB_DEFAULT_MODEL, GITHUB_MODELS_URL, githubModelsToken } from "@/lib/ai-gateway.server";
-import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId, withLovableAiGatewayRunIdHeader } from "@/lib/ai-run-id.server";
+import { GITHUB_DEFAULT_MODEL, GITHUB_MODELS_URL, githubModelsToken } from "@/lib/ai-gateway.server";
 import { periodRange } from "@/lib/executive-data";
 import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
 import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
@@ -59,8 +58,8 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   if (canAccess !== true) return json(403, "Você não tem acesso a este projeto.");
 
   const ghToken = githubModelsToken();
-  const apiKey = process.env.LOVABLE_API_KEY ?? "";
-  if (!ghToken && !apiKey && !process.env.GROQ_API_KEY && !process.env.CLOUDFLARE_API_TOKEN) return json(500, chatErrorMessage(0, true));
+  // The owner chose: the chat never uses Lovable AI credits — only GitHub, Groq and Cloudflare answer.
+  if (!ghToken && !process.env.GROQ_API_KEY && !process.env.CLOUDFLARE_API_TOKEN) return json(500, chatErrorMessage(0, true));
 
   // History comes from the database, never from the browser.
   const { startIso, endIso } = periodRange(PERIOD);
@@ -94,29 +93,20 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const messages: UIMessage[] = [...previous, userMessage];
   const facts = buildDiagnosisFacts({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] });
 
-  const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
-  const provider = createOpenAI({
-    baseURL: AI_GATEWAY_URL,
-    apiKey,
-    headers: { "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "vercel-ai-sdk" },
-    fetch: runIdFetch.fetch,
-  });
-
   const instructions = chatInstructions(facts, `últimos ${PERIOD}`);
   const onError = (error: unknown) => {
-    const status = typeof error === "object" && error && "statusCode" in error ? Number((error as { statusCode?: number }).statusCode) : 0;
-    console.error("[ninja-ai-chat] gateway failed", status, error instanceof Error ? error.message : error);
-    return chatErrorMessage(status);
+    console.error("[ninja-ai-chat] stream failed", error instanceof Error ? error.message : error);
+    return "Não foi possível responder agora. Tente de novo em instantes.";
   };
 
-  // Free providers in order (GitHub → Groq → Cloudflare); the Lovable gateway is the last backup, so the chat never goes silent.
+  // Free providers in order (GitHub → Groq → Cloudflare); no Lovable credits are ever used.
   const freeProviders: Array<{ id: string; vision: boolean; make: () => ReturnType<ReturnType<typeof createOpenAI>["chat"]> }> = [];
   if (ghToken) freeProviders.push({ id: "github", vision: true, make: () => createOpenAI({ baseURL: GITHUB_MODELS_URL, apiKey: ghToken, name: "github" }).chat(process.env.GITHUB_MODELS_MODEL?.trim() || GITHUB_DEFAULT_MODEL) });
   const groqKey = process.env.GROQ_API_KEY?.trim();
   if (groqKey) freeProviders.push({ id: "groq", vision: false, make: () => createOpenAI({ baseURL: "https://api.groq.com/openai/v1", apiKey: groqKey, name: "groq" }).chat(process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b") });
   const cfAccount = process.env.CLOUDFLARE_ACCOUNT_ID?.trim(), cfToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
   if (cfAccount && cfToken) freeProviders.push({ id: "cloudflare", vision: false, make: () => createOpenAI({ baseURL: `https://api.cloudflare.com/client/v4/accounts/${cfAccount}/ai/v1`, apiKey: cfToken, name: "cloudflare" }).chat(process.env.CLOUDFLARE_AI_MODEL?.trim() || "@cf/meta/llama-3.3-70b-instruct-fp8-fast") });
-  if (freeProviders.length === 0 && !apiKey) return json(500, chatErrorMessage(0, true));
+  if (freeProviders.length === 0) return json(500, chatErrorMessage(0, true));
 
   let githubText: string | null = null;
   for (const p of freeProviders) {
@@ -137,31 +127,17 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
       console.error(`[ninja-ai-chat] ${p.id} failed, trying next AI`, error instanceof Error ? error.message : error);
     }
   }
-  if (!githubText && !apiKey) return json(502, "Nenhuma IA respondeu agora. Tente de novo em instantes.");
+  if (!githubText) return json(502, "Nenhuma IA respondeu agora. Tente de novo em instantes.");
 
   const stream = createUIMessageStream({
     originalMessages: messages,
     onError,
     execute: async ({ writer }) => {
-      if (githubText) {
-        writer.write({ type: "start" });
-        writer.write({ type: "text-start", id: "gh" });
-        writer.write({ type: "text-delta", id: "gh", delta: githubText });
-        writer.write({ type: "text-end", id: "gh" });
-        writer.write({ type: "finish" });
-        return;
-      }
-      const result = streamText({
-        model: provider.responses(DEFAULT_AI_MODEL),
-        instructions,
-        messages: await convertToModelMessages([...previous, modelUserMessage]),
-        abortSignal: request.signal,
-        maxRetries: 0,
-        providerOptions: {
-          openai: { store: false, forceReasoning: true, reasoningEffort: "low", reasoningSummary: "auto", include: ["reasoning.encrypted_content"] },
-        },
-      });
-      writer.merge(result.toUIMessageStream({ sendReasoning: true, onError }));
+      writer.write({ type: "start" });
+      writer.write({ type: "text-start", id: "free" });
+      writer.write({ type: "text-delta", id: "free", delta: githubText });
+      writer.write({ type: "text-end", id: "free" });
+      writer.write({ type: "finish" });
     },
     onFinish: async ({ responseMessage }) => {
       const parts = (responseMessage.parts ?? []) as unknown as ChatPart[];
@@ -174,8 +150,5 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     },
   });
 
-  return withLovableAiGatewayRunIdHeader(
-    createUIMessageStreamResponse({ stream }),
-    runIdFetch,
-  );
+  return createUIMessageStreamResponse({ stream });
 }
