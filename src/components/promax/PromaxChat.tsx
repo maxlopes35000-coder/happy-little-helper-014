@@ -79,7 +79,10 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
   }, [messages, status]);
 
   const att = useAttachments();
-  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready");
+  const sendRef = useRef<(t: string) => void>(() => {});
+  const hands = useHandsFree((t) => sendRef.current(t), status === "submitted" || status === "streaming");
+  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on);
+  sendRef.current = (t) => send(t);
   const send = (typed = input) => {
     if ((!typed.trim() && att.items.length === 0) || busy) return;
     void sendMessage({ text: att.composeText(typed), files: att.images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, url: i.url })) });
@@ -132,6 +135,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
         />
         <MicButton disabled={busy} onText={(t) => send(input ? `${input} ${t}` : t)} />
         <SpeakToggle on={voice.on} onToggle={voice.toggle} />
+        <HandsFreeButton on={hands.on} phase={hands.phase} onToggle={hands.toggle} />
         {busy ? (
           <button type="button" onClick={() => stop()} aria-label="Parar resposta" className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border"><Square size={13} className="promax-accent-text" /></button>
         ) : (
