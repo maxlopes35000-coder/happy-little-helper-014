@@ -135,7 +135,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
         />
         <DictateButton disabled={busy} value={input} onChange={setInput} />
         <SpeakToggle on={voice.on} onToggle={voice.toggle} />
-        <HandsFreeButton on={hands.on} phase={hands.phase} onToggle={hands.toggle} />
+        <HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} />
         {busy ? (
           <button type="button" onClick={() => stop()} aria-label="Parar resposta" className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border"><Square size={13} className="promax-accent-text" /></button>
         ) : (

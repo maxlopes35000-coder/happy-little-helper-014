@@ -154,7 +154,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
         <PromptInput onSubmit={onSubmit}>
           <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
           <PromptInputFooter className="justify-between">
-            <span className="ml-1 flex gap-1"><AttachButton onFiles={att.add} className="h-8 w-8" /><DictateButton disabled={busy} className="h-8 w-8" value={input} onChange={setInput} /><SpeakToggle on={voice.on} onToggle={voice.toggle} className="h-8 w-8" /><HandsFreeButton on={hands.on} phase={hands.phase} onToggle={hands.toggle} className="h-8" /></span>
+            <span className="ml-1 flex gap-1"><AttachButton onFiles={att.add} className="h-8 w-8" /><DictateButton disabled={busy} className="h-8 w-8" value={input} onChange={setInput} /><SpeakToggle on={voice.on} onToggle={voice.toggle} className="h-8 w-8" /><HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} className="h-8" /></span>
             <span className="flex-1 pl-2 text-[10px] text-muted-foreground">Feito com IA. Confira antes de agir — ela só conversa, não altera nada.</span>
             <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim() && att.items.length === 0} />
           </PromptInputFooter>

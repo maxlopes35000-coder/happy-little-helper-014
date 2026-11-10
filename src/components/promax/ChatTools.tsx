@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AudioLines, FileText, Loader2, Mic, Pause, Play, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
 import { getFreshAccessToken } from "@/lib/session-retry";
+import { isBargeIn, judgeHeard } from "@/services/voice-call";
 
 /** Text files the AI can read (their text goes into the message). Images go to the free vision models. */
 const TEXT_EXT = /\.(txt|md|csv|json|tsv|html?|xml|log)$/i;
@@ -201,12 +202,29 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
   busyRef.current = busy; textRef.current = onText;
   const stream = useRef<MediaStream | null>(null); const ctx = useRef<AudioContext | null>(null);
   const stop = () => {
-    onRef.current = false; setOn(false); setPhase("off");
+    onRef.current = false; setOn(false); setPhase("off"); setHeard("");
     stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null;
     void ctx.current?.close().catch(() => {}); ctx.current = null; stopSpeaking();
   };
   useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const waitIdle = async () => { while (onRef.current && (busyRef.current || speakingNow)) { setPhase(speakingNow ? "falando" : "pensando"); await new Promise((r) => setTimeout(r, 300)); } };
+  const [heard, setHeard] = useState("");
+  // Enquanto o PROMAX pensa/fala, vigia o microfone: se o Max falar por cima, ele para de falar e volta a ouvir.
+  const waitIdle = async () => {
+    const ac = ctx.current; const s = stream.current;
+    const an = ac && s ? ac.createAnalyser() : null; const src = an && ac && s ? ac.createMediaStreamSource(s) : null;
+    if (an && src) { an.fftSize = 1024; src.connect(an); }
+    const buf = new Uint8Array(1024); let loudMs = 0;
+    while (onRef.current && (busyRef.current || speakingNow)) {
+      setPhase(speakingNow ? "falando" : "pensando");
+      await new Promise((r) => setTimeout(r, 100));
+      if (an && speakingNow) {
+        an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
+        const rms = Math.sqrt(sum / buf.length); loudMs = rms > 14 ? loudMs + 100 : 0;
+        if (isBargeIn(loudMs, rms)) { stopSpeaking(); break; }
+      }
+    }
+    src?.disconnect();
+  };
   const listenOnce = (s: MediaStream, ac: AudioContext) => new Promise<Blob[] & { mime?: string | undefined }>((resolve) => {
     const mime = pickMime();
     const mr = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
@@ -232,7 +250,12 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
       const chunks = await listenOnce(stream.current, ctx.current);
       if (!onRef.current || !chunks.length) continue;
       setPhase("pensando");
-      try { const t = await transcribe(chunks, chunks.mime ?? ""); if (t && onRef.current) { textRef.current(t); await new Promise((r) => setTimeout(r, 600)); } }
+      try {
+        const v = judgeHeard(await transcribe(chunks, chunks.mime ?? ""));
+        if (!onRef.current || v.kind === "ignore") continue;
+        if (v.kind === "stop") { toast.success("Conversa encerrada. Até já, Max."); stop(); break; }
+        setHeard(v.text); textRef.current(v.text); await new Promise((r) => setTimeout(r, 600));
+      }
       catch { toast.error("Falha ao enviar o áudio. Continuo ouvindo."); }
     }
   };
@@ -243,14 +266,14 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       ctx.current = new AC(); await ctx.current.resume();
       onRef.current = true; setOn(true); void loop();
-      toast.success("Conversa livre ligada. Pode falar, Max.");
+      toast.success("Chamada ligada. Pode falar, Max. Fale por cima para me interromper, ou diga \"encerrar conversa\".");
     } catch (e) { stop(); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
   };
-  return { on, phase, toggle: () => (onRef.current ? stop() : void start()) };
+  return { on, phase, heard, toggle: () => (onRef.current ? stop() : void start()) };
 }
 
-export function HandsFreeButton({ on, phase, onToggle, className = "" }: { on: boolean; phase: string; onToggle: () => void; className?: string }) {
-  const label = on ? `Conversa livre: ${phase}. Toque para desligar` : "Conversa livre por voz (sem digitar)";
+export function HandsFreeButton({ on, phase, onToggle, heard = "", className = "" }: { on: boolean; phase: string; onToggle: () => void; heard?: string; className?: string }) {
+  const label = on ? `Chamada: ${phase}.${heard ? ` Última fala: "${heard}".` : ""} Toque para desligar` : "Chamada de voz com o PROMAX (sem digitar)";
   return (
     <button type="button" aria-label={label} title={label} aria-pressed={on} onClick={onToggle}
       className={`flex h-9 shrink-0 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold ${on ? "border-destructive text-destructive" : "border-border text-muted-foreground hover:text-foreground"} ${className}`}>

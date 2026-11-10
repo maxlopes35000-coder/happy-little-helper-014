@@ -2161,3 +2161,4 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 
 - 10/11/2026 A12 E1: página /teste-microfone (passos: suporte, local, permissão, som, gravação, texto; regras puras em src/services/mic-test.ts, 3 testes). Teste com microfone real: planejado.
 - 10/11/2026 A12: ditado ao vivo (DictateButton, reconhecimento de voz do aparelho, grátis) com pausar/continuar/encerrar nos dois chats; sem suporte cai no botão de áudio antigo. Conversa contínua continua no botão "Conversa". Teste com voz real: planejado.
+- 10/11/2026 A12: chamada de voz mais esperta (grátis): interromper falando por cima, ruído/legenda fantasma ignorados, "encerrar conversa" desliga; regras puras em src/services/voice-call.ts (4 testes). Teste com voz real: planejado.
