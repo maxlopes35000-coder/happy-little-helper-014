@@ -33,6 +33,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "resumo", label: "Resumo", to: "/dashboard" },
     { id: "hoje", label: "Hoje", to: "/hoje" },
     { id: "saude", label: "Saúde da plataforma", to: "/diagnostico" },
+    { id: "infraestrutura", label: "Infraestrutura", to: "/infraestrutura" },
     { id: "alertas", label: "Alertas", to: "/alerts" },
     { id: "capacidades", label: "Central de capacidades", to: "/capacidades" },
     { id: "notificacoes", label: "Notificações", to: "/notificacoes" },

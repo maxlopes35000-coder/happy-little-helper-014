@@ -44,6 +44,7 @@ import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as FunnelsRouteImport } from './routes/funnels'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HojeRouteImport } from './routes/hoje'
+import { Route as InfraestruturaRouteImport } from './routes/infraestrutura'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as LaboratorioRouteImport } from './routes/laboratorio'
@@ -293,6 +294,11 @@ const HelpRoute = HelpRouteImport.update({
 const HojeRoute = HojeRouteImport.update({
   id: '/hoje',
   path: '/hoje',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfraestruturaRoute = InfraestruturaRouteImport.update({
+  id: '/infraestrutura',
+  path: '/infraestrutura',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntegrationsRoute = IntegrationsRouteImport.update({
@@ -730,6 +736,7 @@ export interface FileRoutesByFullPath {
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
   '/hoje': typeof HojeRoute
+  '/infraestrutura': typeof InfraestruturaRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
   '/laboratorio': typeof LaboratorioRoute
@@ -842,6 +849,7 @@ export interface FileRoutesByTo {
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
   '/hoje': typeof HojeRoute
+  '/infraestrutura': typeof InfraestruturaRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
   '/laboratorio': typeof LaboratorioRoute
@@ -956,6 +964,7 @@ export interface FileRoutesById {
   '/funnels': typeof FunnelsRoute
   '/help': typeof HelpRoute
   '/hoje': typeof HojeRoute
+  '/infraestrutura': typeof InfraestruturaRoute
   '/integrations': typeof IntegrationsRoute
   '/intelligence': typeof IntelligenceRoute
   '/laboratorio': typeof LaboratorioRoute
@@ -1070,6 +1079,7 @@ export interface FileRouteTypes {
     | '/funnels'
     | '/help'
     | '/hoje'
+    | '/infraestrutura'
     | '/integrations'
     | '/intelligence'
     | '/laboratorio'
@@ -1182,6 +1192,7 @@ export interface FileRouteTypes {
     | '/funnels'
     | '/help'
     | '/hoje'
+    | '/infraestrutura'
     | '/integrations'
     | '/intelligence'
     | '/laboratorio'
@@ -1295,6 +1306,7 @@ export interface FileRouteTypes {
     | '/funnels'
     | '/help'
     | '/hoje'
+    | '/infraestrutura'
     | '/integrations'
     | '/intelligence'
     | '/laboratorio'
@@ -1409,6 +1421,7 @@ export interface RootRouteChildren {
   FunnelsRoute: typeof FunnelsRoute
   HelpRoute: typeof HelpRoute
   HojeRoute: typeof HojeRoute
+  InfraestruturaRoute: typeof InfraestruturaRoute
   IntegrationsRoute: typeof IntegrationsRoute
   IntelligenceRoute: typeof IntelligenceRoute
   LaboratorioRoute: typeof LaboratorioRoute
@@ -1729,6 +1742,13 @@ declare module '@tanstack/react-router' {
       path: '/hoje'
       fullPath: '/hoje'
       preLoaderRoute: typeof HojeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/infraestrutura': {
+      id: '/infraestrutura'
+      path: '/infraestrutura'
+      fullPath: '/infraestrutura'
+      preLoaderRoute: typeof InfraestruturaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/integrations': {
@@ -2317,6 +2337,7 @@ const rootRouteChildren: RootRouteChildren = {
   FunnelsRoute: FunnelsRoute,
   HelpRoute: HelpRoute,
   HojeRoute: HojeRoute,
+  InfraestruturaRoute: InfraestruturaRoute,
   IntegrationsRoute: IntegrationsRoute,
   IntelligenceRoute: IntelligenceRoute,
   LaboratorioRoute: LaboratorioRoute,
