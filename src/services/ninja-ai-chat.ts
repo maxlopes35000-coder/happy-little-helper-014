@@ -5,7 +5,7 @@
  */
 import type { DiagnosisFacts } from "./ninja-ai-diagnosis";
 
-export const MAX_USER_TEXT = 4000;
+export const MAX_USER_TEXT = 24000;
 export const MAX_HISTORY = 40;
 
 export type StoredChatRow = { message_id: string; role: string; parts: unknown };

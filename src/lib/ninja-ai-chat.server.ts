@@ -71,7 +71,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
 
   const shownText = text || "Analise esta imagem.";
   const note = images.length ? `\n\n[${images.length} imagem(ns) enviada(s) nesta mensagem]` : "";
-  // Saved history keeps a note, not the raw image; the free text models read the note only (vision is planned).
+  // Saved history keeps a note, not the raw image; the image itself goes only to this answer (free vision models).
   const userMessage: UIMessage = { id: body.message.id, role: "user", parts: [{ type: "text", text: shownText + note }] };
   const saved = await sb.from("ninja_ai_chat_messages").upsert(
     { project_id: projectId, user_id: userId, message_id: userMessage.id, role: "user", parts: userMessage.parts as unknown as Json },
@@ -97,7 +97,11 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     task: "conversa",
     privacy: "privado",
     system: instructions,
-    messages: await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), userMessage]),
+    messages: [
+      ...(await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), ...(images.length ? [] : [userMessage])])),
+      ...(images.length ? [{ role: "user" as const, content: [{ type: "text" as const, text: shownText }, ...images.map((image) => ({ type: "image" as const, image }))] }] : []),
+    ],
+    vision: images.length > 0,
     signal: request.signal,
   });
   const githubText = res.ok ? res.text : null;
