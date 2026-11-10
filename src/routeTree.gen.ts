@@ -74,6 +74,7 @@ import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as SincronizacoesRouteImport } from './routes/sincronizacoes'
 import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TesteMicrofoneRouteImport } from './routes/teste-microfone'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as ViabilidadeRouteImport } from './routes/viabilidade'
 import { Route as VpnNinjaRouteImport } from './routes/vpn-ninja'
@@ -451,6 +452,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TesteMicrofoneRoute = TesteMicrofoneRouteImport.update({
+  id: '/teste-microfone',
+  path: '/teste-microfone',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrackRoute = TrackRouteImport.update({
   id: '/track',
   path: '/track',
@@ -796,6 +802,7 @@ export interface FileRoutesByFullPath {
   '/sincronizacoes': typeof SincronizacoesRoute
   '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
+  '/teste-microfone': typeof TesteMicrofoneRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
   '/vpn-ninja': typeof VpnNinjaRoute
@@ -914,6 +921,7 @@ export interface FileRoutesByTo {
   '/sincronizacoes': typeof SincronizacoesRoute
   '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
+  '/teste-microfone': typeof TesteMicrofoneRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
   '/vpn-ninja': typeof VpnNinjaRoute
@@ -1034,6 +1042,7 @@ export interface FileRoutesById {
   '/sincronizacoes': typeof SincronizacoesRoute
   '/sobre': typeof SobreRoute
   '/terms': typeof TermsRoute
+  '/teste-microfone': typeof TesteMicrofoneRoute
   '/track': typeof TrackRoute
   '/viabilidade': typeof ViabilidadeRoute
   '/vpn-ninja': typeof VpnNinjaRoute
@@ -1154,6 +1163,7 @@ export interface FileRouteTypes {
     | '/sincronizacoes'
     | '/sobre'
     | '/terms'
+    | '/teste-microfone'
     | '/track'
     | '/viabilidade'
     | '/vpn-ninja'
@@ -1272,6 +1282,7 @@ export interface FileRouteTypes {
     | '/sincronizacoes'
     | '/sobre'
     | '/terms'
+    | '/teste-microfone'
     | '/track'
     | '/viabilidade'
     | '/vpn-ninja'
@@ -1391,6 +1402,7 @@ export interface FileRouteTypes {
     | '/sincronizacoes'
     | '/sobre'
     | '/terms'
+    | '/teste-microfone'
     | '/track'
     | '/viabilidade'
     | '/vpn-ninja'
@@ -1511,6 +1523,7 @@ export interface RootRouteChildren {
   SincronizacoesRoute: typeof SincronizacoesRoute
   SobreRoute: typeof SobreRoute
   TermsRoute: typeof TermsRoute
+  TesteMicrofoneRoute: typeof TesteMicrofoneRoute
   TrackRoute: typeof TrackRoute
   ViabilidadeRoute: typeof ViabilidadeRoute
   VpnNinjaRoute: typeof VpnNinjaRoute
@@ -2019,6 +2032,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/teste-microfone': {
+      id: '/teste-microfone'
+      path: '/teste-microfone'
+      fullPath: '/teste-microfone'
+      preLoaderRoute: typeof TesteMicrofoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/track': {
       id: '/track'
       path: '/track'
@@ -2467,6 +2487,7 @@ const rootRouteChildren: RootRouteChildren = {
   SincronizacoesRoute: SincronizacoesRoute,
   SobreRoute: SobreRoute,
   TermsRoute: TermsRoute,
+  TesteMicrofoneRoute: TesteMicrofoneRoute,
   TrackRoute: TrackRoute,
   ViabilidadeRoute: ViabilidadeRoute,
   VpnNinjaRoute: VpnNinjaRoute,
