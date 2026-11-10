@@ -136,3 +136,9 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] 3. Radar / globo 3D (A3b)
 - [ ] 4. Chat da Ninja e mascote
 - [ ] 5. Demais telas, uma por vez, na ordem do menu
+
+## D2 — Interior denso e motivador (prompt-138)
+- [x] F0 auditoria (docs/TEMAS_AUDITORIA.md)
+- [ ] F1 tokens semânticos + prova prata sem mudança
+- [ ] F2 tema "Comando" — aguarda o Max: turquesa do briefing x regra "cores originais"
+- [ ] F3 PainelComando e Metrica · F4 Hoje no comando · F5 Visão Geral densa · F6 testes
