@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { toast } from "sonner";
-import { ImagePlus, Loader2, Trash2, X } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "../components/ai-elements/conversation";
@@ -18,6 +18,7 @@ import { getFreshAccessToken } from "../lib/session-retry";
 import { useCurrentProject } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import { emitPromax } from "../services/promax-mascot";
+import { AttachButton, AttachPreview, MicButton, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
 import avatar from "../assets/ninja-ai-avatar.png";
 
 const TITLE = "Conversa com o Ninja AI — NINJA PROMAX";
@@ -92,22 +93,12 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
     emitPromax({ type: "chat", phase: status });
   }, [status]);
 
-  const [imgs, setImgs] = useState<{ url: string; mediaType: string }[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const addFiles = (files: FileList | File[] | null) => {
-    for (const f of Array.from(files ?? [])) {
-      if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { toast.error("Envie imagens PNG, JPG, WEBP ou GIF."); continue; }
-      if (f.size > 5 * 1024 * 1024) { toast.error(`${f.name}: imagem acima de 5 MB.`); continue; }
-      const r = new FileReader();
-      r.onload = () => setImgs((cur) => (cur.length >= 4 ? (toast.error("Até 4 imagens por mensagem."), cur) : [...cur, { url: String(r.result), mediaType: f.type }]));
-      r.readAsDataURL(f);
-    }
-  };
+  const att = useAttachments();
+  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready");
   const send = (text: string) => {
-    const clean = text.trim();
-    if ((!clean && imgs.length === 0) || busy) return;
-    void sendMessage({ text: clean || "Analise esta imagem.", files: imgs.map((i) => ({ type: "file" as const, mediaType: i.mediaType, url: i.url })) });
-    setInput(""); setImgs([]);
+    if ((!text.trim() && att.items.length === 0) || busy) return;
+    void sendMessage({ text: att.composeText(text), files: att.images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, url: i.url })) });
+    setInput(""); att.clear();
   };
   const onSubmit = (msg: PromptInputMessage) => send(msg.text ?? "");
   const last = messages[messages.length - 1];
@@ -156,23 +147,13 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
       </Conversation>
 
       <div className="sticky bottom-0 mx-auto w-full max-w-3xl bg-background/90 pb-3 pt-2 backdrop-blur">
-        {imgs.length > 0 && (
-          <div className="mb-2 flex gap-2">
-            {imgs.map((im, i) => (
-              <div key={i} className="relative">
-                <img src={im.url} alt={`Imagem ${i + 1}`} className="h-16 w-16 rounded-lg border border-border object-cover" />
-                <button type="button" aria-label="Remover imagem" onClick={() => setImgs((c) => c.filter((_, j) => j !== i))} className="absolute -right-1.5 -top-1.5 rounded-full border border-border bg-background p-0.5"><X size={12} /></button>
-              </div>
-            ))}
-          </div>
-        )}
-        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { addFiles(e.currentTarget.files); e.currentTarget.value = ""; }} />
+        <AttachPreview items={att.items} onRemove={att.remove} />
         <PromptInput onSubmit={onSubmit}>
-          <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); addFiles(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
+          <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
           <PromptInputFooter className="justify-between">
-            <button type="button" aria-label="Enviar imagem" title="Enviar imagem (até 4)" onClick={() => fileRef.current?.click()} className="ml-1 rounded-md p-1.5 text-muted-foreground hover:text-foreground"><ImagePlus size={16} /></button>
+            <span className="ml-1 flex gap-1"><AttachButton onFiles={att.add} className="h-8 w-8" /><MicButton disabled={busy} className="h-8 w-8" onText={(t) => send(input ? `${input} ${t}` : t)} /><SpeakToggle on={voice.on} onToggle={voice.toggle} className="h-8 w-8" /></span>
             <span className="flex-1 pl-2 text-[10px] text-muted-foreground">Feito com IA. Confira antes de agir — ela só conversa, não altera nada.</span>
-            <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim() && imgs.length === 0} />
+            <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim() && att.items.length === 0} />
           </PromptInputFooter>
         </PromptInput>
       </div>
