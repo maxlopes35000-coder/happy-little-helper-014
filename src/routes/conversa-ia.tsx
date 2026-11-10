@@ -18,7 +18,7 @@ import { getFreshAccessToken } from "../lib/session-retry";
 import { useCurrentProject } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import { emitPromax } from "../services/promax-mascot";
-import { AttachButton, AttachPreview, MicButton, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
+import { AttachButton, AttachPreview, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
 import avatar from "../assets/ninja-ai-avatar.png";
 
 const TITLE = "Conversa com o Ninja AI — NINJA PROMAX";

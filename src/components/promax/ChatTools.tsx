@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { FileText, Loader2, Mic, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
+import { AudioLines, FileText, Loader2, Mic, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
 import { getFreshAccessToken } from "@/lib/session-retry";
 
 /** Text files the AI can read (their text goes into the message). Images go to the free vision models. */

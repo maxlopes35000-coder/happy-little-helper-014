@@ -9,7 +9,7 @@ import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
 import { emitPromax } from "@/services/promax-mascot";
-import { AttachButton, AttachPreview, MicButton, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
+import { AttachButton, AttachPreview, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
 
 function errorText(error: Error): string {
   try {
