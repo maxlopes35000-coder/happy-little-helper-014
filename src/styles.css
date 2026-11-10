@@ -109,6 +109,8 @@
   --section-security: #F59E9E;
   --section-settings: #94A3B8;
   --section-help: #FDBA74;
+  --section-offers: #FB7185;
+  --section-gateways: #38BDF8;
 }
 
 @layer base {

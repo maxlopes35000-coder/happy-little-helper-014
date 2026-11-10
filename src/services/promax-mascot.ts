@@ -84,6 +84,16 @@ export const SECTION_TIPS: Record<string, string[]> = {
     "Gire o globo e clique num país para ver o que está em alta lá.",
     "Cada ponto do globo vem de uma fonte real. Veja a aba Fontes para saber quando foi a última coleta.",
   ],
+  offers: [
+    "Compare a oferta com a sua margem antes de copiar a ideia.",
+    "Salve só ofertas com fonte clara; sem fonte, fica como referência.",
+    "Teste uma oferta por vez para saber o que funcionou.",
+  ],
+  gateways: [
+    "Venda real só conta depois que a plataforma confirmar o pagamento.",
+    "Confira se o aviso de venda (webhook) está ligado para cada plataforma.",
+    "Saques e transferências nunca são feitos por aqui.",
+  ],
   "ads-library": [
     "Salve anúncios que te chamaram atenção e use Modelar para estudar a estrutura, sem copiar.",
   ],
