@@ -2131,3 +2131,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Tamanho novo (gzip, estimado pelos arquivos): gsap 28 KB + ScrollTrigger 18 KB + código da entrada 18 KB ≈ 64 KB (orçamento 350 KB). Carregado só na entrada.
 - Não verificado: FPS real (o navegador de teste não tem placa de vídeo e caiu para o modo css por FPS baixo — o governador funcionou); pausa da cena com contador de quadros com a cena ativa; tablet; login certo com o salto curto na tela (não testei com senha real).
 - Planejado: globo real do Radar na seção (hoje é um globo em linhas), engrenagens em 3D (hoje são vetores girando com a rolagem).
+
+## D1b — conferência do código de referência da entrada (10/11/2026, prompt-137)
+- Comparado com src/components/entry: nebulosa em shader, chão de grade com pulso, partículas com paralaxe, riscos do salto, núcleo holográfico, controle de desempenho que só baixa, modo leve em CSS, caixa de vidro com LED girando (borda com pointer-events:none) e botão com varredura/preenchimento já existem.
+- Adaptado: paleta turquesa/dourado do briefing trocada pelas cores originais (preto carbono, vermelho #FF4D4D, prata), regra do Max. Nenhum código novo necessário.
+- Não verificado: FPS real em GPU, sensação do salto.
