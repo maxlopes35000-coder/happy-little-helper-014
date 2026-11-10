@@ -117,6 +117,7 @@ import { Route as ApiIntegrationsGoogleSyncRouteImport } from './routes/api/inte
 import { Route as ApiIntegrationsOauthCallbackRouteImport } from './routes/api/integrations/oauth/callback'
 import { Route as ApiIntegrationsOauthStartRouteImport } from './routes/api/integrations/oauth/start'
 import { Route as ApiPublicCronGlobalIntelligenceRouteImport } from './routes/api/public/cron/global-intelligence'
+import { Route as ApiPublicCronNinjaVigiaRouteImport } from './routes/api/public/cron/ninja-vigia'
 import { Route as ApiPublicCronOrganicPublicationRouteImport } from './routes/api/public/cron/organic-publication'
 import { Route as ApiPublicCronProjectBrainRouteImport } from './routes/api/public/cron/project-brain'
 import { Route as ApiPublicCronRadarCollectRouteImport } from './routes/api/public/cron/radar-collect'
@@ -677,6 +678,11 @@ const ApiPublicCronGlobalIntelligenceRoute =
     path: '/api/public/cron/global-intelligence',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCronNinjaVigiaRoute = ApiPublicCronNinjaVigiaRouteImport.update({
+  id: '/api/public/cron/ninja-vigia',
+  path: '/api/public/cron/ninja-vigia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCronOrganicPublicationRoute =
   ApiPublicCronOrganicPublicationRouteImport.update({
     id: '/api/public/cron/organic-publication',
@@ -821,6 +827,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/cron/ninja-vigia': typeof ApiPublicCronNinjaVigiaRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
   '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
@@ -936,6 +943,7 @@ export interface FileRoutesByTo {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/cron/ninja-vigia': typeof ApiPublicCronNinjaVigiaRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
   '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
@@ -1053,6 +1061,7 @@ export interface FileRoutesById {
   '/api/integrations/oauth/callback': typeof ApiIntegrationsOauthCallbackRoute
   '/api/integrations/oauth/start': typeof ApiIntegrationsOauthStartRoute
   '/api/public/cron/global-intelligence': typeof ApiPublicCronGlobalIntelligenceRoute
+  '/api/public/cron/ninja-vigia': typeof ApiPublicCronNinjaVigiaRoute
   '/api/public/cron/organic-publication': typeof ApiPublicCronOrganicPublicationRoute
   '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
@@ -1170,6 +1179,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/cron/ninja-vigia'
     | '/api/public/cron/organic-publication'
     | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
@@ -1285,6 +1295,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/cron/ninja-vigia'
     | '/api/public/cron/organic-publication'
     | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
@@ -1401,6 +1412,7 @@ export interface FileRouteTypes {
     | '/api/integrations/oauth/callback'
     | '/api/integrations/oauth/start'
     | '/api/public/cron/global-intelligence'
+    | '/api/public/cron/ninja-vigia'
     | '/api/public/cron/organic-publication'
     | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
@@ -1515,6 +1527,7 @@ export interface RootRouteChildren {
   ApiIntegrationsOauthCallbackRoute: typeof ApiIntegrationsOauthCallbackRoute
   ApiIntegrationsOauthStartRoute: typeof ApiIntegrationsOauthStartRoute
   ApiPublicCronGlobalIntelligenceRoute: typeof ApiPublicCronGlobalIntelligenceRoute
+  ApiPublicCronNinjaVigiaRoute: typeof ApiPublicCronNinjaVigiaRoute
   ApiPublicCronOrganicPublicationRoute: typeof ApiPublicCronOrganicPublicationRoute
   ApiPublicCronProjectBrainRoute: typeof ApiPublicCronProjectBrainRoute
   ApiPublicCronRadarCollectRoute: typeof ApiPublicCronRadarCollectRoute
@@ -2281,6 +2294,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronGlobalIntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/ninja-vigia': {
+      id: '/api/public/cron/ninja-vigia'
+      path: '/api/public/cron/ninja-vigia'
+      fullPath: '/api/public/cron/ninja-vigia'
+      preLoaderRoute: typeof ApiPublicCronNinjaVigiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/organic-publication': {
       id: '/api/public/cron/organic-publication'
       path: '/api/public/cron/organic-publication'
@@ -2448,6 +2468,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsOauthCallbackRoute: ApiIntegrationsOauthCallbackRoute,
   ApiIntegrationsOauthStartRoute: ApiIntegrationsOauthStartRoute,
   ApiPublicCronGlobalIntelligenceRoute: ApiPublicCronGlobalIntelligenceRoute,
+  ApiPublicCronNinjaVigiaRoute: ApiPublicCronNinjaVigiaRoute,
   ApiPublicCronOrganicPublicationRoute: ApiPublicCronOrganicPublicationRoute,
   ApiPublicCronProjectBrainRoute: ApiPublicCronProjectBrainRoute,
   ApiPublicCronRadarCollectRoute: ApiPublicCronRadarCollectRoute,
