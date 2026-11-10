@@ -70,7 +70,7 @@ export function createCommandScene(canvas: HTMLCanvasElement, startMode: Exclude
   const MAXP = 1600;
   const pPos = new Float32Array(MAXP * 3);
   for (let i = 0; i < MAXP; i++) { pPos[i * 3] = (Math.random() - .5) * 40; pPos[i * 3 + 1] = (Math.random() - .3) * 18; pPos[i * 3 + 2] = -Math.random() * 60; }
-  const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  const pGeo = new THREE.BufferGeometry(); const pAttr = new THREE.BufferAttribute(pPos, 3); pGeo.setAttribute("position", pAttr);
   const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: C.prata, size: 0.06, sizeAttenuation: true, transparent: true, opacity: .75, depthWrite: false }));
   scene.add(particles);
 
@@ -79,7 +79,7 @@ export function createCommandScene(canvas: HTMLCanvasElement, startMode: Exclude
   const sHead = new Float32Array(S * 3);
   for (let i = 0; i < S; i++) { const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 9; sHead[i * 3] = Math.cos(a) * r; sHead[i * 3 + 1] = Math.sin(a) * r * .6; sHead[i * 3 + 2] = -Math.random() * 50; }
   const sPos = new Float32Array(S * 6);
-  const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+  const sGeo = new THREE.BufferGeometry(); const sAttr = new THREE.BufferAttribute(sPos, 3); sGeo.setAttribute("position", sAttr);
   const streakMat = new THREE.LineBasicMaterial({ color: C.led, transparent: true, opacity: 0, depthWrite: false });
   const streaks = new THREE.LineSegments(sGeo, streakMat);
   scene.add(streaks);
@@ -120,14 +120,15 @@ export function createCommandScene(canvas: HTMLCanvasElement, startMode: Exclude
     // particles drift towards the camera; much faster during the jump
     const n = pGeo.drawRange.count === Infinity ? MAXP : Math.min(pGeo.drawRange.count, MAXP);
     const speed = (0.8 + j * 60) * dt;
-    for (let i = 0; i < n; i++) { const k = i * 3 + 2; pPos[k] += speed; if (pPos[k] > 6) pPos[k] -= 66; }
-    pGeo.attributes.position.needsUpdate = true;
+    for (let i = 0; i < n; i++) { const k = i * 3 + 2; let z = pPos[k]! + speed; if (z > 6) z -= 66; pPos[k] = z; }
+    pAttr.needsUpdate = true;
     const len = 0.05 + j * 7, sn = mode === "alta" ? S : 90;
     for (let i = 0; i < sn; i++) {
-      const b = i * 3; sHead[b + 2] += (2 + j * 70) * dt; if (sHead[b + 2] > 6) sHead[b + 2] -= 56;
-      const o = i * 6; sPos[o] = sHead[b]; sPos[o + 1] = sHead[b + 1]; sPos[o + 2] = sHead[b + 2]; sPos[o + 3] = sHead[b]; sPos[o + 4] = sHead[b + 1]; sPos[o + 5] = sHead[b + 2] - len;
+      const b = i * 3; let z = sHead[b + 2]! + (2 + j * 70) * dt; if (z > 6) z -= 56; sHead[b + 2] = z;
+      const x = sHead[b]!, y = sHead[b + 1]!, o = i * 6;
+      sPos[o] = x; sPos[o + 1] = y; sPos[o + 2] = z; sPos[o + 3] = x; sPos[o + 4] = y; sPos[o + 5] = z - len;
     }
-    sGeo.attributes.position.needsUpdate = true;
+    sAttr.needsUpdate = true;
     streakMat.opacity = Math.min(1, j * 1.6);
     // camera: pointer parallax + jump FOV + scroll path
     cam.x += (state.px * 0.5 - cam.x) * Math.min(1, dt * 3);
