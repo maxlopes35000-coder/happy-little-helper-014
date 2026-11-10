@@ -104,6 +104,7 @@ import { Route as ApiIntegrationsMediaGuardrailsRouteImport } from './routes/api
 import { Route as ApiIntegrationsReadinessRouteImport } from './routes/api/integrations/readiness'
 import { Route as ApiIntegrationsRefreshRouteImport } from './routes/api/integrations/refresh'
 import { Route as ApiNinjaAiChatRouteImport } from './routes/api/ninja-ai/chat'
+import { Route as ApiNinjaAiTranscribeRouteImport } from './routes/api/ninja-ai/transcribe'
 import { Route as ApiOfferMiningSearchRouteImport } from './routes/api/offer-mining/search'
 import { Route as ApiOrganicPublicationQueueRouteImport } from './routes/api/organic-publication/queue'
 import { Route as ApiOrganicPublicationStatusRouteImport } from './routes/api/organic-publication/status'
@@ -603,6 +604,11 @@ const ApiNinjaAiChatRoute = ApiNinjaAiChatRouteImport.update({
   path: '/api/ninja-ai/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNinjaAiTranscribeRoute = ApiNinjaAiTranscribeRouteImport.update({
+  id: '/api/ninja-ai/transcribe',
+  path: '/api/ninja-ai/transcribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOfferMiningSearchRoute = ApiOfferMiningSearchRouteImport.update({
   id: '/api/offer-mining/search',
   path: '/api/offer-mining/search',
@@ -796,6 +802,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
   '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
+  '/api/ninja-ai/transcribe': typeof ApiNinjaAiTranscribeRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -909,6 +916,7 @@ export interface FileRoutesByTo {
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
   '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
+  '/api/ninja-ai/transcribe': typeof ApiNinjaAiTranscribeRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -1024,6 +1032,7 @@ export interface FileRoutesById {
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
   '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
+  '/api/ninja-ai/transcribe': typeof ApiNinjaAiTranscribeRoute
   '/api/offer-mining/search': typeof ApiOfferMiningSearchRoute
   '/api/organic-publication/queue': typeof ApiOrganicPublicationQueueRoute
   '/api/organic-publication/status': typeof ApiOrganicPublicationStatusRoute
@@ -1139,6 +1148,7 @@ export interface FileRouteTypes {
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
     | '/api/ninja-ai/chat'
+    | '/api/ninja-ai/transcribe'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -1252,6 +1262,7 @@ export interface FileRouteTypes {
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
     | '/api/ninja-ai/chat'
+    | '/api/ninja-ai/transcribe'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -1366,6 +1377,7 @@ export interface FileRouteTypes {
     | '/api/integrations/readiness'
     | '/api/integrations/refresh'
     | '/api/ninja-ai/chat'
+    | '/api/ninja-ai/transcribe'
     | '/api/offer-mining/search'
     | '/api/organic-publication/queue'
     | '/api/organic-publication/status'
@@ -1478,6 +1490,7 @@ export interface RootRouteChildren {
   ApiIntegrationsReadinessRoute: typeof ApiIntegrationsReadinessRoute
   ApiIntegrationsRefreshRoute: typeof ApiIntegrationsRefreshRoute
   ApiNinjaAiChatRoute: typeof ApiNinjaAiChatRoute
+  ApiNinjaAiTranscribeRoute: typeof ApiNinjaAiTranscribeRoute
   ApiOfferMiningSearchRoute: typeof ApiOfferMiningSearchRoute
   ApiOrganicPublicationQueueRoute: typeof ApiOrganicPublicationQueueRoute
   ApiOrganicPublicationStatusRoute: typeof ApiOrganicPublicationStatusRoute
@@ -2164,6 +2177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNinjaAiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ninja-ai/transcribe': {
+      id: '/api/ninja-ai/transcribe'
+      path: '/api/ninja-ai/transcribe'
+      fullPath: '/api/ninja-ai/transcribe'
+      preLoaderRoute: typeof ApiNinjaAiTranscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/offer-mining/search': {
       id: '/api/offer-mining/search'
       path: '/api/offer-mining/search'
@@ -2395,6 +2415,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsReadinessRoute: ApiIntegrationsReadinessRoute,
   ApiIntegrationsRefreshRoute: ApiIntegrationsRefreshRoute,
   ApiNinjaAiChatRoute: ApiNinjaAiChatRoute,
+  ApiNinjaAiTranscribeRoute: ApiNinjaAiTranscribeRoute,
   ApiOfferMiningSearchRoute: ApiOfferMiningSearchRoute,
   ApiOrganicPublicationQueueRoute: ApiOrganicPublicationQueueRoute,
   ApiOrganicPublicationStatusRoute: ApiOrganicPublicationStatusRoute,

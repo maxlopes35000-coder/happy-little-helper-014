@@ -8,6 +8,13 @@ import { FREE_PROVIDERS, extractJson, isConfigured, pickProviders, type FreeProv
 const TIMEOUT_MS = 45_000;
 const env = (k: string) => process.env[k]?.trim() || undefined;
 
+/** Free models that can look at pictures (tested 10/11/2026 with a real image). */
+function makeVisionModel(id: FreeProviderId) {
+  if (id === "groq") return createOpenAI({ baseURL: "https://api.groq.com/openai/v1", apiKey: env("GROQ_API_KEY")!, name: "groq" }).chat(env("GROQ_VISION_MODEL") ?? "qwen/qwen3.8-27b");
+  if (id === "cloudflare") return createOpenAI({ baseURL: `https://api.cloudflare.com/client/v4/accounts/${env("CLOUDFLARE_ACCOUNT_ID")}/ai/v1`, apiKey: env("CLOUDFLARE_API_TOKEN")!, name: "cloudflare" }).chat(env("CLOUDFLARE_VISION_MODEL") ?? "@cf/meta/llama-4-scout-17b-16e-instruct");
+  return null;
+}
+
 function makeModel(id: FreeProviderId, light: boolean) {
   switch (id) {
     case "groq":
@@ -38,14 +45,17 @@ export async function runFreeText(input: {
   prompt?: string;
   messages?: ModelMessage[];
   signal?: AbortSignal;
+  /** The messages carry images: only providers with a vision model are tried. */
+  vision?: boolean;
 }): Promise<FreeTextResult> {
-  const order = pickProviders({ task: input.task, privacy: input.privacy ?? "privado", configured: configuredFreeProviders() });
+  const order = pickProviders({ task: input.task, privacy: input.privacy ?? "privado", configured: configuredFreeProviders() })
+    .filter((id) => !input.vision || makeVisionModel(id) !== null);
   if (order.length === 0) return { ok: false, message: "Nenhuma IA gratuita está configurada (Groq ou Cloudflare)." };
   const light = input.task === "traduzir" || input.task === "classificar" || input.task === "resumo" || input.task === "mascote";
   for (const id of order) {
     try {
       const signal = input.signal ? AbortSignal.any([input.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS);
-      const base = { model: makeModel(id, light), system: input.system, abortSignal: signal, maxRetries: 0 };
+      const base = { model: (input.vision ? makeVisionModel(id) : null) ?? makeModel(id, light), system: input.system, abortSignal: signal, maxRetries: 0 };
       const out = input.messages ? await generateText({ ...base, messages: input.messages }) : await generateText({ ...base, prompt: input.prompt ?? "" });
       const text = out.text.trim();
       if (text) return { ok: true, text, provider: id };

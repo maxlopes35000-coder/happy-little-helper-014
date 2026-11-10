@@ -9,6 +9,7 @@ import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
 import { emitPromax } from "@/services/promax-mascot";
+import { AttachButton, AttachPreview, MicButton, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
 
 function errorText(error: Error): string {
   try {
@@ -53,8 +54,9 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
     prepareSendMessagesRequest: async ({ messages }) => {
       const last = messages[messages.length - 1];
       const text = last?.parts.map((p) => (p.type === "text" ? p.text : "")).join("") ?? "";
+      const images = (last?.parts ?? []).flatMap((p) => (p.type === "file" && p.mediaType.startsWith("image/") ? [p.url] : []));
       const token = await getFreshAccessToken();
-      return { headers: token ? { Authorization: `Bearer ${token}` } : {}, body: { projectId, message: { id: last?.id ?? "", text } } };
+      return { headers: token ? { Authorization: `Bearer ${token}` } : {}, body: { projectId, message: { id: last?.id ?? "", text, ...(images.length ? { images } : {}) } } };
     },
   }), [projectId]);
 
@@ -76,11 +78,12 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
 
-  const send = () => {
-    const clean = input.trim();
-    if (!clean || busy) return;
-    void sendMessage({ text: clean });
-    setInput("");
+  const att = useAttachments();
+  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready");
+  const send = (typed = input) => {
+    if ((!typed.trim() && att.items.length === 0) || busy) return;
+    void sendMessage({ text: att.composeText(typed), files: att.images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, url: i.url })) });
+    setInput(""); att.clear();
   };
 
   const visible = messages.slice(-30);
@@ -102,7 +105,9 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
                   ? m.role === "assistant"
                     ? <MessageResponse key={i} isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse>
                     : <p key={i} className="whitespace-pre-wrap">{part.text}</p>
-                  : null,
+                  : part.type === "file" && part.mediaType.startsWith("image/")
+                    ? <img key={i} src={part.url} alt="Imagem enviada" className="mt-1 max-h-32 rounded-lg" />
+                    : null,
               )}
             </div>
           </div>
@@ -111,21 +116,26 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
         {error && status === "error" && <p className="rounded-lg border border-border px-3 py-2 text-[12px] text-muted-foreground">{errorText(error)}</p>}
       </div>
 
-      <form className="mt-2 flex items-end gap-1.5" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <div className="mt-2"><AttachPreview items={att.items} onRemove={att.remove} /></div>
+      <form className="flex items-end gap-1.5" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <AttachButton onFiles={att.add} />
         <textarea
           value={input}
           rows={1}
           maxLength={4000}
           onChange={(e) => { const v = e.target.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-          placeholder="Fale com o PROMAX…"
+          placeholder="Escreva, fale ou anexe…"
           aria-label="Mensagem para o PROMAX"
+          onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }}
           className="max-h-28 min-h-9 min-w-0 flex-1 resize-none rounded-lg border border-border bg-background/70 px-2.5 py-2 text-[12.5px] outline-none focus:border-ring"
         />
+        <MicButton disabled={busy} onText={(t) => send(input ? `${input} ${t}` : t)} />
+        <SpeakToggle on={voice.on} onToggle={voice.toggle} />
         {busy ? (
           <button type="button" onClick={() => stop()} aria-label="Parar resposta" className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border"><Square size={13} className="promax-accent-text" /></button>
         ) : (
-          <button type="submit" aria-label="Enviar mensagem" disabled={!input.trim()} className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border disabled:opacity-40"><ArrowUp size={15} className="promax-accent-text" /></button>
+          <button type="submit" aria-label="Enviar mensagem" disabled={!input.trim() && att.items.length === 0} className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border disabled:opacity-40"><ArrowUp size={15} className="promax-accent-text" /></button>
         )}
       </form>
     </div>

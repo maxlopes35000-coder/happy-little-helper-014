@@ -2117,3 +2117,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 **Testado:** 6 testes novos da ponte + testes Ninja (34 passaram); typecheck limpo; tradução real “Good morning, friend” → “Bom dia, amigo” via Groq.
 **Ainda usa Lovable (planejado E5):** Creator imagem/narração/transcrição/cenas. Cérebro (A8) ainda chama Groq/Cloudflare direto (planejado migrar).
 **Planejado:** tabelas ia_modelos/ia_uso e botão “Atualizar modelos”; fila ia_fila + ia_retomar; modo economia, cache e painel de consumo; busca web Brave e dados públicos; imagem Cloudflare, PDF e Central de Arquivos; imagens no chat (visão).
+
+## 10/11/2026 — Chat e mascote: áudio, + anexos e leitura de imagens
+- Feito: botão + (imagens PNG/JPG/WEBP/GIF até 4, e arquivos de texto TXT/CSV/MD/JSON), microfone (voz→texto pelo Whisper grátis do Groq, rota /api/ninja-ai/transcribe, só logado) e botão de ler respostas em voz alta (voz do próprio navegador). Imagens vão para modelos grátis com visão (Groq qwen/qwen3.8-27b → Cloudflare llama-4-scout), nunca IA Lovable.
+- Testado: chat real com imagem respondeu "Vermelho." para um retângulo vermelho; rota de áudio respondeu 200 com áudio sintético; typecheck limpo; testes ninja-ai-chat/free-ai passaram.
+- Não testado: gravação com microfone real e voz alta na tela (no editor o navegador pode bloquear o microfone; use o app publicado). PDF ainda planejado.
