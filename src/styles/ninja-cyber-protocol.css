@@ -110,3 +110,29 @@ html[data-ninja-effects=reduced] .ninja-module-card:after,html[data-ninja-effect
 html[data-ninja-effects=off] .ninja-smoke,html[data-ninja-effects=off] .ninja-laser-sweep{display:none;}
 html[data-ninja-effects=off] .ninja-led,html[data-ninja-effects=off] .ninja-module-card:after,html[data-ninja-effects=off] .ninja-metric-panel:after,html[data-ninja-effects=off] .ninja-cyber-panel:after{animation:none;}
 html[data-ninja-hidden=true] .ninja-app-shell *,html[data-ninja-hidden=true] .ninja-app-shell{animation-play-state:paused!important;}
+
+/* D2 F3 — PainelComando / Metrica (tokens only) */
+.cmd-painel{position:relative;padding:16px;border:1px solid var(--borda);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  background-image:linear-gradient(var(--borda) 1px,transparent 1px),linear-gradient(90deg,var(--borda) 1px,transparent 1px);background-size:28px 28px;background-color:var(--superficie);}
+.cmd-painel::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid var(--led);opacity:0;transition:opacity .25s;}
+.cmd-painel:hover::after,.cmd-painel:focus-within::after{opacity:.55;}
+.cmd-mira{position:absolute;width:10px;height:10px;pointer-events:none;border-color:color-mix(in oklab,var(--led) 70%,transparent);}
+.cmd-mira-a{top:6px;right:6px;border-top:1px solid;border-right:1px solid;}.cmd-mira-b{bottom:6px;left:6px;border-bottom:1px solid;border-left:1px solid;}
+.cmd-painel-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.cmd-rotulo{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--led);}
+.cmd-titulo{margin-top:2px;font-size:14px;font-weight:600;color:var(--texto);}
+.cmd-quando{font-family:ui-monospace,monospace;font-size:10px;color:var(--texto-suave);}
+.cmd-selo{font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.08em;padding:2px 6px;border:1px solid var(--borda);color:var(--texto-suave);white-space:nowrap;}
+.cmd-selo[data-selo="OBSERVADO"]{color:var(--texto);border-color:color-mix(in oklab,var(--led) 50%,transparent);}
+.cmd-selo[data-selo="AGUARDANDO CONEXÃO"],.cmd-selo[data-selo="DESATUALIZADO"]{color:var(--perigo-texto);border-color:color-mix(in oklab,var(--atencao) 45%,transparent);}
+.cmd-metrica{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--superficie);border:1px solid var(--borda);transition:border-color .25s,box-shadow .25s;}
+.cmd-metrica:hover{border-color:color-mix(in oklab,var(--led) 45%,transparent);}
+.cmd-metrica.is-pulso{box-shadow:0 0 0 1px var(--led),0 0 22px color-mix(in oklab,var(--led) 35%,transparent);}
+.cmd-numero{font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--texto);font-variant-numeric:tabular-nums;}
+.cmd-var{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--texto-suave);}.cmd-var.sobe{color:var(--info);}.cmd-var.desce{color:var(--perigo-texto);}
+.cmd-spark{width:84px;height:26px;}.cmd-spark path{fill:none;stroke:var(--led);stroke-width:1.4;vector-effect:non-scaling-stroke;}
+.cmd-fonte{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:10.5px;color:var(--texto-suave);}.cmd-fonte:hover{color:var(--texto);}
+.cmd-fonte-texto{font-size:11px;line-height:1.5;color:var(--texto-suave);border-left:2px solid var(--led);padding-left:8px;}
+.cmd-esqueleto{height:12px;background:linear-gradient(90deg,var(--superficie-2),color-mix(in oklab,var(--texto) 10%,var(--superficie-2)),var(--superficie-2));background-size:200% 100%;animation:cmd-brilho 1.4s linear infinite;}
+@keyframes cmd-brilho{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.cmd-esqueleto{animation:none}.cmd-painel::after,.cmd-metrica{transition:none}}
