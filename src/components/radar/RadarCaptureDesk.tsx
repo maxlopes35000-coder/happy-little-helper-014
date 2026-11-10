@@ -23,7 +23,7 @@ export function groupByCountry(points: GlobePoint[], now: Date): CountryGroup[] 
     if (p.maxScore != null) g.bestScore = Math.max(g.bestScore ?? 0, p.maxScore);
     const a = ageMin(p.lastCollectedAt, now); if (a != null) g.freshestMin = g.freshestMin == null ? a : Math.min(g.freshestMin, a);
     if (p.trend === "alta") g.up += 1;
-    if (p.color === "atencao") g.attention += 1;
+    if (p.color === "ambar") g.attention += 1;
     map.set(p.iso2, g);
   }
   const rank = (g: CountryGroup) => (g.bestScore ?? 0) * 2 + g.up * 15 + g.layers.size * 8 + Math.min(g.signals, 50) + (g.freshestMin != null && g.freshestMin < 60 ? 20 : 0);
