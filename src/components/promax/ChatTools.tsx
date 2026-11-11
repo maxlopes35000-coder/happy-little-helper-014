@@ -166,10 +166,12 @@ export async function speak(text: string) {
   parts.forEach((p, i) => {
     const u = new SpeechSynthesisUtterance(p); u.lang = picked?.voice.lang ?? "pt-BR";
     if (picked) u.voice = picked.voice;
-    u.rate = 1.02; u.pitch = picked?.male ? 0.95 : 0.7; // voz feminina do aparelho fica mais grave
+    u.rate = 0.98; u.pitch = picked?.male ? 0.9 : 0.7; // voz feminina do aparelho fica mais grave
     if (i === parts.length - 1) { u.onend = () => setSpeaking(false); u.onerror = () => setSpeaking(false); }
     speechSynthesis.speak(u);
   });
+  // Chrome às vezes trava a fila depois do cancel(); "resume" destrava.
+  setTimeout(() => { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch { /* ignore */ } }, 250);
 }
 export function stopSpeaking() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); setSpeaking(false); }
 
