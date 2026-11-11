@@ -49,7 +49,7 @@ export default function RadarGlobeTerra(props: {
           qualidade={props.reduced ? "reduzido" : "completo"} selecionado={props.selectedIso ? numByIso.get(props.selectedIso) ?? null : null}
           onPais={(p) => props.onSelectCountry(p ? isoByNum.get(p.id) ?? null : null)} onPonto={(p) => props.onSelectCountry(p.iso2)} onSemWebGL={() => setSemWebGL(true)}
         />
-        <div className="absolute left-2 top-2 max-w-[220px] border border-radar-line bg-radar-bg/80 p-2 text-[10px] text-radar-muted" aria-label="Legenda do semáforo">
+        <div className="absolute bottom-12 right-2 max-w-[220px] border border-radar-line bg-radar-bg/80 p-2 text-[10px] text-radar-muted" aria-label="Legenda do semáforo">
           <p className="mb-1 font-semibold text-radar-silver-bright">Semáforo · ESTIMADO</p>
           {(["verde", "amarelo", "vermelho", "cinza"] as Semaforo[]).map((c) => (
             <p key={c} className="flex items-center gap-1"><span aria-hidden className="inline-block h-2 w-3" style={{ background: SEMAFORO_HEX[c] }} />{SEMAFORO_SIMBOLO[c]} {{ verde: "Vale (≥2 sinais a favor)", amarelo: "Atenção (1 sinal, misto ou velho)", vermelho: "Não vale (sinal contra medido)", cinza: "Sem dado" }[c]}</p>

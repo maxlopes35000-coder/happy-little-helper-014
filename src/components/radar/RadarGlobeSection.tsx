@@ -10,6 +10,7 @@ import {
 import { formatDuration, freshnessLabel } from "@/services/radar/sources";
 import { RadarGlobe2D } from "./RadarGlobe2D";
 import { RadarCountryPanel } from "./RadarCountryPanel";
+import { RegionSourcesCard } from "./RegionSourcesCard";
 import { RadarTrendingStrip } from "./RadarTrendingStrip";
 import { RadarCaptureDesk } from "./RadarCaptureDesk";
 import { LiveHud } from "./RadarLiveHud";
@@ -185,7 +186,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
 
         <div className="min-w-0">
           {selectedIso ? (
-            <RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} />
+            <><RegionSourcesCard iso2={selectedIso} points={shown} now={now} /><RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} /></>
           ) : (
             <RadarCaptureDesk points={shown} now={now} onSelect={setSelectedIso} loading={loading} />
           )}
