@@ -5,7 +5,7 @@
 import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import GlobeTerraReal, { type Pais, type Ponto } from "./GlobeTerraReal";
 import type { CountryRef, GlobePoint, RadarOffer } from "@/services/radar/globe-points";
-import { AVALIACAO_HEX, AVALIACAO_TEXTO, FILTRO_PADRAO, construirBarras, contarPorAvaliacao, filtrarBarras, type Avaliacao, type FiltroBarras } from "@/services/radar/globe-bars";
+import { AVALIACAO_HEX, AVALIACAO_TEXTO, FILTRO_PADRAO, calorDeProcura, construirBarras, contarPorAvaliacao, type ProdutoSalvo, filtrarBarras, type Avaliacao, type FiltroBarras } from "@/services/radar/globe-bars";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SlidersHorizontal } from "lucide-react";
@@ -23,7 +23,7 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, {
 const LOOKS: { id: GlobeLook; label: string }[] = [{ id: "terra", label: "Terra" }, { id: "noite", label: "Noite" }, { id: "prata", label: "Prata" }];
 
 export default function RadarGlobeTerra(props: {
-  points: GlobePoint[]; offers?: RadarOffer[]; countries: Array<CountryRef & { iso_num?: string | null }>; pulseKeys: Set<string>; runningCollections: number; demo: boolean; now: Date;
+  points: GlobePoint[]; offers?: RadarOffer[]; produtos?: ProdutoSalvo[]; countries: Array<CountryRef & { iso_num?: string | null }>; pulseKeys: Set<string>; runningCollections: number; demo: boolean; now: Date;
   reduced: boolean; selectedIso: string | null; onSelectCountry: (iso: string | null) => void; fallback: ReactNode;
   estadoLuzes?: { uf: string; intensidade: number }[]; selectedUf?: string | null; onSelectUf?: (uf: string | null) => void;
 }) {
@@ -42,10 +42,12 @@ export default function RadarGlobeTerra(props: {
   const isoByNum = useMemo(() => new Map((feats.data?.features ?? []).filter((f) => f.id && f.iso2).map((f) => [f.id as string, f.iso2 as string])), [feats.data]);
   const numByIso = useMemo(() => new Map([...isoByNum].map(([n, i]) => [i, n])), [isoByNum]);
   const [filtro, setFiltro] = useState<FiltroBarras>(FILTRO_PADRAO);
-  const todas = useMemo(() => construirBarras({ points: props.points, offers: props.offers ?? [], countries: props.countries, now: props.now }), [props.points, props.offers, props.countries, props.now]);
+  const todas = useMemo(() => construirBarras({ points: props.points, offers: props.offers ?? [], produtos: props.produtos ?? [], countries: props.countries, now: props.now }), [props.points, props.offers, props.produtos, props.countries, props.now]);
   const barras = useMemo(() => filtrarBarras(todas, filtro), [todas, filtro]);
   const contagem = useMemo(() => contarPorAvaliacao(props.selectedIso ? barras.filter((b) => b.iso2 === props.selectedIso) : barras), [barras, props.selectedIso]);
   const pontos: Ponto[] = useMemo(() => barras.map((b) => ({ iso2: b.iso2, lat: b.lat, lng: b.lng, valor: b.altura, altura: b.altura, hex: AVALIACAO_HEX[b.avaliacao], tendencia: "estavel" as const, frescorMin: b.frescorMin ?? 99999, rotulo: b.rotulo })), [barras]);
+  const [verCalor, setVerCalor] = useState(false);
+  const calor = useMemo(() => verCalor ? calorDeProcura(props.points) : [], [verCalor, props.points]);
   const set = (k: Partial<FiltroBarras>) => setFiltro((f) => ({ ...f, ...k }));
   const togAv = (a: Avaliacao) => set({ avaliacoes: filtro.avaliacoes.includes(a) ? filtro.avaliacoes.filter((x) => x !== a) : [...filtro.avaliacoes, a] });
 
@@ -61,7 +63,7 @@ export default function RadarGlobeTerra(props: {
     <Boundary fallback={props.fallback}>
       <div className="relative aspect-square max-h-[680px] w-full" data-globe="terra-real">
         <GlobeTerraReal
-          pontos={pontos} arcos={data.arcos} pulsos={data.pulsos} paises={paises} modo={look} varrendo={data.varrendo && !props.reduced}
+          pontos={pontos} calor={calor} arcos={data.arcos} pulsos={data.pulsos} paises={paises} modo={look} varrendo={data.varrendo && !props.reduced}
           texturaDia={tex.dia ?? undefined} texturaNoite={tex.noite ?? undefined} texturaAgua={tex.agua ?? undefined}
           qualidade={props.reduced ? "reduzido" : "completo"} selecionado={props.selectedIso ? numByIso.get(props.selectedIso) ?? null : null}
           onPais={(p) => props.onSelectCountry(p ? isoByNum.get(p.id) ?? null : null)} onPonto={(p) => props.onSelectCountry(p.iso2)} onSemWebGL={() => setSemWebGL(true)}
@@ -79,6 +81,8 @@ export default function RadarGlobeTerra(props: {
         <div className="absolute bottom-14 left-2 flex flex-col gap-1.5 border border-radar-line bg-radar-bg/85 p-2 text-[11px] text-radar-silver-bright" role="group" aria-label="Tipo de produto">
           <label className="flex items-center gap-2"><Switch checked={filtro.digital} onCheckedChange={(v) => set({ digital: v })} aria-label="Ofertas digitais" />Digitais <span className="text-radar-muted">(info, SaaS, low ticket)</span></label>
           <label className="flex items-center gap-2"><Switch checked={filtro.fisico} onCheckedChange={(v) => set({ fisico: v })} aria-label="Produtos físicos" />Físicos <span className="text-radar-muted">(afiliado, dropshipping)</span></label>
+          <label className="flex items-center gap-2"><Switch checked={verCalor} onCheckedChange={setVerCalor} aria-label="Calor de procura" />Calor de procura <span className="text-radar-muted">(quanto se busca, não se é bom)</span></label>
+          {verCalor && !calor.length ? <p className="text-[10px] text-radar-muted">Sem linhas de busca carregadas: nada para aquecer.</p> : null}
           <Popover>
             <PopoverTrigger asChild><button type="button" className="mt-0.5 flex items-center gap-1 border border-radar-line px-2 py-0.5 text-radar-silver-bright hover:border-radar-silver/60"><SlidersHorizontal size={12} />Filtrar{filtro.avaliacoes.length < 4 || filtro.frescoMaxHoras || filtro.alturaMin || filtro.pais || !filtro.sinais || !filtro.datas ? " •" : ""}</button></PopoverTrigger>
             <PopoverContent align="start" className="w-72 space-y-3 border-radar-line bg-radar-bg text-xs text-radar-silver-bright">

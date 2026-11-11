@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avaliarOferta, categoriaOferta, construirBarras, contarPorAvaliacao, filtrarBarras, FILTRO_PADRAO } from "./globe-bars";
+import { calorDeProcura, avaliarOferta, categoriaOferta, construirBarras, contarPorAvaliacao, filtrarBarras, FILTRO_PADRAO } from "./globe-bars";
 import type { GlobePoint, RadarOffer } from "./globe-points";
 
 const now = new Date("2026-11-11T12:00:00Z");
@@ -37,5 +37,15 @@ describe("globe bars", () => {
   });
   it("offers without a country never become bars", () => {
     expect(construirBarras({ points: [], offers: [of({ countryCode: null })], countries, now })).toHaveLength(0);
+  });
+  it("saved products become bars by their own sales number; no number = prata", () => {
+    const b = construirBarras({ points: [], offers: [], countries, now, produtos: [
+      { id: "x", title: "Cápsula", product_kind: "fisico", country_code: "BR", sales_signal: 100, origin: "MANUAL", updated_at: "2026-11-11T10:00:00Z" },
+      { id: "y", title: "Ebook", product_kind: "info", country_code: "BR", sales_signal: null, origin: "MANUAL", updated_at: "2026-11-11T10:00:00Z" }] });
+    expect(b.map((x) => [x.categoria, x.avaliacao])).toEqual([["fisico", "verde"], ["digital", "prata"]]);
+  });
+  it("heat uses only search rows, relative to the strongest", () => {
+    const h = calorDeProcura([pt({ count: 50 }), pt({ key: "busca:AR", iso2: "AR", count: 25 }), pt({ key: "video:BR", layer: "video", count: 999 })]);
+    expect(h.map((x) => x.forca)).toEqual([1, 0.5]);
   });
 });

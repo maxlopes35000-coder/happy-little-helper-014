@@ -5,6 +5,9 @@
  */
 import type { GlobePoint, RadarOffer } from "./globe-points";
 
+/** Saved product row (radar_products, MANUAL or OBSERVED). sales_signal is the platform's own number, never invented. */
+export type ProdutoSalvo = { id: string; title: string; product_kind: "info" | "fisico"; country_code: string; sales_signal: number | null; origin: string; updated_at: string };
+
 export type Avaliacao = "verde" | "amarelo" | "vermelho" | "prata";
 export type TipoBarra = "oferta" | "sinal" | "data";
 export type Categoria = "digital" | "fisico";
@@ -48,7 +51,7 @@ export function espalhar(lat: number, lng: number, i: number): [number, number] 
 
 const minutos = (iso: string | null, now: Date) => { if (!iso) return null; const t = Date.parse(iso); return Number.isNaN(t) ? null : Math.max(0, Math.round((now.getTime() - t) / 60000)); };
 
-export function construirBarras(input: { points: GlobePoint[]; offers: RadarOffer[]; countries: { iso2: string; name_pt: string; lat: number; lng: number }[]; now: Date }): Barra[] {
+export function construirBarras(input: { points: GlobePoint[]; offers: RadarOffer[]; produtos?: ProdutoSalvo[]; countries: { iso2: string; name_pt: string; lat: number; lng: number }[]; now: Date }): Barra[] {
   const byIso = new Map(input.countries.map((c) => [c.iso2, c]));
   const out: Barra[] = [];
   for (const p of input.points) {
@@ -60,6 +63,14 @@ export function construirBarras(input: { points: GlobePoint[]; offers: RadarOffe
     const iso = o.countryCode?.toUpperCase(); const c = iso ? byIso.get(iso) : undefined; if (!iso || !c) continue;
     out.push({ id: `o:${o.id}`, iso2: iso, pais: c.name_pt, lat: c.lat, lng: c.lng, tipo: "oferta", categoria: categoriaOferta(o.offerType), avaliacao: avaliarOferta(o),
       altura: o.score != null ? Math.max(0.15, Math.min(1, o.score / 100)) : 0.2, rotulo: o.name, frescorMin: minutos(o.lastSeenAt, input.now) });
+  }
+  const maxVenda = Math.max(0, ...(input.produtos ?? []).map((p) => p.sales_signal ?? 0));
+  for (const p of input.produtos ?? []) {
+    const iso = p.country_code?.toUpperCase(); const c = iso ? byIso.get(iso) : undefined; if (!iso || !c) continue;
+    const temSinal = p.sales_signal != null && maxVenda > 0;
+    out.push({ id: `p:${p.id}`, iso2: iso, pais: c.name_pt, lat: c.lat, lng: c.lng, tipo: "oferta", categoria: p.product_kind === "info" ? "digital" : "fisico",
+      avaliacao: temSinal ? (p.sales_signal! / maxVenda >= 0.5 ? "verde" : "amarelo") : "prata",
+      altura: temSinal ? Math.max(0.15, p.sales_signal! / maxVenda) : 0.2, rotulo: `${p.title} · ${p.origin}`, frescorMin: minutos(p.updated_at, input.now) });
   }
   const idx = new Map<string, number>();
   return out.map((b) => { const i = idx.get(b.iso2) ?? 0; idx.set(b.iso2, i + 1); const [lat, lng] = espalhar(b.lat, b.lng, i); return { ...b, lat, lng }; });
@@ -91,4 +102,12 @@ export function contarPorAvaliacao(barras: Barra[]): Record<Avaliacao, number> {
   const c: Record<Avaliacao, number> = { verde: 0, amarelo: 0, vermelho: 0, prata: 0 };
   for (const b of barras) c[b.avaliacao]++;
   return c;
+}
+
+/** Heat of search (A14 etapa 3): only the "busca" layer, strength relative to the strongest country. Shows how much people search, never whether it is good. */
+export type Calor = { iso2: string; lat: number; lng: number; forca: number; buscas: number };
+export function calorDeProcura(points: GlobePoint[]): Calor[] {
+  const busca = points.filter((p) => p.layer === "busca" && !p.demo && p.count > 0);
+  const max = Math.max(0, ...busca.map((p) => p.count));
+  return max ? busca.map((p) => ({ iso2: p.iso2, lat: p.lat, lng: p.lng, forca: p.count / max, buscas: p.count })) : [];
 }
