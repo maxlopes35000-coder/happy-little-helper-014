@@ -76,7 +76,16 @@ function micHelp() {
   if (typeof window !== "undefined" && !window.isSecureContext) return "O microfone só funciona em endereço seguro (https).";
   return "Libere o microfone para este site nas configurações do navegador e tente de novo.";
 }
+let micWatch = false;
+function watchMicPermission() {
+  if (micWatch || typeof navigator === "undefined" || !navigator.permissions?.query) return;
+  micWatch = true;
+  navigator.permissions.query({ name: "microphone" as PermissionName }).then((st) => {
+    st.onchange = () => { if (st.state === "granted") toast.success("Microfone liberado, Max. Toque no botão de novo para falar."); };
+  }).catch(() => { micWatch = false; });
+}
 async function openMic() {
+  watchMicPermission();
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("Seu navegador não permite gravar áudio. No iPhone, use o Safari atualizado.");
   return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
 }
