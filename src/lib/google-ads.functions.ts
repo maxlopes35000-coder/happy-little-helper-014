@@ -101,3 +101,61 @@ export const searchBrazilStates = createServerFn({ method: "POST" })
       return { status: "ok", term, collectedAt: new Date().toISOString(), rows, semAlvo: BR_UFS.filter((u) => !ids.has(u.uf)).map((u) => u.uf) };
     } catch (e) { return failFrom(e); }
   });
+
+type GeoCtx = NonNullable<Awaited<ReturnType<typeof googleAdsContext>>>;
+async function suggestGeo(ctx: GeoCtx, country: string, names: string[]): Promise<unknown[]> {
+  const out: unknown[] = [];   // o Google recusa listas grandes: 9 nomes por pedido
+  for (let i = 0; i < names.length; i += 9) out.push(...(((await ctx.fetchJson(`${GATEWAY}/geoTargetConstants:suggest`, { method: "POST", headers: ctx.headers, body: JSON.stringify({ countryCode: country, locationNames: { names: names.slice(i, i + 9) } }) })) as { geoTargetConstantSuggestions?: unknown[] } | null)?.geoTargetConstantSuggestions ?? []));
+  return out;
+}
+async function volumesFor(ctx: GeoCtx, lang: number, term: string, alvos: { code: string; nome: string; geo: string }[]) {
+  const { parseHistorical } = await import("@/services/keyword-research");
+  const rows: { code: string; nome: string; volume: number | null }[] = [];
+  for (let i = 0; i < alvos.length; i += 3) rows.push(...await Promise.all(alvos.slice(i, i + 3).map(async (a) => {
+    const hist = await ctx.fetchJson(`${GATEWAY}/customers/${ctx.account.id}:generateKeywordHistoricalMetrics`, { method: "POST", headers: ctx.headers,
+      body: JSON.stringify({ language: `languageConstants/${lang}`, geoTargetConstants: [`geoTargetConstants/${a.geo}`], keywordPlanNetwork: "GOOGLE_SEARCH", keywords: [term] }) });
+    return { code: a.code, nome: a.nome, volume: parseHistorical(hist, [term])[0]?.avgMonthlySearches ?? null };
+  })));
+  return rows;
+}
+type RegionsOk = { status: "ok"; term: string; collectedAt: string; rows: { code: string; nome: string; volume: number | null }[]; semAlvo: string[] };
+
+/** A13c — Procura mensal de 1 termo em cada estado de US/MX/PT (OBSERVADO). Somente leitura. */
+export const searchCountryStates = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ term: z.string().trim().min(2).max(80), country: z.enum(["US", "MX", "PT"]) }).parse(d))
+  .handler(async ({ data }): Promise<RegionsOk | Fail> => {
+    const { REGION_SETS, matchRegionGeoIds } = await import("@/services/radar/region-search");
+    const { languageFor } = await import("@/services/keyword-research");
+    const set = REGION_SETS[data.country]!; const lang = languageFor(data.country);
+    if (!lang) return { status: "invalid", message: "Idioma do país indisponível." };
+    const ctx = await googleAdsContext().catch(() => null);
+    if (!ctx) return { status: "not_connected", message: "O Google Ads não está conectado ou não tem conta de anúncios." };
+    try {
+      const ids = matchRegionGeoIds({ geoTargetConstantSuggestions: await suggestGeo(ctx, data.country, set.regioes.map((r) => r.nome)) }, data.country, set.regioes);
+      const term = data.term.toLowerCase();
+      const rows = await volumesFor(ctx, lang, term, set.regioes.filter((r) => ids.has(r.code)).map((r) => ({ ...r, geo: ids.get(r.code)! })));
+      return { status: "ok", term, collectedAt: new Date().toISOString(), rows, semAlvo: set.regioes.filter((r) => !ids.has(r.code)).map((r) => r.code) };
+    } catch (e) { return failFrom(e); }
+  });
+
+/** A13c — Procura mensal de 1 termo em até 6 cidades de um estado (OBSERVADO). Cidade não achada no Google fica sem número. */
+export const searchCities = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ term: z.string().trim().min(2).max(80), country: z.enum(["BR", "US", "MX", "PT"]), state: z.string().min(2).max(3), cities: z.string().max(400) }).parse(d))
+  .handler(async ({ data }): Promise<RegionsOk | Fail> => {
+    const { matchCityGeoIds, parseCidades, estadoNome } = await import("@/services/radar/region-search");
+    const { languageFor } = await import("@/services/keyword-research");
+    const estado = estadoNome(data.country, data.state); const lang = languageFor(data.country);
+    if (!estado || !lang) return { status: "invalid", message: "Estado ou país indisponível." };
+    const { cidades, erro } = parseCidades(data.cities);
+    if (erro) return { status: "invalid", message: erro };
+    const ctx = await googleAdsContext().catch(() => null);
+    if (!ctx) return { status: "not_connected", message: "O Google Ads não está conectado ou não tem conta de anúncios." };
+    try {
+      const ids = matchCityGeoIds({ geoTargetConstantSuggestions: await suggestGeo(ctx, data.country, cidades) }, data.country, estado, cidades);
+      const term = data.term.toLowerCase();
+      const rows = await volumesFor(ctx, lang, term, cidades.filter((c) => ids.has(c)).map((c) => ({ code: c, nome: c, geo: ids.get(c)! })));
+      return { status: "ok", term, collectedAt: new Date().toISOString(), rows, semAlvo: cidades.filter((c) => !ids.has(c)) };
+    } catch (e) { return failFrom(e); }
+  });

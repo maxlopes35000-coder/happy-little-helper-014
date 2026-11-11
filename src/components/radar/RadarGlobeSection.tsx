@@ -12,6 +12,7 @@ import { RadarGlobe2D } from "./RadarGlobe2D";
 import { RadarCountryPanel } from "./RadarCountryPanel";
 import { RegionSourcesCard } from "./RegionSourcesCard";
 import { BrazilStatesCard, type EstadoLuz } from "./BrazilStatesCard";
+import { CitiesCard, CountryRegionsCard, BR_STATES_FOR_CITIES } from "./RegionsCard";
 import { RadarTrendingStrip } from "./RadarTrendingStrip";
 import { RadarCaptureDesk } from "./RadarCaptureDesk";
 import { LiveHud } from "./RadarLiveHud";
@@ -190,7 +191,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
 
         <div className="min-w-0">
           {selectedIso ? (
-            <><RegionSourcesCard iso2={selectedIso} points={shown} now={now} />{selectedIso === "BR" ? <BrazilStatesCard onLuzes={setEstadoLuzes} ufSelecionada={selectedUf} /> : null}<RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} /></>
+            <><RegionSourcesCard iso2={selectedIso} points={shown} now={now} />{selectedIso === "BR" ? <><BrazilStatesCard onLuzes={setEstadoLuzes} ufSelecionada={selectedUf} /><CitiesCard country="BR" states={BR_STATES_FOR_CITIES} /></> : null}{selectedIso === "US" || selectedIso === "MX" || selectedIso === "PT" ? <CountryRegionsCard key={selectedIso} country={selectedIso} /> : null}<RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} /></>
           ) : (
             <RadarCaptureDesk points={shown} now={now} onSelect={setSelectedIso} loading={loading} />
           )}

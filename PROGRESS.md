@@ -2178,3 +2178,7 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 ## A13b — Brasil por estado (11/11/2026)
 - Feito: divisas dos 27 estados no globo ao clicar no Brasil; cartão "Procura por estado" (Google Ads, OBSERVADO) pinta estados em prata pelo volume; clique no estado destaca. Testes: state-search.test.ts (3) + consulta real (27/27 estados casados; SP 5.400, RJ 1.600, AC 20 para "curso de confeitaria").
 - Não verificado: tela no navegador. Planejado: cidades, estados de outros países (Natural Earth).
+
+## A13c — Estados de outros países e cidades (11/11/2026)
+- Feito: procura por estado em EUA (51), México (32) e Portugal (20) e por cidade (até 6 por vez, Brasil começa pela capital). Testes: 5 novos passando; Google reconheceu 51/51, 32/32, 20/20 regiões e Campinas/Santos em SP (Santa Maria de outro estado recusada).
+- Planejado: mapa dos estados de outros países no globo; brilho de cidades no mapa; tela não conferida visualmente.

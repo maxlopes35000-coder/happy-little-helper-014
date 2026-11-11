@@ -51,7 +51,7 @@ export function BrazilStatesCard({ onLuzes, ufSelecionada }: { onLuzes: (l: Esta
           {res.semDado.length || res.semAlvo.length ? <p className="mt-1 text-[10px] text-radar-muted">Sem número (cinza no mapa): {[...res.semDado, ...res.semAlvo].join(", ")}.</p> : null}
         </>
       ) : <p className="mt-2 text-radar-muted">Digite um termo para ver onde ele é mais procurado. Os estados aparecem no globo com brilho pela procura.</p>}
-      <p className="mt-2 text-[10px] italic text-radar-muted">Procura não é venda. Cidades: planejado.</p>
+      <p className="mt-2 text-[10px] italic text-radar-muted">Procura não é venda. Cidades: use o quadro abaixo.</p>
     </section>
   );
 }
