@@ -27,3 +27,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 - 10/11/2026 · A11: as IAs resolvem sozinhas só ações leves e reversíveis (reagendar coleta do globo, com limite). Banco, código e chaves vão para o Caixa Ninja; o dono escolhe "Assumir o risco" (executa ação conhecida ou abre tarefa no GitHub) ou "Mandar para a Lovable" (texto pronto). Dinheiro e apagar dados ficam sempre bloqueados.
 - A13 etapa 1: semáforo regional puro em src/services/radar/region-light.ts; o globo pinta países via canvas sobre a esfera, sem marcador por país.
+
+- 11/11/2026 A13b: estados do Brasil com malha IBGE simplificada servida localmente (IBGE fora do ar a partir do servidor); procura por estado via Google Ads em lotes, sem gasto.
