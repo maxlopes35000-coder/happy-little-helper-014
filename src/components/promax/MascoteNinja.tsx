@@ -175,7 +175,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
           <div className="pm-chips">{sugestoes.map(x => <button key={x} onClick={() => enviar(x)}>{x}</button>)}</div>
           <form onSubmit={e => { e.preventDefault(); enviar(texto); }}>
             <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="Pergunte ou fale…" aria-label="Sua pergunta" />
-            <button type="button" {...mic.props} onPointerDownCapture={() => unlockSpeech()} className={mic.state !== 'idle' ? 'on' : ''} aria-label={mic.state === 'rec' ? 'Gravando: solte ou toque para enviar' : mic.state === 'busy' ? 'Entendendo o áudio' : 'Segure para falar ou toque para gravar'} title="Segure para falar (ou toque para começar e toque de novo para enviar)">{mic.state === 'busy' ? '…' : mic.state === 'rec' ? '■' : '🎙'}</button><button type="submit" aria-label="Enviar">➤</button>
+            <button type="button" {...mic.props} onPointerDownCapture={() => unlockSpeech()} className={mic.state !== 'idle' ? 'on' : ''} aria-label={mic.state === 'rec' ? 'Ouvindo: envio sozinho quando você parar, ou toque para enviar já' : mic.state === 'busy' ? 'Entendendo o áudio' : 'Toque uma vez para falar'} title="Toque uma vez e fale. Envio sozinho quando você parar.">{mic.state === 'busy' ? '…' : mic.state === 'rec' ? '■' : '🎙'}</button><button type="submit" aria-label="Enviar">➤</button>
           </form>
           <footer><button onClick={onAbrirConversa}>Abrir conversa completa</button>
             <button onClick={() => { cfg.current = { ...cfg.current, silencioAte: Date.now() + 3600000 }; LS.gravar('promax:cfg', cfg.current); setBolha(''); }}>Silenciar 1h</button>
