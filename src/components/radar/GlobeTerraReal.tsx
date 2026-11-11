@@ -24,11 +24,13 @@ export function solUTC(d: Date) {
 }
 
 const VS = `varying vec2 vUv; varying vec3 vNL; varying vec3 vNV; void main(){ vUv=uv; vNL=normal; vNV=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
-const FS_TERRA = `uniform sampler2D tDia,tNoite,tAgua; uniform vec3 uSol,uSolV; uniform float uModo,uBrilho,uT,uVarre,uTemAgua; varying vec2 vUv; varying vec3 vNL; varying vec3 vNV;
+const FS_TERRA = `uniform sampler2D tDia,tNoite,tAgua,tRelevo; uniform vec3 uSol,uSolV; uniform float uModo,uBrilho,uT,uVarre,uTemAgua,uTemRelevo; varying vec2 vUv; varying vec3 vNL; varying vec3 vNV;
 void main(){
   vec3 bm=texture2D(tDia,vUv).rgb; vec3 noite=texture2D(tNoite,vUv).rgb; float agua=texture2D(tAgua,vUv).r*uTemAgua;
   float d=dot(normalize(vNL),normalize(uSol)); float lz=smoothstep(-.10,.22,d); float lb=dot(bm,vec3(.299,.587,.114));
-  vec3 terra=pow(bm,vec3(.74))*1.32;                                              // terra e gelo: cor natural, um pouco mais viva
+  float h0=texture2D(tRelevo,vUv).r, hx=texture2D(tRelevo,vUv+vec2(1./2048.,0.)).r, hy=texture2D(tRelevo,vUv+vec2(0.,1./1024.)).r;
+  float relevo=clamp(1.+((h0-hx)*1.2+(hy-h0)*1.2)*9.*uTemRelevo*(1.-agua),.62,1.38);  // sombra leve nas montanhas (luz vinda do noroeste)
+  vec3 terra=pow(bm,vec3(.74))*1.32*relevo;                                              // terra e gelo: cor natural, um pouco mais viva
   vec3 mar=mix(vec3(.012,.085,.23),vec3(.10,.42,.64),smoothstep(.02,.34,lb));     // mar: fundo azul-marinho, plataformas continentais mais claras
   vec3 dia=mix(terra,mar,agua); float lum=dot(dia,vec3(.299,.587,.114));
   if(uModo>1.5) dia=mix(vec3(lum)*vec3(.80,.87,.98),dia,.10); dia*=uBrilho; if(uModo>.5&&uModo<1.5) lz*=.16;
@@ -82,7 +84,8 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100); let base = 3.9, dist = base; cam.position.set(0, 0, dist);
     const globo = new THREE.Group(); scene.add(globo); globo.rotation.order = 'XYZ';
     const paises = P.current.paises || []; const tex = new THREE.TextureLoader(); const preto = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); preto.needsUpdate = true;
-    const U = { tDia: { value: preto as THREE.Texture }, tNoite: { value: preto as THREE.Texture }, tAgua: { value: preto as THREE.Texture }, uSol: { value: solUTC(P.current.hora || new Date()) }, uSolV: { value: new THREE.Vector3(0, 0, 1) }, uModo: { value: 0 }, uBrilho: { value: 1.0 }, uT: { value: 0 }, uVarre: { value: 0 }, uTemAgua: { value: 0 } };
+    const U = { tDia: { value: preto as THREE.Texture }, tNoite: { value: preto as THREE.Texture }, tAgua: { value: preto as THREE.Texture }, uSol: { value: solUTC(P.current.hora || new Date()) }, uSolV: { value: new THREE.Vector3(0, 0, 1) }, uModo: { value: 0 }, uBrilho: { value: 1.0 }, uT: { value: 0 }, uVarre: { value: 0 }, uTemAgua: { value: 0 }, tRelevo: { value: preto as THREE.Texture }, uTemRelevo: { value: 0 } };
+    tex.load('/texturas/earth-topology.png', t => { t.anisotropy = 4; U.tRelevo.value = t; U.uTemRelevo.value = 1; });   // relevo NASA (mesma origem das outras texturas); sem ele, globo liso
     const dia = (url?: string) => url ? tex.load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; U.tDia.value = t; }, undefined, () => { U.tDia.value = texturaProcedural(paises); }) : (U.tDia.value = texturaProcedural(paises));
     dia(P.current.texturaDia); if (P.current.texturaNoite) tex.load(P.current.texturaNoite, t => { t.colorSpace = THREE.SRGBColorSpace; U.tNoite.value = t; });
     if (P.current.texturaAgua) tex.load(P.current.texturaAgua, t => { U.tAgua.value = t; U.uTemAgua.value = 1; });   // sem este arquivo o globo funciona do mesmo jeito, só sem o mar "em camadas"
