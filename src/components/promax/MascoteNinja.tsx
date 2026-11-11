@@ -128,9 +128,9 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   // conversa rápida + voz
   const enviar = async (t: string) => { t = t.trim(); if (!t) return; setTexto(''); setMsgs(m => [...m, { de: 'eu', t }]); setEv('pensar');
     try { const r = onPerguntar ? await onPerguntar(t, { rota }) : 'A Ninja AI ainda não está conectada aqui. Conecte em Ninja AI > Sala de controle.';
-      setMsgs(m => [...m, { de: 'pm', t: r }]); if (cfg.current.voz) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
+      setMsgs(m => [...m, { de: 'pm', t: r }]); if (cfg.current.voz || chamada.on) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
     setEv(null); };
-  const dizer = (t: string) => { if (falar) { falar(t); return; } if (!('speechSynthesis' in window)) return;
+  const dizer = (t: string) => { if (falar) { falar(t); return; } if (true) { setEv('falar'); void speak(t).finally(() => setEv(e => (e === 'falar' ? null : e))); return; } if (!('speechSynthesis' in window)) return;
     const u2 = new SpeechSynthesisUtterance(t.slice(0, 600)); u2.lang = 'pt-BR'; u2.pitch = 1.18; u2.rate = .95;
     const v = speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)); u2.voice = v.find(x => /(Francisca|Luciana|Maria|Fernanda|Camila|Vit[oó]ria|Google portugu[eê]s)/i.test(x.name)) || v[0] || null;
     u2.onstart = () => setEv('falar'); u2.onend = () => setEv(null); speechSynthesis.cancel(); speechSynthesis.speak(u2); };
@@ -141,6 +141,10 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     r.onend = () => { setOuvindo(false); setEv(null); if (final) enviar(final); }; r.onerror = () => { setOuvindo(false); setEv(null); };
     setOuvindo(true); setEv('ouvir'); r.start(); };
 
+  const mic = useHoldMic(t => void enviar(t));
+  const chamada = useHandsFree(t => void enviar(t), ev === 'pensar');
+  useEffect(() => { if (ouvindo) setEv('ouvir'); }, [ouvindo]);
+  useEffect(() => { if (mic.state === 'rec') setEv('ouvir'); else setEv(e => (e === 'ouvir' ? null : e)); }, [mic.state]);
   const estado = forcar ? forcar : arrastando ? 'carregado' : ev || (s?.id ?? 'idle');
   const olhos = ['dormir', 'meditar', 'bocejar', 'alongar'].includes(estado) ? (estado === 'dormir' || estado === 'bocejar' ? 'sono' : 'fechado')
     : ['celebrar', 'acenar', 'positivo', 'dancar', 'cha', 'pular', 'mortal', 'falar'].includes(estado) ? 'feliz' : 'normal';
@@ -163,10 +167,14 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
           <header><b>PROMAX</b><span>{tela(rota)}</span><button onClick={() => setAberto(false)} aria-label="Fechar">×</button></header>
           <div className="pm-msgs">{msgs.length === 0 && <p className="pm-vazio">Oi, Max! Pergunte qualquer dúvida sobre esta tela.</p>}
             {msgs.map((m, i) => <p key={i} className={m.de}>{m.t}</p>)}{ev === 'pensar' && <p className="pm">pensando…</p>}</div>
+          <button type="button" className={`pm-chamada ${chamada.on ? 'on' : ''}`} onClick={chamada.toggle} aria-pressed={chamada.on}
+            aria-label={chamada.on ? `Chamada ${chamada.phase}. Toque para encerrar` : 'Começar chamada de voz com o PROMAX'}>
+            {chamada.on ? `● Chamada: ${chamada.phase} — tocar para encerrar` : '📞 Começar chamada com o PROMAX'}</button>
+          {mic.state === 'rec' && <p className="pm-vazio" role="status">Gravando… solte (ou toque de novo) para enviar.</p>}
           <div className="pm-chips">{sugestoes.map(x => <button key={x} onClick={() => enviar(x)}>{x}</button>)}</div>
           <form onSubmit={e => { e.preventDefault(); enviar(texto); }}>
             <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="Pergunte ou fale…" aria-label="Sua pergunta" />
-            <button type="button" className={ouvindo ? 'on' : ''} onClick={ouvir} aria-label="Falar por voz">🎙</button><button type="submit" aria-label="Enviar">➤</button>
+            <button type="button" {...mic.props} className={mic.state !== 'idle' ? 'on' : ''} aria-label={mic.state === 'rec' ? 'Gravando: solte ou toque para enviar' : mic.state === 'busy' ? 'Entendendo o áudio' : 'Segure para falar ou toque para gravar'} title="Segure para falar (ou toque para começar e toque de novo para enviar)">{mic.state === 'busy' ? '…' : mic.state === 'rec' ? '■' : '🎙'}</button><button type="submit" aria-label="Enviar">➤</button>
           </form>
           <footer><button onClick={onAbrirConversa}>Abrir conversa completa</button>
             <button onClick={() => { cfg.current = { ...cfg.current, silencioAte: Date.now() + 3600000 }; LS.gravar('promax:cfg', cfg.current); setBolha(''); }}>Silenciar 1h</button>

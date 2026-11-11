@@ -343,3 +343,51 @@ export function DictateButton({ value, onChange, disabled, className = "" }: { v
     </span>
   );
 }
+
+/**
+ * Microfone que funciona igual no celular (toque) e no notebook (mouse):
+ * - segurar e soltar = grava enquanto segura e envia ao soltar;
+ * - toque rápido = começa a gravar; outro toque = para e envia.
+ */
+export function useHoldMic(onText: (t: string) => void) {
+  const [state, setState] = useState<"idle" | "rec" | "busy">("idle");
+  const rec = useRef<MediaRecorder | null>(null);
+  const downAt = useRef(0); const starting = useRef<Promise<void> | null>(null);
+  const textRef = useRef(onText); textRef.current = onText;
+  const begin = async () => {
+    unlockSpeech(); stopSpeaking();
+    try {
+      const stream = await openMic();
+      const mime = pickMime();
+      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
+      mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop()); rec.current = null;
+        setState("busy");
+        try { const t = await transcribe(chunks, mr.mimeType || mime); if (t) textRef.current(t); else toast.error("Não ouvi nada. Fale mais perto do microfone."); }
+        catch { toast.error("Não consegui enviar o áudio. Tente de novo."); }
+        setState("idle");
+      };
+      rec.current = mr; mr.start(250); setState("rec"); haptic("start");
+    } catch (e) { setState("idle"); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
+  };
+  const finish = () => { const mr = rec.current; if (mr && mr.state !== "inactive") { haptic("tap"); mr.stop(); } };
+  const onPointerDown = (e: { preventDefault: () => void; stopPropagation: () => void; button?: number }) => {
+    e.stopPropagation(); if (e.button !== undefined && e.button > 0) return; e.preventDefault();
+    if (state === "busy") return;
+    if (rec.current) { finish(); downAt.current = 0; return; } // segundo toque no modo "toque"
+    downAt.current = Date.now(); starting.current = begin();
+  };
+  const onPointerUp = async (e: { stopPropagation: () => void }) => {
+    e.stopPropagation(); if (!downAt.current) return;
+    const held = Date.now() - downAt.current; downAt.current = 0;
+    await starting.current;
+    if (held >= 450) finish(); // segurou: solta e envia
+  };
+  const props = {
+    onPointerDown, onPointerUp, onPointerCancel: onPointerUp,
+    onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
+    style: { touchAction: "none", WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } as Record<string, string>,
+  };
+  return { state, props };
+}
