@@ -61,7 +61,10 @@ export function matchCityGeoIds(json: unknown, country: string, estado: string, 
 
 /** Lista de cidades digitada: única, limpa, no máximo MAX_CIDADES. */
 export function parseCidades(texto: string): { cidades: string[]; erro: string | null } {
-  const cidades = [...new Map(texto.split(/[\n,;]+/).map((s) => s.trim().replace(/\s+/g, " ")).filter((s) => s.length >= 2 && s.length <= 60).map((s) => [norm(s), s])).values()];
+  const vistos = new Set<string>(); const cidades: string[] = [];
+  for (const s of texto.split(/[\n,;]+/).map((x) => x.trim().replace(/\s+/g, " "))) {
+    if (s.length < 2 || s.length > 60 || vistos.has(norm(s))) continue; vistos.add(norm(s)); cidades.push(s);
+  }
   if (!cidades.length) return { cidades: [], erro: "Escreva pelo menos uma cidade." };
   if (cidades.length > MAX_CIDADES) return { cidades: cidades.slice(0, MAX_CIDADES), erro: `No máximo ${MAX_CIDADES} cidades por vez.` };
   return { cidades, erro: null };
