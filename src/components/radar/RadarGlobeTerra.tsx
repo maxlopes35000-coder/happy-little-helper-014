@@ -12,7 +12,7 @@ import { SlidersHorizontal } from "lucide-react";
 import type { GlobeLook } from "@/services/radar/globe-terra";
 import { loadGlobeTextures, type LoadedTextures } from "@/lib/globe-terra-assets";
 import { useGlobeTerraData, usePaisFeatures } from "@/lib/globe-terra-data";
-import { luzesPorPais, SEMAFORO_AVISO,  } from "@/services/radar/region-light";
+import { SEMAFORO_AVISO } from "@/services/radar/region-light";
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -49,8 +49,6 @@ export default function RadarGlobeTerra(props: {
   const set = (k: Partial<FiltroBarras>) => setFiltro((f) => ({ ...f, ...k }));
   const togAv = (a: Avaliacao) => set({ avaliacoes: filtro.avaliacoes.includes(a) ? filtro.avaliacoes.filter((x) => x !== a) : [...filtro.avaliacoes, a] });
 
-  const luzes = useMemo(() => luzesPorPais(props.points, props.now), [props.points, props.now]);
-  const luzesGlobo = useMemo(() => luzes.filter((l) => l.cor !== "cinza" && numByIso.get(l.iso2)).map((l) => ({ paisId: numByIso.get(l.iso2)!, hex: SEMAFORO_HEX[l.cor], intensidade: l.intensidade })), [luzes, numByIso]);
 
   const brNum = numByIso.get("BR");
   const estados = useMemo(() => props.selectedIso === "BR" && ufFeats && brNum ? { paisId: brNum, features: ufFeats, luzes: props.estadoLuzes ?? [], selecionado: props.selectedUf ?? null } : undefined,
