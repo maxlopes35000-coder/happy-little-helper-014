@@ -8,6 +8,7 @@ import type { CountryRef, GlobePoint } from "@/services/radar/globe-points";
 import type { GlobeLook } from "@/services/radar/globe-terra";
 import { loadGlobeTextures, type LoadedTextures } from "@/lib/globe-terra-assets";
 import { useGlobeTerraData, usePaisFeatures } from "@/lib/globe-terra-data";
+import { luzesPorPais, SEMAFORO_AVISO, SEMAFORO_HEX, SEMAFORO_SIMBOLO, type Semaforo } from "@/services/radar/region-light";
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -33,6 +34,9 @@ export default function RadarGlobeTerra(props: {
   const numByIso = useMemo(() => new Map([...isoByNum].map(([n, i]) => [i, n])), [isoByNum]);
   const pontos: Ponto[] = useMemo(() => data.pontos.map((p) => ({ iso2: p.iso2, lat: p.lat, lng: p.lng, valor: p.valor, tendencia: p.tendencia, frescorMin: p.frescorMin ?? 99999, rotulo: p.rotulo })), [data.pontos]);
 
+  const luzes = useMemo(() => luzesPorPais(props.points, props.now), [props.points, props.now]);
+  const luzesGlobo = useMemo(() => luzes.filter((l) => l.cor !== "cinza" && numByIso.get(l.iso2)).map((l) => ({ paisId: numByIso.get(l.iso2)!, hex: SEMAFORO_HEX[l.cor], intensidade: l.intensidade })), [luzes, numByIso]);
+
   if (semWebGL || !tex || feats.isLoading) {
     return semWebGL ? <>{props.fallback}</> : <div className="flex aspect-square max-h-[680px] w-full items-center justify-center" aria-busy><div className="h-3/4 w-3/4 animate-pulse rounded-full border border-radar-line" /></div>;
   }
@@ -40,11 +44,19 @@ export default function RadarGlobeTerra(props: {
     <Boundary fallback={props.fallback}>
       <div className="relative aspect-square max-h-[680px] w-full" data-globe="terra-real">
         <GlobeTerraReal
-          pontos={pontos} arcos={data.arcos} pulsos={data.pulsos} paises={paises} modo={look} varrendo={data.varrendo && !props.reduced}
+          luzes={luzesGlobo} pontos={pontos} arcos={data.arcos} pulsos={data.pulsos} paises={paises} modo={look} varrendo={data.varrendo && !props.reduced}
           texturaDia={tex.dia ?? undefined} texturaNoite={tex.noite ?? undefined} texturaAgua={tex.agua ?? undefined}
           qualidade={props.reduced ? "reduzido" : "completo"} selecionado={props.selectedIso ? numByIso.get(props.selectedIso) ?? null : null}
           onPais={(p) => props.onSelectCountry(p ? isoByNum.get(p.id) ?? null : null)} onPonto={(p) => props.onSelectCountry(p.iso2)} onSemWebGL={() => setSemWebGL(true)}
         />
+        <div className="absolute left-2 top-2 max-w-[220px] border border-radar-line bg-radar-bg/80 p-2 text-[10px] text-radar-muted" aria-label="Legenda do semáforo">
+          <p className="mb-1 font-semibold text-radar-silver-bright">Semáforo · ESTIMADO</p>
+          {(["verde", "amarelo", "vermelho", "cinza"] as Semaforo[]).map((c) => (
+            <p key={c} className="flex items-center gap-1"><span aria-hidden className="inline-block h-2 w-3" style={{ background: SEMAFORO_HEX[c] }} />{SEMAFORO_SIMBOLO[c]} {{ verde: "Vale (≥2 sinais a favor)", amarelo: "Atenção (1 sinal, misto ou velho)", vermelho: "Não vale (sinal contra medido)", cinza: "Sem dado" }[c]}</p>
+          ))}
+          <p className="mt-1">Brilho = quanto dado existe. Precisão: país.</p>
+          <p className="mt-1 italic">{SEMAFORO_AVISO}</p>
+        </div>
         <div className="absolute right-2 top-2 flex gap-1" role="group" aria-label="Aparência do globo">
           {LOOKS.map((l) => (
             <button key={l.id} type="button" aria-pressed={look === l.id} onClick={() => setLook(l.id)}
