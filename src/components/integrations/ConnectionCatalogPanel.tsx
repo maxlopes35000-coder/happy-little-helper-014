@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CATALOG_SECTIONS, CONNECTION_CATALOG, type CatalogEntry } from "@/config/connection-catalog";
-import { ACCESS_LABEL, CATALOG_STATE_LABEL, catalogCardState, catalogSummary, filterCatalog, type CatalogCardState, type LiveIntegrationStatus } from "@/services/connection-catalog";
+import { ACCESS_LABEL, CATALOG_STATE_LABEL, catalogCardState, catalogNextStep, catalogSummary, filterCatalog, type CatalogCardState, type LiveIntegrationStatus } from "@/services/connection-catalog";
 import { linkParts } from "@/lib/link-parts";
 
 const STATE_CLASS: Record<CatalogCardState, string> = {
@@ -87,6 +87,7 @@ function CatalogRow({ entry, state, open, onToggle, onOpenCard }: { entry: Catal
         <span className="rounded-md border border-white/10 px-2 py-0.5 text-[10px] text-slate-400">{ACCESS_LABEL[entry.accessKind]}</span>
         {entry.confirmDoc ? <span className="rounded-md border border-amber-400/20 px-2 py-0.5 text-[10px] text-amber-200">Confirmar na documentação oficial</span> : null}
       </div>
+      {catalogNextStep(entry, state) ? <p className="mt-2 text-[11px] leading-5 text-slate-300"><span className="font-semibold text-slate-100">Próximo passo:</span> {catalogNextStep(entry, state)}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         {entry.integrationId ? <button type="button" onClick={() => onOpenCard(entry.integrationId!)} className="min-h-9 rounded-lg border border-red-400/30 px-3 text-[11px] text-red-100 hover:bg-red-500/10">Abrir cartão</button> : null}
         {entry.appRoute ? <Link {...linkParts(entry.appRoute.to)} className="inline-flex min-h-9 items-center rounded-lg border border-white/10 px-3 text-[11px] text-slate-200 hover:bg-white/5">{entry.appRoute.label}</Link> : null}

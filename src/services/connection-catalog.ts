@@ -76,3 +76,21 @@ export function catalogSummary(entries: readonly CatalogEntry[], live: ReadonlyM
   }
   return counts;
 }
+
+/** Plain next step for the owner, per card state and access kind. Pure. */
+export function catalogNextStep(entry: CatalogEntry, state: CatalogCardState): string | null {
+  switch (state) {
+    case "conectado_verificado": return null;
+    case "regra": case "em_breve": return null;
+    case "com_erro": return "A última verificação falhou: abra o cartão e refaça o login ou troque a chave.";
+    case "configurada": return "A chave está salva, mas ainda não foi testada: abra o cartão e rode a verificação.";
+    case "modo_assistido": return "Sem API pública: use a busca oficial e registre o que encontrar à mão.";
+    case "aguardando_aprovacao": return "Peça a aprovação no site oficial do provedor; depois volte aqui para conectar.";
+    case "nao_configurada":
+      if (!entry.integrationId) return "Ainda não construída no app: fica planejada até ter cartão e teste.";
+      if (entry.accessKind === "oauth") return "Abra o cartão e entre na sua conta do provedor.";
+      if (entry.accessKind === "chave") return "Crie a chave no site oficial e cole no campo seguro do cartão (nunca no chat).";
+      if (entry.accessKind === "webhook") return "Abra o cartão, copie a URL e cole no painel do provedor.";
+      return "Abra o cartão para ligar esta conexão.";
+  }
+}
