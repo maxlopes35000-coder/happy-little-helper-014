@@ -152,8 +152,8 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     const { c, t } = s.calor; const x = c.getContext('2d')!; x.clearRect(0, 0, c.width, c.height); const W = c.width, H = c.height;
     for (const l of props.luzes || []) { const f = (props.paises || []).find(p => String(p.id) === l.paisId); if (!f) continue;
       const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-      x.globalAlpha = 0.18 + 0.5 * Math.max(0, Math.min(1, l.intensidade)); x.fillStyle = l.hex; x.strokeStyle = l.hex; x.lineWidth = 2;
-      for (const poly of polys) { x.beginPath(); for (const ring of poly) { let prev: number | null = null; ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i === 0 || (prev != null && Math.abs(px - prev) > W / 2)) x.moveTo(px, py); else x.lineTo(px, py); prev = px; }); } x.fill('evenodd'); x.globalAlpha = Math.min(1, x.globalAlpha + 0.3); x.stroke(); x.globalAlpha = 0.18 + 0.5 * l.intensidade; } }
+      x.globalAlpha = 0.1 + 0.32 * Math.max(0, Math.min(1, l.intensidade)); x.fillStyle = l.hex; x.strokeStyle = l.hex; x.lineWidth = 2;
+      for (const poly of polys) { x.beginPath(); for (const ring of poly) { let prev: number | null = null; ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i === 0 || (prev != null && Math.abs(px - prev) > W / 2)) x.moveTo(px, py); else x.lineTo(px, py); prev = px; }); } x.fill('evenodd'); x.globalAlpha = Math.min(1, x.globalAlpha + 0.3); x.stroke(); x.globalAlpha = 0.1 + 0.32 * l.intensidade; } }
     t.needsUpdate = true; }, [props.luzes, props.paises]);
 
   // alvos de clique invisíveis (o pauzinho foi removido na A13) com sinal real. Sem ponto, sem marcador.
