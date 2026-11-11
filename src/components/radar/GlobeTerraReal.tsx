@@ -176,7 +176,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
       const r = 0.012 + Math.max(0, Math.min(1, p.valor)) * 0.026;
       g.userData.iso = p.iso2;
       if (p.hex) { // A14: barrinha por item, cor = avaliação do próprio item, altura = nota/volume
-        const h = 0.025 + Math.max(0, Math.min(1, p.altura ?? 0.3)) * 0.13, fade = p.frescorMin > 1440 ? 0.55 : 1;
+        const h = 0.02 + Math.max(0, Math.min(1, p.altura ?? 0.3)) * 0.09, fade = p.frescorMin > 1440 ? 0.55 : 1;
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, h, 6).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ color: p.hex, transparent: true, opacity: 0.92 * fade }));
         const topo = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 8, 6).translate(0, h, 0), new THREE.MeshBasicMaterial({ color: p.hex, transparent: true, opacity: fade, blending: THREE.AdditiveBlending, depthWrite: false }));
         bar.userData.ponto = p; g.add(bar, topo); s.pickables.push(bar); m.add(g); continue; }

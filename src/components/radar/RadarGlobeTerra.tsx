@@ -76,7 +76,7 @@ export default function RadarGlobeTerra(props: {
           <p className="mt-1 italic">{SEMAFORO_AVISO}</p>
           {!filtro.digital && !filtro.fisico ? <p className="mt-1 text-radar-silver-bright">Busca pausada: globo limpo para explorar os países.</p> : null}
         </div>
-        <div className="absolute left-2 top-2 flex flex-col gap-1.5 border border-radar-line bg-radar-bg/85 p-2 text-[11px] text-radar-silver-bright" role="group" aria-label="Tipo de produto">
+        <div className="absolute bottom-14 left-2 flex flex-col gap-1.5 border border-radar-line bg-radar-bg/85 p-2 text-[11px] text-radar-silver-bright" role="group" aria-label="Tipo de produto">
           <label className="flex items-center gap-2"><Switch checked={filtro.digital} onCheckedChange={(v) => set({ digital: v })} aria-label="Ofertas digitais" />Digitais <span className="text-radar-muted">(info, SaaS, low ticket)</span></label>
           <label className="flex items-center gap-2"><Switch checked={filtro.fisico} onCheckedChange={(v) => set({ fisico: v })} aria-label="Produtos físicos" />Físicos <span className="text-radar-muted">(afiliado, dropshipping)</span></label>
           <Popover>
