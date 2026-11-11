@@ -27,6 +27,8 @@ function makeModel(id: FreeProviderId, light: boolean) {
       return createOpenAI({ baseURL: "https://generativelanguage.googleapis.com/v1beta/openai", apiKey: env("GEMINI_API_KEY")!, name: "gemini" }).chat(env("GEMINI_MODEL")!);
     case "mistral":
       return createOpenAI({ baseURL: "https://api.mistral.ai/v1", apiKey: env("MISTRAL_API_KEY")!, name: "mistral" }).chat(env("MISTRAL_MODEL")!);
+    case "cerebras":
+      return createOpenAI({ baseURL: "https://api.cerebras.ai/v1", apiKey: env("CEREBRAS_API_KEY")!, name: "cerebras" }).chat(env("CEREBRAS_MODEL") ?? "gpt-oss-120b");
     case "openrouter":
       return createOpenAI({ baseURL: "https://openrouter.ai/api/v1", apiKey: env("OPENROUTER_API_KEY")!, name: "openrouter" }).chat(env("OPENROUTER_MODEL")!);
   }

@@ -1,7 +1,7 @@
 // Pure rules for the single free-AI bridge (A10 · E1). No network, no secrets: only decides
 // WHICH free provider may answer a task, in which order. The Lovable AI gateway is never a candidate.
 
-export type FreeProviderId = "groq" | "cloudflare" | "gemini" | "mistral" | "openrouter";
+export type FreeProviderId = "groq" | "cloudflare" | "gemini" | "mistral" | "openrouter" | "cerebras";
 export type FreeTask = "conversa" | "diagnostico" | "conteudo" | "traduzir" | "classificar" | "resumo" | "mascote";
 export type Privacy = "normal" | "privado";
 
@@ -20,11 +20,13 @@ export const FREE_PROVIDERS: Record<FreeProviderId, FreeProviderInfo> = {
   // Bonus providers also need the model id saved (GEMINI_MODEL etc.): no model names are fixed for them.
   gemini: { id: "gemini", label: "Gemini", trainsOnData: true, envKeys: ["GEMINI_API_KEY", "GEMINI_MODEL"] },
   mistral: { id: "mistral", label: "Mistral", trainsOnData: true, envKeys: ["MISTRAL_API_KEY", "MISTRAL_MODEL"] },
+  // Cerebras: very fast; marked as may-train until its official terms are checked.
+  cerebras: { id: "cerebras", label: "Cerebras", trainsOnData: true, envKeys: ["CEREBRAS_API_KEY"] },
   openrouter: { id: "openrouter", label: "OpenRouter (:free)", trainsOnData: true, envKeys: ["OPENROUTER_API_KEY", "OPENROUTER_MODEL"] },
 };
 
-const HEAVY: FreeProviderId[] = ["gemini", "mistral", "groq", "openrouter", "cloudflare"];
-const LIGHT: FreeProviderId[] = ["groq", "cloudflare", "mistral", "gemini"];
+const HEAVY: FreeProviderId[] = ["cerebras", "gemini", "mistral", "groq", "openrouter", "cloudflare"];
+const LIGHT: FreeProviderId[] = ["cerebras", "groq", "cloudflare", "mistral", "gemini"];
 
 export const TASK_ORDER: Record<FreeTask, FreeProviderId[]> = {
   conversa: HEAVY,
