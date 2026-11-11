@@ -87,8 +87,20 @@ function watchMicPermission() {
 async function openMic() {
   watchMicPermission();
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("Seu navegador não permite gravar áudio. No iPhone, use o Safari atualizado.");
-  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  // Reaproveita o microfone já liberado: pedir de novo a cada toque faz o celular mostrar a liberação toda vez.
+  if (micStream && micStream.getAudioTracks().some((t) => t.readyState === "live")) { keepMic(); return micStream; }
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  keepMic(); return micStream;
 }
+let micStream: MediaStream | null = null;
+let micTimer: ReturnType<typeof setTimeout> | null = null;
+/** Desliga o microfone de verdade depois de 3 min sem uso (a luz de gravação apaga). */
+function keepMic() {
+  if (micTimer) clearTimeout(micTimer);
+  micTimer = setTimeout(() => { micStream?.getTracks().forEach((t) => t.stop()); micStream = null; }, 180000);
+}
+/** Grava a partir do microfone compartilhado sem desligá-lo ao terminar. */
+function releaseStream(stream: MediaStream) { if (stream !== micStream) stream.getTracks().forEach((t) => t.stop()); else keepMic(); }
 async function transcribe(chunks: Blob[], mime: string): Promise<string | null> {
   const type = (mime || "audio/webm").split(";")[0] ?? "audio/webm";
   const form = new FormData();
@@ -112,7 +124,7 @@ export function MicButton({ onText, disabled, className = "" }: { onText: (t: st
       const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
       mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       mr.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
+        releaseStream(stream);
         setState("busy");
         try { const t = await transcribe(chunks, mr.mimeType || mime); if (t) onText(t); else toast.error("Não ouvi nada. Fale mais perto do microfone."); }
         catch { toast.error("Não consegui enviar o áudio. Tente de novo."); }
@@ -147,8 +159,9 @@ export function isSpeaking() { return speakingNow; }
 let unlocked = false;
 /** iPhone/Android só liberam a voz depois de um toque: falamos um "nada" no primeiro toque. */
 export function unlockSpeech() {
-  if (unlocked || typeof speechSynthesis === "undefined") return;
-  unlocked = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch { /* ignore */ }
+  if (typeof speechSynthesis === "undefined") return;
+  // Destrava a cada toque (barato); alguns Androids "esquecem" a liberação.
+  try { if (speechSynthesis.paused) speechSynthesis.resume(); if (!unlocked || !speechSynthesis.speaking) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } unlocked = true; } catch { /* ignore */ }
 }
 function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   const now = speechSynthesis.getVoices();
@@ -162,7 +175,11 @@ export async function speak(text: string) {
   const picked = pickMaleVoice(await loadVoices());
   // Frases curtas: o Chrome corta falas longas e assim soa menos robótico.
   const parts = clean.match(/[^.!?;:]+[.!?;:]?/g)?.map((x) => x.trim()).filter(Boolean) ?? [clean];
-  speechSynthesis.cancel(); setSpeaking(true);
+  // Chrome perde a fala dita logo depois de cancel(): só cancela se houver algo tocando e espera um pouco.
+  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 150)); }
+  setSpeaking(true);
+  const keep = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) { clearInterval(keep); setSpeaking(false); return; } if (speechSynthesis.paused) speechSynthesis.resume(); }, 1000);
+  if (!picked && !speechSynthesis.getVoices().length) toast.message("Seu aparelho não tem voz instalada para português. Instale em Configurações > Idioma > Texto para fala.");
   parts.forEach((p, i) => {
     const u = new SpeechSynthesisUtterance(p); u.lang = picked?.voice.lang ?? "pt-BR";
     if (picked) u.voice = picked.voice;
@@ -373,7 +390,7 @@ export function useHoldMic(onText: (t: string) => void) {
       const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
       mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       mr.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop()); rec.current = null;
+        releaseStream(stream); rec.current = null;
         setState("busy");
         try { const t = await transcribe(chunks, mr.mimeType || mime); if (t) textRef.current(t); else toast.error("Não ouvi nada. Fale mais perto do microfone."); }
         catch { toast.error("Não consegui enviar o áudio. Tente de novo."); }
