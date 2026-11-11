@@ -21,7 +21,12 @@ const LOOKS: { id: GlobeLook; label: string }[] = [{ id: "terra", label: "Terra"
 export default function RadarGlobeTerra(props: {
   points: GlobePoint[]; countries: Array<CountryRef & { iso_num?: string | null }>; pulseKeys: Set<string>; runningCollections: number; demo: boolean; now: Date;
   reduced: boolean; selectedIso: string | null; onSelectCountry: (iso: string | null) => void; fallback: ReactNode;
+  estadoLuzes?: { uf: string; intensidade: number }[]; selectedUf?: string | null; onSelectUf?: (uf: string | null) => void;
 }) {
+  const [ufFeats, setUfFeats] = useState<{ uf: string; geometry: unknown }[] | null>(null);
+  useEffect(() => { if (props.selectedIso !== "BR" || ufFeats) return; let on = true;
+    void fetch("/mapas/br-uf.json").then((r) => r.ok ? r.json() : null).then((j) => { if (on && j) setUfFeats(j.features.map((f: { properties: { uf: string }; geometry: unknown }) => ({ uf: f.properties.uf, geometry: f.geometry }))); }).catch(() => undefined);
+    return () => { on = false; }; }, [props.selectedIso, ufFeats]);
   const [look, setLook] = useState<GlobeLook>("terra");
   const [tex, setTex] = useState<LoadedTextures | null>(null);
   const [semWebGL, setSemWebGL] = useState(false);
@@ -37,6 +42,10 @@ export default function RadarGlobeTerra(props: {
   const luzes = useMemo(() => luzesPorPais(props.points, props.now), [props.points, props.now]);
   const luzesGlobo = useMemo(() => luzes.filter((l) => l.cor !== "cinza" && numByIso.get(l.iso2)).map((l) => ({ paisId: numByIso.get(l.iso2)!, hex: SEMAFORO_HEX[l.cor], intensidade: l.intensidade })), [luzes, numByIso]);
 
+  const brNum = numByIso.get("BR");
+  const estados = useMemo(() => props.selectedIso === "BR" && ufFeats && brNum ? { paisId: brNum, features: ufFeats, luzes: props.estadoLuzes ?? [], selecionado: props.selectedUf ?? null } : undefined,
+    [props.selectedIso, ufFeats, brNum, props.estadoLuzes, props.selectedUf]);
+
   if (semWebGL || !tex || feats.isLoading) {
     return semWebGL ? <>{props.fallback}</> : <div className="flex aspect-square max-h-[680px] w-full items-center justify-center" aria-busy><div className="h-3/4 w-3/4 animate-pulse rounded-full border border-radar-line" /></div>;
   }
@@ -48,13 +57,14 @@ export default function RadarGlobeTerra(props: {
           texturaDia={tex.dia ?? undefined} texturaNoite={tex.noite ?? undefined} texturaAgua={tex.agua ?? undefined}
           qualidade={props.reduced ? "reduzido" : "completo"} selecionado={props.selectedIso ? numByIso.get(props.selectedIso) ?? null : null}
           onPais={(p) => props.onSelectCountry(p ? isoByNum.get(p.id) ?? null : null)} onPonto={(p) => props.onSelectCountry(p.iso2)} onSemWebGL={() => setSemWebGL(true)}
+          estados={estados} onEstado={props.onSelectUf}
         />
         <div className="absolute bottom-12 right-2 max-w-[220px] border border-radar-line bg-radar-bg/80 p-2 text-[10px] text-radar-muted" aria-label="Legenda do semáforo">
           <p className="mb-1 font-semibold text-radar-silver-bright">Semáforo · ESTIMADO</p>
           {(["verde", "amarelo", "vermelho", "cinza"] as Semaforo[]).map((c) => (
             <p key={c} className="flex items-center gap-1"><span aria-hidden className="inline-block h-2 w-3" style={{ background: SEMAFORO_HEX[c] }} />{SEMAFORO_SIMBOLO[c]} {{ verde: "Vale (≥2 sinais a favor)", amarelo: "Atenção (1 sinal, misto ou velho)", vermelho: "Não vale (sinal contra medido)", cinza: "Sem dado" }[c]}</p>
           ))}
-          <p className="mt-1">Brilho = quanto dado existe. Precisão: país.</p>
+          <p className="mt-1">Brilho = quanto dado existe. Precisão: país; Brasil por estado (procura Google Ads, prata).</p>
           <p className="mt-1 italic">{SEMAFORO_AVISO}</p>
         </div>
         <div className="absolute right-2 top-2 flex gap-1" role="group" aria-label="Aparência do globo">

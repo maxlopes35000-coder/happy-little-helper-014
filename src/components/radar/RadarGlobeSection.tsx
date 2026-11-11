@@ -11,6 +11,7 @@ import { formatDuration, freshnessLabel } from "@/services/radar/sources";
 import { RadarGlobe2D } from "./RadarGlobe2D";
 import { RadarCountryPanel } from "./RadarCountryPanel";
 import { RegionSourcesCard } from "./RegionSourcesCard";
+import { BrazilStatesCard, type EstadoLuz } from "./BrazilStatesCard";
 import { RadarTrendingStrip } from "./RadarTrendingStrip";
 import { RadarCaptureDesk } from "./RadarCaptureDesk";
 import { LiveHud } from "./RadarLiveHud";
@@ -31,6 +32,8 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
   const [layers, setLayers] = useState<Set<LayerId>>(new Set(DEFAULT_LAYERS));
   const [filters, setFilters] = useState<GlobeFilters>(DEFAULT_FILTERS);
   const [selectedIso, setSelectedIso] = useState<string | null>(null);
+  const [estadoLuzes, setEstadoLuzes] = useState<EstadoLuz[]>([]);
+  const [selectedUf, setSelectedUf] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [tick, setTick] = useState(0);
   // Re-evaluates freshness/pulses every minute so a pulse stops by itself once the data is no longer new.
@@ -155,6 +158,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
                 <div className="relative">
                   <RadarGlobeTerra points={shown} countries={countries.data ?? []} pulseKeys={pulses} runningCollections={running.length} demo={demo} now={now}
                     reduced={reducedMotion || mode !== "completo"} selectedIso={selectedIso} onSelectCountry={setSelectedIso}
+                    estadoLuzes={estadoLuzes} selectedUf={selectedUf} onSelectUf={setSelectedUf}
                     fallback={<RadarGlobe3D points={shown} mode={mode} reducedMotion={reducedMotion} selectedIso={selectedIso} onSelectCountry={setSelectedIso} pulseKeys={pulses} />} />
                 </div>
               </Suspense>
@@ -186,7 +190,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
 
         <div className="min-w-0">
           {selectedIso ? (
-            <><RegionSourcesCard iso2={selectedIso} points={shown} now={now} /><RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} /></>
+            <><RegionSourcesCard iso2={selectedIso} points={shown} now={now} />{selectedIso === "BR" ? <BrazilStatesCard onLuzes={setEstadoLuzes} ufSelecionada={selectedUf} /> : null}<RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} /></>
           ) : (
             <RadarCaptureDesk points={shown} now={now} onSelect={setSelectedIso} loading={loading} />
           )}

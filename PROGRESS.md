@@ -2174,3 +2174,7 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - NÃO VERIFICADO: visual no navegador logado.
 - PLANEJADO: malha de estados/cidades (IBGE/Natural Earth), procura por estado via Planejador, relatório por local da conta Google Ads, cartão da região com produtos por fonte, importar anúncio, esteira, ajustes em Configurações > Globo, Meta ao vivo (precisa chave), texturas 4096.
 - A13 etapa 2 (11/11/2026): relevo leve das montanhas (textura NASA earth-topology, mesma origem das outras); cartão "De onde vem o dado aqui" ao clicar num país (semáforo, por quê, cada fonte com nº de registros e idade). Verificado no navegador logado: globo pintado, legenda visível, sem erros. Estados/cidades seguem planejados (precisam das malhas IBGE/Natural Earth e procura por estado no Google Ads).
+
+## A13b — Brasil por estado (11/11/2026)
+- Feito: divisas dos 27 estados no globo ao clicar no Brasil; cartão "Procura por estado" (Google Ads, OBSERVADO) pinta estados em prata pelo volume; clique no estado destaca. Testes: state-search.test.ts (3) + consulta real (27/27 estados casados; SP 5.400, RJ 1.600, AC 20 para "curso de confeitaria").
+- Não verificado: tela no navegador. Planejado: cidades, estados de outros países (Natural Earth).

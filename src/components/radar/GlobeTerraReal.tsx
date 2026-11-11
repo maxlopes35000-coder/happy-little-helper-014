@@ -9,6 +9,8 @@ export type Props = {
   pontos: Ponto[]; arcos?: undefined | Arco[]; pulsos?: undefined | string[]; paises?: undefined | Pais[]; modo?: undefined | 'terra' | 'noite' | 'prata'; hora?: undefined | Date; varrendo?: undefined | boolean;
   texturaDia?: undefined | string; texturaNoite?: undefined | string; texturaAgua?: undefined | string; qualidade?: undefined | 'completo' | 'reduzido'; selecionado?: undefined | string | number | null;
   luzes?: undefined | { paisId: string; hex: string; intensidade: number }[];
+  estados?: undefined | { paisId: string; features: { uf: string; geometry: any }[]; luzes: { uf: string; intensidade: number }[]; selecionado: string | null };
+  onEstado?: undefined | ((uf: string | null) => void);
   onPais?: undefined | ((p: { id: string; nome: string; lat: number; lng: number } | null) => void); onPonto?: undefined | ((p: Ponto) => void); onSemWebGL?: undefined | (() => void); className?: undefined | string;
 };
 export type GlobeHandle = { voarPara: (lat: number, lng: number) => void };
@@ -112,6 +114,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
       if (!hitT) { P.current.onPais?.(null); return; }
       const [la, lo] = deLL(globo.worldToLocal(hitT.point.clone())); const f = paises.find(p => pontoEmPoligono(la, lo, p.geometry));
       P.current.onPais?.(f ? { id: String(f.id ?? ''), nome: f.properties.name, lat: la, lng: lo } : null);
+      const E = P.current.estados; if (E && f && String(f.id) === E.paisId) P.current.onEstado?.(E.features.find(u => pontoEmPoligono(la, lo, u.geometry))?.uf ?? null);
     };
     // arrastar com inércia, zoom por roda e por pinça
     const dedos = new Map<number, { x: number; y: number }>(); let d0 = 0, mov = 0, ini = { x: 0, y: 0 }; const cv = renderer.domElement;
@@ -150,11 +153,21 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     if (!s.calor) { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(new THREE.SphereGeometry(1.0025, 96, 96), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); s.globo.add(m); s.calor = { c, t }; }
     const { c, t } = s.calor; const x = c.getContext('2d')!; x.clearRect(0, 0, c.width, c.height); const W = c.width, H = c.height;
-    for (const l of props.luzes || []) { const f = (props.paises || []).find(p => String(p.id) === l.paisId); if (!f) continue;
+    const E = props.estados?.luzes.length ? props.estados : null;
+    for (const l of props.luzes || []) { if (E && l.paisId === E.paisId) continue; const f = (props.paises || []).find(p => String(p.id) === l.paisId); if (!f) continue;
       const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
       x.globalAlpha = 0.1 + 0.32 * Math.max(0, Math.min(1, l.intensidade)); x.fillStyle = l.hex; x.strokeStyle = l.hex; x.lineWidth = 2;
       for (const poly of polys) { x.beginPath(); for (const ring of poly) { let prev: number | null = null; ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i === 0 || (prev != null && Math.abs(px - prev) > W / 2)) x.moveTo(px, py); else x.lineTo(px, py); prev = px; }); } x.fill('evenodd'); x.globalAlpha = Math.min(1, x.globalAlpha + 0.3); x.stroke(); x.globalAlpha = 0.1 + 0.32 * l.intensidade; } }
-    t.needsUpdate = true; }, [props.luzes, props.paises]);
+    if (E) for (const l of E.luzes) { const f = E.features.find(u => u.uf === l.uf); if (!f) continue; const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      x.globalAlpha = 0.08 + 0.5 * Math.max(0, Math.min(1, l.intensidade)); x.fillStyle = '#d6dde8';
+      for (const poly of polys) { x.beginPath(); for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.fill('evenodd'); } }
+    x.globalAlpha = 1; t.needsUpdate = true; }, [props.luzes, props.paises, props.estados]);
+
+  // A13b: divisas dos estados (só quando o app passa o mapa de um país) e contorno do estado escolhido
+  useEffect(() => { const s = S.current; if (!s.globo) return;
+    if (!s.uf) { s.uf = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xc9ced6, transparent: true, opacity: .45 })); s.ufSel = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 })); s.globo.add(s.uf); s.globo.add(s.ufSel); }
+    const fs = props.estados?.features ?? []; s.uf.geometry.setAttribute('position', new THREE.Float32BufferAttribute(fs.flatMap(f => Array.from(segmentos(f.geometry, 1.003))), 3));
+    const u = fs.find(f => f.uf === props.estados?.selecionado); s.ufSel.geometry.setAttribute('position', new THREE.Float32BufferAttribute(u ? Array.from(segmentos(u.geometry, 1.005)) : [], 3)); }, [props.estados]);
 
   // alvos de clique invisíveis (o pauzinho foi removido na A13) com sinal real. Sem ponto, sem marcador.
   useEffect(() => { const s = S.current; if (!s.marc) return; const m: THREE.Group = s.marc;

@@ -13,7 +13,7 @@ export function RegionSourcesCard({ iso2, points, now }: { iso2: string; points:
     <section className="mb-3 border border-radar-line bg-radar-bg/70 p-3 text-xs" aria-label="Fontes desta região">
       <header className="mb-2 flex items-center justify-between">
         <h3 className="font-semibold text-radar-silver-bright">De onde vem o dado aqui</h3>
-        <span className="text-[10px] text-radar-muted">Precisão: país (estados e cidades: planejado)</span>
+        <span className="text-[10px] text-radar-muted">Precisão: país{iso2 === "BR" ? " · estados abaixo" : " (estados: só Brasil por enquanto)"}</span>
       </header>
       {luz ? (
         <p className="mb-2 flex items-center gap-2 font-semibold" style={{ color: SEMAFORO_HEX[luz.cor] }}>

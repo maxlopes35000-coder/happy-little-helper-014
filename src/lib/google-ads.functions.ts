@@ -71,3 +71,33 @@ export const forecastDraftWithGoogle = createServerFn({ method: "POST" })
       return { status: "ok", forecast, skippedCountries: req.skippedCountries, keywords: kw };
     } catch (e) { return failFrom(e); }
   });
+
+/** A13b — Procura mensal de 1 termo em cada estado do Brasil (OBSERVADO, Keyword Planner). Somente leitura, sem gasto. */
+export const searchBrazilStates = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ term: z.string().trim().min(2).max(80) }).parse(d))
+  .handler(async ({ data }): Promise<{ status: "ok"; term: string; collectedAt: string; rows: { uf: string; nome: string; volume: number | null }[]; semAlvo: string[] } | Fail> => {
+    const { BR_UFS, matchStateGeoIds } = await import("@/services/radar/state-search");
+    const { languageFor, parseHistorical } = await import("@/services/keyword-research");
+    const term = data.term.toLowerCase();
+    const lang = languageFor("BR");
+    if (!lang) return { status: "invalid", message: "Idioma do Brasil indisponível." };
+    const ctx = await googleAdsContext().catch(() => null);
+    if (!ctx) return { status: "not_connected", message: "O Google Ads não está conectado ou não tem conta de anúncios." };
+    try {
+      const sugs: unknown[] = [];   // o Google recusa listas grandes: 9 nomes por pedido
+      for (let i = 0; i < BR_UFS.length; i += 9) sugs.push(...(((await ctx.fetchJson(`${GATEWAY}/geoTargetConstants:suggest`, { method: "POST", headers: ctx.headers, body: JSON.stringify({ locale: "pt", countryCode: "BR", locationNames: { names: BR_UFS.slice(i, i + 9).map((u) => u.nome) } }) })) as { geoTargetConstantSuggestions?: unknown[] } | null)?.geoTargetConstantSuggestions ?? []));
+      const ids = matchStateGeoIds({ geoTargetConstantSuggestions: sugs });
+      const rows: { uf: string; nome: string; volume: number | null }[] = [];
+      const fila = BR_UFS.filter((u) => ids.has(u.uf));
+      for (let i = 0; i < fila.length; i += 3) {
+        const lote = await Promise.all(fila.slice(i, i + 3).map(async (u) => {
+          const hist = await ctx.fetchJson(`${GATEWAY}/customers/${ctx.account.id}:generateKeywordHistoricalMetrics`, { method: "POST", headers: ctx.headers,
+            body: JSON.stringify({ language: `languageConstants/${lang}`, geoTargetConstants: [`geoTargetConstants/${ids.get(u.uf)}`], keywordPlanNetwork: "GOOGLE_SEARCH", keywords: [term] }) });
+          return { uf: u.uf, nome: u.nome, volume: parseHistorical(hist, [term])[0]?.avgMonthlySearches ?? null };
+        }));
+        rows.push(...lote);
+      }
+      return { status: "ok", term, collectedAt: new Date().toISOString(), rows, semAlvo: BR_UFS.filter((u) => !ids.has(u.uf)).map((u) => u.uf) };
+    } catch (e) { return failFrom(e); }
+  });
