@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import './promax.css';
 import { COMPORTAMENTOS, dicasDa, tela } from './dados';
 import { criarMotor, escolherEntrada, sementeDaAba, type Escolha } from './motor';
+import { speak, useHandsFree, useHoldMic } from './ChatTools';
 
 type Props = {
   rota: string;                                   // ex.: location.pathname

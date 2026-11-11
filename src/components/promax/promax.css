@@ -128,3 +128,7 @@
 .pm-painel footer{display:flex;flex-wrap:wrap;gap:6px}
 @media (prefers-reduced-motion:reduce){.pm *,.pm-ent{animation:none!important}}
 
+.pm-chamada{width:100%;margin:4px 0 6px;padding:9px 10px;border-radius:9px;border:1px solid rgba(201,206,214,.45);background:#10141b;color:#F2F5FA;font:inherit;font-weight:700;font-size:13px;cursor:pointer;touch-action:manipulation}
+.pm-chamada.on{border-color:#FF4D4D;color:#FF4D4D;animation:pmPulso 1.4s ease-in-out infinite}
+@keyframes pmPulso{50%{opacity:.7}}
+.pm-painel form button{touch-action:none;-webkit-user-select:none;user-select:none;min-width:38px;min-height:38px}
