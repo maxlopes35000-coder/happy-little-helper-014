@@ -363,7 +363,7 @@ export function DictateButton({ value, onChange, disabled, className = "" }: { v
 export function useHoldMic(onText: (t: string) => void) {
   const [state, setState] = useState<"idle" | "rec" | "busy">("idle");
   const rec = useRef<MediaRecorder | null>(null);
-  const downAt = useRef(0); const starting = useRef<Promise<void> | null>(null);
+  const starting = useRef<Promise<void> | null>(null);
   const textRef = useRef(onText); textRef.current = onText;
   const begin = async () => {
     unlockSpeech(); stopSpeaking();
@@ -380,21 +380,27 @@ export function useHoldMic(onText: (t: string) => void) {
         setState("idle");
       };
       rec.current = mr; mr.start(250); setState("rec"); haptic("start");
+      try {
+        const ac = new AudioContext(); const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+        const buf = new Uint8Array(1024); let heard = false; let lastLoud = Date.now(); const began = Date.now();
+        const tick = setInterval(() => {
+          if (mr.state === "inactive") { clearInterval(tick); void ac.close().catch(() => {}); return; }
+          an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
+          if (Math.sqrt(sum / buf.length) > 6) { heard = true; lastLoud = Date.now(); }
+          if ((heard && Date.now() - lastLoud > 1500) || (!heard && Date.now() - began > 12000) || Date.now() - began > 60000) finish();
+        }, 100);
+      } catch { /* sem detecção de silêncio: toque de novo para enviar */ }
     } catch (e) { setState("idle"); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
   };
   const finish = () => { const mr = rec.current; if (mr && mr.state !== "inactive") { haptic("tap"); mr.stop(); } };
+  // Um clique só: toca e fala; envia sozinho quando você para de falar (ou toque de novo para enviar já).
   const onPointerDown = (e: { preventDefault: () => void; stopPropagation: () => void; button?: number }) => {
     e.stopPropagation(); if (e.button !== undefined && e.button > 0) return; e.preventDefault();
-    if (state === "busy") return;
-    if (rec.current) { finish(); downAt.current = 0; return; } // segundo toque no modo "toque"
-    downAt.current = Date.now(); starting.current = begin();
+    if (state === "busy" || starting.current) return;
+    if (rec.current) { finish(); return; }
+    starting.current = begin().finally(() => { starting.current = null; });
   };
-  const onPointerUp = async (e: { stopPropagation: () => void }) => {
-    e.stopPropagation(); if (!downAt.current) return;
-    const held = Date.now() - downAt.current; downAt.current = 0;
-    await starting.current;
-    if (held >= 450) finish(); // segurou: solta e envia
-  };
+  const onPointerUp = (e: { stopPropagation: () => void }) => { e.stopPropagation(); };
   const props = {
     onPointerDown, onPointerUp, onPointerCancel: onPointerUp,
     onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
