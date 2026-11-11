@@ -1,3 +1,7 @@
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { listTrendingProducts } from "@/lib/radar-products.functions";
+import type { ProdutoSalvo } from "@/services/radar/globe-bars";
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Activity, Clock3, Globe2, Layers, PlugZap, SlidersHorizontal, TrendingUp } from "lucide-react";
@@ -52,6 +56,9 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
   const rows = useRadarGlobeRows();
   const countries = useRadarCountries();
   const offers = useRadarOffers(projectId);
+  const fetchProdutos = useServerFn(listTrendingProducts);
+  const produtosQ = useQuery({ queryKey: ["radar", "globe-products", projectId], enabled: Boolean(projectId), staleTime: 5 * 60_000, queryFn: () => fetchProdutos({ data: { projectId: projectId! } }) });
+  const produtos = (produtosQ.data?.rows ?? []) as ProdutoSalvo[];
   const sources = useRadarSources();
   const collections = useRadarCollections();
   const counters = useRadarCounters();
@@ -157,7 +164,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
             ) : (
               <Suspense fallback={<div className="flex aspect-square max-h-[680px] w-full items-center justify-center"><div className="h-3/4 w-3/4 animate-pulse rounded-full border border-radar-line" /></div>}>
                 <div className="relative">
-                  <RadarGlobeTerra points={shown} countries={countries.data ?? []} offers={demo ? [] : (offers.data ?? [])} pulseKeys={pulses} runningCollections={running.length} demo={demo} now={now}
+                  <RadarGlobeTerra points={shown} countries={countries.data ?? []} offers={demo ? [] : (offers.data ?? [])} produtos={demo ? [] : produtos} pulseKeys={pulses} runningCollections={running.length} demo={demo} now={now}
                     reduced={reducedMotion || mode !== "completo"} selectedIso={selectedIso} onSelectCountry={setSelectedIso}
                     estadoLuzes={estadoLuzes} selectedUf={selectedUf} onSelectUf={setSelectedUf}
                     fallback={<RadarGlobe3D points={shown} mode={mode} reducedMotion={reducedMotion} selectedIso={selectedIso} onSelectCountry={setSelectedIso} pulseKeys={pulses} />} />

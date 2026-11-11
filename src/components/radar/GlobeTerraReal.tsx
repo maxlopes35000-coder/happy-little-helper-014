@@ -9,6 +9,7 @@ export type Props = {
   pontos: Ponto[]; arcos?: undefined | Arco[]; pulsos?: undefined | string[]; paises?: undefined | Pais[]; modo?: undefined | 'terra' | 'noite' | 'prata'; hora?: undefined | Date; varrendo?: undefined | boolean;
   texturaDia?: undefined | string; texturaNoite?: undefined | string; texturaAgua?: undefined | string; qualidade?: undefined | 'completo' | 'reduzido'; selecionado?: undefined | string | number | null;
   luzes?: undefined | { paisId: string; hex: string; intensidade: number }[];
+  calor?: undefined | { lat: number; lng: number; forca: number }[];
   estados?: undefined | { paisId: string; features: { uf: string; geometry: any }[]; luzes: { uf: string; intensidade: number }[]; selecionado: string | null };
   onEstado?: undefined | ((uf: string | null) => void);
   onPais?: undefined | ((p: { id: string; nome: string; lat: number; lng: number } | null) => void); onPonto?: undefined | ((p: Ponto) => void); onSemWebGL?: undefined | (() => void); className?: undefined | string;
@@ -161,7 +162,9 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     if (E) for (const l of E.luzes) { const f = E.features.find(u => u.uf === l.uf); if (!f) continue; const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
       x.globalAlpha = 0.08 + 0.5 * Math.max(0, Math.min(1, l.intensidade)); x.fillStyle = '#d6dde8';
       for (const poly of polys) { x.beginPath(); for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.fill('evenodd'); } }
-    x.globalAlpha = 1; t.needsUpdate = true; }, [props.luzes, props.paises, props.estados]);
+    x.globalAlpha = 1; for (const c of props.calor || []) { const px = (c.lng + 180) / 360 * W, py = (90 - c.lat) / 180 * H, r = 14 + 46 * c.forca, k = Math.max(0.3, Math.cos(c.lat * Math.PI / 180));
+      for (const dx of [0, -W, W]) { const g = x.createRadialGradient(px + dx, py, 0, px + dx, py, r / k); g.addColorStop(0, `rgba(235,240,248,${0.18 + 0.5 * c.forca})`); g.addColorStop(1, 'rgba(235,240,248,0)'); x.fillStyle = g; x.save(); x.translate(px + dx, py); x.scale(1, k); x.translate(-(px + dx), -py); x.beginPath(); x.arc(px + dx, py, r / k, 0, 7); x.fill(); x.restore(); } }
+    t.needsUpdate = true; }, [props.luzes, props.paises, props.estados, props.calor]);
 
   // A13b: divisas dos estados (só quando o app passa o mapa de um país) e contorno do estado escolhido
   useEffect(() => { const s = S.current; if (!s.globo) return;
