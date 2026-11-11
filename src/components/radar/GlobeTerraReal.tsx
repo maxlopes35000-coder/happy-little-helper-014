@@ -2,7 +2,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react
 import * as THREE from 'three';
 
 export type Tend = 'alta' | 'estavel' | 'baixa' | 'atencao';
-export type Ponto = { iso2: string; lat: number; lng: number; valor: number; tendencia: Tend; frescorMin: number; rotulo?: undefined | string };
+export type Ponto = { iso2: string; lat: number; lng: number; valor: number; tendencia: Tend; frescorMin: number; rotulo?: undefined | string; hex?: undefined | string; altura?: undefined | number };
 export type Arco = { id: string; de: [number, number]; para: [number, number] };           // SÓ eventos reais (venda minha, coleta chegando)
 export type Pais = { id?: undefined | string | number; properties: { name: string }; geometry: any };   // feições GeoJSON (world-atlas)
 export type Props = {
@@ -174,7 +174,13 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     while (m.children.length) { const c: any = m.children.pop(); c.traverse((o: any) => { o.geometry?.dispose(); o.material?.dispose(); }); } s.pickables = [];
     for (const p of props.pontos) { const n = ll(p.lat, p.lng, 1), g = new THREE.Group(); g.position.copy(n); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.clone().normalize());
       const r = 0.012 + Math.max(0, Math.min(1, p.valor)) * 0.026;
-      const alvo = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 2.2, 0.03), 8, 8), new THREE.MeshBasicMaterial({ visible: false })); alvo.userData.ponto = p; g.userData.iso = p.iso2; g.add(alvo); m.add(g); s.pickables.push(alvo); } }, [props.pontos]);
+      g.userData.iso = p.iso2;
+      if (p.hex) { // A14: barrinha por item, cor = avaliação do próprio item, altura = nota/volume
+        const h = 0.025 + Math.max(0, Math.min(1, p.altura ?? 0.3)) * 0.13, fade = p.frescorMin > 1440 ? 0.55 : 1;
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, h, 6).translate(0, h / 2, 0), new THREE.MeshBasicMaterial({ color: p.hex, transparent: true, opacity: 0.92 * fade }));
+        const topo = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 8, 6).translate(0, h, 0), new THREE.MeshBasicMaterial({ color: p.hex, transparent: true, opacity: fade, blending: THREE.AdditiveBlending, depthWrite: false }));
+        bar.userData.ponto = p; g.add(bar, topo); s.pickables.push(bar); m.add(g); continue; }
+      const alvo = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 2.2, 0.03), 8, 8), new THREE.MeshBasicMaterial({ visible: false })); alvo.userData.ponto = p; g.add(alvo); m.add(g); s.pickables.push(alvo); } }, [props.pontos]);
   // pulso quando chega sinal/venda real (o app passa os países em `pulsos`)
   useEffect(() => { const s = S.current; if (!s.marc || !props.pulsos?.length || s.pulsosAnt === props.pulsos) return; s.pulsosAnt = props.pulsos; const t0 = performance.now() / 1000;
     for (const iso of props.pulsos) { const g = s.marc.children.find((c: any) => c.userData.iso === iso); if (!g) continue; const mat = new THREE.MeshBasicMaterial({ color: 0xf2f5fa, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
