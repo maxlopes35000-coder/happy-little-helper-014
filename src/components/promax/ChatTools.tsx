@@ -387,7 +387,7 @@ export function useHoldMic(onText: (t: string) => void) {
           if (mr.state === "inactive") { clearInterval(tick); void ac.close().catch(() => {}); return; }
           an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
           if (Math.sqrt(sum / buf.length) > 6) { heard = true; lastLoud = Date.now(); }
-          if ((heard && Date.now() - lastLoud > 1500) || (!heard && Date.now() - began > 12000) || Date.now() - began > 60000) finish();
+          if ((heard && Date.now() - lastLoud > 60000) || (!heard && Date.now() - began > 60000) || Date.now() - began > 300000) finish();
         }, 100);
       } catch { /* sem detecção de silêncio: toque de novo para enviar */ }
     } catch (e) { setState("idle"); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
