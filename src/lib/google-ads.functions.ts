@@ -85,8 +85,9 @@ export const searchBrazilStates = createServerFn({ method: "POST" })
     const ctx = await googleAdsContext().catch(() => null);
     if (!ctx) return { status: "not_connected", message: "O Google Ads não está conectado ou não tem conta de anúncios." };
     try {
-      const sug = await ctx.fetchJson(`${GATEWAY}/geoTargetConstants:suggest`, { method: "POST", headers: ctx.headers, body: JSON.stringify({ locale: "pt", countryCode: "BR", locationNames: { names: BR_UFS.map((u) => u.nome) } }) });
-      const ids = matchStateGeoIds(sug);
+      const sugs: unknown[] = [];   // o Google recusa listas grandes: 9 nomes por pedido
+      for (let i = 0; i < BR_UFS.length; i += 9) sugs.push(...(((await ctx.fetchJson(`${GATEWAY}/geoTargetConstants:suggest`, { method: "POST", headers: ctx.headers, body: JSON.stringify({ locale: "pt", countryCode: "BR", locationNames: { names: BR_UFS.slice(i, i + 9).map((u) => u.nome) } }) })) as { geoTargetConstantSuggestions?: unknown[] } | null)?.geoTargetConstantSuggestions ?? []));
+      const ids = matchStateGeoIds({ geoTargetConstantSuggestions: sugs });
       const rows: { uf: string; nome: string; volume: number | null }[] = [];
       const fila = BR_UFS.filter((u) => ids.has(u.uf));
       for (let i = 0; i < fila.length; i += 3) {
