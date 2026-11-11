@@ -8,6 +8,7 @@ export type Pais = { id?: undefined | string | number; properties: { name: strin
 export type Props = {
   pontos: Ponto[]; arcos?: undefined | Arco[]; pulsos?: undefined | string[]; paises?: undefined | Pais[]; modo?: undefined | 'terra' | 'noite' | 'prata'; hora?: undefined | Date; varrendo?: undefined | boolean;
   texturaDia?: undefined | string; texturaNoite?: undefined | string; texturaAgua?: undefined | string; qualidade?: undefined | 'completo' | 'reduzido'; selecionado?: undefined | string | number | null;
+  luzes?: undefined | { paisId: string; hex: string; intensidade: number }[];
   onPais?: undefined | ((p: { id: string; nome: string; lat: number; lng: number } | null) => void); onPonto?: undefined | ((p: Ponto) => void); onSemWebGL?: undefined | (() => void); className?: undefined | string;
 };
 export type GlobeHandle = { voarPara: (lat: number, lng: number) => void };
@@ -143,14 +144,23 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
   useEffect(() => { const s = S.current; if (!s.sel) return; const f = (props.paises || []).find(p => String(p.id) === String(props.selecionado));
     s.sel.geometry.setAttribute('position', new THREE.Float32BufferAttribute(f ? Array.from(segmentos(f.geometry, 1.004)) : [], 3)); }, [props.selecionado, props.paises]);
 
-  // marcadores: um por país com sinal real. Sem ponto, sem marcador.
+  // A13: países pintados pelo semáforo (cor) e força da evidência (opacidade). Sem dado = sem cor. Redesenha só quando o dado muda.
+  useEffect(() => { const s = S.current; if (!s.globo) return;
+    if (!s.calor) { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1.0025, 96, 96), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); s.globo.add(m); s.calor = { c, t }; }
+    const { c, t } = s.calor; const x = c.getContext('2d')!; x.clearRect(0, 0, c.width, c.height); const W = c.width, H = c.height;
+    for (const l of props.luzes || []) { const f = (props.paises || []).find(p => String(p.id) === l.paisId); if (!f) continue;
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
+      x.globalAlpha = 0.18 + 0.5 * Math.max(0, Math.min(1, l.intensidade)); x.fillStyle = l.hex; x.strokeStyle = l.hex; x.lineWidth = 2;
+      for (const poly of polys) { x.beginPath(); for (const ring of poly) { let prev: number | null = null; ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i === 0 || (prev != null && Math.abs(px - prev) > W / 2)) x.moveTo(px, py); else x.lineTo(px, py); prev = px; }); } x.fill('evenodd'); x.globalAlpha = Math.min(1, x.globalAlpha + 0.3); x.stroke(); x.globalAlpha = 0.18 + 0.5 * l.intensidade; } }
+    t.needsUpdate = true; }, [props.luzes, props.paises]);
+
+  // alvos de clique invisíveis (o pauzinho foi removido na A13) com sinal real. Sem ponto, sem marcador.
   useEffect(() => { const s = S.current; if (!s.marc) return; const m: THREE.Group = s.marc;
     while (m.children.length) { const c: any = m.children.pop(); c.traverse((o: any) => { o.geometry?.dispose(); o.material?.dispose(); }); } s.pickables = [];
     for (const p of props.pontos) { const n = ll(p.lat, p.lng, 1), cor = COR[p.tendencia], op = frescor(p.frescorMin), g = new THREE.Group(); g.position.copy(n); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.clone().normalize());
       const v = Math.max(0, Math.min(1, p.valor)), h = 0.03 + v * 0.14, r = 0.012 + v * 0.026; const mat = () => new THREE.MeshBasicMaterial({ color: p.frescorMin > 1440 ? 0x8b93a1 : cor, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false });
-      const feixe = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, h, 6).translate(0, h / 2, 0), mat());
-      const base = new THREE.Mesh(new THREE.CircleGeometry(r, 24).rotateX(-Math.PI / 2), mat()); const brilho = new THREE.Mesh(new THREE.CircleGeometry(r * 2.4, 24).rotateX(-Math.PI / 2), mat()); (brilho.material as any).opacity = op * 0.18;
-      const alvo = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 2.2, 0.03), 8, 8), new THREE.MeshBasicMaterial({ visible: false })); alvo.userData.ponto = p; g.userData.iso = p.iso2; g.add(feixe, base, brilho, alvo); m.add(g); s.pickables.push(alvo); } }, [props.pontos]);
+      const alvo = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 2.2, 0.03), 8, 8), new THREE.MeshBasicMaterial({ visible: false })); alvo.userData.ponto = p; g.userData.iso = p.iso2; void mat; void op; void cor; void h; g.add(alvo); m.add(g); s.pickables.push(alvo); } }, [props.pontos]);
   // pulso quando chega sinal/venda real (o app passa os países em `pulsos`)
   useEffect(() => { const s = S.current; if (!s.marc || !props.pulsos?.length || s.pulsosAnt === props.pulsos) return; s.pulsosAnt = props.pulsos; const t0 = performance.now() / 1000;
     for (const iso of props.pulsos) { const g = s.marc.children.find((c: any) => c.userData.iso === iso); if (!g) continue; const mat = new THREE.MeshBasicMaterial({ color: 0xf2f5fa, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
