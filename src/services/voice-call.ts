@@ -1,5 +1,5 @@
 /** Pure rules for the hands-free voice call (free, no Lovable AI). */
-const JUNK = [/legendas? (pela|por)/i, /amara\.org/i, /inscreva-se/i, /obrigad[oa] por assistir/i, /^\W*$/];
+const JUNK = [/^\s*obrigad[oa][.!]?\s*$/i, /legendas? (pela|por)/i, /amara\.org/i, /inscreva-se/i, /obrigad[oa] por assistir/i, /^\W*$/];
 const STOP = /\b(encerrar|desligar|parar|terminar|finalizar)\s+(a\s+)?(conversa|chamada|liga[cç][aã]o)\b|^\s*tchau,?\s*promax\b/i;
 
 export type HeardVerdict = { kind: "ignore" } | { kind: "stop" } | { kind: "send"; text: string };

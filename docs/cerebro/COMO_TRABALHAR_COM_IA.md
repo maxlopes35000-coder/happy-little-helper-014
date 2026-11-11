@@ -15,3 +15,10 @@ A Ninja AI não roda outras IAs. Mas `CLAUDE.md`/`AGENTS.md`, `docs/cerebro/` e 
 
 ## Planejado (desligado)
 "Provedor premium opcional" (ex.: API da Claude) com teto de gasto diário em R$ e aviso "este COBRA por uso". Não implementado.
+
+## IAs grátis que mexem no código (fora da plataforma) — informação, 11/11/2026
+Todas [CONFIRMAR] na página oficial antes de usar; nada aqui foi testado pela plataforma.
+- **Jules (Google)**: plano grátis citado com 15 tarefas por 24 h; trabalha no GitHub e abre Pull Request.
+- **GitHub Copilot Free**: limitado por mês.
+- **Gemini CLI**: o login grátis foi informado como encerrado em 18/06/2026.
+Regra: toda IA grátis pode usar o código enviado para treinar. Nunca mande segredo, chave, dado de cliente. Mudança vem por branch + Pull Request.
