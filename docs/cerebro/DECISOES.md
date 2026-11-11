@@ -31,3 +31,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 11/11/2026 A13b: estados do Brasil com malha IBGE simplificada servida localmente (IBGE fora do ar a partir do servidor); procura por estado via Google Ads em lotes, sem gasto.
 
 - 11/11/2026 A13c: cidades escolhidas pelo usuário (máx. 6) em vez de varrer todos os municípios — cada cidade é uma consulta ao Google.
+
+- 11/11/2026 A14: globo troca cor por país por barrinha por item (globe-bars.ts); ambos interruptores desligados = globo limpo.

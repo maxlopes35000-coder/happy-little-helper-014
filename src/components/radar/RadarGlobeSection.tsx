@@ -157,7 +157,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
             ) : (
               <Suspense fallback={<div className="flex aspect-square max-h-[680px] w-full items-center justify-center"><div className="h-3/4 w-3/4 animate-pulse rounded-full border border-radar-line" /></div>}>
                 <div className="relative">
-                  <RadarGlobeTerra points={shown} countries={countries.data ?? []} pulseKeys={pulses} runningCollections={running.length} demo={demo} now={now}
+                  <RadarGlobeTerra points={shown} countries={countries.data ?? []} offers={demo ? [] : (offers.data ?? [])} pulseKeys={pulses} runningCollections={running.length} demo={demo} now={now}
                     reduced={reducedMotion || mode !== "completo"} selectedIso={selectedIso} onSelectCountry={setSelectedIso}
                     estadoLuzes={estadoLuzes} selectedUf={selectedUf} onSelectUf={setSelectedUf}
                     fallback={<RadarGlobe3D points={shown} mode={mode} reducedMotion={reducedMotion} selectedIso={selectedIso} onSelectCountry={setSelectedIso} pulseKeys={pulses} />} />

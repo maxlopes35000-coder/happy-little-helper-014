@@ -4,11 +4,15 @@
  */
 import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import GlobeTerraReal, { type Pais, type Ponto } from "./GlobeTerraReal";
-import type { CountryRef, GlobePoint } from "@/services/radar/globe-points";
+import type { CountryRef, GlobePoint, RadarOffer } from "@/services/radar/globe-points";
+import { AVALIACAO_HEX, AVALIACAO_TEXTO, FILTRO_PADRAO, construirBarras, contarPorAvaliacao, filtrarBarras, type Avaliacao, type FiltroBarras } from "@/services/radar/globe-bars";
+import { Switch } from "@/components/ui/switch";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { SlidersHorizontal } from "lucide-react";
 import type { GlobeLook } from "@/services/radar/globe-terra";
 import { loadGlobeTextures, type LoadedTextures } from "@/lib/globe-terra-assets";
 import { useGlobeTerraData, usePaisFeatures } from "@/lib/globe-terra-data";
-import { luzesPorPais, SEMAFORO_AVISO, SEMAFORO_HEX, SEMAFORO_SIMBOLO, type Semaforo } from "@/services/radar/region-light";
+import { SEMAFORO_AVISO } from "@/services/radar/region-light";
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -19,7 +23,7 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, {
 const LOOKS: { id: GlobeLook; label: string }[] = [{ id: "terra", label: "Terra" }, { id: "noite", label: "Noite" }, { id: "prata", label: "Prata" }];
 
 export default function RadarGlobeTerra(props: {
-  points: GlobePoint[]; countries: Array<CountryRef & { iso_num?: string | null }>; pulseKeys: Set<string>; runningCollections: number; demo: boolean; now: Date;
+  points: GlobePoint[]; offers?: RadarOffer[]; countries: Array<CountryRef & { iso_num?: string | null }>; pulseKeys: Set<string>; runningCollections: number; demo: boolean; now: Date;
   reduced: boolean; selectedIso: string | null; onSelectCountry: (iso: string | null) => void; fallback: ReactNode;
   estadoLuzes?: { uf: string; intensidade: number }[]; selectedUf?: string | null; onSelectUf?: (uf: string | null) => void;
 }) {
@@ -37,10 +41,14 @@ export default function RadarGlobeTerra(props: {
   const paises: Pais[] = useMemo(() => (feats.data?.features ?? []).map((f) => ({ id: f.id ?? undefined, properties: { name: f.nome ?? f.nomeMapa }, geometry: f.geometry })), [feats.data]);
   const isoByNum = useMemo(() => new Map((feats.data?.features ?? []).filter((f) => f.id && f.iso2).map((f) => [f.id as string, f.iso2 as string])), [feats.data]);
   const numByIso = useMemo(() => new Map([...isoByNum].map(([n, i]) => [i, n])), [isoByNum]);
-  const pontos: Ponto[] = useMemo(() => data.pontos.map((p) => ({ iso2: p.iso2, lat: p.lat, lng: p.lng, valor: p.valor, tendencia: p.tendencia, frescorMin: p.frescorMin ?? 99999, rotulo: p.rotulo })), [data.pontos]);
+  const [filtro, setFiltro] = useState<FiltroBarras>(FILTRO_PADRAO);
+  const todas = useMemo(() => construirBarras({ points: props.points, offers: props.offers ?? [], countries: props.countries, now: props.now }), [props.points, props.offers, props.countries, props.now]);
+  const barras = useMemo(() => filtrarBarras(todas, filtro), [todas, filtro]);
+  const contagem = useMemo(() => contarPorAvaliacao(props.selectedIso ? barras.filter((b) => b.iso2 === props.selectedIso) : barras), [barras, props.selectedIso]);
+  const pontos: Ponto[] = useMemo(() => barras.map((b) => ({ iso2: b.iso2, lat: b.lat, lng: b.lng, valor: b.altura, altura: b.altura, hex: AVALIACAO_HEX[b.avaliacao], tendencia: "estavel" as const, frescorMin: b.frescorMin ?? 99999, rotulo: b.rotulo })), [barras]);
+  const set = (k: Partial<FiltroBarras>) => setFiltro((f) => ({ ...f, ...k }));
+  const togAv = (a: Avaliacao) => set({ avaliacoes: filtro.avaliacoes.includes(a) ? filtro.avaliacoes.filter((x) => x !== a) : [...filtro.avaliacoes, a] });
 
-  const luzes = useMemo(() => luzesPorPais(props.points, props.now), [props.points, props.now]);
-  const luzesGlobo = useMemo(() => luzes.filter((l) => l.cor !== "cinza" && numByIso.get(l.iso2)).map((l) => ({ paisId: numByIso.get(l.iso2)!, hex: SEMAFORO_HEX[l.cor], intensidade: l.intensidade })), [luzes, numByIso]);
 
   const brNum = numByIso.get("BR");
   const estados = useMemo(() => props.selectedIso === "BR" && ufFeats && brNum ? { paisId: brNum, features: ufFeats, luzes: props.estadoLuzes ?? [], selecionado: props.selectedUf ?? null } : undefined,
@@ -53,19 +61,46 @@ export default function RadarGlobeTerra(props: {
     <Boundary fallback={props.fallback}>
       <div className="relative aspect-square max-h-[680px] w-full" data-globe="terra-real">
         <GlobeTerraReal
-          luzes={luzesGlobo} pontos={pontos} arcos={data.arcos} pulsos={data.pulsos} paises={paises} modo={look} varrendo={data.varrendo && !props.reduced}
+          pontos={pontos} arcos={data.arcos} pulsos={data.pulsos} paises={paises} modo={look} varrendo={data.varrendo && !props.reduced}
           texturaDia={tex.dia ?? undefined} texturaNoite={tex.noite ?? undefined} texturaAgua={tex.agua ?? undefined}
           qualidade={props.reduced ? "reduzido" : "completo"} selecionado={props.selectedIso ? numByIso.get(props.selectedIso) ?? null : null}
           onPais={(p) => props.onSelectCountry(p ? isoByNum.get(p.id) ?? null : null)} onPonto={(p) => props.onSelectCountry(p.iso2)} onSemWebGL={() => setSemWebGL(true)}
           estados={estados} onEstado={props.onSelectUf}
         />
-        <div className="absolute bottom-12 right-2 max-w-[220px] border border-radar-line bg-radar-bg/80 p-2 text-[10px] text-radar-muted" aria-label="Legenda do semáforo">
-          <p className="mb-1 font-semibold text-radar-silver-bright">Semáforo · ESTIMADO</p>
-          {(["verde", "amarelo", "vermelho", "cinza"] as Semaforo[]).map((c) => (
-            <p key={c} className="flex items-center gap-1"><span aria-hidden className="inline-block h-2 w-3" style={{ background: SEMAFORO_HEX[c] }} />{SEMAFORO_SIMBOLO[c]} {{ verde: "Vale (≥2 sinais a favor)", amarelo: "Atenção (1 sinal, misto ou velho)", vermelho: "Não vale (sinal contra medido)", cinza: "Sem dado" }[c]}</p>
+        <div className="absolute bottom-12 right-2 max-w-[230px] border border-radar-line bg-radar-bg/85 p-2 text-[10px] text-radar-muted" aria-label="Contagem das barrinhas">
+          <p className="mb-1 font-semibold text-radar-silver-bright">{props.selectedIso ? `Itens em ${props.selectedIso}` : "Itens no globo"} · {barras.length}</p>
+          {(["verde", "amarelo", "vermelho", "prata"] as Avaliacao[]).map((a) => (
+            <p key={a} className="flex items-center gap-1"><span aria-hidden className="inline-block h-3 w-1" style={{ background: AVALIACAO_HEX[a] }} />{AVALIACAO_TEXTO[a]}: <b className="text-radar-silver-bright">{contagem[a]}</b></p>
           ))}
-          <p className="mt-1">Brilho = quanto dado existe. Precisão: país; Brasil por estado (procura Google Ads, prata).</p>
+          <p className="mt-1">Cada barrinha = 1 item real (oferta ou sinal). Cor = avaliação do próprio item; altura = nota ou volume.</p>
           <p className="mt-1 italic">{SEMAFORO_AVISO}</p>
+          {!filtro.digital && !filtro.fisico ? <p className="mt-1 text-radar-silver-bright">Busca pausada: globo limpo para explorar os países.</p> : null}
+        </div>
+        <div className="absolute bottom-14 left-2 flex flex-col gap-1.5 border border-radar-line bg-radar-bg/85 p-2 text-[11px] text-radar-silver-bright" role="group" aria-label="Tipo de produto">
+          <label className="flex items-center gap-2"><Switch checked={filtro.digital} onCheckedChange={(v) => set({ digital: v })} aria-label="Ofertas digitais" />Digitais <span className="text-radar-muted">(info, SaaS, low ticket)</span></label>
+          <label className="flex items-center gap-2"><Switch checked={filtro.fisico} onCheckedChange={(v) => set({ fisico: v })} aria-label="Produtos físicos" />Físicos <span className="text-radar-muted">(afiliado, dropshipping)</span></label>
+          <Popover>
+            <PopoverTrigger asChild><button type="button" className="mt-0.5 flex items-center gap-1 border border-radar-line px-2 py-0.5 text-radar-silver-bright hover:border-radar-silver/60"><SlidersHorizontal size={12} />Filtrar{filtro.avaliacoes.length < 4 || filtro.frescoMaxHoras || filtro.alturaMin || filtro.pais || !filtro.sinais || !filtro.datas ? " •" : ""}</button></PopoverTrigger>
+            <PopoverContent align="start" className="w-72 space-y-3 border-radar-line bg-radar-bg text-xs text-radar-silver-bright">
+              <div><p className="mb-1 text-radar-muted">Avaliação</p><div className="flex flex-wrap gap-1">
+                {(["verde", "amarelo", "vermelho", "prata"] as Avaliacao[]).map((a) => (
+                  <button key={a} type="button" aria-pressed={filtro.avaliacoes.includes(a)} onClick={() => togAv(a)} className={`flex items-center gap-1 border px-2 py-0.5 ${filtro.avaliacoes.includes(a) ? "border-radar-silver/60 bg-radar-silver/10" : "border-radar-line text-radar-muted"}`}><span className="inline-block h-2 w-2" style={{ background: AVALIACAO_HEX[a] }} />{AVALIACAO_TEXTO[a]}</button>))}
+                <button type="button" onClick={() => set({ avaliacoes: ["verde"] })} className="border border-radar-line px-2 py-0.5">Só os que dão bom</button>
+              </div></div>
+              <div className="space-y-1"><p className="text-radar-muted">Mostrar também</p>
+                <label className="flex items-center gap-2"><Switch checked={filtro.sinais} onCheckedChange={(v) => set({ sinais: v })} />Sinais de mercado (busca, vídeo, interesse)</label>
+                <label className="flex items-center gap-2"><Switch checked={filtro.datas} onCheckedChange={(v) => set({ datas: v })} />Datas comemorativas</label>
+              </div>
+              <div><p className="mb-1 text-radar-muted">Frescor do dado</p><div className="flex gap-1">
+                {([[null, "Tudo"], [24, "24 h"], [168, "7 dias"], [720, "30 dias"]] as [number | null, string][]).map(([h, l]) => (
+                  <button key={l} type="button" aria-pressed={filtro.frescoMaxHoras === h} onClick={() => set({ frescoMaxHoras: h })} className={`border px-2 py-0.5 ${filtro.frescoMaxHoras === h ? "border-radar-silver/60 bg-radar-silver/10" : "border-radar-line text-radar-muted"}`}>{l}</button>))}
+              </div></div>
+              <div><p className="mb-1 text-radar-muted">Força mínima (nota/volume): {Math.round(filtro.alturaMin * 100)}%</p>
+                <input type="range" min={0} max={90} step={10} value={filtro.alturaMin * 100} onChange={(e) => set({ alturaMin: Number(e.target.value) / 100 })} className="w-full accent-[var(--radar-silver,currentColor)]" aria-label="Força mínima" /></div>
+              <div><p className="mb-1 text-radar-muted">País</p><input value={filtro.pais} onChange={(e) => set({ pais: e.target.value })} placeholder="ex.: Brasil ou BR" className="w-full border border-radar-line bg-transparent px-2 py-1" /></div>
+              <button type="button" onClick={() => setFiltro(FILTRO_PADRAO)} className="underline text-radar-muted">Limpar filtros</button>
+            </PopoverContent>
+          </Popover>
         </div>
         <div className="absolute right-2 top-2 flex gap-1" role="group" aria-label="Aparência do globo">
           {LOOKS.map((l) => (

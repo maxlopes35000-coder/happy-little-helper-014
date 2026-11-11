@@ -2182,3 +2182,7 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 ## A13c — Estados de outros países e cidades (11/11/2026)
 - Feito: procura por estado em EUA (51), México (32) e Portugal (20) e por cidade (até 6 por vez, Brasil começa pela capital). Testes: 5 novos passando; Google reconheceu 51/51, 32/32, 20/20 regiões e Campinas/Santos em SP (Santa Maria de outro estado recusada).
 - Planejado: mapa dos estados de outros países no globo; brilho de cidades no mapa; tela não conferida visualmente.
+
+## A14 etapas 1–2 (11/11/2026)
+- Feito: países sem pintura; 1 barrinha por item real (cor = avaliação do item); interruptores Digitais/Físicos; painel Filtrar (avaliação, sinais, datas, frescor, força, país); contagem por cor. 6 testes novos, 119 testes do Radar e typecheck OK; globo conferido na tela.
+- Planejado: calor de procura (etapa 3); busca que traz produtos reais (etapa 4) — hoje há 0 ofertas com país, então só aparecem sinais.
