@@ -22,3 +22,9 @@ Esses três podem treinar com o que recebem, então a ponte **nunca** manda para
 
 ## Regra de ouro
 Nenhuma IA grátis recebe segredo, chave, senha ou dado de cliente.
+
+## Reservas para tarefas públicas (11/11/2026)
+- Gemini: chave salva; modelo `gemini-3.5-flash-lite` respondeu "Ok" em teste direto (gemini-2.5-flash foi aposentado para contas novas; gemini-flash-latest e gemini-3.8-flash não responderam em 40 s).
+- OpenRouter: chave salva; modelo `nvidia/nemotron-3-ultra-550b-a55b:free` respondeu em teste direto (gemma-4 :free estava com limite esgotado). A chave tem limite de US$ 100 no OpenRouter; o app só usa modelos `:free`.
+- Mistral: chave recusada pelo serviço ("Invalid API Key") — planejado: dono cria uma nova chave.
+- Os três podem treinar com o que recebem: só tarefas públicas (tradução, textos gerais), nunca conversas, números, código ou clientes.
