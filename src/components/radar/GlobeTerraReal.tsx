@@ -13,7 +13,6 @@ export type Props = {
 };
 export type GlobeHandle = { voarPara: (lat: number, lng: number) => void };
 
-const COR: Record<Tend, number> = { alta: 0x2fbf71, estavel: 0xc9ced6, atencao: 0xff9f1c, baixa: 0x9fd8ff }; // nunca vermelho
 const D2R = Math.PI / 180;
 const ll = (lat: number, lng: number, r = 1) => { const p = (90 - lat) * D2R, t = (lng + 180) * D2R; return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)); };
 const deLL = (v: THREE.Vector3): [number, number] => { const r = v.length(); let lng = Math.atan2(v.z, -v.x) / D2R - 180; if (lng < -180) lng += 360; return [90 - Math.acos(v.y / r) / D2R, lng]; };
@@ -23,7 +22,6 @@ export function solUTC(d: Date) {
   const dec = -23.44 * Math.cos((2 * Math.PI / 365) * (n + 10)); const h = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
   return ll(dec, -(h - 12) * 15, 1);
 }
-const frescor = (m: number) => (m < 15 ? 1 : m < 120 ? 0.8 : m < 1440 ? 0.55 : 0.28);  // ponto apaga quando o dado envelhece
 
 const VS = `varying vec2 vUv; varying vec3 vNL; varying vec3 vNV; void main(){ vUv=uv; vNL=normal; vNV=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const FS_TERRA = `uniform sampler2D tDia,tNoite,tAgua; uniform vec3 uSol,uSolV; uniform float uModo,uBrilho,uT,uVarre,uTemAgua; varying vec2 vUv; varying vec3 vNL; varying vec3 vNV;
@@ -158,9 +156,9 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
   // alvos de clique invisíveis (o pauzinho foi removido na A13) com sinal real. Sem ponto, sem marcador.
   useEffect(() => { const s = S.current; if (!s.marc) return; const m: THREE.Group = s.marc;
     while (m.children.length) { const c: any = m.children.pop(); c.traverse((o: any) => { o.geometry?.dispose(); o.material?.dispose(); }); } s.pickables = [];
-    for (const p of props.pontos) { const n = ll(p.lat, p.lng, 1), cor = COR[p.tendencia], op = frescor(p.frescorMin), g = new THREE.Group(); g.position.copy(n); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.clone().normalize());
-      const v = Math.max(0, Math.min(1, p.valor)), h = 0.03 + v * 0.14, r = 0.012 + v * 0.026; const mat = () => new THREE.MeshBasicMaterial({ color: p.frescorMin > 1440 ? 0x8b93a1 : cor, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false });
-      const alvo = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 2.2, 0.03), 8, 8), new THREE.MeshBasicMaterial({ visible: false })); alvo.userData.ponto = p; g.userData.iso = p.iso2; void mat; void op; void cor; void h; g.add(alvo); m.add(g); s.pickables.push(alvo); } }, [props.pontos]);
+    for (const p of props.pontos) { const n = ll(p.lat, p.lng, 1), g = new THREE.Group(); g.position.copy(n); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.clone().normalize());
+      const r = 0.012 + Math.max(0, Math.min(1, p.valor)) * 0.026;
+      const alvo = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 2.2, 0.03), 8, 8), new THREE.MeshBasicMaterial({ visible: false })); alvo.userData.ponto = p; g.userData.iso = p.iso2; g.add(alvo); m.add(g); s.pickables.push(alvo); } }, [props.pontos]);
   // pulso quando chega sinal/venda real (o app passa os países em `pulsos`)
   useEffect(() => { const s = S.current; if (!s.marc || !props.pulsos?.length || s.pulsosAnt === props.pulsos) return; s.pulsosAnt = props.pulsos; const t0 = performance.now() / 1000;
     for (const iso of props.pulsos) { const g = s.marc.children.find((c: any) => c.userData.iso === iso); if (!g) continue; const mat = new THREE.MeshBasicMaterial({ color: 0xf2f5fa, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
