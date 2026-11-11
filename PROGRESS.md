@@ -2168,3 +2168,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 ### 11/11/2026 — Reservas grátis Gemini/OpenRouter
 - Chaves Gemini e OpenRouter salvas e testadas com chamada direta (OBSERVADO); modelos configurados. Mistral: chave inválida (planejado).
 - Não testado: uso pela ponte dentro do app numa tradução real.
+
+## A13 · Globo de verdade — Etapa 1 (11/11/2026)
+- FEITO: pauzinho (cilindro) removido; países pintados pelo semáforo (verde/amarelo/vermelho; cinza = sem dado, nunca vermelho) com brilho = força da evidência. Regras puras em src/services/radar/region-light.ts (8 testes passando), legenda com ▲●▼ e "Semáforo mostra sinais, não garante venda."
+- NÃO VERIFICADO: visual no navegador logado.
+- PLANEJADO: malha de estados/cidades (IBGE/Natural Earth), procura por estado via Planejador, relatório por local da conta Google Ads, cartão da região com produtos por fonte, importar anúncio, esteira, ajustes em Configurações > Globo, Meta ao vivo (precisa chave), texturas 4096.
