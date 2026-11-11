@@ -49,3 +49,11 @@ describe("filterCatalog", () => {
     expect(filterCatalog(CONNECTION_CATALOG, new Map(), { query: "telegram" }).map((e) => e.code)).toEqual(["NP-INT-064"]);
   });
 });
+
+import { catalogNextStep as nextStepT } from "./connection-catalog";
+describe("catalogNextStep", () => {
+  const base = { code: "X", name: "X", text: "", urls: [], accessKind: "chave", integrationId: "x" } as never;
+  it("no step when verified", () => { expect(nextStepT(base, "conectado_verificado")).toBeNull(); });
+  it("key cards say never paste in chat", () => { expect(nextStepT(base, "nao_configurada")).toMatch(/nunca no chat/); });
+  it("unbuilt cards stay planned", () => { expect(nextStepT({ ...(base as object), integrationId: undefined } as never, "nao_configurada")).toMatch(/planejada/); });
+});
