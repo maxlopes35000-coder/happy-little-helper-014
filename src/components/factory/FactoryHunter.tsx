@@ -6,7 +6,7 @@ import { Search, ShieldAlert, Plus, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { huntProducts, importCandidates, type HuntResult, type CandidateInput } from "@/lib/product-factory.functions";
 import { factoryKey, useResearchJobs } from "@/lib/product-factory-data";
-import { PRODUCT_SOURCES, DRIVE_DE_POBRE_INVESTIGATION, sourceForUrl } from "@/services/product-sources";
+import { PRODUCT_SOURCES, sourceForUrl } from "@/services/product-sources";
 import { Field, KindTag, Panel, btn, btnPrimary, input, toCents } from "./factory-ui";
 
 const FORMATS = ["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"] as const;
@@ -117,12 +117,6 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
               </li>
             ))}
           </ul>
-          <details className="mt-4 rounded-lg border border-orange-400/20 bg-orange-500/5 p-3 text-xs text-slate-300">
-            <summary className="flex cursor-pointer items-center gap-2 text-orange-200"><ShieldAlert className="h-4 w-4" /> Investigação do Drive de Pobre</summary>
-            <p className="mt-2 text-slate-400">{DRIVE_DE_POBRE_INVESTIGATION.method} ({new Date(DRIVE_DE_POBRE_INVESTIGATION.checkedAt).toLocaleDateString("pt-BR")})</p>
-            <ul className="mt-2 list-disc space-y-1 pl-4">{DRIVE_DE_POBRE_INVESTIGATION.findings.map((f) => <li key={f}>{f}</li>)}</ul>
-            <p className="mt-2 font-semibold text-orange-200">{DRIVE_DE_POBRE_INVESTIGATION.decision}</p>
-          </details>
         </Panel>
 
         <Panel title="Histórico de buscas">

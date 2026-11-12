@@ -2195,3 +2195,6 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - TESTADO: 8 testes de product-rights; build OK; navegador autenticado como Max, link visível em desktop e celular (390 px, sem overflow horizontal), clique abre o endereço correto sem window.opener. Navegação externa interceptada no teste: disponibilidade/conteúdo do site não verificados.
 - TS2339 informado: applyAttachedRequirements não existe em src; __root.tsx inspecionado sem essa chamada, sem necessidade de criar propriedades Window.
 - PLANEJADO: nenhuma integração automática; uso/revenda seguem sujeitos à comprovação de direitos existente.
+
+## 2026-11-12 — Drive de Pobre removido da tela (prompt-180)
+- FEITO: a pedido do Max, removidos da Fábrica o botão, o cartão da fonte e o painel de investigação do Drive de Pobre. Itens antigos já salvos continuam com "Direitos desconhecidos". TS2339 `applyAttachedFileSpec` não existe no código (falso alarme).
