@@ -1,7 +1,7 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido 12/11/2026 — Drive de Pobre na Fábrica
-- [ ] Adicionar acesso ao site na fonte existente, mantendo coleta bloqueada e direitos desconhecidos; verificar com login.
+- [x] Adicionar acesso ao site na fonte existente, mantendo coleta bloqueada e direitos desconhecidos; verificado com login em desktop/celular. Conteúdo externo não verificado.
 
 Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 

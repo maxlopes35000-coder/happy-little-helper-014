@@ -1,5 +1,9 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-12 — Drive de Pobre na Fábrica
+- Acesso pela fonte existente em Caçador, em nova aba isolada; endereço reutilizado de product-sources.ts. Não incorporar nem coletar o site, nem mudar os bloqueios de direitos.
+- Verificado com conta do Max em desktop/celular e 8 testes de direitos; conteúdo e disponibilidade do site externo não verificados.
+
 ## 2026-11-10 — Saúde da plataforma (A9)
 - **Tela própria `/infraestrutura`** (menu Visão Geral), ao lado da `/diagnostico` existente — não substitui nada.
 - **Auditoria do banco pelo servidor:** a função que lê o catálogo só roda com a chave do servidor, depois de conferir que quem pede é Owner. Nunca corrige; só mostra o que fazer.
