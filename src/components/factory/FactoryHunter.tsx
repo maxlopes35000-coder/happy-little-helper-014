@@ -6,7 +6,7 @@ import { Search, ShieldAlert, Plus, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { huntProducts, importCandidates, type HuntResult, type CandidateInput } from "@/lib/product-factory.functions";
 import { factoryKey, useResearchJobs } from "@/lib/product-factory-data";
-import { PRODUCT_SOURCES, DRIVE_DE_POBRE_INVESTIGATION, sourceForUrl } from "@/services/product-sources";
+import { PRODUCT_SOURCES, sourceForUrl } from "@/services/product-sources";
 import { Field, KindTag, Panel, btn, btnPrimary, input, toCents } from "./factory-ui";
 
 const FORMATS = ["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"] as const;

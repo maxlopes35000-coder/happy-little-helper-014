@@ -34,18 +34,6 @@ export type SourceInvestigation = {
   decision: string;
 };
 
-export const DRIVE_DE_POBRE_INVESTIGATION: SourceInvestigation = {
-  checkedAt: "2026-11-04T23:23:00Z",
-  method: "Leitura direta (HTTP GET, sem login) da página inicial, /termos, /robots.txt e /sitemap.xml a partir do servidor do app.",
-  findings: [
-    "Página inicial e /termos responderam HTTP 403 com a tela “Só um instante… Estamos confirmando que você é uma pessoa” (verificação anti-robô).",
-    "robots.txt permite “/”, mas proíbe /api/, /download/, /stream/, /entrar, /registrar, /conta, /admin e /desafio.",
-    "sitemap.xml é público (1.242 sub-mapas); o primeiro lista 122 endereços com categoria (livros, outros-cursos, idiomas, tecnologia-e-programacao, militares, medicina-e-saude, enem-e-vestibulares) e um código opaco — sem título, autor, preço ou licença.",
-    "Não há API pública documentada nem licença de revenda publicada que pudesse ser lida sem passar pela verificação anti-robô.",
-  ],
-  decision:
-    "Coleta automática BLOQUEADA: passar pela verificação anti-robô seria contornar uma proteção técnica. Fica só a importação manual de um endereço, sempre como “Direitos desconhecidos” (referência e análise, sem venda). Para vender algo parecido, crie um produto original na Fábrica.",
-};
 
 export const PRODUCT_SOURCES: ProductSource[] = [
   { id: "radar_ofertas", name: "Radar de Ofertas", method: "Leitura das ofertas já salvas no seu Radar (importadas por você).", mode: "automatica", proves: "Que a oferta foi vista e quando.", limits: "Não traz preço nem vendas." },
