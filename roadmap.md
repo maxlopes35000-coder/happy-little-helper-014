@@ -1,5 +1,8 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 12/11/2026 — Drive de Pobre na Fábrica
+- [ ] Adicionar acesso ao site na fonte existente, mantendo coleta bloqueada e direitos desconhecidos; verificar com login.
+
 Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 
 ## Expansão pedida em 24/10/2026 (prompts + 10 imagens de referência) — fases A→H do próprio documento, uma por vez

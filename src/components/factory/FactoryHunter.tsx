@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Search, ShieldAlert, Plus } from "lucide-react";
+import { Search, ShieldAlert, Plus, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { huntProducts, importCandidates, type HuntResult, type CandidateInput } from "@/lib/product-factory.functions";
 import { factoryKey, useResearchJobs } from "@/lib/product-factory-data";
 import { PRODUCT_SOURCES, DRIVE_DE_POBRE_INVESTIGATION, sourceForUrl } from "@/services/product-sources";
@@ -102,6 +103,17 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
               <li key={s.id} className="text-sm">
                 <div className="flex items-center gap-2"><span className="text-white">{s.name}</span><span className={`rounded px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${s.mode === "bloqueada" ? "bg-orange-500/15 text-orange-300" : s.mode === "automatica" ? "bg-emerald-500/10 text-emerald-300" : "bg-white/5 text-slate-400"}`}>{s.mode === "bloqueada" ? "coleta bloqueada" : s.mode}</span></div>
                 <p className="text-xs text-slate-400">Prova: {s.proves} · Não prova: {s.limits}</p>
+                {s.baseUrl ? (
+                  <div className="mt-2 space-y-1">
+                    <Button asChild variant="outline" size="sm">
+                      <a href={s.baseUrl} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${s.name} em nova aba`}>
+                        <ExternalLink aria-hidden="true" /> Abrir {s.name}
+                      </a>
+                    </Button>
+                    <p className="break-all text-xs text-muted-foreground">MANUAL · Fonte: {s.baseUrl}</p>
+                    <p className="text-xs text-muted-foreground">Site externo · direitos de uso e revenda não verificados.</p>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>
