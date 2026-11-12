@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-12 — A15 E0 Fábrica de PDF
+- Executar primeiro auditoria e parar, preservando produtos, versões, armazenamento e funções existentes; relatório em `docs/A15_PDF_E0.md`.
+- Via C gera PDF real, mas fontes não embutidas e sumário sem links/marcadores; A15 permanece planejada. Vias A/B não testadas; documentação oficial não prova permissão ou gratuidade da conta.
+- Não executar geração de imagens do Creator para A15: caminho auditado usa gateway, incompatível com custo solicitado. Sem mudança estrutural nesta etapa.
+
 ## 2026-11-12 — Drive de Pobre na Fábrica
 - Acesso pela fonte existente em Caçador, em nova aba isolada; endereço reutilizado de product-sources.ts. Não incorporar nem coletar o site, nem mudar os bloqueios de direitos.
 - Verificado com conta do Max em desktop/celular e 8 testes de direitos; conteúdo e disponibilidade do site externo não verificados.

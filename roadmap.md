@@ -1,5 +1,9 @@
 # NINJA PROMAX — Roadmap
 
+## A15 — Fábrica de PDF (12/11/2026, prompt-181)
+- [x] E0: auditoria documentada em docs/A15_PDF_E0.md, 21 testes e PDF local inspecionado; permissão/cota Cloudflare e fluxo autenticado não verificados. Parada nesta etapa.
+- [ ] E1–E8: planejado após E0 — JSON validado, design, ilustrações, renderização, qualidade, versão interativa, kit e testes.
+
 ## Pedido 12/11/2026 — Drive de Pobre na Fábrica
 - [x] Adicionar acesso ao site na fonte existente, mantendo coleta bloqueada e direitos desconhecidos; verificado com login em desktop/celular. Conteúdo externo não verificado.
 

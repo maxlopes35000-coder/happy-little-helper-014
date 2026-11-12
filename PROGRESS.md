@@ -1,3 +1,10 @@
+## Rodada 2026-11-12 — A15 E0: auditoria da Fábrica de PDF (prompt-181)
+- Auditoria registrada em `docs/A15_PDF_E0.md`; aplicativo e banco não alterados. `src/main.tsx` e `implementAttachedRequirements` não existem no código consultado; último build consultado OK.
+- Via C existente testada localmente sem IA: demonstração de 5 páginas, 4.209 bytes, 109 ms; texto extraível e acentos presentes. Fontes Helvetica NÃO embutidas, zero links/anotações e sem marcadores. Não declarar A15 pronta.
+- QA de todas as páginas: introdução/conclusão esparsas e vermelho pequeno de baixo contraste na capa; correções planejadas. PDF e miniaturas entregues como DEMONSTRAÇÃO, não salvos no aplicativo.
+- 21 testes existentes passaram (documento/direitos). Vias A/B, permissão/cota Cloudflare, fila persistente, armazenamento real e fluxo autenticado não verificados. Encontrada geração de imagem por gateway no Creator: não reutilizar para A15 grátis.
+- E1–E8 planejados; leitura em aparelho físico e aprovação dependem de Max. E0 encerrada, sem gastos ou novas conexões.
+
 ## Rodada 2026-11-10 — A9 Fontes de desenvolvimento e Saúde da plataforma (prompt-129)
 
 - E0: já havia "Saúde da plataforma" (`/diagnostico`) e "Fontes e saúde" do Radar; nenhuma auditoria do banco nem fonte de infraestrutura. Reaproveitados o padrão Owner + servidor do A8 e o `redigir()`.
