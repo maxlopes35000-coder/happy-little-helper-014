@@ -2189,3 +2189,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - A14 etapas 3–4 (11/11/2026): interruptor "Calor de procura" (só camada busca, brilho prata relativo ao país mais buscado); produtos salvos do Radar (radar_products) viram barrinhas no globo, separadas por Digital/Físico, cor pelo número de vendas da própria plataforma (sem número = prata). 8 testes globe-bars, 121 Radar, typecheck OK, calor conferido na tela. Hoje há 0 produtos salvos com país; coletores automáticos de Hotmart/Shopee etc. seguem planejados (sem API oficial aberta).
 
 - 2026-11-11: Mascote (painel rápido): microfone segurar-e-soltar ou tocar-tocar (celular e mouse, gravação + transcrição grátis) e botão "Começar chamada". Typecheck/testes OK; microfone real não testado.
+
+## 2026-11-12 — Acesso ao Drive de Pobre (prompt-179)
+- FEITO: botão “Abrir Drive de Pobre” na fonte existente em Fábrica > Caçador, apontando para https://drivedepobre.com/ em nova aba com noopener/noreferrer; preservados coleta bloqueada e direitos desconhecidos. Sem iframe, scraping, importação automática ou alteração comercial.
+- TESTADO: 8 testes de product-rights; build OK; navegador autenticado como Max, link visível em desktop e celular (390 px, sem overflow horizontal), clique abre o endereço correto sem window.opener. Navegação externa interceptada no teste: disponibilidade/conteúdo do site não verificados.
+- TS2339 informado: applyAttachedRequirements não existe em src; __root.tsx inspecionado sem essa chamada, sem necessidade de criar propriedades Window.
+- PLANEJADO: nenhuma integração automática; uso/revenda seguem sujeitos à comprovação de direitos existente.
