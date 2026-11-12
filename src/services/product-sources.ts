@@ -55,16 +55,7 @@ export const PRODUCT_SOURCES: ProductSource[] = [
   { id: "url_manual", name: "Endereço colado por você", method: "Você cola o endereço e preenche o que viu na página.", mode: "manual", proves: "O que você viu na página, na data do cadastro.", limits: "O app não confirma o conteúdo da página." },
   { id: "manual", name: "Cadastro manual", method: "Você preenche os dados.", mode: "manual", proves: "Só o que você informou.", limits: "Sem fonte externa." },
   { id: "ia_hipotese", name: "Ideia da IA", method: "Sugestão gerada pela IA a partir dos sinais acima.", mode: "manual", proves: "Nada: é uma hipótese para investigar.", limits: "Sem preço, sem vendas, sem fonte." },
-  {
-    id: "drive_de_pobre",
-    name: "Drive de Pobre",
-    baseUrl: "https://drivedepobre.com/",
-    method: "Somente importação manual de endereço (coleta automática bloqueada pela própria fonte).",
-    mode: "bloqueada",
-    proves: "Que um item com aquele endereço existia na data em que você colou.",
-    limits: "Não prova autoria nem licença. Disponível de graça ≠ autorizado para revenda.",
-    investigation: DRIVE_DE_POBRE_INVESTIGATION,
-  },
+
 ];
 
 export function sourceById(id: string): ProductSource | undefined {
