@@ -2205,3 +2205,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 
 ## 2026-11-12 — Drive de Pobre removido da tela (prompt-180)
 - FEITO: a pedido do Max, removidos da Fábrica o botão, o cartão da fonte e o painel de investigação do Drive de Pobre. Itens antigos já salvos continuam com "Direitos desconhecidos". TS2339 `applyAttachedFileSpec` não existe no código (falso alarme).
+
+## 14/11/2026 — Publicação + aviso de vendas do Stripe (modo teste)
+- Site publicado (pedido do Max). Nenhum achado de segurança grave na última varredura.
+- Stripe (chave de TESTE): o aviso de vendas existente apontava para a raiz do site com 254 tipos de evento. Agora aponta para /api/public/webhooks/stripe com só 4 eventos (checkout.session.completed, checkout.session.async_payment_succeeded, payment_intent.payment_failed, charge.refunded). Mesmo aviso, então a assinatura guardada continua a mesma.
+- Verificado: o endereço publicado recusa aviso sem assinatura (400).
+- NÃO verificado: compra de teste em /checkout (cartão 4242…) e se a assinatura guardada é a deste aviso. Pagamento real (chave live) segue planejado.
