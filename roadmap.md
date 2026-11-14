@@ -20,7 +20,7 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Fase A/B (complemento) — Central de capacidades: /capacidades (Visão Geral › Central de capacidades), 56 funções com estado derivado das evidências das telas, busca por frase em português e ligação com Ctrl+K. Ainda sem: laboratório de testes A/B, referências visuais das imagens
 - [x] Fase C.2 (complemento) — Globo do Radar: filtros por faixa e fonte, nomes dos países em português, lista completa como alternativa acessível ao 3D, países sem posição no mapa listados (nunca escondidos), animação pausa fora da tela
 ## Pedido de 01/11/2026 — conexões manuais (Stripe e outras) ficam para o fim; agora terminar o que não depende da Maria e reforçar a IA
-- [x] Stripe: chaves salvas e endereço de avisos de venda pronto — falta só publicar, apontar o webhook e fazer a compra de teste (deixado para o fim, a pedido)
+- [x] Stripe: publicado e aviso de vendas (teste) apontado em 14/11 — falta a compra de teste do Max em /checkout
 - [x] Ninja AI › Diagnósticos (/diagnostico-ia): IA lê só fatos numerados do projeto e cita a fonte de cada conclusão
 - [x] Ninja AI › Recomendações (/recomendacoes-ia): cartões por regras fixas sobre dados reais; APLICAR salva teto de gasto ou cria alerta, só após confirmação, reconferido no servidor e auditado. Alertas voltou a listar (colunas que faltavam no banco)
 - [x] Ninja AI › Conversa (/conversa-ia): uma conversa por pessoa e projeto, salva na conta; IA usa só os fatos numerados dos últimos 30 dias e cita cada um; a antiga tela virou Ninja AI › Sala de controle
