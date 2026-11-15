@@ -89,7 +89,7 @@ function MicTestPage() {
     { id: "voz", label: "Voz do PROMAX", ok: playback === "failed" || heardVoice === false ? false : heardVoice === true && playback === "finished" ? true : null, detail: voiceError || (playback === "finished" ? "Reprodução terminou; confirme abaixo se ouviu." : playback === "playing" ? "Reproduzindo…" : "Não testado.") },
     { id: "continua", label: "Conversa contínua", ok: continuous ? true : null, detail: continuous ? `Fala reconhecida: ${continuous}. Retorno audível ainda exige confirmação.` : "Não testado. Teste separadamente abaixo." },
   ];
-  return <AppShell><PageHeader eyebrow="PROMAX // ÁUDIO" title="Central de áudio e permissões" />
+  return <AppShell><PageHeader eyebrow="PROMAX // ÁUDIO" title="Central de áudio e permissões" description="Captura, transcrição e voz do PROMAX." />
     <main className="mx-auto max-w-3xl space-y-5 p-4 pb-28">
       <section className="space-y-3 border-b border-border pb-5">
         <h2 className="font-semibold">Este aparelho</h2>
@@ -107,7 +107,7 @@ function MicTestPage() {
         <Button onClick={() => void run()} disabled={running || !env?.microphone || hands.on} className="h-auto min-h-10 w-full whitespace-normal py-3"><span className="flex items-center gap-2">{running ? <Loader2 size={18} className="shrink-0 animate-spin" /> : <Mic size={18} className="shrink-0" />}{running ? stage : "Testar sistema completo de áudio"}</span></Button>
         <p role="status" className="text-sm text-muted-foreground">{stage || "Aguardando teste de captura, gravação, transcrição e voz."}</p>
         <progress max={1} value={Math.min(1, level * 3)} aria-label="Nível de áudio" className="h-2 w-full accent-primary" />
-        <ul className="divide-y divide-border">{rows.map((s) => <li key={s.id} className="flex gap-3 py-3">{s.ok === true ? <CheckCircle2 className="h-5 w-5 shrink-0 text-success" /> : s.ok === false ? <XCircle className="h-5 w-5 shrink-0 text-destructive" /> : <CircleDashed className="h-5 w-5 shrink-0 text-muted-foreground" />}<div className="min-w-0"><p className="text-sm font-medium">{s.label}</p><p className="break-words text-xs text-muted-foreground">{s.detail}</p></div></li>)}</ul>
+        <ul className="divide-y divide-border">{rows.map((s) => <li key={s.id} className="flex gap-3 py-3">{s.ok === true ? <CheckCircle2 className="h-5 w-5 shrink-0 text-foreground" /> : s.ok === false ? <XCircle className="h-5 w-5 shrink-0 text-destructive" /> : <CircleDashed className="h-5 w-5 shrink-0 text-muted-foreground" />}<div className="min-w-0"><p className="text-sm font-medium">{s.label}</p><p className="break-words text-xs text-muted-foreground">{s.detail}</p></div></li>)}</ul>
         {fail && <p className="border-l-2 border-destructive pl-3 text-sm">Problema encontrado: {fail.label} — {fail.detail}</p>}
         {audioUrl && <audio controls src={audioUrl} className="w-full" aria-label="Ouvir gravação" />}
       </section>
