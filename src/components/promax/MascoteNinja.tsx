@@ -132,7 +132,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   // conversa rápida + voz
   const enviar = async (t: string, porVoz = false) => { t = t.trim(); if (!t) return; setTexto(''); setMsgs(m => [...m, { de: 'eu', t }]); setEv('pensar');
     try { const r = onPerguntar ? await onPerguntar(t, { rota }) : 'A Ninja AI ainda não está conectada aqui. Conecte em Ninja AI > Sala de controle.';
-      setMsgs(m => [...m, { de: 'pm', t: r }]); if (porVoz || cfg.current.voz || chamada.on) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
+      setMsgs(m => [...m, { de: 'pm', t: r }]); if (!chamada.muted && (porVoz || cfg.current.voz || chamada.on)) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
     setEv(null); };
   const dizer = (t: string) => {
     if (falar) { falar(t); return; }

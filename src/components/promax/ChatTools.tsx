@@ -192,11 +192,15 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
   const busyRef = useRef(busy); const textRef = useRef(onText); busyRef.current = busy; textRef.current = onText;
   const stream = useRef<MediaStream | null>(null); const ctx = useRef<AudioContext | null>(null);
   const recorder = useRef<MediaRecorder | null>(null); const release = useRef<((end?: boolean) => void) | null>(null);
+  const transcriptionAbort = useRef<AbortController | null>(null);
   const stop = () => {
+    const active = onRef.current;
     epoch.current += 1; onRef.current = false; setOn(false); setPhase("off"); setHeard(""); mutedRef.current = false; setMuted(false);
+    transcriptionAbort.current?.abort(); transcriptionAbort.current = null;
     if (recorder.current?.state === "recording") recorder.current.stop(); recorder.current = null;
     release.current?.(true); release.current = null; stream.current = null;
-    void ctx.current?.close().catch(() => {}); ctx.current = null; stopSpeaking(); void keepScreenOn(false);
+    void ctx.current?.close().catch(() => {}); ctx.current = null;
+    if (active) { stopSpeaking(); void keepScreenOn(false); }
   };
   useEffect(() => {
     const pause = () => { if (onRef.current) { stop(); toast.message("Conversa pausada ao sair do app. Toque em Conversa para retomar."); } };
@@ -243,7 +247,9 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
         await waitIdle(run); if (!onRef.current || run !== epoch.current || !stream.current || !ctx.current) break;
         setPhase("ouvindo"); const audio = await listenOnce(stream.current, ctx.current, run);
         if (!onRef.current || run !== epoch.current || !audio.chunks.length) continue;
-        setPhase("pensando"); const v = judgeHeard(await transcribe(audio.chunks, audio.mime));
+        setPhase("pensando"); transcriptionAbort.current = new AbortController();
+        const v = judgeHeard(await transcribeAudio(new Blob(audio.chunks, { type: audio.mime || "audio/webm" }), transcriptionAbort.current.signal));
+        transcriptionAbort.current = null;
         if (!onRef.current || run !== epoch.current || v.kind === "ignore") continue;
         if (v.kind === "stop") { stop(); break; }
         haptic("tap"); setHeard(v.text); textRef.current(v.text); await new Promise((r) => setTimeout(r, 600));
@@ -255,8 +261,8 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
     const micPromise = openMic(); // getUserMedia directly in the user gesture
     try {
       ctx.current = newAudioContext(); await ctx.current.resume(); const s = await micPromise;
-      if (epoch.current !== run) return;
-      stream.current = s; release.current = retainMicrophone(); onRef.current = true; setOn(true); void loop(run); haptic("start"); void keepScreenOn(true);
+      if (epoch.current !== run) { try { retainMicrophone()(true); } catch { /* another conversation owns it */ } return; }
+      release.current = retainMicrophone(); stream.current = s; onRef.current = true; setOn(true); void loop(run); haptic("start"); void keepScreenOn(true);
     } catch (e) { await micPromise.catch(() => {}); stop(); toast.error(microphoneError(e)); } finally { starting.current = false; }
   };
   const toggleMute = () => { mutedRef.current = !mutedRef.current; setMuted(mutedRef.current); stream.current?.getAudioTracks().forEach((t) => { t.enabled = !mutedRef.current; }); if (mutedRef.current) stopSpeaking(); };
@@ -352,7 +358,7 @@ export function useHoldMic(onText: (t: string) => void) {
     let ac: AudioContext | null = null;
     try {
       ac = newAudioContext(); await ac.resume(); const stream = await micPromise;
-      if (!mounted.current || cancelled.current) { void ac.close(); return; }
+      if (!mounted.current || cancelled.current) { void ac.close(); try { retainMicrophone()(true); } catch { /* another conversation owns it */ } return; }
       const release = retainMicrophone(); const mime = pickMime();
       const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
       const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(stream); src.connect(an);

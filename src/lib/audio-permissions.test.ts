@@ -33,6 +33,11 @@ describe("shared microphone ownership", () => {
   it("permission read does not request capture", async () => {
     expect(await permissionState("camera")).toBe("prompt"); expect(getUserMedia).not.toHaveBeenCalled();
   });
+  it("rejects a second capture owner so one chat cannot mute the other", async () => {
+    await requestMicrophone(); const release = retainMicrophone();
+    expect(() => retainMicrophone()).toThrow("já está em uso");
+    release(true); const second = retainMicrophone(); second(true);
+  });
   it("preserves actual Android recorder extension", () => {
     expect(audioFilename("audio/mp4")).toBe("voz.mp4"); expect(audioFilename("audio/webm;codecs=opus")).toBe("voz.webm"); expect(audioFilename("audio/ogg")).toBe("voz.ogg");
   });

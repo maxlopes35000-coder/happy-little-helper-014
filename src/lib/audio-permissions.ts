@@ -60,6 +60,7 @@ export function requestMicrophone(): Promise<MediaStream> {
 }
 /** Pins the shared capture until its owner finishes; a call cannot be cut by the idle timer. */
 export function retainMicrophone() {
+  if (owners > 0) throw new Error("O microfone já está em uso na outra conversa. Encerre a gravação ou conversa anterior.");
   owners += 1; if (timer) clearTimeout(timer); timer = null;
   let released = false;
   return (end = false) => { if (released) return; released = true; owners = Math.max(0, owners - 1); if (!owners && end) closeMicrophone(); else idleRelease(); };
