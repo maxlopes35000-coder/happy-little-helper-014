@@ -62,6 +62,8 @@
 .producer-editor input, .producer-editor textarea, .producer-editor select { color: var(--foreground); background: var(--background); border-color: var(--border); max-width: 100%; }
 .producer-editor button { min-height: 44px; }
 .producer-editor > div > a:first-child { display: none; }
+.producer-editor section:has(> .kit-preview) { background: var(--radar-silver-bright); color: var(--radar-bg); }
+.producer-editor section:has(> .kit-preview) > p { color: var(--radar-muted); }
 
 :root,
 .dark {
