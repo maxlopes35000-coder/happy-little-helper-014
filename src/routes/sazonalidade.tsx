@@ -9,6 +9,8 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { generateSeasonalIdeas } from "../lib/seasonality.functions";
+import { buildOfferPlan } from "../lib/offer-plans.functions";
+import { useNavigate } from "@tanstack/react-router";
 import { datesForYear, daysUntil, launchWindow, todayUtc, upcoming, HEALTH_WARNING, type ManualRow, type Override, type SeasonalDate } from "../services/seasonal-calendar";
 import { AUDIENCES, DISCARD_REASONS, DOWN_REASONS, FUNNEL, UP_REASONS, likeChance, tasteProfile, type AudienceType } from "../services/offer-ideas";
 
@@ -175,6 +177,8 @@ function Ideas({ ideas, tab, setTab, profile, pid, onChange }: { ideas: Idea[]; 
 
 function IdeaCard({ i, because, pid, onChange }: { i: Idea; because: string | null; pid: string; onChange: () => void }) {
   const [chips, setChips] = useState<null | "up" | "down" | "discard">(null);
+  const build = useServerFn(buildOfferPlan); const navigate = useNavigate();
+  const mb = useMutation({ mutationFn: () => build({ data: { projectId: pid, ideaId: i.id } }), onSuccess: (r) => { if (r.status !== "ok") return void toast.error(r.message); if (r.mode === "molde") toast("IAs sem cota: oferta criada com campos vazios para você preencher."); void navigate({ to: "/oferta/$id", params: { id: r.planId } }); }, onError: () => toast.error("Não foi possível montar agora.") });
   const apply = async (patch: Partial<Idea>, kind: "ok" | "nao_ok" | "up" | "down" | "undo" | null, reason?: string, undoable = true) => {
     const prev = { status: i.status, quality: i.quality, discard_reason: i.discard_reason, quality_reasons: i.quality_reasons };
     const { error } = await supabase.from("offer_ideas").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", i.id);
@@ -198,6 +202,7 @@ function IdeaCard({ i, because, pid, onChange }: { i: Idea; because: string | nu
       {chips === "discard" && <div className="mt-2 flex flex-wrap gap-1">{DISCARD_REASONS.map((r) => <button key={r} className="min-h-9 rounded-full border border-white/15 px-2 text-[11px]" onClick={() => { void apply({ status: "descartada", discard_reason: r }, "nao_ok", r); setChips(null); }}>{r}</button>)}<button className="min-h-9 rounded-full border border-white/15 px-2 text-[11px] text-slate-400" onClick={() => { void apply({ status: "descartada", discard_reason: null }, "nao_ok"); setChips(null); }}>sem motivo</button></div>}
       {(chips === "up" || chips === "down") && <div className="mt-2 flex flex-wrap gap-1">{(chips === "up" ? UP_REASONS : DOWN_REASONS).map((r) => <button key={r} className={`min-h-9 rounded-full border px-2 text-[11px] ${i.quality_reasons.includes(r) ? "border-slate-200" : "border-white/15"}`} onClick={() => toggleReason(r)}>{r}</button>)}</div>}
       <div className="mt-2 flex flex-wrap gap-1 text-xs">
+        {["nova", "aprovada", "em_producao", "em_teste", "escalando"].includes(i.status) && <button disabled={mb.isPending} className="min-h-11 rounded-lg bg-white px-2 font-semibold text-black" onClick={() => mb.mutate()}>{mb.isPending ? "Montando…" : "Montar oferta"}</button>}
         {i.status === "aprovada" && <button className="min-h-11 rounded-lg border border-white/10 px-2" onClick={() => apply({ status: "em_producao" }, null)}>→ Em produção</button>}
         {i.status === "em_producao" && <button className="min-h-11 rounded-lg border border-white/10 px-2" onClick={() => apply({ status: "em_teste" }, null)}>→ Em teste</button>}
         {i.status === "em_teste" && <button className="min-h-11 rounded-lg border border-white/10 px-2" onClick={() => apply({ status: "escalando" }, null)}>→ Escalando (MANUAL)</button>}
