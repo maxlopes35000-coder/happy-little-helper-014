@@ -70,6 +70,7 @@ import { Route as RecomendacoesIaRouteImport } from './routes/recomendacoes-ia'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SalesRouteImport } from './routes/sales'
+import { Route as SazonalidadeRouteImport } from './routes/sazonalidade'
 import { Route as SeoAutoRouteImport } from './routes/seo-auto'
 import { Route as SincronizacoesRouteImport } from './routes/sincronizacoes'
 import { Route as SobreRouteImport } from './routes/sobre'
@@ -433,6 +434,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SalesRoute = SalesRouteImport.update({
   id: '/sales',
   path: '/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SazonalidadeRoute = SazonalidadeRouteImport.update({
+  id: '/sazonalidade',
+  path: '/sazonalidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeoAutoRoute = SeoAutoRouteImport.update({
@@ -816,6 +822,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/sazonalidade': typeof SazonalidadeRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
   '/sobre': typeof SobreRoute
@@ -938,6 +945,7 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/sazonalidade': typeof SazonalidadeRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
   '/sobre': typeof SobreRoute
@@ -1062,6 +1070,7 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sales': typeof SalesRoute
+  '/sazonalidade': typeof SazonalidadeRoute
   '/seo-auto': typeof SeoAutoRoute
   '/sincronizacoes': typeof SincronizacoesRoute
   '/sobre': typeof SobreRoute
@@ -1186,6 +1195,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/reset-password'
     | '/sales'
+    | '/sazonalidade'
     | '/seo-auto'
     | '/sincronizacoes'
     | '/sobre'
@@ -1308,6 +1318,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/reset-password'
     | '/sales'
+    | '/sazonalidade'
     | '/seo-auto'
     | '/sincronizacoes'
     | '/sobre'
@@ -1431,6 +1442,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/reset-password'
     | '/sales'
+    | '/sazonalidade'
     | '/seo-auto'
     | '/sincronizacoes'
     | '/sobre'
@@ -1555,6 +1567,7 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalesRoute: typeof SalesRoute
+  SazonalidadeRoute: typeof SazonalidadeRoute
   SeoAutoRoute: typeof SeoAutoRoute
   SincronizacoesRoute: typeof SincronizacoesRoute
   SobreRoute: typeof SobreRoute
@@ -2041,6 +2054,13 @@ declare module '@tanstack/react-router' {
       path: '/sales'
       fullPath: '/sales'
       preLoaderRoute: typeof SalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sazonalidade': {
+      id: '/sazonalidade'
+      path: '/sazonalidade'
+      fullPath: '/sazonalidade'
+      preLoaderRoute: typeof SazonalidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seo-auto': {
@@ -2543,6 +2563,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SalesRoute: SalesRoute,
+  SazonalidadeRoute: SazonalidadeRoute,
   SeoAutoRoute: SeoAutoRoute,
   SincronizacoesRoute: SincronizacoesRoute,
   SobreRoute: SobreRoute,

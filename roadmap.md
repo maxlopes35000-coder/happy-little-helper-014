@@ -177,3 +177,6 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] F2 decidido: sem tema turquesa; cores de briefings viram as da plataforma
 - [x] F3 PainelComando e Metrica (números da Visão Geral) — Radar planejado
 - [ ] F4 Hoje no comando · F5 Visão Geral densa · F6 testes
+
+- [x] A19 Sazonalidade (núcleo) — restos planejados em PROGRESS.md
+- [ ] A20 Oferta · A21/A22 Páginas · A23 Entregável · A24 Criativos · A25 — aguardando

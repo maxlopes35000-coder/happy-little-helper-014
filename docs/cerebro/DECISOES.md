@@ -76,3 +76,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 ## 15/11/2026 — Orçamento e teto
 - Teto diário compara com o orçamento diário (gasto do dia não é registrado); teto total compara com o gasto registrado. Salvar não altera a plataforma de anúncios. Campanhas DEMONSTRAÇÃO ficam fora da contagem.
+
+- 15/11/2026 · A19: datas sazonais calculadas por código, nunca pela IA; perfil de gosto é contagem explicável (OK/NÃO OK peso 2, 👍/👎 peso 1, mínimo 5 amostras), sem treinar modelo; ideias levam selo HIPÓTESE DA IA ou MOLDE e preço ESTIMADO.

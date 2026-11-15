@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { datesForYear, todayUtc, type ManualRow, type Override } from "@/services/seasonal-calendar";
 import { AUDIENCES, aiIdeaSchema, filterIdeas, moldIdeas, tasteProfile, tastePromptLines, DEFAULT_PRICE, type AiIdea } from "@/services/offer-ideas";
 
-export type GenerateResult = { status: "ok"; created: number; duplicates: number; rejected: number; mode: "ia" | "molde"; provider: string | null; note?: string } | { status: "forbidden" | "invalid" | "error" | "limit"; message: string };
+export type GenerateResult = { status: "ok"; created: number; duplicates: number; rejected: number; mode: "ia" | "molde"; provider: string | null; note?: string | undefined } | { status: "forbidden" | "invalid" | "error" | "limit"; message: string };
 
 /** A19 · ideias_gerar: ideas only for the chosen dates, through the free AI bridge (private providers); falls back to MOLDE. */
 export const generateSeasonalIdeas = createServerFn({ method: "POST" })
@@ -49,7 +49,7 @@ export const generateSeasonalIdeas = createServerFn({ method: "POST" })
       const { runFreeJson } = await import("./free-ai.server");
       let r = await runFreeJson(aiIdeaSchema, { task: "conteudo", privacy: "privado", system, prompt });
       if (!r.ok) r = await runFreeJson(aiIdeaSchema, { task: "conteudo", privacy: "privado", system, prompt: `${prompt}\nATENÇÃO: a resposta anterior veio fora do formato. Responda só o JSON válido.` });
-      if (r.ok) { ideas = r.value.ideias; provider = r.provider; } else note = r.message;
+      if (r.ok) { ideas = r.value.ideias.map((x) => ({ ...x, tags: x.tags ?? [] })); provider = r.provider; } else note = r.message;
     } catch (e) { console.error("[seasonality] ai failed", e instanceof Error ? e.message : e); note = "IAs grátis indisponíveis agora."; }
     if (!ideas.length) { mode = "molde"; ideas = moldIdeas(chosen, data.quantity, data.audience, titles); }
 
