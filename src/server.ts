@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { BROWSER_PERMISSIONS_POLICY } from "./services/browser-permissions-policy";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -25,7 +26,7 @@ function withSecurityHeaders(response: Response) {
   headers.set("Content-Security-Policy", "default-src 'self'; frame-src 'self' blob: https: chrome-extension:; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; connect-src 'self' https: wss:; form-action 'self' https:;");
   headers.set("X-Frame-Options", "DENY");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("Permissions-Policy", BROWSER_PERMISSIONS_POLICY);
   // Keep OAuth/payment popup flows compatible while retaining cross-origin isolation semantics.
   headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });

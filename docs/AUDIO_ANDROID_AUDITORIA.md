@@ -14,3 +14,6 @@
 
 ## Limites de verificação
 Motorola/Chrome Android, WebAPK instalado, saída audível e persistência após reinício não estão disponíveis neste ambiente. Emulação móvel/Chromium não substitui esses testes. Nenhum provedor, segredo, memória, banco ou autorização financeira será alterado.
+
+## Causa confirmada na verificação
+`src/server.ts` enviava `Permissions-Policy: camera=(), microphone=(), geolocation=()` em todas as respostas. Chromium autenticado, com autorização de captura e dispositivo sintético, recebeu NotAllowedError; leitura HTTP confirmou proibição explícita do microfone. Corrigir para `microphone=(self)` mantém câmera/localização e origens externas bloqueadas. Esta é evidência de uma causa do bloqueio no site, não prova do resultado físico no Motorola.
