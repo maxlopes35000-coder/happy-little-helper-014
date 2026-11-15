@@ -1,5 +1,11 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-15 — PROMAX páginas E0 (prompt-188)
+- Auditoria primeiro, sem substituir chat, mascote, provedores ou integrações. A execução de páginas é uma extensão proposta: o chat atual explicitamente não age. Nenhuma página foi criada ou publicada nesta etapa.
+- Proposta para revisão: aproveitar seo_pages como registro da página, manter documentos/versões/operações privados e expor somente a versão publicável aprovada; não abrir leitura anônima dos rascunhos ou do catálogo de produtos.
+- IA privada pela ponte existente Groq/Cloudflare, contingência determinística independente de chaves. Creator usa gateway e não serve como caminho de imagens grátis. Preservar identidade original e regras comerciais; publicação automática só com consentimento explícito e revogável do dono.
+- 25 testes existentes passaram e esquema/políticas foram consultados sem alteração. Testes reais de criação/edição/publicação e provedores permanecem planejados. Não registrada regra estrutural em AGENTS.md/CLAUDE.md: nenhuma arquitetura implementada e guia está no limite de tamanho.
+
 ## 2026-11-15 — preparo por método (prompt-187)
 - connection-method.ts decide a orientação e elegibilidade de consentimento na interface a partir do preparo real; ConnectionMethodGuide é compartilhado pelos cartões e catálogo. Preservar autorizações gerenciadas, não transformar todos os serviços em entrada de chave, nem oferecer consentimento TikTok Marketing pelo fluxo de perfil não validado.
 - Credenciais próprias são orientadas aos Segredos do projeto na Lovable; nenhum valor é coletado nesta reforma. Autorizações e renovação externa permanecem não verificadas. 34 testes e inspeção autenticada Meta/TikTok/catálogo/celular, build OK; não declarar A18 concluída.
