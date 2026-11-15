@@ -82,3 +82,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 15/11/2026 · A21: página nasce da oferta reaproveitando seo_pages/sales_page_save (sem tabela nova); porteiro puro em offer-to-page.ts bloqueia a publicação no servidor.
 
 - A23: atividades por código com gabarito conferido; contagem do kit recalculada sempre e usada pelo porteiro da página (a página nunca promete mais que o kit).
+
+- A24: frase da imagem por código; resultado de anúncio digitado é sempre MANUAL (trigger); vencedor só com amostra mínima.
