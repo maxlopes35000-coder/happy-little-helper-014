@@ -2,6 +2,7 @@ import { Check, ArrowUpRight } from "lucide-react";
 import type { SalesPageDocument } from "@/services/sales-page-agent";
 import { safeSalesUrl } from "@/services/sales-page-agent";
 import { Button } from "@/components/ui/button";
+import { SalesQuiz } from "./SalesQuiz";
 export function SalesPageView({ document: d, version }: { document: SalesPageDocument; version: number }) {
   const checkout = safeSalesUrl(d.checkoutUrl), image = safeSalesUrl(d.imageUrl);
   return <main data-sales-version={version} className="min-h-screen bg-background text-foreground">
@@ -10,6 +11,7 @@ export function SalesPageView({ document: d, version }: { document: SalesPageDoc
       {image && <img src={image} alt={d.name} className="absolute inset-0 h-full w-full object-cover opacity-20" />}
       <div className="relative mx-auto max-w-6xl px-6"><p className="mb-6 text-sm text-muted-foreground">{d.name}</p><h1 className="max-w-4xl break-words text-4xl font-semibold leading-tight sm:text-6xl">{d.headline}</h1><p className="mt-8 max-w-2xl whitespace-pre-wrap text-lg leading-relaxed text-muted-foreground">{d.description}</p>{checkout && <Button asChild size="lg" className="mt-9"><a href={checkout} rel="noopener noreferrer">Conhecer a oferta <ArrowUpRight size={18} /></a></Button>}</div>
     </section>
+    {d.quiz && d.quiz.length > 0 && <SalesQuiz quiz={d.quiz} checkout={checkout} />}
     {d.sections.map(s => <section key={s.id} className="border-b border-border py-14"><div className="mx-auto grid max-w-6xl gap-6 px-6 md:grid-cols-2"><h2 className="text-2xl font-semibold">{s.title}</h2><p className="whitespace-pre-wrap leading-relaxed text-muted-foreground">{s.body}</p></div></section>)}
     <section className="py-16"><div className="mx-auto max-w-6xl px-6"><h2 className="text-3xl font-semibold">{d.name}</h2>{d.priceCents !== null && d.currency && <p className="mt-5 text-4xl font-semibold">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: d.currency }).format(d.priceCents / 100)}</p>}{d.conditions && <p className="mt-6 flex gap-3 whitespace-pre-wrap text-muted-foreground"><Check size={20} className="shrink-0" />{d.conditions}</p>}{checkout && <Button asChild size="lg" className="mt-8"><a href={checkout} rel="noopener noreferrer">Ir para o checkout <ArrowUpRight size={18} /></a></Button>}</div></section>
     <footer className="border-t border-border py-8"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-6 text-sm text-muted-foreground"><span>{d.name}</span>{d.contact && <span className="break-all">{d.contact}</span>}</div></footer>

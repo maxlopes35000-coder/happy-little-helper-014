@@ -11,6 +11,7 @@ export const SalesDocument = z.object({
   rightsConfirmed: z.boolean(), conditions: z.string().max(2000),
   contact: z.string().max(200), source: z.enum(["MANUAL", "PRODUCT"]),
   appearance: z.enum(["original", "premium", "impacto"]),
+  quiz: z.array(z.object({ question: z.string().trim().min(3).max(160), options: z.array(z.string().trim().min(1).max(80)).min(2).max(4) }).strict()).max(5).optional(),
 }).strict();
 export type SalesPageDocument = z.infer<typeof SalesDocument>;
 export type PageIntent = "create" | "edit" | "duplicate" | "preview" | "publish" | "unpublish" | "auto_on" | "auto_off";
@@ -67,5 +68,15 @@ export function applyPageCommand(d: SalesPageDocument, command: string): SalesPa
   if (/agressiva|impacto/.test(s)) next.appearance = "impacto";
   const benefit = field("benefícios|beneficios");
   if (benefit) next.sections = [...next.sections.filter(x => x.id !== "beneficios"), { id: "beneficios", title: "O que você recebe", body: benefit }];
+  if (/remov\w* (?:o )?quiz/.test(s)) delete next.quiz;
+  const quizLines = [...command.matchAll(/(?:^|\n|;)\s*quiz\s*:\s*([^\n;]+)/gi)].map(m => parseQuizLine(m[1] ?? "")).filter((q): q is QuizQuestion => q !== null);
+  if (quizLines.length) next.quiz = [...(next.quiz ?? []), ...quizLines].slice(-5);
   return SalesDocument.parse(next);
+}
+export type QuizQuestion = { question: string; options: string[] };
+/** "Pergunta? | opção A | opção B" — 2 a 4 opções escritas pela pessoa; o quiz não pontua nem promete resultado. */
+export function parseQuizLine(line: string): QuizQuestion | null {
+  const [q, ...opts] = line.split("|").map(x => x.trim()).filter(Boolean);
+  if (!q || q.length < 3 || q.length > 160 || opts.length < 2 || opts.length > 4 || opts.some(o => o.length > 80)) return null;
+  return { question: q, options: opts };
 }
