@@ -1,5 +1,11 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-15 — PROMAX páginas, primeira entrega
+- Executor restrito em sales-pages.server.ts integrado ao chat existente antes da resposta comum; conteúdo JSON validado, textos escapados por React, IA privada pela ponte única apenas para composição nesta entrega. Não alegar geração estratégica completa.
+- seo_pages mantém exportação histórica, documento/versionamento de vendas protegidos por trigger; versões/operações privadas, publicação por função server-only que revalida permissão e consentimento. Projeção pública sem tenant/rascunhos; edição mantém versão pública anterior. Owner controla consentimento permanente; remoção de página remove projeção.
+- Rascunho privado de teste criado/editado no chat autenticado, Groq respondeu e versão 2 relida na prévia; 32 testes passaram. Nenhuma página comercial publicada. Publicação anônima no endereço real, contingência de rede e demais testes da missão permanecem pendentes.
+- AGENTS.md/CLAUDE.md atualizados juntos para substituir proibição absoluta de ações pelo executor somente de páginas; sem mudar restrições financeiras, GitHub ou provedores.
+
 ## 2026-11-15 — PROMAX páginas E0 (prompt-188)
 - Auditoria primeiro, sem substituir chat, mascote, provedores ou integrações. A execução de páginas é uma extensão proposta: o chat atual explicitamente não age. Nenhuma página foi criada ou publicada nesta etapa.
 - Proposta para revisão: aproveitar seo_pages como registro da página, manter documentos/versões/operações privados e expor somente a versão publicável aprovada; não abrir leitura anônima dos rascunhos ou do catálogo de produtos.

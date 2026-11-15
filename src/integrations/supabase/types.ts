@@ -3477,6 +3477,7 @@ export type Database = {
           monthly_budget_cents: number
           project_id: string
           provider: string | null
+          sales_auto_publish: boolean
           updated_at: string
         }
         Insert: {
@@ -3488,6 +3489,7 @@ export type Database = {
           monthly_budget_cents?: number
           project_id: string
           provider?: string | null
+          sales_auto_publish?: boolean
           updated_at?: string
         }
         Update: {
@@ -3499,6 +3501,7 @@ export type Database = {
           monthly_budget_cents?: number
           project_id?: string
           provider?: string | null
+          sales_auto_publish?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -6009,6 +6012,146 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_page_operations: {
+        Row: {
+          created_at: string
+          id: string
+          intent: string
+          message_id: string
+          page_id: string | null
+          project_id: string
+          provider: string | null
+          result: Json | null
+          status: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          intent: string
+          message_id: string
+          page_id?: string | null
+          project_id: string
+          provider?: string | null
+          result?: Json | null
+          status?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          intent?: string
+          message_id?: string
+          page_id?: string | null
+          project_id?: string
+          provider?: string | null
+          result?: Json | null
+          status?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_page_operations_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "seo_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_page_operations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_page_operations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_page_publications: {
+        Row: {
+          document: Json
+          slug: string
+          updated_at: string
+          verified_at: string | null
+          version: number
+        }
+        Insert: {
+          document: Json
+          slug: string
+          updated_at?: string
+          verified_at?: string | null
+          version: number
+        }
+        Update: {
+          document?: Json
+          slug?: string
+          updated_at?: string
+          verified_at?: string | null
+          version?: number
+        }
+        Relationships: []
+      }
+      sales_page_versions: {
+        Row: {
+          created_at: string
+          document: Json
+          id: string
+          page_id: string
+          project_id: string
+          version: number
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          document: Json
+          id?: string
+          page_id: string
+          project_id: string
+          version: number
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          document?: Json
+          id?: string
+          page_id?: string
+          project_id?: string
+          version?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_page_versions_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "seo_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_page_versions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_page_versions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seo_pages: {
         Row: {
           created_at: string
@@ -6023,6 +6166,10 @@ export type Database = {
           product_id: string | null
           product_name: string
           project_id: string
+          public_slug: string | null
+          publication_status: string
+          sales_document: Json | null
+          sales_version: number
           site_url: string
           slug: string
           title: string | null
@@ -6042,6 +6189,10 @@ export type Database = {
           product_id?: string | null
           product_name: string
           project_id: string
+          public_slug?: string | null
+          publication_status?: string
+          sales_document?: Json | null
+          sales_version?: number
           site_url: string
           slug: string
           title?: string | null
@@ -6061,6 +6212,10 @@ export type Database = {
           product_id?: string | null
           product_name?: string
           project_id?: string
+          public_slug?: string | null
+          publication_status?: string
+          sales_document?: Json | null
+          sales_version?: number
           site_url?: string
           slug?: string
           title?: string | null
@@ -6723,6 +6878,36 @@ export type Database = {
       }
       product_dedupe_key: {
         Args: { _title: string; _url: string }
+        Returns: string
+      }
+      sales_page_claim: {
+        Args: {
+          _intent: string
+          _message: string
+          _project: string
+          _user: string
+        }
+        Returns: Json
+      }
+      sales_page_release: {
+        Args: {
+          _explicit: boolean
+          _operation: string
+          _page: string
+          _version: number
+        }
+        Returns: string
+      }
+      sales_page_save: {
+        Args: {
+          _document: Json
+          _expected: number
+          _operation: string
+          _origin: string
+          _page: string
+          _product: string
+          _provider: string
+        }
         Returns: string
       }
     }

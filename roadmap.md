@@ -2,9 +2,10 @@
 
 ## Pedido 15/11/2026 — agente de páginas pelo PROMAX (prompt-188)
 - [x] Auditoria antes de código: chat, motor, IA, Creator, tabelas e políticas atuais; 25 testes existentes passaram. Relatório em docs/PROMAX_PAGINAS_E0.md.
-- [ ] Implementar criação/edição/duplicação pelo chat existente, prévia privada, versões e operações idempotentes; próximo após revisão do plano.
-- [ ] Publicação consentida e leitura pública somente da versão aprovada; comprovar endereço sem sessão no site publicado.
-- [ ] Testar fluxo completo, contingência sem IA, privacidade e integração com produtos; nenhuma página criada/publicada nesta auditoria.
+- [x] Primeira entrega: criação/edição pelo chat, versões e prévia privada verificadas com Max; Groq respondeu, rascunho privado sem oferta real, versão 2 relida na prévia desktop/celular. 32 testes passaram; build OK.
+- [ ] Completar geração profissional de copy/seções, seleção contextual mais ampla e edição natural avançada; implementação atual usa conteúdo explicitamente fornecido e IA escolhe composição.
+- [ ] Publicação consentida e projeção pública implementadas, mas não verificadas no endereço publicado: depende de publicar atualização do aplicativo e página comercial real com direitos/condições/checkout comprovados.
+- [ ] Confirmar duplicação, autorização permanente/revogação, limite diário, concorrência e fallback de rede end-to-end; mecanismos presentes, testes reais pendentes. Imagens gratuitas e integração ampliada ainda não implementadas.
 
 ## Pedido 15/11/2026 — forma correta de conectar cada serviço (prompt-187)
 - [x] Reformar orientação e ações em todos os cartões, distinguindo conexão Lovable, login, chave segura, webhook, aprovação e serviço ainda não construído; autorizações existentes preservadas.

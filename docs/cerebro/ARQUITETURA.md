@@ -40,3 +40,9 @@ A confirmar: lista completa de funções do banco e políticas por tabela (ver m
 - Ponte existente: free-ai.server.ts / free-ai-router.ts, com Groq e Cloudflare para conteúdo privado. A geração de imagem do Creator ainda utiliza gateway: não reutilizar como geração gratuita.
 - Proposta sujeita ao plano: extensão do registro seo_pages, versões/operações privadas, projeção somente da versão pública e rota pública SSR; chat executará apenas operações validadas de páginas. Histórico, voz e autenticação permanecem no fluxo atual.
 - Hosting de conteúdo dinâmico exige disponibilizar a nova rota no site publicado uma vez; depois o conteúdo poderá mudar por dados sem reconstrução por página. Publicação e acesso anônimo ainda não testados.
+
+## Agente de páginas — primeira implementação, 15/11/2026
+- ninja-ai-chat.server.ts chama sales-pages.server.ts para comandos identificados por sales-page-agent.ts; chat geral, voz e histórico continuam existentes. Ponte gratuita escolhe composição; conteúdo fornecido permanece factual.
+- Migrações 0056/0057: seo_pages.sales_document/sales_version, sales_page_versions, sales_page_operations e sales_page_publications; consentimento sales_auto_publish em governança com Owner. Claim/save/release no banco: trava, idempotência, limite diário, permissão, versão e consentimento revalidados.
+- /previa-pagina/$id usa função autenticada; /p/$slug renderiza projeção pública por cliente publishable, /api/public/paginas/$slug confirma disponibilidade/versão sem sessão. SalesPageChatResult liga a prévia no chat e mascote; SEO abre a mesma prévia.
+- Publicação somente após verificação do endereço/versão sem cookie. Rota no site publicado e fluxo comercial não verificados; motor de copy completo, imagens gratuitas e integração ampliada permanecem planejados. Primeira criação/edição privada verificada no navegador.
