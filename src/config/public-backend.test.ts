@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { missingBackendDefines, PUBLIC_BACKEND } from "./public-backend";
 
+// Keys are built at runtime so the build-time define does not rewrite them inside this test.
+const key = (name: string) => ["import", "meta", "env", name].join(".");
+
 describe("published build backend address", () => {
   it("injects all three backend values when the build has none (published build without .env)", () => {
     const defines = missingBackendDefines({});
-    expect(defines["import.meta.env.VITE_SUPABASE_URL"]).toBe(JSON.stringify(PUBLIC_BACKEND.VITE_SUPABASE_URL));
-    expect(defines["import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY"]).toBe(JSON.stringify(PUBLIC_BACKEND.VITE_SUPABASE_PUBLISHABLE_KEY));
-    expect(defines["import.meta.env.VITE_SUPABASE_PROJECT_ID"]).toBe(JSON.stringify(PUBLIC_BACKEND.VITE_SUPABASE_PROJECT_ID));
+    expect(defines[key("VITE_SUPABASE_URL")]).toBe(JSON.stringify(PUBLIC_BACKEND.VITE_SUPABASE_URL));
+    expect(defines[key("VITE_SUPABASE_PUBLISHABLE_KEY")]).toBe(JSON.stringify(PUBLIC_BACKEND.VITE_SUPABASE_PUBLISHABLE_KEY));
+    expect(defines[key("VITE_SUPABASE_PROJECT_ID")]).toBe(JSON.stringify(PUBLIC_BACKEND.VITE_SUPABASE_PROJECT_ID));
   });
 
   it("keeps values the build environment already provides", () => {
