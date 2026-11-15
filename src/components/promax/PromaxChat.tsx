@@ -5,6 +5,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowUp, Loader2, Square } from "lucide-react";
 import { MessageResponse } from "@/components/ai-elements/message";
+import { SalesPageChatResult } from "@/components/sales/SalesPageChatResult";
 import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
@@ -106,7 +107,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
               {m.parts.map((part, i) =>
                 part.type === "text"
                   ? m.role === "assistant"
-                    ? <MessageResponse key={i} isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse>
+                    ? <div key={i}><MessageResponse isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse><SalesPageChatResult text={part.text} /></div>
                     : <p key={i} className="whitespace-pre-wrap">{part.text}</p>
                   : part.type === "file" && part.mediaType.startsWith("image/")
                     ? <img key={i} src={part.url} alt="Imagem enviada" className="mt-1 max-h-32 rounded-lg" />

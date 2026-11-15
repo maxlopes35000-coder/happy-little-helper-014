@@ -22,8 +22,8 @@ export function pageIntent(t: string, hasPage = false): PageIntent | null {
   if (/\b(despublic|retir)\w*.*pagina/.test(s)) return "unpublish";
   if (/\bpubli(qu|c)\w*.*pagina/.test(s)) return "publish";
   if (/\b(duplic|outra versao|nova versao)/.test(s) && (hasPage || s.includes("pagina"))) return "duplicate";
-  if (/\b(previa|mostr\w*.*(?:link|pagina)|ver.*pagina)/.test(s) && (hasPage || s.includes("pagina"))) return "preview";
   if (/\b(troq|troc|alter|edit|adicion|melhor|fac)\w*/.test(s) && (hasPage || /pagina|headline/.test(s))) return "edit";
+  if (/\b(previa|mostr\w*.*(?:link|pagina)|ver.*pagina)/.test(s) && (hasPage || s.includes("pagina"))) return "preview";
   if (/\b(cri|ger|mont)\w*.*pagina/.test(s)) return "create";
   return null;
 }

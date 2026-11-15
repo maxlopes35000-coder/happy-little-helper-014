@@ -20,6 +20,7 @@ import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import { emitPromax } from "../services/promax-mascot";
 import { AttachButton, AttachPreview, HandsFreeButton, DictateButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
 import avatar from "../assets/ninja-ai-avatar.png";
+import { SalesPageChatResult } from "@/components/sales/SalesPageChatResult";
 
 const TITLE = "Conversa com o Ninja AI — NINJA PROMAX";
 const DESCRIPTION = "Pergunte sobre o seu negócio. O Ninja AI responde com os números reais do seu projeto e mostra de onde vem cada um.";
@@ -155,7 +156,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
           <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
           <PromptInputFooter className="justify-between">
             <span className="ml-1 flex gap-1"><AttachButton onFiles={att.add} className="h-8 w-8" /><DictateButton disabled={busy} className="h-8 w-8" value={input} onChange={setInput} /><SpeakToggle on={voice.on} onToggle={voice.toggle} className="h-8 w-8" /><HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} className="h-8" /></span>
-            <span className="flex-1 pl-2 text-[10px] text-muted-foreground">Feito com IA. Confira antes de agir — ela só conversa, não altera nada.</span>
+            <span className="flex-1 pl-2 text-[10px] text-muted-foreground">Confira informações e condições antes de publicar.</span>
             <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim() && att.items.length === 0} />
           </PromptInputFooter>
         </PromptInput>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyPageCommand, makeSalesDocument, pageIntent, publicationGaps, safeSalesUrl } from "./sales-page-agent";
 const base = () => makeSalesDocument({ name: "Curso real", description: "Aulas práticas de preparo de receitas fornecidas pelo autor.", source: "MANUAL" });
 describe("agente de páginas", () => {
-  it("edits rather than creating a new page for an existing headline", () => { expect(pageIntent("Troque a headline", true)).toBe("edit"); expect(pageIntent("Crie uma página de vendas")).toBe("create"); });
+  it("edits rather than creating a new page for an existing headline", () => { expect(pageIntent("Troque a headline", true)).toBe("edit"); expect(pageIntent("Troque a headline para Prévia privada conferida pelo PROMAX", true)).toBe("edit"); expect(pageIntent("Crie uma página de vendas")).toBe("create"); });
   it("requires explicit rights, price, checkout, conditions and contact before publication", () => { expect(publicationGaps(base())).toEqual(["confirmação dos direitos de venda", "preço e moeda", "endereço HTTPS do checkout", "condições comerciais", "contato comercial público"]); });
   it("does not fabricate price, rights or social proof without input", () => { const d = base(); expect(d.priceCents).toBeNull(); expect(d.rightsConfirmed).toBe(false); expect(d.sections).toEqual([]); });
   it("accepts supplied commercial fields and price 47 BRL", () => { const d = applyPageCommand(base(), "preço: 47 BRL; checkout: https://loja.example/compra; condições: Entrega digital; contato: contato@loja.example; Confirmo os direitos de venda"); expect(d.priceCents).toBe(4700); expect(d.currency).toBe("BRL"); expect(publicationGaps(d)).toEqual([]); });
