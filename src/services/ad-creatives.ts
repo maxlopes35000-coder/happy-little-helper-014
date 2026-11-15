@@ -31,7 +31,7 @@ export const FORMATS = { "1:1": [1080, 1080], "4:5": [1080, 1350], "9:16": [1080
 export type Format = keyof typeof FORMATS;
 const short = (t: string, n = 7) => t.replace(/[.!?;:]+$/, "").split(/\s+/).slice(0, n).join(" ");
 /** Headline até 7 palavras, montada só com o texto do ângulo. */
-export function hookHeadline(h: HookId, a: Angle, ctx: { offer: string; mechanism?: string; date?: string; daysLeft?: number }): string {
+export function hookHeadline(h: HookId, a: Angle, ctx: { offer: string; mechanism?: string | undefined; date?: string | undefined; daysLeft?: number | undefined }): string {
   const t = short(a.text, 6);
   switch (h) {
     case "objecao": return short(`${/\?$/.test(a.text) ? t : `Medo de ${t.charAt(0).toLowerCase()}${t.slice(1)}`}?`);
