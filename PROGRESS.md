@@ -2261,3 +2261,10 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - 🟢 Gerar ideias (IA grátis privada, filtro de datas/promessas/repetidas, MOLDE de reserva): teste real gerou ideias de Natal via Groq; OK gravou e o funil mudou (Aprovadas 1).
 - 🟡 NÃO OK/👍/👎/desfazer/perfil: código e testes de regra; clique no navegador só do OK.
 - Planejado: cartão no Dashboard, aviso diário do mascote, "Checar demanda" (Google Ads) e sinal do Radar no card, fila A10, "Montar oferta" (A20), sugestão de datas pela IA, janela OBSERVADA (A22). A20–A25 planejadas.
+
+## A20 · Oferta (15/11/2026)
+- 🟢 "Montar oferta" na ideia → /oferta/$id com 8 blocos selados HIPÓTESE DA IA (teste real: Groq montou oferta de Natal); prova nasce vazia com roteiro; IA não escreve prova.
+- 🟢 Calculadora em centavos (pura, 5 testes): exemplo dá R$ 33,95 exato na tela; líquido/lucro/CPA de equilíbrio/ROAS/simulação conferidos à mão; avisos de bump >40%, front ≤ CPA, upsell > 3×.
+- 🟢 Versões: salvar calculadora criou v2; restaurar disponível. Minhas ofertas em /minhas-ofertas.
+- 🟡 Editar bloco (vira MANUAL), refazer só um bloco, linguagem do público colada (só frases literais), status que move o funil da A19: código e regras testados, sem clique no navegador.
+- Planejado: comparar versões, ficha em PDF, referência/"Modelar esta oferta", oferta do zero, chat/mascote, YouTube/Keyword Planner na linguagem, confirmação para oferta publicada (A22), teste de RLS entre projetos.

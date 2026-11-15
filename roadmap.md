@@ -179,4 +179,5 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] F4 Hoje no comando · F5 Visão Geral densa · F6 testes
 
 - [x] A19 Sazonalidade (núcleo) — restos planejados em PROGRESS.md
-- [ ] A20 Oferta · A21/A22 Páginas · A23 Entregável · A24 Criativos · A25 — aguardando
+- [x] A20 Oferta (núcleo)
+- [ ] A21/A22 Páginas · A23 Entregável · A24 Criativos · A25 — aguardando
