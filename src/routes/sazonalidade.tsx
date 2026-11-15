@@ -133,8 +133,8 @@ function DateRow({ d, today, onGen, onSave }: { d: SeasonalDate; today: string; 
 function ManualDate({ pid, onDone }: { pid: string; onDone: () => void }) {
   const [open, setOpen] = useState(false); const [f, setF] = useState({ name: "", date: "", category: "Outra", strength: "nicho", oneYear: false });
   const save = async () => {
-    if (f.name.trim().length < 2 || !f.date) return toast.error("Preencha nome e data.");
-    const [y, m, d] = f.date.split("-").map(Number);
+    if (f.name.trim().length < 2 || !f.date) { toast.error("Preencha nome e data."); return; }
+    const [y = 0, m = 1, d = 1] = f.date.split("-").map(Number);
     const { error } = await supabase.from("seasonal_dates").insert({ project_id: pid, workspace_id: "00000000-0000-0000-0000-000000000000", name: f.name.trim(), month: m, day: d, year: f.oneYear ? y : null, category: f.category, strength: f.strength, origin: "manual", health: f.category === "Saúde" });
     if (error) toast.error("Não foi possível salvar a data."); else { toast.success("Data adicionada (MANUAL)."); setOpen(false); onDone(); }
   };

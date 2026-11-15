@@ -47,7 +47,7 @@ const FORMATS = ["Kit imprimível", "Checklist", "Planilha", "Pack de modelos", 
 export function moldIdeas(dates: { key: string; name: string }[], qty: number, audience: AudienceType, existing: string[]): AiIdea[] {
   const out: AiIdea[] = [];
   for (let n = 0; out.length < qty && n < dates.length * FORMATS.length; n++) {
-    const d = dates[n % dates.length], f = FORMATS[Math.floor(n / dates.length) % FORMATS.length];
+    const d = dates[n % dates.length]!, f = FORMATS[Math.floor(n / dates.length) % FORMATS.length]!;
     const titulo = `${f} de ${d.name}${audience === "profissional" ? " para pequenos negócios" : ""}`;
     if ([...existing, ...out.map((o) => o.titulo)].some((t) => similar(t, titulo))) continue;
     out.push({ titulo, data_key: d.key, publico: audience === "profissional" ? "Pequenos negócios que vendem na data" : "Quem vai comemorar a data", tipo_publico: audience,
@@ -82,8 +82,8 @@ export function likeChance(i: Omit<IdeaForTaste, "id" | "status" | "quality">, p
   const act = profile.filter((p) => p.active); const labels = ideaLabels(i);
   const hits = act.filter((p) => labels.includes(p.label));
   if (!hits.length) return { score: 0.5, because: null };
-  const best = [...hits].sort((a, b) => b.score - a.score)[0];
-  return { score: hits.reduce((s, h) => s + h.score, 0) / hits.length, because: best.score > 0.6 ? best.label.split(":")[1] : null };
+  const best = [...hits].sort((a, b) => b.score - a.score)[0]!;
+  return { score: hits.reduce((s, h) => s + h.score, 0) / hits.length, because: best.score > 0.6 ? (best.label.split(":")[1] ?? null) : null };
 }
 export function tastePromptLines(profile: TasteEntry[]): string {
   const act = profile.filter((p) => p.active);
