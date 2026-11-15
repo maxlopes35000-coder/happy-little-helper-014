@@ -10,7 +10,7 @@ import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
 import { emitPromax } from "@/services/promax-mascot";
-import { AttachButton, AttachPreview, HandsFreeButton, DictateButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
+import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
 
 function errorText(error: Error): string {
   try {
@@ -32,7 +32,7 @@ export function PromaxChat() {
     queryKey: ["ninja-ai-chat", projectId, 0],
     enabled: !!projectId,
     staleTime: 30_000,
-    queryFn: () => load({ data: { projectId: projectId! } }),
+    queryFn: () => load({ data: { projectId: projectId ?? "" } }),
   });
 
   if (isLoading || (projectId && history.isLoading)) {
@@ -80,9 +80,10 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
   }, [messages, status]);
 
   const att = useAttachments();
+  const [voiceInput, setVoiceInput] = useState(false);
   const sendRef = useRef<(t: string) => void>(() => {});
   const hands = useHandsFree((t) => sendRef.current(t), status === "submitted" || status === "streaming");
-  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on);
+  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on && !hands.muted || voiceInput);
   sendRef.current = (t) => send(t);
   const send = (typed = input) => {
     if ((!typed.trim() && att.items.length === 0) || busy) return;
@@ -121,7 +122,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
       </div>
 
       <div className="mt-2"><AttachPreview items={att.items} onRemove={att.remove} /></div>
-      <form className="flex items-end gap-1.5" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <AudioSettingsLink /><form className="flex flex-wrap items-end gap-1.5" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <AttachButton onFiles={att.add} />
         <textarea
           value={input}
@@ -134,9 +135,9 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
           onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }}
           className="max-h-28 min-h-9 min-w-0 flex-1 resize-none rounded-lg border border-border bg-background/70 px-2.5 py-2 text-[12.5px] outline-none focus:border-ring"
         />
-        <DictateButton disabled={busy} value={input} onChange={setInput} />
-        <SpeakToggle on={voice.on} onToggle={voice.toggle} />
-        <HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} />
+        <MicButton disabled={busy || hands.on} onText={(t) => { setVoiceInput(true); void sendMessage({ text: t }); }} />
+        <SpeakToggle on={voice.on || voiceInput} onToggle={() => { voice.toggle(voiceInput); setVoiceInput(false); }} />
+        <HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} muted={hands.muted} onMute={hands.toggleMute} />
         {busy ? (
           <button type="button" onClick={() => stop()} aria-label="Parar resposta" className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border"><Square size={13} className="promax-accent-text" /></button>
         ) : (

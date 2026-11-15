@@ -1,2 +1,3 @@
 - AI text calls go only through the free bridge free-ai.server.ts (order/privacy rules pure in src/services/free-ai-router.ts); private content never reaches providers that may train on data, never the Lovable gateway — owner forbids paid AI.
 - Deliverable suggestions use suggestDeliverableKit after can_write_project, return validated private text without saving, and append provenance through producer-workflow.ts — keeps existing offer material and explicit review/save intact.
+- Audio permissions/capture ownership live in src/lib/audio-permissions.ts; chat and mascot share complete recordings, while SpeechSynthesis resolves on actual completion — keeps active calls alive and separates capture permission from playback.

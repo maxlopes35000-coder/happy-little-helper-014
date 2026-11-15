@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AudioLines, FileText, Loader2, Mic, Pause, Play, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
-import { getFreshAccessToken } from "@/lib/session-retry";
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { requestMicrophone, retainMicrophone, recordingMime, microphoneError, newAudioContext } from "@/lib/audio-permissions";
+import { transcribeAudio } from "@/lib/audio-transcription";
 import { isBargeIn, judgeHeard } from "@/services/voice-call";
 import { haptic, keepScreenOn } from "@/lib/device-feel";
 
@@ -66,80 +69,21 @@ export function AttachButton({ onFiles, className = "" }: { onFiles: (f: FileLis
   );
 }
 
-function pickMime() {
-  if (typeof MediaRecorder === "undefined") return "";
-  for (const t of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/aac"]) if (MediaRecorder.isTypeSupported?.(t)) return t;
-  return "";
-}
-function micHelp() {
-  if (typeof window !== "undefined" && window.self !== window.top) return "O editor bloqueia o microfone. Abra o app em uma aba própria (ou no site publicado).";
-  if (typeof window !== "undefined" && !window.isSecureContext) return "O microfone só funciona em endereço seguro (https).";
-  return "Libere o microfone para este site nas configurações do navegador e tente de novo.";
-}
-let micWatch = false;
-function watchMicPermission() {
-  if (micWatch || typeof navigator === "undefined" || !navigator.permissions?.query) return;
-  micWatch = true;
-  navigator.permissions.query({ name: "microphone" as PermissionName }).then((st) => {
-    st.onchange = () => { if (st.state === "granted") toast.success("Microfone liberado, Max. Toque no botão de novo para falar."); };
-  }).catch(() => { micWatch = false; });
-}
-async function openMic() {
-  watchMicPermission();
-  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("Seu navegador não permite gravar áudio. No iPhone, use o Safari atualizado.");
-  // Reaproveita o microfone já liberado: pedir de novo a cada toque faz o celular mostrar a liberação toda vez.
-  if (micStream && micStream.getAudioTracks().some((t) => t.readyState === "live")) { keepMic(); return micStream; }
-  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  keepMic(); return micStream;
-}
-let micStream: MediaStream | null = null;
-let micTimer: ReturnType<typeof setTimeout> | null = null;
-/** Desliga o microfone de verdade depois de 3 min sem uso (a luz de gravação apaga). */
-function keepMic() {
-  if (micTimer) clearTimeout(micTimer);
-  micTimer = setTimeout(() => { micStream?.getTracks().forEach((t) => t.stop()); micStream = null; }, 180000);
-}
-/** Grava a partir do microfone compartilhado sem desligá-lo ao terminar. */
-function releaseStream(stream: MediaStream) { if (stream !== micStream) stream.getTracks().forEach((t) => t.stop()); else keepMic(); }
-async function transcribe(chunks: Blob[], mime: string): Promise<string | null> {
-  const type = (mime || "audio/webm").split(";")[0] ?? "audio/webm";
-  const form = new FormData();
-  form.append("audio", new Blob(chunks, { type }), type.includes("mp4") || type.includes("aac") ? "voz.mp4" : type.includes("ogg") ? "voz.ogg" : "voz.webm");
-  const token = await getFreshAccessToken();
-  const res = await fetch("/api/ninja-ai/transcribe", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: form });
-  const out = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
-  if (!res.ok || !out.text?.trim()) { if (!res.ok) toast.error(out.error ?? "Não consegui entender o áudio."); return null; }
-  return out.text.trim();
+const pickMime = recordingMime;
+const micHelp = () => microphoneError(new DOMException("", "NotAllowedError"));
+const openMic = requestMicrophone;
+async function transcribe(chunks: Blob[], mime: string): Promise<string> {
+  return transcribeAudio(new Blob(chunks, { type: mime || "audio/webm" }));
 }
 
-/** Tap to record, tap again to stop; the speech becomes text (free Whisper on Groq). */
+/** The chat and mascot use the same complete-recording path, not browser dictation. */
 export function MicButton({ onText, disabled, className = "" }: { onText: (t: string) => void; disabled?: boolean; className?: string }) {
-  const [state, setState] = useState<"idle" | "rec" | "busy">("idle");
-  const rec = useRef<MediaRecorder | null>(null);
-  const start = async () => {
-    unlockSpeech();
-    try {
-      const stream = await openMic();
-      const mime = pickMime();
-      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
-      mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-      mr.onstop = async () => {
-        releaseStream(stream);
-        setState("busy");
-        try { const t = await transcribe(chunks, mr.mimeType || mime); if (t) onText(t); else toast.error("Não ouvi nada. Fale mais perto do microfone."); }
-        catch { toast.error("Não consegui enviar o áudio. Tente de novo."); }
-        setState("idle");
-      };
-      rec.current = mr; mr.start(250); setState("rec");
-    } catch (e) { toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
-  };
-  const label = state === "rec" ? "Parar e enviar áudio" : "Falar por áudio";
-  return (
-    <button type="button" aria-label={label} title={label} disabled={disabled || state === "busy"} onClick={() => (state === "rec" ? rec.current?.stop() : void start())}
-      className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${state === "rec" ? "animate-pulse border-destructive text-destructive" : "border-border text-muted-foreground hover:text-foreground"} disabled:opacity-40 ${className}`}>
-      {state === "busy" ? <Loader2 size={15} className="animate-spin" /> : state === "rec" ? <Square size={13} /> : <Mic size={15} />}
-    </button>
-  );
+  const mic = useHoldMic(onText);
+  const label = mic.state === "rec" ? "Parar e enviar áudio" : "Falar por áudio";
+  return <Button type="button" variant="outline" size="icon" aria-label={label} title={label} disabled={disabled || mic.state === "busy"} {...mic.props}
+    className={`h-9 w-9 shrink-0 ${mic.state === "rec" ? "animate-pulse border-destructive text-destructive" : "text-muted-foreground"} ${className}`}>
+    {mic.state === "busy" ? <Loader2 size={15} className="animate-spin" /> : mic.state === "rec" ? <Square size={13} /> : <Mic size={15} />}
+  </Button>;
 }
 
 // ---------- Voz do PROMAX: grátis, do próprio aparelho, masculina e o mais natural possível ----------
@@ -166,49 +110,64 @@ export function unlockSpeech() {
 function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   const now = speechSynthesis.getVoices();
   if (now.length) return Promise.resolve(now);
-  return new Promise((r) => { const done = () => r(speechSynthesis.getVoices()); speechSynthesis.addEventListener("voiceschanged", done, { once: true }); setTimeout(done, 1500); });
+  return new Promise((r) => { const done = () => { clearTimeout(timer); speechSynthesis.removeEventListener("voiceschanged", done); r(speechSynthesis.getVoices()); }; const timer = setTimeout(done, 1500); speechSynthesis.addEventListener("voiceschanged", done, { once: true }); });
 }
-export async function speak(text: string) {
-  if (typeof speechSynthesis === "undefined") return;
+let speechRun = 0;
+let cancelSpeech: (() => void) | null = null;
+let currentUtterance: SpeechSynthesisUtterance | null = null;
+/** Resolves on actual end/error/cancel, never just after queueing. */
+export async function speak(text: string, voiceURI?: string): Promise<void> {
+  stopSpeaking();
+  const run = speechRun;
+  if (typeof speechSynthesis === "undefined") throw new Error("Voz não suportada neste navegador.");
   const clean = text.replace(/```[\s\S]*?```/g, " ").replace(/\[F\d+\]/g, " ").replace(/[*#_`>|[\]()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
   if (!clean) return;
-  const picked = pickMaleVoice(await loadVoices());
-  // Frases curtas: o Chrome corta falas longas e assim soa menos robótico.
-  const parts = clean.match(/[^.!?;:]+[.!?;:]?/g)?.map((x) => x.trim()).filter(Boolean) ?? [clean];
-  // Chrome perde a fala dita logo depois de cancel(): só cancela se houver algo tocando e espera um pouco.
-  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); await new Promise((r) => setTimeout(r, 150)); }
+  const voices = await loadVoices(); if (run !== speechRun) return;
+  const picked = pickMaleVoice(voices);
+  const voice = voices.find((v) => v.voiceURI === voiceURI) ?? picked?.voice ?? voices[0];
+  if (!voice) throw new Error("Nenhuma voz disponível. No Android, confira Idioma > Saída de texto para fala e instale português.");
+  const parts = clean.match(/[^.!?;:]+[.!?;:]?/g)?.flatMap((p) => p.match(/.{1,180}(?:\s|$)|.{1,180}/g) ?? [p]) ?? [clean];
   setSpeaking(true);
-  const keep = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) { clearInterval(keep); setSpeaking(false); return; } if (speechSynthesis.paused) speechSynthesis.resume(); }, 1000);
-  if (!picked && !speechSynthesis.getVoices().length) toast.message("Seu aparelho não tem voz instalada para português. Instale em Configurações > Idioma > Texto para fala.");
-  parts.forEach((p, i) => {
-    const u = new SpeechSynthesisUtterance(p); u.lang = picked?.voice.lang ?? "pt-BR";
-    if (picked) u.voice = picked.voice;
-    u.rate = 0.98; u.pitch = picked?.male ? 0.9 : 0.7; // voz feminina do aparelho fica mais grave
-    if (i === parts.length - 1) { u.onend = () => setSpeaking(false); u.onerror = () => setSpeaking(false); }
-    speechSynthesis.speak(u);
-  });
-  // Chrome às vezes trava a fila depois do cancel(); "resume" destrava.
-  setTimeout(() => { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch { /* ignore */ } }, 250);
+  try {
+    for (const part of parts) {
+      if (run !== speechRun) break;
+      await new Promise<void>((resolve, reject) => {
+        const u = new SpeechSynthesisUtterance(part.trim()); currentUtterance = u;
+        u.lang = voice.lang; u.voice = voice; u.rate = 0.98; u.pitch = picked?.male ? 0.9 : 1;
+        const watchdog = setTimeout(() => { speechSynthesis.cancel(); finish(new Error("A reprodução não terminou. Verifique a saída de texto para fala do aparelho.")); }, 30000);
+        const resume = setInterval(() => { if (speechSynthesis.paused) speechSynthesis.resume(); }, 1000);
+        let ended = false;
+        const finish = (error?: Error) => { if (ended) return; ended = true; clearTimeout(watchdog); clearInterval(resume); cancelSpeech = null; currentUtterance = null; if (error) reject(error); else resolve(); };
+        cancelSpeech = () => finish();
+        u.onend = () => finish(); u.onerror = (e) => finish(e.error === "canceled" || e.error === "interrupted" ? undefined : new Error(`Reprodução de voz falhou: ${e.error}.`));
+        speechSynthesis.speak(u);
+      });
+    }
+  } finally { if (run === speechRun) setSpeaking(false); }
 }
-export function stopSpeaking() { if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); setSpeaking(false); }
+export function stopSpeaking() { speechRun += 1; cancelSpeech?.(); cancelSpeech = null; if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); currentUtterance = null; setSpeaking(false); }
+export function useSpeaking() {
+  const [value, setValue] = useState(false);
+  useEffect(() => { const update = () => setValue(speakingNow); speakListeners.add(update); update(); return () => { speakListeners.delete(update); }; }, []);
+  return value;
+}
 
 const SPEAK_KEY = "ninja.chat.voz";
 /** Reads finished assistant answers aloud with the device's own voice (free, nothing leaves the device). */
 export function useSpeakReplies(lastAssistant: { id: string; text: string } | null, done: boolean, force = false) {
   const [on, setOn] = useState(false);
   const spoken = useRef<string | null>(null);
-  useEffect(() => { setOn(localStorage.getItem(SPEAK_KEY) === "1"); }, []);
+  useEffect(() => { spoken.current = lastAssistant?.id ?? null; setOn(localStorage.getItem(SPEAK_KEY) === "1"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const active = on || force;
   useEffect(() => {
     if (!active || !done || !lastAssistant || spoken.current === lastAssistant.id) return;
-    if (spoken.current === null) { spoken.current = lastAssistant.id; return; } // don't read old history on open
+    
     spoken.current = lastAssistant.id;
-    void speak(lastAssistant.text);
+    void speak(lastAssistant.text).catch((e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao reproduzir voz."));
   }, [active, done, lastAssistant]);
-  useEffect(() => { if (lastAssistant && spoken.current === null) spoken.current = lastAssistant.id; }, [lastAssistant]);
-  const toggle = () => {
+  const toggle = (forceOff = false) => {
     unlockSpeech();
-    const next = !on; setOn(next); localStorage.setItem(SPEAK_KEY, next ? "1" : "0");
+    const next = forceOff ? false : !on; setOn(next); localStorage.setItem(SPEAK_KEY, next ? "1" : "0");
     if (!next) stopSpeaking();
   };
   return { on, toggle };
@@ -226,94 +185,98 @@ export function SpeakToggle({ on, onToggle, className = "" }: { on: boolean; onT
 /** Conversa livre: ouve, percebe quando você parou de falar, envia, espera a resposta ser lida e volta a ouvir. */
 export function useHandsFree(onText: (t: string) => void, busy: boolean) {
   const [on, setOn] = useState(false);
-  const [phase, setPhase] = useState<"off" | "ouvindo" | "pensando" | "falando">("off");
-  const onRef = useRef(false); const busyRef = useRef(busy); const textRef = useRef(onText);
-  busyRef.current = busy; textRef.current = onText;
-  const stream = useRef<MediaStream | null>(null); const ctx = useRef<AudioContext | null>(null);
-  const stop = () => {
-    onRef.current = false; setOn(false); setPhase("off"); setHeard(""); void keepScreenOn(false);
-    stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null;
-    void ctx.current?.close().catch(() => {}); ctx.current = null; stopSpeaking();
-  };
-  useEffect(() => () => stop(), []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const onVis = () => { if (document.hidden && onRef.current) { stop(); toast("Conversa pausada: o celular corta o microfone com a tela apagada ou o app em segundo plano. Toque em Conversa para voltar."); } else if (!document.hidden && onRef.current) void keepScreenOn(true); };
-    document.addEventListener("visibilitychange", onVis); return () => document.removeEventListener("visibilitychange", onVis);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [phase, setPhase] = useState<"off" | "ouvindo" | "pensando" | "falando" | "silenciado">("off");
+  const [muted, setMuted] = useState(false); const mutedRef = useRef(false);
   const [heard, setHeard] = useState("");
-  // Enquanto o PROMAX pensa/fala, vigia o microfone: se o Max falar por cima, ele para de falar e volta a ouvir.
-  const waitIdle = async () => {
-    const ac = ctx.current; const s = stream.current;
-    const an = ac && s ? ac.createAnalyser() : null; const src = an && ac && s ? ac.createMediaStreamSource(s) : null;
-    if (an && src) { an.fftSize = 1024; src.connect(an); }
-    const buf = new Uint8Array(1024); let loudMs = 0;
-    while (onRef.current && (busyRef.current || speakingNow)) {
-      setPhase(speakingNow ? "falando" : "pensando");
-      await new Promise((r) => setTimeout(r, 100));
-      if (an && speakingNow) {
-        an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
-        const rms = Math.sqrt(sum / buf.length); loudMs = rms > 14 ? loudMs + 100 : 0;
-        if (isBargeIn(loudMs, rms)) { stopSpeaking(); break; }
-      }
-    }
-    src?.disconnect();
+  const onRef = useRef(false); const starting = useRef(false); const epoch = useRef(0);
+  const busyRef = useRef(busy); const textRef = useRef(onText); busyRef.current = busy; textRef.current = onText;
+  const stream = useRef<MediaStream | null>(null); const ctx = useRef<AudioContext | null>(null);
+  const recorder = useRef<MediaRecorder | null>(null); const release = useRef<((end?: boolean) => void) | null>(null);
+  const transcriptionAbort = useRef<AbortController | null>(null);
+  const stop = () => {
+    const active = onRef.current;
+    epoch.current += 1; onRef.current = false; setOn(false); setPhase("off"); setHeard(""); mutedRef.current = false; setMuted(false);
+    transcriptionAbort.current?.abort(); transcriptionAbort.current = null;
+    if (recorder.current?.state === "recording") recorder.current.stop(); recorder.current = null;
+    release.current?.(true); release.current = null; stream.current = null;
+    void ctx.current?.close().catch(() => {}); ctx.current = null;
+    if (active) { stopSpeaking(); void keepScreenOn(false); }
   };
-  const listenOnce = (s: MediaStream, ac: AudioContext) => new Promise<Blob[] & { mime?: string | undefined }>((resolve) => {
-    const mime = pickMime();
-    const mr = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s);
-    const chunks: Blob[] & { mime?: string | undefined } = []; chunks.mime = mr.mimeType || mime;
+  useEffect(() => {
+    const pause = () => { if (onRef.current) { stop(); toast.message("Conversa pausada ao sair do app. Toque em Conversa para retomar."); } };
+    const visible = () => { if (document.hidden) pause(); };
+    window.addEventListener("blur", pause); document.addEventListener("visibilitychange", visible);
+    return () => { window.removeEventListener("blur", pause); document.removeEventListener("visibilitychange", visible); stop(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const waitIdle = async (run: number) => {
+    const ac = ctx.current; const s = stream.current; if (!ac || !s) return;
     const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(s); src.connect(an);
-    const buf = new Uint8Array(an.fftSize); let heard = false; let lastLoud = Date.now(); const began = Date.now();
+    const buf = new Uint8Array(1024); let loud = 0;
+    try {
+      while (onRef.current && run === epoch.current && (busyRef.current || speakingNow || mutedRef.current)) {
+        setPhase(mutedRef.current ? "silenciado" : speakingNow ? "falando" : "pensando");
+        await new Promise((r) => setTimeout(r, 100));
+        if (!mutedRef.current && speakingNow) { an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
+          const rms = Math.sqrt(sum / buf.length); loud = rms > 14 ? loud + 100 : 0;
+          if (isBargeIn(loud, rms)) stopSpeaking();
+        }
+      }
+    } finally { src.disconnect(); }
+  };
+  const listenOnce = (s: MediaStream, ac: AudioContext, run: number) => new Promise<{ chunks: Blob[]; mime: string }>((resolve, reject) => {
+    const mime = pickMime(); const mr = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s); recorder.current = mr;
+    const chunks: Blob[] = []; const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(s); src.connect(an);
+    const buf = new Uint8Array(1024); let heard = false; let loudFrames = 0; let lastLoud = Date.now(); const began = Date.now();
+    let tick: ReturnType<typeof setInterval>;
+    const clean = () => { clearInterval(tick); src.disconnect(); if (recorder.current === mr) recorder.current = null; };
     mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    mr.onstop = () => { src.disconnect(); resolve(heard ? chunks : Object.assign([], { mime: chunks.mime })); };
-    mr.start(250);
-    const tick = setInterval(() => {
-      if (!onRef.current) { clearInterval(tick); if (mr.state !== "inactive") mr.stop(); return; }
+    mr.onerror = () => { clean(); reject(new Error("A gravação foi interrompida pelo aparelho.")); };
+    mr.onstop = () => { clean(); resolve({ chunks: heard && !mutedRef.current ? chunks : [], mime: mr.mimeType || mime }); };
+    mr.start(); // one complete file, flushed on stop
+    tick = setInterval(() => {
+      if (!onRef.current || epoch.current !== run || mutedRef.current) { if (mr.state !== "inactive") mr.stop(); return; }
+      if (!s.getAudioTracks().some((t) => t.readyState === "live")) { clean(); reject(new Error("O aparelho encerrou o microfone. Inicie a conversa novamente.")); return; }
       an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
-      const rms = Math.sqrt(sum / buf.length);
-      if (rms > 6) { heard = true; lastLoud = Date.now(); }
-      const quiet = Date.now() - lastLoud;
-      if ((heard && quiet > 1300) || (!heard && Date.now() - began > 15000) || Date.now() - began > 60000) { clearInterval(tick); mr.stop(); }
+      if (Math.sqrt(sum / buf.length) > 6) { loudFrames += 1; heard = loudFrames >= 3; lastLoud = Date.now(); }
+      if ((heard && Date.now() - lastLoud > 1300) || (!heard && Date.now() - began > 15000) || Date.now() - began > 60000) { if (mr.state !== "inactive") mr.stop(); }
     }, 100);
   });
-  const loop = async () => {
-    while (onRef.current) {
-      await waitIdle(); if (!onRef.current || !stream.current || !ctx.current) break;
-      setPhase("ouvindo");
-      const chunks = await listenOnce(stream.current, ctx.current);
-      if (!onRef.current || !chunks.length) continue;
-      setPhase("pensando");
-      try {
-        const v = judgeHeard(await transcribe(chunks, chunks.mime ?? ""));
-        if (!onRef.current || v.kind === "ignore") continue;
-        if (v.kind === "stop") { toast.success("Conversa encerrada. Até já, Max."); stop(); break; }
+  const loop = async (run: number) => {
+    try {
+      while (onRef.current && epoch.current === run) {
+        await waitIdle(run); if (!onRef.current || run !== epoch.current || !stream.current || !ctx.current) break;
+        setPhase("ouvindo"); const audio = await listenOnce(stream.current, ctx.current, run);
+        if (!onRef.current || run !== epoch.current || !audio.chunks.length) continue;
+        setPhase("pensando"); transcriptionAbort.current = new AbortController();
+        const v = judgeHeard(await transcribeAudio(new Blob(audio.chunks, { type: audio.mime || "audio/webm" }), transcriptionAbort.current.signal));
+        transcriptionAbort.current = null;
+        if (!onRef.current || run !== epoch.current || v.kind === "ignore") continue;
+        if (v.kind === "stop") { stop(); break; }
         haptic("tap"); setHeard(v.text); textRef.current(v.text); await new Promise((r) => setTimeout(r, 600));
       }
-      catch { toast.error("Falha ao enviar o áudio. Continuo ouvindo."); }
-    }
+    } catch (e) { if (run === epoch.current) { stop(); toast.error(e instanceof Error ? e.message : "Falha na conversa. Inicie novamente."); } }
   };
   const start = async () => {
-    unlockSpeech();
+    if (starting.current) return; starting.current = true; const run = ++epoch.current; unlockSpeech();
+    const micPromise = openMic(); // getUserMedia directly in the user gesture
     try {
-      stream.current = await openMic();
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      ctx.current = new AC(); await ctx.current.resume();
-      onRef.current = true; setOn(true); void loop(); haptic("start"); void keepScreenOn(true);
-      toast.success("Chamada ligada. Pode falar, Max. Fale por cima para me interromper, ou diga \"encerrar conversa\".");
-    } catch (e) { stop(); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
+      ctx.current = newAudioContext(); await ctx.current.resume(); const s = await micPromise;
+      if (epoch.current !== run) { try { retainMicrophone()(true); } catch { /* another conversation owns it */ } return; }
+      release.current = retainMicrophone(); stream.current = s; onRef.current = true; setOn(true); void loop(run); haptic("start"); void keepScreenOn(true);
+    } catch (e) { await micPromise.catch(() => {}); stop(); toast.error(microphoneError(e)); } finally { starting.current = false; }
   };
-  return { on, phase, heard, toggle: () => (onRef.current ? stop() : void start()) };
+  const toggleMute = () => { mutedRef.current = !mutedRef.current; setMuted(mutedRef.current); stream.current?.getAudioTracks().forEach((t) => { t.enabled = !mutedRef.current; }); if (mutedRef.current) stopSpeaking(); };
+  return { on, phase, heard, muted, toggleMute, stop, toggle: () => onRef.current ? stop() : void start() };
 }
 
-export function HandsFreeButton({ on, phase, onToggle, heard = "", className = "" }: { on: boolean; phase: string; onToggle: () => void; heard?: string; className?: string }) {
-  const label = on ? `Chamada: ${phase}.${heard ? ` Última fala: "${heard}".` : ""} Toque para desligar` : "Chamada de voz com o PROMAX (sem digitar)";
-  return (
-    <button type="button" aria-label={label} title={label} aria-pressed={on} onClick={onToggle}
-      className={`flex h-9 shrink-0 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold ${on ? "border-destructive text-destructive" : "border-border text-muted-foreground hover:text-foreground"} ${className}`}>
-      <AudioLines size={14} className={on && phase === "ouvindo" ? "animate-pulse" : ""} />{on ? phase : "Conversa"}
-    </button>
-  );
+export function HandsFreeButton({ on, phase, onToggle, heard = "", muted = false, onMute, className = "" }: { on: boolean; phase: string; onToggle: () => void; heard?: string; muted?: boolean; onMute?: () => void; className?: string }) {
+  const label = on ? `Conversa: ${phase}. ${heard ? `Última fala: ${heard}.` : ""} Encerrar conversa` : "Iniciar conversa por voz com PROMAX";
+  return <span className="inline-flex shrink-0 gap-1">
+    <Button type="button" variant="outline" aria-label={label} title={label} aria-pressed={on} onClick={onToggle} className={`h-9 gap-1 px-2 text-[11px] ${on ? "text-foreground" : "text-muted-foreground"} ${className}`}><AudioLines size={14} className={on && phase === "ouvindo" ? "animate-pulse" : ""} />{on ? phase : "Conversa"}</Button>
+    {on && onMute && <Button type="button" variant="outline" size="icon" className="h-9 w-9" onClick={onMute} aria-label={muted ? "Retomar microfone" : "Silenciar microfone"} title={muted ? "Retomar microfone" : "Silenciar microfone"}>{muted ? <Mic size={14} /> : <VolumeX size={14} />}</Button>}
+  </span>;
 }
+export function AudioSettingsLink() { return <Link to="/teste-microfone" className="text-xs text-muted-foreground underline">Configurar meu áudio</Link>; }
 
 export function lastAssistantText(messages: { id: string; role: string; parts: { type: string; text?: string }[] }[]) {
   const m = [...messages].reverse().find((x) => x.role === "assistant");
@@ -343,7 +306,7 @@ export function DictateButton({ value, onChange, disabled, className = "" }: { v
     const r = new C(); r.lang = "pt-BR"; r.continuous = true; r.interimResults = true;
     r.onresult = (e) => {
       let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i]!; if (res.isFinal) finals.current += res[0].transcript + " "; else interim += res[0].transcript; }
+      for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i]; if (!res) continue; if (res.isFinal) finals.current += res[0].transcript + " "; else interim += res[0].transcript; }
       const spoken = (finals.current + interim).trim();
       changeRef.current(base.current ? `${base.current} ${spoken}` : spoken);
     };
@@ -379,49 +342,51 @@ export function DictateButton({ value, onChange, disabled, className = "" }: { v
  */
 export function useHoldMic(onText: (t: string) => void) {
   const [state, setState] = useState<"idle" | "rec" | "busy">("idle");
-  const rec = useRef<MediaRecorder | null>(null);
-  const starting = useRef<Promise<void> | null>(null);
+  const rec = useRef<MediaRecorder | null>(null); const starting = useRef(false); const mounted = useRef(true);
   const textRef = useRef(onText); textRef.current = onText;
+  const cleanup = useRef<(() => void) | null>(null); const abort = useRef<AbortController | null>(null); const cancelled = useRef(false);
+  const finish = () => { if (rec.current && rec.current.state !== "inactive") rec.current.stop(); };
+  useEffect(() => {
+    mounted.current = true;
+    const pause = () => { if ((document.hidden || !document.hasFocus()) && rec.current) { cancelled.current = true; abort.current?.abort(); finish(); cleanup.current?.(); } };
+    document.addEventListener("visibilitychange", pause); window.addEventListener("blur", pause);
+    return () => { mounted.current = false; cancelled.current = true; abort.current?.abort(); finish(); cleanup.current?.(); document.removeEventListener("visibilitychange", pause); window.removeEventListener("blur", pause); };
+  }, []);
   const begin = async () => {
-    unlockSpeech(); stopSpeaking();
+    starting.current = true; cancelled.current = false; unlockSpeech(); stopSpeaking();
+    const micPromise = openMic();
+    let ac: AudioContext | null = null;
     try {
-      const stream = await openMic();
-      const mime = pickMime();
+      ac = newAudioContext(); await ac.resume(); const stream = await micPromise;
+      if (!mounted.current || cancelled.current) { void ac.close(); try { retainMicrophone()(true); } catch { /* another conversation owns it */ } return; }
+      const release = retainMicrophone(); const mime = pickMime();
       const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
+      const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(stream); src.connect(an);
+      const buf = new Uint8Array(1024); let heard = false; let loudFrames = 0; let lastLoud = Date.now(); const began = Date.now();
+      let tick: ReturnType<typeof setInterval>; let cleaned = false;
+      cleanup.current = () => { if (cleaned) return; cleaned = true; clearInterval(tick); src.disconnect(); void ac?.close().catch(() => {}); release(cancelled.current); };
       mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      mr.onerror = () => { cancelled.current = true; cleanup.current?.(); if (mounted.current) { setState("idle"); toast.error("A gravação foi interrompida pelo aparelho."); } };
       mr.onstop = async () => {
-        releaseStream(stream); rec.current = null;
-        setState("busy");
-        try { const t = await transcribe(chunks, mr.mimeType || mime); if (t) textRef.current(t); else toast.error("Não ouvi nada. Fale mais perto do microfone."); }
-        catch { toast.error("Não consegui enviar o áudio. Tente de novo."); }
-        setState("idle");
+        cleanup.current?.(); rec.current = null;
+        if (!mounted.current) return;
+        if (cancelled.current) { setState("idle"); return; }
+        if (!heard) { setState("idle"); toast.message("Não detectei fala. Confira o microfone em Configurar meu áudio."); return; }
+        setState("busy"); abort.current = new AbortController();
+        try { const raw = await transcribeAudio(new Blob(chunks, { type: mr.mimeType || mime }), abort.current.signal); const verdict = judgeHeard(raw); if (mounted.current && !cancelled.current && verdict.kind === "send") textRef.current(verdict.text); }
+        catch (e) { if (!cancelled.current && mounted.current) toast.error(e instanceof Error ? e.message : "Não consegui transcrever o áudio."); }
+        if (mounted.current) setState("idle");
       };
-      rec.current = mr; mr.start(250); setState("rec"); haptic("start");
-      try {
-        const ac = new AudioContext(); const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
-        const buf = new Uint8Array(1024); let heard = false; let lastLoud = Date.now(); const began = Date.now();
-        const tick = setInterval(() => {
-          if (mr.state === "inactive") { clearInterval(tick); void ac.close().catch(() => {}); return; }
-          an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
-          if (Math.sqrt(sum / buf.length) > 6) { heard = true; lastLoud = Date.now(); }
-          if ((heard && Date.now() - lastLoud > 5000) || (!heard && Date.now() - began > 15000) || Date.now() - began > 300000) finish();
-        }, 100);
-      } catch { /* sem detecção de silêncio: toque de novo para enviar */ }
-    } catch (e) { setState("idle"); toast.error(e instanceof Error && e.message.startsWith("Seu navegador") ? e.message : micHelp()); }
+      rec.current = mr; mr.start(); setState("rec"); haptic("start");
+      tick = setInterval(() => {
+        if (mr.state === "inactive") { cleanup.current?.(); return; }
+        an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
+        if (Math.sqrt(sum / buf.length) > 6) { loudFrames += 1; heard = loudFrames >= 3; lastLoud = Date.now(); }
+        if ((heard && Date.now() - lastLoud > 5000) || (!heard && Date.now() - began > 15000) || Date.now() - began > 300000) finish();
+      }, 100);
+    } catch (e) { await micPromise.catch(() => {}); void ac?.close().catch(() => {}); cleanup.current?.(); if (mounted.current) { setState("idle"); toast.error(microphoneError(e)); } }
+    finally { starting.current = false; }
   };
-  const finish = () => { const mr = rec.current; if (mr && mr.state !== "inactive") { haptic("tap"); mr.stop(); } };
-  // Um clique só: toca e fala; envia sozinho quando você para de falar (ou toque de novo para enviar já).
-  const onPointerDown = (e: { preventDefault: () => void; stopPropagation: () => void; button?: number }) => {
-    e.stopPropagation(); if (e.button !== undefined && e.button > 0) return; e.preventDefault();
-    if (state === "busy" || starting.current) return;
-    if (rec.current) { finish(); return; }
-    starting.current = begin().finally(() => { starting.current = null; });
-  };
-  const onPointerUp = (e: { stopPropagation: () => void }) => { e.stopPropagation(); };
-  const props = {
-    onPointerDown, onPointerUp, onPointerCancel: onPointerUp,
-    onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
-    style: { touchAction: "none", WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } as Record<string, string>,
-  };
-  return { state, props };
+  const toggle = () => { if (state === "busy" || starting.current) return; if (rec.current) finish(); else void begin(); };
+  return { state, props: { onClick: (e: { stopPropagation: () => void }) => { e.stopPropagation(); toggle(); } } };
 }

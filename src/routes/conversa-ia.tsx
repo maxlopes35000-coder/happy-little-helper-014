@@ -18,7 +18,7 @@ import { getFreshAccessToken } from "../lib/session-retry";
 import { useCurrentProject } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import { emitPromax } from "../services/promax-mascot";
-import { AttachButton, AttachPreview, HandsFreeButton, DictateButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
+import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
 import avatar from "../assets/ninja-ai-avatar.png";
 import { SalesPageChatResult } from "@/components/sales/SalesPageChatResult";
 
@@ -95,9 +95,10 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
   }, [status]);
 
   const att = useAttachments();
+  const [voiceInput, setVoiceInput] = useState(false);
   const sendRef = useRef<(t: string) => void>(() => {});
   const hands = useHandsFree((t) => sendRef.current(t), status === "submitted" || status === "streaming");
-  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on);
+  const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on && !hands.muted || voiceInput);
   sendRef.current = (t) => send(t);
   const send = (text: string) => {
     if ((!text.trim() && att.items.length === 0) || busy) return;
@@ -152,10 +153,10 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
 
       <div className="sticky bottom-0 mx-auto w-full max-w-3xl bg-background/90 pb-3 pt-2 backdrop-blur">
         <AttachPreview items={att.items} onRemove={att.remove} />
-        <PromptInput onSubmit={onSubmit}>
+        <AudioSettingsLink /><PromptInput onSubmit={onSubmit}>
           <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} />
           <PromptInputFooter className="justify-between">
-            <span className="ml-1 flex gap-1"><AttachButton onFiles={att.add} className="h-8 w-8" /><DictateButton disabled={busy} className="h-8 w-8" value={input} onChange={setInput} /><SpeakToggle on={voice.on} onToggle={voice.toggle} className="h-8 w-8" /><HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} className="h-8" /></span>
+            <span className="ml-1 flex flex-wrap gap-1"><AttachButton onFiles={att.add} className="h-8 w-8" /><MicButton disabled={busy || hands.on} className="h-8 w-8" onText={(t) => { setVoiceInput(true); void sendMessage({ text: t }); }} /><SpeakToggle on={voice.on || voiceInput} onToggle={() => { voice.toggle(voiceInput); setVoiceInput(false); }} className="h-8 w-8" /><HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} muted={hands.muted} onMute={hands.toggleMute} className="h-8" /></span>
             <span className="flex-1 pl-2 text-[10px] text-muted-foreground">Confira informações e condições antes de publicar.</span>
             <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim() && att.items.length === 0} />
           </PromptInputFooter>
@@ -178,11 +179,11 @@ function ConversationPage() {
     enabled: !!projectId,
     staleTime: Infinity,
     refetchOnWindowFocus: false,
-    queryFn: () => load({ data: { projectId: projectId! } }),
+    queryFn: () => load({ data: { projectId: projectId ?? "" } }),
   });
 
   const wipe = useMutation({
-    mutationFn: () => clear({ data: { projectId: projectId! } }),
+    mutationFn: () => clear({ data: { projectId: projectId ?? "" } }),
     onSuccess: () => {
       qc.removeQueries({ queryKey: ["ninja-ai-chat", projectId] });
       setVersion((v) => v + 1);

@@ -1,5 +1,12 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 15/11/2026 — áudio Android/PWA (prompt-201)
+- [x] Conferência transversal documentada: chats/mascote/diagnóstico, editor de arquivos, APIs, PWA e busca em cron/SQL; corrigidos conflitos de captura, cancelamento e silêncio. 20 testes passaram; controle hands-free reexecutado.
+- [x] Auditoria e correções: bloqueio HTTP confirmado (microphone=()), captura compartilhada, fala e limpeza. 19 testes passaram.
+- [x] Central autenticada: gravação WebM 65.018 bytes, transcrição HTTP 200, mensagem de voz e resposta IA HTTP 200; controles iniciar/silenciar/retomar/encerrar conferidos. Sem voz instalada no Chromium: saída audível não comprovada.
+- [ ] Verificar Chrome Android/Motorola, instalação standalone e reinício — depende do aparelho físico do Max.
+
+
 ## Pedido 15/11/2026 — avançar (prompt-200)
 - [x] Gerar sugestão textual de entregável pela ponte privada gratuita, com fonte/selo, revisão antes de adicionar e sem substituir peças existentes.
 - [x] 13 testes e fluxo autenticado: Groq gerou sugestão, adicionada somente ao rascunho local; peças anteriores e oferta preservadas entre etapas. Desktop/celular inspecionados, sem overflow ou erros JS. Build OK.
