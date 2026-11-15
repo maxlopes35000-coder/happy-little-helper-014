@@ -60,9 +60,9 @@ export async function executeSalesPage(input: { sb: SB; userId: string; projectI
       const { data: products, error } = await sb.from("products").select("id,name,description,price_cents,currency").eq("project_id", projectId).limit(200);
       if (error) return finish("Max, não consegui ler seus produtos.", true);
       const matches = (products ?? []).filter(p => normalizeCommand(text).includes(normalizeCommand(p.name)));
-      const selected = matches.length === 1 ? matches[0] : matches.length === 0 && products?.length === 1 ? products[0] : null;
       const name = text.match(/(?:^|\n|;)\s*produto\s*:\s*([^\n;]+)/i)?.[1]?.trim();
       const description = text.match(/(?:^|\n|;)\s*descri(?:ção|cao)\s*:\s*([^\n;]+)/i)?.[1]?.trim();
+      const selected = name && description ? null : matches.length === 1 ? matches[0] : matches.length === 0 && products?.length === 1 ? products[0] : null;
       if (!selected && (!name || !description)) return finish(`Max, ${products?.length ? "qual produto devo usar? " + products.map(p => p.name).join(", ") : "envie o nome e a descrição real do produto"}. Você também pode informar ‘produto: …; descrição: …’.`);
       productId = selected?.id ?? null;
       document = makeSalesDocument({ name: selected?.name ?? name ?? "", description: selected?.description || description || "", priceCents: selected?.price_cents ?? null, currency: selected?.currency ?? null, source: selected ? "PRODUCT" : "MANUAL" });
