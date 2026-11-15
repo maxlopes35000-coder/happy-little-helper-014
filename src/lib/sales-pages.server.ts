@@ -93,6 +93,9 @@ export async function executeSalesPage(input: { sb: SB; userId: string; projectI
       await admin.from("seo_pages").update({ publication_status: "draft" }).eq("id", pageId ?? "");
       return finish("Max, a versão pública foi retirada; rascunho e versões foram preservados.");
     }
+    const { gatekeeper } = await import("@/services/offer-to-page");
+    const gate = gatekeeper(document).block;
+    if (gate.length) return finish("Max, o porteiro bloqueou a publicação: " + gate.join(" ") + " Corrija e peça de novo.");
     const gaps = publicationGaps(document);
     if (gaps.length) return finish("Max, publicação bloqueada. Faltam: " + gaps.join(", ") + ". Envie os dados reais em uma alteração da página.");
     // Reload permissions and permanent consent before touching the public projection.
