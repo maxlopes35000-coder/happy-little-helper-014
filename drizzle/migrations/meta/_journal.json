@@ -393,6 +393,13 @@
       "when": 1794331414615,
       "tag": "0055_a11_caixa_ninja",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1794721646162,
+      "tag": "0056_promax_sales_pages",
+      "breakpoints": true
     }
   ]
 }
