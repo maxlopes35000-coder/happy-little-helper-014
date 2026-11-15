@@ -10,3 +10,14 @@ describe("agente de páginas", () => {
   it("keeps explicit permanent publication consent separate and revocable", () => { expect(pageIntent("Autorizo publicação automática")).toBe("auto_on"); expect(pageIntent("Revogar publicação automática")).toBe("auto_off"); expect(pageIntent("Publique a página")).toBe("publish"); });
   it("retains a page when editing only its headline", () => { const d = base(); const edited = applyPageCommand(d, "headline: Receitas práticas para sua cozinha"); expect(edited.headline).toBe("Receitas práticas para sua cozinha"); expect(edited.name).toBe(d.name); expect(d.headline).toBe("Curso real"); });
 });
+import { parseQuizLine as pq, applyPageCommand as apc, makeSalesDocument as msd } from "./sales-page-agent";
+describe("A22 quiz", () => {
+  it("lê pergunta com 2 a 4 opções", () => { expect(pq("Você já vende? | Sim | Não")).toEqual({ question: "Você já vende?", options: ["Sim", "Não"] }); });
+  it("recusa pergunta com uma opção ou mais de quatro", () => { expect(pq("Pergunta? | Sim")).toBeNull(); expect(pq("P? | a | b | c | d | e")).toBeNull(); });
+  it("comando adiciona e remove quiz, no máximo 5", () => {
+    const d = msd({ name: "Curso", description: "Descrição longa o bastante do produto.", source: "MANUAL" });
+    const q = apc(d, Array.from({ length: 7 }, (_, i) => `quiz: Pergunta ${i}? | A | B`).join("\n"));
+    expect(q.quiz).toHaveLength(5);
+    expect(apc(q, "remover quiz").quiz).toBeUndefined();
+  });
+});
