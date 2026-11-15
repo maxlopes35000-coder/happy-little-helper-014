@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-15 — Produtora: sugestão privada de entregável
+- suggestDeliverableKit reaproveita a ponte grátis e confere can_write_project no servidor; devolve sugestão validada sem escrever no banco. Aceitar adiciona uma peça textual com fonte/selo à mesma oferta, sem apagar o kit. Salvar segue ação separada existente.
+- 13 testes e geração Groq autenticada verificados; alternância de etapas preservou rascunho. Nenhum salvamento ou publicação de teste. Conteúdo continua hipótese: recursos presumidos pela IA precisam de revisão, e não são prova de completude.
+- Guias raiz estão no limite; mantidos AGENTS.md/CLAUDE.md idênticos, sem condensar regras do dono. Detalhe técnico registrado no guia de src/lib.
+
 ## 2026-11-15 — PROMAX páginas, primeira entrega
 - Executor restrito em sales-pages.server.ts integrado ao chat existente antes da resposta comum; conteúdo JSON validado, textos escapados por React, IA privada pela ponte única apenas para composição nesta entrega. Não alegar geração estratégica completa.
 - seo_pages mantém exportação histórica, documento/versionamento de vendas protegidos por trigger; versões/operações privadas, publicação por função server-only que revalida permissão e consentimento. Projeção pública sem tenant/rascunhos; edição mantém versão pública anterior. Owner controla consentimento permanente; remoção de página remove projeção.
