@@ -348,7 +348,7 @@ export function useHoldMic(onText: (t: string) => void) {
   const finish = () => { if (rec.current && rec.current.state !== "inactive") rec.current.stop(); };
   useEffect(() => {
     mounted.current = true;
-    const pause = () => { if (document.hidden || !document.hasFocus()) { cancelled.current = true; abort.current?.abort(); finish(); cleanup.current?.(); } };
+    const pause = () => { if ((document.hidden || !document.hasFocus()) && rec.current) { cancelled.current = true; abort.current?.abort(); finish(); cleanup.current?.(); } };
     document.addEventListener("visibilitychange", pause); window.addEventListener("blur", pause);
     return () => { mounted.current = false; cancelled.current = true; abort.current?.abort(); finish(); cleanup.current?.(); document.removeEventListener("visibilitychange", pause); window.removeEventListener("blur", pause); };
   }, []);

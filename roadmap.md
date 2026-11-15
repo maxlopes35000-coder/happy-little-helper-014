@@ -1,7 +1,7 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido 15/11/2026 — áudio Android/PWA (prompt-201)
-- [ ] Conferência transversal: conflitos de captura, cancelamento e silêncio nos chats/mascote/diagnóstico; editor de arquivos separado.
+- [x] Conferência transversal documentada: chats/mascote/diagnóstico, editor de arquivos, APIs, PWA e busca em cron/SQL; corrigidos conflitos de captura, cancelamento e silêncio. 20 testes passaram; controle hands-free reexecutado.
 - [x] Auditoria e correções: bloqueio HTTP confirmado (microphone=()), captura compartilhada, fala e limpeza. 19 testes passaram.
 - [x] Central autenticada: gravação WebM 65.018 bytes, transcrição HTTP 200, mensagem de voz e resposta IA HTTP 200; controles iniciar/silenciar/retomar/encerrar conferidos. Sem voz instalada no Chromium: saída audível não comprovada.
 - [ ] Verificar Chrome Android/Motorola, instalação standalone e reinício — depende do aparelho físico do Max.

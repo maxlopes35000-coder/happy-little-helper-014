@@ -41,6 +41,13 @@ function MicTestPage() {
     window.addEventListener("focus", refresh); window.addEventListener("online", refresh); window.addEventListener("offline", refresh);
     return () => { mounted.current = false; cleanup.current?.(); abort.current?.abort(); stopSpeaking(); if (urlRef.current) URL.revokeObjectURL(urlRef.current); window.speechSynthesis?.removeEventListener("voiceschanged", load); window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); window.removeEventListener("offline", refresh); };
   }, []);
+  useEffect(() => {
+    if (!running) return;
+    const pause = () => { cleanup.current?.(); abort.current?.abort(); setStage("Teste pausado ao sair do app. Inicie novamente."); setRunning(false); };
+    const visible = () => { if (document.hidden) pause(); };
+    window.addEventListener("blur", pause); document.addEventListener("visibilitychange", visible);
+    return () => { window.removeEventListener("blur", pause); document.removeEventListener("visibilitychange", visible); };
+  }, [running]);
   async function testVoice(text = "Olá, Max. Este é o teste de voz do PROMAX.") {
     unlockSpeech(); setHeardVoice(null); setPlayback("playing"); setVoiceError("");
     try { await speak(text, voiceURI); if (mounted.current) setPlayback("finished"); }

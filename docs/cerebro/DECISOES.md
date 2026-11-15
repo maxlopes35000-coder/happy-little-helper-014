@@ -1,6 +1,7 @@
 # Decisões (datadas, mais nova no topo)
 
 ## 2026-11-15 — Áudio Android/PWA
+- Conferência transversal: apenas um owner de captura ativo por vez; hooks inativos não cancelam a fala de outra tela, e encerrar hands-free aborta transcrição pendente. Editor de arquivos tem contrato distinto e permanece sem alteração de provedores/custos ou dados históricos. Inventário de código e limites em docs/AUDIO_ANDROID_AUDITORIA.md.
 - Permissão real de captura somente na própria origem: microphone=(self); câmera/localização não liberadas. PWA não declara permissões Android nativas. Estado de API e reprodução não equivale a som audível.
 - Chat/mascote usam gravação completa e transcrição existente Groq/Cloudflare; serviço compartilhado deduplica pedido, protege stream ativo do timer e libera no encerramento. Reprodução resolve no fim, com fila/cancelamento e erros visíveis; primeiro retorno sem histórico não é descartado.
 - Sem offline pedido: conservar instalação e substituir worker antigo por limpeza do cache ninja-promax-shell-v1; nunca limpar caches alheios nem mudar start_url. Nenhum worker novo registrado. Regra arquitetural existente nos dois guias raiz atualizada; nota de áudio em src/lib/AGENTS.md por limite dos guias do dono.
