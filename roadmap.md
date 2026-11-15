@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 15/11/2026 — avançar (prompt-200)
+- [x] Gerar sugestão textual de entregável pela ponte privada gratuita, com fonte/selo, revisão antes de adicionar e sem substituir peças existentes.
+- [x] 13 testes e fluxo autenticado: Groq gerou sugestão, adicionada somente ao rascunho local; peças anteriores e oferta preservadas entre etapas. Desktop/celular inspecionados, sem overflow ou erros JS. Build OK.
+- Limites: sugestão não é produto validado; IA ainda pode pressupor recursos ausentes (ex.: vídeo de apoio). Max precisa revisar o conteúdo. Não salvo nem publicado nesta rodada; PDF, imagens e conclusão integral permanecem planejados.
+
 ## Pedido 15/11/2026 — Ninja Produtora integrada (prompt-199)
 - [x] Melhorar a apresentação das cinco etapas, com ações coloridas e ícones.
 - [x] Gerar/retomar oferta da ideia escolhida e manter oferta, entregável, criativos e página dentro da mesma sessão; rascunhos permanecem montados.
