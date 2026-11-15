@@ -1872,6 +1872,61 @@ export type Database = {
           },
         ]
       }
+      deliverable_kits: {
+        Row: {
+          created_at: string
+          document: Json
+          id: string
+          plan_id: string
+          project_id: string
+          updated_at: string
+          version: number
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          document: Json
+          id?: string
+          plan_id: string
+          project_id: string
+          updated_at?: string
+          version?: number
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          document?: Json
+          id?: string
+          plan_id?: string
+          project_id?: string
+          updated_at?: string
+          version?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverable_kits_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: true
+            referencedRelation: "offer_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliverable_kits_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliverable_kits_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       distribution_posts: {
         Row: {
           body: string

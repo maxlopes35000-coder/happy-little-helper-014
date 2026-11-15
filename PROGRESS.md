@@ -2278,3 +2278,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 ## A22 etapa 1 — Quiz (15/11/2026)
 - Quiz opcional na página de vendas por comando no chat ("quiz: Pergunta? | A | B", "remover quiz"); sem pontuação nem promessa. 10 testes passaram. Tela não aberta no navegador. Planejado: etapa 2 rastreio de visitas/cliques.
 - A22 etapa 2 — rastreio: visitas, quizzes concluídos e cliques no botão de compra das páginas publicadas, vistos na prévia (30 dias, OBSERVADO). 12 testes passaram; página inexistente é recusada pelo banco. Contagem real em página publicada não testada (nenhuma página publicada).
+
+## A23 etapa 1 — Entregáveis (15/11/2026)
+- Tela /entregavel/$id (botão na oferta): peças e páginas; caça-palavras, labirinto e contas montados e conferidos por código, com gabarito; páginas fixas (capa, sumário, comece por aqui, gabarito, licença-modelo, agradecimento); imprimir/salvar PDF pelo navegador.
+- Contrato real do kit + Leitura Humana (promessa × kit, marcas/personagens, atividades com falha); a página de vendas da oferta fica bloqueada se prometer mais que o kit ou sem kit.
+- Testado: 9 testes; navegador autenticado montou kit (3 atividades, 0 falhas) e salvou versão 1 na oferta de Natal (kit de teste, pode apagar as peças).
+- Planejado: plano do kit pela IA grátis, cruzadinha/bingo/memória e demais geradores, tema/cores, economia de tinta, sincronizar bumps, imagens, exportação com fonte embutida.

@@ -86,6 +86,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as DiagnosticoConexoesRouteImport } from './routes/diagnostico_.conexoes'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
+import { Route as EntregavelIdRouteImport } from './routes/entregavel.$id'
 import { Route as OfertaIdRouteImport } from './routes/oferta.$id'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as PreviaPaginaIdRouteImport } from './routes/previa-pagina.$id'
@@ -519,6 +520,11 @@ const EmBreveModuleIdRoute = EmBreveModuleIdRouteImport.update({
   path: '/em-breve/$moduleId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntregavelIdRoute = EntregavelIdRouteImport.update({
+  id: '/entregavel/$id',
+  path: '/entregavel/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OfertaIdRoute = OfertaIdRouteImport.update({
   id: '/oferta/$id',
   path: '/oferta/$id',
@@ -850,6 +856,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/entregavel/$id': typeof EntregavelIdRoute
   '/oferta/$id': typeof OfertaIdRoute
   '/p/$slug': typeof PSlugRoute
   '/previa-pagina/$id': typeof PreviaPaginaIdRoute
@@ -975,6 +982,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/entregavel/$id': typeof EntregavelIdRoute
   '/oferta/$id': typeof OfertaIdRoute
   '/p/$slug': typeof PSlugRoute
   '/previa-pagina/$id': typeof PreviaPaginaIdRoute
@@ -1102,6 +1110,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico_/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/entregavel/$id': typeof EntregavelIdRoute
   '/oferta/$id': typeof OfertaIdRoute
   '/p/$slug': typeof PSlugRoute
   '/previa-pagina/$id': typeof PreviaPaginaIdRoute
@@ -1229,6 +1238,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
+    | '/entregavel/$id'
     | '/oferta/$id'
     | '/p/$slug'
     | '/previa-pagina/$id'
@@ -1354,6 +1364,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
+    | '/entregavel/$id'
     | '/oferta/$id'
     | '/p/$slug'
     | '/previa-pagina/$id'
@@ -1480,6 +1491,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/diagnostico_/conexoes'
     | '/em-breve/$moduleId'
+    | '/entregavel/$id'
     | '/oferta/$id'
     | '/p/$slug'
     | '/previa-pagina/$id'
@@ -1604,6 +1616,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DiagnosticoConexoesRoute: typeof DiagnosticoConexoesRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
+  EntregavelIdRoute: typeof EntregavelIdRoute
   OfertaIdRoute: typeof OfertaIdRoute
   PSlugRoute: typeof PSlugRoute
   PreviaPaginaIdRoute: typeof PreviaPaginaIdRoute
@@ -2194,6 +2207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmBreveModuleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entregavel/$id': {
+      id: '/entregavel/$id'
+      path: '/entregavel/$id'
+      fullPath: '/entregavel/$id'
+      preLoaderRoute: typeof EntregavelIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oferta/$id': {
       id: '/oferta/$id'
       path: '/oferta/$id'
@@ -2617,6 +2637,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DiagnosticoConexoesRoute: DiagnosticoConexoesRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
+  EntregavelIdRoute: EntregavelIdRoute,
   OfertaIdRoute: OfertaIdRoute,
   PSlugRoute: PSlugRoute,
   PreviaPaginaIdRoute: PreviaPaginaIdRoute,

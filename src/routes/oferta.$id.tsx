@@ -51,7 +51,7 @@ function OfferPage() {
   if (!plan) return <AppShell><p className="text-sm text-slate-400">Oferta não encontrada ou sem permissão. <Link to="/minhas-ofertas" className="underline">Ver ofertas</Link></p></AppShell>;
   return (
     <AppShell>
-      <Link to="/minhas-ofertas" className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Minhas ofertas</Link>
+      <div className="flex flex-wrap items-center justify-between gap-2"><Link to="/minhas-ofertas" className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Minhas ofertas</Link><Link to="/entregavel/$id" params={{ id }} className="inline-flex h-11 items-center rounded-lg border border-white/15 px-3 text-sm text-white">Entregável (A23)</Link></div>
       <div className="mt-2 flex flex-wrap items-center gap-3"><NameEdit name={plan.name} onSave={(name) => save({ name }, "Nome")} />
         <select aria-label="Status" className="h-11 rounded-lg border border-white/10 bg-black px-2 text-sm" value={plan.status} onChange={(e) => void setStatus(e.target.value)}>{STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <span className="text-xs text-slate-500">v{plan.version}{plan.provider ? ` · montada por ${plan.provider}` : ""}</span></div>

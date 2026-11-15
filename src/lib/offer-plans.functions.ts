@@ -104,5 +104,12 @@ export const createPageFromOffer = createServerFn({ method: "POST" })
     await admin.from("sales_page_operations").update({ status: error ? "failed" : "done", page_id: pageId ?? null, result: { text: error ? "falhou" : "página da oferta salva" } }).eq("id", claim.id);
     if (error || !pageId) { console.error("[offer-page]", error?.message); return { status: "error", message: "Não foi possível salvar a página." }; }
     await sb.from("offer_plans").update({ blocks: { ...(plan.blocks as object), pagina: { id: pageId } } as any }).eq("id", plan.id);
-    return { status: "ok", pageId, missing, block: gatekeeper(document).block };
+    const block = gatekeeper(document).block;
+    const { data: kitRow } = await sb.from("deliverable_kits").select("document").eq("plan_id", plan.id).maybeSingle();
+    const { KitDocument, buyerReview } = await import("@/services/deliverable-kit");
+    const kit = kitRow ? KitDocument.safeParse(kitRow.document) : null;
+    const pageText = [document.headline, document.description, document.conditions, ...document.sections.map(x => `${x.title} ${x.body}`)].join(" ");
+    if (!kit?.success) block.push("Leitura humana: o entregável (A23) ainda não foi montado — a página não pode prometer o que não existe.");
+    else for (const i of buyerReview(kit.data, pageText).items) if (i.level === "bloqueia") block.push(`Leitura humana: ${i.text}`);
+    return { status: "ok", pageId, missing, block };
   });
