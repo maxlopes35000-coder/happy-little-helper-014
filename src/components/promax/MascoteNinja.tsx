@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import './promax.css';
+import { Link } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import { COMPORTAMENTOS, dicasDa, tela } from './dados';
 import { criarMotor, escolherEntrada, sementeDaAba, type Escolha } from './motor';
-import { speak, unlockSpeech, useHandsFree, useHoldMic } from './ChatTools';
+import { speak, stopSpeaking, unlockSpeech, useSpeaking, useHandsFree, useHoldMic } from './ChatTools';
 
 type Props = {
   rota: string;                                   // ex.: location.pathname
@@ -131,22 +134,16 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     try { const r = onPerguntar ? await onPerguntar(t, { rota }) : 'A Ninja AI ainda não está conectada aqui. Conecte em Ninja AI > Sala de controle.';
       setMsgs(m => [...m, { de: 'pm', t: r }]); if (porVoz || cfg.current.voz || chamada.on) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
     setEv(null); };
-  const dizer = (t: string) => { if (falar) { falar(t); return; } if (true) { setEv('falar'); void speak(t).finally(() => setEv(e => (e === 'falar' ? null : e))); return; } if (!('speechSynthesis' in window)) return;
-    const u2 = new SpeechSynthesisUtterance(t.slice(0, 600)); u2.lang = 'pt-BR'; u2.pitch = 1.18; u2.rate = .95;
-    const v = speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)); u2.voice = v.find(x => /(Francisca|Luciana|Maria|Fernanda|Camila|Vit[oó]ria|Google portugu[eê]s)/i.test(x.name)) || v[0] || null;
-    u2.onstart = () => setEv('falar'); u2.onend = () => setEv(null); speechSynthesis.cancel(); speechSynthesis.speak(u2); };
-  const ouvir = () => { const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { setMsgs(m => [...m, { de: 'pm', t: 'Este navegador não permite falar comigo por voz. Use o Chrome ou digite.' }]); return; }
-    if (ouvindo) { rec.current?.stop(); return; } const r = new SR(); rec.current = r; r.lang = 'pt-BR'; r.interimResults = true; let final = '';
-    r.onresult = (e: any) => { final = Array.from(e.results).map((x: any) => x[0].transcript).join(' '); setTexto(final); };
-    r.onend = () => { setOuvindo(false); setEv(null); if (final) enviar(final); }; r.onerror = () => { setOuvindo(false); setEv(null); };
-    setOuvindo(true); setEv('ouvir'); r.start(); };
-
+  const dizer = (t: string) => {
+    if (falar) { falar(t); return; }
+    void speak(t).catch((e: unknown) => toast.error(e instanceof Error ? e.message : 'Falha na voz.'));
+  };
   const mic = useHoldMic(t => { unlockSpeech(); void enviar(t, true); });
   const chamada = useHandsFree(t => void enviar(t, true), ev === 'pensar');
   useEffect(() => { if (ouvindo) setEv('ouvir'); }, [ouvindo]);
   useEffect(() => { if (mic.state === 'rec') setEv('ouvir'); else setEv(e => (e === 'ouvir' ? null : e)); }, [mic.state]);
-  const estado = forcar ? forcar : arrastando ? 'carregado' : ev || (s?.id ?? 'idle');
+  const speaking = useSpeaking();
+  const estado = forcar ? forcar : arrastando ? 'carregado' : speaking ? 'falar' : chamada.on && chamada.phase === 'ouvindo' ? 'ouvir' : ev || (s?.id ?? 'idle');
   const olhos = ['dormir', 'meditar', 'bocejar', 'alongar'].includes(estado) ? (estado === 'dormir' || estado === 'bocejar' ? 'sono' : 'fechado')
     : ['celebrar', 'acenar', 'positivo', 'dancar', 'cha', 'pular', 'mortal', 'falar'].includes(estado) ? 'feliz' : 'normal';
   const sugestoes = [...(extras ?? []), ...(rota.includes('radar') ? ['O que está em alta hoje?', 'Como leio o globo?'] : rota.includes('ad-library') ? ['Como escolher um anúncio para modelar?'] : ['O que posso fazer nesta tela?', 'Qual o próximo passo?'])].slice(0, 6);
@@ -171,15 +168,18 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
           <button type="button" className={`pm-chamada ${chamada.on ? 'on' : ''}`} onClick={chamada.toggle} aria-pressed={chamada.on}
             aria-label={chamada.on ? `Chamada ${chamada.phase}. Toque para encerrar` : 'Começar chamada de voz com o PROMAX'}>
             {chamada.on ? `● Chamada: ${chamada.phase} — tocar para encerrar` : '📞 Começar chamada com o PROMAX'}</button>
-          {mic.state === 'rec' && <p className="pm-vazio" role="status">Gravando… solte (ou toque de novo) para enviar.</p>}
+          {chamada.on && <Button type="button" variant="outline" onClick={chamada.toggleMute}>{chamada.muted ? 'Retomar microfone' : 'Silenciar microfone'}</Button>}
+          {speaking && <Button type="button" variant="outline" onClick={stopSpeaking}>Interromper fala</Button>}
+          <Link to="/teste-microfone" className="text-xs text-muted-foreground underline">Configurar meu áudio</Link>
+          {mic.state === 'rec' && <p className="pm-vazio" role="status">Gravando… toque de novo para enviar.</p>}
           <div className="pm-chips">{sugestoes.map(x => <button key={x} onClick={() => enviar(x)}>{x}</button>)}</div>
           <form onSubmit={e => { e.preventDefault(); enviar(texto); }}>
             <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="Pergunte ou fale…" aria-label="Sua pergunta" />
-            <button type="button" {...mic.props} onPointerDownCapture={() => unlockSpeech()} className={mic.state !== 'idle' ? 'on' : ''} aria-label={mic.state === 'rec' ? 'Ouvindo: toque de novo para enviar' : mic.state === 'busy' ? 'Entendendo o áudio' : 'Toque uma vez para falar'} title="Toque uma vez e fale. Toque de novo para enviar.">{mic.state === 'busy' ? '…' : mic.state === 'rec' ? '■' : '🎙'}</button><button type="submit" aria-label="Enviar">➤</button>
+            <button type="button" disabled={chamada.on || ev === 'pensar' || mic.state === 'busy'} {...mic.props} onPointerDownCapture={() => unlockSpeech()} className={mic.state !== 'idle' ? 'on' : ''} aria-label={mic.state === 'rec' ? 'Ouvindo: toque de novo para enviar' : mic.state === 'busy' ? 'Entendendo o áudio' : 'Toque uma vez para falar'} title="Toque uma vez e fale. Toque de novo para enviar.">{mic.state === 'busy' ? '…' : mic.state === 'rec' ? '■' : '🎙'}</button><button type="submit" aria-label="Enviar">➤</button>
           </form>
           <footer><button onClick={onAbrirConversa}>Abrir conversa completa</button>
             <button onClick={() => { cfg.current = { ...cfg.current, silencioAte: Date.now() + 3600000 }; LS.gravar('promax:cfg', cfg.current); setBolha(''); }}>Silenciar 1h</button>
-            <button onClick={() => { cfg.current = { ...cfg.current, voz: !cfg.current.voz }; LS.gravar('promax:cfg', cfg.current); setMsgs(m => [...m]); }}>{cfg.current.voz ? 'Voz: ligada' : 'Voz: desligada'}</button></footer>
+            <button onClick={() => { cfg.current = { ...cfg.current, voz: !cfg.current.voz }; if (!cfg.current.voz) stopSpeaking(); LS.gravar('promax:cfg', cfg.current); setMsgs(m => [...m]); }}>{cfg.current.voz ? 'Voz: ligada' : 'Voz: desligada'}</button></footer>
         </div>)}
     </div>
   );
