@@ -1,5 +1,8 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 15/11/2026 — link publicado não abre (prompt-183)
+- [x] Endereço oficial confirmado; página pública HTTP 200 sem erro JavaScript e /auth abrindo no celular sem rolagem horizontal. Não reproduzida indisponibilidade; login não testado nesta rodada.
+
 ## A15 — Fábrica de PDF (12/11/2026, prompt-181)
 - [x] E0: auditoria documentada em docs/A15_PDF_E0.md, 21 testes e PDF local inspecionado; permissão/cota Cloudflare e fluxo autenticado não verificados. Parada nesta etapa.
 - [ ] E1–E8: planejado após E0 — JSON validado, design, ilustrações, renderização, qualidade, versão interativa, kit e testes.
