@@ -2394,6 +2394,124 @@ export type Database = {
           },
         ]
       }
+      idea_batches: {
+        Row: {
+          audience: string
+          created_at: string
+          created_by: string | null
+          created_count: number
+          date_keys: string[]
+          duplicates: number
+          focus: string | null
+          id: string
+          mode: string
+          project_id: string
+          provider: string | null
+          quantity: number
+          workspace_id: string
+        }
+        Insert: {
+          audience: string
+          created_at?: string
+          created_by?: string | null
+          created_count?: number
+          date_keys: string[]
+          duplicates?: number
+          focus?: string | null
+          id?: string
+          mode?: string
+          project_id: string
+          provider?: string | null
+          quantity: number
+          workspace_id: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          created_by?: string | null
+          created_count?: number
+          date_keys?: string[]
+          duplicates?: number
+          focus?: string | null
+          id?: string
+          mode?: string
+          project_id?: string
+          provider?: string | null
+          quantity?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "idea_batches_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "idea_batches_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      idea_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          idea_id: string
+          kind: string
+          project_id: string
+          reason: string | null
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          idea_id: string
+          kind: string
+          project_id: string
+          reason?: string | null
+          user_id?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          idea_id?: string
+          kind?: string
+          project_id?: string
+          reason?: string | null
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "idea_feedback_idea_id_fkey"
+            columns: ["idea_id"]
+            isOneToOne: false
+            referencedRelation: "offer_ideas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "idea_feedback_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "idea_feedback_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inbound_webhook_endpoints: {
         Row: {
           active: boolean
@@ -3881,6 +3999,106 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offer_ideas: {
+        Row: {
+          audience: string
+          audience_type: string
+          batch_id: string | null
+          created_at: string
+          date_key: string
+          date_label: string
+          delivery_format: string
+          discard_reason: string | null
+          id: string
+          price_max_cents: number
+          price_min_cents: number
+          project_id: string
+          promise: string
+          quality: number | null
+          quality_reasons: string[]
+          saturation: string
+          seal: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+          why_now: string
+          workspace_id: string
+        }
+        Insert: {
+          audience: string
+          audience_type: string
+          batch_id?: string | null
+          created_at?: string
+          date_key: string
+          date_label: string
+          delivery_format: string
+          discard_reason?: string | null
+          id?: string
+          price_max_cents: number
+          price_min_cents: number
+          project_id: string
+          promise: string
+          quality?: number | null
+          quality_reasons?: string[]
+          saturation: string
+          seal: string
+          status?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+          why_now: string
+          workspace_id: string
+        }
+        Update: {
+          audience?: string
+          audience_type?: string
+          batch_id?: string | null
+          created_at?: string
+          date_key?: string
+          date_label?: string
+          delivery_format?: string
+          discard_reason?: string | null
+          id?: string
+          price_max_cents?: number
+          price_min_cents?: number
+          project_id?: string
+          promise?: string
+          quality?: number | null
+          quality_reasons?: string[]
+          saturation?: string
+          seal?: string
+          status?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+          why_now?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_ideas_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "idea_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_ideas_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_ideas_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
@@ -6152,6 +6370,126 @@ export type Database = {
           },
         ]
       }
+      seasonal_date_overrides: {
+        Row: {
+          active: boolean
+          ad_days: number | null
+          date_key: string
+          production_days: number | null
+          project_id: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          active?: boolean
+          ad_days?: number | null
+          date_key: string
+          production_days?: number | null
+          project_id: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          active?: boolean
+          ad_days?: number | null
+          date_key?: string
+          production_days?: number | null
+          project_id?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seasonal_date_overrides_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seasonal_date_overrides_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seasonal_dates: {
+        Row: {
+          active: boolean
+          ad_days: number | null
+          category: string
+          confirmed: boolean
+          created_at: string
+          created_by: string | null
+          day: number
+          health: boolean
+          id: string
+          month: number
+          name: string
+          origin: string
+          production_days: number | null
+          project_id: string
+          strength: string
+          workspace_id: string
+          year: number | null
+        }
+        Insert: {
+          active?: boolean
+          ad_days?: number | null
+          category?: string
+          confirmed?: boolean
+          created_at?: string
+          created_by?: string | null
+          day: number
+          health?: boolean
+          id?: string
+          month: number
+          name: string
+          origin?: string
+          production_days?: number | null
+          project_id: string
+          strength: string
+          workspace_id: string
+          year?: number | null
+        }
+        Update: {
+          active?: boolean
+          ad_days?: number | null
+          category?: string
+          confirmed?: boolean
+          created_at?: string
+          created_by?: string | null
+          day?: number
+          health?: boolean
+          id?: string
+          month?: number
+          name?: string
+          origin?: string
+          production_days?: number | null
+          project_id?: string
+          strength?: string
+          workspace_id?: string
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seasonal_dates_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seasonal_dates_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seo_pages: {
         Row: {
           created_at: string
@@ -6463,6 +6801,48 @@ export type Database = {
             columns: ["sku_id"]
             isOneToOne: false
             referencedRelation: "physical_skus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      taste_settings: {
+        Row: {
+          forgotten: string[]
+          paused: boolean
+          project_id: string
+          reset_at: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          forgotten?: string[]
+          paused?: boolean
+          project_id: string
+          reset_at?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          forgotten?: string[]
+          paused?: boolean
+          project_id?: string
+          reset_at?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "taste_settings_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "taste_settings_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
