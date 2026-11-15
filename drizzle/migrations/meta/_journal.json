@@ -435,6 +435,13 @@
       "when": 1794773936085,
       "tag": "0061_a23_deliverable_kits",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1794774299148,
+      "tag": "0062_a24_ad_test_creatives",
+      "breakpoints": true
     }
   ]
 }
