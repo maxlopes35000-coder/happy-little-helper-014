@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Download, Trash2 } from "lucide-react";
-import { AppShell } from "@/components/layout/AppShell";
+import { EditorFrame } from "@/components/producer/EditorFrame";
 import { supabase } from "@/integrations/supabase/client";
 import type { Blocks } from "@/services/offer-plan";
 import { FORMATS, HOOKS, adCopies, adGatekeeper, hookAvailability, hookHeadline, offerAngles, scoreboard, type AdCopy, type Angle, type Format, type HookId, type Results } from "@/services/ad-creatives";
@@ -30,7 +30,12 @@ function drawCreative(canvas: HTMLCanvasElement, headline: string, offer: string
 }
 
 function CreativesPage() {
-  const { id } = Route.useParams(); const qc = useQueryClient();
+  const { id } = Route.useParams();
+  return <CreativesEditor id={id} />;
+}
+
+export function CreativesEditor({ id, embedded = false }: { id: string; embedded?: boolean }) {
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ["ad-creatives", id], queryFn: async () => {
     const [p, c] = await Promise.all([supabase.from("offer_plans").select("id, project_id, name, blocks").eq("id", id).maybeSingle(), supabase.from("ad_test_creatives").select("id, hook, format, goal, angle, headline, copies, results, results_source").eq("plan_id", id).order("created_at")]);
     if (p.error || c.error) throw p.error || c.error; return { plan: p.data, rows: (c.data ?? []) as unknown as Row[] };
@@ -44,15 +49,15 @@ function CreativesPage() {
   const planned = useMemo(() => hooks.flatMap(h => angles.flatMap(ai => formats.map(f => { const a = allAngles[ai]!; const headline = hookHeadline(h, a, { offer: q.data?.plan?.name ?? "", mechanism: blocks.mecanismo?.data.nome || undefined, date: date || undefined }); const copies = adCopies(h, a, q.data?.plan?.name ?? "", goal); return { hook: h, angle: a, format: f, headline, copies, blocked: adGatekeeper([headline, ...copies.map(x => x.primary + " " + x.title)].join(" ")) }; }))), [hooks, angles, formats, allAngles, goal, date, q.data, blocks]);
   const steps = [!!goal, hooks.length > 0, angles.length > 0, formats.length > 0, true, planned.length > 0, false];
   const board = useMemo(() => scoreboard((q.data?.rows ?? []).map(r => ({ hook: r.hook, results: r.results }))), [q.data]);
-  if (q.isLoading) return <AppShell><p className="p-6 text-sm text-slate-400">Carregando…</p></AppShell>;
-  if (q.error) return <AppShell><p className="p-6 text-sm text-slate-400">Não foi possível carregar. Tente de novo.</p></AppShell>;
-  if (!q.data?.plan) return <AppShell><p className="p-6 text-sm text-slate-400">Oferta não encontrada ou sem permissão. <Link to="/minhas-ofertas" className="underline">Ver ofertas</Link></p></AppShell>;
+  if (q.isLoading) return <EditorFrame embedded={embedded}><p className="p-6 text-sm text-slate-400">Carregando…</p></EditorFrame>;
+  if (q.error) return <EditorFrame embedded={embedded}><p className="p-6 text-sm text-slate-400">Não foi possível carregar. Tente de novo.</p></EditorFrame>;
+  if (!q.data?.plan) return <EditorFrame embedded={embedded}><p className="p-6 text-sm text-slate-400">Oferta não encontrada ou sem permissão. <Link to="/minhas-ofertas" className="underline">Ver ofertas</Link></p></EditorFrame>;
   const plan = q.data.plan;
   const toggle = <T,>(arr: T[], v: T, set: (x: T[]) => void, max = 99) => set(arr.includes(v) ? arr.filter(x => x !== v) : arr.length >= max ? arr : [...arr, v]);
   const generate = async () => { const ok = planned.filter(p => !p.blocked.length); if (!ok.length) { toast.error("Nada a gerar: o porteiro bloqueou todos ou falta escolher."); return; } if (ok.length > 24) { toast.error("Máximo de 24 criativos por vez."); return; } setBusy(true);
     const { error } = await supabase.from("ad_test_creatives").insert(ok.map(p => ({ plan_id: plan.id, project_id: plan.project_id, workspace_id: "00000000-0000-0000-0000-000000000000", hook: p.hook, format: p.format, goal, angle: p.angle as any, headline: p.headline, copies: p.copies as any })));
     setBusy(false); if (error) { toast.error("Não foi possível salvar (confira sua permissão)."); return; } toast.success(`${ok.length} criativo(s) salvos.`); await qc.invalidateQueries({ queryKey: ["ad-creatives", id] }); };
-  return <AppShell><div className="mx-auto max-w-6xl space-y-4 p-4">
+  return <EditorFrame embedded={embedded}><div className="mx-auto max-w-6xl space-y-4 p-4">
     <Link to="/oferta/$id" params={{ id }} className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Voltar à oferta</Link>
     <h1 className="text-xl font-semibold text-white">A24 · Criativos de teste — {plan.name}</h1>
     <div className="flex gap-1" aria-label="Progresso">{steps.map((s, i) => <div key={i} className={`h-1.5 flex-1 rounded ${s ? "bg-white" : "bg-white/15"}`} />)}</div>
@@ -87,7 +92,7 @@ function CreativesPage() {
       <p className="mt-2 text-sm text-slate-300">{board.note}</p></section>
 
     <div className="grid gap-4 md:grid-cols-2">{q.data.rows.map(r => <CreativeCard key={r.id} row={r} offer={plan.name} onChange={() => qc.invalidateQueries({ queryKey: ["ad-creatives", id] })} />)}</div>
-  </div></AppShell>;
+  </div></EditorFrame>;
 }
 
 function CreativeCard({ row, offer, onChange }: { row: Row; offer: string; onChange: () => void }) {

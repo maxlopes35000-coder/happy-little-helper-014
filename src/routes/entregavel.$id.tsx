@@ -4,7 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ArrowLeft, Plus, Printer, RefreshCw, Save, Trash2 } from "lucide-react";
-import { AppShell } from "@/components/layout/AppShell";
+import { EditorFrame } from "@/components/producer/EditorFrame";
+import { draftKitFromOffer } from "@/services/producer-workflow";
+import type { Blocks } from "@/services/offer-plan";
 import { supabase } from "@/integrations/supabase/client";
 import { saveDeliverableKit } from "@/lib/deliverable-kits.functions";
 import { FIXED_PAGES, KitDocument, buildPages, buyerReview, emptyKit, type KitDoc, type KitPage } from "@/services/deliverable-kit";
@@ -22,27 +24,32 @@ const seed = () => Math.floor(Math.random() * 1e9);
 const flat = (v: unknown): string => typeof v === "string" ? v : Array.isArray(v) ? v.map(flat).join(" ") : v && typeof v === "object" ? Object.values(v).map(flat).join(" ") : "";
 
 function KitEditor() {
-  const { id } = Route.useParams(); const qc = useQueryClient(); const save = useServerFn(saveDeliverableKit);
+  const { id } = Route.useParams();
+  return <DeliverableEditor id={id} />;
+}
+
+export function DeliverableEditor({ id, embedded = false }: { id: string; embedded?: boolean }) {
+  const qc = useQueryClient(); const save = useServerFn(saveDeliverableKit);
   const q = useQuery({ queryKey: ["kit", id], queryFn: async () => {
     const [p, k] = await Promise.all([supabase.from("offer_plans").select("id, name, blocks").eq("id", id).maybeSingle(), supabase.from("deliverable_kits").select("document, version").eq("plan_id", id).maybeSingle()]);
     if (p.error || k.error) throw p.error || k.error; return { plan: p.data, kit: k.data };
   } });
   const [doc, setDoc] = useState<KitDoc | null>(null); const [busy, setBusy] = useState(false); const [promise, setPromise] = useState("");
-  useEffect(() => { if (!q.data?.plan || doc) return; const parsed = q.data.kit ? KitDocument.safeParse(q.data.kit.document) : null; setDoc(parsed?.success ? parsed.data : emptyKit(`Kit — ${q.data.plan.name}`)); setPromise(flat(q.data.plan.blocks).slice(0, 4000)); }, [q.data, doc]);
+  useEffect(() => { if (!q.data?.plan || doc) return; const parsed = q.data.kit ? KitDocument.safeParse(q.data.kit.document) : null; setDoc(parsed?.success ? parsed.data : embedded ? draftKitFromOffer(q.data.plan.name, q.data.plan.blocks as Blocks) : emptyKit(`Kit — ${q.data.plan.name}`)); setPromise(flat(q.data.plan.blocks).slice(0, 4000)); }, [q.data, doc]);
   const built = useMemo(() => doc ? buildPages(doc) : [], [doc]);
   const review = useMemo(() => doc ? buyerReview(doc, promise) : null, [doc, promise]);
   const printRef = useRef<HTMLDivElement>(null);
-  if (q.isLoading || (q.data?.plan && !doc)) return <AppShell><p className="p-6 text-sm text-slate-400">Carregando kit…</p></AppShell>;
-  if (q.error) return <AppShell><p className="p-6 text-sm text-slate-400">Não foi possível carregar. Tente de novo.</p></AppShell>;
-  if (!q.data?.plan || !doc) return <AppShell><p className="p-6 text-sm text-slate-400">Oferta não encontrada ou sem permissão. <Link to="/minhas-ofertas" className="underline">Ver ofertas</Link></p></AppShell>;
-  const set = (f: (d: KitDoc) => void) => setDoc(d => { const n = structuredClone(d!); f(n); return n; });
-  const addPage = (pi: number, kind: KitPage["kind"]) => set(d => { const pages = d.pieces[pi]!.pages; pages.push(kind === "wordsearch" ? { kind, title: "Caça-palavras", words: ["palavra", "outra", "mais"], size: 12, seed: seed() } : kind === "maze" ? { kind, title: "Labirinto", size: 12, seed: seed() } : kind === "math" ? { kind, title: "Contas", op: "+", count: 12, max: 20, seed: seed() } : { kind, title: "Texto", body: "Escreva aqui." }); });
+  if (q.isLoading || (q.data?.plan && !doc)) return <EditorFrame embedded={embedded}><p className="p-6 text-sm text-slate-400">Carregando kit…</p></EditorFrame>;
+  if (q.error) return <EditorFrame embedded={embedded}><p className="p-6 text-sm text-slate-400">Não foi possível carregar. Tente de novo.</p></EditorFrame>;
+  if (!q.data?.plan || !doc) return <EditorFrame embedded={embedded}><p className="p-6 text-sm text-slate-400">Oferta não encontrada ou sem permissão. <Link to="/minhas-ofertas" className="underline">Ver ofertas</Link></p></EditorFrame>;
+  const set = (f: (d: KitDoc) => void) => setDoc(d => { const n = structuredClone(d ?? emptyKit("Meu kit")); f(n); return n; });
+  const addPage = (pi: number, kind: KitPage["kind"]) => set(d => { const piece = d.pieces[pi]; if (!piece) return; const pages = piece.pages; pages.push(kind === "wordsearch" ? { kind, title: "Caça-palavras", words: ["palavra", "outra", "mais"], size: 12, seed: seed() } : kind === "maze" ? { kind, title: "Labirinto", size: 12, seed: seed() } : kind === "math" ? { kind, title: "Contas", op: "+", count: 12, max: 20, seed: seed() } : { kind, title: "Texto", body: "Escreva aqui." }); });
   const onSave = async () => { const v = KitDocument.safeParse(doc); if (!v.success) { toast.error("Algum campo está fora do formato (palavras de 3 a 14 letras, títulos curtos)."); return; } setBusy(true);
     const r = await save({ data: { planId: id, document: v.data, expectedVersion: q.data.kit?.version ?? 0 } }).catch(() => ({ status: "error" as const, message: "Falha de conexão." })); setBusy(false);
     if (r.status === "ok") { toast.success(`Kit salvo (versão ${r.version}).`); await qc.invalidateQueries({ queryKey: ["kit", id] }); } else toast.error(r.message); };
   const onPrint = () => { const w = window.open("", "_blank"); if (!w || !printRef.current) return; w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${doc.title.replace(/</g, "")}</title><style>${KIT_PRINT_CSS}</style></head><body>${printRef.current.innerHTML}</body></html>`); w.document.close(); w.focus(); w.print(); };
   const okActs = built.filter(b => b.ok && b.page.kind !== "text");
-  return <AppShell><div className="mx-auto max-w-6xl space-y-4 p-4">
+  return <EditorFrame embedded={embedded}><div className="mx-auto max-w-6xl space-y-4 p-4">
     <Link to="/oferta/$id" params={{ id }} className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Voltar à oferta</Link>
     <h1 className="text-xl font-semibold text-white">A23 · Entregável — {q.data.plan.name}</h1>
     <p className="text-sm text-slate-400">As atividades são montadas e conferidas por código (gabarito garantido). O texto fica como texto, nunca dentro de imagem.</p>
@@ -58,15 +65,15 @@ function KitEditor() {
       <input className={inp} value={doc.audience} onChange={e => set(d => { d.audience = e.target.value; })} placeholder="Público / faixa etária (ex.: 6 a 8 anos)" />
     </section>
     {doc.pieces.map((p, pi) => <section key={p.id} className="space-y-2 rounded-2xl border border-white/10 p-4">
-      <div className="flex gap-2"><input className={inp} value={p.title} onChange={e => set(d => { d.pieces[pi]!.title = e.target.value; })} /><button className={btn} aria-label="Remover peça" onClick={() => set(d => { d.pieces.splice(pi, 1); })}><Trash2 className="h-4 w-4" /></button></div>
+      <div className="flex gap-2"><input className={inp} value={p.title} onChange={e => set(d => { const piece = d.pieces[pi]; if (piece) piece.title = e.target.value; })} /><button className={btn} aria-label="Remover peça" onClick={() => set(d => { d.pieces.splice(pi, 1); })}><Trash2 className="h-4 w-4" /></button></div>
       {p.pages.map((pg, gi) => <div key={gi} className="grid gap-2 rounded-lg border border-white/5 p-2 sm:grid-cols-[1fr_2fr_auto_auto]">
-        <input className={inp} value={pg.title} onChange={e => set(d => { d.pieces[pi]!.pages[gi]!.title = e.target.value; })} />
-        {pg.kind === "wordsearch" ? <input className={inp} value={pg.words.join(", ")} onChange={e => set(d => { (d.pieces[pi]!.pages[gi] as any).words = e.target.value.split(",").map(x => x.trim()).filter(Boolean); })} placeholder="Palavras separadas por vírgula" />
-          : pg.kind === "math" ? <div className="flex gap-2"><select className={inp} value={pg.op} onChange={e => set(d => { (d.pieces[pi]!.pages[gi] as any).op = e.target.value; })}><option value="+">Somar</option><option value="-">Subtrair</option><option value="×">Multiplicar</option></select><input type="number" className={inp} value={pg.max} min={5} max={100} onChange={e => set(d => { (d.pieces[pi]!.pages[gi] as any).max = Number(e.target.value); })} aria-label="Maior número" /></div>
-          : pg.kind === "text" ? <textarea className="min-h-11 w-full rounded-lg border border-white/10 bg-black p-2 text-sm" value={pg.body} onChange={e => set(d => { (d.pieces[pi]!.pages[gi] as any).body = e.target.value; })} />
+        <input className={inp} value={pg.title} onChange={e => set(d => { const page = d.pieces[pi]?.pages[gi]; if (page) page.title = e.target.value; })} />
+        {pg.kind === "wordsearch" ? <input className={inp} value={pg.words.join(", ")} onChange={e => set(d => { (d.pieces[pi]?.pages[gi] as any).words = e.target.value.split(",").map(x => x.trim()).filter(Boolean); })} placeholder="Palavras separadas por vírgula" />
+          : pg.kind === "math" ? <div className="flex gap-2"><select className={inp} value={pg.op} onChange={e => set(d => { (d.pieces[pi]?.pages[gi] as any).op = e.target.value; })}><option value="+">Somar</option><option value="-">Subtrair</option><option value="×">Multiplicar</option></select><input type="number" className={inp} value={pg.max} min={5} max={100} onChange={e => set(d => { (d.pieces[pi]?.pages[gi] as any).max = Number(e.target.value); })} aria-label="Maior número" /></div>
+          : pg.kind === "text" ? <textarea className="min-h-11 w-full rounded-lg border border-white/10 bg-black p-2 text-sm" value={pg.body} onChange={e => set(d => { (d.pieces[pi]?.pages[gi] as any).body = e.target.value; })} />
           : <span className="self-center text-sm text-slate-400">Labirinto {pg.size}×{pg.size}, saída garantida</span>}
-        {pg.kind !== "text" ? <button className={btn} onClick={() => set(d => { (d.pieces[pi]!.pages[gi] as any).seed = seed(); })}><RefreshCw className="h-4 w-4" />Refazer página</button> : <span />}
-        <button className={btn} aria-label="Remover página" onClick={() => set(d => { d.pieces[pi]!.pages.splice(gi, 1); })}><Trash2 className="h-4 w-4" /></button>
+        {pg.kind !== "text" ? <button className={btn} onClick={() => set(d => { (d.pieces[pi]?.pages[gi] as any).seed = seed(); })}><RefreshCw className="h-4 w-4" />Refazer página</button> : <span />}
+        <button className={btn} aria-label="Remover página" onClick={() => set(d => { d.pieces[pi]?.pages.splice(gi, 1); })}><Trash2 className="h-4 w-4" /></button>
       </div>)}
       <div className="flex flex-wrap gap-2">{([["wordsearch", "Caça-palavras"], ["maze", "Labirinto"], ["math", "Contas"], ["text", "Texto / guia"]] as const).map(([k, l]) => <button key={k} className={btn} onClick={() => addPage(pi, k)}><Plus className="h-4 w-4" />{l}</button>)}</div>
     </section>)}
@@ -86,5 +93,5 @@ function KitEditor() {
         <div className="kit-page"><h2>Obrigado!</h2><p>Bom proveito.</p></div>
       </div>
     </section>
-  </div></AppShell>;
+  </div></EditorFrame>;
 }

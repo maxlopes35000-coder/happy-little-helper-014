@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ArrowLeft, History, Loader2, RefreshCw, Save } from "lucide-react";
-import { AppShell } from "../components/layout/AppShell";
+import { EditorFrame } from "@/components/producer/EditorFrame";
 import { supabase } from "@/integrations/supabase/client";
 import { createPageFromOffer, extractAudienceLanguage, redoOfferBlock } from "../lib/offer-plans.functions";
 import { BLOCK_IDS, BLOCK_LABEL, GUARANTEE_NOTICE, IDEA_STAGE, PROOF_SCRIPT, STATUSES, hasFakeClaim, type BlockId, type Blocks, type Seal } from "../services/offer-plan";
@@ -24,7 +24,12 @@ const W = "00000000-0000-0000-0000-000000000000";
 const inp = "h-11 w-full rounded-lg border border-white/10 bg-black px-2 text-sm";
 
 function OfferPage() {
-  const { id } = Route.useParams(); const qc = useQueryClient();
+  const { id } = Route.useParams();
+  return <OfferEditor id={id} />;
+}
+
+export function OfferEditor({ id, embedded = false, pageOnly = false }: { id: string; embedded?: boolean; pageOnly?: boolean }) {
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ["offer-plan", id], queryFn: async () => {
     const [p, v] = await Promise.all([supabase.from("offer_plans").select("*").eq("id", id).maybeSingle(), supabase.from("offer_plan_versions").select("id, version, author, note, created_at, snapshot").eq("plan_id", id).order("version", { ascending: false }).limit(30)]);
     if (p.error || v.error) throw p.error || v.error; return { plan: p.data as unknown as Plan | null, versions: v.data ?? [] };
@@ -46,11 +51,12 @@ function OfferPage() {
     const stage = IDEA_STAGE[status]; if (plan.idea_id && stage) await supabase.from("offer_ideas").update({ status: stage }).eq("id", plan.idea_id);
   };
 
-  if (q.isLoading) return <AppShell><p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Carregando oferta…</p></AppShell>;
-  if (q.error) return <AppShell><p className="text-sm text-red-200">Não foi possível ler a oferta. <button className="underline" onClick={() => q.refetch()}>Tentar de novo</button></p></AppShell>;
-  if (!plan) return <AppShell><p className="text-sm text-slate-400">Oferta não encontrada ou sem permissão. <Link to="/minhas-ofertas" className="underline">Ver ofertas</Link></p></AppShell>;
+  if (q.isLoading) return <EditorFrame embedded={embedded}><p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Carregando oferta…</p></EditorFrame>;
+  if (q.error) return <EditorFrame embedded={embedded}><p className="text-sm text-red-200">Não foi possível ler a oferta. <button className="underline" onClick={() => q.refetch()}>Tentar de novo</button></p></EditorFrame>;
+  if (!plan) return <EditorFrame embedded={embedded}><p className="text-sm text-slate-400">Oferta não encontrada ou sem permissão. <Link to="/minhas-ofertas" className="underline">Ver ofertas</Link></p></EditorFrame>;
+  if (pageOnly) return <EditorFrame embedded={embedded}><PageMaker plan={plan} onRefresh={refresh} /></EditorFrame>;
   return (
-    <AppShell>
+    <EditorFrame embedded={embedded}>
       <div className="flex flex-wrap items-center justify-between gap-2"><Link to="/minhas-ofertas" className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Minhas ofertas</Link><Link to="/entregavel/$id" params={{ id }} className="inline-flex h-11 items-center rounded-lg border border-white/15 px-3 text-sm text-white">Entregável (A23)</Link><Link to="/criativos-teste/$id" params={{ id }} className="inline-flex h-11 items-center rounded-lg border border-white/15 px-3 text-sm text-white">Criativos (A24)</Link></div>
       <div className="mt-2 flex flex-wrap items-center gap-3"><NameEdit name={plan.name} onSave={(name) => save({ name }, "Nome")} />
         <select aria-label="Status" className="h-11 rounded-lg border border-white/10 bg-black px-2 text-sm" value={plan.status} onChange={(e) => void setStatus(e.target.value)}>{STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
@@ -61,9 +67,9 @@ function OfferPage() {
         <Language plan={plan} onRefresh={refresh} />
         <Calculator plan={plan} onSave={(calc) => save({ calc }, "Calculadora")} />
         <PageMaker plan={plan} onRefresh={refresh} />
-        <Versions versions={q.data!.versions} onRestore={(snap) => save({ blocks: snap.blocks, calc: snap.calc, name: snap.name ?? plan.name }, "Restaurada")} />
+        <Versions versions={q.data?.versions ?? []} onRestore={(snap) => save({ blocks: snap.blocks, calc: snap.calc, name: snap.name ?? plan.name }, "Restaurada")} />
       </div>
-    </AppShell>
+    </EditorFrame>
   );
 }
 

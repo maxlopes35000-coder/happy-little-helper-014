@@ -50,7 +50,20 @@
   --color-radar-positive: var(--radar-positive);
   --color-radar-info: var(--radar-info);
   --color-radar-danger: var(--radar-danger);
+  --color-producer-idea: var(--section-factory);
+  --color-producer-offer: var(--section-gateways);
+  --color-producer-kit: var(--section-overview);
+  --color-producer-creative: var(--section-creator);
+  --color-producer-page: var(--section-seo);
 }
+
+.producer-editor { color: var(--foreground); min-width: 0; }
+.producer-editor section { border-radius: 8px; border-color: var(--border); background: var(--card); }
+.producer-editor input, .producer-editor textarea, .producer-editor select { color: var(--foreground); background: var(--background); border-color: var(--border); max-width: 100%; }
+.producer-editor button { min-height: 44px; }
+.producer-editor > div > a:first-child { display: none; }
+.producer-editor section:has(> .kit-preview) { background: var(--radar-silver-bright); color: var(--radar-bg); }
+.producer-editor section:has(> .kit-preview) > p { color: var(--radar-muted); }
 
 :root,
 .dark {

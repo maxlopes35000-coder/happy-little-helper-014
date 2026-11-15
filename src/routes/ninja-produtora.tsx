@@ -1,44 +1,86 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Loader2 } from "lucide-react";
-import { AppShell } from "../components/layout/AppShell";
-import { PageHeader } from "../components/ui/PageHeader";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Clapperboard, FileText, Lightbulb, Loader2, Package, Search, Sparkles, Layers } from "lucide-react";
+import { toast } from "sonner";
+import { AppShell } from "@/components/layout/AppShell";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrentProject } from "../lib/ninja-data";
+import { useCurrentProject } from "@/lib/ninja-data";
+import { buildOfferPlan } from "@/lib/offer-plans.functions";
+import { OfferEditor } from "./oferta.$id";
+import { DeliverableEditor } from "./entregavel.$id";
+import { CreativesEditor } from "./criativos-teste.$id";
 
 const TITLE = "Ninja Produtora — NINJA PROMAX";
-const DESCRIPTION = "Da ideia ao produto: escolha a oferta e avance etapa por etapa até o entregável, criativos e página.";
+const DESCRIPTION = "Escolha uma ideia e monte sua oferta, entregável, criativos e página de vendas na mesma sessão.";
 export const Route = createFileRoute("/ninja-produtora")({
   head: () => ({ meta: [{ title: TITLE }, { name: "description", content: DESCRIPTION }, { property: "og:title", content: TITLE }, { property: "og:description", content: DESCRIPTION }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
 
-const card = "rounded-2xl border border-white/10 bg-white/[.02] p-4";
-const btn = "inline-flex h-11 items-center rounded-lg border border-white/15 px-3 text-sm text-white hover:bg-white/5";
+const stages = [
+  { title: "Achar oferta", icon: Lightbulb, color: "text-producer-idea", active: "border-producer-idea bg-producer-idea/10", action: "bg-producer-idea text-background hover:bg-producer-idea/90" },
+  { title: "Montar oferta", icon: Layers, color: "text-producer-offer", active: "border-producer-offer bg-producer-offer/10", action: "bg-producer-offer text-background hover:bg-producer-offer/90" },
+  { title: "Entregável", icon: Package, color: "text-producer-kit", active: "border-producer-kit bg-producer-kit/10", action: "bg-producer-kit text-background hover:bg-producer-kit/90" },
+  { title: "Criativos", icon: Clapperboard, color: "text-producer-creative", active: "border-producer-creative bg-producer-creative/10", action: "bg-producer-creative text-background hover:bg-producer-creative/90" },
+  { title: "Página de vendas", icon: FileText, color: "text-producer-page", active: "border-producer-page bg-producer-page/10", action: "bg-producer-page text-background hover:bg-producer-page/90" },
+];
 
 function Page() {
   const project = useCurrentProject(); const pid = project.data?.projectId;
-  const [sel, setSel] = useState<string | null>(null);
-  const q = useQuery({ queryKey: ["offer-plans", pid], enabled: !!pid, queryFn: async () => { const { data, error } = await supabase.from("offer_plans").select("id, name, version").eq("project_id", pid!).order("updated_at", { ascending: false }).limit(200); if (error) throw error; return data; } });
-  const id = sel ?? q.data?.[0]?.id ?? null;
-  const offer = q.data?.find((o) => o.id === id);
-  return <AppShell><PageHeader eyebrow="NINJA PRODUTORA" title="Do zero ao produto, etapa por etapa" description="1 achar a oferta → 2 montar a oferta → 3 entregável → 4 criativos → 5 página de vendas." />
-    <div className="grid gap-3">
-      <section className={card}><h2 className="text-sm font-semibold text-white">1 · Achar a oferta</h2>
-        <p className="mt-1 text-sm text-slate-400">Sazonal (datas do calendário) ou outra ideia que você aprovar.</p>
-        <div className="mt-3 flex flex-wrap gap-2"><Link to="/sazonalidade" className={btn}>Ideias sazonais</Link><Link to="/fabrica" className={btn}>Fábrica de produtos</Link></div></section>
-      <section className={card}><h2 className="text-sm font-semibold text-white">2 · Escolher e montar a oferta</h2>
-        {q.isLoading && <Loader2 className="mt-2 h-4 w-4 animate-spin" />}
-        {q.error && <p className="mt-2 text-sm text-red-200">Não foi possível ler as ofertas. <button className="underline" onClick={() => q.refetch()}>Tentar de novo</button></p>}
-        {q.data && !q.data.length && <p className="mt-2 text-sm text-slate-400">Nenhuma oferta ainda. Aprove uma ideia na etapa 1 e toque em “Montar oferta”.</p>}
-        {!!q.data?.length && <div className="mt-3 flex flex-wrap items-center gap-2"><select aria-label="Oferta" value={id ?? ""} onChange={(e) => setSel(e.target.value)} className="h-11 rounded-lg border border-white/15 bg-background px-3 text-sm text-white">{q.data.map((o) => <option key={o.id} value={o.id}>{o.name} · v{o.version}</option>)}</select>{id && <Link to="/oferta/$id" params={{ id }} className={btn}>Abrir oferta</Link>}</div>}</section>
-      {[
-        { n: 3, t: "Entregável (o que o cliente recebe)", d: "Atividades com gabarito conferido pelo sistema.", to: "/entregavel/$id" as const, l: "Montar entregável" },
-        { n: 4, t: "Criativos de teste", d: "Ganchos, imagem e textos de anúncio. Nada é publicado sozinho.", to: "/criativos-teste/$id" as const, l: "Criar criativos" },
-        { n: 5, t: "Página de vendas", d: "Gerada a partir da oferta; publicar só com seu comando.", to: "/oferta/$id" as const, l: "Gerar página" },
-      ].map((s) => <section key={s.n} className={card}><h2 className="text-sm font-semibold text-white">{s.n} · {s.t}</h2><p className="mt-1 text-sm text-slate-400">{s.d}</p>
-        <div className="mt-3">{id ? <Link to={s.to} params={{ id }} className={btn}>{s.l}{offer ? ` — ${offer.name}` : ""}</Link> : <span className="text-sm text-slate-500">Escolha uma oferta na etapa 2.</span>}</div></section>)}
-    </div>
-  </AppShell>;
+  const qc = useQueryClient(); const build = useServerFn(buildOfferPlan);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [step, setStep] = useState(0); const [search, setSearch] = useState("");
+  useEffect(() => { setSelected(null); setStep(0); }, [pid]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [step]);
+  const q = useQuery({ queryKey: ["producer", pid], enabled: Boolean(pid), queryFn: async () => {
+    if (!pid) throw new Error("Escolha um projeto.");
+    const [plans, ideas] = await Promise.all([
+      supabase.from("offer_plans").select("id, name, version, idea_id").eq("project_id", pid).order("updated_at", { ascending: false }).limit(200),
+      supabase.from("offer_ideas").select("id, title, audience, promise, delivery_format, seal, status").eq("project_id", pid).in("status", ["nova", "aprovada", "oferta", "produzindo", "pronta"]).order("created_at", { ascending: false }).limit(200),
+    ]);
+    if (plans.error || ideas.error) throw plans.error || ideas.error;
+    return { plans: plans.data ?? [], ideas: ideas.data ?? [] };
+  } });
+  const offer = q.data?.plans.find(p => p.id === selected);
+  const generate = useMutation({ mutationFn: async (ideaId: string) => {
+    if (!pid) throw new Error("Escolha um projeto.");
+    return build({ data: { projectId: pid, ideaId } });
+  }, onSuccess: async r => {
+    if (r.status !== "ok") { toast.error(r.message); return; }
+    await qc.invalidateQueries({ queryKey: ["producer", pid] });
+    setSelected(r.planId); setStep(1);
+    toast(r.mode === "molde" ? "Oferta em molde: preencha os campos vazios." : "Oferta carregada. Revise as hipóteses antes de avançar.");
+  }, onError: () => toast.error("Não foi possível gerar a oferta. Tente novamente.") });
+  const current = stages[step] ?? stages[0]; const Icon = current?.icon ?? Lightbulb;
+  const filtered = q.data?.ideas.filter(i => `${i.title} ${i.audience}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))) ?? [];
+
+  return <AppShell><div className="mx-auto max-w-7xl space-y-7 pb-10">
+    <header className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-6">
+      <div><div className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground"><Clapperboard className="size-4 text-producer-idea" />ESTÚDIO DE PRODUÇÃO</div>
+        <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">Ninja Produtora</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Uma oferta. Cinco etapas. Sua produção.</p></div>
+      <div className="min-w-0 max-w-full border-l-2 border-producer-offer pl-4"><p className="text-xs text-muted-foreground">OFERTA EM PRODUÇÃO</p><p className="mt-1 max-w-md break-words text-sm font-semibold text-foreground">{offer?.name ?? "Nenhuma selecionada"}</p>{offer && <p className="mt-1 text-xs text-muted-foreground">v{offer.version} · rascunho privado</p>}</div>
+    </header>
+    <nav aria-label="Etapas da produção" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      {stages.map((s, i) => <Button key={s.title} variant="outline" disabled={i > 0 && (!offer || generate.isPending)} aria-current={step === i ? "step" : undefined} onClick={() => setStep(i)} className={`h-auto min-h-20 justify-start gap-3 whitespace-normal p-3 text-left ${step === i ? s.active : "border-border bg-card"}`}><s.icon className={`shrink-0 ${s.color}`} /><span><span className="block text-xs text-muted-foreground">ETAPA 0{i + 1}</span><span className="mt-1 block text-sm">{s.title}</span></span></Button>)}
+    </nav>
+    {project.isLoading || q.isLoading ? <p role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" />Carregando produção…</p> : !pid ? <p className="text-muted-foreground">Escolha um projeto para começar.</p> : q.error ? <div role="alert"><p className="text-destructive">Não foi possível ler suas ideias e ofertas.</p><Button variant="outline" onClick={() => q.refetch()}>Tentar novamente</Button></div> : <>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-3 text-xl font-semibold"><Icon className={`size-5 ${current?.color}`} />{current?.title}</h2>
+        {step === 0 && Boolean(q.data?.plans.length) && <select aria-label="Retomar oferta" value={selected ?? ""} onChange={e => { setSelected(e.target.value || null); if (e.target.value) setStep(1); }} className="h-11 w-full max-w-sm rounded-md border border-border bg-background px-3 text-sm"><option value="">Retomar uma oferta existente</option>{q.data?.plans.map(p => <option key={p.id} value={p.id}>{p.name} · v{p.version}</option>)}</select>}
+      </div>
+      {step === 0 && <>
+        <div className="flex flex-wrap items-center gap-3"><label className="flex min-h-11 w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:max-w-md"><Search className="size-4 text-muted-foreground" /><input aria-label="Buscar ideia" placeholder="Buscar ideia ou público" value={search} onChange={e => setSearch(e.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label><Button variant="outline" asChild><Link to="/sazonalidade"><Lightbulb />Novas ideias sazonais</Link></Button><Button variant="outline" asChild><Link to="/fabrica"><Package />Fábrica de produtos</Link></Button></div>
+        {!filtered.length && <div className="border-y border-dashed border-border py-12 text-center"><Lightbulb className="mx-auto mb-3 size-8 text-producer-idea" /><p className="text-muted-foreground">{search ? "Nenhuma ideia encontrada." : "Nenhuma ideia disponível neste projeto."}</p></div>}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{filtered.map(idea => <article key={idea.id} className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-producer-idea/50"><div className="mb-4 flex items-center justify-between gap-2"><Lightbulb className="size-5 text-producer-idea" /><span className="text-xs text-muted-foreground">{idea.seal === "HIPOTESE_IA" ? "HIPÓTESE DA IA" : idea.seal} · fonte: ideia salva</span></div><h3 className="break-words text-lg font-semibold">{idea.title}</h3><p className="mt-3 text-sm text-muted-foreground">{idea.audience}</p><p className="mt-2 break-words text-sm text-foreground">{idea.promise}</p><p className="mt-4 text-xs text-muted-foreground">{idea.delivery_format}</p><Button disabled={generate.isPending} onClick={() => generate.mutate(idea.id)} className={`mt-6 min-h-11 w-full ${stages[0]?.action}`}>{generate.isPending && generate.variables === idea.id ? <Loader2 className="animate-spin" /> : <Sparkles />}{generate.isPending && generate.variables === idea.id ? "Montando oferta…" : "Gerar oferta"}<ArrowRight /></Button></article>)}</div>
+      </>}
+      {offer && <div hidden={step !== 1}><OfferEditor key={offer.id} id={offer.id} embedded /></div>}
+      {offer && <div hidden={step !== 2}><p className="mb-4 border-l-2 border-producer-kit pl-3 text-sm text-muted-foreground">Rascunho baseado na oferta. Revise e complete o conteúdo; ele não comprova um produto pronto.</p><DeliverableEditor key={offer.id} id={offer.id} embedded /></div>}
+      {offer && <div hidden={step !== 3}><CreativesEditor key={offer.id} id={offer.id} embedded /></div>}
+      {offer && <div hidden={step !== 4}><OfferEditor key={offer.id} id={offer.id} embedded pageOnly /></div>}
+      {offer && step > 0 && <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"><Button variant="outline" onClick={() => setStep(step - 1)}><ArrowLeft />Voltar</Button>{step < 4 && <Button onClick={() => setStep(step + 1)} className={`min-h-11 ${stages[step + 1]?.action}`}>Avançar: {stages[step + 1]?.title}<ArrowRight /></Button>}</footer>}
+    </>}
+  </div></AppShell>;
 }
