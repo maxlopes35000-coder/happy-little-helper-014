@@ -2254,3 +2254,10 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Feito: /media-amplifier lê campanhas e travas do projeto, mostra estado por campanha (sem teto, acima, perto ≥80%, atingido) e salva teto diário/total pelo servidor com conferência de permissão. Diagnóstico atualizado; VPN Ninja e Teste de microfone ganharam registro; teste de endereço do backend corrigido.
 - Testado: 959 testes passando; tela aberta logada como Max (estado vazio, sem erros).
 - Planejado/não verificado: salvar teto numa campanha real (nenhuma campanha no projeto); pausa automática na plataforma de anúncios não existe.
+
+## A19 · Sazonalidade (15/11/2026)
+- 🟢 Datas fixas/móveis calculadas por código; 2026 e 2027 conferidas (Páscoa, Carnaval, Mães, Pais, Black Friday, Corpus Christi) — 11 testes.
+- 🟢 Tela /sazonalidade: calendário, lista com janela de lançamento (ESTIMADO, editável), desligar data, data manual, confirmar sugerida.
+- 🟢 Gerar ideias (IA grátis privada, filtro de datas/promessas/repetidas, MOLDE de reserva): teste real gerou ideias de Natal via Groq; OK gravou e o funil mudou (Aprovadas 1).
+- 🟡 NÃO OK/👍/👎/desfazer/perfil: código e testes de regra; clique no navegador só do OK.
+- Planejado: cartão no Dashboard, aviso diário do mascote, "Checar demanda" (Google Ads) e sinal do Radar no card, fila A10, "Montar oferta" (A20), sugestão de datas pela IA, janela OBSERVADA (A22). A20–A25 planejadas.
