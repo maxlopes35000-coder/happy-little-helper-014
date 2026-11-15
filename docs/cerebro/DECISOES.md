@@ -56,3 +56,6 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 11/11/2026 A14: globo troca cor por país por barrinha por item (globe-bars.ts); ambos interruptores desligados = globo limpo.
 
 - 14/11/2026 — Aviso de vendas do Stripe: atualizado o aviso existente (URL + 4 eventos) em vez de criar outro, para não precisar ver nem copiar uma nova assinatura secreta.
+
+## 15/11/2026 — Orçamento e teto
+- Teto diário compara com o orçamento diário (gasto do dia não é registrado); teto total compara com o gasto registrado. Salvar não altera a plataforma de anúncios. Campanhas DEMONSTRAÇÃO ficam fora da contagem.
