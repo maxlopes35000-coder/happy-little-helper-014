@@ -157,7 +157,7 @@ const SPEAK_KEY = "ninja.chat.voz";
 export function useSpeakReplies(lastAssistant: { id: string; text: string } | null, done: boolean, force = false) {
   const [on, setOn] = useState(false);
   const spoken = useRef<string | null>(null);
-  useEffect(() => { setOn(localStorage.getItem(SPEAK_KEY) === "1"); }, []);
+  useEffect(() => { spoken.current = lastAssistant?.id ?? null; setOn(localStorage.getItem(SPEAK_KEY) === "1"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const active = on || force;
   useEffect(() => {
     if (!active || !done || !lastAssistant || spoken.current === lastAssistant.id) return;
@@ -165,7 +165,6 @@ export function useSpeakReplies(lastAssistant: { id: string; text: string } | nu
     spoken.current = lastAssistant.id;
     void speak(lastAssistant.text).catch((e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao reproduzir voz."));
   }, [active, done, lastAssistant]);
-  useEffect(() => { if (lastAssistant && spoken.current === null) spoken.current = lastAssistant.id; }, [lastAssistant]);
   const toggle = () => {
     unlockSpeech();
     const next = !on; setOn(next); localStorage.setItem(SPEAK_KEY, next ? "1" : "0");
@@ -258,7 +257,7 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
       ctx.current = newAudioContext(); await ctx.current.resume(); const s = await micPromise;
       if (epoch.current !== run) return;
       stream.current = s; release.current = retainMicrophone(); onRef.current = true; setOn(true); void loop(run); haptic("start"); void keepScreenOn(true);
-    } catch (e) { stop(); toast.error(microphoneError(e)); } finally { starting.current = false; }
+    } catch (e) { await micPromise.catch(() => {}); stop(); toast.error(microphoneError(e)); } finally { starting.current = false; }
   };
   const toggleMute = () => { mutedRef.current = !mutedRef.current; setMuted(mutedRef.current); stream.current?.getAudioTracks().forEach((t) => { t.enabled = !mutedRef.current; }); if (mutedRef.current) stopSpeaking(); };
   return { on, phase, heard, muted, toggleMute, stop, toggle: () => onRef.current ? stop() : void start() };
