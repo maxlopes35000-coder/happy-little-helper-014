@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { Plug, Settings2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatDateTimeLocalized } from "@/i18n/runtime";
@@ -42,7 +44,17 @@ type AuditLog = {
   created_at: string;
 };
 
-export const Route = createFileRoute("/integrations")({ component: IntegrationsPage });
+export const Route = createFileRoute("/integrations")({
+  head: () => ({ meta: [
+    { title: "Conexões | NINJA PROMAX" },
+    { name: "description", content: "Contas conectadas e autorizações verificadas do NINJA PROMAX." },
+    { property: "og:title", content: "Conexões | NINJA PROMAX" },
+    { property: "og:description", content: "Gerencie contas, autorizações e o estado real das conexões." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: IntegrationsPage,
+});
 
 const statusLabel: Record<IntegrationStatus, string> = {
   connected: "CONECTADO",
@@ -63,6 +75,7 @@ const statusClass: Record<IntegrationStatus, string> = {
 function IntegrationsPage() {
   const project = useCurrentProject();
   const projectId = project.data?.projectId;
+  const [connecting, setConnecting] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [category, setCategory] = useState("all");
   const [readiness, setReadiness] = useState<ReadinessItem[]>([]);
@@ -131,7 +144,7 @@ function IntegrationsPage() {
     const params = new URLSearchParams(window.location.search);
     const oauth = params.get("oauth");
     const code = params.get("code");
-    if (oauth === "success") setError("OAuth concluído. Atualizando o estado das integrações…");
+    if (oauth === "success") setError("Autorização recebida. Confira abaixo o estado verificado da conta.");
     if (oauth === "cancelled") setError("Autorização cancelada na plataforma. Nenhuma conexão foi alterada.");
     if (oauth === "error") {
       setError(code === "provider_not_configured"
@@ -298,6 +311,8 @@ function IntegrationsPage() {
       toast.error(text);
       return;
     }
+    if (connecting) return;
+    setConnecting(providerId);
     setError(null);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -318,6 +333,8 @@ function IntegrationsPage() {
       const text = cause instanceof Error ? cause.message : "Falha ao iniciar a conexão.";
       setFailure({ action: "iniciar a conexão", error: cause });
       toast.error(text);
+    } finally {
+      setConnecting(null);
     }
   };
 
@@ -326,8 +343,8 @@ function IntegrationsPage() {
       <main className="ninja-system-init mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <PageHeader
           eyebrow="NINJA INTEGRAÇÕES"
-          title="Central de Integrações"
-          description="Contas, escopos, validade, sincronização e auditoria por projeto — sem expor segredos no navegador."
+          title="Conexões"
+          description="Contas e serviços do seu projeto."
         />
 
         <section className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -342,6 +359,8 @@ function IntegrationsPage() {
           {failure ? <div className="sm:col-span-3"><ErrorDetailsBox input={failure} onRetry={() => void refreshReadiness()} compact /></div> : null}
         </section>
 
+        <details className="mt-6 border-y border-border py-3">
+          <summary className="cursor-pointer text-sm text-muted-foreground">Configurações avançadas</summary>
         {presentSecretNames ? (
           <OwnerTodoPanel
             projectId={projectId ?? ""}
@@ -361,6 +380,8 @@ function IntegrationsPage() {
           </p>
         </section>
 
+        </details>
+
         <div className="mt-6 flex flex-wrap gap-2">
           <FilterButton active={category === "all"} onClick={() => setCategory("all")}>Todas</FilterButton>
           {INTEGRATION_CATEGORIES.map((item) => (
@@ -371,7 +392,7 @@ function IntegrationsPage() {
         <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((integration) => {
             const open = selected === integration.id;
-            return <IntegrationCard key={integration.id} integration={integration} projectId={projectId} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} onDisconnect={disconnect} onTest={refreshReadiness} testing={loading} />;
+            return <IntegrationCard key={integration.id} integration={integration} projectId={projectId} open={open} onToggle={() => { const next = open ? null : integration.id; setSelected(next); if (next) void refreshAudit(next); }} onConnect={connect} onDisconnect={disconnect} onTest={refreshReadiness} testing={loading} connecting={connecting} />;
           })}
         </section>
 
@@ -454,6 +475,9 @@ function IntegrationsPage() {
 
         <ConnectionCatalogPanel
           live={new Map(effective.map((item) => [item.id, item.status]))}
+          connectableIds={new Set(effective.filter((item) => item.setup && canStartLogin(item.setup)).map((item) => item.id))}
+          onConnect={connect}
+          connecting={connecting}
           onOpenCard={(id) => {
             setCategory("all");
             setSelected(id);
@@ -462,20 +486,16 @@ function IntegrationsPage() {
           }}
         />
 
-        <section className="mt-6 rounded-2xl border border-amber-400/20 bg-amber-500/[.04] p-5">
-          <h2 className="font-semibold text-white">Camada operacional B3</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-400">
-            A Central agora trabalha por projeto ativo e separa conexão, configuração, saúde de sincronização, escopos e auditoria. OAuth continua condicionado às credenciais oficiais do provider; sem elas o sistema permanece EM BREVE/CONFIGURADO, nunca simulado.
-          </p>
-        </section>
+
       </main>
     </AppShell>
   );
 }
 
-function IntegrationCard({ integration, projectId, open, onToggle, onConnect, onDisconnect, onTest, testing }: { integration: ReadinessItem; projectId: string | undefined; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void>; onTest: () => Promise<void>; testing: boolean }) {
+function IntegrationCard({ integration, projectId, open, onToggle, onConnect, onDisconnect, onTest, testing, connecting }: { connecting: string | null; integration: ReadinessItem; projectId: string | undefined; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void>; onTest: () => Promise<void>; testing: boolean }) {
   // The button only appears when the server confirmed the login can really start (keys present, flow built, return address accepted).
   const loginWorks = integration.setup ? canStartLogin(integration.setup) : false;
+  const webhookProvider = CARD_PROVIDER[integration.id];
   return (
     <article id={`card-${integration.id}`} className={"scroll-mt-24 rounded-2xl border bg-black/25 p-5 " + (open ? "border-red-400/30" : "border-white/10")}>
       <div className="flex items-start justify-between gap-3">
@@ -486,18 +506,25 @@ function IntegrationCard({ integration, projectId, open, onToggle, onConnect, on
         <span className={"rounded-full border px-2 py-1 text-[10px] font-semibold tracking-wider " + statusClass[integration.status]}>{statusLabel[integration.status]}</span>
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-400">{integration.description}</p>
-      <div className="mt-4 flex flex-wrap gap-1.5">{integration.capabilities.map((capability) => <span key={capability} className="rounded-md border border-white/10 px-2 py-1 text-[10px] text-slate-500">{CAPABILITY_LABELS[capability] ?? capability}</span>)}</div>
-      {integration.setup ? <SetupNote setup={integration.setup} /> : null}
-      {CARD_PROVIDER[integration.id] ? <WebhookPanel projectId={projectId} provider={CARD_PROVIDER[integration.id]!} /> : null}
-      <div className="mt-5 flex flex-wrap gap-2">
-        {loginWorks && integration.status === "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-100 transition hover:bg-amber-500/10">Reautorizar</button>}
-        {loginWorks && integration.status !== "connected" && <button type="button" onClick={() => void onConnect(integration.id)} className="min-h-10 rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-100 transition hover:bg-red-500/10">Conectar</button>}
-        {integration.status !== "soon" && <button type="button" onClick={() => void onTest()} disabled={testing} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5 disabled:opacity-50">{testing ? "Testando…" : "Testar agora"}</button>}
-        {integration.connectionId && integration.status === "connected" && <button type="button" onClick={() => { if (window.confirm(`Desconectar ${integration.name} deste projeto? A coleta de dados dessa conta para até você conectar de novo.`)) void onDisconnect(integration.connectionId!); }} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">Desconectar</button>}
-        <button type="button" onClick={onToggle} className="min-h-10 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 transition hover:bg-white/5">{open ? "Ocultar detalhes" : "Ver detalhes"}</button>
+      <div className="mt-4 flex items-center justify-between gap-2">
+        {loginWorks && integration.status !== "connected" ? (
+          <Button onClick={() => void onConnect(integration.id)} disabled={connecting !== null || !projectId}>
+            {connecting === integration.id ? <Loader2 className="animate-spin" /> : <Plug />}
+            {connecting === integration.id ? "Abrindo…" : "Conectar"}
+          </Button>
+        ) : <span className="text-xs text-muted-foreground">{integration.status === "connected" ? "Conta verificada" : integration.setup?.kind === "plataforma" ? "Autorização pela Lovable" : "Configuração necessária"}</span>}
+        <Button variant="ghost" size="icon" onClick={onToggle} aria-label={`Detalhes de ${integration.name}`} aria-expanded={open} title="Detalhes e configurações"><Settings2 /></Button>
       </div>
       {open && (
         <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
+          {integration.setup ? <SetupNote setup={integration.setup} /> : null}
+          {webhookProvider ? <WebhookPanel projectId={projectId} provider={webhookProvider} /> : null}
+          <div className="my-3 flex flex-wrap gap-2">
+            {loginWorks && integration.status === "connected" ? <Button variant="outline" size="sm" disabled={connecting !== null} onClick={() => void onConnect(integration.id)}>Reautorizar</Button> : null}
+            {integration.status !== "soon" ? <Button variant="outline" size="sm" onClick={() => void onTest()} disabled={testing}>{testing ? "Verificando…" : "Verificar"}</Button> : null}
+            {integration.connectionId && integration.status === "connected" ? <Button variant="outline" size="sm" onClick={() => { const id = integration.connectionId; if (id && window.confirm(`Desconectar ${integration.name}?`)) void onDisconnect(id); }}>Desconectar</Button> : null}
+          </div>
+          <div className="mb-3 flex flex-wrap gap-2 text-xs text-muted-foreground">{integration.capabilities.map((capability) => <span key={capability}>{CAPABILITY_LABELS[capability] ?? capability}</span>)}</div>
           <p className="text-[10px] font-semibold tracking-[.15em] text-slate-500">COMO CONECTA · {(AUTH_LABELS[integration.auth] ?? integration.auth).toUpperCase()}</p>
           <ul className="mt-3 space-y-2 text-xs text-slate-400">{integration.requirements.map((item) => <li key={item}>• {item}</li>)}</ul>
           {integration.auth === "oauth" && integration.status !== "soon" && integration.setup?.kind !== "plataforma" ? <ReturnAddresses /> : null}
