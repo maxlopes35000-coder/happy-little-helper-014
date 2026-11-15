@@ -1,3 +1,9 @@
+## Rodada 2026-11-15 — preparo das conexões (prompt-187)
+- Orientação compartilhada em todos os cartões e no catálogo: diferencia conexão gerenciada, login elegível, credencial no servidor, evento assinado, fonte pública/manual, aprovação e fluxo planejado. Configurar abre o preparo diretamente. Nenhuma credencial, autorização, conta externa, tabela ou gasto alterado.
+- TikTok Marketing não oferece Conectar pelo fluxo de perfil/conteúdo ainda não validado. Google gerenciado permanece preservado. Catálogo recebe o preparo real e não orienta login quando faltam chaves ou fluxo.
+- OBSERVADO: 34 testes em quatro arquivos passaram; build automático OK (03:59:17 UTC). Chromium autenticado como Max abriu /integrations, expandiu Meta e TikTok e conferiu o guia Meta no catálogo. TikTok: zero botões Conectar, nota de Marketing pendente visível. Celular 390×844 sem rolagem horizontal, zero erros JS. Capturas Meta/celular inspecionadas em /tmp/browser/connect-method/.
+- Planejado: verificar oficialmente os requisitos de cada serviço, concluir os fluxos ainda indisponíveis e comprovar consentimento, leitura e renovação real com as contas autorizadas pelo Max. Reforma da orientação não equivale a todos os conectores funcionando. Não criado campo que salve segredo no navegador nem propriedade Window fictícia; src/pages/Index.tsx e applyAttachedRequirements ausentes.
+
 ## Rodada 2026-11-15 — A18 E0 (prompt-185)
 - OBSERVADO: diagnóstico em `docs/A18_CONEXOES_E0.md`; Meta sem preparo (faltam dados do aplicativo no servidor), sem conexão nativa ligada; tentativa anterior mudou apresentação, não habilitou consentimento. Erro externo do dono não capturado.
 - Chromium com sessão Max: prontidão HTTP 200, detalhes Meta, zero Conectar elegíveis, zero erros JS; 390×800 sem rolagem horizontal. Capturas desktop/celular inspecionadas em `/tmp/browser/a18-e0/`. Espera da rodada anterior não reproduzida.

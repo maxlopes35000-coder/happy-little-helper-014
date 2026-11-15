@@ -5,6 +5,8 @@ import { Link } from "@tanstack/react-router";
 import { CATALOG_SECTIONS, CONNECTION_CATALOG, type CatalogEntry } from "@/config/connection-catalog";
 import { ACCESS_LABEL, CATALOG_STATE_LABEL, catalogCardState, catalogNextStep, catalogSummary, filterCatalog, type CatalogCardState, type LiveIntegrationStatus } from "@/services/connection-catalog";
 import { linkParts } from "@/lib/link-parts";
+import { ConnectionMethodGuide } from "./ConnectionMethodGuide";
+import type { ConnectSetup } from "@/services/connect-setup";
 
 const STATE_CLASS: Record<CatalogCardState, string> = {
   conectado_verificado: "border-emerald-400/30 text-emerald-200",
@@ -20,7 +22,7 @@ const STATE_CLASS: Record<CatalogCardState, string> = {
 const STATE_ORDER: CatalogCardState[] = ["conectado_verificado", "configurada", "com_erro", "nao_configurada", "aguardando_aprovacao", "modo_assistido", "em_breve", "regra"];
 
 /** Central de Integrações → "Catálogo completo": the 104 connections of Volume 07 with honest live status. */
-export function ConnectionCatalogPanel({ live, onOpenCard, connectableIds, onConnect, connecting }: { connectableIds: ReadonlySet<string>; onConnect: (id: string) => Promise<void>; connecting: string | null; live: ReadonlyMap<string, LiveIntegrationStatus>; onOpenCard: (integrationId: string) => void }) {
+export function ConnectionCatalogPanel({ live, setups, onOpenCard, connectableIds, onConnect, connecting }: { setups: ReadonlyMap<string, ConnectSetup>; connectableIds: ReadonlySet<string>; onConnect: (id: string) => Promise<void>; connecting: string | null; live: ReadonlyMap<string, LiveIntegrationStatus>; onOpenCard: (integrationId: string) => void }) {
   const [priority, setPriority] = useState("todas");
   const [section, setSection] = useState("todas");
   const [state, setState] = useState<CatalogCardState | "todas">("todas");
@@ -64,7 +66,7 @@ export function ConnectionCatalogPanel({ live, onOpenCard, connectableIds, onCon
       <p className="mt-3 text-[11px] text-slate-500">{visible.length} {visible.length === 1 ? "conexão" : "conexões"} na lista</p>
       <ul className="mt-2 grid gap-2 lg:grid-cols-2">
         {visible.slice(0, limit).map((entry) => (
-          <CatalogRow key={entry.code} entry={entry} state={catalogCardState(entry, live)} open={openCode === entry.code} onToggle={() => setOpenCode(openCode === entry.code ? null : entry.code)} onOpenCard={onOpenCard} connectable={Boolean(entry.integrationId && connectableIds.has(entry.integrationId))} onConnect={onConnect} connecting={connecting} />
+          <CatalogRow key={entry.code} entry={entry} setup={entry.integrationId ? setups.get(entry.integrationId) : undefined} state={catalogCardState(entry, live)} open={openCode === entry.code} onToggle={() => setOpenCode(openCode === entry.code ? null : entry.code)} onOpenCard={onOpenCard} connectable={Boolean(entry.integrationId && connectableIds.has(entry.integrationId))} onConnect={onConnect} connecting={connecting} />
         ))}
       </ul>
       {visible.length > limit ? (
@@ -75,7 +77,7 @@ export function ConnectionCatalogPanel({ live, onOpenCard, connectableIds, onCon
   );
 }
 
-function CatalogRow({ entry, state, open, onToggle, onOpenCard, connectable, onConnect, connecting }: { connectable: boolean; onConnect: (id: string) => Promise<void>; connecting: string | null; entry: CatalogEntry; state: CatalogCardState; open: boolean; onToggle: () => void; onOpenCard: (id: string) => void }) {
+function CatalogRow({ entry, setup, state, open, onToggle, onOpenCard, connectable, onConnect, connecting }: { setup?: ConnectSetup | undefined; connectable: boolean; onConnect: (id: string) => Promise<void>; connecting: string | null; entry: CatalogEntry; state: CatalogCardState; open: boolean; onToggle: () => void; onOpenCard: (id: string) => void }) {
   return (
     <li className="rounded-xl border border-white/10 bg-black/20 p-3">
       <div className="flex items-start justify-between gap-3">
@@ -89,7 +91,7 @@ function CatalogRow({ entry, state, open, onToggle, onOpenCard, connectable, onC
         <span className="rounded-md border border-white/10 px-2 py-0.5 text-[10px] text-slate-400">{ACCESS_LABEL[entry.accessKind]}</span>
         {entry.confirmDoc ? <span className="rounded-md border border-amber-400/20 px-2 py-0.5 text-[10px] text-amber-200">Confirmar na documentação oficial</span> : null}
       </div>
-      {catalogNextStep(entry, state) ? <p className="mt-2 text-[11px] leading-5 text-slate-300"><span className="font-semibold text-slate-100">Próximo passo:</span> {catalogNextStep(entry, state)}</p> : null}
+      {catalogNextStep(entry, state, setup) ? <p className="mt-2 text-[11px] leading-5 text-slate-300"><span className="font-semibold text-slate-100">Próximo passo:</span> {catalogNextStep(entry, state, setup)}</p> : null}
       <div className="mt-3 flex items-center justify-between gap-2">
         {connectable && entry.integrationId && state !== "conectado_verificado" ? <Button size="sm" disabled={connecting !== null} onClick={() => { const id = entry.integrationId; if (id) void onConnect(id); }}>{connecting === entry.integrationId ? <Loader2 className="animate-spin" /> : <Plug />}{connecting === entry.integrationId ? "Abrindo…" : "Conectar"}</Button> : <span className="text-xs text-muted-foreground">{state === "conectado_verificado" ? "Conta verificada" : "Consulte a disponibilidade"}</span>}
         <Button variant="ghost" size="icon" onClick={onToggle} aria-expanded={open} aria-label={`Detalhes de ${entry.name}`} title="Detalhes da conexão"><Settings2 /></Button>
@@ -102,6 +104,7 @@ function CatalogRow({ entry, state, open, onToggle, onOpenCard, connectable, onC
             {entry.urls[0] ? <Button variant="outline" size="sm" asChild><a href={entry.urls[0]} target="_blank" rel="noreferrer noopener">Site oficial ↗</a></Button> : null}
           </div>
           <p>{entry.text}</p>
+          <ConnectionMethodGuide entry={entry} setup={setup} />
           {entry.access ? <p className="text-slate-400"><span className="text-slate-500">Acesso:</span> {entry.access}</p> : null}
           {entry.urls.length > 1 ? (
             <ul className="flex flex-wrap gap-x-3 gap-y-1">

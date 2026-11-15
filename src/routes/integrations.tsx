@@ -19,6 +19,8 @@ import { CARD_PROVIDER } from "../services/inbound-webhooks";
 import { WebhookPanel } from "../components/integrations/WebhookPanel";
 import { ConnectionCatalogPanel } from "../components/integrations/ConnectionCatalogPanel";
 import { PUBLISHED_ORIGIN } from "../services/inbound-webhooks";
+import { connectionMethod } from "../services/connection-method";
+import { ConnectionMethodGuide } from "../components/integrations/ConnectionMethodGuide";
 
 type ReadinessItem = IntegrationDefinition & {
   checkedAt: string;
@@ -475,7 +477,8 @@ function IntegrationsPage() {
 
         <ConnectionCatalogPanel
           live={new Map(effective.map((item) => [item.id, item.status]))}
-          connectableIds={new Set(effective.filter((item) => item.setup && canStartLogin(item.setup)).map((item) => item.id))}
+          setups={new Map(effective.flatMap((item) => item.setup ? [[item.id, item.setup] as const] : []))}
+          connectableIds={new Set(effective.filter((item) => connectionMethod({ integration: item, setup: item.setup }).canAuthorize).map((item) => item.id))}
           onConnect={connect}
           connecting={connecting}
           onOpenCard={(id) => {
@@ -494,7 +497,8 @@ function IntegrationsPage() {
 
 function IntegrationCard({ integration, projectId, open, onToggle, onConnect, onDisconnect, onTest, testing, connecting }: { connecting: string | null; integration: ReadinessItem; projectId: string | undefined; open: boolean; onToggle: () => void; onConnect: (providerId: string) => Promise<void>; onDisconnect: (connectionId: string) => Promise<void>; onTest: () => Promise<void>; testing: boolean }) {
   // The button only appears when the server confirmed the login can really start (keys present, flow built, return address accepted).
-  const loginWorks = integration.setup ? canStartLogin(integration.setup) : false;
+  const method = connectionMethod({ integration, setup: integration.setup });
+  const loginWorks = method.canAuthorize;
   const webhookProvider = CARD_PROVIDER[integration.id];
   return (
     <article id={`card-${integration.id}`} className={"scroll-mt-24 rounded-2xl border bg-black/25 p-5 " + (open ? "border-red-400/30" : "border-white/10")}>
@@ -512,12 +516,13 @@ function IntegrationCard({ integration, projectId, open, onToggle, onConnect, on
             {connecting === integration.id ? <Loader2 className="animate-spin" /> : <Plug />}
             {connecting === integration.id ? "Abrindo…" : "Conectar"}
           </Button>
-        ) : <span className="text-xs text-muted-foreground">{integration.status === "connected" ? "Conta verificada" : integration.setup?.kind === "plataforma" ? "Autorização pela Lovable" : "Configuração necessária"}</span>}
+        ) : integration.status === "connected" ? <span className="text-xs text-muted-foreground">Conta verificada</span> : <Button variant="outline" onClick={onToggle} aria-expanded={open}><Settings2 />{open ? "Fechar preparo" : "Configurar"}</Button>}
         <Button variant="ghost" size="icon" onClick={onToggle} aria-label={`Detalhes de ${integration.name}`} aria-expanded={open} title="Detalhes e configurações"><Settings2 /></Button>
       </div>
       {open && (
         <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
-          {integration.setup ? <SetupNote setup={integration.setup} /> : null}
+          <ConnectionMethodGuide integration={integration} setup={integration.setup} />
+          {integration.setup && method.kind !== "approval" ? <SetupNote setup={integration.setup} /> : null}
           {webhookProvider ? <WebhookPanel projectId={projectId} provider={webhookProvider} /> : null}
           <div className="my-3 flex flex-wrap gap-2">
             {loginWorks && integration.status === "connected" ? <Button variant="outline" size="sm" disabled={connecting !== null} onClick={() => void onConnect(integration.id)}>Reautorizar</Button> : null}
@@ -527,7 +532,7 @@ function IntegrationCard({ integration, projectId, open, onToggle, onConnect, on
           <div className="mb-3 flex flex-wrap gap-2 text-xs text-muted-foreground">{integration.capabilities.map((capability) => <span key={capability}>{CAPABILITY_LABELS[capability] ?? capability}</span>)}</div>
           <p className="text-[10px] font-semibold tracking-[.15em] text-slate-500">COMO CONECTA · {(AUTH_LABELS[integration.auth] ?? integration.auth).toUpperCase()}</p>
           <ul className="mt-3 space-y-2 text-xs text-slate-400">{integration.requirements.map((item) => <li key={item}>• {item}</li>)}</ul>
-          {integration.auth === "oauth" && integration.status !== "soon" && integration.setup?.kind !== "plataforma" ? <ReturnAddresses /> : null}
+          {integration.auth === "oauth" && integration.status !== "soon" && integration.setup?.kind !== "plataforma" && method.kind !== "approval" && method.kind !== "planned" ? <ReturnAddresses /> : null}
           {integration.reason && <p className="mt-3 text-xs text-amber-300">{integration.reason}</p>}
           {integration.lastError && <div className="mt-3 rounded-lg border border-amber-400/15 bg-amber-500/[.04] p-2.5"><p className="text-[10px] font-semibold tracking-[.12em] text-amber-300">ÚLTIMO ERRO DE SYNC</p><p className="mt-1 text-xs leading-5 text-slate-400">{integration.lastError}</p></div>}
         </div>
