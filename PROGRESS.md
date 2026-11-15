@@ -2274,3 +2274,6 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - 🟢 Porteiro (4 testes) bloqueia: depoimento sem prova, escassez falsa, promessa de renda/cura/emagrecimento, marca/personagem, de/por, garantia sem prazo, falta de checkout ou contato. Ligado também na publicação pelo chat.
 - 🟡 Publicação pública: continua pelo comando do chat (já existente); não publiquei nada nesta etapa.
 - Planejado: escolha de funil (quiz/presell/captura), 2 planos e popup de upgrade, "eu escolho os blocos", imagens, biblioteca de ganchos no banco, checklist de 15 avisos, cota/fila bloco a bloco, domínio próprio.
+
+## A22 etapa 1 — Quiz (15/11/2026)
+- Quiz opcional na página de vendas por comando no chat ("quiz: Pergunta? | A | B", "remover quiz"); sem pontuação nem promessa. 10 testes passaram. Tela não aberta no navegador. Planejado: etapa 2 rastreio de visitas/cliques.
