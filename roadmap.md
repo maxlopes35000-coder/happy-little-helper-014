@@ -180,4 +180,5 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 
 - [x] A19 Sazonalidade (núcleo) — restos planejados em PROGRESS.md
 - [x] A20 Oferta (núcleo)
-- [ ] A21/A22 Páginas · A23 Entregável · A24 Criativos · A25 — aguardando
+- [x] A21 Página da oferta (núcleo)
+- [ ] A22 Quiz e rastreio · A23 Entregável · A24 Criativos · A25 — aguardando

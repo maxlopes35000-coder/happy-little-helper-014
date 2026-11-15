@@ -82,3 +82,27 @@ export const extractAudienceLanguage = createServerFn({ method: "POST" })
     await sb.from("offer_plans").update({ blocks: { ...b, linguagem: { seal: "MANUAL", data: { itens: merged } } } as any, updated_at: new Date().toISOString() }).eq("id", plan.id);
     return { status: "ok", planId: plan.id, mode: "ia", provider: r.provider, added: merged.length - prev.length };
   });
+
+/** A21 · Gera rascunho de página de vendas a partir da oferta (sem inventar dados). Publicar continua pelo comando autorizado + porteiro. */
+export const createPageFromOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ planId: z.string().uuid(), checkoutUrl: z.string().max(500).optional(), contact: z.string().max(200).optional(), requestId: z.string().min(8).max(80) }).parse(i))
+  .handler(async ({ data, context }): Promise<{ status: "ok"; pageId: string; missing: string[]; block: string[] } | { status: "forbidden" | "invalid" | "error"; message: string }> => {
+    const sb = context.supabase;
+    const { data: plan } = await sb.from("offer_plans").select("id, project_id, name, blocks, calc").eq("id", data.planId).maybeSingle();
+    if (!plan) return { status: "invalid", message: "Oferta não encontrada." };
+    const g = await guard(sb, plan.project_id); if (g) return { status: "forbidden", message: g };
+    const { buildPageFromOffer, gatekeeper } = await import("@/services/offer-to-page");
+    const { document, missing } = buildPageFromOffer({ name: plan.name, blocks: plan.blocks as Blocks, calc: plan.calc as any }, { checkoutUrl: data.checkoutUrl, contact: data.contact });
+    const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+    const claimed = await admin.rpc("sales_page_claim", { _project: plan.project_id, _user: context.userId, _message: `offer:${data.requestId}`, _intent: "create" });
+    const claim = (claimed.data ?? {}) as { id?: string; existing?: boolean; blocked?: string };
+    if (claimed.error || claim.blocked || !claim.id) return { status: "error", message: claim.blocked === "limit" ? "Limite de 20 operações de página por dia atingido." : claim.blocked ? "Já há uma página sendo preparada; espere." : "Não foi possível iniciar com segurança." };
+    const prevPage = (plan.blocks as any)?.pagina?.id as string | undefined;
+    const { data: prev } = prevPage ? await sb.from("seo_pages").select("id, sales_version").eq("id", prevPage).maybeSingle() : { data: null };
+    const { data: pageId, error } = await admin.rpc("sales_page_save", { _operation: claim.id, _page: (prev?.id ?? null) as unknown as string, _expected: prev?.sales_version ?? 0, _product: null as unknown as string, _origin: "https://happy-little-helper-014.lovable.app", _document: document as any, _provider: "oferta-a20" });
+    await admin.from("sales_page_operations").update({ status: error ? "failed" : "done", page_id: pageId ?? null, result: { text: error ? "falhou" : "página da oferta salva" } }).eq("id", claim.id);
+    if (error || !pageId) { console.error("[offer-page]", error?.message); return { status: "error", message: "Não foi possível salvar a página." }; }
+    await sb.from("offer_plans").update({ blocks: { ...(plan.blocks as object), pagina: { id: pageId } } as any }).eq("id", plan.id);
+    return { status: "ok", pageId, missing, block: gatekeeper(document).block };
+  });

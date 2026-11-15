@@ -2268,3 +2268,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - 🟢 Versões: salvar calculadora criou v2; restaurar disponível. Minhas ofertas em /minhas-ofertas.
 - 🟡 Editar bloco (vira MANUAL), refazer só um bloco, linguagem do público colada (só frases literais), status que move o funil da A19: código e regras testados, sem clique no navegador.
 - Planejado: comparar versões, ficha em PDF, referência/"Modelar esta oferta", oferta do zero, chat/mascote, YouTube/Keyword Planner na linguagem, confirmação para oferta publicada (A22), teste de RLS entre projetos.
+
+## A21 · Página de vendas da oferta (15/11/2026)
+- 🟢 "Gerar página" na oferta monta rascunho privado só com dados da oferta (headline = mecanismo + desejo, dores, crença, prova real, garantia só se definida, FAQ); teste real criou a página e a prévia abriu.
+- 🟢 Porteiro (4 testes) bloqueia: depoimento sem prova, escassez falsa, promessa de renda/cura/emagrecimento, marca/personagem, de/por, garantia sem prazo, falta de checkout ou contato. Ligado também na publicação pelo chat.
+- 🟡 Publicação pública: continua pelo comando do chat (já existente); não publiquei nada nesta etapa.
+- Planejado: escolha de funil (quiz/presell/captura), 2 planos e popup de upgrade, "eu escolho os blocos", imagens, biblioteca de ganchos no banco, checklist de 15 avisos, cota/fila bloco a bloco, domínio próprio.

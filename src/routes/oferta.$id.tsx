@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ArrowLeft, History, Loader2, RefreshCw, Save } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { supabase } from "@/integrations/supabase/client";
-import { extractAudienceLanguage, redoOfferBlock } from "../lib/offer-plans.functions";
+import { createPageFromOffer, extractAudienceLanguage, redoOfferBlock } from "../lib/offer-plans.functions";
 import { BLOCK_IDS, BLOCK_LABEL, GUARANTEE_NOTICE, IDEA_STAGE, PROOF_SCRIPT, STATUSES, hasFakeClaim, type BlockId, type Blocks, type Seal } from "../services/offer-plan";
 import { calculateOffer, formatCents, parseMoney, parsePercent, type CalcInput } from "../services/offer-calculator";
 
@@ -60,6 +60,7 @@ function OfferPage() {
         {BLOCK_IDS.map((b) => <BlockCard key={b} id={b} plan={plan} onSave={(data) => save({ blocks: { ...plan.blocks, [b]: { seal: "MANUAL", data } } as Blocks }, BLOCK_LABEL[b])} onRefresh={refresh} />)}
         <Language plan={plan} onRefresh={refresh} />
         <Calculator plan={plan} onSave={(calc) => save({ calc }, "Calculadora")} />
+        <PageMaker plan={plan} onRefresh={refresh} />
         <Versions versions={q.data!.versions} onRestore={(snap) => save({ blocks: snap.blocks, calc: snap.calc, name: snap.name ?? plan.name }, "Restaurada")} />
       </div>
     </AppShell>
@@ -139,4 +140,18 @@ function Versions({ versions, onRestore }: { versions: any[]; onRestore: (s: any
   return <section className="rounded-2xl border border-white/10 bg-white/[.02] p-4 lg:col-span-2"><h2 className="text-sm font-semibold text-white"><History className="mr-1 inline h-4 w-4" />Versões</h2>
     {!versions.length ? <p className="mt-2 text-xs text-slate-500">Sem versões.</p> : <ul className="mt-2 divide-y divide-white/5">{versions.map((v) => <li key={v.id} className="flex flex-wrap items-center gap-2 py-2 text-xs"><span className="text-white">v{v.version}</span><span className="text-slate-400">{v.author === "ia" ? "IA" : v.author === "chat" ? "Chat" : "Você"} · {v.note ?? ""}</span><span className="mr-auto text-slate-500">{new Date(v.created_at).toLocaleString("pt-BR", { timeZone: "UTC" })} UTC</span><button className="min-h-11 rounded-lg border border-white/10 px-3" onClick={() => onRestore(v.snapshot)}>Restaurar esta versão</button></li>)}</ul>}
     <p className="mt-2 text-[11px] text-slate-500">Comparar lado a lado e ficha em PDF: planejado.</p></section>;
+}
+
+function PageMaker({ plan, onRefresh }: { plan: Plan; onRefresh: () => void }) {
+  const mk = useServerFn(createPageFromOffer); const [checkout, setCheckout] = useState(""); const [contact, setContact] = useState("");
+  const [res, setRes] = useState<{ missing: string[]; block: string[] } | null>(null);
+  const pageId = (plan.blocks as any).pagina?.id as string | undefined;
+  const m = useMutation({ mutationFn: () => mk({ data: { planId: plan.id, checkoutUrl: checkout || undefined, contact: contact || undefined, requestId: `${plan.id}:${Date.now()}` } }), onSuccess: (r) => { if (r.status !== "ok") return void toast.error(r.message); setRes(r); toast.success("Página salva como rascunho privado."); onRefresh(); } });
+  return <section className="rounded-2xl border border-white/10 bg-white/[.02] p-4 lg:col-span-2"><h2 className="text-sm font-semibold text-white">A21 · Gerar página de vendas desta oferta</h2>
+    <p className="mt-1 text-[11px] text-slate-500">Usa só o que está na oferta: headline do mecanismo + desejo, dores, crença, prova real, garantia (só se definida) e perguntas frequentes. Dado ausente fica fora. Nada é publicado aqui: publicar passa pelo Porteiro, que bloqueia promessa proibida, marca, escassez falsa, depoimento sem prova e falta de checkout/contato.</p>
+    <div className="mt-3 grid gap-2 sm:grid-cols-2"><input className={inp} placeholder="Link HTTPS do checkout (Hotmart, Kiwify…)" value={checkout} onChange={(e) => setCheckout(e.target.value)} /><input className={inp} placeholder="Contato público do rodapé (e-mail)" value={contact} onChange={(e) => setContact(e.target.value)} /></div>
+    <div className="mt-3 flex flex-wrap gap-2"><button disabled={m.isPending} className="h-11 rounded-lg bg-white px-4 text-sm font-semibold text-black" onClick={() => m.mutate()}>{m.isPending ? "Gerando…" : pageId ? "Atualizar página" : "Gerar página"}</button>
+      {pageId && <a className="inline-flex h-11 items-center rounded-lg border border-white/15 px-4 text-sm" href={`/previa-pagina/${pageId}`} target="_blank" rel="noreferrer">Abrir prévia privada</a>}</div>
+    {res && <div className="mt-3 space-y-1 text-xs">{res.missing.map((x) => <p key={x} className="text-amber-300">Falta: {x}</p>)}{res.block.length ? res.block.map((x) => <p key={x} className="text-red-300">Porteiro bloqueia: {x}</p>) : <p className="text-slate-200">Porteiro: nada bloqueia. Para publicar, peça no chat “publique a página {pageId}”.</p>}</div>}
+  </section>;
 }
