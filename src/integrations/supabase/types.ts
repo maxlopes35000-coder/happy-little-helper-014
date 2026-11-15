@@ -6361,6 +6361,55 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_page_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          page_id: string
+          project_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          page_id: string
+          project_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          page_id?: string
+          project_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_page_events_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "seo_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_page_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_page_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_page_operations: {
         Row: {
           created_at: string
@@ -7420,6 +7469,10 @@ export type Database = {
           _provider: string
         }
         Returns: string
+      }
+      sales_page_track: {
+        Args: { _kind: string; _slug: string }
+        Returns: boolean
       }
     }
     Enums: {
