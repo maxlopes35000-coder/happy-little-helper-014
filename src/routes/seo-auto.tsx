@@ -9,6 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { useProducts } from "../lib/ninja-crud";
 import { buildPageFile, buildSeoPage, normalizeSiteUrl, pageUrl, seoChecklist, sitemapsBySite, slugify, SLUG_PATTERN } from "../services/ninja-seo-auto";
+import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/seo-auto")({
   head: () => ({
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/seo-auto")({
   component: SeoAutoPage,
 });
 
-type SeoPageRow = { id: string; site_url: string; slug: string; product_id: string | null; product_name: string; description: string; title: string | null; meta_description: string | null; locale: string; image_url: string | null; price_cents: number | null; currency: string | null; updated_at: string };
+type SeoPageRow = { id: string; site_url: string; slug: string; product_id: string | null; product_name: string; description: string; title: string | null; meta_description: string | null; locale: string; image_url: string | null; price_cents: number | null; currency: string | null; updated_at: string; sales_version: number };
 
 const FILLED_BY_DATABASE = "00000000-0000-0000-0000-000000000000";
 const inputCls = "w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-red-400/40 focus:outline-none";
@@ -35,7 +37,7 @@ function usePages(projectId?: string) {
   return useQuery({
     queryKey: ["seo-pages", projectId], enabled: Boolean(projectId),
     queryFn: async (): Promise<SeoPageRow[]> => {
-      const { data, error } = await supabase.from("seo_pages").select("id,site_url,slug,product_id,product_name,description,title,meta_description,locale,image_url,price_cents,currency,updated_at").eq("project_id", projectId!).order("updated_at", { ascending: false }).limit(500);
+      const { data, error } = await supabase.from("seo_pages").select("id,site_url,slug,product_id,product_name,description,title,meta_description,locale,image_url,price_cents,currency,updated_at,sales_version").eq("project_id", projectId!).order("updated_at", { ascending: false }).limit(500);
       if (error) throw error;
       return data ?? [];
     },
@@ -216,7 +218,7 @@ function SeoAutoPage() {
                         <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
                           <span className="min-w-0"><span className="text-slate-200">{p.product_name}</span><span className="block truncate text-[11px] text-slate-500">/{p.slug} · {p.locale} · atualizada {new Date(p.updated_at).toLocaleDateString("pt-BR")}</span></span>
                           <span className="flex gap-2">
-                            <button type="button" onClick={() => edit(p)} className="text-[11px] text-slate-300 underline">Editar</button>
+                            {p.sales_version > 0 ? <Button asChild variant="outline" size="sm"><Link to="/previa-pagina/$id" params={{ id: p.id }}>Prévia</Link></Button> : <button type="button" onClick={() => edit(p)} className="text-[11px] text-slate-300 underline">Editar</button>}
                             <button type="button" aria-label={`Apagar ${p.product_name}`} onClick={() => void remove(p.id)} className="text-slate-500 hover:text-red-300"><Trash2 size={13} /></button>
                           </span>
                         </li>

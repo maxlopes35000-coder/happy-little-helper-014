@@ -105,7 +105,7 @@ export async function executeSalesPage(input: { sb: SB; userId: string; projectI
     const probe = await fetch(`${input.origin}/api/public/paginas/_disponibilidade`, { signal: AbortSignal.timeout(10000), redirect: "error", headers: { "Cache-Control": "no-cache" } });
     const readiness = await probe.json().catch(() => null) as { salesPages?: number } | null;
     if (!probe.ok || readiness?.salesPages !== 1) return finish("Max, a prévia está salva, mas a hospedagem ainda não tem a nova habilidade. Publique a atualização do aplicativo antes de publicar páginas.");
-    const { error: publicError } = await admin.from("sales_page_publications").upsert({ slug: page.public_slug, version: page.sales_version, document: document as unknown as Json, verified_at: null });
+    const { error: publicError } = await admin.rpc("sales_page_release", { _operation: operation, _page: pageId ?? "", _version: page.sales_version, _explicit: intent === "publish" });
     if (publicError) return finish("Max, não consegui disponibilizar a versão pública.", true);
     await admin.from("seo_pages").update({ publication_status: "verifying" }).eq("id", pageId ?? "");
     const check = await fetch(`${input.origin}/api/public/paginas/${page.public_slug}`, { signal: AbortSignal.timeout(10000), redirect: "error", headers: { "Cache-Control": "no-cache" } });
