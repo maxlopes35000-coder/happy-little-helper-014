@@ -136,7 +136,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
           className="max-h-28 min-h-9 min-w-0 flex-1 resize-none rounded-lg border border-border bg-background/70 px-2.5 py-2 text-[12.5px] outline-none focus:border-ring"
         />
         <MicButton disabled={busy || hands.on} onText={(t) => { setVoiceInput(true); void sendMessage({ text: t }); }} />
-        <SpeakToggle on={voice.on || voiceInput} onToggle={() => { setVoiceInput(false); voice.toggle(); }} />
+        <SpeakToggle on={voice.on || voiceInput} onToggle={() => { voice.toggle(voiceInput); setVoiceInput(false); }} />
         <HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} muted={hands.muted} onMute={hands.toggleMute} />
         {busy ? (
           <button type="button" onClick={() => stop()} aria-label="Parar resposta" className="promax-accent-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg border"><Square size={13} className="promax-accent-text" /></button>

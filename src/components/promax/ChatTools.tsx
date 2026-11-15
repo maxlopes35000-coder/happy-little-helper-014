@@ -165,9 +165,9 @@ export function useSpeakReplies(lastAssistant: { id: string; text: string } | nu
     spoken.current = lastAssistant.id;
     void speak(lastAssistant.text).catch((e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao reproduzir voz."));
   }, [active, done, lastAssistant]);
-  const toggle = () => {
+  const toggle = (forceOff = false) => {
     unlockSpeech();
-    const next = !on; setOn(next); localStorage.setItem(SPEAK_KEY, next ? "1" : "0");
+    const next = forceOff ? false : !on; setOn(next); localStorage.setItem(SPEAK_KEY, next ? "1" : "0");
     if (!next) stopSpeaking();
   };
   return { on, toggle };
