@@ -23,9 +23,10 @@ describe("central de capacidades", () => {
   });
 
   it("tela de demonstração é no máximo parcial", () => {
-    const screen = "teste/demo-sintetica";
-    (EVIDENCE as Record<string, (typeof EVIDENCE)[string]>)[screen] = { tables: [], tests: ["src/services/x.test.ts"], demo: true };
-    try { expect(deriveState({ screen })).toBe("parcial"); } finally { delete (EVIDENCE as Record<string, unknown>)[screen]; }
+    const screen = "campaigns/orcamento";
+    const original = EVIDENCE[screen];
+    EVIDENCE[screen] = { ...original, demo: true };
+    try { expect(deriveState({ screen })).toBe("parcial"); } finally { EVIDENCE[screen] = original; }
   });
 
   it("pronta e testada exige arquivo de teste da tela", () => {
