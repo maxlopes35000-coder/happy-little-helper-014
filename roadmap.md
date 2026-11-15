@@ -1,5 +1,9 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 15/11/2026 — avançar (prompt-200)
+- [ ] Gerar sugestão textual de entregável pela ponte privada gratuita, com fonte/selo, revisão antes de adicionar e sem substituir peças existentes.
+- [ ] Testar regras e fluxo autenticado; registrar limites sem declarar o sistema 100%.
+
 ## Pedido 15/11/2026 — Ninja Produtora integrada (prompt-199)
 - [x] Melhorar a apresentação das cinco etapas, com ações coloridas e ícones.
 - [x] Gerar/retomar oferta da ideia escolhida e manter oferta, entregável, criativos e página dentro da mesma sessão; rascunhos permanecem montados.

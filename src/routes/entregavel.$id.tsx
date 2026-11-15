@@ -3,12 +3,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, Plus, Printer, RefreshCw, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Printer, RefreshCw, Save, Trash2, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { EditorFrame } from "@/components/producer/EditorFrame";
-import { draftKitFromOffer } from "@/services/producer-workflow";
+import { appendKitSuggestion, draftKitFromOffer, type KitSuggestionDoc } from "@/services/producer-workflow";
 import type { Blocks } from "@/services/offer-plan";
 import { supabase } from "@/integrations/supabase/client";
-import { saveDeliverableKit } from "@/lib/deliverable-kits.functions";
+import { saveDeliverableKit, suggestDeliverableKit } from "@/lib/deliverable-kits.functions";
 import { FIXED_PAGES, KitDocument, buildPages, buyerReview, emptyKit, type KitDoc, type KitPage } from "@/services/deliverable-kit";
 import { KIT_PREVIEW_CSS, KIT_PRINT_CSS, KitPageView } from "@/components/kit/KitPageView";
 
@@ -30,6 +31,9 @@ function KitEditor() {
 
 export function DeliverableEditor({ id, embedded = false }: { id: string; embedded?: boolean }) {
   const qc = useQueryClient(); const save = useServerFn(saveDeliverableKit);
+  const suggest = useServerFn(suggestDeliverableKit);
+  const [generating, setGenerating] = useState(false);
+  const [suggestion, setSuggestion] = useState<{ document: KitSuggestionDoc; provider: string } | null>(null);
   const q = useQuery({ queryKey: ["kit", id], queryFn: async () => {
     const [p, k] = await Promise.all([supabase.from("offer_plans").select("id, name, blocks").eq("id", id).maybeSingle(), supabase.from("deliverable_kits").select("document, version").eq("plan_id", id).maybeSingle()]);
     if (p.error || k.error) throw p.error || k.error; return { plan: p.data, kit: k.data };
@@ -48,10 +52,36 @@ export function DeliverableEditor({ id, embedded = false }: { id: string; embedd
     const r = await save({ data: { planId: id, document: v.data, expectedVersion: q.data.kit?.version ?? 0 } }).catch(() => ({ status: "error" as const, message: "Falha de conexão." })); setBusy(false);
     if (r.status === "ok") { toast.success(`Kit salvo (versão ${r.version}).`); await qc.invalidateQueries({ queryKey: ["kit", id] }); } else toast.error(r.message); };
   const onPrint = () => { const w = window.open("", "_blank"); if (!w || !printRef.current) return; w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${doc.title.replace(/</g, "")}</title><style>${KIT_PRINT_CSS}</style></head><body>${printRef.current.innerHTML}</body></html>`); w.document.close(); w.focus(); w.print(); };
+  const onSuggest = async () => {
+    setGenerating(true);
+    try {
+      const result = await suggest({ data: { planId: id } });
+      if (result.status === "ok") setSuggestion({ document: result.suggestion, provider: result.provider });
+      else toast.error(result.message);
+    } catch { toast.error("Não foi possível gerar agora. Seu kit foi preservado."); }
+    finally { setGenerating(false); }
+  };
+  const acceptSuggestion = () => {
+    if (!suggestion) return;
+    try {
+      setDoc(appendKitSuggestion(doc, suggestion.document, { provider: suggestion.provider, planId: id, pieceId: `ia-${Date.now().toString(36)}` }));
+      setSuggestion(null); toast.success("Rascunho adicionado. Revise e salve o kit.");
+    } catch { toast.error("Não foi possível adicionar: confira o limite de peças."); }
+  };
   const okActs = built.filter(b => b.ok && b.page.kind !== "text");
   return <EditorFrame embedded={embedded}><div className="mx-auto max-w-6xl space-y-4 p-4">
     <Link to="/oferta/$id" params={{ id }} className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Voltar à oferta</Link>
     <h1 className="text-xl font-semibold text-white">A23 · Entregável — {q.data.plan.name}</h1>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="secondary" className="min-h-11" disabled={generating || busy || !!suggestion || doc.pieces.length >= 12} onClick={onSuggest}><Sparkles />{generating ? "Gerando rascunho…" : "Sugerir conteúdo com IA grátis"}</Button>
+      <span className="text-xs text-muted-foreground">Rascunho privado · não publicado</span>
+    </div>
+    {suggestion && <section aria-label="Sugestão de entregável" className="space-y-3 border-y border-border py-4">
+      <h2 className="font-semibold text-foreground">{suggestion.document.title}</h2>
+      <p className="text-xs text-muted-foreground">HIPÓTESE DA IA · Fonte: {suggestion.provider} · Oferta: {q.data.plan.name} · Revisão pendente</p>
+      {suggestion.document.pages.map((p, i) => <div key={i}><h3 className="text-sm font-semibold text-foreground">{p.title}</h3><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{p.body}</p></div>)}
+      <div className="flex flex-wrap gap-2"><Button onClick={acceptSuggestion}><Plus />Adicionar ao rascunho</Button><Button variant="outline" onClick={() => setSuggestion(null)}>Descartar sugestão</Button></div>
+    </section>}
     <p className="text-sm text-slate-400">As atividades são montadas e conferidas por código (gabarito garantido). O texto fica como texto, nunca dentro de imagem.</p>
     {review && <section className="rounded-2xl border border-white/10 p-4"><h2 className="text-sm font-semibold text-white">Contrato do kit (contagem real)</h2>
       <p className="mt-2 text-sm text-slate-300">{review.contract.pieces} peça(s) · {review.contract.activities} atividade(s) · {review.contract.totalPages} página(s) no total, com {FIXED_PAGES.length} fixas e gabaritos · {review.contract.failed} com falha</p>
