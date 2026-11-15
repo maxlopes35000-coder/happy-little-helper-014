@@ -79,3 +79,4 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 - 15/11/2026 · A19: datas sazonais calculadas por código, nunca pela IA; perfil de gosto é contagem explicável (OK/NÃO OK peso 2, 👍/👎 peso 1, mínimo 5 amostras), sem treinar modelo; ideias levam selo HIPÓTESE DA IA ou MOLDE e preço ESTIMADO.
 - 15/11/2026 · A20: plano de oferta fica em offer_plans (separado de offers do checkout, que não muda); calculadora pura em centavos × pontos-base, arredonda só no fim; IA nunca escreve prova, depoimento, número de vendas nem escassez; MOLDE = campos vazios.
+- 15/11/2026 · A21: página nasce da oferta reaproveitando seo_pages/sales_page_save (sem tabela nova); porteiro puro em offer-to-page.ts bloqueia a publicação no servidor.
