@@ -1,3 +1,10 @@
+## Rodada 2026-11-15 — PROMAX páginas E0 (prompt-188)
+- Auditoria antes de alterar o aplicativo: docs/PROMAX_PAGINAS_E0.md. Chat e mascote compartilham histórico real; ponte gratuita já existe. Motor ninja-page-engine não é chamado pelo aplicativo, só pelos testes; SEO salva páginas para exportação, não hospeda páginas de vendas.
+- OBSERVADO: consulta somente leitura confirmou colunas e políticas de seo_pages, sites, products, ninja_ai_chat_messages, ninja_ai_usage e ninja_ai_governance. seo_pages exige can_write_project para alterações e não permite leitura anônima. Sem colunas de documento, versão ou publicação.
+- OBSERVADO: 25 testes existentes passaram em cinco arquivos (motor, SEO, roteador, chat e governança). Último registro automático consultado: build OK em 05:40:43 UTC. src/main.tsx e implementAttachedRequirements ausentes; erro TS2339 não reproduzido.
+- Não verificado: chamada real aos provedores, criação/edição via chat, persistência de páginas geradas, prévia, publicação anônima, fallback de rede e imagens gratuitas. Creator usa gateway em creator-ai.server.ts e não será reutilizado para gerar imagens nesta missão sem uma alternativa gratuita verificada.
+- Planejado: executor limitado a páginas, versões, consentimento revogável, projeção pública segura e testes completos. Nenhuma tabela, credencial, permissão ou publicação alterada nesta etapa; plano apresentado para revisão.
+
 ## Rodada 2026-11-15 — preparo das conexões (prompt-187)
 - Orientação compartilhada em todos os cartões e no catálogo: diferencia conexão gerenciada, login elegível, credencial no servidor, evento assinado, fonte pública/manual, aprovação e fluxo planejado. Configurar abre o preparo diretamente. Nenhuma credencial, autorização, conta externa, tabela ou gasto alterado.
 - TikTok Marketing não oferece Conectar pelo fluxo de perfil/conteúdo ainda não validado. Google gerenciado permanece preservado. Catálogo recebe o preparo real e não orienta login quando faltam chaves ou fluxo.

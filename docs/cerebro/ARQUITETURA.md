@@ -33,3 +33,10 @@ Tela → função de servidor com login → confere permissão (`can_access_proj
 GitHub (chave fine-grained) → `src/lib/project-brain.server.ts` baixa só arquivos com SHA novo → `redigir()` apaga chaves → corta em trechos de ~1.500 caracteres → `cerebro_trechos` (busca por texto do Postgres, `cerebro_buscar`) → pergunta vai só para Groq ou Cloudflare.
 
 A confirmar: lista completa de funções do banco e políticas por tabela (ver migrações).
+
+## Agente de páginas — auditoria E0, 15/11/2026 (não implementado)
+- PromaxChat usa /api/ninja-ai/chat e ninja-ai-chat.server.ts; histórico vem de ninja_ai_chat_messages. Não há executor de páginas no fluxo atual.
+- ninja-page-engine.ts é uma base determinística usada apenas por testes. /seo-auto usa seo_pages para exportar HTML; não publica uma página hospedada.
+- Ponte existente: free-ai.server.ts / free-ai-router.ts, com Groq e Cloudflare para conteúdo privado. A geração de imagem do Creator ainda utiliza gateway: não reutilizar como geração gratuita.
+- Proposta sujeita ao plano: extensão do registro seo_pages, versões/operações privadas, projeção somente da versão pública e rota pública SSR; chat executará apenas operações validadas de páginas. Histórico, voz e autenticação permanecem no fluxo atual.
+- Hosting de conteúdo dinâmico exige disponibilizar a nova rota no site publicado uma vez; depois o conteúdo poderá mudar por dados sem reconstrução por página. Publicação e acesso anônimo ainda não testados.
