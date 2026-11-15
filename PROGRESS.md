@@ -2277,3 +2277,4 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 
 ## A22 etapa 1 — Quiz (15/11/2026)
 - Quiz opcional na página de vendas por comando no chat ("quiz: Pergunta? | A | B", "remover quiz"); sem pontuação nem promessa. 10 testes passaram. Tela não aberta no navegador. Planejado: etapa 2 rastreio de visitas/cliques.
+- A22 etapa 2 — rastreio: visitas, quizzes concluídos e cliques no botão de compra das páginas publicadas, vistos na prévia (30 dias, OBSERVADO). 12 testes passaram; página inexistente é recusada pelo banco. Contagem real em página publicada não testada (nenhuma página publicada).
