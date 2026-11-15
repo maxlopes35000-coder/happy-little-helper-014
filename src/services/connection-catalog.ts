@@ -5,6 +5,7 @@
  * (no public API) can never become "Conectado". Pure.
  */
 import type { CatalogAccessKind, CatalogEntry } from "@/config/connection-catalog";
+import type { ConnectSetup } from "./connect-setup";
 
 export type CatalogCardState =
   | "conectado_verificado"
@@ -29,7 +30,7 @@ export const CATALOG_STATE_LABEL: Record<CatalogCardState, string> = {
 
 export const ACCESS_LABEL: Record<CatalogAccessKind, string> = {
   oauth: "Login na conta (OAuth)",
-  chave: "Colar chave",
+  chave: "Credencial no servidor",
   webhook: "URL de webhook",
   sem_credencial: "Sem credencial",
   assistido: "Assistido (abrir busca e registrar)",
@@ -78,12 +79,16 @@ export function catalogSummary(entries: readonly CatalogEntry[], live: ReadonlyM
 }
 
 /** Plain next step for the owner, per card state and access kind. Pure. */
-export function catalogNextStep(entry: CatalogEntry, state: CatalogCardState): string | null {
+export function catalogNextStep(entry: CatalogEntry, state: CatalogCardState, setup?: ConnectSetup): string | null {
+  if (setup?.kind === "plataforma") return setup.verified === "verificado" ? null : "Confira a autorização já existente na Lovable e execute a verificação; não cole outra chave.";
+  if (setup?.kind === "faltam_chaves") return "Abra Configurar para preparar o aplicativo com credenciais protegidas antes de autorizar a conta.";
+  if (setup?.kind === "sem_fluxo") return "O login ainda não foi construído: não forneça credenciais para este fluxo.";
+  if (setup?.kind === "endereco_retorno") return "Corrija o endereço de retorno informado nos detalhes e verifique novamente.";
   switch (state) {
     case "conectado_verificado": return null;
     case "regra": case "em_breve": return null;
-    case "com_erro": return "A última verificação falhou: abra o cartão e refaça o login ou troque a chave.";
-    case "configurada": return "A chave está salva, mas ainda não foi testada: abra o cartão e rode a verificação.";
+    case "com_erro": return "A última verificação falhou: confira o motivo nos detalhes antes de alterar a autorização ou a chave.";
+    case "configurada": return "Há configuração detectada, sem prova de leitura: abra o cartão e rode a verificação.";
     case "modo_assistido": return "Sem API pública: use a busca oficial e registre o que encontrar à mão.";
     case "aguardando_aprovacao": return "Peça a aprovação no site oficial do provedor; depois volte aqui para conectar.";
     case "nao_configurada":
