@@ -55,6 +55,16 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const { data: canAccess } = await sb.rpc("can_access_project", { _project: projectId });
   if (canAccess !== true) return json(403, "Você não tem acesso a este projeto.");
 
+  const { executeSalesPage } = await import("./sales-pages.server");
+  const pageReply = text ? await executeSalesPage({ sb, userId, projectId, messageId: body.message.id, text, origin: new URL(request.url).origin, signal: request.signal }) : null;
+  if (pageReply) {
+    const parts = [{ type: "text", text: pageReply }];
+    const records = [{ project_id: projectId, user_id: userId, message_id: body.message.id, role: "user", parts: [{ type: "text", text }] as unknown as Json }, { project_id: projectId, user_id: userId, message_id: `page-${body.message.id}`, role: "assistant", parts: parts as unknown as Json }];
+    const { error } = await sb.from("ninja_ai_chat_messages").upsert(records, { onConflict: "project_id,user_id,message_id", ignoreDuplicates: true });
+    if (error) return json(500, "A operação foi registrada, mas a conversa não pôde ser salva. Confira a página antes de repetir.");
+    return createUIMessageStreamResponse({ stream: createUIMessageStream({ execute: ({ writer }) => { writer.write({ type: "start", messageId: `page-${body.message.id}` }); writer.write({ type: "text-start", id: "page" }); writer.write({ type: "text-delta", id: "page", delta: pageReply }); writer.write({ type: "text-end", id: "page" }); writer.write({ type: "finish" }); } }) });
+  }
+
   // The owner chose: the chat never uses Lovable AI credits — only the free bridge answers.
   if (configuredFreeProviders().length === 0) return json(500, chatErrorMessage(0, true));
 
