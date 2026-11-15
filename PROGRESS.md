@@ -1,3 +1,8 @@
+## Rodada 2026-11-15 — verificação do link publicado (prompt-183)
+- OBSERVADO: endereço oficial confirmado pela ferramenta de URLs; HTTPS respondeu 200. Chromium abriu a página pública com formulário de entrada e sem erros JavaScript; `/auth` abriu em 390×844 com e-mail visível, sem rolagem horizontal. Capturas inspecionadas em `/tmp/browser/published-link/`.
+- `src/main.tsx` e `implementAttachedRequirements` não existem no código atual; não criar globais para esse erro. Não reproduzida a indisponibilidade relatada. Sem alteração do aplicativo, publicação, contas ou conexões.
+- Não verificados: login autenticado, rede/aparelho do Max e causa do erro no dispositivo dele; solicitar captura ou mensagem exata se persistir. Testes unitários não executados: nenhuma lógica mudou.
+
 ## Rodada 2026-11-12 — A15 E0: auditoria da Fábrica de PDF (prompt-181)
 - Auditoria registrada em `docs/A15_PDF_E0.md`; aplicativo e banco não alterados. `src/main.tsx` e `implementAttachedRequirements` não existem no código consultado; último build consultado OK.
 - Via C existente testada localmente sem IA: demonstração de 5 páginas, 4.209 bytes, 109 ms; texto extraível e acentos presentes. Fontes Helvetica NÃO embutidas, zero links/anotações e sem marcadores. Não declarar A15 pronta.

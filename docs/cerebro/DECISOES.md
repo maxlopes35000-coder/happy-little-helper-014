@@ -1,5 +1,8 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-15 — link publicado (prompt-183)
+- Diagnóstico somente leitura: endereço oficial e página pública responderam normalmente, inclusive `/auth` no celular. Não republicar nem alterar login sem reproduzir a falha; não adicionar símbolo Window inexistente. Entrada autenticada e aparelho do dono não verificados.
+
 ## 2026-11-12 — A15 E0 Fábrica de PDF
 - Executar primeiro auditoria e parar, preservando produtos, versões, armazenamento e funções existentes; relatório em `docs/A15_PDF_E0.md`.
 - Via C gera PDF real, mas fontes não embutidas e sumário sem links/marcadores; A15 permanece planejada. Vias A/B não testadas; documentação oficial não prova permissão ou gratuidade da conta.
