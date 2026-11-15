@@ -34,6 +34,7 @@ function Page() {
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState(0); const [search, setSearch] = useState("");
   useEffect(() => { setSelected(null); setStep(0); }, [pid]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [step]);
   const q = useQuery({ queryKey: ["producer", pid], enabled: Boolean(pid), queryFn: async () => {
     if (!pid) throw new Error("Escolha um projeto.");
     const [plans, ideas] = await Promise.all([
