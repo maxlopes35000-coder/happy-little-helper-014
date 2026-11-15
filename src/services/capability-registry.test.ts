@@ -23,9 +23,10 @@ describe("central de capacidades", () => {
   });
 
   it("tela de demonstração é no máximo parcial", () => {
-    const demo = Object.entries(EVIDENCE).find(([, e]) => e.demo)?.[0];
-    expect(demo).toBeDefined();
-    expect(deriveState({ screen: demo })).toBe("parcial");
+    const screen = "campaigns/orcamento";
+    const original = EVIDENCE[screen];
+    EVIDENCE[screen] = { ...original, demo: true };
+    try { expect(deriveState({ screen })).toBe("parcial"); } finally { EVIDENCE[screen] = original; }
   });
 
   it("pronta e testada exige arquivo de teste da tela", () => {

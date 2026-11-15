@@ -1,5 +1,8 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 15/11/2026 — "se faltar mais pode ir finalizando" (prompt-186)
+- [x] Orçamento e teto deixou de ser demonstração: tetos reais por campanha, salvos pelo servidor; 7 testes novos e suíte completa (959) passando; tela vista logada (sem campanhas no projeto). Salvar um teto de verdade não foi testado por não haver campanha real.
+
 ## A18 — Central de conexões (15/11/2026, prompt-185)
 - [x] E0: diagnóstico em docs/A18_CONEXOES_E0.md; Meta sem preparo, prontidão HTTP 200, 27 testes e tela autenticada conferidos. Cobertura parcial; renovação/autorizações reais não verificadas. Parada nesta etapa.
 - [ ] E1–E8: planejado; preservar conexões atuais, comprovar renovação e autorizações reais antes de declarar pronto. Preparo e autorização das contas dependem do Max.
@@ -37,7 +40,7 @@ Fonte de verdade: MASTER BLUEPRINT (PDF) + Adendo de Revisão 2.
 - [x] Ninja AI › Recomendações (/recomendacoes-ia): cartões por regras fixas sobre dados reais; APLICAR salva teto de gasto ou cria alerta, só após confirmação, reconferido no servidor e auditado. Alertas voltou a listar (colunas que faltavam no banco)
 - [x] Ninja AI › Conversa (/conversa-ia): uma conversa por pessoa e projeto, salva na conta; IA usa só os fatos numerados dos últimos 30 dias e cita cada um; a antiga tela virou Ninja AI › Sala de controle
 
-- [ ] Telas ainda de demonstração apontadas pelo diagnóstico: Demanda/Palavras-chave, SEO e indexação, Orçamento e teto
+- [x] Telas de demonstração apontadas pelo diagnóstico: nenhuma restante (Orçamento e teto real em 15/11)
 - [ ] Fase E.3 — próximo: SEO · E.4 Content Factory · E.5 Funnel Lab
 - [ ] Fase F — Automações e integrações · Fase G — Aprendizagem/UX · Fase H — Validação final
 

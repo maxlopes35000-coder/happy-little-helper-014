@@ -2229,3 +2229,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Stripe (chave de TESTE): o aviso de vendas existente apontava para a raiz do site com 254 tipos de evento. Agora aponta para /api/public/webhooks/stripe com só 4 eventos (checkout.session.completed, checkout.session.async_payment_succeeded, payment_intent.payment_failed, charge.refunded). Mesmo aviso, então a assinatura guardada continua a mesma.
 - Verificado: o endereço publicado recusa aviso sem assinatura (400).
 - NÃO verificado: compra de teste em /checkout (cartão 4242…) e se a assinatura guardada é a deste aviso. Pagamento real (chave live) segue planejado.
+
+## 15/11/2026 — Orçamento e teto real (prompt-186)
+- Feito: /media-amplifier lê campanhas e travas do projeto, mostra estado por campanha (sem teto, acima, perto ≥80%, atingido) e salva teto diário/total pelo servidor com conferência de permissão. Diagnóstico atualizado; VPN Ninja e Teste de microfone ganharam registro; teste de endereço do backend corrigido.
+- Testado: 959 testes passando; tela aberta logada como Max (estado vazio, sem erros).
+- Planejado/não verificado: salvar teto numa campanha real (nenhuma campanha no projeto); pausa automática na plataforma de anúncios não existe.
