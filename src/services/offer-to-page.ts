@@ -6,7 +6,7 @@ export type OfferForPage = { name: string; blocks: Blocks; calc: { frontCents?: 
 const clean = (t: string | undefined | null) => (t ?? "").trim();
 const sec = (id: string, title: string, body: string) => (clean(body) ? [{ id, title: title.slice(0, 180), body: clean(body).slice(0, 2000) }] : []);
 
-export function buildPageFromOffer(o: OfferForPage, opts: { checkoutUrl?: string | null; contact?: string } = {}): { document: SalesPageDocument; missing: string[] } {
+export function buildPageFromOffer(o: OfferForPage, opts: { checkoutUrl?: string | null | undefined; contact?: string | undefined } = {}): { document: SalesPageDocument; missing: string[] } {
   const b = o.blocks, av = b.avatar?.data, mec = b.mecanismo?.data, pr = b.preco?.data;
   const pains = (b.dores?.data.itens ?? []).filter(Boolean);
   const proof = (b.prova?.data.itens ?? []).filter(Boolean);
