@@ -1,8 +1,8 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido 15/11/2026 — áudio Android/PWA (prompt-201)
-- [ ] Auditar e corrigir permissões, captura, transcrição, fala e conversa nos caminhos existentes.
-- [ ] Central /teste-microfone com resultados reais e verificações automatizadas autenticadas.
+- [x] Auditoria e correções: bloqueio HTTP confirmado (microphone=()), captura compartilhada, fala e limpeza. 19 testes passaram.
+- [x] Central autenticada: gravação WebM 65.018 bytes, transcrição HTTP 200, mensagem de voz e resposta IA HTTP 200; controles iniciar/silenciar/retomar/encerrar conferidos. Sem voz instalada no Chromium: saída audível não comprovada.
 - [ ] Verificar Chrome Android/Motorola, instalação standalone e reinício — depende do aparelho físico do Max.
 
 
