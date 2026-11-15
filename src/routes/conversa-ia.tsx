@@ -130,7 +130,7 @@ function ChatWindow({ projectId, initialMessages }: { projectId: string; initial
                 {m.role === "assistant" && <img src={avatar} alt="" width={28} height={28} className="h-7 w-7" />}
                 <MessageContent className="group-[.is-user]:bg-[var(--primary)] group-[.is-user]:text-[var(--primary-foreground)]">
                   {m.parts.map((part, i) => {
-                    if (part.type === "text") return m.role === "assistant" ? <MessageResponse key={i} isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse> : <p key={i} className="whitespace-pre-wrap">{part.text}</p>;
+                    if (part.type === "text") return m.role === "assistant" ? <div key={i}><MessageResponse isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse><SalesPageChatResult text={part.text} /></div> : <p key={i} className="whitespace-pre-wrap">{part.text}</p>;
                     if (part.type === "file" && part.mediaType.startsWith("image/")) return <img key={i} src={part.url} alt="Imagem enviada" className="max-h-48 rounded-lg" />;
                     if (part.type === "reasoning" && part.text.trim()) return (
                       <Reasoning key={i} isStreaming={busy && m.id === last?.id && i === m.parts.length - 1} defaultOpen={false}>
