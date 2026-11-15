@@ -110,7 +110,7 @@ export function unlockSpeech() {
 function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   const now = speechSynthesis.getVoices();
   if (now.length) return Promise.resolve(now);
-  return new Promise((r) => { const done = () => r(speechSynthesis.getVoices()); speechSynthesis.addEventListener("voiceschanged", done, { once: true }); setTimeout(done, 1500); });
+  return new Promise((r) => { const done = () => { clearTimeout(timer); speechSynthesis.removeEventListener("voiceschanged", done); r(speechSynthesis.getVoices()); }; const timer = setTimeout(done, 1500); speechSynthesis.addEventListener("voiceschanged", done, { once: true }); });
 }
 let speechRun = 0;
 let cancelSpeech: (() => void) | null = null;
@@ -124,7 +124,7 @@ export async function speak(text: string, voiceURI?: string): Promise<void> {
   if (!clean) return;
   const voices = await loadVoices(); if (run !== speechRun) return;
   const picked = pickMaleVoice(voices);
-  const voice = voices.find((v) => v.voiceURI === voiceURI) ?? picked?.voice;
+  const voice = voices.find((v) => v.voiceURI === voiceURI) ?? picked?.voice ?? voices[0];
   if (!voice) throw new Error("Nenhuma voz disponível. No Android, confira Idioma > Saída de texto para fala e instale português.");
   const parts = clean.match(/[^.!?;:]+[.!?;:]?/g)?.flatMap((p) => p.match(/.{1,180}(?:\s|$)|.{1,180}/g) ?? [p]) ?? [clean];
   setSpeaking(true);
