@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-15 — preparo por método (prompt-187)
+- connection-method.ts decide a orientação e elegibilidade de consentimento na interface a partir do preparo real; ConnectionMethodGuide é compartilhado pelos cartões e catálogo. Preservar autorizações gerenciadas, não transformar todos os serviços em entrada de chave, nem oferecer consentimento TikTok Marketing pelo fluxo de perfil não validado.
+- Credenciais próprias são orientadas aos Segredos do projeto na Lovable; nenhum valor é coletado nesta reforma. Autorizações e renovação externa permanecem não verificadas. 34 testes e inspeção autenticada Meta/TikTok/catálogo/celular, build OK; não declarar A18 concluída.
+- Regra estrutural não adicionada ao AGENTS.md por limite de tamanho; CLAUDE.md permanece idêntico ao guia, sem condensar regras do dono.
+
 ## 2026-11-15 — A18 E0
 - Diagnóstico antes de reconstruir: apresentação não substitui preparo e consentimento. Preservar Google ligado e Cérebro existente; nenhuma nova conexão ou autorização nesta etapa.
 - Conector do dono e conector por usuário não são equivalentes; disponibilidade de perfil/conteúdo não comprova Marketing API. Renovação documentada não equivale a renovação real testada. Relatório em `docs/A18_CONEXOES_E0.md`; E1–E8 planejados e parada ao fim de E0.

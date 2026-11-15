@@ -1,8 +1,9 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido 15/11/2026 — forma correta de conectar cada serviço (prompt-187)
-- [ ] Reformar orientação e ações em todos os cartões, distinguindo conexão Lovable, login, chave segura, webhook, aprovação e serviço ainda não construído; preservar autorizações existentes.
-- [ ] Testar regras e conferir a central autenticada; autorizações externas e renovação real dependem de Max e não serão declaradas concluídas.
+- [x] Reformar orientação e ações em todos os cartões, distinguindo conexão Lovable, login, chave segura, webhook, aprovação e serviço ainda não construído; autorizações existentes preservadas.
+- [x] 34 testes e central autenticada conferidos: Meta/TikTok/catálogo; celular sem rolagem horizontal, zero erros JS; build OK.
+- [ ] Concluir fluxos indisponíveis e conferir oficialmente cada serviço; consentimento e renovação real aguardam configuração/autorização do Max. Esta rodada conclui a orientação, não todas as integrações.
 
 ## Pedido 15/11/2026 — "se faltar mais pode ir finalizando" (prompt-186)
 - [x] Orçamento e teto deixou de ser demonstração: tetos reais por campanha, salvos pelo servidor; 7 testes novos e suíte completa (959) passando; tela vista logada (sem campanhas no projeto). Salvar um teto de verdade não foi testado por não haver campanha real.
