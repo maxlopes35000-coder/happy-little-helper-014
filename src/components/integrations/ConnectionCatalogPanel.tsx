@@ -77,7 +77,7 @@ export function ConnectionCatalogPanel({ live, setups, onOpenCard, connectableId
   );
 }
 
-function CatalogRow({ entry, setup, state, open, onToggle, onOpenCard, connectable, onConnect, connecting }: { setup?: ConnectSetup; connectable: boolean; onConnect: (id: string) => Promise<void>; connecting: string | null; entry: CatalogEntry; state: CatalogCardState; open: boolean; onToggle: () => void; onOpenCard: (id: string) => void }) {
+function CatalogRow({ entry, setup, state, open, onToggle, onOpenCard, connectable, onConnect, connecting }: { setup?: ConnectSetup | undefined; connectable: boolean; onConnect: (id: string) => Promise<void>; connecting: string | null; entry: CatalogEntry; state: CatalogCardState; open: boolean; onToggle: () => void; onOpenCard: (id: string) => void }) {
   return (
     <li className="rounded-xl border border-white/10 bg-black/20 p-3">
       <div className="flex items-start justify-between gap-3">

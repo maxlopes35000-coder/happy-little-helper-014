@@ -6,7 +6,7 @@ import type { ConnectSetup } from "@/services/connect-setup";
 import { connectionMethod } from "@/services/connection-method";
 import { SECRET_REQUIREMENTS } from "@/services/project-secrets";
 
-export function ConnectionMethodGuide({ entry, integration, setup }: { entry?: CatalogEntry; integration?: IntegrationDefinition; setup?: ConnectSetup }) {
+export function ConnectionMethodGuide({ entry, integration, setup }: { entry?: CatalogEntry | undefined; integration?: IntegrationDefinition | undefined; setup?: ConnectSetup | undefined }) {
   const method = connectionMethod({ entry, integration, setup });
   const requirement = SECRET_REQUIREMENTS.find((row) => row.integrationId === (integration?.id ?? entry?.integrationId));
   const officialUrl = entry?.urls[0] ?? requirement?.url;

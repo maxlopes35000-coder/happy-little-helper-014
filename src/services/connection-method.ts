@@ -11,9 +11,9 @@ export type ConnectionMethod = {
 
 /** Readiness, not a catalog's OAuth label, decides whether consent can actually start. */
 export function connectionMethod(input: {
-  entry?: CatalogEntry;
-  integration?: IntegrationDefinition;
-  setup?: ConnectSetup;
+  entry?: CatalogEntry | undefined;
+  integration?: IntegrationDefinition | undefined;
+  setup?: ConnectSetup | undefined;
 }): ConnectionMethod {
   const { entry, integration, setup } = input;
   const method = (kind: ConnectionMethod["kind"], label: string, steps: readonly string[], canAuthorize = false): ConnectionMethod => ({ kind, label, steps, canAuthorize });
