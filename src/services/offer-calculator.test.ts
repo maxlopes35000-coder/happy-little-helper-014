@@ -18,10 +18,10 @@ describe("calculadora de funil", () => {
     expect((calculateOffer({ ...base, frontCents: 99_999_999, bumps: [] }) as any).ticketCents).toBe(99_999_999);
   });
   it("líquido, lucro, CPA de equilíbrio, ROAS e simulação conferidos à mão", () => {
-    // ticket 3395; taxa 10% + R$1,00 → 3395 − 339,45 − 100 = 2955,55 → 2956; CPA 2000 → lucro 956; ROAS 3395/2000=1,70
+    // ticket exato 3394,5; −10% (339,45) −100 = 2955,05 → 2955; CPA 2000 → lucro 955; ROAS 3395/2000=1,70
     const r = calculateOffer({ frontCents: 2790, bumps: [{ name: "b1", priceCents: 990, rateBp: 3500 }, { name: "b2", priceCents: 1290, rateBp: 2000 }], upsell: null, feePercentBp: 1000, feeFixedCents: 100, cpaCents: 2000 });
     if (!r.ok) throw new Error();
-    expect(r.netCents).toBe(2956); expect(r.profitCents).toBe(956); expect(r.breakEvenCpaCents).toBe(2956); expect(r.minRoas).toBe(1.7);
+    expect(r.netCents).toBe(2955); expect(r.profitCents).toBe(955); expect(r.breakEvenCpaCents).toBe(2955); expect(r.minRoas).toBe(1.7);
     // metade das taxas: 2790 + 173,25 + 129 = 3092,25 → 3092
     expect(r.simulations[0]!.ticketCents).toBe(3092);
   });
