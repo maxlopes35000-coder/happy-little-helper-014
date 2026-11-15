@@ -4103,6 +4103,137 @@ export type Database = {
           },
         ]
       }
+      offer_plan_versions: {
+        Row: {
+          author: string
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          plan_id: string
+          project_id: string
+          snapshot: Json
+          version: number
+          workspace_id: string
+        }
+        Insert: {
+          author: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          plan_id: string
+          project_id: string
+          snapshot: Json
+          version: number
+          workspace_id: string
+        }
+        Update: {
+          author?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          plan_id?: string
+          project_id?: string
+          snapshot?: Json
+          version?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_plan_versions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "offer_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_plan_versions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_plan_versions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      offer_plans: {
+        Row: {
+          blocks: Json
+          calc: Json
+          created_at: string
+          created_by: string | null
+          id: string
+          idea_id: string | null
+          name: string
+          project_id: string
+          provider: string | null
+          status: string
+          updated_at: string
+          version: number
+          workspace_id: string
+        }
+        Insert: {
+          blocks?: Json
+          calc?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          idea_id?: string | null
+          name: string
+          project_id: string
+          provider?: string | null
+          status?: string
+          updated_at?: string
+          version?: number
+          workspace_id: string
+        }
+        Update: {
+          blocks?: Json
+          calc?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          idea_id?: string | null
+          name?: string
+          project_id?: string
+          provider?: string | null
+          status?: string
+          updated_at?: string
+          version?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_plans_idea_id_fkey"
+            columns: ["idea_id"]
+            isOneToOne: false
+            referencedRelation: "offer_ideas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_plans_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "offer_plans_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       offers: {
         Row: {
           checkout_path: string | null

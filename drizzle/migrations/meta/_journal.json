@@ -414,6 +414,13 @@
       "when": 1794772043169,
       "tag": "0058_a19_seasonality",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1794772805580,
+      "tag": "0059_a20_offer_plans",
+      "breakpoints": true
     }
   ]
 }

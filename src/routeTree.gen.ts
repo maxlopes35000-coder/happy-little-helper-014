@@ -54,6 +54,7 @@ import { Route as MediaAmplifierRouteImport } from './routes/media-amplifier'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as MeusFunisRouteImport } from './routes/meus-funis'
 import { Route as MeusSitesRouteImport } from './routes/meus-sites'
+import { Route as MinhasOfertasRouteImport } from './routes/minhas-ofertas'
 import { Route as NinjaOrganicaRouteImport } from './routes/ninja-organica'
 import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfertasRouteImport } from './routes/ofertas'
@@ -85,6 +86,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as DiagnosticoConexoesRouteImport } from './routes/diagnostico_.conexoes'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
+import { Route as OfertaIdRouteImport } from './routes/oferta.$id'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as PreviaPaginaIdRouteImport } from './routes/previa-pagina.$id'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
@@ -356,6 +358,11 @@ const MeusSitesRoute = MeusSitesRouteImport.update({
   path: '/meus-sites',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MinhasOfertasRoute = MinhasOfertasRouteImport.update({
+  id: '/minhas-ofertas',
+  path: '/minhas-ofertas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NinjaOrganicaRoute = NinjaOrganicaRouteImport.update({
   id: '/ninja-organica',
   path: '/ninja-organica',
@@ -510,6 +517,11 @@ const DiagnosticoConexoesRoute = DiagnosticoConexoesRouteImport.update({
 const EmBreveModuleIdRoute = EmBreveModuleIdRouteImport.update({
   id: '/em-breve/$moduleId',
   path: '/em-breve/$moduleId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfertaIdRoute = OfertaIdRouteImport.update({
+  id: '/oferta/$id',
+  path: '/oferta/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PSlugRoute = PSlugRouteImport.update({
@@ -806,6 +818,7 @@ export interface FileRoutesByFullPath {
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
   '/meus-sites': typeof MeusSitesRoute
+  '/minhas-ofertas': typeof MinhasOfertasRoute
   '/ninja-organica': typeof NinjaOrganicaRoute
   '/notificacoes': typeof NotificacoesRoute
   '/ofertas': typeof OfertasRoute
@@ -837,6 +850,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/oferta/$id': typeof OfertaIdRoute
   '/p/$slug': typeof PSlugRoute
   '/previa-pagina/$id': typeof PreviaPaginaIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -929,6 +943,7 @@ export interface FileRoutesByTo {
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
   '/meus-sites': typeof MeusSitesRoute
+  '/minhas-ofertas': typeof MinhasOfertasRoute
   '/ninja-organica': typeof NinjaOrganicaRoute
   '/notificacoes': typeof NotificacoesRoute
   '/ofertas': typeof OfertasRoute
@@ -960,6 +975,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/oferta/$id': typeof OfertaIdRoute
   '/p/$slug': typeof PSlugRoute
   '/previa-pagina/$id': typeof PreviaPaginaIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -1054,6 +1070,7 @@ export interface FileRoutesById {
   '/members': typeof MembersRoute
   '/meus-funis': typeof MeusFunisRoute
   '/meus-sites': typeof MeusSitesRoute
+  '/minhas-ofertas': typeof MinhasOfertasRoute
   '/ninja-organica': typeof NinjaOrganicaRoute
   '/notificacoes': typeof NotificacoesRoute
   '/ofertas': typeof OfertasRoute
@@ -1085,6 +1102,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico_/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/oferta/$id': typeof OfertaIdRoute
   '/p/$slug': typeof PSlugRoute
   '/previa-pagina/$id': typeof PreviaPaginaIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
@@ -1179,6 +1197,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/meus-funis'
     | '/meus-sites'
+    | '/minhas-ofertas'
     | '/ninja-organica'
     | '/notificacoes'
     | '/ofertas'
@@ -1210,6 +1229,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
+    | '/oferta/$id'
     | '/p/$slug'
     | '/previa-pagina/$id'
     | '/settings/appearance'
@@ -1302,6 +1322,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/meus-funis'
     | '/meus-sites'
+    | '/minhas-ofertas'
     | '/ninja-organica'
     | '/notificacoes'
     | '/ofertas'
@@ -1333,6 +1354,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
+    | '/oferta/$id'
     | '/p/$slug'
     | '/previa-pagina/$id'
     | '/settings/appearance'
@@ -1426,6 +1448,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/meus-funis'
     | '/meus-sites'
+    | '/minhas-ofertas'
     | '/ninja-organica'
     | '/notificacoes'
     | '/ofertas'
@@ -1457,6 +1480,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/diagnostico_/conexoes'
     | '/em-breve/$moduleId'
+    | '/oferta/$id'
     | '/p/$slug'
     | '/previa-pagina/$id'
     | '/settings/appearance'
@@ -1551,6 +1575,7 @@ export interface RootRouteChildren {
   MembersRoute: typeof MembersRoute
   MeusFunisRoute: typeof MeusFunisRoute
   MeusSitesRoute: typeof MeusSitesRoute
+  MinhasOfertasRoute: typeof MinhasOfertasRoute
   NinjaOrganicaRoute: typeof NinjaOrganicaRoute
   NotificacoesRoute: typeof NotificacoesRoute
   OfertasRoute: typeof OfertasRoute
@@ -1579,6 +1604,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DiagnosticoConexoesRoute: typeof DiagnosticoConexoesRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
+  OfertaIdRoute: typeof OfertaIdRoute
   PSlugRoute: typeof PSlugRoute
   PreviaPaginaIdRoute: typeof PreviaPaginaIdRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
@@ -1944,6 +1970,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MeusSitesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/minhas-ofertas': {
+      id: '/minhas-ofertas'
+      path: '/minhas-ofertas'
+      fullPath: '/minhas-ofertas'
+      preLoaderRoute: typeof MinhasOfertasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ninja-organica': {
       id: '/ninja-organica'
       path: '/ninja-organica'
@@ -2159,6 +2192,13 @@ declare module '@tanstack/react-router' {
       path: '/em-breve/$moduleId'
       fullPath: '/em-breve/$moduleId'
       preLoaderRoute: typeof EmBreveModuleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oferta/$id': {
+      id: '/oferta/$id'
+      path: '/oferta/$id'
+      fullPath: '/oferta/$id'
+      preLoaderRoute: typeof OfertaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/p/$slug': {
@@ -2547,6 +2587,7 @@ const rootRouteChildren: RootRouteChildren = {
   MembersRoute: MembersRoute,
   MeusFunisRoute: MeusFunisRoute,
   MeusSitesRoute: MeusSitesRoute,
+  MinhasOfertasRoute: MinhasOfertasRoute,
   NinjaOrganicaRoute: NinjaOrganicaRoute,
   NotificacoesRoute: NotificacoesRoute,
   OfertasRoute: OfertasRoute,
@@ -2576,6 +2617,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DiagnosticoConexoesRoute: DiagnosticoConexoesRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
+  OfertaIdRoute: OfertaIdRoute,
   PSlugRoute: PSlugRoute,
   PreviaPaginaIdRoute: PreviaPaginaIdRoute,
   SettingsAppearanceRoute: SettingsAppearanceRoute,
