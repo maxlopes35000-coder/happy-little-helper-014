@@ -1,3 +1,9 @@
+## Rodada 2026-11-15 — conexões simplificadas (prompt-184)
+- Cartões e catálogo usam Conectar direto somente quando canStartLogin confirma disponibilidade; ferramentas, chaves, webhooks e instruções preservados sob detalhes/configurações avançadas. Bloqueio durante início da autorização; retorno existente mantido e parâmetro de sucesso não promove conexão.
+- OBSERVADO: 21 testes existentes passaram; build automático OK. Chromium com sessão do Max abriu /integrations, expandiu detalhes Meta e confirmou configurações avançadas recolhidas; celular 390×844 sem rolagem horizontal e zero erros JavaScript.
+- Limitação: leitura de prontidão permaneceu em Verificando durante a observação (45 s); nenhum botão elegível apareceu. Login externo, retorno e conexão concluída NÃO verificados; não declarar conectores prontos. Capturas em /tmp/browser/connect-simple/.
+- Não criado login fictício para serviços que exigem chave, aprovação ou fluxo ainda inexistente. GitHub não configura nem autoriza contas externas sozinho. src/App.tsx e executeAttachedConfig ausentes; nenhuma propriedade global adicionada.
+
 ## Rodada 2026-11-15 — verificação do link publicado (prompt-183)
 - OBSERVADO: endereço oficial confirmado pela ferramenta de URLs; HTTPS respondeu 200. Chromium abriu a página pública com formulário de entrada e sem erros JavaScript; `/auth` abriu em 390×844 com e-mail visível, sem rolagem horizontal. Capturas inspecionadas em `/tmp/browser/published-link/`.
 - `src/main.tsx` e `implementAttachedRequirements` não existem no código atual; não criar globais para esse erro. Não reproduzida a indisponibilidade relatada. Sem alteração do aplicativo, publicação, contas ou conexões.

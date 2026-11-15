@@ -1,7 +1,8 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido 15/11/2026 — conexões simplificadas (prompt-184)
-- [ ] Botão direto para login disponível, detalhes recolhidos e conferência autenticada; serviços sem autorização pronta continuam bloqueados.
+- [x] Apresentação simplificada e 21 testes; tela autenticada e detalhes conferidos em desktop/celular.
+- [ ] Confirmar login externo e retorno real — bloqueado por prontidão que não concluiu na observação; nenhum login elegível disponível.
 - [ ] Login automático para serviços ainda sem fluxo — depende de suporte oficial e configuração/autorização do dono.
 
 ## Pedido 15/11/2026 — link publicado não abre (prompt-183)

@@ -1,5 +1,9 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-15 — conexões simplificadas (prompt-184)
+- Cartões e catálogo compartilham a elegibilidade do canStartLogin baseada no servidor; controles operacionais ficam sob detalhes, sem remover funcionalidades. Retorno OAuth existente preservado; query de sucesso nunca equivale a conexão verificada.
+- Não construir autorização fictícia nem usar GitHub para conseguir acesso a contas de outras plataformas. Login externo e confirmação final permanecem não verificados nesta rodada; leitura de prontidão não terminou durante a observação.
+
 ## 2026-11-15 — link publicado (prompt-183)
 - Diagnóstico somente leitura: endereço oficial e página pública responderam normalmente, inclusive `/auth` no celular. Não republicar nem alterar login sem reproduzir a falha; não adicionar símbolo Window inexistente. Entrada autenticada e aparelho do dono não verificados.
 
