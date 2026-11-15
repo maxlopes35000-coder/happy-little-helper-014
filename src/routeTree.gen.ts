@@ -84,6 +84,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AuthenticatedCheckoutRouteImport } from './routes/_authenticated/checkout'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as CriativosTesteIdRouteImport } from './routes/criativos-teste.$id'
 import { Route as DiagnosticoConexoesRouteImport } from './routes/diagnostico_.conexoes'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
 import { Route as EntregavelIdRouteImport } from './routes/entregavel.$id'
@@ -510,6 +511,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const CriativosTesteIdRoute = CriativosTesteIdRouteImport.update({
+  id: '/criativos-teste/$id',
+  path: '/criativos-teste/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiagnosticoConexoesRoute = DiagnosticoConexoesRouteImport.update({
   id: '/diagnostico_/conexoes',
   path: '/diagnostico/conexoes',
@@ -854,6 +860,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/criativos-teste/$id': typeof CriativosTesteIdRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/entregavel/$id': typeof EntregavelIdRoute
@@ -980,6 +987,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/criativos-teste/$id': typeof CriativosTesteIdRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/entregavel/$id': typeof EntregavelIdRoute
@@ -1108,6 +1116,7 @@ export interface FileRoutesById {
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/criativos-teste/$id': typeof CriativosTesteIdRoute
   '/diagnostico_/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
   '/entregavel/$id': typeof EntregavelIdRoute
@@ -1236,6 +1245,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/criativos-teste/$id'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
     | '/entregavel/$id'
@@ -1362,6 +1372,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dashboard'
     | '/onboarding'
+    | '/criativos-teste/$id'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
     | '/entregavel/$id'
@@ -1489,6 +1500,7 @@ export interface FileRouteTypes {
     | '/_authenticated/checkout'
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
+    | '/criativos-teste/$id'
     | '/diagnostico_/conexoes'
     | '/em-breve/$moduleId'
     | '/entregavel/$id'
@@ -1614,6 +1626,7 @@ export interface RootRouteChildren {
   ViabilidadeRoute: typeof ViabilidadeRoute
   VpnNinjaRoute: typeof VpnNinjaRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  CriativosTesteIdRoute: typeof CriativosTesteIdRoute
   DiagnosticoConexoesRoute: typeof DiagnosticoConexoesRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
   EntregavelIdRoute: typeof EntregavelIdRoute
@@ -2193,6 +2206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/criativos-teste/$id': {
+      id: '/criativos-teste/$id'
+      path: '/criativos-teste/$id'
+      fullPath: '/criativos-teste/$id'
+      preLoaderRoute: typeof CriativosTesteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diagnostico_/conexoes': {
       id: '/diagnostico_/conexoes'
       path: '/diagnostico/conexoes'
@@ -2635,6 +2655,7 @@ const rootRouteChildren: RootRouteChildren = {
   VpnNinjaRoute: VpnNinjaRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  CriativosTesteIdRoute: CriativosTesteIdRoute,
   DiagnosticoConexoesRoute: DiagnosticoConexoesRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
   EntregavelIdRoute: EntregavelIdRoute,

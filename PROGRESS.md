@@ -2284,3 +2284,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Contrato real do kit + Leitura Humana (promessa × kit, marcas/personagens, atividades com falha); a página de vendas da oferta fica bloqueada se prometer mais que o kit ou sem kit.
 - Testado: 9 testes; navegador autenticado montou kit (3 atividades, 0 falhas) e salvou versão 1 na oferta de Natal (kit de teste, pode apagar as peças).
 - Planejado: plano do kit pela IA grátis, cruzadinha/bingo/memória e demais geradores, tema/cores, economia de tinta, sincronizar bumps, imagens, exportação com fonte embutida.
+
+## A24 etapa 1 — Criativos por gancho (15/11/2026)
+- Tela /criativos-teste/$id (botão na oferta): 7 etapas, ganchos habilitados só com o dado exigido, ângulos com origem, formatos 1:1/4:5/9:16, porteiro de anúncios, imagem com frase desenhada por código e PNG para baixar, 3 textos por criativo, resultados digitados (MANUAL) e placar por gancho (mín. 1.000 impressões por gancho).
+- Testado: 6 testes; navegador autenticado gerou 1 criativo, salvou resultado e o placar exibiu taxa 2% e custo/venda R$ 30; dado de teste apagado depois.
+- Planejado: textos pela IA grátis, arte por IA sem texto, carrossel, roteiro de vídeo/pedido A16, resultados via conexão Meta (OBSERVADO).

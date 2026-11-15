@@ -215,6 +215,79 @@ export type Database = {
           },
         ]
       }
+      ad_test_creatives: {
+        Row: {
+          angle: Json
+          copies: Json
+          created_at: string
+          format: string
+          goal: string
+          headline: string
+          hook: string
+          id: string
+          plan_id: string
+          project_id: string
+          results: Json | null
+          results_at: string | null
+          results_source: string | null
+          workspace_id: string
+        }
+        Insert: {
+          angle: Json
+          copies: Json
+          created_at?: string
+          format: string
+          goal?: string
+          headline: string
+          hook: string
+          id?: string
+          plan_id: string
+          project_id: string
+          results?: Json | null
+          results_at?: string | null
+          results_source?: string | null
+          workspace_id: string
+        }
+        Update: {
+          angle?: Json
+          copies?: Json
+          created_at?: string
+          format?: string
+          goal?: string
+          headline?: string
+          hook?: string
+          id?: string
+          plan_id?: string
+          project_id?: string
+          results?: Json | null
+          results_at?: string | null
+          results_source?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_test_creatives_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "offer_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_test_creatives_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_test_creatives_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ads_control_actions: {
         Row: {
           action: string
