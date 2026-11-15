@@ -407,6 +407,13 @@
       "when": 1794722412658,
       "tag": "0057_sales_publication_safety",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1794772043169,
+      "tag": "0058_a19_seasonality",
+      "breakpoints": true
     }
   ]
 }
