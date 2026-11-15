@@ -421,6 +421,13 @@
       "when": 1794772805580,
       "tag": "0059_a20_offer_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1794773698855,
+      "tag": "0060_a22_sales_page_tracking",
+      "breakpoints": true
     }
   ]
 }
