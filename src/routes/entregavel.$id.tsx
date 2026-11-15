@@ -8,7 +8,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { saveDeliverableKit } from "@/lib/deliverable-kits.functions";
 import { FIXED_PAGES, KitDocument, buildPages, buyerReview, emptyKit, type KitDoc, type KitPage } from "@/services/deliverable-kit";
-import { KIT_PRINT_CSS, KitPageView } from "@/components/kit/KitPageView";
+import { KIT_PREVIEW_CSS, KIT_PRINT_CSS, KitPageView } from "@/components/kit/KitPageView";
 
 const TITLE = "Entregável da oferta — NINJA PROMAX";
 const DESC = "Monte o kit que o cliente recebe, com atividades conferidas por código e a Leitura Humana antes de vender.";
@@ -76,7 +76,7 @@ function KitEditor() {
       <button className={btn} onClick={onPrint} disabled={!built.length}><Printer className="h-4 w-4" />Imprimir / salvar PDF</button>
     </div>
     <section className="rounded-2xl border border-white/10 bg-white p-4 text-black"><p className="mb-2 text-xs text-neutral-500">Amostra do kit (como o comprador recebe)</p>
-      <div ref={printRef}>
+      <style>{KIT_PREVIEW_CSS}</style><div ref={printRef} className="kit-preview">
         <div className="kit-page"><h1>{doc.title}</h1><p>{doc.audience}</p></div>
         <div className="kit-page"><h2>Sumário</h2><ol>{built.filter(b => b.ok).map((b, i) => <li key={i}>{b.piece} — {b.page.title}</li>)}<li>Gabarito</li></ol></div>
         <div className="kit-page"><h2>Comece por aqui</h2><ol><li>Imprima as páginas (há versão pronta para A4).</li><li>Faça uma atividade por vez.</li><li>Confira as respostas no gabarito no final.</li></ol></div>
