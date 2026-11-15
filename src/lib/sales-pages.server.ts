@@ -65,7 +65,7 @@ export async function executeSalesPage(input: { sb: SB; userId: string; projectI
       const description = text.match(/(?:^|\n|;)\s*descri(?:ção|cao)\s*:\s*([^\n;]+)/i)?.[1]?.trim();
       if (!selected && (!name || !description)) return finish(`Max, ${products?.length ? "qual produto devo usar? " + products.map(p => p.name).join(", ") : "envie o nome e a descrição real do produto"}. Você também pode informar ‘produto: …; descrição: …’.`);
       productId = selected?.id ?? null;
-      document = makeSalesDocument({ name: selected?.name ?? name ?? "", description: selected?.description ?? description ?? "", priceCents: selected?.price_cents, currency: selected?.currency, source: selected ? "PRODUCT" : "MANUAL" });
+      document = makeSalesDocument({ name: selected?.name ?? name ?? "", description: selected?.description || description || "", priceCents: selected?.price_cents ?? null, currency: selected?.currency ?? null, source: selected ? "PRODUCT" : "MANUAL" });
       document = applyPageCommand(document, text);
     } else {
       document = SalesDocument.parse(target?.sales_document);
@@ -99,7 +99,7 @@ export async function executeSalesPage(input: { sb: SB; userId: string; projectI
     const { data: consent } = await sb.from("ninja_ai_governance").select("sales_auto_publish").eq("project_id", projectId).maybeSingle();
     if (!stillWrite || (intent !== "publish" && !consent?.sales_auto_publish)) return finish("Max, publicação não autorizada.", true);
     const { data: page } = await sb.from("seo_pages").select("public_slug,sales_version,sales_document").eq("id", pageId ?? "").eq("project_id", projectId).single();
-    if (!page?.public_slug || JSON.stringify(page.sales_document) !== JSON.stringify(document)) return finish("Max, a página mudou; revise antes de publicar.", true);
+    if (!page?.public_slug || JSON.stringify(SalesDocument.parse(page.sales_document)) !== JSON.stringify(document)) return finish("Max, a página mudou; revise antes de publicar.", true);
     // Do not expose content before its deployed route exists. No cookies/bearer are sent.
     const probe = await fetch(`${input.origin}/api/public/paginas/_disponibilidade`, { signal: AbortSignal.timeout(10000), redirect: "error", headers: { "Cache-Control": "no-cache" } });
     const readiness = await probe.json().catch(() => null) as { salesPages?: number } | null;

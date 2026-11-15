@@ -51,8 +51,10 @@ export function makeSalesDocument(p: { name: string; description: string; priceC
 /** Only explicitly supplied fields are changed; AI never supplies commercial facts. */
 export function applyPageCommand(d: SalesPageDocument, command: string): SalesPageDocument {
   const next = structuredClone(d), s = normalizeCommand(command);
-  const field = (label: string) => command.match(new RegExp(`(?:^|\\n|;)\\s*${label}\\s*:\\s*([^\\n;]+)`, "i"))?.[1]?.trim();
+  const field = (label: string) => command.match(new RegExp(`(?:^|\\n|;)\\s*(?:${label})\\s*:\\s*([^\\n;]+)`, "i"))?.[1]?.trim();
   const headline = field("headline|título|titulo"); if (headline) next.headline = headline;
+  const naturalHeadline = command.match(/(?:troque|altere|mude)\s+(?:a\s+)?headline\s+(?:para|por)\s+["“]?([^\n]+?)["”]?$/i)?.[1];
+  if (naturalHeadline) next.headline = naturalHeadline;
   const description = field("descrição|descricao"); if (description) next.description = description;
   const checkout = field("checkout"); if (checkout) next.checkoutUrl = safeSalesUrl(checkout);
   const image = field("imagem"); if (image) next.imageUrl = safeSalesUrl(image);
