@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 15/11/2026 — Ninja Produtora integrada (prompt-199)
+- [ ] Melhorar a apresentação das cinco etapas, com ações coloridas e ícones.
+- [ ] Gerar oferta da ideia escolhida e manter oferta, entregável, criativos e página dentro da mesma sessão.
+- [ ] Testar sequência autenticada e apresentação no computador/celular; registrar limites e evidências.
+
 ## Pedido 15/11/2026 — agente de páginas pelo PROMAX (prompt-188)
 - [x] Auditoria antes de código: chat, motor, IA, Creator, tabelas e políticas atuais; 25 testes existentes passaram. Relatório em docs/PROMAX_PAGINAS_E0.md.
 - [x] Primeira entrega: criação/edição pelo chat, versões e prévia privada verificadas com Max; Groq respondeu, rascunho privado sem oferta real, versão 2 relida na prévia desktop/celular. 32 testes passaram; build OK.
