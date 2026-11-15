@@ -1,7 +1,7 @@
 # NINJA PROMAX — Roadmap
 
 ## A18 — Central de conexões (15/11/2026, prompt-185)
-- [ ] E0: diagnosticar a tentativa anterior e verificar cobertura dos conectores nativos; relatório e parada nesta etapa.
+- [x] E0: diagnóstico em docs/A18_CONEXOES_E0.md; Meta sem preparo, prontidão HTTP 200, 27 testes e tela autenticada conferidos. Cobertura parcial; renovação/autorizações reais não verificadas. Parada nesta etapa.
 - [ ] E1–E8: planejado; preservar conexões atuais, comprovar renovação e autorizações reais antes de declarar pronto. Preparo e autorização das contas dependem do Max.
 
 ## Pedido 15/11/2026 — conexões simplificadas (prompt-184)

@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-15 — A18 E0
+- Diagnóstico antes de reconstruir: apresentação não substitui preparo e consentimento. Preservar Google ligado e Cérebro existente; nenhuma nova conexão ou autorização nesta etapa.
+- Conector do dono e conector por usuário não são equivalentes; disponibilidade de perfil/conteúdo não comprova Marketing API. Renovação documentada não equivale a renovação real testada. Relatório em `docs/A18_CONEXOES_E0.md`; E1–E8 planejados e parada ao fim de E0.
+- Não adotar Edge Functions do anexo: manter arquitetura TanStack Start existente. Não houve decisão estrutural nova nem mudança de código de aplicativo.
+
 ## 2026-11-15 — conexões simplificadas (prompt-184)
 - Cartões e catálogo compartilham a elegibilidade do canStartLogin baseada no servidor; controles operacionais ficam sob detalhes, sem remover funcionalidades. Retorno OAuth existente preservado; query de sucesso nunca equivale a conexão verificada.
 - Não construir autorização fictícia nem usar GitHub para conseguir acesso a contas de outras plataformas. Login externo e confirmação final permanecem não verificados nesta rodada; leitura de prontidão não terminou durante a observação.

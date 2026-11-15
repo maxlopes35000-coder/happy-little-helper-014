@@ -1,3 +1,10 @@
+## Rodada 2026-11-15 — A18 E0 (prompt-185)
+- OBSERVADO: diagnóstico em `docs/A18_CONEXOES_E0.md`; Meta sem preparo (faltam dados do aplicativo no servidor), sem conexão nativa ligada; tentativa anterior mudou apresentação, não habilitou consentimento. Erro externo do dono não capturado.
+- Chromium com sessão Max: prontidão HTTP 200, detalhes Meta, zero Conectar elegíveis, zero erros JS; 390×800 sem rolagem horizontal. Capturas desktop/celular inspecionadas em `/tmp/browser/a18-e0/`. Espera da rodada anterior não reproduzida.
+- 27 testes existentes passaram. Google Ads/Search Console passaram verificação de credencial, mas leitura real de recursos, modo Teste/Produção e renovação não comprovados nesta rodada.
+- Conectores por usuário disponíveis incluem GitHub, Search Console, Drive e Notion; nenhum cliente configurado para GitHub/Search Console. TikTok perfil/conteúdo não comprova Marketing API. Cobertura restante, motor, assistente, quotas e testes A18 ficam planejados.
+- Auditadas lacunas de escopos Meta, identidade, trava de renovação, retorno por origem e mistura TikTok; nada habilitado. Nenhuma tabela, chave, autorização ou gasto alterado; E0 encerrada e parada. `src/App.tsx`/`applyAttachedRequirements` ausentes; não criar globais fictícias.
+
 ## Rodada 2026-11-15 — conexões simplificadas (prompt-184)
 - Cartões e catálogo usam Conectar direto somente quando canStartLogin confirma disponibilidade; ferramentas, chaves, webhooks e instruções preservados sob detalhes/configurações avançadas. Bloqueio durante início da autorização; retorno existente mantido e parâmetro de sucesso não promove conexão.
 - OBSERVADO: 21 testes existentes passaram; build automático OK. Chromium com sessão do Max abriu /integrations, expandiu detalhes Meta e confirmou configurações avançadas recolhidas; celular 390×844 sem rolagem horizontal e zero erros JavaScript.
