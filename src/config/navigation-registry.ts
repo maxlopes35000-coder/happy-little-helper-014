@@ -32,6 +32,7 @@ export const navigationRegistry: ModuleItem[] = [
   { id: "overview", label: "Visão Geral", group: "Visão Geral", status: "live", to: "/dashboard", description: "Resumo operacional, alertas, recomendações e atividade.", tabs: [
     { id: "resumo", label: "Resumo", to: "/dashboard" },
     { id: "hoje", label: "Hoje", to: "/hoje" },
+    { id: "ninja-produtora", label: "Ninja Produtora", to: "/ninja-produtora" },
     { id: "sazonalidade", label: "Sazonalidade", to: "/sazonalidade" },
     { id: "minhas-ofertas", label: "Minhas ofertas", to: "/minhas-ofertas" },
     { id: "saude", label: "Saúde da plataforma", to: "/diagnostico" },

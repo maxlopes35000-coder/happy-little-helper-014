@@ -56,6 +56,7 @@ import { Route as MeusFunisRouteImport } from './routes/meus-funis'
 import { Route as MeusSitesRouteImport } from './routes/meus-sites'
 import { Route as MinhasOfertasRouteImport } from './routes/minhas-ofertas'
 import { Route as NinjaOrganicaRouteImport } from './routes/ninja-organica'
+import { Route as NinjaProdutoraRouteImport } from './routes/ninja-produtora'
 import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
@@ -368,6 +369,11 @@ const MinhasOfertasRoute = MinhasOfertasRouteImport.update({
 const NinjaOrganicaRoute = NinjaOrganicaRouteImport.update({
   id: '/ninja-organica',
   path: '/ninja-organica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NinjaProdutoraRoute = NinjaProdutoraRouteImport.update({
+  id: '/ninja-produtora',
+  path: '/ninja-produtora',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificacoesRoute = NotificacoesRouteImport.update({
@@ -832,6 +838,7 @@ export interface FileRoutesByFullPath {
   '/meus-sites': typeof MeusSitesRoute
   '/minhas-ofertas': typeof MinhasOfertasRoute
   '/ninja-organica': typeof NinjaOrganicaRoute
+  '/ninja-produtora': typeof NinjaProdutoraRoute
   '/notificacoes': typeof NotificacoesRoute
   '/ofertas': typeof OfertasRoute
   '/offer-mining': typeof OfferMiningRoute
@@ -959,6 +966,7 @@ export interface FileRoutesByTo {
   '/meus-sites': typeof MeusSitesRoute
   '/minhas-ofertas': typeof MinhasOfertasRoute
   '/ninja-organica': typeof NinjaOrganicaRoute
+  '/ninja-produtora': typeof NinjaProdutoraRoute
   '/notificacoes': typeof NotificacoesRoute
   '/ofertas': typeof OfertasRoute
   '/offer-mining': typeof OfferMiningRoute
@@ -1088,6 +1096,7 @@ export interface FileRoutesById {
   '/meus-sites': typeof MeusSitesRoute
   '/minhas-ofertas': typeof MinhasOfertasRoute
   '/ninja-organica': typeof NinjaOrganicaRoute
+  '/ninja-produtora': typeof NinjaProdutoraRoute
   '/notificacoes': typeof NotificacoesRoute
   '/ofertas': typeof OfertasRoute
   '/offer-mining': typeof OfferMiningRoute
@@ -1217,6 +1226,7 @@ export interface FileRouteTypes {
     | '/meus-sites'
     | '/minhas-ofertas'
     | '/ninja-organica'
+    | '/ninja-produtora'
     | '/notificacoes'
     | '/ofertas'
     | '/offer-mining'
@@ -1344,6 +1354,7 @@ export interface FileRouteTypes {
     | '/meus-sites'
     | '/minhas-ofertas'
     | '/ninja-organica'
+    | '/ninja-produtora'
     | '/notificacoes'
     | '/ofertas'
     | '/offer-mining'
@@ -1472,6 +1483,7 @@ export interface FileRouteTypes {
     | '/meus-sites'
     | '/minhas-ofertas'
     | '/ninja-organica'
+    | '/ninja-produtora'
     | '/notificacoes'
     | '/ofertas'
     | '/offer-mining'
@@ -1601,6 +1613,7 @@ export interface RootRouteChildren {
   MeusSitesRoute: typeof MeusSitesRoute
   MinhasOfertasRoute: typeof MinhasOfertasRoute
   NinjaOrganicaRoute: typeof NinjaOrganicaRoute
+  NinjaProdutoraRoute: typeof NinjaProdutoraRoute
   NotificacoesRoute: typeof NotificacoesRoute
   OfertasRoute: typeof OfertasRoute
   OfferMiningRoute: typeof OfferMiningRoute
@@ -2008,6 +2021,13 @@ declare module '@tanstack/react-router' {
       path: '/ninja-organica'
       fullPath: '/ninja-organica'
       preLoaderRoute: typeof NinjaOrganicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ninja-produtora': {
+      id: '/ninja-produtora'
+      path: '/ninja-produtora'
+      fullPath: '/ninja-produtora'
+      preLoaderRoute: typeof NinjaProdutoraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notificacoes': {
@@ -2629,6 +2649,7 @@ const rootRouteChildren: RootRouteChildren = {
   MeusSitesRoute: MeusSitesRoute,
   MinhasOfertasRoute: MinhasOfertasRoute,
   NinjaOrganicaRoute: NinjaOrganicaRoute,
+  NinjaProdutoraRoute: NinjaProdutoraRoute,
   NotificacoesRoute: NotificacoesRoute,
   OfertasRoute: OfertasRoute,
   OfferMiningRoute: OfferMiningRoute,
