@@ -84,6 +84,8 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as DiagnosticoConexoesRouteImport } from './routes/diagnostico_.conexoes'
 import { Route as EmBreveModuleIdRouteImport } from './routes/em-breve.$moduleId'
+import { Route as PSlugRouteImport } from './routes/p.$slug'
+import { Route as PreviaPaginaIdRouteImport } from './routes/previa-pagina.$id'
 import { Route as SettingsAppearanceRouteImport } from './routes/settings.appearance'
 import { Route as SettingsSecurityRouteImport } from './routes/settings.security'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
@@ -125,6 +127,7 @@ import { Route as ApiPublicCronOrganicPublicationRouteImport } from './routes/ap
 import { Route as ApiPublicCronProjectBrainRouteImport } from './routes/api/public/cron/project-brain'
 import { Route as ApiPublicCronRadarCollectRouteImport } from './routes/api/public/cron/radar-collect'
 import { Route as ApiPublicCronSearchConsoleRouteImport } from './routes/api/public/cron/search-console'
+import { Route as ApiPublicPaginasSlugRouteImport } from './routes/api/public/paginas.$slug'
 import { Route as ApiPublicWebhooksStripeRouteImport } from './routes/api/public/webhooks/stripe'
 import { Route as ApiPublicWebhooksInboundEndpointIdRouteImport } from './routes/api/public/webhooks/inbound/$endpointId'
 
@@ -503,6 +506,16 @@ const EmBreveModuleIdRoute = EmBreveModuleIdRouteImport.update({
   path: '/em-breve/$moduleId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PSlugRoute = PSlugRouteImport.update({
+  id: '/p/$slug',
+  path: '/p/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviaPaginaIdRoute = PreviaPaginaIdRouteImport.update({
+  id: '/previa-pagina/$id',
+  path: '/previa-pagina/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsAppearanceRoute = SettingsAppearanceRouteImport.update({
   id: '/settings/appearance',
   path: '/settings/appearance',
@@ -725,6 +738,11 @@ const ApiPublicCronSearchConsoleRoute =
     path: '/api/public/cron/search-console',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPaginasSlugRoute = ApiPublicPaginasSlugRouteImport.update({
+  id: '/api/public/paginas/$slug',
+  path: '/api/public/paginas/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWebhooksStripeRoute = ApiPublicWebhooksStripeRouteImport.update({
   id: '/api/public/webhooks/stripe',
   path: '/api/public/webhooks/stripe',
@@ -812,6 +830,8 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/p/$slug': typeof PSlugRoute
+  '/previa-pagina/$id': typeof PreviaPaginaIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -853,6 +873,7 @@ export interface FileRoutesByFullPath {
   '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
+  '/api/public/paginas/$slug': typeof ApiPublicPaginasSlugRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
@@ -931,6 +952,8 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/p/$slug': typeof PSlugRoute
+  '/previa-pagina/$id': typeof PreviaPaginaIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -972,6 +995,7 @@ export interface FileRoutesByTo {
   '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
+  '/api/public/paginas/$slug': typeof ApiPublicPaginasSlugRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
@@ -1052,6 +1076,8 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/diagnostico_/conexoes': typeof DiagnosticoConexoesRoute
   '/em-breve/$moduleId': typeof EmBreveModuleIdRoute
+  '/p/$slug': typeof PSlugRoute
+  '/previa-pagina/$id': typeof PreviaPaginaIdRoute
   '/settings/appearance': typeof SettingsAppearanceRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
@@ -1093,6 +1119,7 @@ export interface FileRoutesById {
   '/api/public/cron/project-brain': typeof ApiPublicCronProjectBrainRoute
   '/api/public/cron/radar-collect': typeof ApiPublicCronRadarCollectRoute
   '/api/public/cron/search-console': typeof ApiPublicCronSearchConsoleRoute
+  '/api/public/paginas/$slug': typeof ApiPublicPaginasSlugRoute
   '/api/public/webhooks/stripe': typeof ApiPublicWebhooksStripeRoute
   '/api/public/webhooks/inbound/$endpointId': typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
@@ -1173,6 +1200,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
+    | '/p/$slug'
+    | '/previa-pagina/$id'
     | '/settings/appearance'
     | '/settings/security'
     | '/.lovable/oauth/consent'
@@ -1214,6 +1243,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
+    | '/api/public/paginas/$slug'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/inbound/$endpointId'
   fileRoutesByTo: FileRoutesByTo
@@ -1292,6 +1322,8 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/diagnostico/conexoes'
     | '/em-breve/$moduleId'
+    | '/p/$slug'
+    | '/previa-pagina/$id'
     | '/settings/appearance'
     | '/settings/security'
     | '/.lovable/oauth/consent'
@@ -1333,6 +1365,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
+    | '/api/public/paginas/$slug'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/inbound/$endpointId'
   id:
@@ -1412,6 +1445,8 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/diagnostico_/conexoes'
     | '/em-breve/$moduleId'
+    | '/p/$slug'
+    | '/previa-pagina/$id'
     | '/settings/appearance'
     | '/settings/security'
     | '/.lovable/oauth/consent'
@@ -1453,6 +1488,7 @@ export interface FileRouteTypes {
     | '/api/public/cron/project-brain'
     | '/api/public/cron/radar-collect'
     | '/api/public/cron/search-console'
+    | '/api/public/paginas/$slug'
     | '/api/public/webhooks/stripe'
     | '/api/public/webhooks/inbound/$endpointId'
   fileRoutesById: FileRoutesById
@@ -1530,6 +1566,8 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   DiagnosticoConexoesRoute: typeof DiagnosticoConexoesRoute
   EmBreveModuleIdRoute: typeof EmBreveModuleIdRoute
+  PSlugRoute: typeof PSlugRoute
+  PreviaPaginaIdRoute: typeof PreviaPaginaIdRoute
   SettingsAppearanceRoute: typeof SettingsAppearanceRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
@@ -1571,6 +1609,7 @@ export interface RootRouteChildren {
   ApiPublicCronProjectBrainRoute: typeof ApiPublicCronProjectBrainRoute
   ApiPublicCronRadarCollectRoute: typeof ApiPublicCronRadarCollectRoute
   ApiPublicCronSearchConsoleRoute: typeof ApiPublicCronSearchConsoleRoute
+  ApiPublicPaginasSlugRoute: typeof ApiPublicPaginasSlugRoute
   ApiPublicWebhooksStripeRoute: typeof ApiPublicWebhooksStripeRoute
   ApiPublicWebhooksInboundEndpointIdRoute: typeof ApiPublicWebhooksInboundEndpointIdRoute
 }
@@ -2102,6 +2141,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmBreveModuleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/p/$slug': {
+      id: '/p/$slug'
+      path: '/p/$slug'
+      fullPath: '/p/$slug'
+      preLoaderRoute: typeof PSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/previa-pagina/$id': {
+      id: '/previa-pagina/$id'
+      path: '/previa-pagina/$id'
+      fullPath: '/previa-pagina/$id'
+      preLoaderRoute: typeof PreviaPaginaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/appearance': {
       id: '/settings/appearance'
       path: '/settings/appearance'
@@ -2389,6 +2442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronSearchConsoleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/paginas/$slug': {
+      id: '/api/public/paginas/$slug'
+      path: '/api/public/paginas/$slug'
+      fullPath: '/api/public/paginas/$slug'
+      preLoaderRoute: typeof ApiPublicPaginasSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/webhooks/stripe': {
       id: '/api/public/webhooks/stripe'
       path: '/api/public/webhooks/stripe'
@@ -2495,6 +2555,8 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   DiagnosticoConexoesRoute: DiagnosticoConexoesRoute,
   EmBreveModuleIdRoute: EmBreveModuleIdRoute,
+  PSlugRoute: PSlugRoute,
+  PreviaPaginaIdRoute: PreviaPaginaIdRoute,
   SettingsAppearanceRoute: SettingsAppearanceRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
@@ -2536,6 +2598,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCronProjectBrainRoute: ApiPublicCronProjectBrainRoute,
   ApiPublicCronRadarCollectRoute: ApiPublicCronRadarCollectRoute,
   ApiPublicCronSearchConsoleRoute: ApiPublicCronSearchConsoleRoute,
+  ApiPublicPaginasSlugRoute: ApiPublicPaginasSlugRoute,
   ApiPublicWebhooksStripeRoute: ApiPublicWebhooksStripeRoute,
   ApiPublicWebhooksInboundEndpointIdRoute:
     ApiPublicWebhooksInboundEndpointIdRoute,
