@@ -6,7 +6,7 @@ export function audioEnvironment(): AudioEnvironment {
   return { secure: window.isSecureContext, iframe: window.self !== window.top,
     standalone: matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone),
     microphone: Boolean(navigator.mediaDevices?.getUserMedia), camera: Boolean(navigator.mediaDevices?.getUserMedia),
-    recording: typeof MediaRecorder !== "undefined", analyser: Boolean(w.AudioContext || w.webkitAudioContext),
+    recording: typeof MediaRecorder !== "undefined", analyser: Boolean(window.AudioContext || w.webkitAudioContext),
     speech: "speechSynthesis" in window, recognition: Boolean(w.SpeechRecognition || w.webkitSpeechRecognition), online: navigator.onLine };
 }
 export async function permissionState(kind: "microphone" | "camera"): Promise<AccessState> {
