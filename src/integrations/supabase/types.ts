@@ -6889,6 +6889,15 @@ export type Database = {
         }
         Returns: Json
       }
+      sales_page_release: {
+        Args: {
+          _explicit: boolean
+          _operation: string
+          _page: string
+          _version: number
+        }
+        Returns: string
+      }
       sales_page_save: {
         Args: {
           _document: Json
