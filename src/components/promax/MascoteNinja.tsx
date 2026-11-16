@@ -1,4 +1,4 @@
-import { zonasProibidas, posicaoSegura } from './vivo/zonas';
+import { zonasProibidas, posicaoSegura, candidatos, trilhasLivres } from './vivo/zonas';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import './promax.css';
 import { Link } from '@tanstack/react-router';
@@ -76,11 +76,11 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
         if (q.x === p.x && q.y === p.y) return p; setLado(q.x + W / 2 >= innerWidth / 2 ? 'd' : 'e'); return { x: q.x, y: q.y }; });
     }); };
     const digitou = () => { quietoAte.current = Date.now() + 8000; desviar(); };
-    addEventListener('focusin', digitou); addEventListener('input', digitou, true); addEventListener('resize', desviar);
+    addEventListener('focusin', digitou); addEventListener('input', digitou, true); addEventListener('resize', desviar); addEventListener('scroll', desviar, { passive: true, capture: true });
     const mo = new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some((n) => n instanceof Element && (n.matches('[role=dialog],[data-no-mascot]') || !!n.querySelector('[role=dialog],[data-no-mascot]'))))) desviar(); });
     mo.observe(document.body, { childList: true, subtree: true });
     const t = setTimeout(desviar, 1600);
-    return () => { cancelAnimationFrame(raf); clearTimeout(t); mo.disconnect(); removeEventListener('focusin', digitou); removeEventListener('input', digitou, true); removeEventListener('resize', desviar); };
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); mo.disconnect(); removeEventListener('focusin', digitou); removeEventListener('input', digitou, true); removeEventListener('resize', desviar); removeEventListener('scroll', desviar, { capture: true }); };
   }, []); // eslint-disable-line
 
   // motor: escolhe o próximo comportamento, sem repetir
@@ -90,11 +90,21 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
       if (!vivo) return;
       if (document.hidden || pausado.current || Date.now() < quietoAte.current) { t = window.setTimeout(passo, 2500); return; }
       const e = motor.escolher({ hora: new Date().getHours(), rota: rotaRef.current, ociosoMs: Date.now() - ultimo.current });
-      setS(e); t = window.setTimeout(() => { setS(null); t = window.setTimeout(passo, motor.pausa()); }, e.dur);
+      setS(e);
+      if (e.id === 'teleporte' && !cfg.current.fixo) window.setTimeout(() => {
+        const alvos = candidatos(trilhasLivres({ w: innerWidth, h: innerHeight }, { w: W, h: H }), { w: W, h: H }, 96);
+        const a = alvos[Math.floor(motor.rnd() * alvos.length)];
+        if (!a || Date.now() < quietoAte.current) return;
+        const q = posicaoSegura(a, zonasProibidas(raiz.current), { w: innerWidth, h: innerHeight }, { w: W, h: H });
+        if (raiz.current) raiz.current.style.transition = 'none';
+        setPos({ x: q.x, y: q.y }); setLado(q.x + W / 2 >= innerWidth / 2 ? 'd' : 'e');
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (raiz.current) raiz.current.style.transition = ''; }));
+      }, e.dur / 2);
+      t = window.setTimeout(() => { setS(null); t = window.setTimeout(passo, motor.pausa()); }, e.dur);
     };
     t = window.setTimeout(passo, 2500 + motor.rnd() * 3500); return () => { vivo = false; clearTimeout(t); };
   }, [motor, reduzido, forcar]);
-  useEffect(() => { if (forcar) setS({ id: forcar, dur: 99999, vel: 1, espelho: false }); }, [forcar]);
+  useEffect(() => { if (forcar) setS({ id: forcar, dur: COMPORTAMENTOS.find((c) => c.id === forcar)?.dur[1] ?? 99999, vel: 1, espelho: false }); }, [forcar]);
 
   // piscar (independente)
   useEffect(() => {

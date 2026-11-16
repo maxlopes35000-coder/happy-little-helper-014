@@ -10,6 +10,8 @@ import { askProjectBrain, getBrainOverview } from "@/lib/project-brain.functions
 /** Perguntas rápidas do Cérebro do Projeto (A8): respondidas com o repositório do GitHub, nunca inventadas. */
 const REPO_PERGUNTAS = ["O que mudou hoje?", "O que está quebrado?", "Escreva meu próximo prompt para a Lovable", "Onde fica isso?"] as const;
 
+const DEBUG_MOVS = ["estrela", "poder", "espacate", "paradamao", "chute", "lutasombra", "teleporte", "mortal", "acenar"] as const;
+
 const SEM_CREDITO = "Os créditos de IA do espaço de trabalho acabaram. Adicione créditos para eu voltar a responder.";
 const NAO_CONECTADA = "A Ninja AI ainda não está conectada. Veja Ninja AI > Sala de controle.";
 
@@ -87,6 +89,17 @@ export function MascoteNinjaMount() {
   // Portal no <body>: dentro do shell, efeitos com transform/filter viram o "chão" do position:fixed e o mascote caía para fora da tela.
   const [alvo, setAlvo] = useState<HTMLElement | null>(null);
   useEffect(() => { setAlvo(document.body); }, []);
+  // D4 · ?promax=debug: botões para ver cada movimento novo
+  const [debug, setDebug] = useState(false);
+  const [forcar, setForcar] = useState<string | undefined>(undefined);
+  useEffect(() => { setDebug(new URLSearchParams(window.location.search).get("promax") === "debug"); }, [location.search]);
   if (!alvo) return null;
-  return createPortal(<MascoteNinja rota={location.pathname} extras={[...REPO_PERGUNTAS]} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} />, alvo);
+  return createPortal(<>
+    <MascoteNinja rota={location.pathname} extras={[...REPO_PERGUNTAS]} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} {...(forcar ? { forcar } : {})} />
+    {debug && <div data-no-mascot className="fixed left-3 top-20 z-[80] flex max-w-[260px] flex-wrap gap-1.5 rounded-lg border border-slate-500/70 bg-[#0D0E12] p-2 text-xs text-slate-100">
+      <p className="w-full font-semibold">Testar movimentos do PROMAX</p>
+      {DEBUG_MOVS.map((m) => <button key={m} type="button" onClick={() => { setForcar(undefined); requestAnimationFrame(() => setForcar(m)); }} className={`min-h-9 rounded-md border px-2 ${forcar === m ? "border-[var(--acc)] bg-[var(--acc-suave)]" : "border-slate-500/70"}`}>{m}</button>)}
+      <button type="button" onClick={() => setForcar(undefined)} className="min-h-9 rounded-md border border-slate-500/70 px-2">parar</button>
+    </div>}
+  </>, alvo);
 }
