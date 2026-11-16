@@ -76,11 +76,11 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
         if (q.x === p.x && q.y === p.y) return p; setLado(q.x + W / 2 >= innerWidth / 2 ? 'd' : 'e'); return { x: q.x, y: q.y }; });
     }); };
     const digitou = () => { quietoAte.current = Date.now() + 8000; desviar(); };
-    addEventListener('focusin', digitou); addEventListener('input', digitou, true); addEventListener('resize', desviar);
+    addEventListener('focusin', digitou); addEventListener('input', digitou, true); addEventListener('resize', desviar); addEventListener('scroll', desviar, { passive: true, capture: true });
     const mo = new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some((n) => n instanceof Element && (n.matches('[role=dialog],[data-no-mascot]') || !!n.querySelector('[role=dialog],[data-no-mascot]'))))) desviar(); });
     mo.observe(document.body, { childList: true, subtree: true });
     const t = setTimeout(desviar, 1600);
-    return () => { cancelAnimationFrame(raf); clearTimeout(t); mo.disconnect(); removeEventListener('focusin', digitou); removeEventListener('input', digitou, true); removeEventListener('resize', desviar); };
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); mo.disconnect(); removeEventListener('focusin', digitou); removeEventListener('input', digitou, true); removeEventListener('resize', desviar); removeEventListener('scroll', desviar, { capture: true }); };
   }, []); // eslint-disable-line
 
   // motor: escolhe o próximo comportamento, sem repetir
