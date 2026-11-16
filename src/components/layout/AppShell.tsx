@@ -21,6 +21,7 @@ import { OrganicRestToast } from "@/components/organic/OrganicRestToast";
 import { sectionColorVar } from "@/config/section-colors";
 import { useSecao } from "@/lib/design/hooks";
 import { FundoVivo } from "@/components/ninja-ui/FundoVivo";
+import { Emblema3D } from "@/components/ninja-ui/Emblema3D";
 
 type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
 
@@ -263,6 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <header className="ninja-topbar sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-white/[.06] bg-[#07080B]/90 px-4 py-2 backdrop-blur-xl lg:px-5">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-slate-500">
+                <Emblema3D secao={secaoAtual} />
                 <span className="hidden shrink-0 2xl:inline">NINJA PROMAX</span>
                 <ChevronRight size={12} className="hidden shrink-0 2xl:block" />
                 <span className="truncate text-slate-200">{tabModule ? navLabel(tabModule) : messages.app.commandCenter}</span>

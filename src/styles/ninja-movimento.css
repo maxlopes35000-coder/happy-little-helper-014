@@ -37,3 +37,24 @@ html[data-ninja-effects="off"] .ninja-fundo-vivo, html[data-ninja-effects="off"]
 .ninja-hud-painel[data-lado="d"] { transform: translateX(24px); }
 .ninja-hud-painel.is-ativo { opacity: 1; transform: none; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .ninja-hud-painel { opacity: 1; transform: none; pointer-events: auto; grid-area: auto; } }
+
+/* D5 · emblemas 3D por seção */
+.ninja-emblema { position: relative; display: inline-block; width: 22px; height: 22px; flex: none; perspective: 120px; }
+.ninja-emblema .f { position: absolute; inset: 0; border: 1.5px solid var(--acc, var(--section-color)); transform-style: preserve-3d; animation: ninja-emblema-gira 9s linear infinite; box-shadow: 0 0 8px -2px var(--acc, var(--section-color)); }
+.ninja-emblema .f2 { animation-delay: -3s; opacity: .7; } .ninja-emblema .f3 { animation-delay: -6s; opacity: .45; }
+.ninja-emblema[data-forma="alvo"] .f, .ninja-emblema[data-forma="radar"] .f, .ninja-emblema[data-forma="elo"] .f { border-radius: 999px; }
+.ninja-emblema[data-forma="alvo"] .f2 { inset: 5px; } .ninja-emblema[data-forma="alvo"] .f3 { inset: 9px; background: var(--acc); }
+.ninja-emblema[data-forma="diamante"] .f { inset: 4px; rotate: 45deg; }
+.ninja-emblema[data-forma="radar"] .f3 { border-color: transparent; border-top-color: var(--acc); }
+.ninja-emblema[data-forma="elo"] .f1 { right: 7px; } .ninja-emblema[data-forma="elo"] .f2 { left: 7px; }
+.ninja-emblema[data-forma="cubo"] .f { inset: 3px; border-radius: 3px; }
+.ninja-emblema[data-forma="shuriken"] .f { inset: 4px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); background: var(--acc); border: 0; }
+.ninja-emblema[data-forma="escudo"] .f { border-radius: 4px 4px 50% 50%; inset: 2px 4px; }
+.ninja-emblema[data-forma="engrenagem"] .f { border-style: dashed; border-radius: 999px; border-width: 2px; }
+@keyframes ninja-emblema-gira { from { transform: rotateY(0) rotateX(12deg); } to { transform: rotateY(360deg) rotateX(12deg); } }
+[data-ninja-effects="off"] .ninja-emblema .f { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ninja-emblema .f { animation: none; } }
+
+/* D5 · linha HUD painel → núcleo */
+.ninja-hud-linha { stroke: var(--acc); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; filter: drop-shadow(0 0 4px var(--acc)); transition: all var(--t-medio) var(--ease-saida); }
+@media (max-width: 639px) { .ninja-hud-linha { display: none; } }
