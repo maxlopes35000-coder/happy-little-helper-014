@@ -13,6 +13,7 @@ import { CommandCenterC7Modules } from "../../components/dashboard/CommandCenter
 import { useDashboardLayout, usePersistedFilter } from "../../lib/ninja-ux";
 import { Metrica } from "../../components/comando/PainelComando";
 import { isFeatureEnabled } from "../../lib/ninja-feature-flags";
+import { HistoriaNucleo, AlternarModo, useModoVisaoGeral } from "../../components/dashboard/HistoriaNucleo";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -77,6 +78,7 @@ function Index() {
   const [period, setPeriod] = usePersistedFilter("dashboard.period", "Hoje");
   const [recommendation, setRecommendation] = useState(false);
   const { data: project } = useCurrentProject();
+  const [modo, setModo] = useModoVisaoGeral();
   const { data: live } = useLiveMetrics(project?.projectId, period);
   const { data: trend = [] } = useCommandCenterTrend(project?.projectId, period);
   const observed = useMemo(() => live ? { revenueCents: live.revenueCents, conversions: live.conversions, profitCents: live.profitCents, spendCents: live.spendCents, impressions: live.impressions, clicks: live.clicks, hasData: live.hasData, observedAt: new Date().toISOString() } : undefined, [live]);
@@ -96,10 +98,12 @@ function Index() {
       <header className="sticky top-0 z-30 -mx-3 mb-5 border-b border-red-400/10 bg-[#050508]/88 px-3 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:-mx-7 lg:px-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="font-mono text-[10.5px] tracking-[.24em] text-red-300">NINJA PROMAX // COMMAND CENTER</p><h1 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">Visão Geral Operacional</h1></div>
-          <div className="flex items-center gap-2"><span className="ninja-cyber-status flex items-center gap-2 rounded-md border border-red-400/15 bg-red-500/[.04] px-3 py-2 text-[10.5px] text-red-200"><span className="ninja-cyber-led" /> {hasData ? "DADOS CONECTADOS" : "SISTEMA PRONTO"}</span><CommandPalette /></div>
+          <div className="flex items-center gap-2"><span className="ninja-cyber-status flex items-center gap-2 rounded-md border border-red-400/15 bg-red-500/[.04] px-3 py-2 text-[10.5px] text-red-200"><span className="ninja-cyber-led" /> {hasData ? "DADOS CONECTADOS" : "SISTEMA PRONTO"}</span><AlternarModo modo={modo} setModo={setModo} /><CommandPalette /></div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2"><div role="group" aria-label="Período" className="inline-flex rounded-xl border border-white/8 bg-white/[.02] p-1">{["Hoje","Ontem","7 dias","30 dias"].map((item) => <button key={item} type="button" aria-pressed={period===item} onClick={() => setPeriod(item)} className={`rounded-lg px-3 py-1.5 text-[11px] font-medium transition ${period===item ? "bg-gradient-to-br from-red-500 to-red-700 text-white shadow-[0_0_14px_rgba(255,77,77,.3)]" : "text-slate-500 hover:text-white"}`}>{item}</button>)}</div><span className="ml-auto hidden items-center gap-2 font-mono text-[10.5px] text-slate-400 md:flex">ATUALIZAÇÃO POR FONTE • {project?.projectName ?? "projeto ativo"}</span></div>
       </header>
+
+      {modo === "historia" && <HistoriaNucleo live={live ? { hasData: live.hasData, revenueCents: live.revenueCents, spendCents: live.spendCents } : undefined} aoPular={() => { setModo("denso"); window.scrollTo({ top: 0 }); }} />}
 
       <ExecutiveOverview {...(project?.projectId ? { projectId: project.projectId } : {})} period={period} {...(live ? { live } : {})} trend={trend} />
       <CommandCenterC7Modules />
