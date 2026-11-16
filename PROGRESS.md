@@ -2311,3 +2311,7 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Oferta, entregável, criativos e página são editados dentro da Produtora; mesma oferta, sem trocar de endereço. Rascunhos ficam montados entre etapas. Kit inexistente recebe somente um rascunho copiado da explicação da oferta; não inventa atividades ou material completo.
 - Verificado com Max: Gerar oferta retomou a oferta existente; editores 2–5 carregaram a mesma oferta na mesma URL. Desktop e celular 390×844 sem overflow horizontal ou erros JS. 15 testes passaram; build OK.
 - Limites: não foi criada nova oferta nesta rodada; não houve salvamento de kit novo, criativo ou página, nem publicação. Produção integral do entregável por IA continua planejada. O arquivo src/App.tsx e o símbolo runAttachedTask informados não existem no código atual; não foram adicionados globals artificiais.
+
+## D3 Lote A (16/11/2026)
+- Feito e testado: cores por seção (data-secao no layout, 9 seções), tempos de movimento, camadas, botão Botao (primario/prata/fantasma/perigo), estrela de fixar do menu sempre visível, teste que barra ação escondida no hover (5 testes OK).
+- Planejado: trocar todos os botões do sistema pelo Botao, Lotes B e C, D4–D8.
