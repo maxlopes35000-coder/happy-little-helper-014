@@ -1,3 +1,4 @@
+import { zonasProibidas, posicaoSegura } from './vivo/zonas';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import './promax.css';
 import { Link } from '@tanstack/react-router';
@@ -61,6 +62,23 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     LS.gravar('promax:ultimaEntrada', e); setEnt(e ?? ''); const t = setTimeout(() => setEnt(''), 1500);
     const rs = () => setPos(p => ({ x: Math.min(p.x, innerWidth - W - M), y: Math.min(p.y, innerHeight - H - M) }));
     addEventListener('resize', rs); return () => { clearTimeout(t); removeEventListener('resize', rs); };
+  }, []); // eslint-disable-line
+
+  // D4: sai da frente de campos, janelas e áreas data-no-mascot (foco, digitação, janela abrindo, tamanho)
+  const quietoAte = useRef(0);
+  useEffect(() => {
+    let raf = 0;
+    const desviar = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (arr.current?.ativo) return;
+      setPos((p) => { const z = zonasProibidas(raiz.current); const q = posicaoSegura(p, z, { w: innerWidth, h: innerHeight }, { w: W, h: H });
+        if (q.x === p.x && q.y === p.y) return p; setLado(q.x + W / 2 >= innerWidth / 2 ? 'd' : 'e'); return { x: q.x, y: q.y }; });
+    }); };
+    const digitou = () => { quietoAte.current = Date.now() + 8000; desviar(); };
+    addEventListener('focusin', digitou); addEventListener('input', digitou, true); addEventListener('resize', desviar);
+    const mo = new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some((n) => n instanceof Element && (n.matches('[role=dialog],[data-no-mascot]') || !!n.querySelector('[role=dialog],[data-no-mascot]'))))) desviar(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    const t = setTimeout(desviar, 1600);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); mo.disconnect(); removeEventListener('focusin', digitou); removeEventListener('input', digitou, true); removeEventListener('resize', desviar); };
   }, []); // eslint-disable-line
 
   // motor: escolhe o próximo comportamento, sem repetir
