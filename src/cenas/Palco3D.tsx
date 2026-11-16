@@ -18,7 +18,7 @@ export function Palco3D({ progresso, acento, forcarCss }: { progresso: number; a
     void import("./MotorCena").then(({ criarMotor }) => {
       if (!vivo || !canvas.current) return;
       try {
-        motor.current = criarMotor(canvas.current, { acento, nivel: q === "alta" ? "alta" : "media", aoPerderContexto: () => setRebaixado(true), aoRebaixar: (n) => { if (n === "baixa") setRebaixado(true); } });
+        motor.current = criarMotor(canvas.current, { acento, nivel: q === "alta" && !matchMedia("(pointer: coarse)").matches ? "alta" : "media", aoPerderContexto: () => setRebaixado(true), aoRebaixar: (n) => { if (n === "baixa") setRebaixado(true); } });
         setPronto(true);
       } catch { setRebaixado(true); }
     }).catch(() => setRebaixado(true));
