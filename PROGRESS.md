@@ -2329,3 +2329,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Testado: 7 testes em src/cenas; navegador autenticado mostrou linha e emblema do Radar; 30 trocas História/Denso: memória 61,0 → 62,3 MB, 1 canvas, sem erros.
 - Tamanho do 3D: ~146 KB compactado, baixado só ao abrir a História 3D.
 - Não medido: fluidez/bateria em GPU real e celular físico.
+
+## D6 · Lote A (Visão Geral) — parcial (16/11/2026)
+- Feito: cabeçalho da seção (ícone na cor da seção, título curto, linha de apoio), status em LED (topo, saúde, integrações), período com alvos de 44 px, "Conversar" primário no Ninja IA, "Conectar" para Integrações quando não há fonte; rótulos internos ("COMMAND CENTER", "ATUALIZAÇÃO POR FONTE") removidos.
+- Contagem (1280 e 390): botões 16→18 (LEDs de espera/aviso viraram botões que abrem a gaveta), links 15→17 (Conectar, Conversar), campos 0→0, métricas 4→4. Largura em 390 px: sem rolagem lateral. Sem erros.
+- Planejado: faixa de missões, Radar miniatura + top 5, cartões de oportunidades/biblioteca, linha do tempo, prints dos seis estados, contraste axe.
