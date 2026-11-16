@@ -1,3 +1,4 @@
+import { loadActivity, ACTIVITY_LIMIT as LIMIT } from "../lib/activity-load";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -29,7 +30,6 @@ const ICONS: Record<ActivityCategory, typeof Activity> = {
   criativos: Clapperboard, publicacao: Send, afiliados: Handshake, integracoes: Plug,
 };
 const PERIODS = [{ days: 7, label: "7 dias" }, { days: 30, label: "30 dias" }, { days: 90, label: "90 dias" }] as const;
-import { loadActivity, ACTIVITY_LIMIT as LIMIT } from "../lib/activity-load";
 
 type SourceKey = keyof ActivityInput;
 const SOURCE_LABEL: Record<SourceKey, string> = {

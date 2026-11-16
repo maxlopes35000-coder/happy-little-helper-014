@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Led } from "../../components/ninja-ui/Led";
+import { EmAltaAgora, LinhaDoTempo } from "../../components/dashboard/VisaoGeralVivo";
 import { useEffect, useMemo, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, ShieldCheck, TrendingUp, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
 import { AppShell } from "../../components/layout/AppShell";
@@ -109,6 +110,7 @@ function Index() {
       <ExecutiveOverview {...(project?.projectId ? { projectId: project.projectId } : {})} period={period} {...(live ? { live } : {})} trend={trend} />
       <CommandCenterC7Modules />
 
+      <section className="mt-3 grid gap-3 xl:grid-cols-2"><EmAltaAgora {...(project?.projectId ? { projectId: project.projectId } : {})} /><LinhaDoTempo {...(project?.projectId ? { projectId: project.projectId } : {})} /></section>
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
       <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 
