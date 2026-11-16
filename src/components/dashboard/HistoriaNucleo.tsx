@@ -48,13 +48,13 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
     <div className={`${reduzido ? "relative" : "sticky top-0"} h-[100svh] overflow-hidden`}>
       <Palco3D progresso={pVisual} acento={acento} />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_50%,transparent,rgba(5,5,8,.75))]" />
-      <div className="absolute right-3 top-3 z-10 sm:right-6">
+      <div className="absolute right-3 top-28 z-10 sm:right-6">
         <button type="button" onClick={aoPular} className="min-h-11 rounded-lg border border-slate-400/80 bg-[#050508]/80 px-4 text-sm font-semibold text-slate-50 hover:border-[var(--acc)]">Pular história</button>
       </div>
       <ol aria-label="Etapas da história" className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
         {ETAPAS.map((e, i) => <li key={e} className={`h-1.5 w-6 rounded-full ${i <= etapa ? "bg-[var(--acc)]" : "bg-slate-600"}`}><span className="sr-only">{e}</span></li>)}
       </ol>
-      <div className={`absolute inset-x-3 top-16 z-10 grid gap-3 sm:inset-x-8 ${reduzido ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
+      <div className={`absolute inset-x-3 top-44 z-10 grid gap-3 sm:inset-x-8 ${reduzido ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
         <Painel ativo={atv(0)} icone={Activity} titulo="Hoje no comando" lado="e">
           <p>{tem ? "Dados reais chegando ao seu projeto." : "Nenhuma fonte enviou dados ainda."}</p>
           <p className="mt-1"><Selo tipo={tem ? "OBSERVADO" : "AGUARDANDO CONEXÃO"} /></p>
