@@ -19,6 +19,7 @@ import { useSignedIn } from "@/lib/session-retry";
 import { MascoteNinjaMount } from "@/components/promax/MascoteNinjaMount";
 import { OrganicRestToast } from "@/components/organic/OrganicRestToast";
 import { sectionColorVar } from "@/config/section-colors";
+import { useSecao } from "@/lib/design/hooks";
 
 type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
 
@@ -119,6 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const soonModuleId = location.pathname.startsWith("/em-breve/") ? location.pathname.split("/")[2] : undefined;
   const activeModuleId = currentModule?.id ?? soonModuleId;
+  const secaoAtual = useSecao(activeModuleId);
 
   useEffect(() => {
     if (activeModuleId) setExpanded(activeModuleId);
@@ -170,7 +172,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeTabId = currentTab?.id ?? (soonModuleId ? new URLSearchParams(searchStr).get("aba") ?? undefined : undefined);
 
   return (
-    <div data-layout={forcedLayout} style={{ "--section-color": sectionColorVar(activeModuleId) } as React.CSSProperties} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
+    <div data-layout={forcedLayout} data-secao={secaoAtual} style={{ "--section-color": sectionColorVar(activeModuleId) } as React.CSSProperties} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
@@ -220,7 +222,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           <span className="min-w-0 flex-1 truncate">{navLabel(m)}</span>
                           <StatusBadge status={m.status} />
                         </button>
-                        <button type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className="rounded-md p-1.5 text-slate-600 opacity-0 transition hover:text-red-200 focus:opacity-100 group-hover:opacity-100">
+                        <button type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className={`rounded-md p-1.5 transition hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--acc)] ${favorites.includes(m.id) ? "text-[var(--section-color)]" : "text-slate-400"}`}>
                           <Star size={12} fill={favorites.includes(m.id) ? "currentColor" : "none"} />
                         </button>
                         {(m.tabs?.length ?? 0) > 0 && (
