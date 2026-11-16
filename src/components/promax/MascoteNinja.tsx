@@ -86,7 +86,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     if (reduzido || forcar) return; let vivo = true, t: number;
     const passo = () => {
       if (!vivo) return;
-      if (document.hidden || pausado.current) { t = window.setTimeout(passo, 2500); return; }
+      if (document.hidden || pausado.current || Date.now() < quietoAte.current) { t = window.setTimeout(passo, 2500); return; }
       const e = motor.escolher({ hora: new Date().getHours(), rota: rotaRef.current, ociosoMs: Date.now() - ultimo.current });
       setS(e); t = window.setTimeout(() => { setS(null); t = window.setTimeout(passo, motor.pausa()); }, e.dur);
     };
@@ -129,7 +129,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   useEffect(() => {
     baralho.current = [];
     if (!cfg.current.dicas) return; const t = window.setInterval(() => {
-      if (document.hidden || pausado.current || Date.now() - ultimo.current < 15000 && false) return;
+      if (document.hidden || pausado.current || Date.now() < quietoAte.current || Date.now() - ultimo.current < 15000 && false) return;
       if (!baralho.current.length) baralho.current = [...dicasDa(rotaRef.current)].sort(() => motor.rnd() - 0.5);
       mostrar(baralho.current.pop()!); }, 180000 + motor.rnd() * 60000);
     const primeiro = window.setTimeout(() => { baralho.current = [...dicasDa(rota)].sort(() => motor.rnd() - 0.5); mostrar(baralho.current.pop()!); }, 12000);
