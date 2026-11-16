@@ -60,7 +60,7 @@ export function Metrica({ rotulo, valor, numero, formatar, selo, variacao, ponto
     return undefined;
   }, [numero]);
   const texto = numero == null ? (valor ?? "—") : (formatar ?? ((n: number) => Math.round(n).toLocaleString("pt-BR")))(mostrado ?? numero);
-  return <article className={`cmd-metrica ${pulso ? "is-pulso" : ""}`}>
+  return <article data-metrica className={`cmd-metrica ${pulso ? "is-pulso" : ""}`}>
     <div className="flex items-center justify-between gap-2"><span className="cmd-rotulo">{rotulo}</span><SeloDado selo={selo} /></div>
     <p className="cmd-numero">{texto}</p>
     <div className="flex items-end justify-between gap-2">
