@@ -2320,3 +2320,5 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Varredura "botão escondido/parecendo texto": estrela do menu, "+" dos editores de vídeo/imagem e 5 botões de Sites e SEO agora sempre visíveis com borda.
 - D4 Lote A (16/11): zonas.ts (não cobrir campos/janelas/data-no-mascot/foco) e trajeto.ts (viagem pela borda, 0,6–2,5 s, 30–60%), 7 testes OK; mascote sai da frente ao focar/digitar/abrir janela e fica quieto 8 s. Testado logado em /conversa-ia: fora do campo, sem erros.
 - Planejado D4: Lotes B (braços/pernas, 12 movimentos, ?promax=debug) e C (viagem, apontar LED, celular, Aparência).
+- D4 Lotes B/C parciais (16/11): 6 movimentos radicais (estrela, poder, espacate, paradamao, chute, lutasombra) + teleporte pela tela; ?promax=debug com botões; mascote evita menu/topo também. Fotos de espacate e chute conferidas.
+- Planejado D4: corrida/rolamento/parede/pendulo, shuriken2, apontar LED, modo celular, intensidade Calmo/Normal/Radical em Aparência. D5–D8 planejados.

@@ -2,7 +2,7 @@
 export type Ret = { x: number; y: number; w: number; h: number };
 export type Ponto = { x: number; y: number };
 export const FOLGA = 16;
-export const SELETOR_PROIBIDO = 'input:not([type=hidden]),textarea,select,[contenteditable="true"],[data-no-mascot],[role=dialog],[role=alertdialog]';
+export const SELETOR_PROIBIDO = 'input:not([type=hidden]),textarea,select,[contenteditable="true"],[data-no-mascot],nav,header,[role=dialog],[role=alertdialog]';
 
 export const cruza = (a: Ret, b: Ret) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 export const comFolga = (r: Ret, f = FOLGA): Ret => ({ x: r.x - f, y: r.y - f, w: r.w + 2 * f, h: r.h + 2 * f });
