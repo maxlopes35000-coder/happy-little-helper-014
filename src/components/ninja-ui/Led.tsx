@@ -6,7 +6,7 @@ import { GavetaProblema } from "./GavetaProblema";
 const ICONE = { ok: Check, aviso: AlertTriangle, erro: X, espera: Hourglass, desligado: Minus, carregando: Loader2 } as const;
 
 /** D3 · LED de status: anel + ícone + texto. Nunca só cor. Aviso/erro/espera abrem a gaveta. */
-export function Led({ id, estado, rotulo, detalhe, codigo, tecnico }: { id: string; estado: EstadoLed; rotulo: string; detalhe?: string; codigo?: string; tecnico?: string }) {
+export function Led({ id, estado, rotulo, detalhe, codigo, tecnico }: { id: string; estado: EstadoLed; rotulo: string; detalhe?: string; codigo?: string | undefined; tecnico?: string | undefined }) {
   const [aberta, setAberta] = useState(false);
   const Icone = ICONE[estado];
   const clicavel = estado === "aviso" || estado === "erro" || estado === "espera";

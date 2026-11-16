@@ -6,7 +6,7 @@ import { Botao } from "./Botao";
 import { Detalhes } from "./Detalhes";
 
 /** D3 · gaveta "o que aconteceu / o que fazer". Lateral no notebook, de baixo no celular. */
-export function GavetaProblema({ aberta, onFechar, rotulo, codigo, tecnico }: { aberta: boolean; onFechar: () => void; rotulo: string; codigo?: string; tecnico?: string }) {
+export function GavetaProblema({ aberta, onFechar, rotulo, codigo, tecnico }: { aberta: boolean; onFechar: () => void; rotulo: string; codigo?: string | undefined; tecnico?: string | undefined }) {
   const navigate = useNavigate();
   const mobile = useIsMobile();
   const e = erroHumano(codigo);
