@@ -2315,3 +2315,5 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 ## D3 Lote A (16/11/2026)
 - Feito e testado: cores por seção (data-secao no layout, 9 seções), tempos de movimento, camadas, botão Botao (primario/prata/fantasma/perigo), estrela de fixar do menu sempre visível, teste que barra ação escondida no hover (5 testes OK).
 - Planejado: trocar todos os botões do sistema pelo Botao, Lotes B e C, D4–D8.
+- D3 Lotes B e C (16/11): LED com gaveta "o que fazer", erros em frase simples, Numero, Selo, Detalhes, EstadoVazio, LogoMarca (siglas, sem logos de terceiros), JsonHumano, FundoVivo (só CSS), LogoGiratoria, TopoVivo, FaixaDeStatus, useQualidade. 18 testes OK; Campanhas/Radar logados mostram a seção certa sem erros JS.
+- Planejado: aplicar esses componentes tela por tela (D6–D8), controles novos em Aparência, logo oficial.
