@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Activity, AlertTriangle, Bot, Clapperboard, Handshake, Loader2, Megaphone, Plug, Send, ShoppingCart, Users } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
-import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { ACTIVITY_CATEGORIES, buildActivity, groupByDay, type ActivityCategory, type ActivityInput } from "../services/activity-feed";
 
@@ -30,7 +29,7 @@ const ICONS: Record<ActivityCategory, typeof Activity> = {
   criativos: Clapperboard, publicacao: Send, afiliados: Handshake, integracoes: Plug,
 };
 const PERIODS = [{ days: 7, label: "7 dias" }, { days: 30, label: "30 dias" }, { days: 90, label: "90 dias" }] as const;
-const LIMIT = 60;
+import { loadActivity, ACTIVITY_LIMIT as LIMIT } from "../lib/activity-load";
 
 type SourceKey = keyof ActivityInput;
 const SOURCE_LABEL: Record<SourceKey, string> = {
@@ -38,34 +37,6 @@ const SOURCE_LABEL: Record<SourceKey, string> = {
   creatorProjects: "Projetos do editor", organic: "Fila de publicação", affiliate: "Comissões de afiliados",
   integrations: "Registro de integrações", seoPages: "Páginas de SEO",
 };
-
-async function loadActivity(projectId: string, since: string) {
-  const q = {
-    orders: supabase.from("orders").select("id, status, amount_cents, currency, data_kind, created_at, paid_at").eq("project_id", projectId).or(`created_at.gte.${since},paid_at.gte.${since}`).order("created_at", { ascending: false }).limit(LIMIT),
-    customers: supabase.from("customers").select("id, name, first_source, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    campaigns: supabase.from("campaigns").select("id, name, channel, status, data_kind, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    alerts: supabase.from("alerts").select("id, title, severity, resolved, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    aiAudit: supabase.from("ninja_ai_audit").select("id, suggested_action, response_summary, applied, created_at").eq("project_id", projectId).eq("applied", true).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    creatorProjects: supabase.from("creator_projects").select("id, name, kind, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    organic: supabase.from("fila_publicacao_organica").select("id, status_atual, via_utilizada, log_erro, ultima_atualizacao, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    affiliate: supabase.from("affiliate_conversions").select("id, commission_cents, currency, status, paid_at, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    integrations: supabase.from("integration_audit_logs").select("id, provider_id, action, outcome, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-    seoPages: supabase.from("seo_pages").select("id, title, slug, created_at").eq("project_id", projectId).gte("created_at", since).order("created_at", { ascending: false }).limit(LIMIT),
-  };
-  const keys = Object.keys(q) as SourceKey[];
-  const results = await Promise.all(keys.map((k) => q[k]));
-  const input: ActivityInput = {};
-  const status: Array<{ key: SourceKey; ok: boolean; rows: number; capped: boolean }> = [];
-  keys.forEach((k, i) => {
-    const r = results[i]!;
-    if (r.error) { status.push({ key: k, ok: false, rows: 0, capped: false }); return; }
-    const rows = (r.data ?? []) as never;
-    (input as Record<string, unknown>)[k] = rows;
-    const n = (r.data ?? []).length;
-    status.push({ key: k, ok: true, rows: n, capped: n >= LIMIT });
-  });
-  return { events: buildActivity(input, since), status };
-}
 
 function ActivityPage() {
   const { data: project } = useCurrentProject();
