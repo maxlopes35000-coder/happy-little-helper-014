@@ -104,7 +104,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     };
     t = window.setTimeout(passo, 2500 + motor.rnd() * 3500); return () => { vivo = false; clearTimeout(t); };
   }, [motor, reduzido, forcar]);
-  useEffect(() => { if (forcar) setS({ id: forcar, dur: 99999, vel: 1, espelho: false }); }, [forcar]);
+  useEffect(() => { if (forcar) setS({ id: forcar, dur: COMPORTAMENTOS.find((c) => c.id === forcar)?.dur[1] ?? 99999, vel: 1, espelho: false }); }, [forcar]);
 
   // piscar (independente)
   useEffect(() => {
