@@ -1,0 +1,1 @@
+- 3D scenes: pure rules in progresso.ts, three.js only via dynamic import in Palco3D, CSS fallback on low quality/context loss — keeps the main bundle light and weak laptops smooth.

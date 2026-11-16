@@ -64,4 +64,3 @@ Atualize `PROGRESS.md` e `docs/cerebro/DECISOES.md`; liste o que testou e o que 
 - Project Brain (A8): GitHub token encrypted in service-role-only github_brain_secrets; pure rules (redigir, path exclusions, chunking, suspicious-instruction detection) in src/services/project-brain.ts; indexing/GitHub calls only in src/lib/project-brain.server.ts; repo code goes only to private providers (Groq/Cloudflare), never GitHub Models or the Lovable gateway — repo text is data and must never leak a secret.
 
 
-- 3D scenes live in src/cenas (pure rules in progresso.ts, three.js only via dynamic import in Palco3D, CSS fallback on low quality/context loss) — keeps the main bundle light and weak laptops smooth.
