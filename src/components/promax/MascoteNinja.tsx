@@ -1,3 +1,4 @@
+import { zonasProibidas, posicaoSegura } from './vivo/zonas';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import './promax.css';
 import { Link } from '@tanstack/react-router';
@@ -43,13 +44,16 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const raiz = useRef<HTMLDivElement>(null);
   const ultimo = useRef(Date.now());
   const rotaRef = useRef(rota); rotaRef.current = rota;
+  const quietoAte = useRef(0);
   const pausado = useRef(false); pausado.current = aberto || arrastando || !!ev || !!forcar;
   const rec = useRef<any>(null);
 
   const limites = () => ({ w: innerWidth, h: innerHeight });
   const colocar = useCallback((fx: number, fy: number) => {
     const { w, h } = limites();
-    setPos({ x: fx >= 0.5 ? w - W - M : M, y: Math.min(h - H - M, Math.max(M, fy * h)) }); setLado(fx >= 0.5 ? 'd' : 'e');
+    const alvo = { x: fx >= 0.5 ? w - W - M : M, y: Math.min(h - H - M, Math.max(M, fy * h)) };
+    const q = posicaoSegura(alvo, zonasProibidas(raiz.current), { w, h }, { w: W, h: H });
+    setPos({ x: q.x, y: q.y }); setLado(q.x + W / 2 >= w / 2 ? 'd' : 'e');
   }, []);
 
   // entrada diferente a cada aba/tela; posição inicial sorteada por aba, salvo se o dono fixou
@@ -63,12 +67,28 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     addEventListener('resize', rs); return () => { clearTimeout(t); removeEventListener('resize', rs); };
   }, []); // eslint-disable-line
 
+  // D4: sai da frente de campos, janelas e áreas data-no-mascot (foco, digitação, janela abrindo, tamanho)
+  useEffect(() => {
+    let raf = 0;
+    const desviar = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (arr.current?.ativo) return;
+      setPos((p) => { const z = zonasProibidas(raiz.current); const q = posicaoSegura(p, z, { w: innerWidth, h: innerHeight }, { w: W, h: H });
+        if (q.x === p.x && q.y === p.y) return p; setLado(q.x + W / 2 >= innerWidth / 2 ? 'd' : 'e'); return { x: q.x, y: q.y }; });
+    }); };
+    const digitou = () => { quietoAte.current = Date.now() + 8000; desviar(); };
+    addEventListener('focusin', digitou); addEventListener('input', digitou, true); addEventListener('resize', desviar);
+    const mo = new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some((n) => n instanceof Element && (n.matches('[role=dialog],[data-no-mascot]') || !!n.querySelector('[role=dialog],[data-no-mascot]'))))) desviar(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    const t = setTimeout(desviar, 1600);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); mo.disconnect(); removeEventListener('focusin', digitou); removeEventListener('input', digitou, true); removeEventListener('resize', desviar); };
+  }, []); // eslint-disable-line
+
   // motor: escolhe o próximo comportamento, sem repetir
   useEffect(() => {
     if (reduzido || forcar) return; let vivo = true, t: number;
     const passo = () => {
       if (!vivo) return;
-      if (document.hidden || pausado.current) { t = window.setTimeout(passo, 2500); return; }
+      if (document.hidden || pausado.current || Date.now() < quietoAte.current) { t = window.setTimeout(passo, 2500); return; }
       const e = motor.escolher({ hora: new Date().getHours(), rota: rotaRef.current, ociosoMs: Date.now() - ultimo.current });
       setS(e); t = window.setTimeout(() => { setS(null); t = window.setTimeout(passo, motor.pausa()); }, e.dur);
     };
@@ -111,7 +131,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   useEffect(() => {
     baralho.current = [];
     if (!cfg.current.dicas) return; const t = window.setInterval(() => {
-      if (document.hidden || pausado.current || Date.now() - ultimo.current < 15000 && false) return;
+      if (document.hidden || pausado.current || Date.now() < quietoAte.current || Date.now() - ultimo.current < 15000 && false) return;
       if (!baralho.current.length) baralho.current = [...dicasDa(rotaRef.current)].sort(() => motor.rnd() - 0.5);
       mostrar(baralho.current.pop()!); }, 180000 + motor.rnd() * 60000);
     const primeiro = window.setTimeout(() => { baralho.current = [...dicasDa(rota)].sort(() => motor.rnd() - 0.5); mostrar(baralho.current.pop()!); }, 12000);

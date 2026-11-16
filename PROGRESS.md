@@ -2318,3 +2318,5 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - D3 Lotes B e C (16/11): LED com gaveta "o que fazer", erros em frase simples, Numero, Selo, Detalhes, EstadoVazio, LogoMarca (siglas, sem logos de terceiros), JsonHumano, FundoVivo (só CSS), LogoGiratoria, TopoVivo, FaixaDeStatus, useQualidade. 18 testes OK; Campanhas/Radar logados mostram a seção certa sem erros JS.
 - Planejado: aplicar esses componentes tela por tela (D6–D8), controles novos em Aparência, logo oficial.
 - Varredura "botão escondido/parecendo texto": estrela do menu, "+" dos editores de vídeo/imagem e 5 botões de Sites e SEO agora sempre visíveis com borda.
+- D4 Lote A (16/11): zonas.ts (não cobrir campos/janelas/data-no-mascot/foco) e trajeto.ts (viagem pela borda, 0,6–2,5 s, 30–60%), 7 testes OK; mascote sai da frente ao focar/digitar/abrir janela e fica quieto 8 s. Testado logado em /conversa-ia: fora do campo, sem erros.
+- Planejado D4: Lotes B (braços/pernas, 12 movimentos, ?promax=debug) e C (viagem, apontar LED, celular, Aparência).
