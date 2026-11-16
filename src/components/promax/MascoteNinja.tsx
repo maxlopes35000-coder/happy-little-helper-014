@@ -51,7 +51,9 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const limites = () => ({ w: innerWidth, h: innerHeight });
   const colocar = useCallback((fx: number, fy: number) => {
     const { w, h } = limites();
-    setPos({ x: fx >= 0.5 ? w - W - M : M, y: Math.min(h - H - M, Math.max(M, fy * h)) }); setLado(fx >= 0.5 ? 'd' : 'e');
+    const alvo = { x: fx >= 0.5 ? w - W - M : M, y: Math.min(h - H - M, Math.max(M, fy * h)) };
+    const q = posicaoSegura(alvo, zonasProibidas(raiz.current), { w, h }, { w: W, h: H });
+    setPos({ x: q.x, y: q.y }); setLado(q.x + W / 2 >= w / 2 ? 'd' : 'e');
   }, []);
 
   // entrada diferente a cada aba/tela; posição inicial sorteada por aba, salvo se o dono fixou
