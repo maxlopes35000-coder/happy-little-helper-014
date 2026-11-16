@@ -19,3 +19,14 @@ function assinar(cb: () => void) {
 export function useMovimentoReduzido(): boolean {
   return useSyncExternalStore(assinar, () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false, () => false);
 }
+
+import { useShellPreferences } from "@/lib/shell-preferences";
+import { escolherQualidade, type Qualidade } from "./qualidade";
+
+/** Nível gráfico atual (aparelho + preferência de efeitos). Servidor: "estatica" até hidratar. */
+export function useQualidade(): Qualidade {
+  const reduzido = useMovimentoReduzido();
+  const { effects } = useShellPreferences();
+  const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { deviceMemory?: number });
+  return escolherQualidade({ movimentoReduzido: reduzido, efeitos: effects === "reduced" ? "low" : effects, nucleos: nav?.hardwareConcurrency, memoriaGb: nav?.deviceMemory });
+}
