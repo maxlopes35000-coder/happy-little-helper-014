@@ -4,6 +4,7 @@ import { Activity, BrainCircuit, PlugZap, Radar, ShieldCheck, Wallet } from "luc
 import { Palco3D } from "@/cenas/Palco3D";
 import { useRolagem } from "@/cenas/useRolagem";
 import { ETAPAS, etapaDe } from "@/cenas/progresso";
+import { ancoraLinha } from "@/cenas/emblemas";
 import { useMovimentoReduzido, useQualidade } from "@/lib/design/hooks";
 import { Numero } from "@/components/ninja-ui/Numero";
 import { Selo } from "@/components/ninja-ui/Selo";
@@ -44,8 +45,17 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
   useEffect(() => { const v = getComputedStyle(bloco.current ?? document.body).getPropertyValue("--acc").trim(); if (v) setAcento(v); }, []);
   const tem = Boolean(live?.hasData);
   const atv = (i: number) => reduzido || etapa === i;
+  const palco = useRef<HTMLDivElement>(null);
+  const [linha, setLinha] = useState<ReturnType<typeof ancoraLinha> | null>(null);
+  useEffect(() => {
+    if (reduzido) { setLinha(null); return; }
+    const medir = () => { const st = palco.current; const el = st?.querySelector<HTMLElement>(".ninja-hud-painel.is-ativo"); if (!st || !el) return setLinha(null); const a = st.getBoundingClientRect(), b = el.getBoundingClientRect(); setLinha(ancoraLinha({ left: b.left - a.left, top: b.top - a.top, width: b.width, height: b.height }, { width: a.width, height: a.height })); };
+    const t = setTimeout(medir, 320); addEventListener("resize", medir);
+    return () => { clearTimeout(t); removeEventListener("resize", medir); };
+  }, [etapa, reduzido]);
   return <div ref={bloco} className="relative -mx-3 sm:-mx-5 lg:-mx-7" style={{ height: reduzido ? "auto" : "400vh" }}>
-    <div className={`${reduzido ? "relative" : "sticky top-0"} h-[100svh] overflow-hidden`}>
+    <div ref={palco} className={`${reduzido ? "relative" : "sticky top-0"} h-[100svh] overflow-hidden`}>
+      {linha && <svg aria-hidden className="pointer-events-none absolute inset-0 z-[5] h-full w-full"><line className="ninja-hud-linha" {...linha} /><circle cx={linha.x2} cy={linha.y2} r={3} fill="var(--acc)" /></svg>}
       <Palco3D progresso={pVisual} acento={acento} />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_50%,transparent,rgba(5,5,8,.75))]" />
       <div className="absolute right-3 top-28 z-10 sm:right-6">

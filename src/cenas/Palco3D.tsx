@@ -18,11 +18,11 @@ export function Palco3D({ progresso, acento, forcarCss }: { progresso: number; a
     void import("./MotorCena").then(({ criarMotor }) => {
       if (!vivo || !canvas.current) return;
       try {
-        motor.current = criarMotor(canvas.current, { acento, nivel: q === "alta" ? "alta" : "media", aoPerderContexto: () => setRebaixado(true), aoRebaixar: (n) => { if (n === "baixa") setRebaixado(true); } });
+        motor.current = criarMotor(canvas.current, { acento, nivel: q === "alta" && !matchMedia("(pointer: coarse)").matches ? "alta" : "media", aoPerderContexto: () => setRebaixado(true), aoRebaixar: (n) => { if (n === "baixa") setRebaixado(true); } });
         setPronto(true);
       } catch { setRebaixado(true); }
     }).catch(() => setRebaixado(true));
-    const mover = (e: PointerEvent) => { if (e.pointerType === "mouse") motor.current?.setPonteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); };
+    const mover = (e: PointerEvent) => { if (e.pointerType === "mouse" || e.buttons) motor.current?.setPonteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); };
     addEventListener("pointermove", mover, { passive: true });
     return () => { vivo = false; removeEventListener("pointermove", mover); motor.current?.dispose(); motor.current = null; setPronto(false); };
   }, [usar3d, acento, q]);
