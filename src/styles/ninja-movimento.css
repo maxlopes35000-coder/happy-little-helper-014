@@ -58,3 +58,4 @@ html[data-ninja-effects="off"] .ninja-fundo-vivo, html[data-ninja-effects="off"]
 /* D5 · linha HUD painel → núcleo */
 .ninja-hud-linha { stroke: var(--acc); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; filter: drop-shadow(0 0 4px var(--acc)); transition: all var(--t-medio) var(--ease-saida); }
 @media (max-width: 639px) { .ninja-hud-linha { display: none; } }
+button.ninja-led, .ninja-led { color: #f1f5f9 !important; opacity: 1 !important; }

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Led } from "../../components/ninja-ui/Led";
+import { EmAltaAgora, LinhaDoTempo } from "../../components/dashboard/VisaoGeralVivo";
 import { useEffect, useMemo, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, ShieldCheck, TrendingUp, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
 import { AppShell } from "../../components/layout/AppShell";
@@ -99,7 +100,7 @@ function Index() {
       <header className="sticky top-0 z-30 -mx-3 mb-5 border-b border-red-400/10 bg-[#050508]/88 px-3 py-3 backdrop-blur-xl sm:-mx-5 sm:px-5 lg:-mx-7 lg:px-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl border border-[var(--acc)]/50 bg-[var(--acc-suave)]"><Gauge className="size-6 text-[var(--acc)]" aria-hidden /></span><div><h1 className="text-xl font-semibold tracking-tight text-slate-50 sm:text-2xl">Visão Geral</h1><p className="text-xs text-slate-300">Seu negócio hoje, só com dados reais.</p><span aria-hidden className="mt-1 block h-0.5 w-16 rounded-full bg-[var(--acc)]" /></div></div>
-          <div className="flex items-center gap-2"><Led id="visao-dados" estado={hasData ? "ok" : "espera"} rotulo={hasData ? "Dados conectados" : "Aguardando fontes"} detalhe={hasData ? undefined : "conecte vendas ou anúncios"} /><AlternarModo modo={modo} setModo={setModo} /><CommandPalette /></div>
+          <div className="flex flex-wrap items-center gap-2"><Led id="visao-dados" estado={hasData ? "ok" : "espera"} rotulo={hasData ? "Dados conectados" : "Aguardando fontes"} detalhe={hasData ? undefined : "conecte vendas ou anúncios"} /><AlternarModo modo={modo} setModo={setModo} /><CommandPalette /></div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2"><div role="group" aria-label="Período" className="inline-flex rounded-xl border border-white/8 bg-white/[.02] p-1">{["Hoje","Ontem","7 dias","30 dias"].map((item) => <button key={item} type="button" aria-pressed={period===item} onClick={() => setPeriod(item)} className={`min-h-11 rounded-lg px-3 text-xs font-semibold transition ${period===item ? "bg-[var(--acc)] text-[#050508]" : "text-slate-200 hover:bg-[var(--acc-suave)]"}`}>{item}</button>)}</div><span className="ml-auto hidden text-xs text-slate-300 md:inline">{project?.projectName ?? "Projeto ativo"}</span></div>
       </header>
@@ -109,6 +110,7 @@ function Index() {
       <ExecutiveOverview {...(project?.projectId ? { projectId: project.projectId } : {})} period={period} {...(live ? { live } : {})} trend={trend} />
       <CommandCenterC7Modules />
 
+      <section className="mt-3 grid gap-3 xl:grid-cols-2"><EmAltaAgora {...(project?.projectId ? { projectId: project.projectId } : {})} /><LinhaDoTempo {...(project?.projectId ? { projectId: project.projectId } : {})} /></section>
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
       <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 
