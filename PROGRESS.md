@@ -2317,3 +2317,4 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Planejado: trocar todos os botões do sistema pelo Botao, Lotes B e C, D4–D8.
 - D3 Lotes B e C (16/11): LED com gaveta "o que fazer", erros em frase simples, Numero, Selo, Detalhes, EstadoVazio, LogoMarca (siglas, sem logos de terceiros), JsonHumano, FundoVivo (só CSS), LogoGiratoria, TopoVivo, FaixaDeStatus, useQualidade. 18 testes OK; Campanhas/Radar logados mostram a seção certa sem erros JS.
 - Planejado: aplicar esses componentes tela por tela (D6–D8), controles novos em Aparência, logo oficial.
+- Varredura "botão escondido/parecendo texto": estrela do menu, "+" dos editores de vídeo/imagem e 5 botões de Sites e SEO agora sempre visíveis com borda.

@@ -200,7 +200,7 @@ function SeoAutoPage() {
           <section className="rounded-2xl border border-white/10 bg-black/25 p-5" aria-label="Minhas páginas">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-white">Minhas páginas e mapa do site</h2>
-              <a href="/campaigns?aba=publicacao-gratuita" className="inline-flex items-center gap-1 text-xs text-red-200 underline"><Send size={12} />Enviar o mapa do site ao Google (Publicação gratuita)</a>
+              <a href="/campaigns?aba=publicacao-gratuita" className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-500/70 px-2.5 text-xs text-slate-100 transition hover:border-[var(--acc)] hover:bg-[var(--acc-suave)]"><Send size={12} />Enviar o mapa do site ao Google (Publicação gratuita)</a>
             </div>
             {pages.isLoading ? <p className="mt-3 text-xs text-slate-500">Carregando…</p> : pages.error ? <p role="alert" className="mt-3 text-xs text-red-300">Não foi possível ler as páginas agora.</p> : !pages.data?.length ? (
               <p className="mt-3 text-xs text-slate-500">Nenhuma página salva ainda.</p>
