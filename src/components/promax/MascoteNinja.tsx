@@ -44,6 +44,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const raiz = useRef<HTMLDivElement>(null);
   const ultimo = useRef(Date.now());
   const rotaRef = useRef(rota); rotaRef.current = rota;
+  const quietoAte = useRef(0);
   const pausado = useRef(false); pausado.current = aberto || arrastando || !!ev || !!forcar;
   const rec = useRef<any>(null);
 
@@ -65,7 +66,6 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   }, []); // eslint-disable-line
 
   // D4: sai da frente de campos, janelas e áreas data-no-mascot (foco, digitação, janela abrindo, tamanho)
-  const quietoAte = useRef(0);
   useEffect(() => {
     let raf = 0;
     const desviar = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
