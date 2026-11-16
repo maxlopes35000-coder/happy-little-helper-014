@@ -144,7 +144,7 @@ function SiteCard({ site, projectId, pages, snapshot }: { site: SiteRow; project
 
       <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-white/5 pt-3 text-xs text-slate-400">
         <span>{pages.length} página(s) de SEO criadas no app para este site.</span>
-        {pages.length ? <button type="button" onClick={downloadSitemap} className="inline-flex items-center gap-1 text-red-300 hover:text-red-200"><Download size={12} />Baixar sitemap dessas páginas</button> : <Link to="/seo-auto" className="text-red-300 hover:text-red-200">Criar páginas de SEO</Link>}
+        {pages.length ? <button type="button" onClick={downloadSitemap} className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-500/70 px-2.5 text-xs text-slate-100 transition hover:border-[var(--acc)] hover:bg-[var(--acc-suave)]"><Download size={12} />Baixar sitemap dessas páginas</button> : <Link to="/seo-auto" className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-500/70 px-2.5 text-xs text-slate-100 transition hover:border-[var(--acc)] hover:bg-[var(--acc-suave)]">Criar páginas de SEO</Link>}
       </div>
     </li>
   );

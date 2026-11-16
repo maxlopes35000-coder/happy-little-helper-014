@@ -586,7 +586,7 @@ export function VideoEditor({ projectId, initialProjectId }: { projectId: string
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
                     <span className="absolute left-1.5 top-1.5 text-slate-300">{a.kind === "video" ? <Film size={13} /> : a.kind === "audio" ? (a.name.startsWith("Narração") ? <Mic size={13} /> : <Music size={13} />) : null}</span>
                     <span className="absolute bottom-1 left-1.5 right-1.5 truncate text-[10px] text-white">{a.name}</span>
-                    <span className="absolute right-1.5 top-1.5 hidden rounded bg-red-500 p-0.5 text-white group-hover:block"><Plus size={11} /></span>
+                    <span className="absolute right-1.5 top-1.5 rounded bg-red-500 p-0.5 text-white"><Plus size={11} /></span>
                   </button>
                 ))}
               </div>

@@ -339,7 +339,7 @@ export function ImageEditor({ projectId, initialProjectId }: { projectId: string
                 {assets.map((a) => (
                   <button key={a.id} type="button" title={`Adicionar: ${a.name}`} onClick={() => void addAssetLayer(a)} onMouseEnter={() => void ensureImage(a)} className="group relative aspect-square overflow-hidden rounded-md border border-white/10 bg-slate-900 bg-contain bg-center bg-no-repeat [background-image:linear-gradient(45deg,#1a1a1f_25%,transparent_25%,transparent_75%,#1a1a1f_75%),linear-gradient(45deg,#1a1a1f_25%,transparent_25%,transparent_75%,#1a1a1f_75%)] [background-position:0_0,6px_6px] [background-size:12px_12px]">
                     {thumbs.get(a.id) ? <img src={thumbs.get(a.id)} alt={a.name} className="absolute inset-0 h-full w-full object-contain" /> : null}
-                    <span className="absolute right-1 top-1 hidden rounded bg-red-500 p-0.5 text-white group-hover:block"><Plus size={10} /></span>
+                    <span className="absolute right-1 top-1 rounded bg-red-500 p-0.5 text-white"><Plus size={10} /></span>
                   </button>
                 ))}
               </div>

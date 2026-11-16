@@ -136,7 +136,7 @@ function SeoAutoPage() {
             <section className="space-y-4 rounded-2xl border border-white/10 bg-black/25 p-5" aria-label="Montar página">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-white">{editingId ? "Editando página" : "Nova página"}</h2>
-                {editingId ? <button type="button" className="text-xs text-slate-400 underline" onClick={() => { setEditingId(null); setF((s) => ({ ...EMPTY, site: s.site })); }}>Cancelar edição</button> : null}
+                {editingId ? <button type="button" className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-500/70 px-2.5 text-xs text-slate-100 transition hover:border-[var(--acc)] hover:bg-[var(--acc-suave)]" onClick={() => { setEditingId(null); setF((s) => ({ ...EMPTY, site: s.site })); }}>Cancelar edição</button> : null}
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Seu site (domínio com https)"><input value={f.site} onChange={(e) => set("site", e.target.value)} placeholder="meusite.com.br" className={inputCls} /></Field>
@@ -200,7 +200,7 @@ function SeoAutoPage() {
           <section className="rounded-2xl border border-white/10 bg-black/25 p-5" aria-label="Minhas páginas">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-white">Minhas páginas e mapa do site</h2>
-              <a href="/campaigns?aba=publicacao-gratuita" className="inline-flex items-center gap-1 text-xs text-red-200 underline"><Send size={12} />Enviar o mapa do site ao Google (Publicação gratuita)</a>
+              <a href="/campaigns?aba=publicacao-gratuita" className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-500/70 px-2.5 text-xs text-slate-100 transition hover:border-[var(--acc)] hover:bg-[var(--acc-suave)]"><Send size={12} />Enviar o mapa do site ao Google (Publicação gratuita)</a>
             </div>
             {pages.isLoading ? <p className="mt-3 text-xs text-slate-500">Carregando…</p> : pages.error ? <p role="alert" className="mt-3 text-xs text-red-300">Não foi possível ler as páginas agora.</p> : !pages.data?.length ? (
               <p className="mt-3 text-xs text-slate-500">Nenhuma página salva ainda.</p>
@@ -218,8 +218,8 @@ function SeoAutoPage() {
                         <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
                           <span className="min-w-0"><span className="text-slate-200">{p.product_name}</span><span className="block truncate text-[11px] text-slate-500">/{p.slug} · {p.locale} · atualizada {new Date(p.updated_at).toLocaleDateString("pt-BR")}</span></span>
                           <span className="flex gap-2">
-                            {p.sales_version > 0 ? <Button asChild variant="outline" size="sm"><Link to="/previa-pagina/$id" params={{ id: p.id }}>Prévia</Link></Button> : <button type="button" onClick={() => edit(p)} className="text-[11px] text-slate-300 underline">Editar</button>}
-                            <button type="button" aria-label={`Apagar ${p.product_name}`} onClick={() => void remove(p.id)} className="text-slate-500 hover:text-red-300"><Trash2 size={13} /></button>
+                            {p.sales_version > 0 ? <Button asChild variant="outline" size="sm"><Link to="/previa-pagina/$id" params={{ id: p.id }}>Prévia</Link></Button> : <button type="button" onClick={() => edit(p)} className="inline-flex min-h-9 items-center gap-1 rounded-md border border-slate-500/70 px-2.5 text-xs text-slate-100 transition hover:border-[var(--acc)] hover:bg-[var(--acc-suave)]">Editar</button>}
+                            <button type="button" aria-label={`Apagar ${p.product_name}`} onClick={() => void remove(p.id)} className="inline-grid size-9 place-items-center rounded-md border border-[#FF4D4D]/60 text-[#FF8080] hover:bg-[#FF4D4D]/10"><Trash2 size={13} /></button>
                           </span>
                         </li>
                       ))}
