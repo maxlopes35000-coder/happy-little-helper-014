@@ -33,3 +33,7 @@ html[data-ninja-effects="off"] .ninja-fundo-vivo, html[data-ninja-effects="off"]
 .ninja-fallback-nucleo .a2 { --dy: -60px; width: min(52vmin, 360px); transform: translateY(calc(var(--ab) * -60px)) rotateY(64deg); }
 .ninja-fallback-nucleo .a3 { --dy: 60px; width: min(44vmin, 300px); transform: translateY(calc(var(--ab) * 60px)) rotateX(72deg) rotateY(20deg); }
 .ninja-fallback-nucleo .miolo { width: 64px; height: 64px; border-radius: 9999px; background: var(--acc); box-shadow: 0 0 60px 10px var(--acc-brilho); }
+.ninja-hud-painel { pointer-events: none; max-width: 22rem; width: 100%; border: 1px solid color-mix(in oklab, var(--acc) 45%, transparent); border-radius: .9rem; background: rgb(5 5 8 / .86); padding: 1rem; box-shadow: 0 0 30px -12px var(--acc-brilho); opacity: 0; transform: translateX(-24px); transition: opacity var(--t-medio) var(--ease-saida), transform var(--t-medio) var(--ease-saida); grid-area: 1 / 1; }
+.ninja-hud-painel[data-lado="d"] { transform: translateX(24px); }
+.ninja-hud-painel.is-ativo { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .ninja-hud-painel { opacity: 1; transform: none; pointer-events: auto; grid-area: auto; } }
