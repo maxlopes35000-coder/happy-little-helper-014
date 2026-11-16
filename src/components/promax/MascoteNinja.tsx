@@ -1,4 +1,4 @@
-import { zonasProibidas, posicaoSegura } from './vivo/zonas';
+import { zonasProibidas, posicaoSegura, candidatos, trilhasLivres } from './vivo/zonas';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import './promax.css';
 import { Link } from '@tanstack/react-router';
@@ -90,7 +90,17 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
       if (!vivo) return;
       if (document.hidden || pausado.current || Date.now() < quietoAte.current) { t = window.setTimeout(passo, 2500); return; }
       const e = motor.escolher({ hora: new Date().getHours(), rota: rotaRef.current, ociosoMs: Date.now() - ultimo.current });
-      setS(e); t = window.setTimeout(() => { setS(null); t = window.setTimeout(passo, motor.pausa()); }, e.dur);
+      setS(e);
+      if (e.id === 'teleporte' && !cfg.current.fixo) window.setTimeout(() => {
+        const alvos = candidatos(trilhasLivres({ w: innerWidth, h: innerHeight }, { w: W, h: H }), { w: W, h: H }, 96);
+        const a = alvos[Math.floor(motor.rnd() * alvos.length)];
+        if (!a || Date.now() < quietoAte.current) return;
+        const q = posicaoSegura(a, zonasProibidas(raiz.current), { w: innerWidth, h: innerHeight }, { w: W, h: H });
+        if (raiz.current) raiz.current.style.transition = 'none';
+        setPos({ x: q.x, y: q.y }); setLado(q.x + W / 2 >= innerWidth / 2 ? 'd' : 'e');
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (raiz.current) raiz.current.style.transition = ''; }));
+      }, e.dur / 2);
+      t = window.setTimeout(() => { setS(null); t = window.setTimeout(passo, motor.pausa()); }, e.dur);
     };
     t = window.setTimeout(passo, 2500 + motor.rnd() * 3500); return () => { vivo = false; clearTimeout(t); };
   }, [motor, reduzido, forcar]);

@@ -2,6 +2,14 @@ import type { Comp } from './motor';
 
 // Catálogo: 21 comportamentos. Categorias diferentes nunca se repetem em seguida.
 export const COMPORTAMENTOS: Comp[] = [
+  // D4 · movimentos radicais (braços e pernas abrem) + viagem por teleporte
+  { id: 'estrela',    cat: 'rad1', dur: [2400, 3200], peso: 3, recarga: 140000, noite: 0.3 },
+  { id: 'poder',      cat: 'rad2', dur: [2600, 3400], peso: 3, recarga: 150000, noite: 0.3 },
+  { id: 'espacate',   cat: 'rad3', dur: [2000, 2800], peso: 3, recarga: 150000, noite: 0.3 },
+  { id: 'paradamao',  cat: 'rad4', dur: [3000, 4400], peso: 2, recarga: 180000, noite: 0.3 },
+  { id: 'chute',      cat: 'rad5', dur: [1600, 2200], peso: 3, recarga: 120000, noite: 0.3, rotas: { campaign: 1.5 } },
+  { id: 'lutasombra', cat: 'rad6', dur: [3200, 4600], peso: 2, recarga: 160000, noite: 0.3, rotas: { campaign: 1.5 } },
+  { id: 'teleporte',  cat: 'via5', dur: [1000, 1400], peso: 4, recarga: 60000 },
   { id: 'olhar',     cat: 'olhar',   dur: [2800, 4200], peso: 10, recarga: 15000 , depois: ['espiar'] },
   { id: 'espiar',    cat: 'vigia',   dur: [2800, 3800], peso: 6,  recarga: 30000 , depois: ['acenar'] },
   { id: 'cocar',     cat: 'gesto',   dur: [2400, 3200], peso: 6,  recarga: 40000 },
