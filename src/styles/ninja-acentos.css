@@ -1,0 +1,19 @@
+/* D3 · cor de acento por seção (data-secao no layout). Status (verde/âmbar/vermelho/azul) NUNCA usa estas cores. */
+:root {
+  --z-fundo: 0; --z-conteudo: 10; --z-topo: 40; --z-gaveta: 60; --z-mascote: 70; --z-modal: 80; --z-aviso: 90;
+  --acc: #cbd5e1;
+  --prata-metal: repeating-linear-gradient(90deg, rgb(255 255 255 / .03) 0 1px, transparent 1px 3px), linear-gradient(180deg, #f8fafc, #cbd5e1 55%, #94a3b8);
+}
+[data-secao="visao"] { --acc: #22d3ee; }
+[data-secao="campanhas"] { --acc: #fb923c; }
+[data-secao="oferta"] { --acc: #f5c04a; }
+[data-secao="radar"] { --acc: #a78bfa; }
+[data-secao="integracoes"] { --acc: #60a5fa; }
+[data-secao="sites"] { --acc: #a3e635; }
+[data-secao="ninja"] { --acc: #f472b6; }
+[data-secao="sistema"] { --acc: #818cf8; }
+[data-secao="config"] { --acc: #cbd5e1; }
+:root, [data-secao] {
+  --acc-suave: color-mix(in oklab, var(--acc) 14%, transparent);
+  --acc-brilho: color-mix(in oklab, var(--acc) 40%, transparent);
+}

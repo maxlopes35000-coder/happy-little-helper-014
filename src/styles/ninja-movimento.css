@@ -1,0 +1,7 @@
+/* D3 · tempos de movimento. Movimento reduzido: quase instantâneo, sem animação contínua. */
+:root { --t-rapido: 120ms; --t-medio: 240ms; --t-lento: 600ms; --ease-saida: cubic-bezier(.16,1,.3,1); --ease-mola: cubic-bezier(.34,1.56,.64,1); }
+@keyframes ninja-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes ninja-reflexo { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-rapido: 1ms; --t-medio: 1ms; --t-lento: 1ms; }
+}
