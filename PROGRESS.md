@@ -2323,3 +2323,9 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - D4 Lotes B/C parciais (16/11): 6 movimentos radicais (estrela, poder, espacate, paradamao, chute, lutasombra) + teleporte pela tela; ?promax=debug com botões; mascote evita menu/topo também. Fotos de espacate e chute conferidas.
 - Planejado D4: corrida/rolamento/parede/pendulo, shuriken2, apontar LED, modo celular, intensidade Calmo/Normal/Radical em Aparência. D5–D8 planejados.
 - D5 (16/11): motor 3D sob demanda (src/cenas), Núcleo Ninja (vidro, metal escovado, neon, shurikens, poeira) que abre e remonta com a rolagem, História 3D na Visão Geral com alternância "História 3D | Painel denso" e "Pular história"; queda automática para CSS se FPS < 45 ou perda de contexto. 5 testes; visto logado abrindo e pulando. Planejado: linhas HUD, 8 emblemas por seção, teste de 30 navegações/memória, medição do tamanho do pacote.
+
+## D5 concluído (16/11/2026)
+- Linhas HUD painel→núcleo (some no celular), 8 emblemas 3D CSS no topo de cada seção (Visão Geral usa a História 3D), toque arrasta a cena no celular e celular usa qualidade média.
+- Testado: 7 testes em src/cenas; navegador autenticado mostrou linha e emblema do Radar; 30 trocas História/Denso: memória 61,0 → 62,3 MB, 1 canvas, sem erros.
+- Tamanho do 3D: ~146 KB compactado, baixado só ao abrir a História 3D.
+- Não medido: fluidez/bateria em GPU real e celular físico.

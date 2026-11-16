@@ -101,3 +101,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 15/11/2026 · Produtora: cinco etapas na mesma sessão, uma oferta selecionada; reaproveita editores e funções existentes, sem tabelas novas, publicação ou gasto automático. Sugestão de kit só copia texto da oferta e é rascunho, não produto comprovado.
 
 - D3 Lote A: acento por seção via data-secao + src/lib/design/secoes.ts; ações nunca escondidas no hover (teste sem-acao-escondida).
+
+- 16/11/2026 · D5: emblemas de seção são CSS 3D (sem WebGL) para não pesar em todas as telas; só a Visão Geral carrega three.js.
