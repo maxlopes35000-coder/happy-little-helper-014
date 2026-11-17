@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity, Bot, Database, Funnel, LayoutDashboard, LogOut, Radar, ShieldCheck, ShoppingCart,
   Settings, Search, Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole, Plug,
-  Clapperboard, LifeBuoy, Factory,
+  Clapperboard, LifeBuoy, Factory, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IglooMotion } from "./IglooMotion";
@@ -15,7 +15,7 @@ import {
 } from "@/config/navigation-registry";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { AlertsBell, EffectsMenu, PeriodPicker, ProjectSwitcher, SyncButton } from "@/components/layout/TopBar";
-import { useShellPreferences } from "@/lib/shell-preferences";
+import { setShellPreferences, useShellPreferences } from "@/lib/shell-preferences";
 import { useSignedIn } from "@/lib/session-retry";
 import { MascoteNinjaMount } from "@/components/promax/MascoteNinjaMount";
 import { OrganicRestToast } from "@/components/organic/OrganicRestToast";
@@ -187,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="pointer-events-none fixed inset-0 opacity-60 [background:radial-gradient(circle_at_70%_20%,rgba(255,0,51,.06),transparent_30%),linear-gradient(rgba(255,255,255,.014)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.014)_1px,transparent_1px)] [background-size:auto,42px_42px,42px_42px]" />
 
       <div className="relative flex min-h-screen">
-        <aside className="ninja-desktop-only sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-white/[.06] bg-[#0A0B0F]/95 p-3 lg:flex">
+        <aside data-collapsed={prefs.sidebarCollapsed ? "true" : "false"} className="ninja-desktop-only ninja-sidebar sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-white/[.06] bg-[#0A0B0F]/95 p-3 lg:flex">
           <div className="flex items-center gap-3 border-b border-white/[.06] px-2 pb-4 pt-2">
             <div className="ninja-brand-mark relative grid h-10 w-10 place-items-center rounded-lg font-black">
               <span className="text-lg">N</span>
@@ -197,6 +197,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <b className="block truncate text-sm tracking-[.13em]">NINJA PROMAX</b>
               <p className="mt-0.5 truncate font-mono text-[8px] tracking-[.22em] text-slate-500">{messages.app.digitalBusinessOs}</p>
             </div>
+            <button type="button" onClick={() => setShellPreferences({ sidebarCollapsed: true })} aria-label="Recolher barra lateral" title="Recolher barra lateral" className="ninja-sidebar-toggle ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/10 text-slate-400 hover:border-[var(--section-color,#FF4D4D)] hover:text-slate-100"><PanelLeftClose size={16} /></button>
           </div>
 
           <nav className="mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 [scrollbar-width:thin]" aria-label={messages.app.navigation}>
@@ -267,6 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <section className="ninja-conteudo min-w-0 flex-1">
           <header className="ninja-topbar sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-white/[.06] bg-[#07080B]/90 px-4 py-2 backdrop-blur-xl lg:px-5">
+            {prefs.sidebarCollapsed && <button type="button" onClick={() => setShellPreferences({ sidebarCollapsed: false })} aria-label="Abrir barra lateral" title="Abrir barra lateral" className="ninja-sidebar-toggle hidden h-9 w-9 shrink-0 place-items-center rounded-md border border-white/10 text-slate-300 hover:border-[var(--section-color,#FF4D4D)] hover:text-slate-100 lg:grid"><PanelLeftOpen size={17} /></button>}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-slate-500">
                 <Emblema3D secao={secaoAtual} />

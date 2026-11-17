@@ -13,6 +13,8 @@ export type ShellPreferences = {
   compare: boolean;
   /** Radar Demonstration Mode: fictitious points with a DEMONSTRAÇÃO watermark, never mixed with real data. */
   radarDemo: boolean;
+  /** Desktop sidebar hidden completely; remembered across modules and reloads. */
+  sidebarCollapsed: boolean;
 };
 
 export const DEFAULT_SHELL_PREFERENCES: ShellPreferences = {
@@ -23,6 +25,7 @@ export const DEFAULT_SHELL_PREFERENCES: ShellPreferences = {
   periodDays: 30,
   compare: true,
   radarDemo: false,
+  sidebarCollapsed: false,
 };
 
 const STORAGE_KEY = "ninja:shell-preferences:v1";
@@ -40,6 +43,7 @@ export function parseShellPreferences(raw: unknown): ShellPreferences {
     compare: typeof value.compare === "boolean" ? value.compare : d.compare,
     // Demo is opt-in: anything other than an explicit `true` keeps real data.
     radarDemo: value.radarDemo === true,
+    sidebarCollapsed: value.sidebarCollapsed === true,
   };
 }
 

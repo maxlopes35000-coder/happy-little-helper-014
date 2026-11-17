@@ -18,3 +18,10 @@
 /* Cards lean toward the cursor with a silver glare (desktop, Máxima only). */
 html[data-ninja-effects="full"] .igloo-tilt { transform: perspective(900px) rotateX(var(--igloo-rx, 0)) rotateY(var(--igloo-ry, 0)); transition: transform .12s ease-out; background-image: radial-gradient(circle at var(--igloo-gx, 50%) var(--igloo-gy, 50%), color-mix(in oklab, #c0c4cc 9%, transparent), transparent 45%); }
 @media (prefers-reduced-motion: reduce) { .igloo-tilt { transform: none !important; } }
+
+/* Collapsible desktop sidebar: fully leaves the layout so content takes the whole width. */
+.ninja-sidebar { transition: margin-left .18s ease, opacity .18s ease; }
+.ninja-sidebar[data-collapsed="true"] { margin-left: -18rem; opacity: 0; pointer-events: none; visibility: hidden; transition: margin-left .18s ease, opacity .18s ease, visibility 0s .18s; }
+.ninja-sidebar-toggle { transition: border-color .15s, color .15s, box-shadow .15s; }
+.ninja-sidebar-toggle:hover { box-shadow: 0 0 10px color-mix(in oklab, var(--section-color, #FF4D4D) 35%, transparent); }
+@media (prefers-reduced-motion: reduce) { .ninja-sidebar { transition: none; } }

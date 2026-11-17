@@ -2425,3 +2425,4 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Cenários 3D por grupo de seção (grade, forja, túnel, pilares, órbita, cofre) — teste `section-environments` passou.
 - Camada inspirada no Igloo (IglooMotion): lâminas na troca de tela, títulos que decodificam, mira do cursor, linha de rolagem, painéis inclinando com brilho — teste `decode-text` passou; Radar aberto autenticado sem erros. Movimento real/fluidez em aparelho: não verificado.
 - Planejado: Fábrica PDF, compra de teste Stripe, integrações oficiais, voz neural/Android físico.
+- 17/11/2026 — Barra lateral retrátil (prompt 237): botão recolher no topo da barra, botão abrir no topo da tela; a barra sai do layout (conteúdo 1078→1366 px em 1366 px), preferência salva em shell-preferences e mantida após recarregar e ao trocar de módulo; celular segue com o menu deslizante existente, sem overflow em 390 px. Teste `shell-preferences-sidebar` passou. Notebook físico não testado.
