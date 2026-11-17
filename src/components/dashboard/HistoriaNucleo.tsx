@@ -62,7 +62,7 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
   return <div ref={bloco} className="ninja-historia relative -mx-3 sm:-mx-5 lg:-mx-7" data-progresso={pVisual.toFixed(3)} data-reproducao={automatico === null ? "manual" : "automatica"} style={{ height: reduzido ? "auto" : "400vh" }}>
     <div ref={palco} className={`ninja-historia-palco ${reduzido ? "relative" : "sticky top-0"} overflow-hidden`}>
       {linha && <svg aria-hidden className="pointer-events-none absolute inset-0 z-[5] h-full w-full"><line className="ninja-hud-linha" {...linha} /><circle cx={linha.x2} cy={linha.y2} r={3} fill="var(--acc)" /></svg>}
-      <Palco3D progresso={pVisual} acento={acento} />
+      <Palco3D progresso={pVisual} acento={acento} shadow />
       <div className="ninja-historia-vinheta pointer-events-none absolute inset-0" />
       <div className="absolute right-3 top-4 z-10 sm:right-6">
         <Button type="button" variant="outline" onClick={aoPular} className="min-h-11 bg-background/90">Pular história</Button>
