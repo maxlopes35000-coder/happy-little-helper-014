@@ -1,7 +1,8 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido prompt-222 — efeitos e ajuste rápido
-- [ ] Compartilhar Máxima/Otimizada/Desligada e intensidade entre entrada, barra superior e Aparência; validar persistência e movimento.
+- [x] Compartilhar Máxima/Otimizada/Desligada e intensidade entre entrada, barra superior e Aparência; /auth confirmou troca CSS/WebGL, intensidade persistida, fundo desligado, sem erro/overflow a 390 px.
+- [ ] Novas cenas individuais e conclusão D3–D8 exigem revisão tela a tela; esta etapa preserva as cenas/emblemas existentes, não encerra os lotes.
 - [ ] Validar desempenho em aparelho físico (depende do aparelho de Max); não declarar D3–D8 completos.
 
 ## D8 (briefing em docs/briefings/D8_ONDA3.md)

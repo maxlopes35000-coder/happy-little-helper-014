@@ -63,6 +63,12 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
   // Real loading: session + fonts + scene. Time cap 3.5 s first time, 0.9 s after.
   useEffect(() => {
     reduced.current = systemReduced || prefs.effects !== "full";
+    if (reduced.current && finished.current && loginRef.current) {
+      gsapRef.current?.killTweensOf(loginRef.current);
+      loginRef.current.style.opacity = "1";
+      loginRef.current.style.transform = "none";
+      loginRef.current.style.filter = "none";
+    }
     try { setSom(sessionStorage.getItem("cmd-som") === "1"); if (sessionStorage.getItem("cmd-som") === "1") setSound(true); } catch { /* ignore */ }
     const seen = (() => { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch { return false; } })();
     const cap = seen ? 900 : 3500;

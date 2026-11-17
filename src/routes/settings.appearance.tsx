@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { HelpCircle, Monitor, Smartphone, Wand2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { EffectsControls } from "@/components/ninja-ui/EffectsControls";
-import { setShellPreferences, useShellPreferences, playUiTone, type DisplayMode, type EffectsLevel } from "@/lib/shell-preferences";
+import { setShellPreferences, useShellPreferences, playUiTone, type DisplayMode } from "@/lib/shell-preferences";
 
 export const Route = createFileRoute("/settings/appearance")({
   head: () => ({
