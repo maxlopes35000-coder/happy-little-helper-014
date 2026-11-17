@@ -7,7 +7,8 @@ import { Bell, CalendarRange, RefreshCw, Sparkles, Volume2, VolumeX, Building2 }
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { setActiveProjectId, useCurrentProject, useProjects } from "@/lib/ninja-data";
-import { playUiTone, setShellPreferences, useShellPreferences, type EffectsLevel, type PeriodDays } from "@/lib/shell-preferences";
+import { playUiTone, setShellPreferences, useShellPreferences, type PeriodDays } from "@/lib/shell-preferences";
+import { EffectsControls } from "@/components/ninja-ui/EffectsControls";
 
 const chip = "inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[.02] px-2.5 text-xs text-slate-300 transition hover:border-red-400/30 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-red-400";
 const panel = "w-72 border-white/10 bg-[#0D0E12] p-3 text-slate-200";
@@ -112,30 +113,18 @@ export function SyncButton() {
   );
 }
 
-const EFFECTS: Array<{ id: EffectsLevel; label: string; hint: string }> = [
-  { id: "full", label: "Completo", hint: "Fumaça, LEDs e varreduras ativos." },
-  { id: "reduced", label: "Reduzido", hint: "Só detalhes leves, sem varredura de tela." },
-  { id: "off", label: "Desligado", hint: "Sem animações de ambiente." },
-];
-
 export function EffectsMenu() {
   const prefs = useShellPreferences();
   return (
     <Popover>
       <PopoverTrigger className={`${chip} px-2`} aria-label="Efeitos e som">
         <Sparkles size={15} className={prefs.effects === "off" ? "text-slate-600" : "text-red-300"} />
+        <span className="hidden sm:inline">{prefs.effects === "reduced" ? "Otimizada" : "Efeitos"}</span>
         {prefs.sound ? <Volume2 size={14} /> : <VolumeX size={14} className="text-slate-600" />}
       </PopoverTrigger>
       <PopoverContent align="end" className={panel}>
         <p className="font-mono text-[9px] tracking-[.18em] text-red-300">EFEITOS VISUAIS</p>
-        <div className="mt-2 space-y-1">
-          {EFFECTS.map((effect) => (
-            <button key={effect.id} type="button" onClick={() => { setShellPreferences({ effects: effect.id }); playUiTone(); }} className={`block w-full rounded-md border px-3 py-2 text-left ${prefs.effects === effect.id ? "border-red-400/40 bg-red-500/10" : "border-white/5 hover:border-white/15"}`}>
-              <span className="block text-xs text-white">{effect.label}</span>
-              <span className="block text-[10px] text-slate-500">{effect.hint}</span>
-            </button>
-          ))}
-        </div>
+        <div className="mt-2"><EffectsControls /></div>
         <p className="mt-2 text-[10px] leading-4 text-slate-500">Se o seu aparelho pede "menos movimento", o Completo vira Reduzido automaticamente.</p>
         <label className="mt-3 flex items-center justify-between gap-3 border-t border-white/5 pt-3 text-xs text-slate-300">
           Som da interface (baixo e curto)

@@ -1,5 +1,9 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-222 — efeitos e ajuste rápido
+- [ ] Compartilhar Máxima/Otimizada/Desligada e intensidade entre entrada, barra superior e Aparência; validar persistência e movimento.
+- [ ] Validar desempenho em aparelho físico (depende do aparelho de Max); não declarar D3–D8 completos.
+
 ## D8 (briefing em docs/briefings/D8_ONDA3.md)
 - [x] Lote A — Ninja AI (ver PROGRESS.md)
 - [ ] Lote B — Sistema e Configurações (aguarda ok do Max)

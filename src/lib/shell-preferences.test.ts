@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { parseShellPreferences } from "./shell-preferences";
 
 describe("preferências da barra superior", () => {
+  it("intensidade vai de 0 a 100 e preserva o modo Otimizada", () => {
+    expect(parseShellPreferences({ effectIntensity: -10 }).effectIntensity).toBe(0);
+    expect(parseShellPreferences({ effectIntensity: 120 }).effectIntensity).toBe(100);
+    expect(parseShellPreferences({ effectIntensity: 40, effects: "reduced" })).toMatchObject({ effectIntensity: 40, effects: "reduced" });
+    expect(parseShellPreferences({}).effectIntensity).toBe(100);
+  });
   it("som começa desligado", () => {
     expect(parseShellPreferences({}).sound).toBe(false);
     expect(parseShellPreferences({ sound: "true" }).sound).toBe(false);
