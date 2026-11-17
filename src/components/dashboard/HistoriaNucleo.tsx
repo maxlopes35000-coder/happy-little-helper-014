@@ -7,7 +7,6 @@ import { ETAPAS, etapaDe } from "@/cenas/progresso";
 import { ancoraLinha } from "@/cenas/emblemas";
 import { useMovimentoReduzido } from "@/lib/design/hooks";
 import { useShellPreferences } from "@/lib/shell-preferences";
-import { modoInicialHistoria } from "@/cenas/historia-automatica";
 import { useHistoriaAutomatica } from "@/cenas/useHistoriaAutomatica";
 import { Button } from "@/components/ui/button";
 import { Numero } from "@/components/ninja-ui/Numero";
@@ -15,12 +14,9 @@ import { Selo } from "@/components/ninja-ui/Selo";
 import { formatMoney } from "@/lib/ninja-data";
 
 type Vivo = { hasData: boolean; revenueCents: number; spendCents: number; orders?: number } | undefined;
-/** Starts automatically on each visit; a manual choice applies for the current visit. */
+/** Always opens on the dense panel (no scroll story in the way); the 3D story is opt-in per visit. */
 export function useModoVisaoGeral(): [modo: "historia" | "denso", setModo: (m: "historia" | "denso") => void] {
-  const { effects } = useShellPreferences();
-  const reduzido = useMovimentoReduzido();
   const [modo, setModoState] = useState<"historia" | "denso">("denso");
-  useEffect(() => { setModoState(modoInicialHistoria(effects, reduzido)); }, [effects, reduzido]);
   return [modo, setModoState];
 }
 

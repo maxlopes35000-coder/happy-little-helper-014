@@ -1,3 +1,3 @@
 - 3D scenes: pure rules in progresso.ts, three.js only via dynamic import in Palco3D, CSS fallback on low quality/context loss — keeps the main bundle light and weak laptops smooth.
 - Section header emblems are CSS-only (src/cenas/emblemas.ts + Emblema3D) — only the overview loads WebGL.
-- Overview auto-play uses pure historia-automatica.ts rules and pauses off-screen/hidden; wheel/touch/navigation keys restore native scroll, and scene colors come from inherited CSS tokens — avoids forced scrolling and hardcoded scene palettes.
+- Overview always opens on the dense panel; the 3D scroll story is opt-in only (historia-automatica.ts rules apply inside it), wheel/touch restore native scroll, scene colors from inherited CSS tokens — data must never wait behind an intro.
