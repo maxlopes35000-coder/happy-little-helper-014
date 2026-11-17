@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 
-export type Selo = "OBSERVADO" | "MANUAL" | "ESTIMADO" | "DEMONSTRAÇÃO" | "AGUARDANDO CONEXÃO" | "INDISPONÍVEL" | "DESATUALIZADO";
+export type Selo = "OBSERVADO" | "MANUAL" | "ESTIMADO" | "DEMONSTRAÇÃO" | "AGUARDANDO CONEXÃO" | "INDISPONÍVEL" | "DESATUALIZADO" | "HIPÓTESE DA IA";
 
 export function SeloDado({ selo }: { selo: Selo }) {
   return <span className="cmd-selo" data-selo={selo}>{selo}</span>;
