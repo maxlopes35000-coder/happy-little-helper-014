@@ -14,6 +14,15 @@ export function CountryContextCard({ iso2 }: { iso2: string }) {
     },
     staleTime: 60 * 60 * 1000,
   });
+  const info = useQuery({
+    queryKey: ["radar-country-info", iso2],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("radar_countries").select("currencies,languages,timezones").eq("iso2", iso2).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 24 * 60 * 60 * 1000,
+  });
   const row = (l: "renda" | "internet") => q.data?.find((r) => r.layer === l);
   const item = (l: "renda" | "internet", title: string) => {
     const r = row(l);
@@ -33,6 +42,14 @@ export function CountryContextCard({ iso2 }: { iso2: string }) {
         <span className="rounded border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">OBSERVADO · Banco Mundial</span>
       </div>
       <div className="grid grid-cols-2 gap-2">{item("renda", "Poder de compra")}{item("internet", "Pessoas online")}</div>
+      <dl className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
+        {([["Moeda", info.data?.currencies], ["Idioma", info.data?.languages], ["Fuso", info.data?.timezones?.slice(0, 2)]] as const).map(([t, v]) => (
+          <div key={t} className="rounded-md border border-border/60 bg-card/60 p-2">
+            <dt className="text-muted-foreground">{t}</dt>
+            <dd className="mt-0.5 font-medium text-foreground">{info.isError ? "não verificado" : v && v.length ? v.join(", ") : info.isLoading ? "carregando…" : "sem dado"}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {[["Concorrência", "Precisa de uma fonte oficial de anúncios"], ["Mercado em queda", "Precisa de uma fonte oficial de tendência"]].map(([t, why]) => (
           <div key={t} className="rounded-md border border-dashed border-border/60 bg-card/30 p-3">
