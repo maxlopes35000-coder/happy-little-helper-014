@@ -292,6 +292,9 @@ const PONTOS = Array.from({ length: 14 }, (_, i) => ({ x: `${(i * 37 + 7) % 100}
 function AmbienteConversa() {
   const q = useQualidade();
   return <div aria-hidden data-qualidade={q} className="ninja-ambiente">
+    <span className="estrelas e1" /><span className="estrelas e2" /><span className="estrelas e3" />
+    <span className="galaxia" /><span className="nebulosa" />
+    <span className="cadente c1" /><span className="cadente c2" />
     <span className="orbe o1" /><span className="orbe o2" /><span className="orbe o3" />
     <span className="onda" /><span className="onda w2" /><span className="onda w3" />
     {PONTOS.map((p, i) => <span key={i} className="ponto" style={{ "--x": p.x, "--dur": p.dur, "--atraso": p.atraso, "--dx": p.dx } as React.CSSProperties} />)}
