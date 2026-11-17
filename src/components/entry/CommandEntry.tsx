@@ -166,7 +166,7 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
       </button>
       <div className="cmd-effects">
         <Popover>
-          <PopoverTrigger render={<Button variant="outline" size="sm" />} aria-label="Efeitos visuais"><Sparkles size={16} />{prefs.effects === "reduced" ? "Otimizada" : "Efeitos"}</PopoverTrigger>
+          <PopoverTrigger asChild><Button variant="outline" size="sm" aria-label="Efeitos visuais"><Sparkles size={16} />{prefs.effects === "reduced" ? "Otimizada" : "Efeitos"}</Button></PopoverTrigger>
           <PopoverContent align="start" className="w-72 border-border bg-popover p-4"><EffectsControls /></PopoverContent>
         </Popover>
       </div>
