@@ -28,7 +28,7 @@ export async function readChatDocument(file: File): Promise<ReadDocument> {
   const pdfjs = await import("pdfjs-dist");
   const { default: workerUrl } = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-  const loading = pdfjs.getDocument({ data, isEvalSupported: false, useSystemFonts: true, disableFontFace: true });
+  const loading = pdfjs.getDocument({ data, useSystemFonts: true, disableFontFace: true });
   try {
     const pdf = await loading.promise;
     const pages: string[] = [];

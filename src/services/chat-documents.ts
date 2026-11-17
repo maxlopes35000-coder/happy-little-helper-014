@@ -17,7 +17,8 @@ export function limitDocumentText(text: string, partial = false, note?: string):
   const clean = text.replace(/\u0000/g, "").trim();
   if (!clean) throw new Error("Não foi encontrado texto legível. PDF escaneado precisa de OCR; envie o texto ou imagens das páginas.");
   const truncated = clean.length > MAX_DOCUMENT_CHARS;
-  return { text: clean.slice(0, MAX_DOCUMENT_CHARS), partial: partial || truncated, note: note || (truncated ? "Limite de texto atingido; somente o início foi extraído." : undefined) };
+  const reason = note || (truncated ? "Limite de texto atingido; somente o início foi extraído." : undefined);
+  return { text: clean.slice(0, MAX_DOCUMENT_CHARS), partial: partial || truncated, ...(reason ? { note: reason } : {}) };
 }
 
 export function composeDocumentMessage(typed: string, docs: { name: string; text: string; partial?: boolean; note?: string }[], hasImages: boolean) {
