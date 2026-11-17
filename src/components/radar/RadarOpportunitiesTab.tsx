@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { Link } from "@tanstack/react-router";
+import { Globe2 } from "lucide-react";
 import { useOpportunityScores } from "@/lib/global-intelligence-data";
 import { describeCoverage } from "@/services/global-intelligence/opportunity-scorer";
 import { SOURCE_LABEL, type MarketSource } from "@/services/global-intelligence/types";
@@ -30,6 +32,7 @@ export function RadarOpportunitiesTab({ projectId }: { projectId?: string }) {
                 <p className="truncate text-sm text-radar-silver-bright">{o.offerName}</p>
                 <p className="text-[10px] tracking-[.12em] text-radar-muted">{o.countryCode ?? "SEM PAÍS"} · {o.offerType.toUpperCase()}</p>
                 <p className="mt-1 text-[11px] text-radar-silver">{describeCoverage(o.score!.criteriaUsed, o.score!.missingCriteria)}</p>
+                {o.countryCode ? <Link to="/radar" search={{ pais: o.countryCode }} className="mt-1 inline-flex items-center gap-1 text-[11px] text-radar-silver-bright underline"><Globe2 size={12} />Ver no globo</Link> : null}
               </div>
               <div className="text-right">
                 <p className="font-mono text-2xl text-radar-silver-bright">{o.score!.value.toFixed(0)}</p>

@@ -1,5 +1,6 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
+import { IDLE_RESUME_SECONDS, ZOOM_FOCUS, clampZoom } from '@/services/radar/globe-motion';
 
 export type Tend = 'alta' | 'estavel' | 'baixa' | 'atencao';
 export type Ponto = { iso2: string; lat: number; lng: number; valor: number; tendencia: Tend; frescorMin: number; rotulo?: undefined | string; hex?: undefined | string; altura?: undefined | number };
@@ -12,9 +13,13 @@ export type Props = {
   calor?: undefined | { lat: number; lng: number; forca: number }[];
   estados?: undefined | { paisId: string; features: { uf: string; geometry: any }[]; luzes: { uf: string; intensidade: number }[]; selecionado: string | null };
   onEstado?: undefined | ((uf: string | null) => void);
+  /** F1: natural rotation speed in rad/s (0 = parado). Never tied to page scroll. */
+  velocidade?: undefined | number;
+  /** F1: thin procedural cloud shell (full quality only). */
+  nuvens?: undefined | boolean;
   onPais?: undefined | ((p: { id: string; nome: string; lat: number; lng: number } | null) => void); onPonto?: undefined | ((p: Ponto) => void); onSemWebGL?: undefined | (() => void); className?: undefined | string;
 };
-export type GlobeHandle = { voarPara: (lat: number, lng: number) => void };
+export type GlobeHandle = { voarPara: (lat: number, lng: number, aproximar?: boolean) => void; zoom: (fator: number) => void; visaoMundial: () => void };
 
 const D2R = Math.PI / 180;
 const ll = (lat: number, lng: number, r = 1) => { const p = (90 - lat) * D2R, t = (lng + 180) * D2R; return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)); };
@@ -44,6 +49,14 @@ void main(){
   float rim=pow(1.-clamp(vNV.z,0.,1.),2.8); col+=vec3(.35,.6,1.)*rim*(.12+.5*lz);
   float ang=atan(vNL.z,vNL.x); float k=fract((ang-uT*1.6)/6.2831853); col+=vec3(.55,.8,1.)*pow(1.-k,10.)*.22*uVarre*step(0.,vNV.z);
   gl_FragColor=vec4(col,1.); }`;
+const FS_NUVEM = `uniform vec3 uSol; uniform float uT,uOn; varying vec2 vUv; varying vec3 vNL; varying vec3 vNV;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n(p); p=p*2.03+vec2(17.,9.); a*=.5; } return v; }
+void main(){ vec2 uv=vec2(fract(vUv.x+uT*.0015),vUv.y); vec2 p=vec2(uv.x*14.,uv.y*7.);
+  float c=fbm(p+vec2(fbm(p*.5+uT*.01)*1.6,0.)); c=smoothstep(.56,.82,c)*(1.-smoothstep(.82,.98,abs(vUv.y-.5)*2.));
+  float d=dot(normalize(vNL),normalize(uSol)); float lz=smoothstep(-.12,.25,d);
+  gl_FragColor=vec4(vec3(.92,.95,1.)*(.12+.88*lz), c*.42*uOn*(.25+.75*lz)); }`;
 const FS_ATM = `uniform vec3 uSol; varying vec3 vNL; varying vec3 vNV; void main(){ float i=pow(.74+vNV.z*.9,3.2); float d=dot(normalize(vNL),normalize(uSol)); float k=.32+.68*smoothstep(-.35,.4,d);
   gl_FragColor=vec4(vec3(.33,.62,1.)*i*k*1.5,1.); }`;
 
@@ -76,8 +89,12 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
   const host = useRef<HTMLDivElement>(null); const P = useRef(props); P.current = props;
   const S = useRef<any>({}); // estado interno da cena
 
-  useImperativeHandle(ref, () => ({ voarPara: (lat, lng) => { const v = ll(lat, lng), rho = Math.hypot(v.x, v.z), s = S.current;
-    s.alvo = { yaw: Math.atan2(-v.x, v.z), pitch: Math.atan2(v.y, rho) }; s.idle = 0; } }), []);
+  useImperativeHandle(ref, () => ({
+    voarPara: (lat, lng, aproximar = true) => { const v = ll(lat, lng), rho = Math.hypot(v.x, v.z), s = S.current;
+      s.alvo = { yaw: Math.atan2(-v.x, v.z), pitch: Math.atan2(v.y, rho) }; s.idle = -3; if (aproximar && s.setDist) s.setDist(s.getBase() * ZOOM_FOCUS); },
+    zoom: (fator) => { const s = S.current; if (s.setDist) { s.setDist(s.getDist() * fator); s.idle = 0; } },
+    visaoMundial: () => { const s = S.current; if (!s.setDist) return; s.alvo = { yaw: s.yaw, pitch: 0.35 }; s.setDist(s.getBase()); s.idle = IDLE_RESUME_SECONDS; },
+  }), []);
 
   useEffect(() => {
     const el = host.current!; let renderer: THREE.WebGLRenderer;
@@ -95,6 +112,9 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     const seg = leve ? 64 : 128;
     const terra = new THREE.Mesh(new THREE.SphereGeometry(1, seg, seg), new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS_TERRA })); globo.add(terra);
     const atm = new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 64), new THREE.ShaderMaterial({ uniforms: { uSol: U.uSol }, vertexShader: VS, fragmentShader: FS_ATM, side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); scene.add(atm);
+    // F1: nuvens procedurais (ruído no shader, sem arquivo novo); só no modo completo — giram um pouco mais rápido que a Terra
+    const UN = { uSol: U.uSol, uT: U.uT, uOn: { value: 0 } };
+    const nuvens = new THREE.Mesh(new THREE.SphereGeometry(1.012, seg, seg), new THREE.ShaderMaterial({ uniforms: UN, vertexShader: VS, fragmentShader: FS_NUVEM, transparent: true, depthWrite: false })); nuvens.visible = !leve; globo.add(nuvens);
     // fronteiras (linhas finas de prata) e contorno do país selecionado
     const fr = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xc9ced6, transparent: true, opacity: .26 }));
     const pos = paises.flatMap(f => Array.from(segmentos(f.geometry, 1.0015))); fr.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); globo.add(fr);
@@ -103,7 +123,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     const ne = leve ? 500 : 1400, ea = new Float32Array(ne * 3); for (let i = 0; i < ne; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + Math.random() * 10); ea.set([v.x, v.y, v.z], i * 3); }
     const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ea, 3)), new THREE.PointsMaterial({ color: 0xcfd8e8, size: 1.2, sizeAttenuation: false, transparent: true, opacity: .65 })); scene.add(stars);
     const marc = new THREE.Group(); globo.add(marc); const efeitos: { m: THREE.Object3D; t0: number; dur: number; tipo: 'anel' | 'arco'; mat: any }[] = [];
-    S.current = { yaw: 0.4, pitch: 0.35, vy: 0, vp: 0, idle: 0, alvo: null, marc, efeitos, globo, U, sel, paises, arcosVistos: new Set<string>(), pulsosAnt: null as any, pickables: [] as THREE.Mesh[] };
+    S.current = { nuvens, UN, setDist: (d: number) => { dist = clampZoom(d, base); }, getDist: () => dist, getBase: () => base, yaw: 0.4, pitch: 0.35, vy: 0, vp: 0, idle: 0, alvo: null, marc, efeitos, globo, U, sel, paises, arcosVistos: new Set<string>(), pulsosAnt: null as any, pickables: [] as THREE.Mesh[] };
     const s = S.current;
 
     const pick = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ visible: false })); globo.add(pick);
@@ -121,20 +141,20 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     const dedos = new Map<number, { x: number; y: number }>(); let d0 = 0, mov = 0, ini = { x: 0, y: 0 }; const cv = renderer.domElement;
     cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); mov = 0; ini = { x: e.clientX, y: e.clientY }; s.idle = 0; s.alvo = null; cv.style.cursor = 'grabbing'; if (dedos.size === 2) { const [a, b] = [...dedos.values()] as [{ x: number; y: number }, { x: number; y: number }]; d0 = Math.hypot(a.x - b.x, a.y - b.y); } };
     cv.onpointermove = e => { const p = dedos.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; s.idle = 0;
-      if (dedos.size === 2) { const [a, b] = [...dedos.values()] as [{ x: number; y: number }, { x: number; y: number }]; const d = Math.hypot(a.x - b.x, a.y - b.y); dist = Math.min(base * 1.45, Math.max(base * 0.5, dist * (d0 / d))); d0 = d; return; }
+      if (dedos.size === 2) { const [a, b] = [...dedos.values()] as [{ x: number; y: number }, { x: number; y: number }]; const d = Math.hypot(a.x - b.x, a.y - b.y); dist = clampZoom(dist * (d0 / d), base); d0 = d; return; }
       mov += Math.abs(dx) + Math.abs(dy); const k = 0.0045 * dist / 3.9; s.yaw += dx * k; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * k)); s.vy = dx * k; s.vp = dy * k; };
     cv.onpointerup = e => { dedos.delete(e.pointerId); cv.style.cursor = 'grab'; if (mov < 6 && dedos.size === 0) clique(e.clientX, e.clientY); };
-    cv.onwheel = e => { e.preventDefault(); dist = Math.min(base * 1.45, Math.max(base * 0.5, dist * (1 + e.deltaY * 0.001))); }; cv.addEventListener('wheel', cv.onwheel as any, { passive: false });
+    cv.onwheel = e => { e.preventDefault(); dist = clampZoom(dist * (1 + e.deltaY * 0.001), base); }; cv.addEventListener('wheel', cv.onwheel as any, { passive: false });
 
     const ro = new ResizeObserver(() => { const w = el.clientWidth || 600, h = el.clientHeight || 600; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       const novo = 1 / Math.sin(0.82 * Math.atan(Math.tan(cam.fov * D2R / 2) * Math.min(1, cam.aspect))); dist = Math.min(Math.max(dist * novo / base, novo * 0.5), novo * 1.45); base = novo; }); ro.observe(el);   // o globo ocupa ~82% da menor dimensão da área
     let visivel = true, raf = 0, ult = performance.now(); const io = new IntersectionObserver(([e]) => { visivel = e!.isIntersecting; }); io.observe(el);
     const loop = (now: number) => { raf = requestAnimationFrame(loop); if (!visivel || document.hidden) { ult = now; return; }
       const dt = Math.min(0.05, (now - ult) / 1000); ult = now; const t = now / 1000;
-      if (s.alvo) { const dy = Math.atan2(Math.sin(s.alvo.yaw - s.yaw), Math.cos(s.alvo.yaw - s.yaw)); s.yaw += dy * Math.min(1, dt * 4); s.pitch += (s.alvo.pitch - s.pitch) * Math.min(1, dt * 4); if (Math.abs(dy) < .002) s.alvo = null; }
-      else if (!dedos.size) { s.yaw += s.vy; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + s.vp)); s.vy *= 0.94; s.vp *= 0.94; s.idle += dt; if (!reduzido && s.idle > 4) s.yaw += dt * 0.05; }
+      if (s.alvo) { const dy = Math.atan2(Math.sin(s.alvo.yaw - s.yaw), Math.cos(s.alvo.yaw - s.yaw)); s.yaw += dy * Math.min(1, dt * 4); s.pitch += (s.alvo.pitch - s.pitch) * Math.min(1, dt * 4); if (Math.abs(dy) < .002 && Math.abs(s.alvo.pitch - s.pitch) < .002) s.alvo = null; }
+      else if (!dedos.size) { s.yaw += s.vy; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + s.vp)); s.vy *= 0.94; s.vp *= 0.94; s.idle += dt; const vel = reduzido ? 0 : (P.current.velocidade ?? 0.05); if (vel > 0 && s.idle > IDLE_RESUME_SECONDS) s.yaw += dt * vel * Math.min(1, (s.idle - IDLE_RESUME_SECONDS) / 1.5); }   // retoma o giro suavemente
       globo.rotation.set(s.pitch, s.yaw, 0); globo.updateMatrixWorld(); U.uSolV.value.copy(U.uSol.value).applyQuaternion(globo.quaternion).normalize(); cam.position.z += (dist - cam.position.z) * Math.min(1, dt * 6);
-      U.uT.value = t; U.uVarre.value += ((P.current.varrendo ? 1 : 0) - U.uVarre.value) * Math.min(1, dt * 5); stars.rotation.y = t * 0.002;
+      U.uT.value = t; UN.uOn.value += ((P.current.nuvens && P.current.modo !== 'prata' ? 1 : 0) - UN.uOn.value) * Math.min(1, dt * 2); U.uVarre.value += ((P.current.varrendo ? 1 : 0) - U.uVarre.value) * Math.min(1, dt * 5); stars.rotation.y = t * 0.002;
       for (let i = efeitos.length - 1; i >= 0; i--) { const f = efeitos[i]!, k = (t - f.t0) / f.dur;
         if (k >= 1) { (f.m.parent || scene).remove(f.m); (f.m as any).geometry?.dispose(); f.mat.dispose(); efeitos.splice(i, 1); continue; }
         if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else { f.mat.uniforms.uP.value = Math.min(1.3, k * 1.6); f.mat.uniforms.uF.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }

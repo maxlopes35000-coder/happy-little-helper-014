@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BookmarkPlus, FileUp, FlaskConical, Minus, Plus, TrendingDown, TrendingUp, Radar, RefreshCw } from "lucide-react";
+import { BookmarkPlus, FileUp, Globe2, FlaskConical, Minus, Plus, TrendingDown, TrendingUp, Radar, RefreshCw } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Botao, Detalhes, Esqueleto, EstadoVazio, Led, LogoMarca, Numero, PainelComando, Selo } from "../ninja-ui";
 import { toast } from "sonner";
@@ -86,6 +86,7 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
         <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] tracking-[.14em] text-radar-muted">{countryName.toUpperCase()} · {offerKind(offer.offerType) === "infoproduto" ? "INFOPRODUTO" : "FÍSICO"}{offer.category ? ` · ${offer.category.toUpperCase()}` : ""}</p>
           <h4 className="mt-1 break-words text-sm font-medium text-radar-silver-bright">{offer.name}</h4>
+          {offer.countryCode ? <Link to="/radar" search={{ pais: offer.countryCode }} className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-radar-silver underline hover:text-radar-silver-bright"><Globe2 size={12} />Ver no globo</Link> : null}
         </div>
         <div className="shrink-0 text-right">
           <p className="font-mono text-xl text-radar-silver-bright"><Numero valor={offer.score} /></p>

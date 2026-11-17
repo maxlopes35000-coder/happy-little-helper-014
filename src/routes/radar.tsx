@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { AppShell } from "../components/layout/AppShell";
 import { Radar360Panel } from "../components/modules/Radar360Panel";
 import { RadarGlobeSection } from "../components/radar/RadarGlobeSection";
+import { parseCountryParam } from "@/services/radar/globe-motion";
 import { RadarSourcesHealth } from "../components/radar/RadarSourcesHealth";
 import { RadarOffersTab } from "../components/radar/RadarOffersTab";
 import { RadarDatesTab } from "../components/radar/RadarDatesTab";
@@ -29,8 +30,11 @@ type RadarTab = (typeof TABS)[number]["id"];
 const TAB_IDS = new Set<string>(TABS.map((t) => t.id));
 
 export const Route = createFileRoute("/radar")({
-  validateSearch: (search: Record<string, unknown>): { aba?: RadarTab } =>
-    typeof search.aba === "string" && TAB_IDS.has(search.aba) && search.aba !== "globo" ? { aba: search.aba as RadarTab } : {},
+  validateSearch: (search: Record<string, unknown>): { aba?: RadarTab; pais?: string } => {
+    const pais = parseCountryParam(search.pais);
+    const aba = typeof search.aba === "string" && TAB_IDS.has(search.aba) && search.aba !== "globo" ? (search.aba as RadarTab) : undefined;
+    return { ...(aba ? { aba } : {}), ...(pais && !aba ? { pais } : {}) };
+  },
   head: () => ({
     meta: [
       { title: "Radar de Mercado e Globo 3D — NINJA PROMAX" },
@@ -45,7 +49,7 @@ export const Route = createFileRoute("/radar")({
 });
 
 function RadarPage() {
-  const { aba } = Route.useSearch();
+  const { aba, pais } = Route.useSearch();
   const tab: RadarTab = aba ?? "globo";
   const navigate = useNavigate({ from: "/radar" });
   const setTab = (t: RadarTab) => navigate({ search: t === "globo" ? {} : { aba: t }, replace: true });
@@ -83,7 +87,7 @@ function RadarPage() {
         <div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label}>
           {tab === "globo" ? (
             <>
-              <div className="d7-globe-frame"><RadarGlobeSection {...projectProps} live={live} onOpenSources={() => setTab("fontes")} /></div>
+              <div className="d7-globe-frame"><RadarGlobeSection {...projectProps} {...(pais ? { initialIso: pais } : {})} live={live} onOpenSources={() => setTab("fontes")} /></div>
               <div className="mt-6">
                 <Radar360Panel overview={overview} loading={loading} failed={Boolean(geo.error || scores.error)} signedIn={Boolean(projectId)} />
               </div>

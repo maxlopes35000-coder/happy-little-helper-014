@@ -28,7 +28,7 @@ const RadarGlobeTerra = lazy(() => import("./RadarGlobeTerra"));
 const DEFAULT_LAYERS: LayerId[] = ["ofertas", "datas", "interesse", "video", "busca", "anuncios", "vendas"];
 const LANG_LABEL: Record<string, string> = { por: "Português", spa: "Espanhol", eng: "Inglês", fra: "Francês", deu: "Alemão", ita: "Italiano", jpn: "Japonês" };
 
-export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectId?: string; onOpenSources: () => void; live?: { connected: boolean; lastEventAt: string | null } }) {
+export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }: { projectId?: string; onOpenSources: () => void; live?: { connected: boolean; lastEventAt: string | null }; initialIso?: string }) {
   const prefs = useShellPreferences();
   const [hydrated, setHydrated] = useState(false);
   const [webgl, setWebgl] = useState<"checking" | "ok" | "none">("checking");
@@ -36,7 +36,9 @@ export function RadarGlobeSection({ projectId, onOpenSources, live }: { projectI
   const [modeOverride, setModeOverride] = useState<PerformanceMode | null>(null);
   const [layers, setLayers] = useState<Set<LayerId>>(new Set(DEFAULT_LAYERS));
   const [filters, setFilters] = useState<GlobeFilters>(DEFAULT_FILTERS);
-  const [selectedIso, setSelectedIso] = useState<string | null>(null);
+  const [selectedIso, setSelectedIso] = useState<string | null>(initialIso ?? null);
+  // "Ver no globo": a new ?pais= selects that country (the globe flies there on its own)
+  useEffect(() => { if (initialIso) setSelectedIso(initialIso); }, [initialIso]);
   const [estadoLuzes, setEstadoLuzes] = useState<EstadoLuz[]>([]);
   const [selectedUf, setSelectedUf] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
