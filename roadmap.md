@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## D8 (briefing em docs/briefings/D8_ONDA3.md)
+- [x] Lote A — Ninja AI (ver PROGRESS.md)
+- [ ] Lote B — Sistema e Configurações (aguarda ok do Max)
+- [ ] Lote C — Menu, celular e passada final (aguarda Lote B)
+
 ## Escolha do Max 17/11/2026 — concluir D7 antes de D8
 - [x] Estabilizar LEDs clicáveis no Lote A e aplicar estados D3 em Fontes e saúde; seis vistas verificadas com animações ativas, 16 testes, globo intacto, nenhuma coleta executada.
 - [x] Camada visual da gaveta: estilo global rebaixava janelas fixas; excluídas da regra, captura confirmou painel em 527–800 px, posição fixed, camada 50. Evidências restantes do D7 continuam abaixo.

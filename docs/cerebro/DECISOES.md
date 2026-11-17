@@ -1,5 +1,8 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — D8 Lote A (Ninja AI)
+- Contexto da tela vai em campo `screen` separado; texto salvo nunca carrega "(Tela atual: …)"; histórico antigo limpo só na exibição. Sem fila real de IA, a tela mostra "Sem IA grátis livre agora" (Led espera) em vez de inventar posição/hora. Selo ganhou o tipo "HIPÓTESE DA IA".
+
 ## 2026-11-17 — D7 antes do D8
 - Portais fixed são excluídos da regra de posicionamento do body, assim como no AppShell; evita gavetas fora da tela sem modificar ações, permissões ou dados.
 - Por escolha do Max, continuar D7; D8 adiado. Na apresentação D7, LED clicável não herda animação de escala do ponto decorativo legado, preservando o alvo de toque. Estado conectado exige data válida de coleta para sinal verde; regra pura sourceIndicator testada. Não executar coletas ou alterar credenciais para validar apresentação.
