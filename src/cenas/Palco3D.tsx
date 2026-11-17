@@ -11,6 +11,8 @@ export function Palco3D({ progresso, acento, forcarCss }: { progresso: number; a
   const [pronto, setPronto] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const motor = useRef<Motor | null>(null);
+  const progressoAtual = useRef(progresso);
+  progressoAtual.current = progressosoSeguro(progresso);
   const usar3d = !forcarCss && !rebaixado && (q === "alta" || q === "media");
   useEffect(() => {
     if (!usar3d || !canvas.current) return;
@@ -33,3 +35,5 @@ export function Palco3D({ progresso, acento, forcarCss }: { progresso: number; a
     {usar3d && <canvas ref={canvas} className="absolute inset-0 h-full w-full" />}
   </div>;
 }
+
+function progressosoSeguro(value: number) { return Number.isFinite(value) ? value : 0; }
