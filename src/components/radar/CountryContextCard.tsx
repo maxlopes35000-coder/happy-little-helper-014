@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { contextValue } from "@/services/radar/globe-points";
@@ -32,6 +33,16 @@ export function CountryContextCard({ iso2 }: { iso2: string }) {
         <span className="rounded border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">OBSERVADO · Banco Mundial</span>
       </div>
       <div className="grid grid-cols-2 gap-2">{item("renda", "Poder de compra")}{item("internet", "Pessoas online")}</div>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {[["Concorrência", "Precisa de uma fonte oficial de anúncios"], ["Mercado em queda", "Precisa de uma fonte oficial de tendência"]].map(([t, why]) => (
+          <div key={t} className="rounded-md border border-dashed border-border/60 bg-card/30 p-3">
+            <p className="text-xs text-muted-foreground">{t}</p>
+            <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">AGUARDANDO CONEXÃO</p>
+            <p className="text-[11px] text-muted-foreground">{why}</p>
+            <Link to="/conexoes" className="mt-2 inline-block rounded border border-border px-2 py-1 text-[11px] text-foreground hover:bg-muted">Conectar fonte</Link>
+          </div>
+        ))}
+      </div>
       <p className="mt-2 text-[11px] text-muted-foreground">Contexto do país, não prova de venda. <a className="underline" href={`https://data.worldbank.org/country/${iso2}`} target="_blank" rel="noreferrer">Ver fonte</a></p>
     </section>
   );
