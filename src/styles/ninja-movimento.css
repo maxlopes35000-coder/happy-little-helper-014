@@ -59,3 +59,21 @@ html[data-ninja-effects="off"] .ninja-fundo-vivo, html[data-ninja-effects="off"]
 .ninja-hud-linha { stroke: var(--acc); stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; filter: drop-shadow(0 0 4px var(--acc)); transition: all var(--t-medio) var(--ease-saida); }
 @media (max-width: 639px) { .ninja-hud-linha { display: none; } }
 button.ninja-led, .ninja-led { color: #f1f5f9 !important; opacity: 1 !important; }
+
+/* D8 · Ninja AI: ambiente calmo atrás da conversa (só CSS, transform/opacity, sem blur pesado). */
+.ninja-ambiente { position: fixed; inset: 0; z-index: var(--z-fundo); overflow: hidden; pointer-events: none; }
+.ninja-ambiente .orbe { position: absolute; border-radius: 9999px; opacity: .35; background: radial-gradient(circle, color-mix(in oklab, var(--acc) 38%, transparent), transparent 68%); will-change: transform; }
+.ninja-ambiente .o1 { width: 46vmax; height: 46vmax; left: -12vmax; top: 10vh; animation: ninja-deriva-a 34s ease-in-out infinite alternate; }
+.ninja-ambiente .o2 { width: 38vmax; height: 38vmax; right: -10vmax; top: -8vh; opacity: .25; animation: ninja-deriva-b 42s ease-in-out infinite alternate; }
+.ninja-ambiente .o3 { width: 30vmax; height: 30vmax; left: 40vw; bottom: -14vmax; opacity: .2; background: radial-gradient(circle, color-mix(in oklab, #C0C4CC 30%, transparent), transparent 68%); animation: ninja-deriva-a 50s ease-in-out infinite alternate-reverse; }
+.ninja-ambiente .onda { position: absolute; left: 50%; top: 55%; width: 22vmax; height: 22vmax; margin: -11vmax 0 0 -11vmax; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--acc) 30%, transparent); opacity: 0; animation: ninja-onda 9s ease-out infinite; }
+.ninja-ambiente .onda.w2 { animation-delay: 3s; } .ninja-ambiente .onda.w3 { animation-delay: 6s; }
+.ninja-ambiente .ponto { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 9999px; background: var(--acc); opacity: 0; box-shadow: 0 0 8px var(--acc-brilho); animation: ninja-sobe var(--dur, 16s) linear infinite; animation-delay: var(--atraso, 0s); left: var(--x, 50%); }
+@keyframes ninja-deriva-a { to { transform: translate3d(14vw, -8vh, 0) scale(1.12); } }
+@keyframes ninja-deriva-b { to { transform: translate3d(-12vw, 12vh, 0) scale(.9); } }
+@keyframes ninja-onda { 0% { transform: scale(.4); opacity: 0; } 15% { opacity: .35; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes ninja-sobe { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 10% { opacity: .7; } 90% { opacity: .5; } 100% { transform: translate3d(var(--dx, 20px), -105vh, 0); opacity: 0; } }
+.ninja-ambiente[data-qualidade="baixa"] .ponto, .ninja-ambiente[data-qualidade="baixa"] .onda { display: none; }
+@media (prefers-reduced-motion: reduce) { .ninja-ambiente * { animation: none !important; } .ninja-ambiente .ponto, .ninja-ambiente .onda { display: none; } }
+html[data-ninja-effects="off"] .ninja-ambiente * { animation: none !important; }
+html[data-ninja-effects="off"] .ninja-ambiente .ponto, html[data-ninja-effects="off"] .ninja-ambiente .onda { display: none; }
