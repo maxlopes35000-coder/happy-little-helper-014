@@ -25,7 +25,7 @@ export function buildNinjaPhantom(mats: { armor: THREE.Material; trim: THREE.Mat
   };
   const legs = [limb(pelvis, -0.12, -0.08, 0.32, 0.075), limb(pelvis, 0.12, -0.08, 0.32, 0.075)];
   const arms = [limb(spine, -0.3, 0.5, 0.24, 0.06), limb(spine, 0.3, 0.5, 0.24, 0.06)];
-  const blade = mesh(new THREE.BoxGeometry(0.02, 0.6, 0.05), mats.trim, -0.62); arms[1].lower.add(blade);
+  const blade = mesh(new THREE.BoxGeometry(0.02, 0.6, 0.05), mats.trim, -0.62); arms[1]!.lower.add(blade);
   const glow = new THREE.PointLight(accent, 4, 3); glow.position.set(0, 1.5, 0.4); root.add(glow);
   // Particle cloud used for vanish/reappear.
   const n = 160, pos = new Float32Array(n * 3), seed = new Float32Array(n * 3);
@@ -34,15 +34,16 @@ export function buildNinjaPhantom(mats: { armor: THREE.Material; trim: THREE.Mat
   const pMat = new THREE.PointsMaterial({ color: accent, size: 0.04, transparent: true, opacity: 0, depthWrite: false });
   const particles = new THREE.Points(pGeo, pMat); root.add(particles);
   const body = [pelvis];
+  const posAttr = pGeo.getAttribute('position') as THREE.BufferAttribute;
   const update = (t: number) => {
     const p = phantomPose(t);
     pelvis.position.y = 1.0 + p.y; root.position.x = p.x; pelvis.rotation.y = p.turn + Math.PI * 0.15; spine.rotation.x = p.spine; neck.rotation.y = p.head;
-    legs.forEach((l, i) => { l.upper.rotation.x = -p.hip[i]; l.lower.rotation.x = p.knee[i]; });
-    arms.forEach((a, i) => { a.upper.rotation.x = p.shoulder[i]; a.lower.rotation.x = -p.elbow[i]; });
+    legs.forEach((l, i) => { l.upper.rotation.x = -p.hip[i]!; l.lower.rotation.x = p.knee[i]!; });
+    arms.forEach((a, i) => { a.upper.rotation.x = p.shoulder[i]!; a.lower.rotation.x = -p.elbow[i]!; });
     const v = p.visibility; body.forEach(b => (b.visible = v > 0.05)); pelvis.scale.setScalar(0.6 + 0.4 * v);
     const scatter = 1 - v; pMat.opacity = scatter > 0.02 ? Math.min(1, scatter * 1.4) * (v > 0 ? 1 : 0.4) : 0;
-    for (let i = 0; i < n; i++) { const k = scatter * (1 + (i % 7) * 0.3); pos[i * 3] = seed[i * 3] * (1 + k * 4) + Math.sin(t * 3 + i) * k * 0.3; pos[i * 3 + 1] = seed[i * 3 + 1] + p.y + k * 0.8; pos[i * 3 + 2] = seed[i * 3 + 2] * (1 + k * 4); }
-    pGeo.attributes.position.needsUpdate = true; glow.intensity = 2 + 3 * v;
+    for (let i = 0; i < n; i++) { const k = scatter * (1 + (i % 7) * 0.3); pos[i * 3] = seed[i * 3]! * (1 + k * 4) + Math.sin(t * 3 + i) * k * 0.3; pos[i * 3 + 1] = seed[i * 3 + 1]! + p.y + k * 0.8; pos[i * 3 + 2] = seed[i * 3 + 2]! * (1 + k * 4); }
+    posAttr.needsUpdate = true; glow.intensity = 2 + 3 * v;
     return p;
   };
   return { root, update };
