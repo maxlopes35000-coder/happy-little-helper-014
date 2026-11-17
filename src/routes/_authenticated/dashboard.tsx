@@ -112,7 +112,7 @@ function Index() {
       <CommandCenterC7Modules />
 
       <section className="mt-3 grid gap-3 xl:grid-cols-2"><EmAltaAgora {...(project?.projectId ? { projectId: project.projectId } : {})} /><LinhaDoTempo {...(project?.projectId ? { projectId: project.projectId } : {})} /></section>
-      <section className="mt-3 grid gap-3 xl:grid-cols-2"><OportunidadesResumo projectId={project?.projectId} /><BibliotecaResumo projectId={project?.projectId} /></section>
+      <section className="mt-3 grid gap-3 xl:grid-cols-2"><OportunidadesResumo {...(project?.projectId ? { projectId: project.projectId } : {})} /><BibliotecaResumo {...(project?.projectId ? { projectId: project.projectId } : {})} /></section>
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
       <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 
