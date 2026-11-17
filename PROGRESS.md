@@ -2380,8 +2380,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - História da Visão Geral inicia com Máxima mesmo após preferência antiga denso, progride automaticamente em 18 s de tempo visível e não move a página. Otimizada/Desligada/movimento reduzido respeitados. Pular e alternância manual preservados; roda/touch/teclas de navegação retomam rolagem nativa.
 - Cena: núcleo prata e anéis ciano/rosa/amarelo provenientes dos tokens de seção, luzes correspondentes e fallback CSS colorido. Altura ajustada para cabeçalho; recursos continuam sob demanda.
 - Chromium autenticado no dono: progresso 0,011→0,618 sem clique, renderer 3D, Pular remove cena, alternância reabre, roda muda para manual; 390×844 sem overflow, movimento reduzido mantém denso, zero erros JS. Capturas temporárias em /tmp/browser/overview-auto. Hardware e bateria reais não medidos.
-- 21 testes focados passaram. Primeira suíte completa: 1086 passaram/1 falhou por três abas sem EVIDENCE; adicionadas referências às tabelas/testes existentes, sem mudança de banco. Resultado final registrado após reexecução.
-- Último build observado 03:03:28 UTC OK; um TS2304 introduzido durante edição foi corrigido e verificado pelo build seguinte.
+- 21 testes focados passaram. Primeira suíte completa: 1086 passaram/1 falhou por três abas sem EVIDENCE; adicionadas referências às tabelas/testes existentes, sem mudança de banco. Referência a teste inexistente corrigida na reexecução. Resultado final: 1087 testes/195 arquivos passaram.
+- Último build observado 03:06:25 UTC OK; um TS2304 introduzido durante edição foi corrigido e verificado pelo build seguinte.
 - Histórico/roadmap reconferidos; NÃO é 100% funcional: PDF/imagens completos, publicação comercial/duplicação/consentimento de páginas, compra Stripe, conexões/renovação oficiais, estados completos e demais lotes D6–D8, Android real continuam planejados ou não verificados. Nenhuma publicação, venda, gasto ou nova autorização executada.
 
 ## D6 — recuperação e proveniência (17/11/2026, prompt-211)
