@@ -1,5 +1,9 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-228 — erro e referências complementares
+- [ ] Conferir código real/testes e corrigir falhas confirmadas de rotação, adaptação e competição das cenas; sem reforma ou dados novos.
+- [ ] Verificar chat/História/celular, perda de contexto e registrar evidências; referências são inspiração, não imagens de fundo.
+
 ## Pedido prompt-227 — Shadow Core (somente visual)
 - [x] Reutilizar Three.js atual: núcleo mecânico, partículas, energia e visor Phantom abstrato; nenhuma reforma estrutural ou alteração de dados.
 - [x] Integrar ambiente/chat e Visão Geral com prioridade aos canvases operacionais; otimização móvel, scroll, pausa e descarte.

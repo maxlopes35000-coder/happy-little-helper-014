@@ -1,4 +1,9 @@
 export type CoreActivity = "idle" | "listening" | "thinking" | "speaking";
+export function advanceCoreAngle(angle: number, delta: number, activity: CoreActivity) {
+  const dt = Number.isFinite(delta) ? Math.min(0.08, Math.max(0, delta)) : 0;
+  const speed = activity === "thinking" ? 1.7 : activity === "speaking" ? 1.25 : 1;
+  return angle + dt * 0.16 * speed;
+}
 export function coreScroll(top: number, height: number, viewport: number) {
   const range = height - viewport;
   return range > 0 ? Math.min(1, Math.max(0, top / range)) : 0;
