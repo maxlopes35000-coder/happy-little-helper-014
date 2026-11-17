@@ -2,6 +2,7 @@
 
 ## Pedido prompt-226 — concluir com evidência
 - [x] Conferir erro informado: App.tsx inexistente e executeAttachedConfig ausente do aplicativo; não criar global fictício.
+- [x] Conferência transversal adicional: 1.010 arquivos executáveis/SQL lidos, zero violações e seis testes preventivos passando; tarefas/banco ao vivo não executados, registros preservados.
 - [x] Leitura local de PDF textual e DOCX no chat: avisos parciais, arquivo sem texto rejeitado, envio aguarda leitura e cancelamento invalida resultados; 1.100 testes + conversa autenticada com resposta relida. Relatório docs/CONCLUSAO_226.md.
 - [ ] Conclusão integral bloqueada por contas/autorização oficiais, compra Stripe, Android/voz física e fluxos ainda não implementados; preservar pendências anteriores, sem declarar 100%.
 

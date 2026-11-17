@@ -1,6 +1,7 @@
 # Decisões (datadas, mais nova no topo)
 
 ## 2026-11-17 — prompt-226, anexos e conclusão honesta
+- Reconferência de comandos fictícios abrange todos os arquivos executáveis/SQL, incluindo implementações alternativas de telas e tarefas; nenhuma ocorrência encontrada. Preservar registros encerrados e distinguir leitura das definições de execução ao vivo; inventário em docs/ATTACHED_226_SWEEP.tsv.
 - PDF.js/fflate carregam apenas após seleção de documento no navegador; PDF somente texto e DOCX somente word/document.xml. Não executar conteúdo, macros/HTML, ler links nem enviar o binário para outro serviço. Limitar ZIP/XML e rotular escopo parcial; texto segue o chat privado existente após envio explícito.
 - Envio espera leitura; limpar/cancelar invalida resultados atrasados. Limite combinado inclui aviso no próprio texto para não fingir análise integral. OCR e análise de imagens internas não implementados.
 - Pedido “100%” não autoriza gastos, publicação, campanhas ou compra real e não transforma pendências em prontas; tarefas externas permanecem bloqueadas, demais módulos permanecem parciais. Testes/evidências em docs/CONCLUSAO_226.md; guias raiz preservados por orçamento, decisão técnica local em src/lib/AGENTS.md.

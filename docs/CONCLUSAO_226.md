@@ -3,6 +3,10 @@
 ## Erro informado
 `src/App.tsx(42,1)` / `Window.executeAttachedConfig` não corresponde ao repositório: App.tsx inexistente e nenhum uso executável do símbolo. Os seis testes preventivos passam. Não adicionar global nem suprimir TypeScript para simular uma correção.
 
+## Conferência transversal após a entrega
+Regra: nenhuma tela, tarefa ou função do banco deve depender de comandos de anexo que não existem. Foram lidos integralmente 1.010 arquivos executáveis: 326 telas/componentes/navegação, 122 bibliotecas de servidor/tarefas/inicialização, 109 definições SQL e 453 regras/ativos/bootstrap. Todos seguem a regra: zero ocorrências dos cinco comandos fictícios. Inventário individual em `docs/ATTACHED_226_SWEEP.tsv`, com caminho, categoria e resultado por arquivo. Seis testes preventivos reexecutados passaram; build automático OK às 04:18:15 UTC.
+Não houve outra correção de comportamento porque nenhuma violação foi encontrada. Leitura de SQL não comprova execução das funções no banco ao vivo; tarefas publicadas não foram disparadas nesta conferência. Registros pagos/enviados/reembolsados/encerrados, permissões, configurações e exemplos preservados.
+
 ## Concluído nesta rodada
 Anexos PDF textual e DOCX na conversa completa do PROMAX, além dos textos/imagens existentes. Leitura local com PDF.js/fflate carregados sob demanda; nenhuma chamada nova paga, OCR, leitura de link ou armazenamento do binário. Texto extraído segue o endpoint privado existente somente por envio da pessoa.
 
