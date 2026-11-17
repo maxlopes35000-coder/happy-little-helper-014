@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-227 — Shadow Core (somente visual)
+- [ ] Reutilizar Three.js atual: núcleo mecânico, partículas, energia e aparição Phantom; nenhuma reforma estrutural ou alteração de dados.
+- [ ] Integrar ambiente/chat e Visão Geral sem cenas WebGL decorativas concorrentes; otimização móvel, scroll, pausa e descarte.
+- [ ] Conferir renderização/movimento desktop e celular, chat autenticado, testes e documentação; desempenho/áudio físicos não comprováveis no sandbox.
+
 ## Pedido prompt-226 — concluir com evidência
 - [x] Conferir erro informado: App.tsx inexistente e executeAttachedConfig ausente do aplicativo; não criar global fictício.
 - [x] Conferência transversal adicional: 1.010 arquivos executáveis/SQL lidos, zero violações e seis testes preventivos passando; tarefas/banco ao vivo não executados, registros preservados.
