@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -46,6 +47,7 @@ export function RadarProductsSection({ projectId, iso2, demandSignals, searchTer
       <ul className="mt-2 flex flex-wrap gap-1">{PRODUCT_PLATFORMS.filter((p) => p !== "outro").map((p) => (
         <li key={p} className="border border-radar-line px-1.5 py-0.5 text-[10px] text-radar-muted">{PLATFORM_LABEL[p]}: {CONNECTED.includes(p) ? "conectado" : "aguardando conexão"}</li>
       ))}</ul>
+      {CONNECTED.length < PRODUCT_PLATFORMS.length - 1 ? <Link to="/conexoes" className="mt-1 inline-block text-[11px] text-radar-silver underline">Conectar plataformas depois</Link> : null}
 
       <a href={adLibraryUrl(searchTerm, iso2)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] text-radar-silver underline"><ExternalLink size={11} />Ver anúncios ativos (Biblioteca de Anúncios da Meta) para "{searchTerm}"</a>
 
