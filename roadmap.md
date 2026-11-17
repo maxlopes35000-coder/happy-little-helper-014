@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-224 — parceiro PROMAX
+- [ ] Reformular conversa geral, contexto e ações; preservar fatos e ponte gratuita, sem exigir vendas/campanhas.
+- [ ] Compartilhar histórico visível entre chat e mascote e corrigir seleção/preferências de voz.
+- [ ] Testar conversa real, continuidade, imagem/texto/link e controles; documentar limites de PDF, memória durável e voz física/neural.
+
 ## Pedido prompt-223 — conferência para publicar e animação inicial
 - [x] Conferir o erro Attached: símbolo ausente; testes preventivos passaram. Suíte completa identificou três abas sem evidência no diagnóstico, corrigidas com referências existentes.
 - [x] História 3D inicia sem clique e progride automaticamente, cores ciano/rosa/amarelo/prata por tokens; controles de efeitos preservados.
