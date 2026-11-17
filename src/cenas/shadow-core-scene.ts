@@ -62,10 +62,12 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
   });
   // Section environment structure.
   const world = new THREE.Group(); scene.add(world);
-  const N = compact ? 8 : 14; const geo = envCfg.kind === 'tunel' ? new THREE.TorusGeometry(5, 0.08, 4, 6) : envCfg.kind === 'grade' ? new THREE.BoxGeometry(14, 0.02, 0.04) : envCfg.kind === 'forja' ? new THREE.BoxGeometry(0.5, 7, 0.5) : envCfg.kind === 'pilares' ? new THREE.CylinderGeometry(0.25, 0.35, 8, 8) : new THREE.BoxGeometry(0.3, 6, 0.3);
-  const structure = new THREE.InstancedMesh(geo, envCfg.kind === 'grade' ? energy : metal, N); const sd = new THREE.Object3D();
+  const N = compact ? 8 : 14; const geo = envCfg.kind === 'tunel' ? new THREE.TorusGeometry(5, 0.08, 4, 6) : envCfg.kind === 'grade' ? new THREE.BoxGeometry(14, 0.02, 0.04) : envCfg.kind === 'forja' ? new THREE.BoxGeometry(0.5, 7, 0.5) : envCfg.kind === 'pilares' ? new THREE.CylinderGeometry(0.25, 0.35, 8, 8) : envCfg.kind === 'orbita' ? new THREE.TorusGeometry(3.2, 0.02, 4, 48) : envCfg.kind === 'cofre' ? new THREE.CylinderGeometry(1.1, 1.1, 0.06, 6) : new THREE.BoxGeometry(0.3, 6, 0.3);
+  const structure = new THREE.InstancedMesh(geo, envCfg.kind === 'grade' || envCfg.kind === 'orbita' ? energy : metal, N); const sd = new THREE.Object3D();
   for (let i = 0; i < N; i++) { const z = -2 - i * 2.2;
     if (envCfg.kind === 'tunel') { sd.position.set(0, 0, z); sd.rotation.set(0, 0, i * 0.2); }
+    else if (envCfg.kind === 'orbita') { sd.position.set(0, 0, -3 - i * 0.6); sd.rotation.set(1.2 + i * 0.13, i * 0.45, 0); }
+    else if (envCfg.kind === 'cofre') { sd.position.set((i % 4 - 1.5) * 2.4, (Math.floor(i / 4) % 2 ? 1.2 : -1.2) * 1.6, -7); sd.rotation.set(Math.PI / 2, 0, 0); }
     else if (envCfg.kind === 'grade') { sd.position.set(0, -3, 4 - i * 1.4); sd.rotation.set(0, 0, 0); }
     else { const side = i % 2 ? 1 : -1; sd.position.set(side * (envCfg.kind === 'forja' ? 5 : 6.5), 0, z + (i % 2) * 1.1); sd.rotation.set(0, 0, envCfg.kind === 'forja' ? side * 0.15 : 0); }
     sd.updateMatrix(); structure.setMatrixAt(i, sd.matrix); }
@@ -119,7 +121,7 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     nucleus.rotation.y = -time * 0.2; heart.rotation.x = time * 0.2; energy.emissiveIntensity = m.energy * 1.6;
     for (let i = 0; i < fragments.count; i++) { const a = i * 2.39996 + time * 0.08; const r = 2.6 + m.separation + Math.sin(time * 0.6 + i) * 0.16; dummy.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.7, Math.sin(i * 4.8) * 1.4); dummy.rotation.set(time * 0.2 + i, i, a); dummy.updateMatrix(); fragments.setMatrixAt(i, dummy.matrix); } fragments.instanceMatrix.needsUpdate = true;
     turbines.forEach((g, i) => { const bl = g.children[2]; if (bl) bl.rotation.z = time * (2.2 + m.energy * 2) * (i % 2 ? -1 : 1); });
-    world.position.z = progress * 6; world.rotation.z = envCfg.kind === 'tunel' ? time * 0.03 : 0;
+    world.position.z = progress * 6; world.rotation.z = envCfg.kind === 'tunel' ? time * 0.03 : envCfg.kind === 'orbita' ? time * 0.02 : 0;
     dust.rotation.y = time * 0.012; dust.position.y = Math.sin(time * 0.2) * 0.3;
     wave.scale.setScalar(1 + time % 6 / 6 * 0.5); waveMaterial.opacity = (1 - time % 6 / 6) * 0.12;
     const pose = phantom.update(time); phantom.root.position.set((compact ? -0.6 : -0.4) + pose.x * 0.7, -1.9, 2.2); phantom.root.rotation.y = 0.5;
