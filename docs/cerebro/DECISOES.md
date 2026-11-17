@@ -1,6 +1,7 @@
 # Decisões (datadas, mais nova no topo)
 
 ## 2026-11-17 — prompt-228, correções visuais
+- Reconferência do erro abrange leitura integral de todas as árvores executáveis e SQL com inventário individual docs/ATTACHED_228_SWEEP.tsv; nenhuma violação. Não criar substituto global nem confundir definições lidas com execução de tarefas/banco ao vivo; preservar registros encerrados e configurações.
 - Ângulo integra velocidade por delta, nunca tempo total × velocidade atual; transição de atividade não pode saltar orientação. Breakpoint móvel é assinado e recria renderer adaptado.
 - Ambient renderer é descartado quando palco/globo/editor operacional visível existe, não apenas escondido; palco compartilhado suspende desenho fora do viewport. Evidência em docs/BUGS_228.md, regras locais atualizadas.
 - Testes inteiros passando não comprovam auditoria exaustiva de todos os fluxos nem permitem criar propriedades Window ausentes. Referências são inspiração, não autorização para copiar imagens/personagens ou reformar telas.

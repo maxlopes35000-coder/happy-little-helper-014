@@ -1,6 +1,7 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido prompt-228 — erro e referências complementares
+- [x] Reconferência transversal: 1.012 arquivos executáveis/SQL lidos individualmente, zero comandos fictícios, seis testes preventivos passando; inventário docs/ATTACHED_228_SWEEP.tsv. Nenhuma correção adicional necessária, registros e permissões preservados.
 - [x] Erro ausente no __root real; suíte inteira passou. Corrigidos salto de rotação, qualidade desatualizada após resize, contexto decorativo concorrente e desenho fora da tela.
 - [x] Chromium autenticado: digitar/limpar, resize sem reload, perda de contexto/fallback, História→denso, reduced-motion; capturas e evidências em docs/BUGS_228.md. Referências analisadas, não inseridas como fundos.
 - [ ] Auditoria exaustiva de todos os fluxos/dados externos e desempenho físico não comprovados; dependem de contas/autorização e aparelho, sem declarar todos os bugs eliminados.
