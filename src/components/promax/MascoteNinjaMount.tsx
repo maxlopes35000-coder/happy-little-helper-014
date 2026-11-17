@@ -60,7 +60,7 @@ export function MascoteNinjaMount() {
     const res = await fetch("/api/ninja-ai/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ projectId, message: { id: crypto.randomUUID(), text: `${texto}\n\n(Tela atual: ${ctx.rota})` } }),
+      body: JSON.stringify({ projectId, message: { id: crypto.randomUUID(), text: texto }, screen: ctx.rota }),
     });
     if (!res.ok || !res.body) {
       try { const j = (await res.json()) as { error?: string }; if (j.error) return j.error; } catch { /* sem JSON */ }
