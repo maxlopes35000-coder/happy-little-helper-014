@@ -7454,6 +7454,8 @@ export type Database = {
           trend_down: number | null
           trend_stable: number | null
           trend_up: number | null
+          value_num: number | null
+          value_window: string | null
         }
         Relationships: []
       }

@@ -2429,3 +2429,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 
 ## Global Intelligence F0 + F1 etapa 1 (17/11/2026)
 Auditoria do Globo e primeira etapa do movimento natural: velocidade configurável, retomada suave, zoom por botão, "Mundo", foco automático no país, nuvens decorativas e "Ver no globo" (`/radar?pais=XX`). Evidência: typecheck limpo, 6 testes em globe-motion.test.ts, Chromium autenticado sem erros. Detalhes: docs/GLOBAL_INTEL_F0_F1.md. Planejado: camadas novas, painel de marcador completo, comparação ampliada, Fases 2+.
+
+## Global Intelligence F2 — camadas de contexto (17/11/2026)
+- Feito: camadas "Poder de compra" (PIB per capita) e "Pessoas online" (% internet) no Globo, dados reais do Banco Mundial (213 países coletados em 15/11). Desligadas por padrão.
+- Testado: 132 testes do Radar, typecheck. Não verificado no navegador.
+- Planejado: concorrência, mercados em queda, painel de marcador completo, comparação com moeda.

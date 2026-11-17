@@ -15,7 +15,7 @@ import { escapeHtml, pointHex, readRadarPalette, withAlpha } from "./radar-palet
 
 /** Small visual offset so layers of the same country don't hide each other (positions in the data stay exact). */
 const LAYER_OFFSET: Record<GlobePoint["layer"], [number, number]> = {
-  ofertas: [0, 0], datas: [1.4, -1.4], interesse: [-1.4, 1.4], video: [1.4, 1.4], busca: [-1.4, -1.4], anuncios: [0, 2], vendas: [0, -2],
+  ofertas: [0, 0], datas: [1.4, -1.4], interesse: [-1.4, 1.4], video: [1.4, 1.4], busca: [-1.4, -1.4], anuncios: [0, 2], vendas: [0, -2], renda: [2, 0], internet: [-2, 0],
 };
 
 const HEX_SKIP = new Set(["408"]);

@@ -5,7 +5,7 @@
  */
 import { freshness } from "./sources";
 
-export type LayerId = "ofertas" | "interesse" | "datas" | "video" | "busca" | "anuncios" | "vendas";
+export type LayerId = "ofertas" | "interesse" | "datas" | "video" | "busca" | "anuncios" | "vendas" | "renda" | "internet";
 
 export type LayerInfo = { id: LayerId; label: string; viewLayer: string | null; sources: string[]; what: string; waitingReason?: string };
 
@@ -16,6 +16,8 @@ export const LAYERS: LayerInfo[] = [
   { id: "video", label: "Atenção em vídeo", viewLayer: "video", sources: ["youtube_populares"], what: "Vídeos em alta no YouTube por país.", waitingReason: "Nenhuma coleta do YouTube nas camadas atuais (confira Fontes e saúde)." },
   { id: "busca", label: "Demanda de busca", viewLayer: "busca", sources: ["google_trends_rss", "google_ads_planejador", "google_trends_api", "ml_tendencias"], what: "O que as pessoas buscam no Google em cada país: o que disparou agora (Google Trends) e quantas buscas por mês cada produto tem (Planejador do Google Ads).", waitingReason: "Aguardando a primeira coleta do Google Trends ou do Planejador do Google Ads." },
   { id: "anuncios", label: "Anúncios", viewLayer: "anuncio", sources: ["meta_biblioteca_api", "google_transparencia_bq"], what: "Anúncios na União Europeia/Reino Unido e registros do modo assistido.", waitingReason: "Aguardando a Biblioteca de Anúncios da Meta ou registros manuais." },
+  { id: "renda", label: "Poder de compra", viewLayer: "renda", sources: ["banco_mundial"], what: "Renda por habitante (PIB per capita, US$) publicada pelo Banco Mundial. Contexto do país, não prova de venda.", waitingReason: "Aguardando a coleta do Banco Mundial." },
+  { id: "internet", label: "Pessoas online", viewLayer: "internet", sources: ["banco_mundial"], what: "% da população que usa internet (Banco Mundial). Contexto do país, não prova de venda.", waitingReason: "Aguardando a coleta do Banco Mundial." },
   { id: "vendas", label: "Minhas vendas", viewLayer: "venda_propria", sources: ["minhas_vendas"], what: "Cada venda paga acende o país do comprador.", waitingReason: "O checkout ainda não grava o país do comprador (planejado)." },
 ];
 
@@ -26,6 +28,7 @@ export type GlobeViewRow = {
   iso2: string; name_pt: string; lat: number; lng: number; layer: string; signals: number;
   last_collected_at: string | null; sources: string[]; cadence_minutes: number | null;
   trend_up: number; trend_stable: number; trend_down: number; next_date: string | null;
+  value_num?: number | null; value_window?: string | null;
 };
 
 export type OfferEntryMode = "coletado" | "manual" | "importado";
@@ -96,6 +99,15 @@ function withinWindow(iso: string | null, filters: GlobeFilters, now: Date): boo
 export type BuildInput = { rows: GlobeViewRow[]; offers: RadarOffer[]; countries: CountryRef[]; layers: Set<LayerId>; filters: GlobeFilters; now: Date };
 export type BuildResult = { points: GlobePoint[]; stale: GlobePoint[]; offersWithoutCountry: number; hiddenByFilters: number };
 
+/** Country-context layers (World Bank): size by value; returns null when the value is missing — never zero-filled. */
+export function contextValue(layer: "renda" | "internet", value: number | null): { size: number; label: string } | null {
+  if (value == null || !Number.isFinite(value) || value < 0) return null;
+  if (layer === "internet") return { size: clamp(value / 100, 0.25, 1), label: `${value.toFixed(0)}% usa internet` };
+  // log scale: ~US$500 → 0.25, ~US$100k → 1
+  const size = clamp((Math.log10(Math.max(value, 1)) - 2.7) / 2.3, 0.25, 1);
+  return { size, label: `US$ ${Math.round(value).toLocaleString("pt-BR")}/habitante por ano` };
+}
+
 export function buildGlobePoints(input: BuildInput): BuildResult {
   const { rows, offers, countries, layers, filters, now } = input;
   const byIso = new Map(countries.map((c) => [c.iso2, c]));
@@ -124,7 +136,13 @@ export function buildGlobePoints(input: BuildInput): BuildResult {
         size = clamp(1 - days / 60, 0.3, 1);
         label = days === 0 ? "feriado hoje" : `próximo feriado em ${days} dia(s)`;
       }
-      if (filters.trend !== "todas" && info.id !== "datas" && trend !== filters.trend) { hidden++; continue; }
+      if (info.id === "renda" || info.id === "internet") {
+        const v = contextValue(info.id, r.value_num ?? null);
+        if (!v) { hidden++; continue; }
+        color = "prata"; size = v.size; label = `${v.label}${r.value_window ? ` · ${r.value_window}` : ""}`;
+      }
+      const ctx = info.id === "datas" || info.id === "renda" || info.id === "internet";
+      if (filters.trend !== "todas" && !ctx && trend !== filters.trend) { hidden++; continue; }
       if (!countryOk(r.iso2) || !withinWindow(r.last_collected_at, filters, now)) { hidden++; continue; }
       const p: GlobePoint = { key: `${info.id}:${r.iso2}`, layer: info.id, iso2: r.iso2, name: r.name_pt, lat: r.lat, lng: r.lng, color, size, brightness: f.brightness, count: r.signals, label, lastCollectedAt: r.last_collected_at, cadenceMinutes: r.cadence_minutes, sources: r.sources, trend, maxScore: null, nextDate: r.next_date, demo: false };
       if (f.state === "desatualizado") stale.push(p); else points.push(p);

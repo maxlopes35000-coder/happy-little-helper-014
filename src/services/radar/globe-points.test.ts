@@ -77,3 +77,10 @@ describe("performance and WebGL", () => {
     expect(detectWebGL(() => null)).toBeNull();
   });
 });
+
+import { contextValue as _cv } from "./globe-points";
+describe("camadas de contexto (Banco Mundial)", () => {
+  it("valor ausente não vira zero", () => { expect(_cv("renda", null)).toBeNull(); expect(_cv("internet", NaN)).toBeNull(); });
+  it("internet 80% tem tamanho 0.8", () => { expect(_cv("internet", 80)!.size).toBeCloseTo(0.8); });
+  it("renda maior → marcador maior", () => { expect(_cv("renda", 50000)!.size).toBeGreaterThan(_cv("renda", 2000)!.size); });
+});

@@ -163,3 +163,4 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 17/11/2026: animações estilo Igloo só no modo Máxima, desktop para mira/inclinação; títulos sempre terminam no texto real em ≤0,6s (nunca escondem dados).
 
 - 17/11/2026 — Globo F1: giro por tempo (nunca por rolagem), velocidade escolhida pelo usuário e guardada no navegador; nuvens são enfeite e podem ser desligadas; "Ver no globo" só seleciona o país via `?pais=`.
+- 17/11/2026: camadas de contexto do Globo usam só a última linha do Banco Mundial por país; valor ausente esconde o ponto.
