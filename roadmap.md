@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-226 — concluir com evidência
+- [x] Conferir erro informado: App.tsx inexistente e executeAttachedConfig ausente do aplicativo; não criar global fictício.
+- [ ] Concluir leitura local de PDF textual e DOCX no chat, com aviso de leitura parcial/arquivo ilegível, cancelamento e testes.
+- [ ] Conclusão integral bloqueada por contas/autorização oficiais, compra Stripe, Android/voz física e fluxos ainda não implementados; preservar pendências anteriores, sem declarar 100%.
+
 ## Pedido prompt-225 — Immersive Command Experience
 - [x] Inventário de rotas/abas + 164 vistas autenticadas; dinâmica sem ID e subetapas não exercitadas explicitadas em docs/IMMERSIVE_225_AUDITORIA.md.
 - [x] Aplicar reforma transversal aos controles/painéis e ambientes existentes, preservando cores, fontes, dados, integrações, entrada aprovada e precisão dos editores.

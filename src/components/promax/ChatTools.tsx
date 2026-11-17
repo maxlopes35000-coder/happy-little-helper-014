@@ -9,40 +9,50 @@ import { isBargeIn, judgeHeard } from "@/services/voice-call";
 import { haptic, keepScreenOn } from "@/lib/device-feel";
 import { selectMaleVoice } from "@/services/promax-voice";
 import { getVoicePreferences, setVoicePreferences, useVoicePreferences } from "@/lib/promax-voice-preferences";
+import { composeDocumentMessage, documentFormat } from "@/services/chat-documents";
+import { readChatDocument } from "@/lib/chat-document-reader";
 
 /** Text files the AI can read (their text goes into the message). Images go to the free vision models. */
-const TEXT_EXT = /\.(txt|md|csv|json|tsv|html?|xml|log)$/i;
-const MAX_DOC_CHARS = 18_000;
-export const ATTACH_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,.txt,.md,.csv,.json,.tsv,.html,.htm,.xml,.log,text/plain";
+export const ATTACH_ACCEPT = "image/png,image/jpeg,image/webp,image/gif,.pdf,.docx,.txt,.md,.csv,.json,.tsv,.html,.htm,.xml,.log,text/plain";
 
-export type Attached = { kind: "image"; url: string; mediaType: string; name: string } | { kind: "doc"; name: string; text: string };
+export type Attached = { kind: "image"; url: string; mediaType: string; name: string } | { kind: "doc"; name: string; text: string; partial?: boolean; note?: string };
 
 export function useAttachments() {
   const [items, setItems] = useState<Attached[]>([]);
+  const [pending, setPending] = useState(0);
+  const epoch = useRef(0);
+  useEffect(() => () => { epoch.current += 1; }, []);
   const add = (files: FileList | File[] | null) => {
+    const run = epoch.current;
     for (const f of Array.from(files ?? [])) {
       if (/^image\/(png|jpeg|webp|gif)$/.test(f.type)) {
         if (f.size > 5 * 1024 * 1024) { toast.error(`${f.name}: imagem acima de 5 MB.`); continue; }
         const r = new FileReader();
-        r.onload = () => setItems((cur) => (cur.filter((i) => i.kind === "image").length >= 4 ? (toast.error("Até 4 imagens por mensagem."), cur) : [...cur, { kind: "image", url: String(r.result), mediaType: f.type, name: f.name }]));
+        setPending(p => p + 1);
+        r.onload = () => { if (epoch.current === run) setItems((cur) => (cur.filter((i) => i.kind === "image").length >= 4 ? (toast.error("Até 4 imagens por mensagem."), cur) : [...cur, { kind: "image", url: String(r.result), mediaType: f.type, name: f.name }])); };
+        r.onerror = () => { if (epoch.current === run) toast.error(`${f.name}: falha ao ler imagem.`); };
+        r.onloadend = () => { if (epoch.current === run) setPending(p => Math.max(0, p - 1)); };
         r.readAsDataURL(f);
-      } else if (TEXT_EXT.test(f.name) || f.type.startsWith("text/")) {
-        if (f.size > 2 * 1024 * 1024) { toast.error(`${f.name}: arquivo acima de 2 MB.`); continue; }
-        void f.text().then((t) => {
-          if (t.length > MAX_DOC_CHARS) toast.message(`${f.name}: só o começo do arquivo será lido.`);
-          setItems((cur) => [...cur, { kind: "doc", name: f.name, text: t.slice(0, MAX_DOC_CHARS) }]);
-        });
-      } else toast.error(`${f.name}: envie imagem (PNG, JPG, WEBP, GIF) ou arquivo de texto (TXT, CSV, MD, JSON).`);
+      } else if (documentFormat(f.name, f.type)) {
+        setPending(p => p + 1);
+        void readChatDocument(f).then((result) => {
+          if (epoch.current !== run) return;
+          if (result.partial) toast.message(`${f.name}: leitura parcial. ${result.note || "Somente o início foi extraído."}`);
+          setItems((cur) => [...cur, { kind: "doc", name: f.name, ...result }]);
+        }).catch((error: unknown) => { if (epoch.current === run) toast.error(`${f.name}: ${error instanceof Error ? error.message : "Não foi possível ler o arquivo."}`); })
+          .finally(() => { if (epoch.current === run) setPending(p => Math.max(0, p - 1)); });
+      } else toast.error(`${f.name}: envie imagem, PDF, DOCX ou arquivo de texto.`);
     }
   };
   const images = items.flatMap((i) => (i.kind === "image" ? [i] : []));
   /** Typed text + the content of attached text files. */
   const composeText = (typed: string) => {
-    const docs = items.flatMap((i) => (i.kind === "doc" ? [`\n\n[Arquivo: ${i.name}]\n${i.text}`] : []));
-    const base = typed.trim() || (images.length ? "Analise esta imagem." : docs.length ? "Analise este arquivo." : "");
-    return (base + docs.join("")).slice(0, 24_000);
+    const docs = items.flatMap((i) => i.kind === "doc" ? [i] : []);
+    const message = composeDocumentMessage(typed, docs, images.length > 0);
+    if (message.partial) toast.message("Limite da mensagem: parte dos anexos não será enviada.");
+    return message.text;
   };
-  return { items, images, add, composeText, remove: (idx: number) => setItems((c) => c.filter((_, j) => j !== idx)), clear: () => setItems([]) };
+  return { items, images, pending, add, composeText, remove: (idx: number) => setItems((c) => c.filter((_, j) => j !== idx)), clear: () => { epoch.current += 1; setPending(0); setItems([]); } };
 }
 
 export function AttachPreview({ items, onRemove }: { items: Attached[]; onRemove: (i: number) => void }) {
@@ -53,8 +63,8 @@ export function AttachPreview({ items, onRemove }: { items: Attached[]; onRemove
         <div key={i} className="relative">
           {it.kind === "image"
             ? <img src={it.url} alt={it.name} className="h-14 w-14 rounded-lg border border-border object-cover" />
-            : <div className="flex h-14 max-w-[9rem] items-center gap-1 rounded-lg border border-border bg-background/60 px-2 text-[11px]"><FileText size={14} className="shrink-0" /><span className="truncate">{it.name}</span></div>}
-          <button type="button" aria-label={`Remover ${it.name}`} onClick={() => onRemove(i)} className="absolute -right-1.5 -top-1.5 rounded-full border border-border bg-background p-0.5"><X size={11} /></button>
+            : <div title={it.note} className="flex h-14 max-w-[12rem] items-center gap-1 rounded-lg border border-border bg-background/60 px-2 text-[11px]"><FileText size={14} className="shrink-0" /><span className="min-w-0"><span className="block truncate">{it.name}</span>{it.partial && <span className="text-muted-foreground">Leitura parcial</span>}</span></div>}
+          <Button type="button" variant="outline" size="icon" aria-label={`Remover ${it.name}`} onClick={() => onRemove(i)} className="absolute -right-1.5 -top-1.5 size-5 rounded-full p-0.5"><X size={11} /></Button>
         </div>
       ))}
     </div>
@@ -66,7 +76,7 @@ export function AttachButton({ onFiles, className = "" }: { onFiles: (f: FileLis
   return (
     <>
       <input ref={ref} type="file" accept={ATTACH_ACCEPT} multiple hidden onChange={(e) => { onFiles(e.currentTarget.files); e.currentTarget.value = ""; }} />
-      <button type="button" aria-label="Anexar imagem ou arquivo" title="Anexar imagem ou arquivo de texto" onClick={() => ref.current?.click()} className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground hover:text-foreground ${className}`}><Plus size={16} /></button>
+      <Button type="button" variant="outline" size="icon" aria-label="Anexar imagem ou arquivo" title="Anexar imagem, PDF, DOCX ou texto" onClick={() => ref.current?.click()} className={`h-9 w-9 shrink-0 text-muted-foreground hover:text-foreground ${className}`}><Plus size={16} /></Button>
     </>
   );
 }
