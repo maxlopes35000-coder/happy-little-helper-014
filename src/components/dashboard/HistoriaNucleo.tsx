@@ -5,25 +5,28 @@ import { Palco3D } from "@/cenas/Palco3D";
 import { useRolagem } from "@/cenas/useRolagem";
 import { ETAPAS, etapaDe } from "@/cenas/progresso";
 import { ancoraLinha } from "@/cenas/emblemas";
-import { useMovimentoReduzido, useQualidade } from "@/lib/design/hooks";
+import { useMovimentoReduzido } from "@/lib/design/hooks";
+import { useShellPreferences } from "@/lib/shell-preferences";
+import { modoInicialHistoria } from "@/cenas/historia-automatica";
+import { useHistoriaAutomatica } from "@/cenas/useHistoriaAutomatica";
+import { Button } from "@/components/ui/button";
 import { Numero } from "@/components/ninja-ui/Numero";
 import { Selo } from "@/components/ninja-ui/Selo";
 import { formatMoney } from "@/lib/ninja-data";
 
 type Vivo = { hasData: boolean; revenueCents: number; spendCents: number; orders?: number } | undefined;
-const CHAVE = "ninja:visao-geral:modo";
-
-/** D5 · alternância "História 3D | Painel denso" (sempre visível). Guarda a escolha no navegador. */
+/** Starts automatically on each visit; a manual choice applies for the current visit. */
 export function useModoVisaoGeral(): [modo: "historia" | "denso", setModo: (m: "historia" | "denso") => void] {
-  const q = useQualidade();
+  const { effects } = useShellPreferences();
+  const reduzido = useMovimentoReduzido();
   const [modo, setModoState] = useState<"historia" | "denso">("denso");
-  useEffect(() => { try { const s = localStorage.getItem(CHAVE); setModoState(s === "denso" || s === "historia" ? s : q === "baixa" || q === "estatica" ? "denso" : "historia"); } catch { /* sem armazenamento */ } }, [q]);
-  return [modo, (m) => { setModoState(m); try { localStorage.setItem(CHAVE, m); } catch { /* ok */ } }];
+  useEffect(() => { setModoState(modoInicialHistoria(effects, reduzido)); }, [effects, reduzido]);
+  return [modo, setModoState];
 }
 
 export function AlternarModo({ modo, setModo }: { modo: "historia" | "denso"; setModo: (m: "historia" | "denso") => void }) {
-  return <div role="group" aria-label="Como ver a Visão Geral" className="inline-flex rounded-xl border border-slate-500/70 p-1">
-    {(["historia", "denso"] as const).map((m) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => setModo(m)} className={`min-h-9 rounded-lg px-3 text-xs font-semibold transition ${modo === m ? "bg-[var(--acc)] text-[#050508]" : "text-slate-200 hover:bg-[var(--acc-suave)]"}`}>{m === "historia" ? "História 3D" : "Painel denso"}</button>)}
+  return <div role="group" aria-label="Como ver a Visão Geral" className="inline-flex rounded-lg border border-border p-1">
+    {(["historia", "denso"] as const).map((m) => <Button key={m} type="button" size="sm" variant={modo === m ? "secondary" : "ghost"} aria-pressed={modo === m} onClick={() => setModo(m)}>{m === "historia" ? "História 3D" : "Painel denso"}</Button>)}
   </div>;
 }
 
@@ -37,12 +40,15 @@ function Painel({ ativo, icone: Icone, titulo, children, lado }: { ativo: boolea
 /** D5 · a História do Núcleo: cena fixa enquanto a página rola; textos em HTML com dados reais. */
 export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => void }) {
   const bloco = useRef<HTMLDivElement>(null);
-  const reduzido = useMovimentoReduzido();
+  const movimentoReduzido = useMovimentoReduzido();
+  const { effects } = useShellPreferences();
+  const reduzido = movimentoReduzido || effects !== "full";
   const p = useRolagem(bloco);
-  const pVisual = reduzido ? 0.35 : p;
-  const etapa = etapaDe(p);
-  const [acento, setAcento] = useState("#22d3ee");
-  useEffect(() => { const v = getComputedStyle(bloco.current ?? document.body).getPropertyValue("--acc").trim(); if (v) setAcento(v); }, []);
+  const automatico = useHistoriaAutomatica(bloco, !reduzido);
+  const pVisual = reduzido ? 0.35 : automatico ?? p;
+  const etapa = etapaDe(pVisual);
+  const [acento, setAcento] = useState("");
+  useEffect(() => { const v = getComputedStyle(bloco.current ?? document.body).getPropertyValue("--section-overview").trim(); if (v) setAcento(v); }, []);
   const tem = Boolean(live?.hasData);
   const atv = (i: number) => reduzido || etapa === i;
   const palco = useRef<HTMLDivElement>(null);
@@ -53,13 +59,13 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
     const t = setTimeout(medir, 320); addEventListener("resize", medir);
     return () => { clearTimeout(t); removeEventListener("resize", medir); };
   }, [etapa, reduzido]);
-  return <div ref={bloco} className="relative -mx-3 sm:-mx-5 lg:-mx-7" style={{ height: reduzido ? "auto" : "400vh" }}>
+  return <div ref={bloco} className="ninja-historia relative -mx-3 sm:-mx-5 lg:-mx-7" data-progresso={pVisual.toFixed(3)} data-reproducao={automatico === null ? "manual" : "automatica"} style={{ height: reduzido ? "auto" : "400vh" }}>
     <div ref={palco} className={`${reduzido ? "relative" : "sticky top-0"} h-[100svh] overflow-hidden`}>
       {linha && <svg aria-hidden className="pointer-events-none absolute inset-0 z-[5] h-full w-full"><line className="ninja-hud-linha" {...linha} /><circle cx={linha.x2} cy={linha.y2} r={3} fill="var(--acc)" /></svg>}
       <Palco3D progresso={pVisual} acento={acento} />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_50%,transparent,rgba(5,5,8,.75))]" />
+      <div className="ninja-historia-vinheta pointer-events-none absolute inset-0" />
       <div className="absolute right-3 top-28 z-10 sm:right-6">
-        <button type="button" onClick={aoPular} className="min-h-11 rounded-lg border border-slate-400/80 bg-[#050508]/80 px-4 text-sm font-semibold text-slate-50 hover:border-[var(--acc)]">Pular história</button>
+        <Button type="button" variant="outline" onClick={aoPular} className="min-h-11 bg-background/90">Pular história</Button>
       </div>
       <ol aria-label="Etapas da história" className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
         {ETAPAS.map((e, i) => <li key={e} className={`h-1.5 w-6 rounded-full ${i <= etapa ? "bg-[var(--acc)]" : "bg-slate-600"}`}><span className="sr-only">{e}</span></li>)}
@@ -92,7 +98,7 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
           <p>Saúde da plataforma verificada de verdade.</p>
           <div className="pointer-events-auto mt-2 flex flex-wrap gap-2">
             <Link to="/diagnostico" className="inline-flex min-h-9 items-center rounded-md border border-slate-500/70 px-3 text-xs hover:border-[var(--acc)]">Abrir Diagnóstico</Link>
-            <button type="button" onClick={aoPular} className="inline-flex min-h-9 items-center rounded-md border border-slate-500/70 px-3 text-xs hover:border-[var(--acc)]">Ir para o painel denso</button>
+            <Button type="button" variant="outline" size="sm" onClick={aoPular}>Ir para o painel denso</Button>
           </div>
         </Painel>
       </div>
