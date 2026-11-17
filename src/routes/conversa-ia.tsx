@@ -15,7 +15,7 @@ import { Reasoning, ReasoningContent, ReasoningTrigger } from "../components/ai-
 import { Shimmer } from "../components/ai-elements/shimmer";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "../components/ui/alert-dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../components/ui/sheet";
-import { Botao, Detalhes, Led, LogoMarca, Selo } from "../components/ninja-ui";
+import { Botao, botaoVariantes, Detalhes, Led, LogoMarca, Selo } from "../components/ninja-ui";
 import { Emblema3D } from "../components/ninja-ui/Emblema3D";
 import { getFreshAccessToken } from "../lib/session-retry";
 import { setActiveProjectId, useCurrentProject, useProjects } from "../lib/ninja-data";
@@ -166,8 +166,8 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
               <p className="max-w-md text-sm text-slate-300">Ele lê os números reais do projeto e cita a fonte de cada um, como [F2].</p>
               <div className="mt-2 grid w-full max-w-xl gap-2 sm:grid-cols-2">
                 <Botao nivel="fantasma" onClick={() => { preencher("Analise este anúncio: gancho, dor, prova, oferta e chamada para ação."); abrirAnexo(); }}>Analisar um anúncio</Botao>
-                <Botao nivel="fantasma" asChildLink><Link to="/sazonalidade" className="contents">Ideias para a data</Link></Botao>
-                <Botao nivel="fantasma" asChildLink><Link to="/minhas-ofertas" className="contents">Revisar minha oferta</Link></Botao>
+                <Link to="/sazonalidade" className={botaoVariantes({ nivel: "fantasma" })}>Ideias para a data</Link>
+                <Link to="/minhas-ofertas" className={botaoVariantes({ nivel: "fantasma" })}>Revisar minha oferta</Link>
                 <Botao nivel="fantasma" onClick={() => preencher("Explique este erro em linguagem simples e diga o que fazer: ")}>Explicar um erro</Botao>
               </div>
             </div>
@@ -330,7 +330,7 @@ function ConversationPage() {
           <Botao nivel="fantasma" tamanho="pequeno" className="lg:hidden" onClick={() => setGaveta("projetos")}><FolderKanban className="size-4" />Projetos</Botao>
           <Botao nivel="fantasma" tamanho="pequeno" className="xl:hidden" onClick={() => setGaveta("contexto")}><PanelRight className="size-4" />Contexto</Botao>
           <Botao nivel="fantasma" tamanho="pequeno" className="hidden xl:inline-flex" onClick={() => setContextoAberto((v) => !v)} aria-expanded={contextoAberto}>{contextoAberto ? <PanelRightClose className="size-4" /> : <PanelRight className="size-4" />}{contextoAberto ? "Recolher contexto" : "Mostrar contexto"}</Botao>
-          <Link to="/intelligence" className="inline-flex min-h-9 items-center rounded-lg border border-slate-500/70 px-3 text-xs font-semibold text-slate-100 hover:border-[var(--acc)]">Sala de controle</Link>
+          <Link to="/intelligence" className={botaoVariantes({ nivel: "fantasma", tamanho: "pequeno" })}>Sala de controle</Link>
           {projectId && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
