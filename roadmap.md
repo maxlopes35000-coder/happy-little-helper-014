@@ -1,5 +1,9 @@
 # NINJA PROMAX — Roadmap
 
+## Escolha do Max 17/11/2026 — concluir D7 antes de D8
+- [ ] Estabilizar LEDs clicáveis no Lote A e aplicar estados D3 em Fontes e saúde; verificar cliques com animações ativas, sem alterar o globo ou executar coletas.
+- D8 adiado por escolha do Max. Conexões oficiais e aparelho físico continuam dependências externas, não conclusão automática.
+
 ## Reconferência transversal 17/11/2026 — TS2339 Attached
 - [x] Relidos 996 arquivos executáveis/SQL, incluindo telas, controles, tarefas, rotinas compartilhadas e definições de banco: zero ocorrências; seis testes preventivos passaram. Inventário por arquivo em docs/TS2339_ATTACHED_RECHECK.md. Nenhuma correção fora do Lote A nem alteração de dados.
 

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, HelpCircle, Loader2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { Botao, Esqueleto, EstadoVazio, Led, LogoMarca, Selo } from "../ninja-ui";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { collectRadarSourceNow } from "@/lib/radar.functions";
 import { radarKeys, useRadarCollections, useRadarSources, type RadarCollection } from "@/lib/radar-data";
@@ -29,10 +30,10 @@ export function RadarSourcesHealth() {
   const [guide, setGuide] = useState<RadarSource | null>(null);
   const now = new Date();
 
-  if (sources.isLoading) return <div className="space-y-2" aria-busy>{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-16 animate-pulse bg-radar-surface" />)}</div>;
-  if (sources.error) return <p role="alert" className="border border-radar-danger/40 p-4 text-sm text-radar-danger">Não foi possível ler as fontes agora. <button type="button" className="underline" onClick={() => sources.refetch()}>Tentar de novo</button></p>;
+  if (sources.isLoading) return <Esqueleto linhas={5} />;
+  if (sources.error) return <div className="d7-sources flex flex-wrap items-center gap-3"><Led id="d7-fontes-erro" estado="erro" rotulo="Não foi possível ler as fontes" codigo="rede" /><Botao nivel="prata" onClick={() => void sources.refetch()}>Tentar de novo</Botao></div>;
   const list = sources.data ?? [];
-  if (!list.length) return <p className="border border-radar-line p-4 text-sm text-radar-muted">Nenhuma fonte cadastrada.</p>;
+  if (!list.length) return <EstadoVazio icone={HelpCircle} titulo="Nenhuma fonte cadastrada" texto="Ainda sem sinal de fontes neste catálogo." />;
 
   const lastBySource = new Map<string, RadarCollection>();
   for (const c of collections.data ?? []) if (!lastBySource.has(c.source_id)) lastBySource.set(c.source_id, c);
@@ -45,7 +46,8 @@ export function RadarSourcesHealth() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="d7-sources space-y-6">
+      {collections.error ? <Led id="d7-coletas-parcial" estado="aviso" rotulo="Fontes carregadas; histórico não verificado" codigo="rede" /> : null}
       {groups.map((g) => g.items.length ? (
         <section key={g.title}>
           <h3 className="mb-2 font-mono text-[10px] tracking-[.2em] text-radar-muted">{g.title.toUpperCase()}</h3>
@@ -75,7 +77,7 @@ export function RadarSourcesHealth() {
       </section>
 
       <Dialog open={Boolean(guide)} onOpenChange={(o) => !o && setGuide(null)}>
-        <DialogContent className="border-radar-line bg-radar-surface text-radar-silver">
+        <DialogContent data-no-mascot className="border-radar-line bg-radar-surface text-radar-silver">
           {guide ? <GuideBody source={guide} /> : null}
         </DialogContent>
       </Dialog>
@@ -109,11 +111,12 @@ function SourceCard({ source: s, last, now, onGuide }: { source: RadarSource; la
   return (
     <article className="radar-cut border border-radar-line bg-radar-surface p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
+        <LogoMarca id={s.name} tamanho={36} />
         <div className="min-w-0">
           <h4 className="text-sm font-medium text-radar-silver-bright">{s.name}</h4>
           <p className="mt-0.5 text-[11px] text-radar-muted">{KIND_LABEL[s.kind]} · {s.coverage}</p>
         </div>
-        <span className={`border px-1.5 py-0.5 font-mono text-[9px] tracking-[.12em] ${TONE_CLASS[STATE_TONE[s.state]]}`}>{STATE_LABEL[s.state].toUpperCase()}</span>
+        <Led id={`d7-source-${s.id}`} estado={s.state === "conectada" && s.last_ok_at ? "ok" : s.state === "erro" || s.state === "expirada" ? "erro" : s.state === "cota_esgotada" ? "aviso" : s.state === "planejado" || s.state === "assistido" ? "desligado" : "espera"} rotulo={s.state === "conectada" && !s.last_ok_at ? "Coleta ainda não verificada" : STATE_LABEL[s.state]} codigo={s.state === "expirada" ? "token_expirado" : s.state === "cota_esgotada" ? "limite" : s.state === "erro" ? "rede" : "sem_conexao"} />
       </div>
       <p className="mt-2 text-xs text-radar-silver">{s.delivers}</p>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
@@ -124,15 +127,15 @@ function SourceCard({ source: s, last, now, onGuide }: { source: RadarSource; la
         <dt className="text-radar-muted">Coleta automática</dt><dd className="text-radar-silver">{s.collector_status === "pronto" ? "construída" : s.collector_status === "planejado" ? "planejada" : "não existe (sem API)"}</dd>
       </dl>
       {s.last_error ? <p className="mt-2 border-l-2 border-radar-attention/60 pl-2 text-[11px] text-radar-attention">{s.last_error}</p> : null}
-      {!s.doc_confirmed ? <p className="mt-2 text-[10px] text-radar-muted">[CONFIRMAR NA DOC OFICIAL] detalhes de acesso ainda não verificados por nós.</p> : null}
+      {!s.doc_confirmed ? <p className="mt-2 text-xs text-radar-muted"><Selo tipo="INDISPONÍVEL" /> Detalhes de acesso ainda não verificados na documentação oficial.</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={onGuide} className="radar-cut-sm inline-flex items-center gap-1.5 border border-radar-line px-2.5 py-1.5 text-[11px] text-radar-silver hover:border-radar-silver/40"><HelpCircle size={12} />Como conectar</button>
+        <Botao nivel="fantasma" onClick={onGuide}><HelpCircle size={14} />Como conectar</Botao>
         {s.kind === "assistido" && s.site_url ? <a href={s.site_url} target="_blank" rel="noreferrer" className="radar-cut-sm inline-flex items-center gap-1.5 border border-radar-line px-2.5 py-1.5 text-[11px] text-radar-silver hover:border-radar-silver/40"><ExternalLink size={12} />Abrir site</a> : null}
         {s.collector_status === "pronto" ? (
           <span className="inline-flex flex-col">
-            <button type="button" onClick={run} disabled={busy || Boolean(block)} className="radar-cut-sm inline-flex items-center gap-1.5 border border-radar-silver/40 px-2.5 py-1.5 text-[11px] text-radar-silver-bright hover:bg-radar-silver/10 disabled:cursor-not-allowed disabled:opacity-50">
+            <Botao nivel="prata" onClick={run} disabled={busy || Boolean(block)}>
               {busy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}{busy ? "Coletando…" : "Coletar agora"}
-            </button>
+            </Botao>
             {block && !busy ? <span className="mt-1 text-[10px] text-radar-muted">{block}</span> : null}
           </span>
         ) : null}
