@@ -1,6 +1,6 @@
 /** Browser-only, dynamically loaded by the existing ambient mount. */
 import * as THREE from 'three';
-import { coreMotion, coreScroll, type CoreActivity } from './shadow-core-motion';
+import { advanceCoreAngle, coreMotion, coreScroll, type CoreActivity } from './shadow-core-motion';
 
 export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: () => void, storyProgress?: () => number) {
   const token = (name: string) => {
@@ -61,7 +61,7 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
   const maskMaterial = new THREE.MeshStandardMaterial({ color: silver, metalness: 0.9, roughness: 0.3, transparent: true });
   phantom.add(new THREE.Mesh(new THREE.ExtrudeGeometry(maskShape, { depth: 0.16, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.06, bevelSegments: 2, steps: 1 }), maskMaterial));
   const visor = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.055, 0.05), energy); visor.position.set(0, 0.12, 0.27); phantom.add(visor); root.add(phantom);
-  let disposed = false, raf = 0, last = 0, time = 0, progress = 0, targetScroll = 0, px = 0, py = 0;
+  let disposed = false, raf = 0, last = 0, time = 0, ringAngle = 0, progress = 0, targetScroll = 0, px = 0, py = 0;
   let activity: CoreActivity = 'idle', competing = false, fps = compact ? 18 : 25, slow = 0;
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); };
   const ro = new ResizeObserver(resize); ro.observe(host); resize();
@@ -83,16 +83,19 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     raf = requestAnimationFrame(frame);
     if (now - last < 1000 / fps) return;
     const raw = last ? now - last : 40; last = now;
+    const bounds = host.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= innerHeight) { host.dataset.paused = 'true'; return; }
     if (competing) { host.dataset.paused = 'true'; return; }
     delete host.dataset.paused;
     if (raw > 110) slow++; else slow = Math.max(0, slow - 1);
     if (slow > 60) { fps = 12; renderer.setPixelRatio(0.8); host.dataset.budget = 'low'; }
     const dt = Math.min(raw / 1000, 0.08); time += dt;
+    ringAngle = advanceCoreAngle(ringAngle, dt, activity);
     progress += ((storyProgress?.() ?? targetScroll) - progress) * (1 - Math.exp(-3 * dt));
     const m = coreMotion(time, progress, activity);
     root.position.set(storyProgress ? 0 : compact ? 0.7 : 2.8, 0.7 + Math.sin(time * 0.45) * 0.16, 0);
     root.rotation.set(-0.12 + py * 0.3, time * 0.045 + px, 0.12);
-    rings.forEach((ring, i) => { ring.rotation.set(0.5 + i * 0.65 + progress * 0.6, i * 0.5, m.ringAngle * (i % 2 ? -1 : 1) * (i + 1)); ring.position.y = (i - 1) * m.separation; });
+    rings.forEach((ring, i) => { ring.rotation.set(0.5 + i * 0.65 + progress * 0.6, i * 0.5, ringAngle * (i % 2 ? -1 : 1) * (i + 1)); ring.position.y = (i - 1) * m.separation; });
     nucleus.rotation.y = -time * 0.2; heart.rotation.x = time * 0.2; energy.emissiveIntensity = m.energy * 1.6;
     for (let i = 0; i < fragments.count; i++) { const a = i * 2.39996 + time * 0.08; const r = 2.6 + m.separation + Math.sin(time * 0.6 + i) * 0.16; dummy.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.7, Math.sin(i * 4.8) * 1.4); dummy.rotation.set(time * 0.2 + i, i, a); dummy.updateMatrix(); fragments.setMatrixAt(i, dummy.matrix); } fragments.instanceMatrix.needsUpdate = true;
     dust.rotation.y = time * 0.012; dust.position.y = Math.sin(time * 0.2) * 0.3;
@@ -102,6 +105,7 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     camera.position.set(px * 0.3 + Math.sin(time * 0.12) * 0.18, 0.7 + py * 0.25, m.cameraZ + (compact ? 1.3 : 0)); camera.lookAt(compact ? 0 : 1.2, 0.2, 0);
     renderer.render(scene, camera);
     host.dataset.sceneReady = 'true'; host.dataset.time = time.toFixed(2); host.dataset.scroll = progress.toFixed(3); host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);
+    host.dataset.ringAngle = ringAngle.toFixed(4);
   };
   const visibility = () => { cancelAnimationFrame(raf); last = 0; if (!document.hidden && !disposed) raf = requestAnimationFrame(frame); };
   const loss = (e: Event) => { e.preventDefault(); onFail(); };
