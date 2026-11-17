@@ -187,7 +187,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="relative flex min-h-screen">
         <aside className="ninja-desktop-only sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-white/[.06] bg-[#0A0B0F]/95 p-3 lg:flex">
           <div className="flex items-center gap-3 border-b border-white/[.06] px-2 pb-4 pt-2">
-            <div className="relative grid h-10 w-10 place-items-center rounded-xl border border-red-400/45 bg-black font-black text-red-200">
+            <div className="ninja-brand-mark relative grid h-10 w-10 place-items-center rounded-lg font-black">
               <span className="text-lg">N</span>
               <span className="ninja-led absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#FF0033] shadow-[0_0_10px_#FF0033]" />
             </div>

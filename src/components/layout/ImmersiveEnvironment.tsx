@@ -1,13 +1,20 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useQualidade } from "@/lib/design/hooks";
 import { useShellPreferences } from "@/lib/shell-preferences";
+
+function subscribeDesktop(callback: () => void) {
+  const media = window.matchMedia("(min-width: 1024px)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
 
 /** One disposable, decorative scene. Operational globes and editors never share its GPU budget. */
 export function ImmersiveEnvironment({ moduleId, pathname }: { moduleId?: string | undefined; pathname: string }) {
   const host = useRef<HTMLDivElement>(null);
   const quality = useQualidade();
   const { effectIntensity } = useShellPreferences();
-  const enabled = quality === "alta" && !["overview", "radar", "creator"].includes(moduleId ?? "") && effectIntensity > 0;
+  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia("(min-width: 1024px)").matches, () => false);
+  const enabled = desktop && quality === "alta" && !["overview", "radar", "creator"].includes(moduleId ?? "") && effectIntensity > 0;
 
   useEffect(() => {
     const node = host.current;

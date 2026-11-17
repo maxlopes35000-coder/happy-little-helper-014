@@ -16,6 +16,12 @@
 .ninja-app-shell .ninja-desktop-only { background: var(--card); border-color: var(--immersive-edge); }
 .ninja-app-shell .ninja-topbar { background: color-mix(in oklab, var(--card) 96%, transparent); border-color: var(--immersive-edge); }
 .ninja-app-shell .ninja-topbar::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, var(--section-color), transparent 65%); }
+.ninja-app-shell .ninja-brand-mark { perspective: 140px; border: 1px solid var(--immersive-edge); background: var(--immersive-metal); color: var(--radar-silver-bright); box-shadow: var(--immersive-depth); }
+.ninja-brand-mark > span:first-child { text-shadow: 1px 1px var(--muted-foreground), 2px 2px var(--background); }
+html[data-ninja-effects="full"] .ninja-brand-mark > span:first-child { animation: immersive-brand-turn 12s ease-in-out infinite; }
+@keyframes immersive-brand-turn { 0%,100% { transform: rotateY(-16deg); } 50% { transform: rotateY(16deg); } }
+.ninja-app-shell nav[aria-label="Atalhos"] button { height: auto; overflow: visible; gap: 4px; padding-block: 6px; }
+.ninja-app-shell nav[aria-label="Atalhos"] button > span:last-child { line-height: 14px; color: var(--foreground); }
 .ninja-app-shell :is(h1,h2,h3,.cmd-titulo,.cmd-numero,.ninja-metric-value) { letter-spacing: 0; }
 .ninja-app-shell :is(.cmd-numero,.ninja-metric-value) { font-variant-numeric: tabular-nums; }
 .ninja-app-shell :is(.cmd-rotulo,.ninja-section-label) { color: var(--section-color); letter-spacing: 0; }
@@ -53,6 +59,7 @@ html[data-ninja-effects="full"] .ninja-app-shell .ninja-conteudo :is(article,.cm
 html[data-ninja-effects="full"] .ninja-route-view { animation: immersive-route-enter 220ms ease-out both; }
 @keyframes immersive-route-enter { from { opacity: .65; } to { opacity: 1; } }
 .ninja-editor-workspace, .ninja-editor-workspace * { animation: none !important; }
+.ninja-editor-workspace [aria-busy="true"] svg, .ninja-editor-workspace .animate-spin { animation: spin 1s linear infinite !important; }
 .ninja-editor-workspace :is(button,a):active { transform: none !important; }
 .ninja-editor-timeline { border-color: var(--immersive-edge); background: var(--card); border-radius: 8px; box-shadow: var(--immersive-depth); }
 .ninja-editor-timeline [data-trim-handle] { background: color-mix(in oklab, var(--foreground) 35%, transparent); border-inline: 1px solid var(--foreground); }
@@ -69,5 +76,7 @@ html[data-ninja-effects="full"] .ninja-route-view { animation: immersive-route-e
 @media (prefers-reduced-motion: reduce) {
   .ninja-app-shell .ninja-immersive-environment { display: none; }
   .ninja-route-view { animation: none !important; }
+  .ninja-brand-mark > span:first-child { animation: none !important; }
+  .ninja-editor-workspace .animate-spin { animation: none !important; }
 }
 html[data-ninja-effects="off"] .ninja-route-view, html[data-ninja-effects="reduced"] .ninja-route-view { animation: none; }
