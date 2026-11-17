@@ -1,5 +1,9 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 17/11/2026 — avançar (prompt-211)
+- [ ] D6: recuperação de leitura nos quatro resumos, origem/data visíveis e fontes parciais da atividade sem falso estado vazio; conferir testes e tela autenticada.
+- [ ] Demais pendências D6 e conexões externas seguem abaixo; não publicar nem declarar conclusão global nesta etapa.
+
 ## Pedido 17/11/2026 — concluir pendências (prompt-210)
 - [x] Varredura transversal TS2339: 993 arquivos executáveis/migrações lidos, cobertura em docs/TS2339_ATTACHED_SWEEP.md; seis testes preventivos passaram. Nenhum comando encontrado.
 - [x] D6 Lote A: cartões de oportunidades e biblioteca, plano diário legível, validação autenticada desktop/celular e contraste no tema aprovado (zero violações axe).
