@@ -1,5 +1,5 @@
 export type VoiceInfo = { name: string; lang: string; voiceURI: string; localService: boolean };
-const MALE = /\b(antonio|antônio|daniel|felipe|donato|fabio|fábio|humberto|julio|júlio|nicolau|valerio|valério|thiago|ricardo|duarte|cristiano|male|masculino|homem)\b/i;
+const MALE = /\b(antonio|antônio|daniel|felipe|donato|fabio|fábio|humberto|julio|júlio|nicolau|valerio|valério|thiago|ricardo|duarte|cristiano|ptd|male|masculino|homem)\b/i;
 const FEMALE = /\b(francisca|maria|luciana|joana|fernanda|helena|leila|let[ií]cia|manuela|yara|giovanna|brenda|elza|raquel|thalita|camila|vit[oó]ria|female|feminina|mulher)\b/i;
 export function voiceGender(v: VoiceInfo): 'masculina' | 'feminina' | 'não identificado' {
   if (FEMALE.test(v.name)) return 'feminina';
