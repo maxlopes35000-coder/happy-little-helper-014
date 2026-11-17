@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import React, { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useChat } from "@ai-sdk/react";
@@ -17,6 +17,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../components/ui/sheet";
 import { Botao, botaoVariantes, Detalhes, Led, LogoMarca, Selo } from "../components/ninja-ui";
 import { Emblema3D } from "../components/ninja-ui/Emblema3D";
+import { useQualidade } from "../lib/design/hooks";
 import { getFreshAccessToken } from "../lib/session-retry";
 import { setActiveProjectId, useCurrentProject, useProjects } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
@@ -286,6 +287,17 @@ function PainelContexto({ info }: { info: InfoConversa }) {
   </div>;
 }
 
+const PONTOS = Array.from({ length: 14 }, (_, i) => ({ x: `${(i * 37 + 7) % 100}%`, dur: `${14 + (i * 5) % 11}s`, atraso: `${-(i * 2.3).toFixed(1)}s`, dx: `${((i % 5) - 2) * 18}px` }));
+/** Fundo em movimento lento e calmo da conversa (decorativo; para com movimento reduzido ou efeitos desligados). */
+function AmbienteConversa() {
+  const q = useQualidade();
+  return <div aria-hidden data-qualidade={q} className="ninja-ambiente">
+    <span className="orbe o1" /><span className="orbe o2" /><span className="orbe o3" />
+    <span className="onda" /><span className="onda w2" /><span className="onda w3" />
+    {PONTOS.map((p, i) => <span key={i} className="ponto" style={{ "--x": p.x, "--dur": p.dur, "--atraso": p.atraso, "--dx": p.dx } as React.CSSProperties} />)}
+  </div>;
+}
+
 function ConversationPage() {
   const { data: project, isLoading: projectLoading } = useCurrentProject();
   const projectId = project?.projectId ?? null;
@@ -324,7 +336,8 @@ function ConversationPage() {
 
   return (
     <AppShell>
-      <main data-secao="ninja" className="px-3 pb-4 pt-4 sm:px-5 lg:px-7">
+      <main data-secao="ninja" className="relative px-3 pb-4 pt-4 sm:px-5 lg:px-7">
+        <AmbienteConversa />
         <PageHeader eyebrow="NINJA AI // CONVERSA" title="Conversa com o Ninja AI" description="Respostas com os números reais do projeto e a fonte de cada um." />
         <div className="-mt-4 mb-3 flex flex-wrap items-center justify-end gap-2">
           <Botao nivel="fantasma" tamanho="pequeno" className="lg:hidden" onClick={() => setGaveta("projetos")}><FolderKanban className="size-4" />Projetos</Botao>
