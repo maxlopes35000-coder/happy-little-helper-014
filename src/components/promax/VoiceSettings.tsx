@@ -15,7 +15,7 @@ export function VoiceSettings() {
   const selected = voices.find(v => v.voiceURI === prefs.voiceURI);
   const automatic = selectMaleVoice(voices, prefs.language);
   const sample = async () => { unlockSpeech(); setPlaying(true); setStatus(''); try { await speak('Olá. Vamos pensar com precisão, avaliar as opções e decidir com calma.'); setStatus('Reprodução terminou. A qualidade depende da voz deste aparelho.'); } catch (e) { setStatus(e instanceof Error ? e.message : 'Não foi possível reproduzir.'); } finally { setPlaying(false); } };
-  return <section className="space-y-4 border-t border-border py-5">
+  return <section data-no-mascot className="space-y-4 border-t border-border py-5">
     <h2 className="text-base font-semibold text-foreground">Identidade e voz do PROMAX</h2>
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="text-sm text-foreground">Voz padrão<select aria-label="Voz padrão do PROMAX" value={prefs.voiceURI} onChange={e => setVoicePreferences({ voiceURI: e.target.value })} className="mt-1 w-full rounded-md border border-border bg-background p-2"><option value="">Automática — masculina identificável</option>{voices.map(v => <option value={v.voiceURI} key={v.voiceURI}>{v.name} · {v.lang} · {voiceGender(v)}</option>)}</select></label>

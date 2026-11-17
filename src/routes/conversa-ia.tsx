@@ -167,8 +167,8 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
   const erroTexto = error ? errorText(error) : "";
 
   return (
-    <div className="flex min-h-[calc(100dvh-260px)] flex-col">
-      <Conversation className="flex-1">
+    <div className="flex h-[calc(100dvh-260px)] min-h-[480px] max-h-[1400px] flex-col">
+      <Conversation className="min-h-0 flex-1">
         <ConversationContent className="mx-auto w-full max-w-3xl">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center gap-3 px-2 py-10 text-center">
