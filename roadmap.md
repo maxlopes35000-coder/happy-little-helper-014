@@ -1,7 +1,8 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido 17/11/2026 — concluir pendências (prompt-210)
-- [ ] D6 Lote A: cartões de oportunidades e biblioteca, plano diário legível, validação autenticada desktop/celular e contraste.
+- [x] D6 Lote A: cartões de oportunidades e biblioteca, plano diário legível, validação autenticada desktop/celular e contraste no tema aprovado (zero violações axe).
+- [ ] D6 Lote A completo: seis estados de todos os painéis, indicadores por fonte e diagnóstico real; dados preenchidos aguardam registros do dono. Lotes B/C não iniciados nesta rodada.
 - [ ] Conclusão global: dependente dos itens abertos abaixo, autorizações externas e testes em aparelho físico; não declarar 100% sem evidência.
 
 ## Pedido 15/11/2026 — áudio Android/PWA (prompt-201)
