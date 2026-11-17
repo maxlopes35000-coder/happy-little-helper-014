@@ -2437,3 +2437,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Planejado: concorrência, mercados em queda, comparação com moeda.
 
 - 2026-11-17 A15 E4 (parcial): PDF da Fábrica com sumário clicável e marcadores de capítulo (pdf-lib, src/lib/product-pdf.ts). Teste product-doc 14/14; PDF de amostra conferido (5 marcadores levam às páginas certas). Fontes embutidas, cenários 3D por seção: planejado.
+
+- 2026-11-17 Cenários 3D por seção: verificado no navegador autenticado (1280px): Fábrica=forja, Ninja AI=túnel, Vendas/CRM=pilares, Atividade=órbita; WebGL pronto, 0 erros. Desempenho em aparelho físico: não verificado.
