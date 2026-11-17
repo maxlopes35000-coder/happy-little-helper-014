@@ -1,5 +1,6 @@
 /** Browser-only, dynamically loaded by the existing ambient mount. */
 import * as THREE from 'three';
+import { buildNinjaPhantom } from './ninja-phantom';
 import { advanceCoreAngle, coreMotion, coreScroll, type CoreActivity } from './shadow-core-motion';
 
 export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: () => void, storyProgress?: () => number) {
@@ -55,12 +56,9 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: silver, size: 0.024, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(dust);
   const waveMaterial = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.1, depthWrite: false });
   const wave = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.013, 6, 64), waveMaterial); root.add(wave);
-  // Original abstract Phantom visor: a generated metallic apparition, not a borrowed character/model.
-  const phantom = new THREE.Group();
-  const maskShape = new THREE.Shape(); maskShape.moveTo(-0.6, 0.3); maskShape.lineTo(-0.45, -0.35); maskShape.lineTo(0, -0.65); maskShape.lineTo(0.45, -0.35); maskShape.lineTo(0.6, 0.3); maskShape.lineTo(0, 0.7); maskShape.closePath();
-  const maskMaterial = new THREE.MeshStandardMaterial({ color: silver, metalness: 0.9, roughness: 0.3, transparent: true });
-  phantom.add(new THREE.Mesh(new THREE.ExtrudeGeometry(maskShape, { depth: 0.16, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.06, bevelSegments: 2, steps: 1 }), maskMaterial));
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.055, 0.05), energy); visor.position.set(0, 0.12, 0.27); phantom.add(visor); root.add(phantom);
+  // Original articulated Ninja Phantom (procedural, not a borrowed model).
+  const phantom = buildNinjaPhantom({ armor: metal, trim: dark, energy }, accent);
+  phantom.root.scale.setScalar(compact ? 1.1 : 1.5); scene.add(phantom.root);
   let disposed = false, raf = 0, last = 0, time = 0, ringAngle = 0, progress = 0, targetScroll = 0, px = 0, py = 0;
   let activity: CoreActivity = 'idle', competing = false, fps = compact ? 18 : 25, slow = 0;
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); };
@@ -100,7 +98,8 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     for (let i = 0; i < fragments.count; i++) { const a = i * 2.39996 + time * 0.08; const r = 2.6 + m.separation + Math.sin(time * 0.6 + i) * 0.16; dummy.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.7, Math.sin(i * 4.8) * 1.4); dummy.rotation.set(time * 0.2 + i, i, a); dummy.updateMatrix(); fragments.setMatrixAt(i, dummy.matrix); } fragments.instanceMatrix.needsUpdate = true;
     dust.rotation.y = time * 0.012; dust.position.y = Math.sin(time * 0.2) * 0.3;
     wave.scale.setScalar(1 + time % 6 / 6 * 0.5); waveMaterial.opacity = (1 - time % 6 / 6) * 0.12;
-    phantom.visible = m.phantom > 0; maskMaterial.opacity = m.phantom; phantom.position.set(-3.5 + m.phantom * 0.4, -1, 0.3); phantom.rotation.y = -0.3 + m.phantom * 0.6;
+    const pose = phantom.update(time); phantom.root.position.set((compact ? -0.6 : -0.4) + pose.x * 0.7, -1.9, 2.2); phantom.root.rotation.y = 0.5;
+    host.dataset.phantomMove = pose.move;
     fill.intensity = 25 + m.energy * 12;
     camera.position.set(px * 0.3 + Math.sin(time * 0.12) * 0.18, 0.7 + py * 0.25, m.cameraZ + (compact ? 1.3 : 0)); camera.lookAt(compact ? 0 : 1.2, 0.2, 0);
     renderer.render(scene, camera);
