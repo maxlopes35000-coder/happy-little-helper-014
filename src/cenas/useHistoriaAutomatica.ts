@@ -13,16 +13,18 @@ export function useHistoriaAutomatica(ref: RefObject<HTMLElement | null>, habili
     const quadro = (agora: number) => {
       if (encerrado) return;
       const rect = ref.current?.getBoundingClientRect();
-      if (!document.hidden && rect && rect.top < innerHeight && rect.bottom > 0) decorrido += Math.min(agora - anterior, 100);
+      if (!document.hidden && rect && rect.top < innerHeight && rect.bottom > 0) decorrido += agora - anterior;
       anterior = agora;
       setProgresso(progressoAutomatico(decorrido));
       if (decorrido < DURACAO_HISTORIA_MS) raf = requestAnimationFrame(quadro);
     };
     raf = requestAnimationFrame(quadro);
+    const visibilidade = () => { anterior = performance.now(); };
+    document.addEventListener("visibilitychange", visibilidade);
     addEventListener("wheel", parar, { passive: true });
     addEventListener("touchmove", parar, { passive: true });
     addEventListener("keydown", tecla);
-    return () => { encerrado = true; cancelAnimationFrame(raf); removeEventListener("wheel", parar); removeEventListener("touchmove", parar); removeEventListener("keydown", tecla); };
+    return () => { encerrado = true; cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", visibilidade); removeEventListener("wheel", parar); removeEventListener("touchmove", parar); removeEventListener("keydown", tecla); };
   }, [ref, habilitado]);
   return progresso;
 }

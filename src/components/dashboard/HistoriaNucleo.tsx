@@ -60,17 +60,17 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
     return () => { clearTimeout(t); removeEventListener("resize", medir); };
   }, [etapa, reduzido]);
   return <div ref={bloco} className="ninja-historia relative -mx-3 sm:-mx-5 lg:-mx-7" data-progresso={pVisual.toFixed(3)} data-reproducao={automatico === null ? "manual" : "automatica"} style={{ height: reduzido ? "auto" : "400vh" }}>
-    <div ref={palco} className={`${reduzido ? "relative" : "sticky top-0"} h-[100svh] overflow-hidden`}>
+    <div ref={palco} className={`ninja-historia-palco ${reduzido ? "relative" : "sticky top-0"} overflow-hidden`}>
       {linha && <svg aria-hidden className="pointer-events-none absolute inset-0 z-[5] h-full w-full"><line className="ninja-hud-linha" {...linha} /><circle cx={linha.x2} cy={linha.y2} r={3} fill="var(--acc)" /></svg>}
       <Palco3D progresso={pVisual} acento={acento} />
       <div className="ninja-historia-vinheta pointer-events-none absolute inset-0" />
-      <div className="absolute right-3 top-28 z-10 sm:right-6">
+      <div className="absolute right-3 top-4 z-10 sm:right-6">
         <Button type="button" variant="outline" onClick={aoPular} className="min-h-11 bg-background/90">Pular história</Button>
       </div>
       <ol aria-label="Etapas da história" className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
         {ETAPAS.map((e, i) => <li key={e} className={`h-1.5 w-6 rounded-full ${i <= etapa ? "bg-[var(--acc)]" : "bg-slate-600"}`}><span className="sr-only">{e}</span></li>)}
       </ol>
-      <div className={`absolute inset-x-3 top-44 z-10 grid gap-3 sm:inset-x-8 ${reduzido ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
+      <div className={`absolute inset-x-3 top-20 z-10 grid gap-3 sm:inset-x-8 ${reduzido ? "sm:grid-cols-2 lg:grid-cols-3" : ""}`}>
         <Painel ativo={atv(0)} icone={Activity} titulo="Hoje no comando" lado="e">
           <p>{tem ? "Dados reais chegando ao seu projeto." : "Nenhuma fonte enviou dados ainda."}</p>
           <p className="mt-1"><Selo tipo={tem ? "OBSERVADO" : "AGUARDANDO CONEXÃO"} /></p>
