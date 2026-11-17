@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, CreditCard, LockKeyhole, ShoppingBag } from "lucide-react";
@@ -10,7 +11,7 @@ import { captureTrackingEvent, getTrackingIdentifiers, getUtmContext } from "../
 import { resolveSalesCheckoutRoute, validateSalesCheckout, type BillingInterval, type SalesPaymentMethod } from "../../services/ninja-sales-payment-suite";
 import { supabase } from "../../integrations/supabase/client";
 
-export const Route = createFileRoute("/_authenticated/checkout")({ ssr: false, component: CheckoutPage });
+export const Route = createFileRoute("/_authenticated/checkout")({ head: () => contentHead("Checkout operacional", "Selecione uma oferta e consulte as opções de pagamento disponíveis."), ssr: false, component: CheckoutPage });
 
 function CheckoutPage() {
   const project = useCurrentProject();

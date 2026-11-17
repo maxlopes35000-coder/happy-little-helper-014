@@ -1,9 +1,10 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 
-export const Route = createFileRoute("/analytics")({ component: AnalyticsPage });
+export const Route = createFileRoute("/analytics")({ head: () => contentHead("Métricas do negócio", "Receita, investimento e conversões das fontes disponíveis no projeto."), component: AnalyticsPage });
 
 function AnalyticsPage() {
   const project = useCurrentProject();

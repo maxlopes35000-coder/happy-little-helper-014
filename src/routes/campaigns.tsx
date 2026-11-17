@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { formatMoneyLocalized } from "@/i18n/runtime";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
@@ -14,7 +15,7 @@ import type { PrequalResult } from "../services/campaign-prequalification";
 import { Plus, Trash2 } from "lucide-react";
 import { OrganicPublicationPanel } from "../components/modules/OrganicPublicationPanel";
 
-export const Route = createFileRoute("/campaigns")({ component: CampaignsPage });
+export const Route = createFileRoute("/campaigns")({ head: () => contentHead("Campanhas e operação", "Acompanhe campanhas, orçamento e dados observados por período."), component: CampaignsPage });
 
 function CampaignsPage() {
   const [period, setPeriod] = useState("Hoje");

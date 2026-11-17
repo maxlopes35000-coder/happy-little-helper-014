@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { isSeverity, SEVERITY_LABEL } from "../services/notifications";
 import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
@@ -8,7 +9,7 @@ import { useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 import { useAlerts, useCreateAlert, useResolveAlert } from "../lib/ninja-crud";
 import { buildNinjaAlertFingerprint, evaluateNinjaAlertRules } from "../services/ninja-alert-engine";
 
-export const Route = createFileRoute("/alerts")({ component: AlertsPage });
+export const Route = createFileRoute("/alerts")({ head: () => contentHead("Alertas operacionais", "Alertas, fontes e acompanhamento dos problemas do projeto."), component: AlertsPage });
 
 function AlertsPage() {
   const { data: project } = useCurrentProject();

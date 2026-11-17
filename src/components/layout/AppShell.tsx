@@ -23,6 +23,7 @@ import { useSecao } from "@/lib/design/hooks";
 import { FundoVivo } from "@/components/ninja-ui/FundoVivo";
 import { Emblema3D } from "@/components/ninja-ui/Emblema3D";
 import { ImmersiveEnvironment } from "./ImmersiveEnvironment";
+import { Button } from "@/components/ui/button";
 
 type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
 
@@ -162,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const favoriteModules = favorites.map((id) => navigationRegistry.find((item) => item.id === id)).filter((item): item is ModuleItem => Boolean(item));
-  const recentModules = recents.map((id) => navigationRegistry.find((item) => item.id === id)).filter((item): item is ModuleItem => Boolean(item) && !favorites.includes(item!.id));
+  const recentModules = recents.map((id) => navigationRegistry.find((item) => item.id === id)).filter((item): item is ModuleItem => Boolean(item) && !favorites.includes(item?.id ?? ""));
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -222,30 +223,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   return (
                     <div key={m.id}>
                       <div className={`group flex items-center rounded-lg border transition ${active ? "border-white/10 bg-white/[.03] text-white shadow-[inset_2px_0_0_var(--section-color)]" : "border-transparent text-slate-400 hover:bg-white/[.025] hover:text-white"}`}>
-                        <button type="button" onClick={() => go(moduleHref(m))} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm">
+                        <Button variant="ghost" type="button" onClick={() => go(moduleHref(m))} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm">
                           <Icon size={16} className={`shrink-0 transition-opacity ${active ? "opacity-100 drop-shadow-[0_0_6px_currentColor]" : "opacity-70 group-hover:opacity-100"}`} style={{ color: sectionColorVar(m.id) }} />
                           <span className="min-w-0 flex-1 truncate">{navLabel(m)}</span>
                           <StatusBadge status={m.status} />
-                        </button>
-                        <button type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className={`rounded-md p-1.5 transition hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--acc)] ${favorites.includes(m.id) ? "text-[var(--section-color)]" : "text-slate-400"}`}>
+                        </Button>
+                        <Button variant="ghost" type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className={`rounded-md p-1.5 transition hover:text-white focus-visible:ring-2 focus-visible:ring-[var(--acc)] ${favorites.includes(m.id) ? "text-[var(--section-color)]" : "text-slate-400"}`}>
                           <Star size={12} fill={favorites.includes(m.id) ? "currentColor" : "none"} />
-                        </button>
+                        </Button>
                         {(m.tabs?.length ?? 0) > 0 && (
-                          <button type="button" aria-label={open ? `Recolher ${navLabel(m)}` : `Expandir ${navLabel(m)}`} aria-expanded={open} onClick={() => setExpanded(open ? null : m.id)} className="mr-1 rounded-md p-1.5 text-slate-600 hover:text-slate-200">
+                          <Button variant="ghost" type="button" aria-label={open ? `Recolher ${navLabel(m)}` : `Expandir ${navLabel(m)}`} aria-expanded={open} onClick={() => setExpanded(open ? null : m.id)} className="mr-1 rounded-md p-1.5 text-slate-600 hover:text-slate-200">
                             <ChevronRight size={13} className={`transition-transform ${open ? "rotate-90" : ""}`} />
-                          </button>
+                          </Button>
                         )}
                       </div>
                       {open && (
                         <div className="mb-1 ml-5 mt-0.5 space-y-0.5 border-l border-white/[.06] pl-3">
-                          {m.tabs!.map((t) => {
+                          {m.tabs?.map((t) => {
                             const status = tabStatus(m, t);
                             const tabActive = active && activeTabId === t.id;
                             return (
-                              <button key={t.id} type="button" onClick={() => go(tabHref(m, t))} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${tabActive ? "bg-white/[.04] text-white" : status === "soon" ? "text-slate-600 hover:text-slate-400" : "text-slate-400 hover:text-white"}`}>
+                              <Button variant="ghost" key={t.id} type="button" onClick={() => go(tabHref(m, t))} className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition ${tabActive ? "bg-white/[.04] text-white" : status === "soon" ? "text-slate-600 hover:text-slate-400" : "text-slate-400 hover:text-white"}`}>
                                 <span className="min-w-0 flex-1 truncate">{tabLabel(m, t.id, t.label)}</span>
                                 <StatusBadge status={status} />
-                              </button>
+                              </Button>
                             );
                           })}
                         </div>
@@ -257,9 +258,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </nav>
 
-          <button onClick={signOut} className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-2.5 text-sm text-slate-400 transition hover:border-red-400/40 hover:text-white">
+          <Button variant="ghost" onClick={signOut} className="mt-3 flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-2.5 text-sm text-slate-400 transition hover:border-red-400/40 hover:text-white">
             <LogOut size={16} />{messages.app.sair}
-          </button>
+          </Button>
         </aside>
 
         <section className="ninja-conteudo min-w-0 flex-1">
@@ -293,7 +294,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   const active = t.id === activeTabId;
                   const status = tabStatus(tabModule, t);
                   return (
-                    <button
+                    <Button variant="ghost"
                       key={t.id}
                       type="button"
                       role="tab"
@@ -303,7 +304,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     >
                       {tabLabel(tabModule, t.id, t.label)}
                       {status === "soon" && <LockKeyhole size={10} />}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -322,7 +323,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="font-mono text-[9px] tracking-[.2em] text-red-300">NINJA PROMAX</p>
                 <h2 className="mt-1 font-semibold text-white">{messages.app.menuCompleto}</h2>
               </div>
-              <button type="button" aria-label={messages.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-11 w-11 place-items-center rounded-lg border border-white/10 text-slate-200"><X size={20} /></button>
+              <Button variant="ghost" type="button" aria-label={messages.app.fecharMenu} onClick={() => setMobileMenuOpen(false)} className="grid h-11 w-11 place-items-center rounded-lg border border-white/10 text-slate-200"><X size={20} /></Button>
             </div>
             <div className="mb-3"><ProjectSwitcher compact /></div>
             <div className="mb-4 flex flex-wrap gap-2"><PeriodPicker /><SyncButton /><EffectsMenu /></div>
@@ -334,25 +335,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 return (
                   <div key={m.id} className={`rounded-xl border bg-[#0D0E12] ${activeModuleId === m.id ? "border-red-400/25" : "border-white/[.06]"}`}>
                     <div className="flex items-center">
-                      <button type="button" onClick={() => (hasTabs ? setExpanded(open ? null : m.id) : go(moduleHref(m)))} aria-expanded={hasTabs ? open : undefined} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 text-left">
+                      <Button variant="ghost" type="button" onClick={() => (hasTabs ? setExpanded(open ? null : m.id) : go(moduleHref(m)))} aria-expanded={hasTabs ? open : undefined} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-3 text-left">
                         <Icon size={17} className={`shrink-0 ${activeModuleId === m.id ? "opacity-100" : "opacity-75"}`} style={{ color: sectionColorVar(m.id) }} />
                         <span className="min-w-0 flex-1 truncate text-sm text-slate-100">{navLabel(m)}</span>
                         <StatusBadge status={m.status} />
                         {hasTabs && <ChevronRight size={15} className={`shrink-0 text-slate-500 transition-transform ${open ? "rotate-90" : ""}`} />}
-                      </button>
-                      <button type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className="grid h-12 w-11 place-items-center text-slate-500 hover:text-red-200">
+                      </Button>
+                      <Button variant="ghost" type="button" aria-label={favorites.includes(m.id) ? `Remover ${navLabel(m)} dos fixados` : `Fixar ${navLabel(m)}`} onClick={() => toggleFavorite(m.id)} className="grid h-12 w-11 place-items-center text-slate-500 hover:text-red-200">
                         <Star size={15} fill={favorites.includes(m.id) ? "currentColor" : "none"} />
-                      </button>
+                      </Button>
                     </div>
                     {open && hasTabs && (
                       <div className="grid gap-1 border-t border-white/[.05] p-2">
-                        {m.tabs!.map((t) => {
+                        {m.tabs?.map((t) => {
                           const status = tabStatus(m, t);
                           return (
-                            <button key={t.id} type="button" onClick={() => go(tabHref(m, t))} className={`flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-sm ${status === "soon" ? "text-slate-500" : "text-slate-200 hover:bg-white/[.04]"}`}>
+                            <Button variant="ghost" key={t.id} type="button" onClick={() => go(tabHref(m, t))} className={`flex min-h-10 items-center gap-2 rounded-lg px-3 text-left text-sm ${status === "soon" ? "text-slate-500" : "text-slate-200 hover:bg-white/[.04]"}`}>
                               <span className="min-w-0 flex-1 truncate">{tabLabel(m, t.id, t.label)}</span>
                               <StatusBadge status={status} />
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
@@ -361,9 +362,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </div>
-            <button onClick={signOut} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-400 hover:text-white">
+            <Button variant="ghost" onClick={signOut} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-400 hover:text-white">
               <LogOut size={16} />{messages.app.sair}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -374,15 +375,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const m = navigationRegistry.find((item) => item.id === id);
             const active = activeModuleId === id;
             return (
-              <button key={id} type="button" aria-current={active ? "page" : undefined} onClick={() => m && go(moduleHref(m))} className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] transition ${active ? "text-white" : "text-slate-500 hover:text-slate-200"}`}>
+              <Button variant="ghost" key={id} type="button" aria-current={active ? "page" : undefined} onClick={() => m && go(moduleHref(m))} className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] transition ${active ? "text-white" : "text-slate-500 hover:text-slate-200"}`}>
                 {active && <span className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-[var(--section-color)] shadow-[0_0_8px_var(--section-color)]" />}
                 <Icon size={19} style={active ? { color: sectionColorVar(id) } : undefined} /><span className="w-full truncate text-center">{label}</span>
-              </button>
+              </Button>
             );
           })}
-          <button type="button" aria-label={messages.app.menuCompleto} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] text-slate-500 hover:text-slate-200">
+          <Button variant="ghost" type="button" aria-label={messages.app.menuCompleto} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)} className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] text-slate-500 hover:text-slate-200">
             <Menu size={19} /><span>Menu</span>
-          </button>
+          </Button>
         </div>
       </nav>
 
@@ -403,8 +404,8 @@ function ShortcutGroup({ title, icon: Icon, children }: { title: string; icon: I
 
 function ShortcutLink({ label, icon: Icon, active, onOpen }: { label: string; icon: IconType; active: boolean; onOpen: () => void }) {
   return (
-    <button type="button" onClick={onOpen} className={`flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-xs transition ${active ? "text-white" : "text-slate-500 hover:text-white"}`}>
+    <Button variant="ghost" type="button" onClick={onOpen} className={`flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left text-xs transition ${active ? "text-white" : "text-slate-500 hover:text-white"}`}>
       <Icon size={14} className="shrink-0" /><span className="truncate">{label}</span>
-    </button>
+    </Button>
   );
 }
