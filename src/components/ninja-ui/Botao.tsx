@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** D3 · Botão sempre visível. Níveis: primario (1 por cartão), prata, fantasma (com borda), perigo. */
 const botaoVariantes = cva(
-  "relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold transition-[transform,box-shadow,background-color] duration-[var(--t-rapido)] ease-[var(--ease-saida)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--acc)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050508] enabled:hover:-translate-y-0.5 enabled:active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-60",
+  "ninja-botao-vivo relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-lg px-4 text-sm font-semibold transition-[transform,box-shadow,background-color] duration-[var(--t-rapido)] ease-[var(--ease-saida)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--acc)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050508] enabled:hover:-translate-y-0.5 enabled:active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-60",
   {
     variants: {
       nivel: {
