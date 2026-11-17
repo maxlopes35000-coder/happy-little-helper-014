@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Cog, Globe2, Lock, Plug, ShieldCheck, Volume2, VolumeX } from "lucide-react";
+import { Bot, Cog, Globe2, Lock, Plug, ShieldCheck, Volume2, VolumeX, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EffectsControls } from "@/components/ninja-ui/EffectsControls";
+import { useShellPreferences } from "@/lib/shell-preferences";
+import { useMovimentoReduzido } from "@/lib/design/hooks";
 import { LoginPanel } from "./LoginPanel";
 import { setSound, soundOn, tick, whoosh } from "./entry-sound";
 import type { SceneMode, SceneState } from "./command-scene";
@@ -10,6 +15,8 @@ type Gsap = typeof import("gsap").gsap;
 
 /** Cinematic entry: real loading → quantum jump → glass login, then a scroll-driven presentation. */
 export function CommandEntry({ checkSession = false }: { checkSession?: boolean }) {
+  const prefs = useShellPreferences();
+  const systemReduced = useMovimentoReduzido();
   const [status, setStatus] = useState("Iniciando…");
   const [progress, setProgress] = useState(0.05);
   const [phase, setPhase] = useState<"intro" | "on">("intro");
@@ -55,11 +62,12 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
 
   // Real loading: session + fonts + scene. Time cap 3.5 s first time, 0.9 s after.
   useEffect(() => {
-    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reduced.current = systemReduced || prefs.effects !== "full";
     try { setSom(sessionStorage.getItem("cmd-som") === "1"); if (sessionStorage.getItem("cmd-som") === "1") setSound(true); } catch { /* ignore */ }
     const seen = (() => { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch { return false; } })();
     const cap = seen ? 900 : 3500;
     let alive = true, done = 0;
+    let context: ReturnType<Gsap["context"]> | undefined;
     const total = 3;
     const step = (label: string) => { if (!alive) return; done++; setProgress(0.05 + (done / total) * 0.95); if (done < total) setStatus(label); else { setStatus("Pronto."); window.setTimeout(() => finishIntro(true), 120); } };
     const timer = window.setTimeout(() => finishIntro(true), cap);
@@ -83,8 +91,8 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
       if (!alive) return;
       gsap.registerPlugin(ScrollTrigger);
       gsapRef.current = gsap;
-      animateCircuits(gsap, rootRef.current);
-      const m = sceneMod.escolherModo();
+      context = gsap.context(() => { if (!reduced.current) animateCircuits(gsap, rootRef.current); }, rootRef.current ?? undefined);
+      const m = reduced.current ? "css" : sceneMod.escolherModo();
       const canvas = canvasRef.current;
       const fallback = () => { sceneRef.current?.dispose(); sceneRef.current = null; setMode("css"); };
       if (m === "css" || !canvas) { setMode("css"); step("Pronto."); }
@@ -94,13 +102,13 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
           sceneRef.current = sceneMod.createCommandScene(canvas, m, state.current, { onFallback: fallback, onFirstFrame: () => step("Pronto.") });
         } catch { fallback(); step("Pronto."); }
       }
-      setupScroll(gsap, ScrollTrigger, rootRef.current, state.current, reduced.current);
+      context.add(() => setupScroll(gsap, ScrollTrigger, rootRef.current, state.current, reduced.current));
     })();
 
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") finishIntro(false); };
     window.addEventListener("keydown", onKey);
-    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("keydown", onKey); sceneRef.current?.dispose(); };
-  }, [checkSession, finishIntro]);
+    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("keydown", onKey); context?.revert(); sceneRef.current?.dispose(); sceneRef.current = null; };
+  }, [checkSession, finishIntro, prefs.effects, systemReduced]);
 
   // Pause when the tab is hidden or the entry leaves the screen.
   useEffect(() => {
@@ -113,6 +121,11 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
 
   // Pointer parallax (mouse or finger), cursor glow and magnetic buttons.
   useEffect(() => {
+    if (prefs.effects !== "full" || systemReduced) {
+      state.current.px = 0; state.current.py = 0;
+      rootRef.current?.style.setProperty("--px", "0"); rootRef.current?.style.setProperty("--py", "0");
+      return;
+    }
     const desktop = window.matchMedia("(pointer: fine)").matches && !reduced.current;
     const glow = rootRef.current?.querySelector<HTMLElement>(".cmd-cursor");
     const move = (e: PointerEvent) => {
@@ -124,7 +137,7 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
     };
     window.addEventListener("pointermove", move, { passive: true });
     return () => window.removeEventListener("pointermove", move);
-  }, []);
+  }, [prefs.effects, systemReduced]);
 
   const toggleSom = () => { const n = !som; setSom(n); setSound(n); if (n) tick(); };
   const focusLogin = () => { window.scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" }); window.setTimeout(() => loginRef.current?.querySelector<HTMLInputElement>("input")?.focus(), 350); };
@@ -151,6 +164,12 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
       <button type="button" onClick={toggleSom} className="cmd-sound" aria-pressed={som} aria-label={som ? "Desligar sons" : "Ligar sons"} title={som ? "Desligar sons" : "Ligar sons"}>
         {som ? <Volume2 size={15} /> : <VolumeX size={15} />}
       </button>
+      <div className="cmd-effects">
+        <Popover>
+          <PopoverTrigger render={<Button variant="outline" size="sm" />} aria-label="Efeitos visuais"><Sparkles size={16} />{prefs.effects === "reduced" ? "Otimizada" : "Efeitos"}</PopoverTrigger>
+          <PopoverContent align="start" className="w-72 border-border bg-popover p-4"><EffectsControls /></PopoverContent>
+        </Popover>
+      </div>
 
       <main className="cmd-main">
         <section className="cmd-hero">

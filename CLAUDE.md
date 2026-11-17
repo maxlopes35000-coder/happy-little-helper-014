@@ -28,6 +28,7 @@ Stack real (auditado em 09/11/2026): TanStack Start v1 (React 19, Vite 7, Tailwi
 Atualize `PROGRESS.md` e `docs/cerebro/DECISOES.md`; liste o que testou e o que ficou planejado.
 
 ## Regras técnicas (uma por linha, com o porquê)
+- Visual effect controls share shell-preferences across entry, header and Appearance; optimized entry disposes WebGL and uses static CSS — reduces graphics work without changing login or business data.
 - MCP server lives in src/lib/mcp (OAuth via backend auth, tools query as the signed-in user so RLS applies) — keeps assistant access scoped per user.
 - Radar data/tab rules: see src/services/radar/AGENTS.md — every Radar number must trace to a real row.
 - Market Radar scoring lives in src/services/global-intelligence (pure pipeline + engine.server.ts run by the hourly /api/public/cron/global-intelligence job); UI only reads precomputed opportunity_scores/geo_demand_index — keeps the globe cheap and scores auditable.

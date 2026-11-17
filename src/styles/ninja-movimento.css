@@ -149,3 +149,9 @@ html[data-ninja-effects="full"] .promax-avatar { animation: promax-aura 3.2s eas
 html[data-ninja-effects="full"] .pm-svg { animation: pm-aura 3.2s ease-in-out infinite; }
 @keyframes pm-aura { 0%,100% { filter: drop-shadow(0 4px 10px color-mix(in oklab, var(--acc, #FF4D4D) 25%, transparent)); } 50% { filter: drop-shadow(0 0 22px color-mix(in oklab, var(--acc, #FF4D4D) 65%, transparent)) drop-shadow(0 0 6px #ffffff40); } }
 @media (prefers-reduced-motion: reduce) { .pm-svg { animation: none !important; } }
+
+/* Shared intensity affects decoration only; controls and business content stay legible. */
+.ninja-galaxia-global, .ninja-fundo-vivo { opacity: var(--ninja-effect-opacity, 1); }
+html[data-ninja-effects="reduced"] .ninja-ambiente :is(.e1,.e3,.e4,.galaxia,.cadente,.aurora,.nebulosa) { display: none; }
+html[data-ninja-effects="reduced"] :is(.ninja-ambiente *, .ninja-led, .ninja-led-anel, .ninja-emblema .f, .ninja-logo-gira, .pm-svg, .promax-avatar) { animation: none !important; }
+html[data-ninja-effects="off"] :is(.ninja-emblema .f, .ninja-led, .ninja-led-anel, .pm-svg, .promax-avatar) { animation: none !important; }
