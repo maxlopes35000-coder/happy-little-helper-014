@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { audioEnvironment, permissionState, requestMicrophone, retainMicrophone, recordingMime, newAudioContext, microphoneError, type AccessState, type AudioEnvironment } from "@/lib/audio-permissions";
 import { transcribeAudio } from "@/lib/audio-transcription";
 import { speak, stopSpeaking, unlockSpeech, pickMaleVoice, useHandsFree, HandsFreeButton } from "@/components/promax/ChatTools";
+import { VoiceSettings } from "@/components/promax/VoiceSettings";
 import { firstFailure, micSteps, type MicFacts } from "../services/mic-test";
 
 const TITLE = "Central de áudio e permissões — NINJA PROMAX";
@@ -124,5 +125,6 @@ function MicTestPage() {
         {playback === "finished" && <div className="flex flex-wrap items-center gap-2 text-sm"><span>Você ouviu?</span><Button variant="outline" onClick={() => setHeardVoice(true)}>Sim</Button><Button variant="outline" onClick={() => setHeardVoice(false)}>Não</Button></div>}
       </section>
       <section className="space-y-3 border-t border-border pt-5"><h2 className="font-semibold">Conversa contínua</h2><HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} muted={hands.muted} onMute={hands.toggleMute} /><p role="status" className="text-sm text-muted-foreground">{continuous || "Aguardando uma fala. Este teste devolve o texto por voz; a inteligência e o histórico são testados na conversa completa."}</p><Link to="/conversa-ia" className="inline-block text-sm underline">Abrir conversa completa com PROMAX</Link></section>
+      <VoiceSettings />
     </main></AppShell>;
 }

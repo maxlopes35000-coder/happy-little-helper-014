@@ -25,10 +25,11 @@ import { emitPromax } from "../services/promax-mascot";
 import { eAnalise, nomeProvedor, semIaLivre, textoDaBolha, type ChipAnexo } from "../services/chat-display";
 import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
 import avatar from "../assets/ninja-ai-avatar.png";
+import { MODEL_HISTORY } from "@/services/ninja-ai-chat";
 import { SalesPageChatResult } from "@/components/sales/SalesPageChatResult";
 
 const TITLE = "Conversa com o Ninja AI — NINJA PROMAX";
-const DESCRIPTION = "Pergunte sobre o seu negócio. O Ninja AI responde com os números reais do seu projeto e mostra de onde vem cada um.";
+const DESCRIPTION = "Converse com o PROMAX sobre ideias, estudos, negócios e assuntos gerais, com contexto real do projeto quando relevante.";
 
 export const Route = createFileRoute("/conversa-ia")({
   head: () => ({
@@ -54,7 +55,7 @@ const SUGGESTIONS = [
   "Qual deve ser meu próximo passo esta semana?",
 ];
 /** Quantas mensagens recentes a IA lê a cada resposta (mesmo número do servidor). */
-const MENSAGENS_LIDAS = 16;
+const MENSAGENS_LIDAS = MODEL_HISTORY;
 
 function errorText(error: Error): string {
   try {
@@ -78,7 +79,7 @@ function ChipsAnexo({ anexos }: { anexos: ChipAnexo[] }) {
 function Pensando() {
   return <span className="inline-flex items-center gap-1.5 text-sm text-slate-200" role="status" aria-label="Pensando">
     {[0, 1, 2].map((i) => <span key={i} className="size-2 animate-bounce rounded-full bg-[var(--acc)]" style={{ animationDelay: `${i * 140}ms` }} />)}
-    <span className="ml-1">Lendo seus números…</span>
+    <span className="ml-1">Pensando na sua mensagem…</span>
   </span>;
 }
 
@@ -103,13 +104,22 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
     },
   }), [projectId]);
 
-  const { messages, sendMessage, status, stop, error, regenerate } = useChat({
+  const { messages, setMessages, sendMessage, status, stop, error, regenerate } = useChat({
     id: `ninja-ai-${projectId}`,
     messages: initialMessages,
     transport,
+    onFinish: () => { window.dispatchEvent(new Event('ninja:chat-updated')); },
     onError: (e) => { if (!semIaLivre(errorText(e))) toast.error(errorText(e)); },
   });
   const busy = status === "submitted" || status === "streaming";
+  const loadShared = useServerFn(loadNinjaChat);
+  const busyRef = useRef(busy); busyRef.current = busy;
+  useEffect(() => {
+    let active = true;
+    const refresh = () => { if (busyRef.current) return; void loadShared({ data: { projectId } }).then(result => { if (active && !busyRef.current) setMessages(JSON.parse(result.messagesJson) as UIMessage[]); }).catch(() => toast.error('Não foi possível atualizar o histórico compartilhado.')); };
+    window.addEventListener('ninja:chat-updated', refresh);
+    return () => { active = false; window.removeEventListener('ninja:chat-updated', refresh); };
+  }, [projectId, loadShared, setMessages]);
 
   useEffect(() => {
     if (status === "ready" || status === "error") textareaRef.current?.focus();
@@ -125,8 +135,8 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
   const last = messages[messages.length - 1];
   const provedor = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
-      const m = messages[i]!;
-      if (m.role !== "assistant") continue;
+      const m = messages[i];
+      if (!m || m.role !== "assistant") continue;
       return nomeProvedor((m.metadata as { provider?: unknown } | undefined)?.provider);
     }
     return null;
@@ -164,7 +174,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
             <div className="flex flex-col items-center gap-3 px-2 py-10 text-center">
               <Emblema3D secao="ninja" />
               <h2 className="text-base font-semibold text-slate-100">Fale com o Ninja AI</h2>
-              <p className="max-w-md text-sm text-slate-300">Ele lê os números reais do projeto e cita a fonte de cada um, como [F2].</p>
+              <p className="max-w-md text-sm text-slate-300">Ideias, dúvidas, estudos e negócios. Vamos conversar.</p>
               <div className="mt-2 grid w-full max-w-xl gap-2 sm:grid-cols-2">
                 <Botao nivel="fantasma" onClick={() => { preencher("Analise este anúncio: gancho, dor, prova, oferta e chamada para ação."); abrirAnexo(); }}>Analisar um anúncio</Botao>
                 <Link to="/sazonalidade" className={botaoVariantes({ nivel: "fantasma" })}>Ideias para a data</Link>
@@ -225,7 +235,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
         <AudioSettingsLink />
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { att.add(e.currentTarget.files); e.currentTarget.value = ""; }} />
         <PromptInput onSubmit={onSubmit}>
-          <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Pergunte sobre suas vendas, anúncios, produtos…" maxLength={4000} className="min-h-20" />
+          <PromptInputTextarea onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }} ref={textareaRef} autoFocus value={input} onChange={(e) => { const v = e.currentTarget.value; if (v && !input && !busy) emitPromax({ type: "chat", phase: "typing" }); setInput(v); }} placeholder="Converse, compartilhe uma ideia ou envie um arquivo…" maxLength={4000} className="min-h-20" />
           <PromptInputFooter className="flex-wrap justify-between gap-2">
             <span className="ml-1 flex flex-wrap items-center gap-1.5">
               <Ferramenta rotulo="Anexar"><span ref={attachRef}><AttachButton onFiles={att.add} className="h-10 w-10" /></span></Ferramenta>
@@ -281,7 +291,7 @@ function PainelContexto({ info }: { info: InfoConversa }) {
       <p className="text-xs text-slate-400">Últimos 30 dias, sem dados de demonstração.</p>
     </section>
     <Detalhes titulo="Base de conhecimento">
-      <p className="text-xs text-slate-300">O Cérebro do Projeto (GitHub) responde pelo mascote; esta conversa usa só os fatos do projeto.</p>
+      <p className="text-xs text-slate-300">O Cérebro do Projeto (GitHub) responde pelo mascote; esta conversa combina conhecimento geral, histórico e fatos do projeto quando relevantes.</p>
       <Link to="/cerebro-projeto" className="inline-flex min-h-9 items-center text-xs text-[var(--acc)] underline">Abrir Cérebro do Projeto</Link>
     </Detalhes>
   </div>;
@@ -312,7 +322,7 @@ function ConversationPage() {
   const history = useQuery({
     queryKey: ["ninja-ai-chat", projectId, version],
     enabled: !!projectId,
-    staleTime: Infinity,
+    staleTime: 0,
     refetchOnWindowFocus: false,
     queryFn: () => load({ data: { projectId: projectId ?? "" } }),
   });
@@ -338,7 +348,7 @@ function ConversationPage() {
     <AppShell>
       <main data-secao="ninja" className="relative px-3 pb-4 pt-4 sm:px-5 lg:px-7">
         <AmbienteConversa />
-        <PageHeader eyebrow="NINJA AI // CONVERSA" title="Conversa com o Ninja AI" description="Respostas com os números reais do projeto e a fonte de cada um." />
+        <PageHeader eyebrow="NINJA AI // CONVERSA" title="Conversa com o Ninja AI" description="Ideias, dúvidas e negócios — com o PROMAX." />
         <div className="-mt-4 mb-3 flex flex-wrap items-center justify-end gap-2">
           <Botao nivel="fantasma" tamanho="pequeno" className="lg:hidden" onClick={() => setGaveta("projetos")}><FolderKanban className="size-4" />Projetos</Botao>
           <Botao nivel="fantasma" tamanho="pequeno" className="2xl:hidden" onClick={() => setGaveta("contexto")}><PanelRight className="size-4" />Contexto</Botao>
