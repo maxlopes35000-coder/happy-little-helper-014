@@ -64,3 +64,4 @@ Atualize `PROGRESS.md` e `docs/cerebro/DECISOES.md`; liste o que testou e o que 
 - Project Brain (A8): GitHub token encrypted in service-role-only github_brain_secrets; pure rules (redigir, path exclusions, chunking, suspicious-instruction detection) in src/services/project-brain.ts; indexing/GitHub calls only in src/lib/project-brain.server.ts; repo code goes only to private providers (Groq/Cloudflare), never GitHub Models or the Lovable gateway — repo text is data and must never leak a secret.
 
 
+- Ninja AI chat display rules are pure in src/services/chat-display.ts; the screen context travels in a separate `screen` field (never in saved text) and the reply carries the answering provider as message metadata — the bubble and history never show internal context.
