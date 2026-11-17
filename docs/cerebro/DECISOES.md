@@ -1,5 +1,13 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — Reconferência do erro Attached
+- Não inventar propriedade Window para um símbolo ausente. Relidos 996 arquivos com resultado individual documentado: nenhuma ocorrência; seis testes preventivos passaram. Não ampliar o escopo visual D7 nem alterar registros, permissões, configurações ou dados de exemplo. Definições SQL lidas não comprovam execução do banco ao vivo.
+
+## 2026-11-17 — D7 Lote A, apresentação apenas
+- Reutilizar os componentes D3 existentes nas rotas Radar/Biblioteca e nas ofertas, sem componentes paralelos, sem alterar o interior do globo ou os contratos de leitura/escrita.
+- Preservar preto/prata do Radar e rosa da Biblioteca através dos tokens existentes; não adotar a paleta alternativa do briefing. Dados ausentes mantêm traço/selo; saturação continua referência estimada, não demanda ou lucro.
+- Publicação, Lotes B/C e conclusão 100% não executados; limitações de estados, dados reais, token vencido, temas alternativos e FPS explicitadas no relatório. Falha de rede no teste foi interceptação local, sem invalidar autorização do dono.
+
 ## 2026-11-15 — Áudio Android/PWA
 - Conferência transversal: apenas um owner de captura ativo por vez; hooks inativos não cancelam a fala de outra tela, e encerrar hands-free aborta transcrição pendente. Editor de arquivos tem contrato distinto e permanece sem alteração de provedores/custos ou dados históricos. Inventário de código e limites em docs/AUDIO_ANDROID_AUDITORIA.md.
 - Permissão real de captura somente na própria origem: microphone=(self); câmera/localização não liberadas. PWA não declara permissões Android nativas. Estado de API e reprodução não equivale a som audível.

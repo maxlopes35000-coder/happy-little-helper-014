@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BookmarkPlus, FileUp, FlaskConical, Minus, Plus, TrendingDown, TrendingUp } from "lucide-react";
+import { BookmarkPlus, FileUp, FlaskConical, Minus, Plus, TrendingDown, TrendingUp, Radar, RefreshCw } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Botao, Detalhes, Esqueleto, EstadoVazio, Led, LogoMarca, Numero, PainelComando, Selo } from "../ninja-ui";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { importRadarOffers } from "@/lib/radar-offers.functions";
@@ -34,18 +36,18 @@ export function RadarOffersTab({ projectId, preset }: { projectId?: string; pres
   const categories = useMemo(() => [...new Set(base.map((o) => o.category).filter((c): c is string => Boolean(c)))].sort(), [base]);
   const list = base.filter((o) => (trend === "todas" || (trend === "sem" ? o.trend == null : o.trend === trend)) && (category === "todas" || o.category === category));
   const count = (t: Trend) => base.filter((o) => o.trend === t).length;
-  const title = preset === "infoproduto" ? "Infoprodutos no radar" : preset === "fisico" ? "Produtos físicos no radar (vitrine de afiliado)" : "Ofertas em alta, estáveis e em baixa";
+  const title = preset === "infoproduto" ? "Infoprodutos no radar" : preset === "fisico" ? "Produtos físicos no radar" : "Ofertas no radar";
 
   if (!projectId) return <EmptyState title="Entre na sua conta e escolha um projeto para ver as ofertas." />;
 
   return (
-    <div className="space-y-4">
+    <div className="d7-offers space-y-4">
       <RadarRiskCeiling projectId={projectId} />
-      <Panel kicker="OFERTAS" title={title} actions={<button type="button" onClick={() => setShowAdd((v) => !v)} aria-expanded={showAdd} className={btnCls}><Plus size={12} />Adicionar ou importar</button>}>
+      <PainelComando rotulo="OFERTAS" titulo={title} acao={<Botao nivel="prata" onClick={() => setShowAdd((v) => !v)} aria-expanded={showAdd}><Plus size={14} />Adicionar ou importar</Botao>}>
         {showAdd ? <AddOffers projectId={projectId} onDone={() => setShowAdd(false)} /> : null}
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por tendência">
           {([["todas", `Todas (${base.length})`], ["alta", `Em alta (${count("alta")})`], ["estavel", `Estáveis (${count("estavel")})`], ["baixa", `Em baixa (${count("baixa")})`], ["sem", "Sem base de tendência"]] as const).map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={trend === id} onClick={() => setTrend(id)} className={`radar-cut-sm border px-2.5 py-1 text-[11px] ${trend === id ? "border-radar-silver/50 bg-radar-silver/10 text-radar-silver-bright" : "border-radar-line text-radar-muted"}`}>{label}</button>
+            <Botao key={id} nivel="fantasma" aria-pressed={trend === id} onClick={() => setTrend(id)} className={`px-3 text-xs ${trend === id ? "border-radar-silver bg-radar-surface text-radar-silver-bright" : "border-radar-line text-radar-silver"}`}>{label}</Botao>
           ))}
           <select aria-label="Categoria" value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputCls} ml-auto w-44`} disabled={!categories.length}>
             <option value="todas">{categories.length ? "Todas as categorias" : "Sem categorias ainda"}</option>
@@ -54,19 +56,17 @@ export function RadarOffersTab({ projectId, preset }: { projectId?: string; pres
         </div>
 
         <div className="mt-4">
-          {offers.isLoading ? <p className="text-xs text-radar-muted">Carregando ofertas…</p> : offers.error ? (
-            <p role="alert" className="text-xs text-radar-danger">Não foi possível ler as ofertas agora. Nenhum número foi estimado.</p>
+          {offers.isLoading ? <Esqueleto linhas={3} /> : offers.error ? (
+            <div className="flex flex-wrap items-center gap-3"><Led id="d7-ofertas-erro" estado="erro" rotulo="Não foi possível ler as ofertas" codigo="rede" /><Botao nivel="prata" onClick={() => void offers.refetch()}><RefreshCw size={14} />Tentar novamente</Botao></div>
           ) : !base.length ? (
-            <EmptyState title="Nenhuma oferta neste projeto ainda.">
-              Importe um arquivo CSV/JSON ou cadastre à mão em "Adicionar ou importar". Cada oferta entra com o selo MANUAL e aparece no globo no país informado.
-            </EmptyState>
-          ) : !list.length ? <EmptyState title="Nenhuma oferta com esses filtros." /> : (
+            <EstadoVazio icone={Radar} titulo="Ainda sem sinal" texto="Importe CSV/JSON ou cadastre uma oferta. Cada entrada manual mantém sua origem." acao={<Link to="/integrations" className="inline-flex min-h-11 items-center rounded-lg border border-radar-line px-4 text-sm text-radar-silver-bright">Conectar uma fonte</Link>} />
+          ) : !list.length ? <EstadoVazio icone={Radar} titulo="Nenhuma oferta com esses filtros" /> : (
             <div className="grid gap-3 lg:grid-cols-2">
               {list.map((o) => <OfferCard key={o.id} offer={o} projectId={projectId} countryName={o.countryCode ? nameOf.get(o.countryCode) ?? o.countryCode : "Sem país"} />)}
             </div>
           )}
         </div>
-      </Panel>
+      </PainelComando>
     </div>
   );
 }
@@ -77,17 +77,20 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
   const manual = (offer.entryMode ?? "coletado") !== "coletado";
   const plans = useTestPlans(projectId);
   const myPlans = (plans.data ?? []).filter((p) => p.offer_id === offer.id);
+  const latestPlan = myPlans[0];
 
   return (
     <article className="radar-cut border border-radar-line bg-radar-bg p-3">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        <LogoMarca id={offer.source ?? (manual ? "Manual" : "Radar")} tamanho={36} />
+        <div className="min-w-0 flex-1">
           <p className="font-mono text-[10px] tracking-[.14em] text-radar-muted">{countryName.toUpperCase()} · {offerKind(offer.offerType) === "infoproduto" ? "INFOPRODUTO" : "FÍSICO"}{offer.category ? ` · ${offer.category.toUpperCase()}` : ""}</p>
-          <h4 className="mt-1 truncate text-sm font-medium text-radar-silver-bright">{offer.name}</h4>
+          <h4 className="mt-1 break-words text-sm font-medium text-radar-silver-bright">{offer.name}</h4>
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-mono text-xl text-radar-silver-bright">{offer.score != null ? Math.round(offer.score) : "—"}</p>
+          <p className="font-mono text-xl text-radar-silver-bright"><Numero valor={offer.score} /></p>
           <p className="text-[10px] text-radar-muted">nota</p>
+          <Selo tipo={offer.score == null ? "INDISPONÍVEL" : "ESTIMADO"} />
         </div>
       </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
@@ -97,15 +100,15 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
         <dt className="text-radar-muted">Fonte</dt>
         <dd><EvidenceBadge badge={manual ? "MANUAL" : "OBSERVADO"} provenance={{ source: manual ? (offer.entryMode === "importado" ? "Importado por você (arquivo)" : "Cadastrado por você") : offer.source ?? "Mineração de ofertas", collectedAt: offer.lastSeenAt, method: manual ? "Informado pelo usuário; não verificado por fonte oficial." : "Coleta do radar de ofertas.", url: offer.sourceUrl ?? null }} /></dd>
       </dl>
-      <p className="mt-2 text-[11px] text-radar-muted">
+      <div className="mt-3"><Detalhes titulo="De onde vem a nota?"><p className="text-xs text-radar-silver">
         {offer.score == null ? "Sem nota ainda: a nota sai na próxima rodada automática, só com critérios que tenham dado real." : offer.missingCriteria.length ? `Critérios que faltam (fora da conta, pesos redistribuídos): ${offer.missingCriteria.join(", ")}.` : "Todos os critérios com dado real."}
-      </p>
-      {myPlans.length ? <p className="mt-1 text-[11px] text-radar-silver">{myPlans.length} plano(s) de teste em rascunho · último com máximo de {formatMoney(myPlans[0]!.max_cost_cents, myPlans[0]!.currency)}</p> : null}
+      </p></Detalhes></div>
+      {latestPlan ? <p className="mt-1 text-[11px] text-radar-silver">{myPlans.length} plano(s) de teste em rascunho · último com máximo de {formatMoney(latestPlan.max_cost_cents, latestPlan.currency)}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         {offer.savedProductId ? <span className="inline-flex items-center gap-1 text-[11px] text-radar-positive"><BookmarkPlus size={12} />No catálogo</span> : (
-          <button type="button" onClick={() => setOpen(open === "catalogo" ? null : "catalogo")} aria-expanded={open === "catalogo"} className={ghostBtnCls}><BookmarkPlus size={12} />Salvar no catálogo</button>
+          <Botao nivel="fantasma" onClick={() => setOpen(open === "catalogo" ? null : "catalogo")} aria-expanded={open === "catalogo"}><BookmarkPlus size={14} />Salvar no catálogo</Botao>
         )}
-        <button type="button" onClick={() => setOpen(open === "plano" ? null : "plano")} aria-expanded={open === "plano"} className={ghostBtnCls}><FlaskConical size={12} />Plano de teste</button>
+        <Botao nivel="prata" onClick={() => setOpen(open === "plano" ? null : "plano")} aria-expanded={open === "plano"}><FlaskConical size={14} />Plano de teste</Botao>
       </div>
       {open === "catalogo" ? <SaveToCatalog offer={offer} projectId={projectId} onDone={() => setOpen(null)} /> : null}
       {open === "plano" ? <TestPlanForm offer={offer} projectId={projectId} onDone={() => setOpen(null)} /> : null}
@@ -141,7 +144,7 @@ function SaveToCatalog({ offer, projectId, onDone }: { offer: RadarOffer; projec
   };
 
   return (
-    <div className="mt-3 grid gap-2 border-t border-radar-line pt-3 sm:grid-cols-4">
+    <div data-no-mascot className="mt-3 grid gap-2 border-t border-radar-line pt-3 sm:grid-cols-4">
       <FieldLabel label="Preço de venda"><input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" placeholder="Ex.: 47,00" className={inputCls} /></FieldLabel>
       <FieldLabel label="Custo (opcional)" hint={kind === "fisico" ? "Afiliado: deixe vazio se não houver custo seu." : undefined}><input value={cost} onChange={(e) => setCost(e.target.value)} inputMode="decimal" placeholder="Ex.: 12,00" className={inputCls} /></FieldLabel>
       <FieldLabel label="Moeda"><select value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></FieldLabel>
@@ -186,7 +189,7 @@ function TestPlanForm({ offer, projectId, onDone }: { offer: RadarOffer; project
   };
 
   return (
-    <div className="mt-3 space-y-2 border-t border-radar-line pt-3">
+    <div data-no-mascot className="mt-3 space-y-2 border-t border-radar-line pt-3">
       {!c ? <p className="text-[11px] text-radar-attention">Defina o Teto de Risco no topo desta aba antes de criar o plano.</p> : (
         <p className="text-[11px] text-radar-muted">Teto de Risco: <b className="text-radar-silver-bright">{formatMoney(c.maxTestCostCents, c.currency)}</b>. O custo máximo do teste não pode passar disso.</p>
       )}
@@ -243,7 +246,7 @@ function AddOffers({ projectId, onDone }: { projectId: string; onDone: () => voi
   };
 
   return (
-    <div className="mb-4 border border-radar-line bg-radar-bg p-3">
+    <div data-no-mascot className="mb-4 border border-radar-line bg-radar-bg p-3">
       <div className="mb-3 flex gap-1.5" role="tablist" aria-label="Como adicionar">
         {([["manual", "Cadastro manual"], ["arquivo", "Importar CSV ou JSON"]] as const).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => { setMode(id); setErrors([]); }} className={`radar-cut-sm border px-2.5 py-1 text-[11px] ${mode === id ? "border-radar-silver/50 bg-radar-silver/10 text-radar-silver-bright" : "border-radar-line text-radar-muted"}`}>{label}</button>

@@ -1,5 +1,12 @@
 # NINJA PROMAX — Roadmap
 
+## Reconferência transversal 17/11/2026 — TS2339 Attached
+- [x] Relidos 996 arquivos executáveis/SQL, incluindo telas, controles, tarefas, rotinas compartilhadas e definições de banco: zero ocorrências; seis testes preventivos passaram. Inventário por arquivo em docs/TS2339_ATTACHED_RECHECK.md. Nenhuma correção fora do Lote A nem alteração de dados.
+
+## Pedido 17/11/2026 — D7 (prompt-212), somente Lote A
+- [x] Primeira aplicação Radar/Biblioteca: inventário de cinco vistas, componentes D3 existentes, controles preservados; 25 testes, celular e contraste no tema aprovado.
+- [ ] Completar evidências de seis estados, anúncios reais (aguardam autorização oficial), token vencido (não invalidar credencial do dono), FPS antes/depois e validação física do celular. Lotes B/C aguardam avaliação do Max; não publicado.
+
 ## Pedido 17/11/2026 — avançar (prompt-211)
 - [x] D6: atualização nos quatro resumos, origem/data visíveis e fontes parciais da atividade sem falso estado vazio; 12 testes, quatro atualizações e biblioteca conferidos autenticados, sem erros JS ou overflow no celular.
 - Recuperação após falha real externa, demais pendências D6 e conexões seguem abaixo; não publicado nem declarada conclusão global nesta etapa.

@@ -12,6 +12,7 @@ import { useCurrentProject } from "../lib/ninja-data";
 import { useGeoDemand, useOpportunityScores } from "../lib/global-intelligence-data";
 import { useRadarRealtime } from "../lib/radar-realtime";
 import { buildRadarOverview } from "../services/radar-overview";
+import { Botao, Detalhes, FundoVivo } from "../components/ninja-ui";
 
 const TABS = [
   { id: "globo", label: "Globo" },
@@ -59,20 +60,22 @@ function RadarPage() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+      <FundoVivo />
+      <main className="d7-radar relative mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
         <header className="mb-4">
           <p className="font-mono text-[10px] tracking-[.24em] text-radar-muted">RADAR DE MERCADO · GLOBO 3D</p>
-          <h1 className="mt-2 text-2xl font-semibold text-radar-silver-bright sm:text-3xl">Onde o mercado está se mexendo</h1>
-          <p className="mt-2 max-w-3xl text-sm text-radar-silver">Cada ponto do globo vem de uma linha real de uma fonte oficial, com data de coleta e selo. Sem dado, o globo fica parado e diz o que falta conectar.</p>
+          <h1 className="mt-2 text-2xl font-semibold text-radar-silver-bright sm:text-3xl">Radar de Mercado</h1>
+          <p className="mt-2 max-w-3xl text-sm text-radar-silver">Sinais por país, ofertas e fontes verificáveis. Sem sinal, sem promessa.</p>
+          <div className="mt-3"><Detalhes titulo="O que é um sinal?"><p className="text-sm text-radar-silver">Cada ponto do globo vem de uma linha real de uma fonte oficial, com data de coleta e selo. Sem dado, o globo fica parado e diz o que falta conectar.</p></Detalhes></div>
         </header>
 
         <nav className="-mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="Abas do Radar">
           <div role="tablist" className="flex min-w-max gap-1 border-b border-radar-line">
             {TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-                className={`-mb-px border-b-2 px-3 py-2 text-xs transition ${tab === t.id ? "border-radar-silver-bright text-radar-silver-bright" : "border-transparent text-radar-muted hover:text-radar-silver"}`}>
+              <Botao key={t.id} nivel="fantasma" type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+                className={`shrink-0 px-3 text-xs ${tab === t.id ? "border-radar-silver-bright text-radar-silver-bright" : "border-radar-line text-radar-silver"}`}>
                 {t.label}
-              </button>
+              </Botao>
             ))}
           </div>
         </nav>
@@ -80,7 +83,7 @@ function RadarPage() {
         <div role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label}>
           {tab === "globo" ? (
             <>
-              <RadarGlobeSection {...projectProps} live={live} onOpenSources={() => setTab("fontes")} />
+              <div className="d7-globe-frame"><RadarGlobeSection {...projectProps} live={live} onOpenSources={() => setTab("fontes")} /></div>
               <div className="mt-6">
                 <Radar360Panel overview={overview} loading={loading} failed={Boolean(geo.error || scores.error)} signedIn={Boolean(projectId)} />
               </div>
@@ -98,7 +101,7 @@ function RadarPage() {
               </>
             )}
         </div>
-      </div>
+      </main>
     </AppShell>
   );
 }
