@@ -1,7 +1,7 @@
 /* Global NINJA skin: all authenticated and public routes inherit the same visual DNA. */
 .ninja-global-shell{background:#0a0505!important;color:#f4f4f5;min-height:100vh}
 .ninja-global-shell:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.16;background-image:linear-gradient(rgba(255,26,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,26,61,.06) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
-.ninja-global-shell #root,.ninja-global-shell>div{position:relative;z-index:1}
+.ninja-global-shell #root,.ninja-global-shell>div:not(.fixed){position:relative;z-index:1}
 .ninja-global-shell button:not([data-radix-collection-item]),.ninja-global-shell a{transition:box-shadow .25s,border-color .25s,transform .25s,background .25s}
 .ninja-global-shell [class*="rounded-2xl"][class*="border"],.ninja-global-shell [class*="rounded-xl"][class*="border"]{border-color:rgba(255,26,61,.14)}
 .ninja-global-shell [class*="bg-card"]{background:linear-gradient(145deg,rgba(20,9,11,.92),rgba(10,5,5,.9))}
