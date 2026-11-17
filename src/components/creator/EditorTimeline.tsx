@@ -59,7 +59,7 @@ export function EditorTimeline({ timeline, assets, thumbs, time, selectedId, pxP
   const captions = timeline.texts.filter((t) => t.role === "caption");
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/40">
+    <div className="ninja-editor-timeline rounded-2xl border border-white/10 bg-black/40">
       <div ref={scroller} className="relative overflow-x-auto overflow-y-hidden" onPointerDown={(e) => { if (e.button === 0) { onSeek(timeFromEvent(e.clientX)); onSelect(null); } }}>
         <div className="relative" style={{ width: width + 72 }}>
           {/* Ruler */}
@@ -131,7 +131,7 @@ export function EditorTimeline({ timeline, assets, thumbs, time, selectedId, pxP
           </Track>
 
           {/* Playhead */}
-          <div className="pointer-events-none absolute top-0 bottom-0 w-px bg-red-500 shadow-[0_0_8px_rgba(255,0,51,.9)]" style={{ left: 72 + time * pxPerSec }}>
+          <div data-playhead className="pointer-events-none absolute top-0 bottom-0 w-px bg-red-500 shadow-[0_0_8px_rgba(255,0,51,.9)]" style={{ left: 72 + time * pxPerSec }}>
             <div className="absolute -top-0 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 bg-red-500" />
           </div>
         </div>
@@ -143,14 +143,14 @@ export function EditorTimeline({ timeline, assets, thumbs, time, selectedId, pxP
 function Track({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex border-b border-white/5 last:border-b-0" style={{ height: TRACK_H }}>
-      <div className="sticky left-0 z-10 flex w-[72px] shrink-0 items-center gap-1 border-r border-white/10 bg-black/80 px-2 text-[10px] text-slate-400">{icon}{label}</div>
+      <div data-track-label className="sticky left-0 z-10 flex w-[72px] shrink-0 items-center gap-1 border-r border-white/10 bg-black/80 px-2 text-[10px] text-slate-400">{icon}{label}</div>
       <div className="relative flex-1">{children}</div>
     </div>
   );
 }
 
 function Handle({ side, onPointerDown }: { side: "left" | "right"; onPointerDown: (e: React.PointerEvent) => void }) {
-  return <span draggable={false} onDragStart={(e) => e.preventDefault()} onPointerDown={onPointerDown} aria-hidden className={`absolute top-0 bottom-0 z-10 w-2 cursor-ew-resize bg-white/0 group-hover:bg-white/30 ${side === "left" ? "left-0 rounded-l-lg" : "right-0 rounded-r-lg"}`} />;
+  return <span data-trim-handle draggable={false} onDragStart={(e) => e.preventDefault()} onPointerDown={onPointerDown} aria-hidden className={`absolute top-0 bottom-0 z-10 w-2 cursor-ew-resize bg-white/0 group-hover:bg-white/30 ${side === "left" ? "left-0 rounded-l-lg" : "right-0 rounded-r-lg"}`} />;
 }
 
 const TONES = {

@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { ExternalLink, Filter, Radar, Search, ShieldCheck, TrendingDown, TrendingUp } from "lucide-react";
@@ -29,7 +30,7 @@ type OfferResult = {
   adReferences: Array<{ libraryId: string; snapshotUrl: string | null }>;
 };
 
-export const Route = createFileRoute("/offer-mining")({ component: OfferMiningPage });
+export const Route = createFileRoute("/offer-mining")({ head: () => contentHead("Pesquisa de ofertas", "Pesquisa autorizada de anúncios e análise estrutural de ofertas."), component: OfferMiningPage });
 
 function OfferMiningPage() {
   const [terms, setTerms] = useState("");

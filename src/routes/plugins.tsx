@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { useCallback,useEffect,useMemo,useState } from "react";
@@ -11,7 +12,7 @@ import { toast } from "sonner";
 type State={id:string;status:"connected"|"not_connected"|"error"|"soon";connectionId?:string;accountName?:string;grantedPermissions:PluginCapability[];grantedScopes:string[];lastError?:string;lastSyncAt?:string};
 const labels={connected:"CONECTADO",not_connected:"NÃO CONECTADO",error:"ERRO",soon:"EM BREVE"};
 const permissionLabel:Record<PluginCapability,string>={read:"Ler dados",write:"Executar alterações",sync:"Sincronizar",webhook:"Receber webhooks"};
-export const Route=createFileRoute("/plugins")({component:PluginsPage});
+export const Route=createFileRoute("/plugins")({ head: () => contentHead("Central de plugins", "Serviços, disponibilidade e permissões dos plugins do projeto."),component:PluginsPage});
 function PluginsPage(){
  const project=useCurrentProject(); const projectId=project.data?.projectId;
  const [states,setStates]=useState<State[]>([]); const [category,setCategory]=useState("all"); const [selected,setSelected]=useState<string|null>(null);

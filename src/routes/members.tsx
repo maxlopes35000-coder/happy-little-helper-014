@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
@@ -7,7 +8,7 @@ import { supabase } from "../integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 
 type Membership = { id: string; status: string; access_starts_at: string; access_ends_at: string | null; product_id: string | null };
-export const Route = createFileRoute("/members")({ component: MembersPage });
+export const Route = createFileRoute("/members")({ head: () => contentHead("Área do cliente", "Consulte os acessos aos produtos vinculados à sua conta."), component: MembersPage });
 
 function MembersPage() {
   const project = useCurrentProject();

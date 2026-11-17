@@ -9,6 +9,10 @@ export const Route = createFileRoute("/reset-password")({
     meta: [
       { title: "Redefinir senha — NINJA PROMAX" },
       { name: "description", content: "Defina uma nova senha para sua conta NINJA PROMAX." },
+      { property: "og:title", content: "Redefinir senha — NINJA PROMAX" },
+      { property: "og:description", content: "Defina uma nova senha para sua conta NINJA PROMAX." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ResetPasswordPage,

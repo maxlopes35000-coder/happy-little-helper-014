@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -5,7 +6,7 @@ import { useCurrentProject } from "../lib/ninja-data";
 import { SalesCommandCenter } from "../components/sales/SalesCommandCenter";
 import { CommerceC8Panel } from "../components/sales/CommerceC8Panel";
 
-export const Route = createFileRoute("/sales")({ component: SalesPage });
+export const Route = createFileRoute("/sales")({ head: () => contentHead("Vendas e pagamentos", "Acompanhe pedidos, clientes e operação comercial do projeto."), component: SalesPage });
 
 function SalesPage() {
   const project = useCurrentProject();

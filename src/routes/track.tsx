@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "../components/layout/AppShell";
@@ -6,7 +7,7 @@ import { ModuleBoard } from "../components/modules/ModuleBoard";
 import { useCurrentProject } from "../lib/ninja-data";
 import { captureTrackingEvent, captureStandardEvent, NINJA_STANDARD_EVENTS } from "../lib/ninja-track";
 
-export const Route = createFileRoute("/track")({ component: TrackPage });
+export const Route = createFileRoute("/track")({ head: () => contentHead("Rastreamento de eventos", "Consulta e testes dos eventos observados e suas origens."), component: TrackPage });
 
 function TrackPage() {
   const project = useCurrentProject();

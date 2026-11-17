@@ -1,8 +1,9 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 
-export const Route = createFileRoute("/extension-report")({ component: ExtensionReportPage });
+export const Route = createFileRoute("/extension-report")({ head: () => contentHead("Relatório da extensão", "Consulta da estrutura recebida pela extensão NINJA PROMAX."), component: ExtensionReportPage });
 
 function ExtensionReportPage() {
   const sourceUrl = typeof window !== "undefined"

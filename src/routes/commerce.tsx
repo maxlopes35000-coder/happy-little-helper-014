@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { formatDateLocalized, formatDateTimeLocalized } from "@/i18n/runtime";
 import { useState } from "react";
@@ -7,7 +8,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 import { useCreateOffer, useCreateOrder, useCreateProduct, useDeleteOffer, useDeleteProduct, useOffers, useOrders, useProducts, usePublishOffer } from "../lib/ninja-crud";
 
-export const Route = createFileRoute("/commerce")({ component: CommercePage });
+export const Route = createFileRoute("/commerce")({ head: () => contentHead("Produtos e pedidos", "Catálogo de produtos, ofertas e pedidos do projeto."), component: CommercePage });
 
 function CommercePage() {
   const project = useCurrentProject();

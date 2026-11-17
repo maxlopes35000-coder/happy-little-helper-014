@@ -1,10 +1,11 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { ErrorDetailsBox } from "../components/ui/ErrorDetailsBox";
 import { formatMoney, useCurrentProject, useLiveMetrics } from "../lib/ninja-data";
 
-export const Route = createFileRoute("/reports")({ component: ReportsPage });
+export const Route = createFileRoute("/reports")({ head: () => contentHead("Relatórios do projeto", "Relatórios e integridade dos dados disponíveis no projeto."), component: ReportsPage });
 
 function ReportsPage() {
   const project = useCurrentProject();

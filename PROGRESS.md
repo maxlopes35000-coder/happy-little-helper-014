@@ -1,3 +1,8 @@
+## 2026-11-17 — prompt-225, reforma visual transversal (PARCIAL)
+- Sistema compartilhado de superfícies/controles/abas, acentos reais por seção, ambiente Three.js lazy desktop (exclui Overview/Radar/Creator), logo N com profundidade CSS e proteção visual do editor. Identidade/entrada/dados/regras comerciais preservados.
+- Evidências: 164 vistas autenticadas desktop/mobile, zero overflow/erros JS; menu abriu/fechou, movimento reduzido sem canvas e mobile sem canvas decorativo; 1.095 testes + 32 reexecutados, lint de novos módulos passou, build automático OK.
+- Não conclusão das 16 fases: cenas personalizadas, logos oficiais, estados completos, rotas dinâmicas, máquina nova do mascote, quatro níveis e desempenho físico continuam planejados/não comprovados. Sem publicação/compra/conexão. Relatório: docs/IMMERSIVE_225_AUDITORIA.md. Erro Attached ausente; App.tsx inexistente.
+
 ## 2026-11-17 — prompt-224, PROMAX parceiro (PARCIAL)
 - Implementado/testado: conversa geral/informal sem exigir métricas; contexto/ações separados; histórico compartilhado entre mascote e chat; 40 mensagens recentes; preferência vocal compartilhada e seleção automática masculina identificável, sem fallback feminino. Central em Aparência e Áudio.
 - Evidência: Chromium autenticado respondeu céu azul, negócio externo, lembrou Horizonte Curioso entre canais/reabertura, analisou TXT e quadrado vermelho/círculo azul com HTTP 200 (Groq/Cloudflare). Link não lido foi admitido sem conteúdo inventado. Ajustes 0,85/0,80/0,65 persistiram; 390 px sem overflow/erros. 43 testes selecionados passaram, build automático OK. Mensagens de teste permanecem no histórico; nenhuma publicação/ação comercial.

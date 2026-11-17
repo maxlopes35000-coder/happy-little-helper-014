@@ -1,5 +1,11 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-225 — Immersive Command Experience
+- [x] Inventário de rotas/abas + 164 vistas autenticadas; dinâmica sem ID e subetapas não exercitadas explicitadas em docs/IMMERSIVE_225_AUDITORIA.md.
+- [x] Aplicar reforma transversal aos controles/painéis e ambientes existentes, preservando cores, fontes, dados, integrações, entrada aprovada e precisão dos editores.
+- [x] Conferir telas internas em computador/celular, movimento reduzido e testes; atualizar progresso e decisões sem declarar fases não verificadas como concluídas.
+- [ ] Cenas 3D específicas, logo/mascote, integrações e revisão de cada etapa: acompanhar cobertura real na auditoria; desempenho físico depende do aparelho.
+
 ## Pedido prompt-224 — parceiro PROMAX
 - [x] Reformular conversa geral, contexto e ações; preservar fatos e ponte gratuita, sem exigir vendas/campanhas.
 - [x] Compartilhar histórico visível entre chat e mascote e corrigir seleção/preferências de voz; Chromium real confirmou continuidade/lembrança e ajustes persistidos.

@@ -1,3 +1,4 @@
+import { contentHead } from "@/lib/content-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,7 +8,7 @@ type QueryBuilder = { select: (columns: string) => QueryBuilder; eq: (column: st
 type OnboardingDb = { from: (table: "onboarding_progress") => QueryBuilder };
 const db = supabase as unknown as OnboardingDb;
 const steps = [["Seu objetivo", "Qual é a principal meta que você quer alcançar com o NINJA PROMAX?"], ["Tipo de negócio", "Como você trabalha hoje?"], ["Produto", "Qual produto ou serviço será o foco inicial?"], ["Público", "Quem você quer alcançar?"], ["Canais", "Quais canais pretende usar?"], ["Orçamento", "Qual é sua faixa inicial de investimento?"], ["Métricas", "Qual resultado é mais importante acompanhar?"], ["Pronto", "Revise seu perfil e finalize o onboarding."]] as const;
-export const Route = createFileRoute("/_authenticated/onboarding")({ ssr: false, component: OnboardingPage });
+export const Route = createFileRoute("/_authenticated/onboarding")({ head: () => contentHead("Configuração inicial", "Defina seu perfil e prepare seu espaço de trabalho NINJA PROMAX."), ssr: false, component: OnboardingPage });
 function OnboardingPage() {
   const navigate = useNavigate(); const [step, setStep] = useState(1); const [answer, setAnswer] = useState(""); const [answers, setAnswers] = useState<Record<string, string>>({}); const [loading, setLoading] = useState(true); const [authenticated, setAuthenticated] = useState(false); const [saving, setSaving] = useState(false); const [message, setMessage] = useState(""); const [loadError, setLoadError] = useState("");
   useEffect(() => { (async () => { const { data: { user } } = await supabase.auth.getUser(); if (!user) { navigate({ to: "/auth", replace: true }); return; } setAuthenticated(true); const { data, error } = await db.from("onboarding_progress").select("current_step, data, completed").eq("user_id", user.id).maybeSingle(); if (error) setLoadError("Não foi possível carregar seu progresso agora."); if (data?.completed) { navigate({ href: afterOnboarding(), replace: true }); return; } if (data) { const restored = isAnswerMap(data.data); const restoredStep = Math.min(8, Math.max(1, Number(data.current_step || 1))); setStep(restoredStep); setAnswers(restored); setAnswer(restored[String(restoredStep)] || ""); } setLoading(false); })(); }, [navigate]);
