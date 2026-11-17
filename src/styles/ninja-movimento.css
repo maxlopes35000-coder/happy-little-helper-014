@@ -145,3 +145,7 @@ html[data-ninja-effects="full"] .ninja-conteudo div[class*="rounded-xl"][class*=
 html[data-ninja-effects="full"] .promax-avatar { animation: promax-aura 3.2s ease-in-out infinite; }
 @keyframes promax-aura { 0%,100% { filter: drop-shadow(0 6px 18px color-mix(in oklab, var(--promax-color) 35%, transparent)); } 50% { filter: drop-shadow(0 0 30px color-mix(in oklab, var(--promax-color) 75%, transparent)) drop-shadow(0 0 8px #fff3); } }
 @media (prefers-reduced-motion: reduce) { .ninja-conteudo [class*="rounded"][class*="border"], .promax-avatar { animation: none !important; } }
+/* Aura também no mascote ninja (SVG), que é o usado no app. */
+html[data-ninja-effects="full"] .pm-svg { animation: pm-aura 3.2s ease-in-out infinite; }
+@keyframes pm-aura { 0%,100% { filter: drop-shadow(0 4px 10px color-mix(in oklab, var(--acc, #FF4D4D) 25%, transparent)); } 50% { filter: drop-shadow(0 0 22px color-mix(in oklab, var(--acc, #FF4D4D) 65%, transparent)) drop-shadow(0 0 6px #ffffff40); } }
+@media (prefers-reduced-motion: reduce) { .pm-svg { animation: none !important; } }
