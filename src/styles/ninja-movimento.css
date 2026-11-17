@@ -129,8 +129,8 @@ html[data-ninja-effects="full"] .ninja-botao-vivo:enabled:hover::after { animati
 html[data-ninja-effects="full"] .ninja-botao-vivo:enabled:hover { box-shadow: 0 0 18px -2px var(--acc-brilho, var(--acc)); }
 @keyframes ninja-brilho-botao { to { transform: translateX(120%); } }
 html[data-ninja-effects="full"] .cmd-painel { animation: ninja-entra .6s cubic-bezier(.2,.8,.2,1) both; }
-html[data-ninja-effects="full"] .cmd-painel::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+html[data-ninja-effects="full"] .cmd-painel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; z-index: 0; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--acc), transparent); opacity: .7; animation: ninja-varre 6s linear infinite; }
 @keyframes ninja-entra { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes ninja-varre { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .7; } 90% { opacity: .5; } 100% { transform: translateY(var(--altura-varre, 260px)); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ninja-botao-vivo::after, .cmd-painel::after { animation: none !important; display: none; } .cmd-painel { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ninja-botao-vivo::after, .cmd-painel::before { animation: none !important; display: none; } .cmd-painel { animation: none !important; } }
