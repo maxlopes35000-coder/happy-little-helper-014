@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — prompt-227, núcleo visual sem reforma
+- Reutilizar o renderer Three.js lazy existente em vez de instalar infraestrutura R3F concorrente. Regras puras de movimento em shadow-core-motion.ts, motor compartilhado shadow-core-scene.ts entre ambiente e História. Tokens originais e interação nativa preservados.
+- Pausar desenho ambiental quando canvas operacional estiver visível; celular recebe menos partículas/segmentos e FPS limitado. Fallback é estático e explicitamente não WebGL; motion reduzido e efeitos desligados preservados.
+- Phantom desta rodada é visor abstrato procedural, não personagem licenciado/modelado/articulado; não declarar combate nem cinematografia completa implementados. Evidência e limites em PROGRESS.md. Guias raiz preservados por orçamento; regra de profundidade em src/lib/AGENTS.md atualizada.
+
 ## 2026-11-17 — prompt-226, anexos e conclusão honesta
 - Reconferência de comandos fictícios abrange todos os arquivos executáveis/SQL, incluindo implementações alternativas de telas e tarefas; nenhuma ocorrência encontrada. Preservar registros encerrados e distinguir leitura das definições de execução ao vivo; inventário em docs/ATTACHED_226_SWEEP.tsv.
 - PDF.js/fflate carregam apenas após seleção de documento no navegador; PDF somente texto e DOCX somente word/document.xml. Não executar conteúdo, macros/HTML, ler links nem enviar o binário para outro serviço. Limitar ZIP/XML e rotular escopo parcial; texto segue o chat privado existente após envio explícito.

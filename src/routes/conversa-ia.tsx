@@ -167,7 +167,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
   const erroTexto = error ? errorText(error) : "";
 
   return (
-    <div className="flex h-[calc(100dvh-260px)] min-h-[480px] max-h-[1400px] flex-col">
+    <div data-core-chat-state={mic === "rec" || hands.phase === "ouvindo" ? "listening" : status === "submitted" || hands.phase === "pensando" ? "thinking" : status === "streaming" || hands.phase === "falando" ? "speaking" : input ? "listening" : "idle"} className="flex h-[calc(100dvh-260px)] min-h-[480px] max-h-[1400px] flex-col">
       <Conversation className="min-h-0 flex-1">
         <ConversationContent className="mx-auto w-full max-w-3xl">
           {messages.length === 0 ? (

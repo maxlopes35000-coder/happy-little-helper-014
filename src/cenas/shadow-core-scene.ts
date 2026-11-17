@@ -71,7 +71,7 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     const mascot = document.querySelector('.pm[data-s]')?.getAttribute('data-s');
     const listening = document.querySelector('[aria-label="Parar e enviar áudio"],[aria-label="Ouvindo: toque de novo para enviar"]');
     const activeChat = document.querySelector('[data-core-chat-state]')?.getAttribute('data-core-chat-state');
-    activity = listening || mascot === 'ouvir' ? 'listening' : mascot === 'pensar' || activeChat === 'thinking' ? 'thinking' : mascot === 'falar' || activeChat === 'speaking' ? 'speaking' : activity;
+    activity = listening || mascot === 'ouvir' || activeChat === 'listening' ? 'listening' : mascot === 'pensar' || activeChat === 'thinking' ? 'thinking' : mascot === 'falar' || activeChat === 'speaking' ? 'speaking' : 'idle';
     // Give operational canvases priority: no concurrent decorative GPU rendering.
     competing = !storyProgress && Array.from(document.querySelectorAll('canvas')).some(c => { if (host.contains(c)) return false; const r = c.getBoundingClientRect(); return c.closest('[data-modo="3d"],.d7-globe-frame,.ninja-editor-workspace') !== null && r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0; });
     host.dataset.activity = activity;
