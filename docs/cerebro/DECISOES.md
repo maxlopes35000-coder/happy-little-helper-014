@@ -161,3 +161,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 17/11/2026 · D6: atualização nos resumos só repete a leitura existente; nota do Radar é ESTIMADA com fonte/data, e fontes de atividade com falha permanecem não verificadas, sem falso vazio total. Recuperação após falha externa ainda não comprovada. Guias raiz mantidos: orçamento de tamanho impede nova regra; nenhuma arquitetura nova introduzida.
 
 - 17/11/2026: animações estilo Igloo só no modo Máxima, desktop para mira/inclinação; títulos sempre terminam no texto real em ≤0,6s (nunca escondem dados).
+
+- 17/11/2026 — Globo F1: giro por tempo (nunca por rolagem), velocidade escolhida pelo usuário e guardada no navegador; nuvens são enfeite e podem ser desligadas; "Ver no globo" só seleciona o país via `?pais=`.

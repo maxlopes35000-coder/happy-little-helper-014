@@ -267,3 +267,11 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] A20 Oferta (núcleo)
 - [x] A21 Página da oferta (núcleo)
 - [x] A22 Quiz e rastreio · [x] A23 Entregável (etapa 1) · [x] A24 Criativos (etapa 1) · A25 — aguardando
+
+## Global Intelligence (prompt-238)
+- [x] F0 auditoria do Globo
+- [x] F1.1 movimento natural, zoom, foco, nuvens, "Ver no globo"
+- [ ] F1.2 camadas novas com fonte e critério (poder de compra, concorrência, queda, baixa cobertura)
+- [ ] F1.3 painel do marcador com evidências completas
+- [ ] F1.4 comparação de países ampliada (moeda, poder de compra, barreiras)
+- [ ] F2+ Opportunity Intelligence e demais fases
