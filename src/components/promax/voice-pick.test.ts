@@ -7,7 +7,7 @@ describe("voz do PROMAX", () => {
     expect(r?.voice.name).toBe("Microsoft Antonio Online (Natural)");
     expect(r?.male).toBe(true);
   });
-  it("sem voz masculina, avisa que não é masculina (para engrossar o tom)", () => {
-    expect(pickMaleVoice([v("Luciana")])?.male).toBe(false);
+  it("sem voz masculina não escolhe feminina nem desconhecida", () => {
+    expect(pickMaleVoice([v("Luciana"), v("Google português do Brasil")])).toBeNull();
   });
 });
