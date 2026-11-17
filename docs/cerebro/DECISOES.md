@@ -103,3 +103,6 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - D3 Lote A: acento por seção via data-secao + src/lib/design/secoes.ts; ações nunca escondidas no hover (teste sem-acao-escondida).
 
 - 16/11/2026 · D5: emblemas de seção são CSS 3D (sem WebGL) para não pesar em todas as telas; só a Visão Geral carrega three.js.
+
+- 17/11/2026 · D6: resumos da biblioteca/oportunidades reutilizam leituras existentes do projeto; plano diário é sugestão ESTIMADA, nunca missão concluída ou comprovação de resultado. Nenhuma linha de demonstração criada para validar aparência.
+- 17/11/2026 · TS2339: comandos Attached ausentes não recebem globals fictícias; teste preventivo varre fonte executável e SQL. Inventário estático não equivale a verificar cada fluxo funcionando.

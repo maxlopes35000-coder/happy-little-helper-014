@@ -2337,3 +2337,19 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - D6 Lote A (continuação): "Em alta agora" (5 melhores ofertas reais do Radar com Demanda alta/média/baixa pela nota, DIGITAL/FÍSICO, Dossiê/Testar) e "Linha do tempo" (eventos reais de 30 dias, filtros, "Ver mais", aviso "Parcial" se uma fonte falhar). Leitura de atividade movida para src/lib/activity-load.ts (mesma usada em /atividade). LEDs ficaram legíveis.
 - Contagem final (1280 e 390): botões 16→22, links 15→22, campos 0, métricas 4→4; sem rolagem lateral; sem erros; 6 testes.
 - Ainda planejado: faixa de missões (não existe tabela de missões), cartões da Biblioteca, prints dos 6 estados, teste de contraste automático.
+
+## D6 Lote A — continuação verificada (17/11/2026, prompt-210)
+- Acrescentados resumos de oportunidades e biblioteca, até três registros de cada fonte existente, com origem MANUAL, datas UTC, estados de carregamento/erro/sem projeto/vazio e acessos visíveis. Nenhuma linha criada para preencher a tela.
+- Plano diário existente convertido em "Hoje no comando", com texto legível, prioridades em LED, três acessos preservados e selo ESTIMADO. São sugestões, não missões realizadas; não há nível/ sequência fictícios.
+- TS2339 informado: src/main.tsx e applyAttachedFileSpec ausentes da árvore real. Nenhum global falso acrescentado. Erro TS2375 introduzido nesta rodada corrigido; último build automático OK (00:30:24 UTC).
+- Teste existente VisaoGeralVivo: 1 passou. Chromium autenticado na conta do dono: dashboard carregou, biblioteca/oportunidades vazias lidas, acesso à coleção abriu /ad-library?aba=colecoes, zero erros JS. Desktop 1280×800 e celular 390×800 sem overflow horizontal; status do topo e alternância 3D não se sobrepõem.
+- Contagem desta rodada, ambas larguras: botões 22→25, links 22→26, campos 0→0, Metrica 4→4. Nenhuma ação removida.
+- axe-core 4.10.3: zero violações color-contrast em main no tema atual. Não existe segundo tema aprovado; sem troca de paleta. Capturas antes/depois e painéis em /tmp/browser/d6-final (temporárias).
+- Ainda não comprovado: cartões preenchidos em dados reais (fontes vazias), seis estados de todos os painéis, cota/conexão por provedor e último diagnóstico real no resumo. Missões persistentes dependem de implementação específica, fora da reforma visual sem migração. Lotes B/C e conclusão global NÃO declarados prontos. Sem publicação, gastos, IA ou alterações de login/banco.
+
+### Varredura transversal do erro TS2339 (17/11/2026)
+- Regra: nenhuma tela ou rotina deve depender dos cinco comandos Attached inexistentes. Conteúdo integral de 993 arquivos executáveis/SQL lido: 128 rotas, 184 componentes, 116 bibliotecas, 405 serviços, 114 arquivos de banco, 38 outros src, 2 public, 5 extensão e 1 script. Inventário individual: docs/TS2339_ATTACHED_SWEEP.md.
+- Nenhuma ocorrência executável de applyAttachedFileSpec/applyAttachedRequirements/implementAttachedRequirements/executeAttachedConfig/runAttachedTask; src/main.tsx e src/App.tsx ausentes. Única ocorrência fora de documentação corrente é plano arquivado que explica a ausência, sem código executável.
+- Adicionado tests/attached-command-guard.test.ts: leitura transversal e um teste por comando. Seis testes novos + um existente passaram; build automático OK. Não criar globais falsas para satisfazer erros de outra versão.
+- Escopo de evidência: busca estática pelo erro, NÃO execução dos 128 fluxos nem auditoria funcional de cada rotina/SQL. Permissões, configurações, dados de exemplo e registros encerrados preservados. Guias AGENTS/CLAUDE pareados novamente (só linha vazia); nenhuma mudança arquitetural.
+- Mantidas as limitações da rodada anterior: seis estados de todos os painéis, cartões preenchidos, indicadores por fonte e diagnóstico real, Lotes B/C e aparelho físico não verificados; sistema inteiro não é 100%.

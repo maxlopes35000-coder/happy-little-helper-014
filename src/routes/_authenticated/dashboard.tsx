@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Led } from "../../components/ninja-ui/Led";
-import { EmAltaAgora, LinhaDoTempo } from "../../components/dashboard/VisaoGeralVivo";
+import { EmAltaAgora, LinhaDoTempo, BibliotecaResumo, OportunidadesResumo } from "../../components/dashboard/VisaoGeralVivo";
 import { useEffect, useMemo, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, BrainCircuit, CheckCircle2, Database, Gauge, Globe2, Radar, ShieldCheck, TrendingUp, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
 import { AppShell } from "../../components/layout/AppShell";
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     { property: "og:title", content: "Central de Comando — NINJA PROMAX" },
     { property: "og:description", content: "Central operacional do NINJA PROMAX." },
     { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ]}),
   component: Index,
 });
@@ -111,6 +112,7 @@ function Index() {
       <CommandCenterC7Modules />
 
       <section className="mt-3 grid gap-3 xl:grid-cols-2"><EmAltaAgora {...(project?.projectId ? { projectId: project.projectId } : {})} /><LinhaDoTempo {...(project?.projectId ? { projectId: project.projectId } : {})} /></section>
+      <section className="mt-3 grid gap-3 xl:grid-cols-2"><OportunidadesResumo {...(project?.projectId ? { projectId: project.projectId } : {})} /><BibliotecaResumo {...(project?.projectId ? { projectId: project.projectId } : {})} /></section>
       <div className="mt-3"><DailyPlanPanel {...(live ? { metrics: live } : {})} /></div>
       <div className="mt-3"><FunnelAttributionPanel {...(live ? { metrics: live } : {})} /></div>
 

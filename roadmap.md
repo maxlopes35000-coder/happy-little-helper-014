@@ -1,5 +1,11 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 17/11/2026 — concluir pendências (prompt-210)
+- [x] Varredura transversal TS2339: 993 arquivos executáveis/migrações lidos, cobertura em docs/TS2339_ATTACHED_SWEEP.md; seis testes preventivos passaram. Nenhum comando encontrado.
+- [x] D6 Lote A: cartões de oportunidades e biblioteca, plano diário legível, validação autenticada desktop/celular e contraste no tema aprovado (zero violações axe).
+- [ ] D6 Lote A completo: seis estados de todos os painéis, indicadores por fonte e diagnóstico real; dados preenchidos aguardam registros do dono. Lotes B/C não iniciados nesta rodada.
+- [ ] Conclusão global: dependente dos itens abertos abaixo, autorizações externas e testes em aparelho físico; não declarar 100% sem evidência.
+
 ## Pedido 15/11/2026 — áudio Android/PWA (prompt-201)
 - [x] Conferência transversal documentada: chats/mascote/diagnóstico, editor de arquivos, APIs, PWA e busca em cron/SQL; corrigidos conflitos de captura, cancelamento e silêncio. 20 testes passaram; controle hands-free reexecutado.
 - [x] Auditoria e correções: bloqueio HTTP confirmado (microphone=()), captura compartilhada, fala e limpeza. 19 testes passaram.
