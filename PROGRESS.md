@@ -2420,3 +2420,8 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Quatro resumos têm atualização independente de leitura, desabilitada enquanto carregam ou sem projeto; nenhuma escrita, conexão ou gasto. Radar exibe selo ESTIMADO para a nota calculada, fontes e data UTC. Atividade mostra fontes consultadas, limite de leitura e falhas como não verificadas; vazio parcial não afirma ausência total de eventos. Erros brutos não aparecem nos resumos.
 - 12 testes passaram. Chromium autenticado: quatro ações de atualizar executadas e reabilitadas; dez fontes relidas (um alerta e duas páginas SEO, demais sem registros); biblioteca abriu /ad-library?aba=colecoes. Zero erros JS, 390×844 sem overflow horizontal. Eventos reorganizados em linhas para evitar texto espremido; capturas em /tmp/browser/d6-recovery.
 - Limites: recuperação após falha real de provedor, cartões Radar/biblioteca/oportunidades preenchidos e seis estados completos não verificados; diagnóstico/cotas, D6 B/C, missões e aparelho físico continuam planejados. Nada publicado; não declarar 100%.
+
+## 17/11/2026 — Animações 232–235
+- Cenários 3D por grupo de seção (grade, forja, túnel, pilares, órbita, cofre) — teste `section-environments` passou.
+- Camada inspirada no Igloo (IglooMotion): lâminas na troca de tela, títulos que decodificam, mira do cursor, linha de rolagem, painéis inclinando com brilho — teste `decode-text` passou; Radar aberto autenticado sem erros. Movimento real/fluidez em aparelho: não verificado.
+- Planejado: Fábrica PDF, compra de teste Stripe, integrações oficiais, voz neural/Android físico.
