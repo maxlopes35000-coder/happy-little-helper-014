@@ -7,6 +7,7 @@ import { AdDetailDrawer } from "../components/ad-library/AdDetailDrawer";
 import { LibrarySourcesWizard } from "../components/ad-library/LibrarySourcesWizard";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { Botao, Detalhes, Esqueleto, EstadoVazio, FundoVivo, Led, LogoMarca, Metrica, PainelComando, Numero, Selo } from "../components/ninja-ui";
 import { supabase } from "../integrations/supabase/client";
 import { classifySaturation } from "../services/meta-ad-library-intelligence";
 import {
@@ -109,8 +110,9 @@ function AdLibraryPage() {
 
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <PageHeader eyebrow="BIBLIOTECA DE ANÚNCIOS" title="Referências de anúncios" description="Anúncios públicos da Biblioteca da Meta, com fonte e data. Salve referências em coleções e modele só a estrutura para criar um criativo original seu." />
+      <FundoVivo />
+      <main className="d7-library relative mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <PageHeader eyebrow="BIBLIOTECA DE ANÚNCIOS" title="Referências de anúncios" description="Referências com fonte e data. Modele a estrutura, nunca copie o anúncio." />
         {!project.isLoading && !projectId && tab !== "em-alta" ? (
           <Notice tone="warn" className="mt-5">Nenhum projeto encontrado na sua conta. Conclua o onboarding para salvar coleções.</Notice>
         ) : null}
@@ -179,11 +181,15 @@ function TrendingTab({ projectId, onModel }: { projectId?: string | undefined; o
 
   return (
     <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Metrica rotulo="Ofertas nesta busca" numero={search.isSuccess && connected ? visible.length : null} selo={connected ? "OBSERVADO" : "AGUARDANDO CONEXÃO"} fonte="Ofertas retornadas pela API oficial da Meta para os filtros desta busca. Não representa vendas nem todo o mercado." />
+        <Metrica rotulo="Referência de saturação" valor={`${range.healthyMin} a ${range.healthyMax}`} selo="ESTIMADO" fonte="Faixa ajustável de referência sobre anúncios ativos nesta busca; não é previsão de lucro nem garantia de demanda." />
+      </div>
       <div className="flex flex-wrap items-center gap-3">
         <LibrarySourcesWizard facts={{ metaLibraryConnected: search.isSuccess ? connected : undefined, metaLibraryError: search.isError ? friendlyError(search.error) : undefined, metaAppConfigured: search.data?.setup?.metaAppConfigured === true }} publicUrl={metaPublicSearch} onImport={() => setImportOpen(true)} />
         <span className="text-xs text-muted-foreground">Ranking de SINAIS, não de lucro.</span>
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); setFilters(draft); }} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,auto)_auto]">
+      <form data-no-mascot onSubmit={(e) => { e.preventDefault(); setFilters(draft); }} className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_repeat(3,auto)_auto]">
         <label className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 sm:col-span-2 lg:col-span-1">
           <Search size={16} className="text-muted-foreground" aria-hidden />
           <span className="sr-only">Palavra-chave</span>
@@ -193,39 +199,36 @@ function TrendingTab({ projectId, onModel }: { projectId?: string | undefined; o
         <Select label="Mídia" value={draft.mediaType} onChange={(v) => setDraft({ ...draft, mediaType: v })} options={[["ALL", "Toda mídia"], ["VIDEO", "Vídeo"], ["IMAGE", "Imagem"], ["MEME", "Meme"]]} />
         <Select label="Status" value={draft.activeStatus} onChange={(v) => setDraft({ ...draft, activeStatus: v })} options={[["ACTIVE", "Ativos"], ["ALL", "Todos"], ["INACTIVE", "Inativos"]]} />
         <div className="flex gap-2">
-          <button type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">
+          <Botao nivel="primario" type="submit" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ">
             {search.isFetching ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />} Buscar
-          </button>
-          <button type="button" onClick={() => void search.refetch()} aria-label="Atualizar resultados" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-3 text-muted-foreground hover:text-foreground"><RefreshCw size={15} /></button>
+          </Botao>
+          <Botao nivel="fantasma" type="button" onClick={() => void search.refetch()} aria-label="Atualizar resultados" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-3 text-muted-foreground hover:text-foreground"><RefreshCw size={15} /></Botao>
         </div>
       </form>
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm">
         <Select label="Ordenar por" value={sortBy} onChange={(v) => setSortBy(v as typeof sortBy)} options={[["score", "Nota NINJA"], ["saturation", "Saturação"], ["longevity", "Tempo no ar"]]} />
         <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
-          <span>Faixa saudável de saturação:</span>
+          <span>Referência de saturação:</span>
           <input aria-label="Mínimo de anúncios ativos" type="number" min={1} value={range.healthyMin} onChange={(e) => updateRange(e.target.value, range.healthyMax)} className="h-9 w-16 rounded-md border border-border bg-background px-2 text-center text-foreground" />
           <span>a</span>
           <input aria-label="Máximo de anúncios ativos" type="number" min={1} value={range.healthyMax} onChange={(e) => updateRange(range.healthyMin, e.target.value)} className="h-9 w-16 rounded-md border border-border bg-background px-2 text-center text-foreground" />
           <span>anúncios ativos</span>
           <Badge>ESTIMATIVA</Badge>
         </div>
-        <button type="button" onClick={() => setImportOpen((v) => !v)} className="ml-auto inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-foreground hover:border-primary/50"><Import size={15} /> Importar anúncio</button>
+        <Botao nivel="fantasma" type="button" onClick={() => setImportOpen((v) => !v)} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-foreground hover:border-primary/50"><Import size={15} /> Importar anúncio</Botao>
       </div>
 
       {importOpen ? <ImportPanel projectId={projectId} onDone={() => setImportOpen(false)} /> : null}
 
       {search.isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-56 animate-pulse rounded-xl border border-border bg-card" />)}</div>
+        <PainelComando titulo="Consultando a Meta"><Esqueleto linhas={3} /></PainelComando>
       ) : search.isError ? (
-        <Notice tone="error">Não foi possível consultar a Biblioteca da Meta agora. Tente atualizar em alguns instantes.</Notice>
+        <PainelComando titulo="Consulta não concluída" acao={<Botao nivel="prata" onClick={() => void search.refetch()}><RefreshCw size={15} /> Tentar novamente</Botao>}><Led id="d7-meta-erro" estado="erro" rotulo="Não foi possível consultar a Meta" codigo="rede" /></PainelComando>
       ) : !connected ? (
         <ConnectMetaPanel message={search.data?.message} metaAppConfigured={search.data?.setup?.metaAppConfigured === true} publicSearchUrl={metaPublicSearch} onImport={() => setImportOpen(true)} />
       ) : visible.length === 0 ? (
-        <Notice>
-          A Meta não retornou anúncios para estes filtros{search.data?.message ? ` (${search.data.message})` : ""}. Tente outra palavra-chave, outro país ou “Todos” no status.{" "}
-          <a href={metaPublicSearch} target="_blank" rel="noreferrer" className="underline">Abrir a mesma busca na Biblioteca pública da Meta</a>.
-        </Notice>
+        <EstadoVazio icone={Search} titulo="Ainda sem sinal" texto="A Meta não retornou anúncios para estes filtros. Tente outra palavra ou outro país." acao={<a href={metaPublicSearch} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 underline"><ExternalLink size={15} /> Abrir a busca pública da Meta</a>} />
       ) : (
         <>
           <p className="text-xs text-muted-foreground">{visible.length} oferta(s) agrupada(s) · fonte: API oficial da Biblioteca de Anúncios da Meta (OBSERVADO). Nota NINJA e saturação são ESTIMATIVA.</p>
@@ -243,21 +246,24 @@ function TrendingTab({ projectId, onModel }: { projectId?: string | undefined; o
 
 function ConnectMetaPanel({ message, metaAppConfigured, publicSearchUrl, onImport }: { message?: string | undefined; metaAppConfigured: boolean; publicSearchUrl: string; onImport: () => void }) {
   return (
-    <section className="rounded-xl border border-border bg-card p-5">
-      <div className="flex items-center gap-2"><KeyRound size={18} className="text-primary" /><h2 className="font-semibold">A busca automática ainda não está ligada</h2></div>
-      <p className="mt-2 text-sm text-muted-foreground">{message ?? "Meta Ad Library aguardando autorização."} Por isso nenhum anúncio aparece aqui — não mostramos anúncios inventados.</p>
-      <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-        <li>Na Meta, a API da Biblioteca de Anúncios exige conta de desenvolvedor com identidade verificada.</li>
-        <li>Com o acesso liberado, a chave de acesso da Biblioteca é salva com segurança no servidor do NINJA PROMAX.{metaAppConfigured ? " O app da Meta já está configurado; falta só essa autorização." : ""}</li>
-        <li>Depois disso, “Buscar” traz os anúncios públicos com data, plataformas e saturação estimada.</li>
-      </ol>
+    <PainelComando titulo="Conectar a Biblioteca" rotulo="META · FONTE OFICIAL" selo="AGUARDANDO CONEXÃO">
+      <div className="flex flex-wrap items-center gap-3"><LogoMarca id="meta" tamanho={48} /><Led id="d7-meta-conexao" estado="espera" rotulo="Aguardando autorização" codigo="sem_conexao" /></div>
+      <p className="mt-3 text-sm text-muted-foreground">Ainda sem sinal. Nenhum anúncio foi inventado.</p>
+      <div className="mt-4"><Detalhes titulo="O que falta para conectar?">
+        <p className="text-sm text-muted-foreground">{message ?? "Meta Ad Library aguardando autorização."}</p>
+        <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+          <li>A API da Biblioteca exige conta de desenvolvedor com identidade verificada na Meta.</li>
+          <li>A autorização é guardada com segurança no servidor.{metaAppConfigured ? " O app da Meta já está configurado; falta a autorização." : ""}</li>
+          <li>Com o acesso liberado, Buscar consulta anúncios públicos com data e fonte.</li>
+        </ol>
+      </Detalhes></div>
       <div className="mt-5 flex flex-wrap gap-2">
-        <a href={publicSearchUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><ExternalLink size={15} /> Buscar na Biblioteca pública da Meta</a>
-        <button type="button" onClick={onImport} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50"><Import size={15} /> Importar um anúncio pelo link</button>
-        <Link to="/integrations" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50">Ver integrações</Link>
+        <a href={publicSearchUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold"><ExternalLink size={15} /> Buscar na Biblioteca pública da Meta</a>
+        <Botao nivel="prata" onClick={onImport}><Import size={15} /> Importar um anúncio pelo link</Botao>
+        <Link to="/integrations" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm">Ver integrações</Link>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Enquanto isso, você pode abrir a Biblioteca pública da Meta, copiar o link de um anúncio e importá-lo para uma coleção.</p>
-    </section>
+      <p className="mt-3 text-xs text-muted-foreground">Importação guarda só o link e suas anotações, nunca o arquivo do anúncio.</p>
+    </PainelComando>
   );
 }
 
@@ -269,24 +275,25 @@ function OfferCard({ offer, sat, projectId, onModel }: { offer: Offer; sat: Retu
   return (
     <article className="flex flex-col rounded-xl border border-border bg-card p-4">
       <div className="flex items-start gap-3">
-        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-background"><MediaIcon size={18} className="text-primary" aria-hidden /></div>
+        <LogoMarca id="meta" tamanho={44} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold" title={offer.offerName}>{offer.offerName}</h3>
+          <h3 className="break-words font-semibold" title={offer.offerName}>{offer.offerName}</h3>
           <p className="text-xs text-muted-foreground">#{offer.libraryId} · {offer.mediaType ? MEDIA_LABEL[offer.mediaType] ?? offer.mediaType : "formato não informado"} · {offer.platforms.join(", ") || "plataforma não informada"}</p>
         </div>
-        <div className="text-right"><p className="text-lg font-bold">{offer.ninjaScore}</p><Badge>ESTIMADO</Badge></div>
+        <div className="text-right"><p className="text-lg font-bold"><Numero valor={offer.ninjaScore} /></p><Badge>ESTIMADO</Badge></div>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-lg border border-border p-2"><dt className="text-muted-foreground">Saturação <Badge>ESTIMATIVA</Badge></dt><dd className={`mt-1 font-semibold ${satTone}`}>{sat.index ?? "—"} · {sat.label}</dd></div>
-        <div className="rounded-lg border border-border p-2"><dt className="text-muted-foreground">Tempo no ar</dt><dd className="mt-1 font-semibold">{offer.longevity}{offer.deliveryStart ? ` · desde ${new Date(offer.deliveryStart).toLocaleDateString("pt-BR")}` : ""}</dd></div>
+        <div className="p-2"><dt className="text-muted-foreground">Saturação <Badge>ESTIMATIVA</Badge></dt><dd className={`mt-1 font-semibold ${satTone}`}>{sat.index ?? "—"} · {sat.label}</dd></div>
+        <div className="p-2"><dt className="text-muted-foreground">Tempo no ar <Selo valor="OBSERVADO" /></dt><dd className="mt-1 font-semibold">{offer.longevity}{offer.deliveryStart ? ` · desde ${new Date(offer.deliveryStart).toLocaleDateString("pt-BR")}` : ""}</dd></div>
       </dl>
-      <p className="mt-2 text-xs text-muted-foreground">{sat.explanation} Contagem feita sobre os anúncios retornados nesta busca.</p>
+      <div className="mt-3"><Detalhes titulo="O que é saturação?"><p className="text-xs text-muted-foreground">{sat.explanation} Contagem feita sobre os anúncios retornados nesta busca.</p></Detalhes></div>
+      <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><MediaIcon size={14} /> Miniatura não fornecida pela fonte.</p>
       <p className="mt-2 text-xs"><span className="text-muted-foreground">Gatilhos:</span> {offer.analysis.gatilhos.join(", ")}</p>
       <div className="mt-4 flex flex-wrap gap-2 pt-1">
-        <button type="button" onClick={() => setDetail(true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50">Detalhes</button>
-        <a href={offer.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><ExternalLink size={13} /> Ver na Meta</a>
-        <button type="button" onClick={() => setSaveOpen((v) => !v)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><BookmarkPlus size={13} /> Salvar</button>
-        <button type="button" onClick={onModel} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"><WandSparkles size={13} /> Modelar</button>
+        <Botao nivel="fantasma" type="button" onClick={() => setDetail(true)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50">Detalhes</Botao>
+        <a href={offer.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><ExternalLink size={13} /> Ver na Meta</a>
+        <Botao nivel="fantasma" type="button" onClick={() => setSaveOpen((v) => !v)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><BookmarkPlus size={13} /> Salvar</Botao>
+        <Botao nivel="primario" type="button" onClick={onModel} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold "><WandSparkles size={13} /> Modelar</Botao>
       </div>
       {saveOpen ? (
         <SaveToCollection projectId={projectId} onSaved={() => setSaveOpen(false)} reference={{
@@ -307,7 +314,7 @@ function ImportPanel({ projectId, onDone }: { projectId?: string | undefined; on
   const parsed = link.trim() ? parseAdLibraryReference(link) : null;
   const invalid = link.trim().length > 0 && !parsed;
   return (
-    <section className="rounded-xl border border-primary/30 bg-card p-4">
+    <section data-no-mascot className="rounded-xl border border-primary/30 bg-card p-4">
       <h2 className="font-semibold">Importar anúncio pelo link</h2>
       <p className="mt-1 text-xs text-muted-foreground">Cole o link de um anúncio da Biblioteca pública da Meta (facebook.com/ads/library/?id=…) ou só o número do anúncio. Guardamos o link e suas anotações — nunca o arquivo ou o texto do anúncio.</p>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -353,7 +360,7 @@ function SaveToCollection({ projectId, reference, onSaved }: { projectId?: strin
   }
 
   return (
-    <div className="mt-3 grid gap-2 rounded-lg border border-border bg-background p-3 sm:grid-cols-[1fr_1fr_auto]">
+    <div data-no-mascot className="mt-3 grid gap-2 rounded-lg border border-border bg-background p-3 sm:grid-cols-[1fr_1fr_auto]">
       <label className="text-xs text-muted-foreground">Coleção
         <select value={selected} onChange={(e) => setSelected(e.target.value)} className="mt-1 h-10 w-full rounded-md border border-border bg-card px-2 text-sm text-foreground">
           <option value="">+ Nova coleção</option>
@@ -365,9 +372,9 @@ function SaveToCollection({ projectId, reference, onSaved }: { projectId?: strin
           <input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} placeholder="Ex.: Ganchos de emagrecimento" className="mt-1 h-10 w-full rounded-md border border-border bg-card px-2 text-sm text-foreground" />
         </label>
       ) : <div />}
-      <button type="button" disabled={busy} onClick={() => void save()} className="inline-flex min-h-10 items-center justify-center gap-2 self-end rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+      <Botao nivel="fantasma" type="button" disabled={busy} onClick={() => void save()} className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-md px-4 text-sm font-semibold  disabled:opacity-50">
         {busy ? <Loader2 size={14} className="animate-spin" /> : <BookmarkPlus size={14} />} Salvar
-      </button>
+      </Botao>
     </div>
   );
 }
@@ -391,21 +398,21 @@ function CollectionsTab({ projectId, onModel }: { projectId?: string | undefined
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-card p-4">
+      <div data-no-mascot className="flex flex-wrap gap-2 rounded-xl border border-border bg-card p-4">
         <label className="min-w-0 flex-1"><span className="sr-only">Nome da coleção</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="Nome da nova coleção" className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm" />
         </label>
-        <button type="button" disabled={create.isPending || !name.trim()} onClick={() => void createCollection()} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"><FolderPlus size={15} /> Criar coleção</button>
-        <button type="button" onClick={() => setImportOpen((v) => !v)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50"><Import size={15} /> Importar anúncio</button>
+        <Botao nivel="fantasma" type="button" disabled={create.isPending || !name.trim()} onClick={() => void createCollection()} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold  disabled:opacity-50"><FolderPlus size={15} /> Criar coleção</Botao>
+        <Botao nivel="fantasma" type="button" onClick={() => setImportOpen((v) => !v)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50"><Import size={15} /> Importar anúncio</Botao>
       </div>
       {importOpen ? <ImportPanel projectId={projectId} onDone={() => setImportOpen(false)} /> : null}
 
       {collections.isLoading || items.isLoading ? (
-        <div className="h-40 animate-pulse rounded-xl border border-border bg-card" aria-busy="true" />
+        <Esqueleto linhas={3} />
       ) : collections.isError || items.isError ? (
         <Notice tone="error">Não foi possível carregar suas coleções.</Notice>
       ) : (collections.data ?? []).length === 0 ? (
-        <Notice>Você ainda não tem coleções. Crie uma acima ou salve um anúncio pela aba “Em alta” ou por “Importar anúncio”.</Notice>
+        <EstadoVazio icone={FolderPlus} titulo="Sua primeira coleção" texto="Crie uma coleção acima ou importe o link público de um anúncio." />
       ) : (
         <div className="space-y-4">
           {(collections.data ?? []).map((collection) => {
@@ -414,7 +421,7 @@ function CollectionsTab({ projectId, onModel }: { projectId?: string | undefined
               <section key={collection.id} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="font-semibold">{collection.name} <span className="text-xs font-normal text-muted-foreground">· {list.length} referência(s)</span></h2>
-                  <button type="button" aria-label={`Excluir coleção ${collection.name}`} onClick={() => { if (window.confirm(`Excluir a coleção “${collection.name}” e suas referências?`)) removeCollection.mutate(collection.id, { onError: (e) => toast.error(friendlyError(e)) }); }} className="rounded-md p-2 text-muted-foreground hover:text-destructive"><Trash2 size={15} /></button>
+                  <Botao nivel="fantasma" type="button" aria-label={`Excluir coleção ${collection.name}`} onClick={() => { if (window.confirm(`Excluir a coleção “${collection.name}” e suas referências?`)) removeCollection.mutate(collection.id, { onError: (e) => toast.error(friendlyError(e)) }); }} className="min-w-11 p-2 text-muted-foreground hover:text-destructive"><Trash2 size={15} /></Botao>
                 </div>
                 {list.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Coleção vazia.</p> : (
                   <ul className="mt-3 divide-y divide-border">
@@ -442,11 +449,11 @@ function ReferenceRow({ item, onModel, onDelete }: { item: AdReferenceItem; onMo
         </p>
         {item.notes ? <p className="mt-1 text-xs text-muted-foreground">“{item.notes}”</p> : null}
       </div>
-      <button type="button" onClick={() => setDetail(true)} className="inline-flex min-h-9 items-center rounded-lg border border-border px-3 text-xs hover:border-primary/50">Detalhes</button>
+      <Botao nivel="fantasma" type="button" onClick={() => setDetail(true)} className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-xs hover:border-primary/50">Detalhes</Botao>
       {detail ? <AdDetailDrawer onClose={() => setDetail(false)} onModel={onModel} ad={{ title: item.page_name || (item.library_id ? `Anúncio #${item.library_id}` : "Referência"), libraryId: item.library_id, libraryUrl: item.library_url, seal: item.source === "manual_import" ? "MANUAL" : "OBSERVADO", mediaType: item.media_type, platforms: item.platforms, deliveryStart: null, activeVariations: null, triggers: item.structure?.gatilhos ?? [], offerStructure: item.structure?.estruturaOferta, notes: item.notes }} /> : null}
-      {item.library_url ? <a href={item.library_url} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><ExternalLink size={13} /> Abrir</a> : null}
-      <button type="button" onClick={onModel} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"><WandSparkles size={13} /> Modelar</button>
-      <button type="button" aria-label="Remover referência" onClick={onDelete} className="rounded-md p-2 text-muted-foreground hover:text-destructive"><Trash2 size={14} /></button>
+      {item.library_url ? <a href={item.library_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs hover:border-primary/50"><ExternalLink size={13} /> Abrir</a> : null}
+      <Botao nivel="primario" type="button" onClick={onModel} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold "><WandSparkles size={13} /> Modelar</Botao>
+      <Botao nivel="fantasma" type="button" aria-label="Remover referência" onClick={onDelete} className="min-w-11 p-2 text-muted-foreground hover:text-destructive"><Trash2 size={14} /></Botao>
     </li>
   );
 }
@@ -483,7 +490,7 @@ function ModelTab({ projectId, source, onSource }: { projectId?: string | undefi
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="rounded-xl border border-border bg-card p-4">
+      <section data-no-mascot className="rounded-xl border border-border bg-card p-4">
         <h2 className="font-semibold">1. Escolha a referência</h2>
         <label className="mt-3 block text-xs text-muted-foreground">Referência salva
           <select value={source?.itemId ?? ""} onChange={(e) => {
@@ -506,7 +513,7 @@ function ModelTab({ projectId, source, onSource }: { projectId?: string | undefi
         <label className="mt-3 block text-xs text-muted-foreground">O que você viu no anúncio (opcional)
           <textarea value={observed} onChange={(e) => setObserved(e.target.value)} maxLength={3000} rows={5} placeholder="Descreva ou cole o texto que viu. Ele é usado só para identificar gatilhos e é descartado — não é salvo nem enviado ao Editor." className="mt-1 w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground" />
         </label>
-        <button type="button" onClick={analyze} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50"><WandSparkles size={15} /> Analisar estrutura</button>
+        <Botao nivel="fantasma" type="button" onClick={analyze} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50"><WandSparkles size={15} /> Analisar estrutura</Botao>
       </section>
 
       <section className="rounded-xl border border-border bg-card p-4">
@@ -523,9 +530,9 @@ function ModelTab({ projectId, source, onSource }: { projectId?: string | undefi
             </dl>
             <p className="mt-4 text-xs text-muted-foreground">O Editor recebe só esta estrutura. Crie um criativo ORIGINAL seu: não baixe nem reutilize arquivo ou texto de terceiros.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" onClick={openEditor} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><WandSparkles size={15} /> Abrir no Editor</button>
+              <Botao nivel="primario" type="button" onClick={openEditor} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold "><WandSparkles size={15} /> Abrir no Editor</Botao>
               {source?.itemId ? (
-                <button type="button" disabled={saveStructure.isPending} onClick={() => saveStructure.mutate({ id: source.itemId!, structure }, { onSuccess: () => toast.success("Estrutura salva na referência."), onError: (e) => toast.error(friendlyError(e)) })} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50 disabled:opacity-50">Salvar estrutura na coleção</button>
+                <Botao nivel="fantasma" type="button" disabled={saveStructure.isPending} onClick={() => { if (!source.itemId) return; saveStructure.mutate({ id: source.itemId, structure }, { onSuccess: () => toast.success("Estrutura salva na referência."), onError: (e) => toast.error(friendlyError(e)) }); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm hover:border-primary/50 disabled:opacity-50">Salvar estrutura na coleção</Botao>
               ) : null}
             </div>
           </>
