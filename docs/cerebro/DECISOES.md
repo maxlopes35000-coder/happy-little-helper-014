@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — prompt-225, Immersive Design System
+- Camada visual fica restrita ao AppShell, preservando entrada aprovada, dados, RLS e comandos comerciais. Cores alternativas do briefing não substituem tokens originais.
+- Three.js decorativo carrega somente desktop/alta, com descarte e pausa; não coexistir com globo, história ou editor. Editor sem transform/animação decorativa de precisão.
+- Reforma transversal não significa fases 1–16 concluídas; cobertura e pendências documentadas em docs/IMMERSIVE_225_AUDITORIA.md. Guias raiz não alterados por orçamento; regra local em src/lib/AGENTS.md.
+
 ## 2026-11-17 — prompt-224, PROMAX parceiro
 - PROMAX existente separa conversa geral/informal, fatos privados e ações: ausência/falha de dados operacionais não bloqueia conhecimento geral; erro do histórico ainda bloqueia para não fingir continuidade. Contexto privado preserva ponte gratuita Groq/Cloudflare e execução de páginas autorizada.
 - Histórico de usuário/projeto é único; evento local solicita releitura autenticada entre canais, sem transportar conteúdo. Memória recente ampliada de 16 a 40; não afirmar recuperação de todo o passado.
