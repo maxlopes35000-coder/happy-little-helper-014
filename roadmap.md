@@ -1,5 +1,9 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido 17/11/2026 — D7 (prompt-212), somente Lote A
+- [ ] Radar e Biblioteca: inventário autenticado antes/depois, apresentação D3, controles preservados e celular.
+- [ ] Evidências de estados, contraste e desempenho; não declarar 100% nem publicar nesta etapa. Lotes B/C aguardam avaliação do Max.
+
 ## Pedido 17/11/2026 — avançar (prompt-211)
 - [x] D6: atualização nos quatro resumos, origem/data visíveis e fontes parciais da atividade sem falso estado vazio; 12 testes, quatro atualizações e biblioteca conferidos autenticados, sem erros JS ou overflow no celular.
 - Recuperação após falha real externa, demais pendências D6 e conexões seguem abaixo; não publicado nem declarada conclusão global nesta etapa.
