@@ -1,5 +1,11 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — prompt-223, reprodução automática e conferência
+- Visão Geral inicia a História a cada visita com efeitos Máxima; escolhas antigas de painel denso não suprimem a abertura. Otimizada, Desligada e movimento reduzido mantêm painel denso. A cena avança sem rolar a página, pausa oculta/fora da tela e devolve controle à rolagem quando a pessoa intervém.
+- Núcleo prata com anéis ciano/rosa/amarelo lê tokens existentes de seção; nenhuma nova paleta global. Limite de tamanho dos guias raiz impede nova regra; detalhe técnico em src/cenas/AGENTS.md, guias raiz idênticos.
+- Suíte completa revelou evidências ausentes de três abas novas da Visão Geral; adicionadas somente tabelas/testes existentes ao diagnóstico, sem alterar dados, permissões ou declarar conclusão comercial.
+- Publicação de teste não equivale a lançamento aprovado: PDF profissional, conexões oficiais, compra Stripe, lotes D6–D8 e aparelho físico continuam com lacunas registradas.
+
 ## 2026-11-17 — prompt-222, intensidade e Otimizada
 - Uma preferência local compartilhada controla os efeitos em entrada, barra superior e Aparência. Otimizada reutiliza reduced e usa CSS estático na entrada, descartando WebGL; intensidade afeta somente o fundo decorativo, nunca dados ou texto. Nenhuma declaração de conclusão D3–D8 ou publicação.
 

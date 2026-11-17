@@ -38,6 +38,9 @@ export const TABLE_SCOPE: Record<string, TableScope> = {
 export const EVIDENCE: Record<string, EvidenceSpec> = {
   "overview/resumo": { tables: [t("orders"), t("campaigns"), t("daily_metrics")], tests: [s("executive-overview.test.ts"), s("ninja-command-center-observed.test.ts")] },
   "overview/hoje": { tables: [t("alerts"), t("orders")], tests: [s("test-lab.test.ts")], note: "Resumo do dia montado com alertas abertos, vendas confirmadas de hoje e testes em andamento." },
+  "overview/ninja-produtora": { tables: [t("offer_ideas"), t("offer_plans", "updated_at")], tests: [s("producer-workflow.test.ts"), s("deliverable-kit.test.ts"), s("offer-to-page.test.ts")], note: "Cinco etapas com a mesma oferta; sugestões são hipóteses para revisão. Registro existente não comprova produto completo nem publicação." },
+  "overview/sazonalidade": { tables: [t("seasonal_dates"), t("offer_ideas")], tests: [s("seasonal-calendar.test.ts"), s("offer-ideas.test.ts")], note: "Datas por regras determinísticas; ideias são HIPÓTESE DA IA ou MOLDE, não demanda comprovada." },
+  "overview/minhas-ofertas": { tables: [t("offer_plans", "updated_at")], tests: [s("offer-plan.test.ts"), s("offer-calculator.test.ts")], note: "Planos privados separados do checkout; condições, direitos e entregável precisam de revisão antes da publicação." },
   "overview/vpn-ninja": { tables: [], tests: [s("vpn-ninja.test.ts")], note: "Mostra IP, país e provedor vistos pelo navegador (ipwho.is) e compara com a leitura sem VPN salva só neste aparelho; o site não é nem controla uma VPN." },
   "overview/teste-microfone": { tables: [], tests: [s("voice-call.test.ts")], note: "Teste local do microfone no navegador (permissão, nível, gravação e transcrição); nada é salvo." },
   "overview/infraestrutura": { tables: [], tests: [s("infra-health.test.ts")], note: "Auditoria só de leitura do banco e das fontes; fontes externas e custos oficiais ainda não verificados." },
