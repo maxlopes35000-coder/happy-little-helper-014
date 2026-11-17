@@ -12,6 +12,10 @@ export const MARCAS: Record<string, Marca> = {
   github: { nome: "GitHub", sigla: "GH", cor: "#24292F", texto: "#ffffff" },
   amazon: { nome: "Amazon", sigla: "A", cor: "#FF9900", texto: "#111111" },
   shopee: { nome: "Shopee", sigla: "SH", cor: "#EE4D2D", texto: "#ffffff" },
+  groq: { nome: "Groq", sigla: "GQ", cor: "#F55036", texto: "#ffffff" },
+  cloudflare: { nome: "Cloudflare", sigla: "CF", cor: "#F38020", texto: "#111111" },
+  gemini: { nome: "Gemini", sigla: "GE", cor: "#1A73E8", texto: "#ffffff" },
+  openrouter: { nome: "OpenRouter", sigla: "OR", cor: "#6467F2", texto: "#ffffff" },
   mercadolivre: { nome: "Mercado Livre", sigla: "ML", cor: "#FFE600", texto: "#2D3277" },
 };
 export function marca(id: string): Marca {

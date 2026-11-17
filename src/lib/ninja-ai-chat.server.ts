@@ -6,6 +6,7 @@ import { configuredFreeProviders, runFreeText } from "@/lib/free-ai.server";
 import { periodRange } from "@/lib/executive-data";
 import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
 import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
+import { rotaSegura, separarContextoTela } from "@/services/chat-display";
 
 const PERIOD = "30 dias" as const;
 /** Every message is kept forever; this is how many of the most recent ones the AI reads per answer. */
@@ -14,7 +15,9 @@ const CONTEXT_MESSAGES = 300;
 const GITHUB_CONTEXT_MESSAGES = 16;
 /** If GitHub has not answered by then, the Ninja answers with the backup AI instead of staying silent. */
 const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string(),
-  images: z.array(z.string().max(7_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/)).max(4).optional() }) });
+  images: z.array(z.string().max(7_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/)).max(4).optional() }),
+  /** D8: the screen the person is on travels apart from the text, so it never lands in the visible bubble or history. */
+  screen: z.string().max(200).optional() });
 
 const json = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -47,7 +50,10 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
 
   let body: z.infer<typeof Body>;
   try { body = Body.parse(await request.json()); } catch { return json(400, "Mensagem inválida."); }
-  const text = cleanUserText(body.message.text);
+  // Old clients appended "(Tela atual: /rota)" to the text: move it to the separate field before saving.
+  const split = separarContextoTela(body.message.text);
+  const text = cleanUserText(split.texto);
+  const screen = rotaSegura(body.screen) ?? rotaSegura(split.rota);
   const images = body.message.images ?? [];
   if (!text && images.length === 0) return json(400, "Escreva uma mensagem ou envie uma imagem.");
   const { projectId } = body;
@@ -96,7 +102,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const messages: UIMessage[] = [...previous, userMessage];
   const facts = buildDiagnosisFacts({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] });
 
-  const instructions = chatInstructions(facts, `últimos ${PERIOD}`);
+  const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "");
   const onError = (error: unknown) => {
     console.error("[ninja-ai-chat] stream failed", error instanceof Error ? error.message : error);
     return "Não foi possível responder agora. Tente de novo em instantes.";
@@ -121,7 +127,8 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     originalMessages: messages,
     onError,
     execute: async ({ writer }) => {
-      writer.write({ type: "start" });
+      // Which free provider answered (shown as a chip; not stored in history).
+      writer.write({ type: "start", messageMetadata: { provider: res.ok ? res.provider : null } });
       writer.write({ type: "text-start", id: "free" });
       writer.write({ type: "text-delta", id: "free", delta: githubText });
       writer.write({ type: "text-end", id: "free" });

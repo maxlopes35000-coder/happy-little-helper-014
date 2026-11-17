@@ -77,8 +77,11 @@ async function transcribe(chunks: Blob[], mime: string): Promise<string> {
 }
 
 /** The chat and mascot use the same complete-recording path, not browser dictation. */
-export function MicButton({ onText, disabled, className = "" }: { onText: (t: string) => void; disabled?: boolean; className?: string }) {
+export function MicButton({ onText, disabled, className = "", onState }: { onText: (t: string) => void; disabled?: boolean; className?: string; onState?: (s: "idle" | "rec" | "busy") => void }) {
   const mic = useHoldMic(onText);
+  // D8: lets the composer show a "gravando" LED and the elapsed time, without changing how recording works.
+  const stateRef = useRef(onState); stateRef.current = onState;
+  useEffect(() => { stateRef.current?.(mic.state); }, [mic.state]);
   const label = mic.state === "rec" ? "Parar e enviar áudio" : "Falar por áudio";
   return <Button type="button" variant="outline" size="icon" aria-label={label} title={label} disabled={disabled || mic.state === "busy"} {...mic.props}
     className={`h-9 w-9 shrink-0 ${mic.state === "rec" ? "animate-pulse border-destructive text-destructive" : "text-muted-foreground"} ${className}`}>

@@ -124,6 +124,7 @@ html[data-ninja-hidden=true] .ninja-app-shell *,html[data-ninja-hidden=true] .ni
 .cmd-quando{font-family:ui-monospace,monospace;font-size:10px;color:var(--texto-suave);}
 .cmd-selo{font-family:ui-monospace,monospace;font-size:9.5px;letter-spacing:.08em;padding:2px 6px;border:1px solid var(--borda);color:var(--texto-suave);white-space:nowrap;}
 .cmd-selo[data-selo="OBSERVADO"]{color:var(--texto);border-color:color-mix(in oklab,var(--led) 50%,transparent);}
+.cmd-selo[data-selo="HIPÓTESE DA IA"]{color:var(--texto);border-color:color-mix(in oklab,var(--acc,var(--led)) 55%,transparent);}
 .cmd-selo[data-selo="AGUARDANDO CONEXÃO"],.cmd-selo[data-selo="DESATUALIZADO"]{color:var(--perigo-texto);border-color:color-mix(in oklab,var(--atencao) 45%,transparent);}
 .cmd-metrica{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--superficie);border:1px solid var(--borda);transition:border-color .25s,box-shadow .25s;}
 .cmd-metrica:hover{border-color:color-mix(in oklab,var(--led) 45%,transparent);}
@@ -136,3 +137,8 @@ html[data-ninja-hidden=true] .ninja-app-shell *,html[data-ninja-hidden=true] .ni
 .cmd-esqueleto{height:12px;background:linear-gradient(90deg,var(--superficie-2),color-mix(in oklab,var(--texto) 10%,var(--superficie-2)),var(--superficie-2));background-size:200% 100%;animation:cmd-brilho 1.4s linear infinite;}
 @keyframes cmd-brilho{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.cmd-esqueleto{animation:none}.cmd-painel::after,.cmd-metrica{transition:none}}
+
+/* D8 · Ninja AI: ações dos blocos de código (Copiar) sempre visíveis, nunca só no hover. */
+[data-secao="ninja"] [data-streamdown="code-block-actions"],
+[data-secao="ninja"] [data-streamdown="code-block-actions"] *{opacity:1 !important;}
+[data-secao="ninja"] [data-streamdown="code-block-copy-button"]{min-height:36px;min-width:36px;}

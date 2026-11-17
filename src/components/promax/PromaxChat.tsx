@@ -9,6 +9,7 @@ import { SalesPageChatResult } from "@/components/sales/SalesPageChatResult";
 import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
+import { textoDaBolha } from "@/services/chat-display";
 import { emitPromax } from "@/services/promax-mascot";
 import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
 
@@ -109,7 +110,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
                 part.type === "text"
                   ? m.role === "assistant"
                     ? <div key={i}><MessageResponse isAnimating={busy && m.id === last?.id}>{part.text}</MessageResponse><SalesPageChatResult text={part.text} /></div>
-                    : <p key={i} className="whitespace-pre-wrap">{part.text}</p>
+                    : <p key={i} className="whitespace-pre-wrap">{textoDaBolha(part.text).texto || "(anexo)"}</p>
                   : part.type === "file" && part.mediaType.startsWith("image/")
                     ? <img key={i} src={part.url} alt="Imagem enviada" className="mt-1 max-h-32 rounded-lg" />
                     : null,
