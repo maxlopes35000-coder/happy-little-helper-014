@@ -28,6 +28,15 @@
 }
 html[data-ninja-effects="off"] .ninja-fundo-vivo, html[data-ninja-effects="off"] .ninja-logo-gira { animation: none !important; }
 /* D5 · fallback CSS do Núcleo */
+.ninja-historia { --scene-silver: var(--section-overview); --scene-cyan: var(--section-radar); --scene-pink: var(--section-ads-library); --scene-gold: var(--section-factory); --scene-surface: var(--background); --scene-grid: var(--border); }
+.ninja-historia-vinheta { background: radial-gradient(60% 60% at 50% 50%, transparent, color-mix(in oklab, var(--background) 75%, transparent)); }
+.ninja-historia-palco { height: max(480px, calc(100svh - 20rem)); }
+@media (max-width: 639px) { .ninja-historia-palco { height: max(500px, calc(100svh - 18rem)); } .ninja-historia .ninja-hud-painel { max-width: 16rem; padding: .75rem; } }
+.ninja-historia [data-modo] { opacity: var(--ninja-effect-opacity, 1); }
+.ninja-historia .ninja-fallback-nucleo .a1 { border-color: var(--scene-cyan); }
+.ninja-historia .ninja-fallback-nucleo .a2 { border-color: var(--scene-pink); }
+.ninja-historia .ninja-fallback-nucleo .a3 { border-color: var(--scene-gold); }
+.ninja-historia .ninja-fallback-nucleo .miolo { background: var(--scene-silver); box-shadow: 0 0 60px 10px color-mix(in oklab, var(--scene-cyan) 45%, transparent); }
 .ninja-fallback-nucleo { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(40% 40% at 50% 50%, var(--acc-suave), transparent 70%); }
 .ninja-fallback-nucleo .anel { position: absolute; width: min(60vmin, 420px); aspect-ratio: 1; border-radius: 9999px; border: 1px solid var(--acc-brilho); transform: translateY(calc(var(--ab) * var(--dy, 0px))) rotateX(68deg); }
 .ninja-fallback-nucleo .a2 { --dy: -60px; width: min(52vmin, 360px); transform: translateY(calc(var(--ab) * -60px)) rotateY(64deg); }

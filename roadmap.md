@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-223 — conferência para publicar e animação inicial
+- [x] Conferir o erro Attached: símbolo ausente; testes preventivos passaram. Suíte completa identificou três abas sem evidência no diagnóstico, corrigidas com referências existentes.
+- [x] História 3D inicia sem clique e progride automaticamente, cores ciano/rosa/amarelo/prata por tokens; controles de efeitos preservados.
+- [x] Chromium autenticado: progresso automático, pular/reabrir/rolagem, 390 px sem overflow/erros; movimento reduzido mantém denso. Publicação não executada; limites em PROGRESS.md.
+
 ## Pedido prompt-222 — efeitos e ajuste rápido
 - [x] Compartilhar Máxima/Otimizada/Desligada e intensidade entre entrada, barra superior e Aparência; /auth confirmou troca CSS/WebGL, intensidade persistida, fundo desligado, sem erro/overflow a 390 px.
 - [ ] Novas cenas individuais e conclusão D3–D8 exigem revisão tela a tela; esta etapa preserva as cenas/emblemas existentes, não encerra os lotes.

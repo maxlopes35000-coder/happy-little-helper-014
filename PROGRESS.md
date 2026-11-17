@@ -2375,6 +2375,15 @@ Pedido (Max): seguir F4 → F6 até finalizar. Fora do Radar nada foi alterado (
 - Escopo de evidência: busca estática pelo erro, NÃO execução dos 128 fluxos nem auditoria funcional de cada rotina/SQL. Permissões, configurações, dados de exemplo e registros encerrados preservados. Guias AGENTS/CLAUDE pareados novamente (só linha vazia); nenhuma mudança arquitetural.
 - Mantidas as limitações da rodada anterior: seis estados de todos os painéis, cartões preenchidos, indicadores por fonte e diagnóstico real, Lotes B/C e aparelho físico não verificados; sistema inteiro não é 100%.
 
+## Prompt-223 — abertura automática e reconferência (17/11/2026)
+- TS2339 informado não reproduzido: __root.tsx começa com importação normal; applyAttachedFileSpec ausente da fonte executável. Seis testes preventivos passaram; sem global fictícia.
+- História da Visão Geral inicia com Máxima mesmo após preferência antiga denso, progride automaticamente em 18 s de tempo visível e não move a página. Otimizada/Desligada/movimento reduzido respeitados. Pular e alternância manual preservados; roda/touch/teclas de navegação retomam rolagem nativa.
+- Cena: núcleo prata e anéis ciano/rosa/amarelo provenientes dos tokens de seção, luzes correspondentes e fallback CSS colorido. Altura ajustada para cabeçalho; recursos continuam sob demanda.
+- Chromium autenticado no dono: progresso 0,011→0,618 sem clique, renderer 3D, Pular remove cena, alternância reabre, roda muda para manual; 390×844 sem overflow, movimento reduzido mantém denso, zero erros JS. Capturas temporárias em /tmp/browser/overview-auto. Hardware e bateria reais não medidos.
+- 21 testes focados passaram. Primeira suíte completa: 1086 passaram/1 falhou por três abas sem EVIDENCE; adicionadas referências às tabelas/testes existentes, sem mudança de banco. Referência a teste inexistente corrigida na reexecução. Resultado final: 1087 testes/195 arquivos passaram.
+- Último build observado 03:06:25 UTC OK; um TS2304 introduzido durante edição foi corrigido e verificado pelo build seguinte.
+- Histórico/roadmap reconferidos; NÃO é 100% funcional: PDF/imagens completos, publicação comercial/duplicação/consentimento de páginas, compra Stripe, conexões/renovação oficiais, estados completos e demais lotes D6–D8, Android real continuam planejados ou não verificados. Nenhuma publicação, venda, gasto ou nova autorização executada.
+
 ## D6 — recuperação e proveniência (17/11/2026, prompt-211)
 - src/pages/Index.tsx não existe e runAttachedTask não está na fonte executável; seis testes preventivos passaram, sem criar global artificial. Build automático OK em 00:37:26 UTC.
 - Quatro resumos têm atualização independente de leitura, desabilitada enquanto carregam ou sem projeto; nenhuma escrita, conexão ou gasto. Radar exibe selo ESTIMADO para a nota calculada, fontes e data UTC. Atividade mostra fontes consultadas, limite de leitura e falhas como não verificadas; vazio parcial não afirma ausência total de eventos. Erros brutos não aparecem nos resumos.
