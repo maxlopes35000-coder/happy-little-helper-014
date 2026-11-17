@@ -4,6 +4,7 @@ import './promax.css';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { useVoicePreferences, setVoicePreferences } from '@/lib/promax-voice-preferences';
 import { COMPORTAMENTOS, dicasDa, tela } from './dados';
 import { criarMotor, escolherEntrada, sementeDaAba, type Escolha } from './motor';
 import { speak, stopSpeaking, unlockSpeech, useSpeaking, useHandsFree, useHoldMic } from './ChatTools';
@@ -14,6 +15,7 @@ type Props = {
   onAbrirConversa?: () => void;                   // navega para /conversa-ia
   falar?: (texto: string) => void;                // voz premium opcional (Edge Function ia_voz); padrão: voz do navegador
   extras?: string[]; // perguntas rápidas extras (ex.: Cérebro do Projeto)
+  onCarregarHistorico?: () => Promise<{ de: 'eu' | 'pm'; t: string }[]>;
   forcar?: string; forcarEntrada?: string;        // só para teste visual
 };
 const LS = {
@@ -22,7 +24,7 @@ const LS = {
 };
 const W = 92, H = 108, M = 10;
 
-export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConversa, falar, forcar, forcarEntrada }: Props) {
+export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConversa, onCarregarHistorico, falar, forcar, forcarEntrada }: Props) {
   const u = useId().replace(/:/g, '');
   const motor = useMemo(() => criarMotor(COMPORTAMENTOS, sementeDaAba()), []);
   const reduzido = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,6 +38,15 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const [arrastando, setArrastando] = useState(false);
   const [bolha, setBolha] = useState('');
   const [msgs, setMsgs] = useState<{ de: 'eu' | 'pm'; t: string }[]>([]);
+  const voicePrefs = useVoicePreferences();
+  const sending = useRef(false);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => { if (sending.current || !onCarregarHistorico) return; void onCarregarHistorico().then(history => { if (active && !sending.current) setMsgs(history); }).catch(() => { if (active) toast.error('Não foi possível carregar a conversa compartilhada.'); }); };
+    if (aberto) refresh();
+    window.addEventListener('ninja:chat-updated', refresh);
+    return () => { active = false; window.removeEventListener('ninja:chat-updated', refresh); };
+  }, [aberto, onCarregarHistorico]);
   const [texto, setTexto] = useState('');
   const [ouvindo, setOuvindo] = useState(false);
   const [pos, setPos] = useState({ x: -200, y: -200 });
@@ -143,8 +154,8 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     if (!cfg.current.dicas) return; const t = window.setInterval(() => {
       if (document.hidden || pausado.current || Date.now() < quietoAte.current || Date.now() - ultimo.current < 15000 && false) return;
       if (!baralho.current.length) baralho.current = [...dicasDa(rotaRef.current)].sort(() => motor.rnd() - 0.5);
-      mostrar(baralho.current.pop()!); }, 180000 + motor.rnd() * 60000);
-    const primeiro = window.setTimeout(() => { baralho.current = [...dicasDa(rota)].sort(() => motor.rnd() - 0.5); mostrar(baralho.current.pop()!); }, 12000);
+      const dica = baralho.current.pop(); if (dica) mostrar(dica); }, 180000 + motor.rnd() * 60000);
+    const primeiro = window.setTimeout(() => { baralho.current = [...dicasDa(rota)].sort(() => motor.rnd() - 0.5); const dica = baralho.current.pop(); if (dica) mostrar(dica); }, 12000);
     return () => { clearInterval(t); clearTimeout(primeiro); };
   }, [rota]); // eslint-disable-line
 
@@ -160,10 +171,10 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     setArrastando(false); const fx = (pos.x + W / 2) / innerWidth >= 0.5 ? 1 : 0, fy = pos.y / innerHeight; colocar(fx, fy); LS.gravar('promax:pos', { fx, fy }); };
 
   // conversa rápida + voz
-  const enviar = async (t: string, porVoz = false) => { t = t.trim(); if (!t) return; setTexto(''); setMsgs(m => [...m, { de: 'eu', t }]); setEv('pensar');
+  const enviar = async (t: string, porVoz = false) => { t = t.trim(); if (!t || sending.current) return; sending.current = true; setTexto(''); setMsgs(m => [...m, { de: 'eu', t }]); setEv('pensar');
     try { const r = onPerguntar ? await onPerguntar(t, { rota }) : 'A Ninja AI ainda não está conectada aqui. Conecte em Ninja AI > Sala de controle.';
-      setMsgs(m => [...m, { de: 'pm', t: r }]); if (!chamada.muted && (porVoz || cfg.current.voz || chamada.on)) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
-    setEv(null); };
+      setMsgs(m => [...m, { de: 'pm', t: r }]); if (!chamada.muted && (porVoz || voicePrefs.spokenReplies || chamada.on)) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
+    sending.current = false; setEv(null); window.dispatchEvent(new Event('ninja:chat-updated')); };
   const dizer = (t: string) => {
     if (falar) { falar(t); return; }
     void speak(t).catch((e: unknown) => toast.error(e instanceof Error ? e.message : 'Falha na voz.'));
@@ -193,14 +204,14 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
       {aberto && (
         <div className={`pm-painel ${cima ? 'cima' : 'baixo'} ${abre}`} role="dialog" aria-label="Conversa rápida com o PROMAX" onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onKeyDown={e => { e.stopPropagation(); if (e.key === 'Escape') setAberto(false); }}>
           <header><b>PROMAX</b><span>{tela(rota)}</span><button onClick={() => setAberto(false)} aria-label="Fechar">×</button></header>
-          <div className="pm-msgs">{msgs.length === 0 && <p className="pm-vazio">Oi, Max! Pergunte qualquer dúvida sobre esta tela.</p>}
+          <div className="pm-msgs">{msgs.length === 0 && <p className="pm-vazio">Oi! Sobre o que vamos conversar?</p>}
             {msgs.map((m, i) => <p key={i} className={m.de}>{m.t}</p>)}{ev === 'pensar' && <p className="pm">pensando…</p>}</div>
           <button type="button" className={`pm-chamada ${chamada.on ? 'on' : ''}`} onClick={chamada.toggle} aria-pressed={chamada.on}
             aria-label={chamada.on ? `Chamada ${chamada.phase}. Toque para encerrar` : 'Começar chamada de voz com o PROMAX'}>
             {chamada.on ? `● Chamada: ${chamada.phase} — tocar para encerrar` : '📞 Começar chamada com o PROMAX'}</button>
           {chamada.on && <Button type="button" variant="outline" onClick={chamada.toggleMute}>{chamada.muted ? 'Retomar microfone' : 'Silenciar microfone'}</Button>}
           {speaking && <Button type="button" variant="outline" onClick={stopSpeaking}>Interromper fala</Button>}
-          <Link to="/teste-microfone" className="text-xs text-muted-foreground underline">Configurar meu áudio</Link>
+          <Link to="/teste-microfone" className="text-xs text-muted-foreground underline">Identidade e voz do PROMAX</Link>
           {mic.state === 'rec' && <p className="pm-vazio" role="status">Gravando… toque de novo para enviar.</p>}
           <div className="pm-chips">{sugestoes.map(x => <button key={x} onClick={() => enviar(x)}>{x}</button>)}</div>
           <form onSubmit={e => { e.preventDefault(); enviar(texto); }}>
@@ -209,7 +220,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
           </form>
           <footer><button onClick={onAbrirConversa}>Abrir conversa completa</button>
             <button onClick={() => { cfg.current = { ...cfg.current, silencioAte: Date.now() + 3600000 }; LS.gravar('promax:cfg', cfg.current); setBolha(''); }}>Silenciar 1h</button>
-            <button onClick={() => { cfg.current = { ...cfg.current, voz: !cfg.current.voz }; if (!cfg.current.voz) stopSpeaking(); LS.gravar('promax:cfg', cfg.current); setMsgs(m => [...m]); }}>{cfg.current.voz ? 'Voz: ligada' : 'Voz: desligada'}</button></footer>
+            <button onClick={() => { setVoicePreferences({ spokenReplies: !voicePrefs.spokenReplies }); if (voicePrefs.spokenReplies) stopSpeaking(); }}>{voicePrefs.spokenReplies ? 'Voz: ligada' : 'Voz: desligada'}</button></footer>
         </div>)}
     </div>
   );

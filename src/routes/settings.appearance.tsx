@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { HelpCircle, Monitor, Smartphone, Wand2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { VoiceSettings } from "@/components/promax/VoiceSettings";
 import { EffectsControls } from "@/components/ninja-ui/EffectsControls";
 import { setShellPreferences, useShellPreferences, playUiTone, type DisplayMode } from "@/lib/shell-preferences";
 
@@ -81,6 +82,7 @@ function AppearancePage() {
           <Option value="off" current={prefs.radarDemo ? "on" : "off"} onPick={() => setShellPreferences({ radarDemo: false })} title="Desligado" hint="O globo mostra só dados reais." />
           <Option value="on" current={prefs.radarDemo ? "on" : "off"} onPick={() => setShellPreferences({ radarDemo: true })} title="Ligado" hint="Pontos fictícios com marca d'água." />
         </Setting>
+        <VoiceSettings />
       </main>
     </AppShell>
   );

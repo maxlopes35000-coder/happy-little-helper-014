@@ -5,6 +5,9 @@ import MascoteNinja from "./MascoteNinja";
 import { getFreshAccessToken } from "@/lib/session-retry";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { useServerFn } from "@tanstack/react-start";
+import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
+import { type ChatMessage } from "@/services/ninja-ai-chat";
+import { textoDaBolha } from "@/services/chat-display";
 import { askProjectBrain, getBrainOverview } from "@/lib/project-brain.functions";
 
 /** Perguntas rápidas do Cérebro do Projeto (A8): respondidas com o repositório do GitHub, nunca inventadas. */
@@ -12,7 +15,7 @@ const REPO_PERGUNTAS = ["O que mudou hoje?", "O que está quebrado?", "Escreva m
 
 const DEBUG_MOVS = ["estrela", "poder", "espacate", "paradamao", "chute", "lutasombra", "teleporte", "mortal", "acenar"] as const;
 
-const SEM_CREDITO = "Os créditos de IA do espaço de trabalho acabaram. Adicione créditos para eu voltar a responder.";
+const SEM_CREDITO = "O provedor gratuito está indisponível agora. Tente novamente mais tarde; nenhuma cobrança foi iniciada.";
 const NAO_CONECTADA = "A Ninja AI ainda não está conectada. Veja Ninja AI > Sala de controle.";
 
 /** Liga o MascoteNinja à conversa real da Ninja AI (mesma conversa salva do projeto atual). */
@@ -22,6 +25,13 @@ export function MascoteNinjaMount() {
   const { data: project } = useCurrentProject();
   const projectId = project?.projectId ?? null;
 
+  const loadHistory = useServerFn(loadNinjaChat);
+  const carregarHistorico = useCallback(async () => {
+    if (!projectId) return [];
+    const result = await loadHistory({ data: { projectId } });
+    const messages = JSON.parse(result.messagesJson) as ChatMessage[];
+    return messages.map(m => ({ de: m.role === 'user' ? 'eu' as const : 'pm' as const, t: m.parts.filter(p => p.type === 'text').map(p => textoDaBolha(String(p.text ?? '')).texto).join('') }));
+  }, [projectId, loadHistory]);
   const overview = useServerFn(getBrainOverview);
   const ask = useServerFn(askProjectBrain);
 
@@ -95,7 +105,7 @@ export function MascoteNinjaMount() {
   useEffect(() => { setDebug(new URLSearchParams(window.location.search).get("promax") === "debug"); }, [location.search]);
   if (!alvo) return null;
   return createPortal(<>
-    <MascoteNinja rota={location.pathname} extras={[...REPO_PERGUNTAS]} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} {...(forcar ? { forcar } : {})} />
+    <MascoteNinja rota={location.pathname} extras={[...REPO_PERGUNTAS]} key={projectId ?? "no-project"} onCarregarHistorico={carregarHistorico} onPerguntar={perguntar} onAbrirConversa={() => void navigate({ to: "/conversa-ia" })} {...(forcar ? { forcar } : {})} />
     {debug && <div data-no-mascot className="fixed left-3 top-20 z-[80] flex max-w-[260px] flex-wrap gap-1.5 rounded-lg border border-slate-500/70 bg-[#0D0E12] p-2 text-xs text-slate-100">
       <p className="w-full font-semibold">Testar movimentos do PROMAX</p>
       {DEBUG_MOVS.map((m) => <button key={m} type="button" onClick={() => { setForcar(undefined); requestAnimationFrame(() => setForcar(m)); }} className={`min-h-9 rounded-md border px-2 ${forcar === m ? "border-[var(--acc)] bg-[var(--acc-suave)]" : "border-slate-500/70"}`}>{m}</button>)}

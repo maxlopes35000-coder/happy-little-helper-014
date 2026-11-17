@@ -25,6 +25,11 @@ describe("speech completion and interruption", () => {
     const { synth } = setup(); const first = speak("Primeira resposta."); stopSpeaking();
     await first; expect(synth.speak).not.toHaveBeenCalled(); expect(isSpeaking()).toBe(false);
   });
+  it("does not silently fall back when a chosen voice is unavailable", async () => {
+    const { synth } = setup();
+    await expect(speak("Teste.", "missing-voice")).rejects.toThrow("não está disponível");
+    expect(synth.speak).not.toHaveBeenCalled();
+  });
   it("reports unavailable device speech rather than pretending success", async () => {
     setup(); vi.stubGlobal("speechSynthesis", undefined);
     await expect(speak("Teste.")).rejects.toThrow("Voz não suportada");

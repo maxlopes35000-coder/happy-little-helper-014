@@ -4,15 +4,15 @@ import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { configuredFreeProviders, runFreeText } from "@/lib/free-ai.server";
 import { periodRange } from "@/lib/executive-data";
-import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
-import { chatErrorMessage, chatInstructions, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
+import { buildChatContext } from "@/services/chat-context";
+import { chatErrorMessage, chatInstructions, MODEL_HISTORY, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
 import { rotaSegura, separarContextoTela } from "@/services/chat-display";
 
 const PERIOD = "30 dias" as const;
 /** Every message is kept forever; this is how many of the most recent ones the AI reads per answer. */
 const CONTEXT_MESSAGES = 300;
 /** GitHub's free tier accepts only small requests, so it reads just the newest messages. */
-const GITHUB_CONTEXT_MESSAGES = 16;
+
 /** If GitHub has not answered by then, the Ninja answers with the backup AI instead of staying silent. */
 const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string(),
   images: z.array(z.string().max(7_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/)).max(4).optional() }),
@@ -83,7 +83,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     sb.from("campaigns").select("name, channel, spend_cents, clicks, impressions, conversions, data_kind").eq("project_id", projectId).gte("created_at", startIso).lt("created_at", endIso).limit(2000),
     sb.from("products").select("name, price_cents, cost_cents, status").eq("project_id", projectId).limit(1000),
   ]);
-  if (history.error || orders.error || campaigns.error || products.error) return json(500, "Não foi possível ler os dados do projeto agora.");
+  if (history.error) return json(500, "Não foi possível ler sua conversa agora. Tente novamente para preservar a continuidade.");
 
   const shownText = text || "Analise esta imagem.";
   const note = images.length ? `\n\n[${images.length} imagem(ns) enviada(s) nesta mensagem]` : "";
@@ -100,7 +100,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
 
   const previous = rowsToMessages([...(history.data ?? [])].reverse()).filter((m) => m.id !== userMessage.id) as unknown as UIMessage[];
   const messages: UIMessage[] = [...previous, userMessage];
-  const facts = buildDiagnosisFacts({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] });
+  const facts = buildChatContext({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] }, Boolean(orders.error || campaigns.error || products.error));
 
   const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "");
   const onError = (error: unknown) => {
@@ -114,7 +114,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     privacy: "privado",
     system: instructions,
     messages: [
-      ...(await convertToModelMessages([...previous.slice(-GITHUB_CONTEXT_MESSAGES), ...(images.length ? [] : [userMessage])])),
+      ...(await convertToModelMessages([...previous.slice(-MODEL_HISTORY), ...(images.length ? [] : [userMessage])])),
       ...(images.length ? [{ role: "user" as const, content: [{ type: "text" as const, text: shownText }, ...images.map((image) => ({ type: "image" as const, image }))] }] : []),
     ],
     vision: images.length > 0,

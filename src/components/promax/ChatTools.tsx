@@ -7,6 +7,8 @@ import { requestMicrophone, retainMicrophone, recordingMime, microphoneError, ne
 import { transcribeAudio } from "@/lib/audio-transcription";
 import { isBargeIn, judgeHeard } from "@/services/voice-call";
 import { haptic, keepScreenOn } from "@/lib/device-feel";
+import { selectMaleVoice } from "@/services/promax-voice";
+import { getVoicePreferences, setVoicePreferences, useVoicePreferences } from "@/lib/promax-voice-preferences";
 
 /** Text files the AI can read (their text goes into the message). Images go to the free vision models. */
 const TEXT_EXT = /\.(txt|md|csv|json|tsv|html?|xml|log)$/i;
@@ -90,14 +92,8 @@ export function MicButton({ onText, disabled, className = "", onState }: { onTex
 }
 
 // ---------- Voz do PROMAX: grátis, do próprio aparelho, masculina e o mais natural possível ----------
-const MALE = /(antonio|antônio|daniel|felipe|donato|fabio|fábio|humberto|julio|júlio|nicolau|valerio|valério|thiago|ricardo|duarte|cristiano|male|mascul|homem)/i;
-const FEMALE = /(francisca|maria|luciana|joana|fernanda|helena|leila|let[ií]cia|manuela|yara|giovanna|brenda|elza|raquel|thalita|camila|vit[oó]ria|female|femin|mulher)/i;
-const NATURAL = /(natural|online|neural|premium|enhanced|aprimorad)/i;
 export function pickMaleVoice(voices: SpeechSynthesisVoice[]) {
-  const pt = voices.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith("pt"));
-  const score = (v: SpeechSynthesisVoice) => (MALE.test(v.name) ? 100 : 0) - (FEMALE.test(v.name) ? 100 : 0) + (NATURAL.test(v.name) ? 30 : 0) + (v.lang.toLowerCase().includes("br") ? 10 : 0) + (v.localService ? 0 : 5);
-  const best = [...pt].sort((a, b) => score(b) - score(a))[0];
-  return best ? { voice: best, male: MALE.test(best.name) && !FEMALE.test(best.name) } : null;
+  return selectMaleVoice(voices);
 }
 let speakingNow = false;
 const speakListeners = new Set<() => void>();
@@ -126,9 +122,10 @@ export async function speak(text: string, voiceURI?: string): Promise<void> {
   const clean = text.replace(/```[\s\S]*?```/g, " ").replace(/\[F\d+\]/g, " ").replace(/[*#_`>|[\]()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
   if (!clean) return;
   const voices = await loadVoices(); if (run !== speechRun) return;
-  const picked = pickMaleVoice(voices);
-  const voice = voices.find((v) => v.voiceURI === voiceURI) ?? picked?.voice ?? voices[0];
-  if (!voice) throw new Error("Nenhuma voz disponível. No Android, confira Idioma > Saída de texto para fala e instale português.");
+  const prefs = getVoicePreferences();
+  const desired = voiceURI || prefs.voiceURI;
+  const voice = desired ? voices.find((v) => v.voiceURI === desired) : selectMaleVoice(voices, prefs.language)?.voice;
+  if (!voice) throw new Error(desired ? "A voz escolhida não está disponível neste aparelho. Escolha outra em Identidade e voz do PROMAX." : "Nenhuma voz masculina identificável disponível. Instale uma voz masculina pt-BR ou escolha manualmente em Identidade e voz do PROMAX.");
   const parts = clean.match(/[^.!?;:]+[.!?;:]?/g)?.flatMap((p) => p.match(/.{1,180}(?:\s|$)|.{1,180}/g) ?? [p]) ?? [clean];
   setSpeaking(true);
   try {
@@ -136,7 +133,7 @@ export async function speak(text: string, voiceURI?: string): Promise<void> {
       if (run !== speechRun) break;
       await new Promise<void>((resolve, reject) => {
         const u = new SpeechSynthesisUtterance(part.trim()); currentUtterance = u;
-        u.lang = voice.lang; u.voice = voice; u.rate = 0.98; u.pitch = picked?.male ? 0.9 : 1;
+        u.lang = voice.lang; u.voice = voice; u.rate = prefs.rate; u.pitch = prefs.pitch; u.volume = prefs.volume;
         const watchdog = setTimeout(() => { speechSynthesis.cancel(); finish(new Error("A reprodução não terminou. Verifique a saída de texto para fala do aparelho.")); }, 30000);
         const resume = setInterval(() => { if (speechSynthesis.paused) speechSynthesis.resume(); }, 1000);
         let ended = false;
@@ -145,6 +142,7 @@ export async function speak(text: string, voiceURI?: string): Promise<void> {
         u.onend = () => finish(); u.onerror = (e) => finish(e.error === "canceled" || e.error === "interrupted" ? undefined : new Error(`Reprodução de voz falhou: ${e.error}.`));
         speechSynthesis.speak(u);
       });
+      if (prefs.style === "conciso" && run === speechRun) await new Promise((resolve) => setTimeout(resolve, 160));
     }
   } finally { if (run === speechRun) setSpeaking(false); }
 }
@@ -155,12 +153,12 @@ export function useSpeaking() {
   return value;
 }
 
-const SPEAK_KEY = "ninja.chat.voz";
 /** Reads finished assistant answers aloud with the device's own voice (free, nothing leaves the device). */
 export function useSpeakReplies(lastAssistant: { id: string; text: string } | null, done: boolean, force = false) {
-  const [on, setOn] = useState(false);
+  const prefs = useVoicePreferences();
+  const on = prefs.spokenReplies;
   const spoken = useRef<string | null>(null);
-  useEffect(() => { spoken.current = lastAssistant?.id ?? null; setOn(localStorage.getItem(SPEAK_KEY) === "1"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { spoken.current = lastAssistant?.id ?? null; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const active = on || force;
   useEffect(() => {
     if (!active || !done || !lastAssistant || spoken.current === lastAssistant.id) return;
@@ -170,7 +168,7 @@ export function useSpeakReplies(lastAssistant: { id: string; text: string } | nu
   }, [active, done, lastAssistant]);
   const toggle = (forceOff = false) => {
     unlockSpeech();
-    const next = forceOff ? false : !on; setOn(next); localStorage.setItem(SPEAK_KEY, next ? "1" : "0");
+    const next = forceOff ? false : !on; setVoicePreferences({ spokenReplies: next });
     if (!next) stopSpeaking();
   };
   return { on, toggle };
@@ -260,6 +258,7 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
     } catch (e) { if (run === epoch.current) { stop(); toast.error(e instanceof Error ? e.message : "Falha na conversa. Inicie novamente."); } }
   };
   const start = async () => {
+    if (!getVoicePreferences().continuous) { toast.message("Conversa contínua desativada em Identidade e voz do PROMAX."); return; }
     if (starting.current) return; starting.current = true; const run = ++epoch.current; unlockSpeech();
     const micPromise = openMic(); // getUserMedia directly in the user gesture
     try {

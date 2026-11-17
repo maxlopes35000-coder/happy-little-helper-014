@@ -1,5 +1,11 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — prompt-224, PROMAX parceiro
+- PROMAX existente separa conversa geral/informal, fatos privados e ações: ausência/falha de dados operacionais não bloqueia conhecimento geral; erro do histórico ainda bloqueia para não fingir continuidade. Contexto privado preserva ponte gratuita Groq/Cloudflare e execução de páginas autorizada.
+- Histórico de usuário/projeto é único; evento local solicita releitura autenticada entre canais, sem transportar conteúdo. Memória recente ampliada de 16 a 40; não afirmar recuperação de todo o passado.
+- Voz usa identificação conservadora do nome e pt-BR prioritário; nenhuma feminina/desconhecida automática e nenhuma substituição silenciosa de voz manual ausente. Preferências locais compartilhadas e teste de reprodução sem confundir pitch/gênero. Sem TTS pago ou nova assinatura.
+- Sem scraping/pretensão de leitura de links; conteúdo externo via texto/imagem. Memória durável, PDF/DOCX, TTS neural gratuito e Android físico continuam pendentes. Evidências/limites em docs/PROMAX_PARCEIRO_224.md; guias raiz idênticos e sem alteração por limite de tamanho.
+
 ## 2026-11-17 — prompt-223, reprodução automática e conferência
 - Visão Geral inicia a História a cada visita com efeitos Máxima; escolhas antigas de painel denso não suprimem a abertura. Otimizada, Desligada e movimento reduzido mantêm painel denso. A cena avança sem rolar a página, pausa oculta/fora da tela e devolve controle à rolagem quando a pessoa intervém.
 - Núcleo prata com anéis ciano/rosa/amarelo lê tokens existentes de seção; nenhuma nova paleta global. Limite de tamanho dos guias raiz impede nova regra; detalhe técnico em src/cenas/AGENTS.md, guias raiz idênticos.
