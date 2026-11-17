@@ -87,3 +87,16 @@ describe("launch gate", () => {
     expect(checkOfferClaims({ ...offer, benefits: [{ text: "x", chapter: 9 }] }, sampleDoc).length).toBe(1);
   });
 });
+
+describe("product PDF navigation", () => {
+  it("has one bookmark and one clickable TOC link per section", async () => {
+    const { PDFDocument, PDFName, PDFArray } = await import("pdf-lib");
+    const { bytes } = await renderProductPdf({ title: "Guia", productType: "guia", doc: sampleDoc });
+    const pdf = await PDFDocument.load(bytes);
+    // Introdução + 2 capítulos + Conclusão + Referências = 5
+    const outlines = pdf.catalog.lookup(PDFName.of("Outlines")) as unknown as { lookup: (k: unknown) => { asNumber: () => number } };
+    expect(outlines.lookup(PDFName.of("Count")).asNumber()).toBe(5);
+    const annots = pdf.getPage(1).node.lookup(PDFName.of("Annots"), PDFArray);
+    expect(annots.size()).toBe(5);
+  });
+});

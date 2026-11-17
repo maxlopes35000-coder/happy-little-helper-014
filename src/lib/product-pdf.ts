@@ -1,6 +1,6 @@
 // Renders a ProductDoc to a real PDF (pdf-lib, no DOM). Runs in the browser (preview/export)
 // and on the server (quality check), so the preview IS the exported file.
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNull, PDFNumber, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFRef, type RGB } from "pdf-lib";
 import { parseBody, themeById, type Block, type PdfStats, type ProductDoc } from "@/services/product-doc";
 
 const W = 595.28;
@@ -201,12 +201,17 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
   // ── TOC (inserted after the cover; numbering already accounts for it) ──
   const tocPagesList: PDFPage[] = [];
   for (let t = 0; t < tocPages; t++) tocPagesList.push(pdf.insertPage(1 + t, [W, H]));
+  const targets: { label: string; ref: PDFRef }[] = [];
+  const dest = (ref: PDFRef) => pdf.context.obj([ref, PDFName.of("XYZ"), PDFNull, PDFNull, PDFNull]);
   if (tocPages) {
     let ti = 0; let tp = tocPagesList[0]!; let ty = TOP;
     tp.drawText("Sumário", { x: M, y: ty - 22, size: 22, font: fonts.b, color: INK }); ty -= 70;
     entries.forEach((e, idx) => {
       const key = e.label.match(/^(\d+)\. /) ? `ch-${Number(e.label.split(".")[0]) - 1}` : e.label;
-      const pageNo = (starts.get(key) ?? 0) + pageOffset + 1;
+      const contentIdx = starts.get(key) ?? 0;
+      const pageNo = contentIdx + pageOffset + 1;
+      const targetRef = contentPages[contentIdx]?.ref;
+      if (targetRef) targets.push({ label: clean(e.label), ref: targetRef });
       const lines = wrap(e.label, fonts.r, 12, CW - 50);
       if (ty - lines.length * tocLineH < BOTTOM) { ti++; tp = tocPagesList[Math.min(ti, tocPagesList.length - 1)]!; ty = TOP; }
       lines.forEach((l, li) => {
@@ -217,7 +222,30 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
         }
         ty -= tocLineH;
       });
+      if (targetRef) {
+        // Clickable TOC line → jumps to the section's first page.
+        const annot = pdf.context.register(pdf.context.obj({
+          Type: "Annot", Subtype: "Link", Border: [0, 0, 0],
+          Rect: [M, ty + 4, M + CW, ty + lines.length * tocLineH + 4],
+          Dest: dest(targetRef),
+        }));
+        tp.node.addAnnot(annot);
+      }
     });
+  }
+  // Bookmarks (PDF outline) — same entries as the TOC.
+  if (targets.length) {
+    const outlinesRef = pdf.context.nextRef();
+    const itemRefs = targets.map(() => pdf.context.nextRef());
+    targets.forEach((t, i) => {
+      const item = pdf.context.obj({ Title: PDFString.of(t.label), Parent: outlinesRef, Dest: dest(t.ref) });
+      if (i > 0) item.set(PDFName.of("Prev"), itemRefs[i - 1]!);
+      if (i < targets.length - 1) item.set(PDFName.of("Next"), itemRefs[i + 1]!);
+      pdf.context.assign(itemRefs[i]!, item);
+    });
+    pdf.context.assign(outlinesRef, pdf.context.obj({ Type: "Outlines", First: itemRefs[0]!, Last: itemRefs[itemRefs.length - 1]!, Count: PDFNumber.of(targets.length) }));
+    pdf.catalog.set(PDFName.of("Outlines"), outlinesRef);
+    pdf.catalog.set(PDFName.of("PageMode"), PDFName.of("UseOutlines"));
   }
 
   // ── Header and footer on every page after the cover ──

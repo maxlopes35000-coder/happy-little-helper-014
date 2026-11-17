@@ -2435,3 +2435,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Testado: 132 testes do Radar, typecheck. Não verificado no navegador.
 - Feito: cartão "Contexto do país" ao selecionar país (verificado no navegador: Brasil US$ 10.713, 84% online).
 - Planejado: concorrência, mercados em queda, comparação com moeda.
+
+- 2026-11-17 A15 E4 (parcial): PDF da Fábrica com sumário clicável e marcadores de capítulo (pdf-lib, src/lib/product-pdf.ts). Teste product-doc 14/14; PDF de amostra conferido (5 marcadores levam às páginas certas). Fontes embutidas, cenários 3D por seção: planejado.
