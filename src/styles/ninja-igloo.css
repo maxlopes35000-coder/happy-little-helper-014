@@ -14,3 +14,7 @@
 @keyframes igloo-spin { to { transform: rotate(405deg); } }
 @media (pointer: coarse) { .igloo-reticle { display: none; } }
 @media (prefers-reduced-motion: reduce) { .igloo-wipe, .igloo-reticle { display: none; } }
+
+/* Cards lean toward the cursor with a silver glare (desktop, Máxima only). */
+html[data-ninja-effects="full"] .igloo-tilt { transform: perspective(900px) rotateX(var(--igloo-rx, 0)) rotateY(var(--igloo-ry, 0)); transition: transform .12s ease-out; background-image: radial-gradient(circle at var(--igloo-gx, 50%) var(--igloo-gy, 50%), color-mix(in oklab, #c0c4cc 9%, transparent), transparent 45%); }
+@media (prefers-reduced-motion: reduce) { .igloo-tilt { transform: none !important; } }

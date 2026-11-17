@@ -31,11 +31,20 @@ export function IglooMotion({ pathname }: { pathname: string }) {
     const fine = matchMedia("(pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     let x = 0, y = 0, rx = 0, ry = 0, id = 0, big = false;
     const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; big = !!(e.target as Element)?.closest?.("a,button,[role=button],input,select,textarea"); };
-    const loop = () => { rx += (x - rx) * 0.18; ry += (y - ry) * 0.18; const r = ring.current; if (r) { r.style.transform = `translate3d(${rx}px,${ry}px,0) scale(${big ? 1.8 : 1})`; } id = requestAnimationFrame(loop); };
+    const loop = () => { rx += (x - rx) * 0.35; ry += (y - ry) * 0.35; const r = ring.current; if (r) { r.style.transform = `translate3d(${rx}px,${ry}px,0) scale(${big ? 1.8 : 1})`; } id = requestAnimationFrame(loop); };
     const scroll = () => { const b = bar.current; const max = document.documentElement.scrollHeight - innerHeight; if (b) b.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`; };
-    if (fine) { addEventListener("pointermove", move, { passive: true }); id = requestAnimationFrame(loop); }
+    let card: HTMLElement | null = null;
+    const tilt = (e: PointerEvent) => {
+      const el = (e.target as Element)?.closest?.<HTMLElement>(".ninja-route-view section, .ninja-route-view article, .ninja-route-view [data-slot=card]");
+      if (card && card !== el) { card.style.removeProperty("--igloo-rx"); card.style.removeProperty("--igloo-ry"); card.classList.remove("igloo-tilt"); }
+      card = el && !el.closest(".ninja-editor-workspace,.d7-globe-frame,[data-modo='3d']") && el.offsetHeight < 520 ? el : null;
+      if (!card) return; const r = card.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.classList.add("igloo-tilt"); card.style.setProperty("--igloo-rx", `${(0.5 - py) * 4}deg`); card.style.setProperty("--igloo-ry", `${(px - 0.5) * 4}deg`);
+      card.style.setProperty("--igloo-gx", `${px * 100}%`); card.style.setProperty("--igloo-gy", `${py * 100}%`);
+    };
+    if (fine) { addEventListener("pointermove", move, { passive: true }); addEventListener("pointermove", tilt, { passive: true }); id = requestAnimationFrame(loop); }
     addEventListener("scroll", scroll, { passive: true }); scroll();
-    return () => { removeEventListener("pointermove", move); removeEventListener("scroll", scroll); cancelAnimationFrame(id); };
+    return () => { removeEventListener("pointermove", move); removeEventListener("pointermove", tilt); card?.classList.remove("igloo-tilt"); removeEventListener("scroll", scroll); cancelAnimationFrame(id); };
   }, [on]);
 
   if (!on) return null;
