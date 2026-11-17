@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { configuredFreeProviders, runFreeText } from "@/lib/free-ai.server";
 import { periodRange } from "@/lib/executive-data";
-import { buildDiagnosisFacts } from "@/services/ninja-ai-diagnosis";
+import { buildChatContext } from "@/services/chat-context";
 import { chatErrorMessage, chatInstructions, MODEL_HISTORY, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
 import { rotaSegura, separarContextoTela } from "@/services/chat-display";
 
@@ -100,9 +100,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
 
   const previous = rowsToMessages([...(history.data ?? [])].reverse()).filter((m) => m.id !== userMessage.id) as unknown as UIMessage[];
   const messages: UIMessage[] = [...previous, userMessage];
-  const facts = orders.error || campaigns.error || products.error
-    ? { facts: [], currency: null, sufficient: false, gaps: ["Dados operacionais não verificados nesta resposta; a conversa geral continua disponível."] }
-    : buildDiagnosisFacts({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] });
+  const facts = buildChatContext({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] }, Boolean(orders.error || campaigns.error || products.error));
 
   const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "");
   const onError = (error: unknown) => {
