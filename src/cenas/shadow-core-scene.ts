@@ -1,9 +1,11 @@
 /** Browser-only, dynamically loaded by the existing ambient mount. */
 import * as THREE from 'three';
 import { buildNinjaPhantom } from './ninja-phantom';
+import { scrollCamera, sectionEnv } from './section-environments';
 import { advanceCoreAngle, coreMotion, coreScroll, type CoreActivity } from './shadow-core-motion';
 
-export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: () => void, storyProgress?: () => number) {
+export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: () => void, storyProgress?: () => number, moduleId?: string) {
+  const envCfg = sectionEnv(moduleId); host.dataset.env = envCfg.kind;
   const token = (name: string) => {
     const probe = document.createElement('span');
     probe.style.color = `var(${name})`; host.appendChild(probe);
@@ -48,6 +50,26 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     for (let j = 0; j < count; j++) { const a = j / count * Math.PI * 2; dummy.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0); dummy.rotation.z = a; dummy.updateMatrix(); teeth.setMatrixAt(j, dummy.matrix); }
     ring.add(teeth); root.add(ring); return ring;
   });
+  // Turbines with blades around the core.
+  const turbines = Array.from({ length: envCfg.turbines }, (_, t) => {
+    const g = new THREE.Group(); const a = t / envCfg.turbines * Math.PI * 2;
+    g.position.set(Math.cos(a) * 3.4, Math.sin(a) * 2.2, -0.6);
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.06, 6, 32), metal));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12).rotateX(Math.PI / 2), energy));
+    const blades = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.08, 0.02), metal, envCfg.blades); const d = new THREE.Object3D();
+    for (let j = 0; j < envCfg.blades; j++) { const b = j / envCfg.blades * Math.PI * 2; d.position.set(Math.cos(b) * 0.32, Math.sin(b) * 0.32, 0); d.rotation.set(0.5, 0, b); d.updateMatrix(); blades.setMatrixAt(j, d.matrix); }
+    g.add(blades); root.add(g); return g;
+  });
+  // Section environment structure.
+  const world = new THREE.Group(); scene.add(world);
+  const N = compact ? 8 : 14; const geo = envCfg.kind === 'tunel' ? new THREE.TorusGeometry(5, 0.08, 4, 6) : envCfg.kind === 'grade' ? new THREE.BoxGeometry(14, 0.02, 0.04) : envCfg.kind === 'forja' ? new THREE.BoxGeometry(0.5, 7, 0.5) : envCfg.kind === 'pilares' ? new THREE.CylinderGeometry(0.25, 0.35, 8, 8) : new THREE.BoxGeometry(0.3, 6, 0.3);
+  const structure = new THREE.InstancedMesh(geo, envCfg.kind === 'grade' ? energy : metal, N); const sd = new THREE.Object3D();
+  for (let i = 0; i < N; i++) { const z = -2 - i * 2.2;
+    if (envCfg.kind === 'tunel') { sd.position.set(0, 0, z); sd.rotation.set(0, 0, i * 0.2); }
+    else if (envCfg.kind === 'grade') { sd.position.set(0, -3, 4 - i * 1.4); sd.rotation.set(0, 0, 0); }
+    else { const side = i % 2 ? 1 : -1; sd.position.set(side * (envCfg.kind === 'forja' ? 5 : 6.5), 0, z + (i % 2) * 1.1); sd.rotation.set(0, 0, envCfg.kind === 'forja' ? side * 0.15 : 0); }
+    sd.updateMatrix(); structure.setMatrixAt(i, sd.matrix); }
+  world.add(structure);
   const fragments = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.12), metal, compact ? 14 : 30); root.add(fragments);
   const dummy = new THREE.Object3D();
   const dustGeo = new THREE.BufferGeometry(); const positions = new Float32Array((compact ? 120 : 360) * 3);
@@ -96,12 +118,14 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     rings.forEach((ring, i) => { ring.rotation.set(0.5 + i * 0.65 + progress * 0.6, i * 0.5, ringAngle * (i % 2 ? -1 : 1) * (i + 1)); ring.position.y = (i - 1) * m.separation; });
     nucleus.rotation.y = -time * 0.2; heart.rotation.x = time * 0.2; energy.emissiveIntensity = m.energy * 1.6;
     for (let i = 0; i < fragments.count; i++) { const a = i * 2.39996 + time * 0.08; const r = 2.6 + m.separation + Math.sin(time * 0.6 + i) * 0.16; dummy.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.7, Math.sin(i * 4.8) * 1.4); dummy.rotation.set(time * 0.2 + i, i, a); dummy.updateMatrix(); fragments.setMatrixAt(i, dummy.matrix); } fragments.instanceMatrix.needsUpdate = true;
+    turbines.forEach((g, i) => { const bl = g.children[2]; if (bl) bl.rotation.z = time * (2.2 + m.energy * 2) * (i % 2 ? -1 : 1); });
+    world.position.z = progress * 6; world.rotation.z = envCfg.kind === 'tunel' ? time * 0.03 : 0;
     dust.rotation.y = time * 0.012; dust.position.y = Math.sin(time * 0.2) * 0.3;
     wave.scale.setScalar(1 + time % 6 / 6 * 0.5); waveMaterial.opacity = (1 - time % 6 / 6) * 0.12;
     const pose = phantom.update(time); phantom.root.position.set((compact ? -0.6 : -0.4) + pose.x * 0.7, -1.9, 2.2); phantom.root.rotation.y = 0.5;
     host.dataset.phantomMove = pose.move;
     fill.intensity = 25 + m.energy * 12;
-    camera.position.set(px * 0.3 + Math.sin(time * 0.12) * 0.18, 0.7 + py * 0.25, m.cameraZ + (compact ? 1.3 : 0)); camera.lookAt(compact ? 0 : 1.2, 0.2, 0);
+    const cam = scrollCamera(progress); const dist = (m.cameraZ + (compact ? 1.3 : 0)) * cam.zoom; camera.position.set(Math.sin(cam.orbit) * dist + px * 0.3 + Math.sin(time * 0.12) * 0.18, cam.height + py * 0.25, Math.cos(cam.orbit) * dist); camera.lookAt(compact ? 0 : 1.2, 0.2, 0);
     renderer.render(scene, camera);
     host.dataset.sceneReady = 'true'; host.dataset.time = time.toFixed(2); host.dataset.scroll = progress.toFixed(3); host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);
     host.dataset.ringAngle = ringAngle.toFixed(4);
