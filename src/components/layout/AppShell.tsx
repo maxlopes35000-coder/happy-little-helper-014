@@ -260,7 +260,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </aside>
 
-        <section className="min-w-0 flex-1">
+        <section className="ninja-conteudo min-w-0 flex-1">
           <header className="ninja-topbar sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-white/[.06] bg-[#07080B]/90 px-4 py-2 backdrop-blur-xl lg:px-5">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.14em] text-slate-500">
