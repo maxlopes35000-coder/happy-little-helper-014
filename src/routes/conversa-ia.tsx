@@ -328,8 +328,8 @@ function ConversationPage() {
         <PageHeader eyebrow="NINJA AI // CONVERSA" title="Conversa com o Ninja AI" description="Respostas com os números reais do projeto e a fonte de cada um." />
         <div className="-mt-4 mb-3 flex flex-wrap items-center justify-end gap-2">
           <Botao nivel="fantasma" tamanho="pequeno" className="lg:hidden" onClick={() => setGaveta("projetos")}><FolderKanban className="size-4" />Projetos</Botao>
-          <Botao nivel="fantasma" tamanho="pequeno" className="xl:hidden" onClick={() => setGaveta("contexto")}><PanelRight className="size-4" />Contexto</Botao>
-          <Botao nivel="fantasma" tamanho="pequeno" className="hidden xl:inline-flex" onClick={() => setContextoAberto((v) => !v)} aria-expanded={contextoAberto}>{contextoAberto ? <PanelRightClose className="size-4" /> : <PanelRight className="size-4" />}{contextoAberto ? "Recolher contexto" : "Mostrar contexto"}</Botao>
+          <Botao nivel="fantasma" tamanho="pequeno" className="2xl:hidden" onClick={() => setGaveta("contexto")}><PanelRight className="size-4" />Contexto</Botao>
+          <Botao nivel="fantasma" tamanho="pequeno" className="hidden 2xl:inline-flex" onClick={() => setContextoAberto((v) => !v)} aria-expanded={contextoAberto}>{contextoAberto ? <PanelRightClose className="size-4" /> : <PanelRight className="size-4" />}{contextoAberto ? "Recolher contexto" : "Mostrar contexto"}</Botao>
           <Link to="/intelligence" className={botaoVariantes({ nivel: "fantasma", tamanho: "pequeno" })}>Sala de controle</Link>
           {projectId && (
             <AlertDialog>
@@ -350,7 +350,7 @@ function ConversationPage() {
           )}
         </div>
 
-        <div className={`grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] ${contextoAberto ? "xl:grid-cols-[220px_minmax(0,1fr)_260px]" : "xl:grid-cols-[220px_minmax(0,1fr)]"}`}>
+        <div className={`grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] ${contextoAberto ? "2xl:grid-cols-[220px_minmax(0,1fr)_280px]" : ""}`}>
           <aside className="hidden self-start rounded-xl border border-slate-600/70 bg-[#0D0E12] p-3 lg:block">
             <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-300">Conversas por projeto</h2>
             <ListaProjetos ativo={projectId} onEscolher={escolherProjeto} />
@@ -366,7 +366,7 @@ function ConversationPage() {
           </section>
 
           {contextoAberto && (
-            <aside className="hidden self-start rounded-xl border border-slate-600/70 bg-[#0D0E12] p-3 xl:block">
+            <aside className="hidden self-start rounded-xl border border-slate-600/70 bg-[#0D0E12] p-3 2xl:block">
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-300">Contexto</h2>
               <PainelContexto info={info} />
             </aside>
