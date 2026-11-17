@@ -35,7 +35,7 @@ export function ImmersiveEnvironment({ moduleId, pathname }: { moduleId?: string
       if (disposed) return;
       try { cleanup = mountShadowCore(node, compact || quality === "media", () => setFailed(true), undefined, moduleId); }
       catch { setFailed(true); }
-    }).catch(() => setFailed(true), undefined, moduleId);
+    }).catch(() => setFailed(true));
     return () => { disposed = true; cleanup(); };
   }, [enabled, quality, compact, moduleId, pathname]);
   return <div ref={host} data-core-mode={enabled ? "webgl" : effects === "off" || effectIntensity === 0 ? "off" : "fallback"} data-core-module={moduleId} className="ninja-immersive-environment fixed inset-0 pointer-events-none" aria-hidden="true">
