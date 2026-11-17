@@ -1,0 +1,38 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { contextValue } from "@/services/radar/globe-points";
+
+/** Contexto do país (Banco Mundial): renda por habitante e % online. Só mostra números de linhas reais. */
+export function CountryContextCard({ iso2 }: { iso2: string }) {
+  const q = useQuery({
+    queryKey: ["radar-context", iso2],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("radar_globe_points").select("layer,value_num,value_window,last_collected_at").eq("iso2", iso2).in("layer", ["renda", "internet"]);
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60 * 60 * 1000,
+  });
+  const row = (l: "renda" | "internet") => q.data?.find((r) => r.layer === l);
+  const item = (l: "renda" | "internet", title: string) => {
+    const r = row(l);
+    const v = contextValue(l, r?.value_num == null ? null : Number(r.value_num));
+    return (
+      <div className="rounded-md border border-border/60 bg-card/60 p-3">
+        <p className="text-xs text-muted-foreground">{title}</p>
+        <p className="mt-1 text-sm font-semibold text-foreground">{q.isError ? "não verificado" : v ? v.label : q.isLoading ? "carregando…" : "sem número"}</p>
+        {r?.value_window ? <p className="text-[11px] text-muted-foreground">{r.value_window}</p> : null}
+      </div>
+    );
+  };
+  return (
+    <section className="rounded-lg border border-border/60 bg-card/40 p-4" aria-label="Contexto do país">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-foreground">Contexto do país</h3>
+        <span className="rounded border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">OBSERVADO · Banco Mundial</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2">{item("renda", "Poder de compra")}{item("internet", "Pessoas online")}</div>
+      <p className="mt-2 text-[11px] text-muted-foreground">Contexto do país, não prova de venda. <a className="underline" href={`https://data.worldbank.org/country/${iso2}`} target="_blank" rel="noreferrer">Ver fonte</a></p>
+    </section>
+  );
+}

@@ -2433,4 +2433,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 ## Global Intelligence F2 — camadas de contexto (17/11/2026)
 - Feito: camadas "Poder de compra" (PIB per capita) e "Pessoas online" (% internet) no Globo, dados reais do Banco Mundial (213 países coletados em 15/11). Desligadas por padrão.
 - Testado: 132 testes do Radar, typecheck. Não verificado no navegador.
-- Planejado: concorrência, mercados em queda, painel de marcador completo, comparação com moeda.
+- Feito: cartão "Contexto do país" ao selecionar país (verificado no navegador: Brasil US$ 10.713, 84% online).
+- Planejado: concorrência, mercados em queda, comparação com moeda.

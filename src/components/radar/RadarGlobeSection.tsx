@@ -1,3 +1,4 @@
+import { CountryContextCard } from "./CountryContextCard";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listTrendingProducts } from "@/lib/radar-products.functions";
@@ -200,7 +201,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }
 
         <div className="min-w-0">
           {selectedIso ? (
-            <><RegionSourcesCard iso2={selectedIso} points={shown} now={now} />{selectedIso === "BR" ? <><BrazilStatesCard onLuzes={setEstadoLuzes} ufSelecionada={selectedUf} /><CitiesCard country="BR" states={BR_STATES_FOR_CITIES} /></> : null}{selectedIso === "US" || selectedIso === "MX" || selectedIso === "PT" ? <CountryRegionsCard key={selectedIso} country={selectedIso} /> : null}<RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} /></>
+            <><CountryContextCard iso2={selectedIso} /><RegionSourcesCard iso2={selectedIso} points={shown} now={now} />{selectedIso === "BR" ? <><BrazilStatesCard onLuzes={setEstadoLuzes} ufSelecionada={selectedUf} /><CitiesCard country="BR" states={BR_STATES_FOR_CITIES} /></> : null}{selectedIso === "US" || selectedIso === "MX" || selectedIso === "PT" ? <CountryRegionsCard key={selectedIso} country={selectedIso} /> : null}<RadarCountryPanel projectId={projectId} iso2={selectedIso} country={selectedCountry} offers={offers.data ?? []} demoMode={demo} onClose={() => setSelectedIso(null)} /></>
           ) : (
             <RadarCaptureDesk points={shown} now={now} onSelect={setSelectedIso} loading={loading} />
           )}
