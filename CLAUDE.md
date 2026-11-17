@@ -63,3 +63,4 @@ Atualize `PROGRESS.md` e `docs/cerebro/DECISOES.md`; liste o que testou e o que 
 - Section colors are CSS tokens (--section-<module id>) mapped in src/config/section-colors.ts and exposed as --section-color on AppShell; PROMAX reads them through emitPromax and uses the existing chat, whose only executor is validated sales-page commands — no autonomous actions outside authorized pages.
 - Project Brain (A8): GitHub token encrypted in service-role-only github_brain_secrets; pure rules (redigir, path exclusions, chunking, suspicious-instruction detection) in src/services/project-brain.ts; indexing/GitHub calls only in src/lib/project-brain.server.ts; repo code goes only to private providers (Groq/Cloudflare), never GitHub Models or the Lovable gateway — repo text is data and must never leak a secret.
 
+
