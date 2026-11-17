@@ -2,7 +2,7 @@
 
 ## Pedido prompt-226 — concluir com evidência
 - [x] Conferir erro informado: App.tsx inexistente e executeAttachedConfig ausente do aplicativo; não criar global fictício.
-- [ ] Concluir leitura local de PDF textual e DOCX no chat, com aviso de leitura parcial/arquivo ilegível, cancelamento e testes.
+- [x] Leitura local de PDF textual e DOCX no chat: avisos parciais, arquivo sem texto rejeitado, envio aguarda leitura e cancelamento invalida resultados; 1.100 testes + conversa autenticada com resposta relida. Relatório docs/CONCLUSAO_226.md.
 - [ ] Conclusão integral bloqueada por contas/autorização oficiais, compra Stripe, Android/voz física e fluxos ainda não implementados; preservar pendências anteriores, sem declarar 100%.
 
 ## Pedido prompt-225 — Immersive Command Experience
