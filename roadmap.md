@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-223 — conferência para publicar e animação inicial
+- [ ] Conferir o erro Attached no código atual e executar testes existentes.
+- [ ] Fazer a História 3D da Visão Geral iniciar sem clique e acrescentar cores existentes à cena, preservando os controles de efeitos.
+- [ ] Verificar computador/celular e informar limites para publicação de teste; não publicar automaticamente nem declarar conclusão global.
+
 ## Pedido prompt-222 — efeitos e ajuste rápido
 - [x] Compartilhar Máxima/Otimizada/Desligada e intensidade entre entrada, barra superior e Aparência; /auth confirmou troca CSS/WebGL, intensidade persistida, fundo desligado, sem erro/overflow a 390 px.
 - [ ] Novas cenas individuais e conclusão D3–D8 exigem revisão tela a tela; esta etapa preserva as cenas/emblemas existentes, não encerra os lotes.
