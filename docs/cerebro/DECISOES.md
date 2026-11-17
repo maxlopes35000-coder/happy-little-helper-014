@@ -106,3 +106,4 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 - 17/11/2026 · D6: resumos da biblioteca/oportunidades reutilizam leituras existentes do projeto; plano diário é sugestão ESTIMADA, nunca missão concluída ou comprovação de resultado. Nenhuma linha de demonstração criada para validar aparência.
 - 17/11/2026 · TS2339: comandos Attached ausentes não recebem globals fictícias; teste preventivo varre fonte executável e SQL. Inventário estático não equivale a verificar cada fluxo funcionando.
+- 17/11/2026 · D6: atualização nos resumos só repete a leitura existente; nota do Radar é ESTIMADA com fonte/data, e fontes de atividade com falha permanecem não verificadas, sem falso vazio total. Recuperação após falha externa ainda não comprovada. Guias raiz mantidos: orçamento de tamanho impede nova regra; nenhuma arquitetura nova introduzida.
