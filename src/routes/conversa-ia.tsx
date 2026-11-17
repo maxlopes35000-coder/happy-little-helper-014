@@ -157,7 +157,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
   const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on && !hands.muted || voiceInput);
   sendRef.current = (t) => send(t);
   const send = (text: string) => {
-    if ((!text.trim() && att.items.length === 0) || busy) return;
+    if ((!text.trim() && att.items.length === 0) || busy || att.pending > 0) return;
     void sendMessage({ text: att.composeText(text), files: att.images.map((i) => ({ type: "file" as const, mediaType: i.mediaType, url: i.url })) });
     setInput(""); att.clear();
   };
@@ -232,6 +232,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
           </div>
         )}
         <AttachPreview items={att.items} onRemove={att.remove} />
+        {att.pending > 0 && <span role="status" className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 size={14} className="animate-spin" />Lendo anexos…<Botao nivel="fantasma" onClick={att.clear}>Cancelar</Botao></span>}
         <AudioSettingsLink />
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { att.add(e.currentTarget.files); e.currentTarget.value = ""; }} />
         <PromptInput onSubmit={onSubmit}>
@@ -245,7 +246,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
               <HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} muted={hands.muted} onMute={hands.toggleMute} className="h-10" />
               {mic === "rec" && <Led id="ninja-gravando" estado="erro" rotulo="Gravando" detalhe={`${String(Math.floor(segundos / 60)).padStart(2, "0")}:${String(segundos % 60).padStart(2, "0")}`} />}
             </span>
-            <PromptInputSubmit status={status} onStop={stop} disabled={!busy && !input.trim() && att.items.length === 0} className="h-10 w-10 bg-[var(--acc)] text-[#050508]" />
+            <PromptInputSubmit status={status} onStop={stop} disabled={att.pending > 0 || (!busy && !input.trim() && att.items.length === 0)} className="h-10 w-10 bg-[var(--acc)] text-[#050508]" />
           </PromptInputFooter>
         </PromptInput>
         <p className="mt-1 px-1 text-[11px] text-slate-400">Confira informações e condições antes de publicar.</p>

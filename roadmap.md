@@ -1,5 +1,11 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-226 — concluir com evidência
+- [x] Conferir erro informado: App.tsx inexistente e executeAttachedConfig ausente do aplicativo; não criar global fictício.
+- [x] Conferência transversal adicional: 1.010 arquivos executáveis/SQL lidos, zero violações e seis testes preventivos passando; tarefas/banco ao vivo não executados, registros preservados.
+- [x] Leitura local de PDF textual e DOCX no chat: avisos parciais, arquivo sem texto rejeitado, envio aguarda leitura e cancelamento invalida resultados; 1.100 testes + conversa autenticada com resposta relida. Relatório docs/CONCLUSAO_226.md.
+- [ ] Conclusão integral bloqueada por contas/autorização oficiais, compra Stripe, Android/voz física e fluxos ainda não implementados; preservar pendências anteriores, sem declarar 100%.
+
 ## Pedido prompt-225 — Immersive Command Experience
 - [x] Inventário de rotas/abas + 164 vistas autenticadas; dinâmica sem ID e subetapas não exercitadas explicitadas em docs/IMMERSIVE_225_AUDITORIA.md.
 - [x] Aplicar reforma transversal aos controles/painéis e ambientes existentes, preservando cores, fontes, dados, integrações, entrada aprovada e precisão dos editores.
@@ -10,7 +16,7 @@
 - [x] Reformular conversa geral, contexto e ações; preservar fatos e ponte gratuita, sem exigir vendas/campanhas.
 - [x] Compartilhar histórico visível entre chat e mascote e corrigir seleção/preferências de voz; Chromium real confirmou continuidade/lembrança e ajustes persistidos.
 - [x] 43 testes e conversa autenticada (geral, negócio externo, TXT, imagem, link não lido); relatório docs/PROMAX_PARCEIRO_224.md classifica entrega como parcial.
-- [ ] Voz audível/Android real depende do aparelho; TTS neural gratuito depende de provedor com voz/acesso/custo comprovados. Leitura de links depende de API oficial autorizada, nunca scraping. PDF/DOCX e cadastro de memória durável ainda não implementados (planejados, não prontos).
+- [ ] Voz audível/Android real depende do aparelho; TTS neural gratuito depende de provedor com voz/acesso/custo comprovados. Leitura de links depende de API oficial autorizada, nunca scraping. Memória durável segue planejada; anexos PDF textual/DOCX concluídos no prompt-226, não a Fábrica PDF profissional.
 
 ## Pedido prompt-223 — conferência para publicar e animação inicial
 - [x] Conferir o erro Attached: símbolo ausente; testes preventivos passaram. Suíte completa identificou três abas sem evidência no diagnóstico, corrigidas com referências existentes.
