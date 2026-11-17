@@ -101,3 +101,13 @@ html[data-ninja-effects="off"] .ninja-ambiente .ponto, html[data-ninja-effects="
 .ninja-ambiente[data-qualidade="baixa"] .e1, .ninja-ambiente[data-qualidade="baixa"] .cadente, .ninja-ambiente[data-qualidade="baixa"] .galaxia { display: none; }
 @media (prefers-reduced-motion: reduce) { .ninja-ambiente .cadente { display: none; } }
 html[data-ninja-effects="off"] .ninja-ambiente .cadente { display: none; }
+
+/* Galáxia global (via FundoVivo) e LEDs vivos. */
+.ninja-galaxia-global { background: transparent; }
+.ninja-galaxia-global ~ .ninja-galaxia-global { display: none; }
+.ninja-ambiente:not(.ninja-galaxia-global) { background: transparent; }
+.ninja-led { animation: ninja-led-pulso 2.4s ease-in-out infinite; }
+@keyframes ninja-led-pulso { 0%,100% { filter: drop-shadow(0 0 2px var(--acc, #FF4D4D)); } 50% { filter: drop-shadow(0 0 9px var(--acc, #FF4D4D)); } }
+@media (prefers-reduced-motion: reduce) { .ninja-led { animation: none; } }
+html[data-ninja-effects="off"] .ninja-led, html[data-ninja-effects="off"] .ninja-galaxia-global { animation: none; }
+html[data-ninja-effects="off"] .ninja-galaxia-global { display: none; }
