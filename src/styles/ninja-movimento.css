@@ -134,3 +134,18 @@ html[data-ninja-effects="full"] .cmd-painel::before { content: ""; position: abs
 @keyframes ninja-entra { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes ninja-varre { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .7; } 90% { opacity: .5; } 100% { transform: translateY(var(--altura-varre, 260px)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ninja-botao-vivo::after, .cmd-painel::before { animation: none !important; display: none; } .cmd-painel { animation: none !important; } }
+
+/* Máximo em todas as telas: caixas com borda arredondada entram animadas e brilham ao passar; mascote com aura viva. */
+html[data-ninja-effects="full"] .ninja-conteudo :is(div,section,article)[class*="rounded"][class*="border"]:not(.cmd-painel):not(.fixed) {
+  animation: ninja-entra .55s cubic-bezier(.2,.8,.2,1) both; transition: box-shadow .3s ease, border-color .3s ease; }
+html[data-ninja-effects="full"] .ninja-conteudo :is(section,article)[class*="rounded"][class*="border"]:hover,
+html[data-ninja-effects="full"] .ninja-conteudo div[class*="rounded-2xl"][class*="border"]:hover,
+html[data-ninja-effects="full"] .ninja-conteudo div[class*="rounded-xl"][class*="border"][class*="p-"]:hover {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--acc) 35%, transparent), 0 10px 40px -12px var(--acc-brilho, var(--acc)); }
+html[data-ninja-effects="full"] .promax-avatar { animation: promax-aura 3.2s ease-in-out infinite; }
+@keyframes promax-aura { 0%,100% { filter: drop-shadow(0 6px 18px color-mix(in oklab, var(--promax-color) 35%, transparent)); } 50% { filter: drop-shadow(0 0 30px color-mix(in oklab, var(--promax-color) 75%, transparent)) drop-shadow(0 0 8px #fff3); } }
+@media (prefers-reduced-motion: reduce) { .ninja-conteudo [class*="rounded"][class*="border"], .promax-avatar { animation: none !important; } }
+/* Aura também no mascote ninja (SVG), que é o usado no app. */
+html[data-ninja-effects="full"] .pm-svg { animation: pm-aura 3.2s ease-in-out infinite; }
+@keyframes pm-aura { 0%,100% { filter: drop-shadow(0 4px 10px color-mix(in oklab, var(--acc, #FF4D4D) 25%, transparent)); } 50% { filter: drop-shadow(0 0 22px color-mix(in oklab, var(--acc, #FF4D4D) 65%, transparent)) drop-shadow(0 0 6px #ffffff40); } }
+@media (prefers-reduced-motion: reduce) { .pm-svg { animation: none !important; } }
