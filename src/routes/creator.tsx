@@ -67,7 +67,7 @@ function CreatorStudioPage() {
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-[1700px] space-y-5 p-4 sm:p-6">
+      <main className="ninja-editor-workspace mx-auto max-w-[1700px] space-y-5 p-4 sm:p-6">
         <PageHeader eyebrow="NINJA CREATOR STUDIO" title={header.title} description={header.description} />
         {!aba ? (
           <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1" role="tablist" aria-label="Tipo de editor">

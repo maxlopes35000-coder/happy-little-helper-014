@@ -22,6 +22,7 @@ import { sectionColorVar } from "@/config/section-colors";
 import { useSecao } from "@/lib/design/hooks";
 import { FundoVivo } from "@/components/ninja-ui/FundoVivo";
 import { Emblema3D } from "@/components/ninja-ui/Emblema3D";
+import { ImmersiveEnvironment } from "./ImmersiveEnvironment";
 
 type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
 
@@ -176,6 +177,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div data-layout={forcedLayout} data-secao={secaoAtual} style={{ "--section-color": sectionColorVar(activeModuleId) } as React.CSSProperties} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
       <FundoVivo galaxia />
+      <ImmersiveEnvironment moduleId={activeModuleId} pathname={location.pathname} />
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
@@ -308,7 +310,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          {children}
+          <div key={location.pathname} className="ninja-route-view">{children}</div>
         </section>
       </div>
 

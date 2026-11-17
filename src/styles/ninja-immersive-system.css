@@ -1,0 +1,73 @@
+/* NINJA PROMAX IMMERSIVE DESIGN SYSTEM — operational presentation, not business state. */
+.ninja-app-shell {
+  --immersive-surface: var(--nx-surface-2);
+  --immersive-edge: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --immersive-edge-active: color-mix(in oklab, var(--section-color) 58%, var(--border));
+  --immersive-metal: linear-gradient(165deg, color-mix(in oklab, var(--foreground) 6%, var(--card)), var(--card) 55%);
+  --immersive-depth: inset 0 1px 0 color-mix(in oklab, var(--foreground) 9%, transparent), 0 12px 28px color-mix(in oklab, var(--background) 70%, transparent);
+  --acc: var(--section-color);
+  --acc-suave: color-mix(in oklab, var(--section-color) 10%, transparent);
+  --acc-brilho: color-mix(in oklab, var(--section-color) 30%, transparent);
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+.ninja-app-shell .ninja-immersive-environment { z-index: 0; opacity: var(--ninja-effect-opacity, 1); }
+.ninja-immersive-environment canvas { width: 100%; height: 100%; display: block; }
+.ninja-app-shell .ninja-smoke, .ninja-app-shell .ninja-laser-sweep { display: none; }
+.ninja-app-shell .ninja-desktop-only { background: var(--card); border-color: var(--immersive-edge); }
+.ninja-app-shell .ninja-topbar { background: color-mix(in oklab, var(--card) 96%, transparent); border-color: var(--immersive-edge); }
+.ninja-app-shell .ninja-topbar::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, var(--section-color), transparent 65%); }
+.ninja-app-shell :is(h1,h2,h3,.cmd-titulo,.cmd-numero,.ninja-metric-value) { letter-spacing: 0; }
+.ninja-app-shell :is(.cmd-numero,.ninja-metric-value) { font-variant-numeric: tabular-nums; }
+.ninja-app-shell :is(.cmd-rotulo,.ninja-section-label) { color: var(--section-color); letter-spacing: 0; }
+.ninja-app-shell .ninja-section-label::before { background: var(--section-color); box-shadow: none; }
+/* Static depth, independent of effects preferences. No transforms on framed tools. */
+.ninja-app-shell .ninja-conteudo :is(.ninja-panel,.ninja-metric-panel,.ninja-cyber-panel,.cmd-painel,.cmd-metrica,[data-slot="card"],article[class*="border"]) {
+  border-radius: 8px; border-color: var(--immersive-edge); background: var(--immersive-metal); box-shadow: var(--immersive-depth);
+}
+.ninja-app-shell .cmd-painel { clip-path: none; }
+.ninja-app-shell .cmd-painel-topo { gap: 16px; }
+.ninja-app-shell .cmd-fonte { text-decoration: underline; text-underline-offset: 3px; }
+.ninja-app-shell .cmd-metrica { border-top: 2px solid var(--immersive-edge-active); }
+.ninja-app-shell .ninja-conteudo :is(article,.cmd-painel,[data-slot="card"]):focus-within { border-color: var(--immersive-edge-active); }
+.ninja-app-shell [data-slot="button"][data-variant="default"] { background: var(--prata-metal); color: var(--background); border: 1px solid var(--immersive-edge); box-shadow: var(--immersive-depth); }
+.ninja-app-shell [data-slot="button"][data-variant="ghost"] { border: 1px solid var(--immersive-edge); background: var(--secondary); }
+.ninja-app-shell [data-slot="button"][data-variant="outline"] { border-color: var(--immersive-edge); background: var(--card); }
+.ninja-app-shell [data-slot="button"][data-variant="link"] { color: var(--foreground); text-decoration: underline; }
+.ninja-app-shell :is(button,a[role="button"]):focus-visible { outline: 2px solid var(--section-color); outline-offset: 3px; }
+.ninja-app-shell .ninja-desktop-only button, .ninja-app-shell .ninja-topbar button, .ninja-app-shell [role="tab"] { color: var(--foreground); }
+.ninja-app-shell .ninja-desktop-only button { min-height: 34px; }
+.ninja-app-shell .ninja-desktop-only button[aria-expanded], .ninja-app-shell .ninja-desktop-only button[aria-label*="Fixar"], .ninja-app-shell .ninja-desktop-only button[aria-label*="fixados"] { min-width: 30px; border: 1px solid var(--border); background: var(--secondary); margin-right: 3px; }
+.ninja-app-shell [role="tab"] { min-height: 38px; border: 1px solid var(--immersive-edge); background: var(--card); }
+.ninja-app-shell [role="tab"]:is([aria-selected="true"],[data-state="active"]) { background: var(--acc-suave); border-color: var(--immersive-edge-active); box-shadow: inset 0 -2px 0 var(--section-color); }
+.ninja-app-shell .ninja-conteudo :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea) { border-color: var(--immersive-edge); background-color: var(--background); color: var(--foreground); border-radius: 6px; }
+.ninja-app-shell .ninja-conteudo :is(input,select,textarea)::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ninja-app-shell .ninja-conteudo table { font-variant-numeric: tabular-nums; }
+.ninja-app-shell .ninja-conteudo thead { background: var(--secondary); }
+.ninja-app-shell .ninja-conteudo th { color: var(--foreground); height: 44px; }
+.ninja-app-shell .ninja-conteudo td { padding-top: 12px; padding-bottom: 12px; }
+.ninja-app-shell .ninja-conteudo tbody tr:hover { background: var(--acc-suave); }
+/* Stop the old selector from animating every nested form, inspector, and modal. */
+html[data-ninja-effects="full"] .ninja-app-shell .ninja-conteudo :is(div,section,article)[class*="rounded"][class*="border"] { animation: none; }
+html[data-ninja-effects="full"] .ninja-app-shell .ninja-conteudo :is(article,.cmd-metrica,[data-slot="card"]):hover { box-shadow: var(--immersive-depth); border-color: var(--immersive-edge-active); }
+.ninja-route-view { min-width: 0; }
+html[data-ninja-effects="full"] .ninja-route-view { animation: immersive-route-enter 220ms ease-out both; }
+@keyframes immersive-route-enter { from { opacity: .65; } to { opacity: 1; } }
+.ninja-editor-workspace, .ninja-editor-workspace * { animation: none !important; }
+.ninja-editor-workspace :is(button,a):active { transform: none !important; }
+.ninja-editor-timeline { border-color: var(--immersive-edge); background: var(--card); border-radius: 8px; box-shadow: var(--immersive-depth); }
+.ninja-editor-timeline [data-trim-handle] { background: color-mix(in oklab, var(--foreground) 35%, transparent); border-inline: 1px solid var(--foreground); }
+.ninja-editor-timeline [data-track-label] { background: var(--secondary); color: var(--foreground); }
+.ninja-editor-timeline [data-playhead] { background: var(--section-color); box-shadow: 0 0 8px var(--acc-brilho); }
+.ninja-editor-timeline [data-playhead] > div { background: var(--section-color); }
+@media (max-width: 639px) {
+  .ninja-app-shell .ninja-immersive-environment { display: none; }
+  .ninja-app-shell [data-slot="button"] { min-height: 44px; }
+  .ninja-app-shell [data-slot="button"][data-size*="icon"] { min-width: 44px; }
+  .ninja-app-shell [role="tab"] { min-height: 44px; }
+  .ninja-app-shell .ninja-conteudo :is(.cmd-painel-topo,[data-slot="card-header"]) { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ninja-app-shell .ninja-immersive-environment { display: none; }
+  .ninja-route-view { animation: none !important; }
+}
+html[data-ninja-effects="off"] .ninja-route-view, html[data-ninja-effects="reduced"] .ninja-route-view { animation: none; }
