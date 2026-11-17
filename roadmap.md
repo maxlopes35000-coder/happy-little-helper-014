@@ -1,7 +1,8 @@
 # NINJA PROMAX — Roadmap
 
 ## Escolha do Max 17/11/2026 — concluir D7 antes de D8
-- [ ] Estabilizar LEDs clicáveis no Lote A e aplicar estados D3 em Fontes e saúde; verificar cliques com animações ativas, sem alterar o globo ou executar coletas.
+- [x] Estabilizar LEDs clicáveis no Lote A e aplicar estados D3 em Fontes e saúde; seis vistas verificadas com animações ativas, 16 testes, globo intacto, nenhuma coleta executada.
+- [ ] Investigar camada visual da gaveta: botão de correção acessível e navegação confirmada, mas captura não exibiu painel. Evidências restantes do D7 continuam abaixo.
 - D8 adiado por escolha do Max. Conexões oficiais e aparelho físico continuam dependências externas, não conclusão automática.
 
 ## Reconferência transversal 17/11/2026 — TS2339 Attached
