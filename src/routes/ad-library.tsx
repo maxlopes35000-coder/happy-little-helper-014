@@ -284,7 +284,7 @@ function OfferCard({ offer, sat, projectId, onModel }: { offer: Offer; sat: Retu
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
         <div className="p-2"><dt className="text-muted-foreground">Saturação <Badge>ESTIMATIVA</Badge></dt><dd className={`mt-1 font-semibold ${satTone}`}>{sat.index ?? "—"} · {sat.label}</dd></div>
-        <div className="p-2"><dt className="text-muted-foreground">Tempo no ar <Selo valor="OBSERVADO" /></dt><dd className="mt-1 font-semibold">{offer.longevity}{offer.deliveryStart ? ` · desde ${new Date(offer.deliveryStart).toLocaleDateString("pt-BR")}` : ""}</dd></div>
+        <div className="p-2"><dt className="text-muted-foreground">Tempo no ar <Selo tipo="OBSERVADO" /></dt><dd className="mt-1 font-semibold">{offer.longevity}{offer.deliveryStart ? ` · desde ${new Date(offer.deliveryStart).toLocaleDateString("pt-BR")}` : ""}</dd></div>
       </dl>
       <div className="mt-3"><Detalhes titulo="O que é saturação?"><p className="text-xs text-muted-foreground">{sat.explanation} Contagem feita sobre os anúncios retornados nesta busca.</p></Detalhes></div>
       <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><MediaIcon size={14} /> Miniatura não fornecida pela fonte.</p>

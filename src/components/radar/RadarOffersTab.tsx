@@ -90,7 +90,7 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
         <div className="shrink-0 text-right">
           <p className="font-mono text-xl text-radar-silver-bright"><Numero valor={offer.score} /></p>
           <p className="text-[10px] text-radar-muted">nota</p>
-          <Selo valor={offer.score == null ? "INDISPONÍVEL" : "ESTIMADO"} />
+          <Selo tipo={offer.score == null ? "INDISPONÍVEL" : "ESTIMADO"} />
         </div>
       </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
