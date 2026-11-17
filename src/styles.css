@@ -4,6 +4,7 @@
 @import "tw-animate-css";
 @import "./styles/ninja-acentos.css";
 @import "./styles/ninja-movimento.css";
+@import "./styles/ninja-igloo.css";
 
 @custom-variant dark (&:is(.dark *));
 

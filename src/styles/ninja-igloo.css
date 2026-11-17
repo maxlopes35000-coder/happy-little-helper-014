@@ -1,0 +1,16 @@
+/* Igloo-inspired motion in NINJA identity: silver shards + section accent. */
+.igloo-wipe { z-index: 60; display: grid; grid-template-columns: repeat(5, 1fr); }
+.igloo-wipe i { background: linear-gradient(180deg, color-mix(in oklab, var(--section-color, #c0c4cc) 30%, #0d0e12), #050508); clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); opacity: 0; }
+.igloo-wipe.is-on i { animation: igloo-shard .55s cubic-bezier(.7,0,.2,1) both; }
+.igloo-wipe.is-on i:nth-child(2) { animation-delay: .04s } .igloo-wipe.is-on i:nth-child(3) { animation-delay: .08s }
+.igloo-wipe.is-on i:nth-child(4) { animation-delay: .12s } .igloo-wipe.is-on i:nth-child(5) { animation-delay: .16s }
+@keyframes igloo-shard {
+  0% { opacity: .9; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  100% { opacity: 0; clip-path: polygon(0 100%, 100% 88%, 100% 100%, 0 100%); }
+}
+.igloo-scrollbar { z-index: 61; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, transparent, #c0c4cc, var(--section-color, #c0c4cc)); box-shadow: 0 0 8px var(--section-color, #c0c4cc); }
+.igloo-reticle { z-index: 62; width: 0; height: 0; transition: none; }
+.igloo-reticle span { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border: 1px solid color-mix(in oklab, #c0c4cc 70%, transparent); transform: rotate(45deg); box-shadow: 0 0 10px color-mix(in oklab, var(--section-color, #c0c4cc) 50%, transparent); animation: igloo-spin 6s linear infinite; }
+@keyframes igloo-spin { to { transform: rotate(405deg); } }
+@media (pointer: coarse) { .igloo-reticle { display: none; } }
+@media (prefers-reduced-motion: reduce) { .igloo-wipe, .igloo-reticle { display: none; } }

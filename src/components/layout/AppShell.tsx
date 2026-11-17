@@ -7,6 +7,7 @@ import {
   Clapperboard, LifeBuoy, Factory,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { IglooMotion } from "./IglooMotion";
 import { getMessages, useLocaleSettings } from "@/i18n/runtime";
 import {
   navigationRegistry, findModuleByPath, moduleHref, tabHref, tabStatus,
@@ -179,6 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div data-layout={forcedLayout} data-secao={secaoAtual} style={{ "--section-color": sectionColorVar(activeModuleId) } as React.CSSProperties} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
       <FundoVivo galaxia />
       <ImmersiveEnvironment moduleId={activeModuleId} pathname={location.pathname} />
+      <IglooMotion pathname={location.pathname} />
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
       <div className="ninja-laser-sweep" aria-hidden="true" />
