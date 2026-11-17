@@ -15,7 +15,7 @@
 - [x] Reformular conversa geral, contexto e ações; preservar fatos e ponte gratuita, sem exigir vendas/campanhas.
 - [x] Compartilhar histórico visível entre chat e mascote e corrigir seleção/preferências de voz; Chromium real confirmou continuidade/lembrança e ajustes persistidos.
 - [x] 43 testes e conversa autenticada (geral, negócio externo, TXT, imagem, link não lido); relatório docs/PROMAX_PARCEIRO_224.md classifica entrega como parcial.
-- [ ] Voz audível/Android real depende do aparelho; TTS neural gratuito depende de provedor com voz/acesso/custo comprovados. Leitura de links depende de API oficial autorizada, nunca scraping. PDF/DOCX e cadastro de memória durável ainda não implementados (planejados, não prontos).
+- [ ] Voz audível/Android real depende do aparelho; TTS neural gratuito depende de provedor com voz/acesso/custo comprovados. Leitura de links depende de API oficial autorizada, nunca scraping. Memória durável segue planejada; anexos PDF textual/DOCX concluídos no prompt-226, não a Fábrica PDF profissional.
 
 ## Pedido prompt-223 — conferência para publicar e animação inicial
 - [x] Conferir o erro Attached: símbolo ausente; testes preventivos passaram. Suíte completa identificou três abas sem evidência no diagnóstico, corrigidas com referências existentes.
