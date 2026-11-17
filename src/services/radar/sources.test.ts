@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { badgeFor, freshness, freshnessLabel, manualCollectBlockReason, missingCredentials } from "./sources";
+import { badgeFor, freshness, freshnessLabel, manualCollectBlockReason, missingCredentials, sourceIndicator } from "./sources";
 
 const now = new Date("2026-11-01T20:00:00Z");
 const minsAgo = (m: number) => new Date(now.getTime() - m * 60_000).toISOString();
+
+describe("source evidence indicator", () => {
+  it("never marks connected green without a valid observed collection date", () => {
+    expect(sourceIndicator({ state: "conectada", last_ok_at: null })).toBe("espera");
+    expect(sourceIndicator({ state: "conectada", last_ok_at: "invalid" })).toBe("espera");
+    expect(sourceIndicator({ state: "conectada", last_ok_at: "2026-11-17T00:00:00Z" })).toBe("ok");
+  });
+  it("expired authorization is an error even when an earlier collection succeeded", () => {
+    expect(sourceIndicator({ state: "expirada", last_ok_at: "2026-11-17T00:00:00Z" })).toBe("erro");
+  });
+});
 
 describe("freshness", () => {
   it("never shows AO VIVO for an external source, even with fresh data", () => {

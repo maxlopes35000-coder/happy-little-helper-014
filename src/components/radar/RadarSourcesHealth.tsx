@@ -7,7 +7,7 @@ import { Botao, Esqueleto, EstadoVazio, Led, LogoMarca, Selo } from "../ninja-ui
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { collectRadarSourceNow } from "@/lib/radar.functions";
 import { radarKeys, useRadarCollections, useRadarSources, type RadarCollection } from "@/lib/radar-data";
-import { CONNECTION_GUIDES, KIND_LABEL, STATE_LABEL, STATE_TONE, cadenceLabel, formatDuration, manualCollectBlockReason, type RadarSource, type StateTone } from "@/services/radar/sources";
+import { CONNECTION_GUIDES, KIND_LABEL, STATE_LABEL, STATE_TONE, sourceIndicator, cadenceLabel, formatDuration, manualCollectBlockReason, type RadarSource, type StateTone } from "@/services/radar/sources";
 
 const TONE_CLASS: Record<StateTone, string> = {
   positivo: "border-radar-positive/40 text-radar-positive",
@@ -116,7 +116,7 @@ function SourceCard({ source: s, last, now, onGuide }: { source: RadarSource; la
           <h4 className="text-sm font-medium text-radar-silver-bright">{s.name}</h4>
           <p className="mt-0.5 text-[11px] text-radar-muted">{KIND_LABEL[s.kind]} · {s.coverage}</p>
         </div>
-        <Led id={`d7-source-${s.id}`} estado={s.state === "conectada" && s.last_ok_at ? "ok" : s.state === "erro" || s.state === "expirada" ? "erro" : s.state === "cota_esgotada" ? "aviso" : s.state === "planejado" || s.state === "assistido" ? "desligado" : "espera"} rotulo={s.state === "conectada" && !s.last_ok_at ? "Coleta ainda não verificada" : STATE_LABEL[s.state]} codigo={s.state === "expirada" ? "token_expirado" : s.state === "cota_esgotada" ? "limite" : s.state === "erro" ? "rede" : "sem_conexao"} />
+        <Led id={`d7-source-${s.id}`} estado={sourceIndicator(s)} rotulo={s.state === "conectada" && sourceIndicator(s) !== "ok" ? "Coleta ainda não verificada" : STATE_LABEL[s.state]} codigo={s.state === "expirada" ? "token_expirado" : s.state === "cota_esgotada" ? "limite" : s.state === "erro" ? "rede" : "sem_conexao"} />
       </div>
       <p className="mt-2 text-xs text-radar-silver">{s.delivers}</p>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">

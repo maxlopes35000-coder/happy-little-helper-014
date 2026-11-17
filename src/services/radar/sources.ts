@@ -11,6 +11,15 @@ export type SourceState =
   | "erro" | "expirada" | "cota_esgotada" | "assistido" | "planejado";
 export type CollectorStatus = "pronto" | "planejado" | "sem_coleta";
 
+/** Presentation only: a connected label without a successful collection is not verified. */
+export function sourceIndicator(source: { state: SourceState; last_ok_at: string | null }): "ok" | "erro" | "aviso" | "desligado" | "espera" {
+  if (source.state === "conectada" && source.last_ok_at && Number.isFinite(Date.parse(source.last_ok_at))) return "ok";
+  if (source.state === "erro" || source.state === "expirada") return "erro";
+  if (source.state === "cota_esgotada") return "aviso";
+  if (source.state === "planejado" || source.state === "assistido") return "desligado";
+  return "espera";
+}
+
 export type RadarSource = {
   id: string;
   slug: string;
