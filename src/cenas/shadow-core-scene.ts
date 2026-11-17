@@ -2,8 +2,7 @@
 import * as THREE from 'three';
 import { coreMotion, coreScroll, type CoreActivity } from './shadow-core-motion';
 
-export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: () => void) {
-  const css = getComputedStyle(host);
+export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: () => void, storyProgress?: () => number) {
   const token = (name: string) => {
     const probe = document.createElement('span');
     probe.style.color = `var(${name})`; host.appendChild(probe);
@@ -66,14 +65,15 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
   let activity: CoreActivity = 'idle', competing = false, fps = compact ? 18 : 25, slow = 0;
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); };
   const ro = new ResizeObserver(resize); ro.observe(host); resize();
-  const scroll = () => { const el = document.scrollingElement; targetScroll = coreScroll(el?.scrollTop ?? 0, el?.scrollHeight ?? innerHeight, innerHeight); };
+  const scroll = (event?: Event) => { const el = event?.target instanceof HTMLElement && event.target.scrollHeight > event.target.clientHeight ? event.target : document.scrollingElement; targetScroll = coreScroll(el?.scrollTop ?? 0, el?.scrollHeight ?? innerHeight, el instanceof HTMLElement ? el.clientHeight : innerHeight); };
   const pointer = (e: PointerEvent) => { if (e.pointerType === 'mouse') { px = (e.clientX / innerWidth - 0.5) * 0.5; py = (e.clientY / innerHeight - 0.5) * 0.3; } };
   const readState = () => {
     const mascot = document.querySelector('.pm[data-s]')?.getAttribute('data-s');
     const listening = document.querySelector('[aria-label="Parar e enviar áudio"],[aria-label="Ouvindo: toque de novo para enviar"]');
-    activity = listening || mascot === 'ouvir' ? 'listening' : mascot === 'pensar' ? 'thinking' : mascot === 'falar' ? 'speaking' : activity;
+    const activeChat = document.querySelector('[data-core-chat-state]')?.getAttribute('data-core-chat-state');
+    activity = listening || mascot === 'ouvir' ? 'listening' : mascot === 'pensar' || activeChat === 'thinking' ? 'thinking' : mascot === 'falar' || activeChat === 'speaking' ? 'speaking' : activity;
     // Give operational canvases priority: no concurrent decorative GPU rendering.
-    competing = Array.from(document.querySelectorAll('canvas')).some(c => { if (host.contains(c)) return false; const r = c.getBoundingClientRect(); return c.closest('[data-modo="3d"],.d7-globe-frame,.ninja-editor-workspace') !== null && r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0; });
+    competing = !storyProgress && Array.from(document.querySelectorAll('canvas')).some(c => { if (host.contains(c)) return false; const r = c.getBoundingClientRect(); return c.closest('[data-modo="3d"],.d7-globe-frame,.ninja-editor-workspace') !== null && r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0; });
     host.dataset.activity = activity;
   };
   const chat = (e: Event) => { const detail = (e as CustomEvent).detail; if (detail?.type === 'chat') activity = detail.phase === 'submitted' ? 'thinking' : detail.phase === 'streaming' ? 'speaking' : detail.phase === 'typing' ? 'listening' : 'idle'; };
@@ -88,9 +88,9 @@ export function mountShadowCore(host: HTMLDivElement, compact: boolean, onFail: 
     if (raw > 110) slow++; else slow = Math.max(0, slow - 1);
     if (slow > 60) { fps = 12; renderer.setPixelRatio(0.8); host.dataset.budget = 'low'; }
     const dt = Math.min(raw / 1000, 0.08); time += dt;
-    progress += (targetScroll - progress) * (1 - Math.exp(-3 * dt));
+    progress += ((storyProgress?.() ?? targetScroll) - progress) * (1 - Math.exp(-3 * dt));
     const m = coreMotion(time, progress, activity);
-    root.position.set(compact ? 0.7 : 2.8, 0.7 + Math.sin(time * 0.45) * 0.16, 0);
+    root.position.set(storyProgress ? 0 : compact ? 0.7 : 2.8, 0.7 + Math.sin(time * 0.45) * 0.16, 0);
     root.rotation.set(-0.12 + py * 0.3, time * 0.045 + px, 0.12);
     rings.forEach((ring, i) => { ring.rotation.set(0.5 + i * 0.65 + progress * 0.6, i * 0.5, m.ringAngle * (i % 2 ? -1 : 1) * (i + 1)); ring.position.y = (i - 1) * m.separation; });
     nucleus.rotation.y = -time * 0.2; heart.rotation.x = time * 0.2; energy.emissiveIntensity = m.energy * 1.6;

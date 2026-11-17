@@ -12,6 +12,9 @@
 }
 .ninja-app-shell .ninja-immersive-environment { z-index: 0; opacity: var(--ninja-effect-opacity, 1); }
 .ninja-immersive-environment canvas { width: 100%; height: 100%; display: block; }
+.ninja-shadow-story canvas { width: 100%; height: 100%; display: block; }
+.ninja-app-shell .ninja-immersive-environment canvas { opacity: .48; }
+.ninja-app-shell:has([data-core-module="ai"]) :is(.is-assistant > div,.pm-chat) { background: color-mix(in oklab, var(--background) 92%, transparent); }
 .ninja-app-shell .ninja-immersive-environment { overflow: hidden; }
 .ninja-immersive-environment[data-paused="true"] canvas { visibility: hidden; }
 .ninja-app-shell .ninja-immersive-environment[data-core-module="creator"] { opacity: calc(var(--ninja-effect-opacity, 1) * .35); }
