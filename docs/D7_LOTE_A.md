@@ -47,6 +47,7 @@ Não publicar ainda. Lotes B/C não executados. Faltam todos os seis estados por
 
 ## O que Max precisa avaliar
 ### Continuação após escolha D7 antes de D8
+Atualização: gaveta visual corrigida e capturada dentro da tela do celular (posição fixed, z-index 50). Regra global agora exclui portais .fixed, preservando a camada declarada pelo componente. A pendência visual descrita no parágrafo seguinte foi resolvida; demais limites permanecem.
 Fontes e saúde recebeu componentes D3 e indicadores condicionados a data válida de coleta. Corrigida animação de escala do LED clicável, mantendo animação decorativa no anel. 16 testes passaram; seis vistas autenticadas com animações ativas em desktop/celular, zero erros JS, overflow ou falhas de contraste no tema original. Navegação Corrigir agora confirmada. Captura da gaveta ainda não exibe o painel apesar de acessível, portanto apresentação da camada continua pendente. Nenhuma coleta executada. Globo intacto. Não publicado, D8 adiado, D7 ainda parcial; não há 100% comprovado.
 
 Olhar Radar e Biblioteca no notebook e celular, uma tela por vez; dizer qual apresentação ficou fraca ou qual marca está faltando. Autorizações externas reais continuam pendentes. O Lote A não deve ser marcado 100% com esta evidência parcial.
