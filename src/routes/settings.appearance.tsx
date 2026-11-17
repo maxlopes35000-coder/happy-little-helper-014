@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { HelpCircle, Monitor, Smartphone, Wand2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
-import { setShellPreferences, useShellPreferences, playUiTone, type DisplayMode, type EffectsLevel } from "@/lib/shell-preferences";
+import { EffectsControls } from "@/components/ninja-ui/EffectsControls";
+import { setShellPreferences, useShellPreferences, playUiTone, type DisplayMode } from "@/lib/shell-preferences";
 
 export const Route = createFileRoute("/settings/appearance")({
   head: () => ({
@@ -51,7 +52,6 @@ function Setting({ title, what, recommended, children }: { title: string; what: 
 function AppearancePage() {
   const prefs = useShellPreferences();
   const pickDisplay = (displayMode: DisplayMode) => { setShellPreferences({ displayMode }); playUiTone(); };
-  const pickEffects = (effects: EffectsLevel) => { setShellPreferences({ effects }); playUiTone(); };
 
   return (
     <AppShell>
@@ -69,9 +69,7 @@ function AppearancePage() {
         </Setting>
 
         <Setting title="Efeitos visuais" recommended="Completo (ou Reduzido em aparelhos mais simples)" what="Controla fumaça, LEDs e varreduras de fundo. Efeitos nunca simulam venda ou número: são só ambiente. Se o seu aparelho estiver configurado para 'reduzir movimento', o Completo vira Reduzido automaticamente.">
-          <Option value="full" current={prefs.effects} onPick={pickEffects} title="Completo" hint="Todos os efeitos de ambiente." />
-          <Option value="reduced" current={prefs.effects} onPick={pickEffects} title="Reduzido" hint="Detalhes leves, sem varredura de tela." />
-          <Option value="off" current={prefs.effects} onPick={pickEffects} title="Desligado" hint="Sem animações de ambiente." />
+          <EffectsControls />
         </Setting>
 
         <Setting title="Som da interface" recommended="Desligado" what="Um toque curto e baixo ao confirmar ações. Começa desligado e só toca depois que você ligar aqui ou no botão de efeitos da barra superior.">

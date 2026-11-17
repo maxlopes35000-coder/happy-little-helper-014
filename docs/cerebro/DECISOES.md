@@ -1,5 +1,8 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — prompt-222, intensidade e Otimizada
+- Uma preferência local compartilhada controla os efeitos em entrada, barra superior e Aparência. Otimizada reutiliza reduced e usa CSS estático na entrada, descartando WebGL; intensidade afeta somente o fundo decorativo, nunca dados ou texto. Nenhuma declaração de conclusão D3–D8 ou publicação.
+
 ## 2026-11-17 — D8 Lote A (Ninja AI)
 - Contexto da tela vai em campo `screen` separado; texto salvo nunca carrega "(Tela atual: …)"; histórico antigo limpo só na exibição. Sem fila real de IA, a tela mostra "Sem IA grátis livre agora" (Led espera) em vez de inventar posição/hora. Selo ganhou o tipo "HIPÓTESE DA IA".
 

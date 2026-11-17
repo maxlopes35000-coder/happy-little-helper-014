@@ -8,6 +8,12 @@
   position: relative; min-height: 100dvh; background: var(--cmd-fundo); color: var(--cmd-texto); overflow-x: clip;
   font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
+.cmd-effects { position: fixed; left: 60px; bottom: 16px; z-index: 60; }
+.cmd-root :is(.cmd-canvas, .cmd-css-bg) { opacity: var(--ninja-effect-opacity, 1); }
+html[data-ninja-effects="reduced"] .cmd-root :is(.cmd-floor,.cmd-stars,.cmd-glass::before,.cmd-dot,.cmd-scroll-hint),
+html[data-ninja-effects="off"] .cmd-root :is(.cmd-floor,.cmd-stars,.cmd-glass::before,.cmd-dot,.cmd-scroll-hint) { animation: none !important; }
+html[data-ninja-effects="off"] .cmd-root :is(.cmd-css-bg,.cmd-cursor,.cmd-flash) { display: none; }
+html[data-ninja-effects="reduced"] .cmd-root .cmd-cursor { display: none; }
 .cmd-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; z-index: 0; }
 .cmd-root.is-css .cmd-canvas { display: none; }
 .cmd-css-bg { position: fixed; inset: 0; z-index: 0; display: block; overflow: hidden; perspective: 600px;

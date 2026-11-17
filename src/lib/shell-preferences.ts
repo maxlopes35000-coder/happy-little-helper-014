@@ -7,6 +7,7 @@ export type PeriodDays = 7 | 30 | 90;
 export type ShellPreferences = {
   displayMode: DisplayMode;
   effects: EffectsLevel;
+  effectIntensity: number;
   sound: boolean;
   periodDays: PeriodDays;
   compare: boolean;
@@ -17,6 +18,7 @@ export type ShellPreferences = {
 export const DEFAULT_SHELL_PREFERENCES: ShellPreferences = {
   displayMode: "auto",
   effects: "full",
+  effectIntensity: 100,
   sound: false,
   periodDays: 30,
   compare: true,
@@ -31,6 +33,7 @@ export function parseShellPreferences(raw: unknown): ShellPreferences {
   return {
     displayMode: value.displayMode === "mobile" || value.displayMode === "desktop" || value.displayMode === "auto" ? value.displayMode : d.displayMode,
     effects: value.effects === "reduced" || value.effects === "off" || value.effects === "full" ? value.effects : d.effects,
+    effectIntensity: typeof value.effectIntensity === "number" && Number.isFinite(value.effectIntensity) ? Math.min(100, Math.max(0, value.effectIntensity)) : d.effectIntensity,
     // Sound is opt-in: anything other than an explicit `true` keeps it off.
     sound: value.sound === true,
     periodDays: value.periodDays === 7 || value.periodDays === 90 || value.periodDays === 30 ? value.periodDays : d.periodDays,
@@ -60,6 +63,7 @@ export function applyToDocument(prefs: ShellPreferences) {
   const reducedBySystem = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const effects: EffectsLevel = reducedBySystem && prefs.effects === "full" ? "reduced" : prefs.effects;
   document.documentElement.dataset.ninjaEffects = effects;
+  document.documentElement.style.setProperty("--ninja-effect-opacity", String(prefs.effectIntensity / 100));
 }
 
 export function getShellPreferences(): ShellPreferences {
