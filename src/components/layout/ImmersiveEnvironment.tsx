@@ -3,11 +3,11 @@ import { useQualidade } from "@/lib/design/hooks";
 import { useShellPreferences } from "@/lib/shell-preferences";
 
 /** One disposable, decorative scene. Operational globes and editors never share its GPU budget. */
-export function ImmersiveEnvironment({ moduleId, pathname }: { moduleId?: string; pathname: string }) {
+export function ImmersiveEnvironment({ moduleId, pathname }: { moduleId?: string | undefined; pathname: string }) {
   const host = useRef<HTMLDivElement>(null);
   const quality = useQualidade();
-  const { effectsIntensity } = useShellPreferences();
-  const enabled = quality === "alta" && !["overview", "radar", "creator"].includes(moduleId ?? "") && effectsIntensity > 0;
+  const { effectIntensity } = useShellPreferences();
+  const enabled = quality === "alta" && !["overview", "radar", "creator"].includes(moduleId ?? "") && effectIntensity > 0;
 
   useEffect(() => {
     const node = host.current;
