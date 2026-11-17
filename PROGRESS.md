@@ -1,3 +1,9 @@
+## 2026-11-17 — prompt-228, correções confirmadas
+- __root.tsx real não contém applyAttachedFileSpec: TS2339 não reproduzido, nenhum Window fictício. Nove referências analisadas: turbinas, câmaras, lâminas, energia, partículas e ninja articulado; imagens não incorporadas nem declaradas modelos 3D.
+- Corrigido: velocidade multiplicava tempo total e causava salto ao trocar estado; ângulo agora integra delta. Ambient canvas continuava ocupando contexto enquanto História/globo/editor desenhava; agora é descartado e retorna quando liberado. Redimensionar para celular mantinha segmentos desktop; agora reage ao breakpoint. Palco fora da tela continuava desenhando; agora suspende desenho.
+- OBSERVADO: suíte inicial 1.104 testes/199 arquivos passou; 15 regressões selecionadas após alterações passaram. Chromium autenticado: listening→idle após limpar texto; resize vivo 8.720→6.768 triângulos; perda de contexto simulada resultou fallback/zero canvas; História com zero canvas ambiental, denso retorna um canvas; reduced-motion zero canvas, sem overflow/erros JS. Build automático OK 05:19:40 UTC. docs/BUGS_228.md.
+- Limites: auditoria não prova todos os fluxos ou todos os bugs eliminados; integrações/pagamentos/hardware não exercitados. Nenhum dado, permissão, publicação, envio de chat ou negócio alterado. Personagem articulado, animações de combate e volumetria seguem planejados.
+
 ## 2026-11-17 — prompt-227, Shadow Core (primeira entrega visual, PARCIAL)
 - Erro informado não reproduzido: src/main.tsx e applyAttachedFileSpec ausentes; seis testes preventivos passaram. Nenhuma global fictícia.
 - Ambiente atual reutilizado com Three.js lazy: núcleo metálico escovado, três anéis mecânicos com peças instanciadas, fragmentos orbitais, partículas, reflexos via ambiente local, ondas e câmera amortecida vinculada a scroll/cursor. Cores vêm dos tokens, incluindo identidade por seção. Sem R3F paralelo, reforma de controles, dados ou integrações.

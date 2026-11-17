@@ -1,8 +1,9 @@
 # NINJA PROMAX — Roadmap
 
 ## Pedido prompt-228 — erro e referências complementares
-- [ ] Conferir código real/testes e corrigir falhas confirmadas de rotação, adaptação e competição das cenas; sem reforma ou dados novos.
-- [ ] Verificar chat/História/celular, perda de contexto e registrar evidências; referências são inspiração, não imagens de fundo.
+- [x] Erro ausente no __root real; suíte inteira passou. Corrigidos salto de rotação, qualidade desatualizada após resize, contexto decorativo concorrente e desenho fora da tela.
+- [x] Chromium autenticado: digitar/limpar, resize sem reload, perda de contexto/fallback, História→denso, reduced-motion; capturas e evidências em docs/BUGS_228.md. Referências analisadas, não inseridas como fundos.
+- [ ] Auditoria exaustiva de todos os fluxos/dados externos e desempenho físico não comprovados; dependem de contas/autorização e aparelho, sem declarar todos os bugs eliminados.
 
 ## Pedido prompt-227 — Shadow Core (somente visual)
 - [x] Reutilizar Three.js atual: núcleo mecânico, partículas, energia e visor Phantom abstrato; nenhuma reforma estrutural ou alteração de dados.
