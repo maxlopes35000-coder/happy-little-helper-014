@@ -65,6 +65,9 @@
 .d7-library { --acc: var(--section-ads-library); }
 .d7-radar, .d7-library { --acc-suave: color-mix(in oklab, var(--acc) 10%, transparent); --acc-brilho: color-mix(in oklab, var(--acc) 40%, transparent); }
 .d7-library .cmd-rotulo { color: var(--foreground); }
+.d7-library .ninja-led, .d7-offers .ninja-led, .d7-sources .ninja-led { animation: none; }
+.d7-sources button, .d7-sources a[href] { min-height: 44px; }
+.d7-sources a[href] { display: inline-flex; align-items: center; }
 .d7-globe-frame { position: relative; isolation: isolate; }
 .d7-globe-frame::before, .d7-globe-frame::after { content: ""; position: absolute; z-index: 1; width: 36px; height: 36px; pointer-events: none; border-color: var(--radar-silver); border-style: solid; }
 .d7-globe-frame::before { top: 0; left: 0; border-width: 2px 0 0 2px; }

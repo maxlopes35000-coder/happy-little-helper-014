@@ -1,5 +1,9 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-17 — D7 antes do D8
+- Portais fixed são excluídos da regra de posicionamento do body, assim como no AppShell; evita gavetas fora da tela sem modificar ações, permissões ou dados.
+- Por escolha do Max, continuar D7; D8 adiado. Na apresentação D7, LED clicável não herda animação de escala do ponto decorativo legado, preservando o alvo de toque. Estado conectado exige data válida de coleta para sinal verde; regra pura sourceIndicator testada. Não executar coletas ou alterar credenciais para validar apresentação.
+
 ## 2026-11-17 — Reconferência do erro Attached
 - Não inventar propriedade Window para um símbolo ausente. Relidos 996 arquivos com resultado individual documentado: nenhuma ocorrência; seis testes preventivos passaram. Não ampliar o escopo visual D7 nem alterar registros, permissões, configurações ou dados de exemplo. Definições SQL lidas não comprovam execução do banco ao vivo.
 
