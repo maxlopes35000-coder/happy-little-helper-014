@@ -2449,4 +2449,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 ## PROMAX AI Factory — Fase B (Brain) · 18/11/2026
 - FEITO: /ai-factory (aba em Criativos e Editor). Production Brief com 23 seções, obrigatórios, bloqueio de promessa de cura/resultado garantido, aprovação com versão (trigger pb_fill) e Memória criativa (personagem, cenário, identidade, prompt, roteiro, preferência) por projeto/produto. Tabelas production_briefs e factory_memory_items com RLS can_access/can_write_project.
 - TESTADO: src/services/promax-factory.test.ts (6), navigation-registry.test.ts (4), navegador logado: criar brief, alerta “curar”, aprovar (APROVADO v2), salvar memória; dados de teste apagados.
-- PLANEJADO: aprovação também validada no banco; fases C (Image), D (Studio), E (Video), F (GPU própria), G (integração global), H (verificação final).
+- Banco recusa aprovação incompleta ou com promessa (testado: "vai curar" → brief_promessa_sem_prova).
+- PLANEJADO: fases C (Image), D (Studio), E (Video), F (GPU própria), G (integração global), H (verificação final).
