@@ -2461,4 +2461,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 ## PROMAX AI Factory — Fase D (Studio) · 18/11/2026
 - FEITO: brief aprovado ganha "Montar no Studio": escolhe formato (TikTok, Reels, Stories, Shorts, YouTube, anúncio Meta/Google), cria projeto no editor existente com imagens do brief (ou últimas geradas), roteiro como legendas e CTA no final, cortando no limite de segundos do formato. Sem IA e sem créditos. Regras puras em briefToTimeline.
 - TESTADO: promax-factory.test.ts (13); navegador logado: aprovar brief → Montar no Studio → editor abriu em 9:16 com os textos; dados de teste apagados.
+- Celular (390px) verificado: botão e editor abrem certo. Sem imagens, a chamada para ação vem depois do roteiro (sem sobrepor).
 - NÃO VERIFICADO: montagem com imagens reais (sem créditos para gerar); exportação do vídeo montado.

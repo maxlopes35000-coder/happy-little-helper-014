@@ -50,5 +50,9 @@ describe("PROMAX Studio", () => {
     expect(r.aspect).toBe("16:9");
     expect(r.timeline.texts.at(-1)?.text).toBe("Compre");
   });
+  it("sem imagens, CTA vem depois do roteiro sem sobrepor", () => {
+    const r = briefToTimeline({ roteiro: "Um.", cta: "Fim" }, [], "tiktok", id);
+    const [a, b] = r.timeline.texts; expect(b!.start).toBeGreaterThanOrEqual(a!.end);
+  });
   it("avisa quando não há imagens", () => expect(briefToTimeline({ cta: "x" }, [], "tiktok", id).warnings.join()).toMatch(/Nenhuma imagem/));
 });

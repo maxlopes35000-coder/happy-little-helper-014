@@ -121,7 +121,7 @@ export function briefToTimeline(fields: BriefFields, images: EditorAsset[], form
   if (!t.clips.length) warnings.push("Nenhuma imagem: adicione imagens no editor antes de exportar.");
   const lines = (fields.roteiro ?? "").split(/\n+|(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean).slice(0, Math.max(1, t.clips.length));
   lines.forEach((line, i) => { t = addText(t, makeId(), line.slice(0, 120), i * 3, "legenda", 3); });
-  if (fields.cta?.trim()) { const end = totalDuration(t); t = addText(t, makeId(), fields.cta.trim().slice(0, 80), Math.max(0, end - 2.5), "destaque", 2.5); }
+  if (fields.cta?.trim()) { const end = totalDuration(t); t = addText(t, makeId(), fields.cta.trim().slice(0, 80), t.clips.length ? Math.max(0, end - 2.5) : end, "destaque", 2.5); }
   else warnings.push("Sem chamada para ação no brief.");
   return { timeline: t, aspect, warnings };
 }
