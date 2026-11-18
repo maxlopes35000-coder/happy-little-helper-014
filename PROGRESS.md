@@ -2517,3 +2517,13 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - 🟢 Registrado o achado e a ação segura em `docs/MAPA_DEPENDENCIAS_CLOUD_2026-11-18.md`.
 - 🔴 Nenhum código de runtime foi alterado; não alterar destino do build até ter staging configurado e backup/exportação validada da origem.
 - Próximo passo: recuperar/exportar origem e então preparar configuração única por ambiente com validação de host/project ID e testes de proteção contra apontamento cruzado.
+
+
+## 2026-11-18 — expansão de fontes e inteligência de mercado
+- 🟢 Auditoria da branch confirmou 23 fontes no catálogo do Radar e 7 coletores implementados: Nager.Date, Banco Mundial, Wikimedia Pageviews, YouTube Data API, Mercado Livre Trends, Google Trends RSS e Google Ads Keyword Planner.
+- 🟢 Mapeadas fontes comerciais e de contexto já previstas (Merchant Center, Search Console, Meta Ad Library, Google Ads Transparency Center, Amazon, Shopee, AliExpress, Hotmart e ClickBank), com distinção entre API oficial, aprovação, credencial e modo assistido.
+- 🟢 Inventário somente leitura do Supabase independente: 82 tabelas públicas, 42 migrações registradas; tabelas centrais do Radar ausentes (radar_sources, radar_collections, radar_signals, radar_dates, radar_countries e radar_globe_points). A branch contém 90 arquivos SQL de migração. Há divergência de schema que impede ativar coletores no destino sem restauração e comparação.
+- 🟢 Documento criado: docs/EXPANSAO_FONTES_DADOS_INTELIGENCIA_2026-11-18.md, com matriz das 23 fontes, novas fontes recomendadas (GDELT, Hacker News, Google Trends API alpha, Google Suggest, Wikidata, OpenAlex, Crossref, Common Crawl, Wayback e OpenStreetMap), níveis de prioridade, limites e arquitetura de coleta.
+- 🟡 Próxima expansão recomendada: primeiro recuperar/exportar a origem Lovable Cloud e restaurar staging; depois validar o núcleo Radar e testar cada coletor, começando pelas fontes públicas gratuitas. As novas fontes só serão conectadas após validação de termos, cobertura, cotas e proveniência.
+- 🔴 Nenhuma migração, coleta real, escrita no banco, credencial, alteração de produção ou deploy foi executado. O Supabase independente continua sem comprovação como cópia integral da produção.
+- Evidências oficiais consultadas: Google Ads Keyword Planner (métricas históricas, concorrência e previsão), YouTube Data API (quota por chamada), Google Trends API alpha (acesso limitado) e Mercado Livre Trends (50 produtos populares em países atendidos).
