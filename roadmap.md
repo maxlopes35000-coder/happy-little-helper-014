@@ -1,5 +1,11 @@
 # NINJA PROMAX — Roadmap
 
+## Pedido prompt-262 — conferir antes de Max testar
+- [x] App.tsx/comando informado ausentes; seis testes preventivos passaram, sem criar global fictícia.
+- [x] Conferir sete telas autenticadas em computador/celular: 14 vistas sem erros JS, redirecionamento ao login ou rolagem horizontal.
+- [x] Suíte geral encontrou evidência ausente de creator/ai-factory; registrada com três tabelas existentes e regressão de leitura incompleta. Depois: 1.159 testes passaram, build OK e entrada relida no diagnóstico autenticado.
+- [ ] Validação física de voz/Android e desempenho aguarda aparelho de Max; conexões/compra Stripe aguardam autorização/contas; vídeo por IA aguarda provedor gratuito. Não declarar 100%.
+
 ## Pedido prompt-228 — erro e referências complementares
 - [x] Reconferência transversal: 1.012 arquivos executáveis/SQL lidos individualmente, zero comandos fictícios, seis testes preventivos passando; inventário docs/ATTACHED_228_SWEEP.tsv. Nenhuma correção adicional necessária, registros e permissões preservados.
 - [x] Erro ausente no __root real; suíte inteira passou. Corrigidos salto de rotação, qualidade desatualizada após resize, contexto decorativo concorrente e desenho fora da tela.

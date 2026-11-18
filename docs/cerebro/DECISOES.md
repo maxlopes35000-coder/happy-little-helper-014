@@ -1,5 +1,9 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-18 — prompt-262, verificação para testes
+- Reutilizar diagnóstico existente para AI Factory: três fontes privadas reais e testes existentes; não criar tabelas nem considerar fases bloqueadas concluídas por haver registros.
+- Erro em arquivo inexistente não autoriza criar propriedade Window fictícia. Abertura autenticada de 14 vistas é evidência de abertura, não teste integral, voz física ou aprovação para gastos/publicação.
+
 ## 2026-11-17 — prompt-228, correções visuais
 - Reconferência do erro abrange leitura integral de todas as árvores executáveis e SQL com inventário individual docs/ATTACHED_228_SWEEP.tsv; nenhuma violação. Não criar substituto global nem confundir definições lidas com execução de tarefas/banco ao vivo; preservar registros encerrados e configurações.
 - Ângulo integra velocidade por delta, nunca tempo total × velocidade atual; transição de atividade não pode saltar orientação. Breakpoint móvel é assinado e recria renderer adaptado.

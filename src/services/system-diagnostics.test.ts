@@ -29,6 +29,13 @@ describe("diagnóstico do sistema", () => {
     expect(diagnose("live", undefined, [])).toBe("nao_verificado");
   });
 
+  it("AI Factory exige leitura das três fontes reais antes de confirmar registros", () => {
+    const factory = EVIDENCE["creator/ai-factory"];
+    expect(factory?.tables.map(table => table.name)).toEqual(["production_briefs", "factory_memory_items", "factory_image_runs"]);
+    expect(diagnose("live", factory, [ok("production_briefs", 1), ok("factory_memory_items", 0)])).toBe("nao_verificado");
+    expect(diagnose("live", factory, [ok("production_briefs", 1), ok("factory_memory_items", 0), ok("factory_image_runs", 0)])).toBe("com_dados");
+  });
+
   it("toda aba ativa do menu tem evidência registrada", () => {
     for (const m of navigationRegistry) {
       for (const tab of m.tabs ?? []) {
