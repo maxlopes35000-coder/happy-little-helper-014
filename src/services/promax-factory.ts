@@ -55,7 +55,7 @@ export function prefillFromProduct(p: { name: string; description: string | null
 }
 
 // ───────── PROMAX Image (Fase C) ─────────
-export const IMAGE_MODEL_LABEL = "openai/gpt-image-2.5-sunburst"; // igual ao usado em /api/creator/image
+export const IMAGE_MODEL_LABEL = "@cf/black-forest-labs/flux-1-schnell"; // igual ao usado em /api/creator/image (Cloudflare, grátis)
 export const IMAGE_ASPECTS = ["1:1", "4:5", "9:16", "16:9"] as const;
 export const IMAGE_PURPOSES = [
   ["anuncio", "Criativo de anúncio", "imagem publicitária para anúncio"],

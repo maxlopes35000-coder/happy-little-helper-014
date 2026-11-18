@@ -14,7 +14,7 @@ export type CompareCell = { value: string; badge: EvidenceBadge; source: string 
 
 export type CompareRow = { iso2: string; name: string; cells: Record<CompareMetric, CompareCell> };
 
-export type CompareMetric = "renda" | "internet" | "atencao" | "video" | "ofertas" | "nota" | "proxima_data";
+export type CompareMetric = "renda" | "internet" | "atencao" | "video" | "ofertas" | "nota" | "proxima_data" | "moeda" | "idioma" | "fuso";
 
 export const METRIC_LABEL: Record<CompareMetric, string> = {
   renda: "Renda por habitante",
@@ -24,7 +24,12 @@ export const METRIC_LABEL: Record<CompareMetric, string> = {
   ofertas: "Ofertas no radar",
   nota: "Nota média de oportunidade",
   proxima_data: "Próxima data comemorativa",
+  moeda: "Moeda",
+  idioma: "Idioma",
+  fuso: "Fuso horário",
 };
+
+export type CountryProfile = { currencies?: string[] | null; languages?: string[] | null; timezones?: string[] | null };
 
 const EMPTY = (badge: EvidenceBadge = "INDISPONÍVEL"): CompareCell => ({ value: "—", badge, source: null, collectedAt: null, window: null, method: null });
 const fmtInt = (n: number) => Math.round(n).toLocaleString("pt-BR");
@@ -35,6 +40,8 @@ function latest(signals: CompareSignal[], pred: (s: CompareSignal) => boolean) {
 
 export function buildCountryComparison(input: {
   countries: { iso2: string; name: string }[];
+  /** Cadastro do país (radar_countries): moeda, idioma e fuso — dado cadastrado, não medido. */
+  profiles?: Record<string, CountryProfile | undefined>;
   signals: CompareSignal[];
   offers: RadarOffer[];
   nextDates: Record<string, { date: string; name: string; collectedAt: string } | undefined>;
@@ -49,6 +56,8 @@ export function buildCountryComparison(input: {
     const offers = input.offers.filter((o) => o.countryCode === iso2);
     const scored = offers.filter((o) => o.score != null);
     const next = input.nextDates[iso2];
+    const prof = input.profiles?.[iso2];
+    const listCell = (v: string[] | null | undefined, max = 3): CompareCell => v && v.length ? { value: v.slice(0, max).join(", ") + (v.length > max ? ` +${v.length - max}` : ""), badge: "MANUAL", source: "Cadastro de países do NINJA", collectedAt: null, window: null, method: "Lista cadastrada do país" } : EMPTY();
 
     const fromSignal = (s: CompareSignal | null, render: (s: CompareSignal) => string): CompareCell =>
       s && s.value != null ? { value: render(s), badge: "OBSERVADO", source: s.source_name, collectedAt: s.collected_at, window: s.window_label, method: s.methodology } : EMPTY();
@@ -76,6 +85,9 @@ export function buildCountryComparison(input: {
         proxima_data: next
           ? { value: `${next.name} · ${new Date(`${next.date}T12:00:00Z`).toLocaleDateString("pt-BR")}`, badge: "OBSERVADO", source: "Nager.Date", collectedAt: next.collectedAt, window: "Próximos 90 dias", method: "Feriado nacional oficial." }
           : EMPTY(),
+        moeda: listCell(prof?.currencies),
+        idioma: listCell(prof?.languages),
+        fuso: listCell(prof?.timezones, 2),
       },
     };
   });

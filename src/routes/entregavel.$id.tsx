@@ -13,6 +13,8 @@ import { saveDeliverableKit, suggestDeliverableKit } from "@/lib/deliverable-kit
 import { FIXED_PAGES, KitDocument, buildPages, buyerReview, emptyKit, type KitDoc, type KitPage } from "@/services/deliverable-kit";
 import { KIT_PREVIEW_CSS, KIT_PRINT_CSS, KitPageView } from "@/components/kit/KitPageView";
 
+/** Same Noto fonts as the Factory PDFs, so printed kits show every accent. */
+const kitFontFaces = (o: string) => ["Regular:400:normal", "Bold:700:normal", "Italic:400:italic"].map((v) => { const [n, w, st] = v.split(":"); return `@font-face{font-family:'Noto Sans';src:url(${o}/fonts/pdf/NotoSans-${n}.ttf) format("truetype");font-weight:${w};font-style:${st}}`; }).join("");
 const TITLE = "Entregável da oferta — NINJA PROMAX";
 const DESC = "Monte o kit que o cliente recebe, com atividades conferidas por código e a Leitura Humana antes de vender.";
 export const Route = createFileRoute("/entregavel/$id")({
@@ -51,7 +53,7 @@ export function DeliverableEditor({ id, embedded = false }: { id: string; embedd
   const onSave = async () => { const v = KitDocument.safeParse(doc); if (!v.success) { toast.error("Algum campo está fora do formato (palavras de 3 a 14 letras, títulos curtos)."); return; } setBusy(true);
     const r = await save({ data: { planId: id, document: v.data, expectedVersion: q.data.kit?.version ?? 0 } }).catch(() => ({ status: "error" as const, message: "Falha de conexão." })); setBusy(false);
     if (r.status === "ok") { toast.success(`Kit salvo (versão ${r.version}).`); await qc.invalidateQueries({ queryKey: ["kit", id] }); } else toast.error(r.message); };
-  const onPrint = () => { const w = window.open("", "_blank"); if (!w || !printRef.current) return; w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${doc.title.replace(/</g, "")}</title><style>${KIT_PRINT_CSS}</style></head><body>${printRef.current.innerHTML}</body></html>`); w.document.close(); w.focus(); w.print(); };
+  const onPrint = () => { const w = window.open("", "_blank"); if (!w || !printRef.current) return; w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${doc.title.replace(/</g, "")}</title><style>${kitFontFaces(window.location.origin)}${KIT_PRINT_CSS.replace("font-family:'Space Grotesk',Arial,sans-serif", "font-family:'Noto Sans',Arial,sans-serif")}</style></head><body>${printRef.current.innerHTML}</body></html>`); w.document.close(); w.focus(); const go = () => w.print(); (w.document.fonts?.ready ?? Promise.resolve()).then(go, go); };
   const onSuggest = async () => {
     setGenerating(true);
     try {

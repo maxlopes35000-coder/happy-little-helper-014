@@ -2467,3 +2467,9 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 ## 18/11/2026 — Zero créditos da Lovable
 - Removido `src/lib/ai-gateway.server.ts` (não usado). Studio: imagem agora via Cloudflare flux-1-schnell (teste real HTTP 200 com imagem), transcrição via Groq whisper-large-v3-turbo (modelo confirmado na lista da Groq; envio de áudio pelo app não testado).
 - Desligados com aviso claro: narração por IA, edição de imagem (remover fundo/melhorar) e cenas de vídeo — nenhuma IA gratuita disponível. Fase E (PROMAX Video) PLANEJADA, aguardando provedor de vídeo gratuito.
+
+## 18/11/2026 — AI Factory F/G, comparação de países, kit com Noto
+- F/G: aba "Motores e integração" em /ai-factory (motores grátis com estado real, uso de 30 dias do histórico, custo R$ 0, links para Radar/Demand Finder/Fábrica/Campanhas/Sites/Vendas). Testes: 4 novos; tela vista em 1280 e 390 px.
+- Radar › Comparar países: moeda, idioma e fuso do cadastro (MANUAL); falta vira "—". Teste novo; visto em 1280 e 390 px.
+- Kit impresso (/entregavel) usa Noto Sans (fonte responde 200); impressão em si não testada no navegador.
+- PLANEJADO: Fábrica de PDF E1–E8, vídeo (sem IA grátis), barreiras de países (sem fonte oficial).

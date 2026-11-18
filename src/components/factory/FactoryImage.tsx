@@ -59,7 +59,7 @@ export function FactoryImage({ pid }: { pid: string }) {
       <label className="block text-xs text-slate-400">Prompt final (editável)<textarea className={`${input} mt-1 min-h-[120px]`} maxLength={2000} value={prompt} onChange={(e) => setPrompt(e.target.value)} /></label>
       {prompt && problem && <p className="text-xs text-amber-200">{problem}</p>}
       <button disabled={!!problem || run.isPending} onClick={() => run.mutate({ mode: "texto", prompt, aspect })} className="min-h-11 w-full rounded-xl border border-white/30 bg-white/10 text-sm font-semibold text-white disabled:opacity-40">{run.isPending ? "Gerando…" : "Gerar 1 imagem"}</button>
-      <p className="text-[11px] text-slate-500">Cada geração usa créditos de IA do seu plano. Modelo: {IMAGE_MODEL_LABEL}. A imagem vai para o Cofre de mídia.</p>
+      <p className="text-[11px] text-slate-500">Grátis (Cloudflare), sem créditos da Lovable. Modelo: {IMAGE_MODEL_LABEL}. A imagem vai para o Cofre de mídia.</p>
       {run.error && <p className="text-xs text-red-200">{(run.error as Error).message}</p>}
     </div>
     <div className="space-y-4">

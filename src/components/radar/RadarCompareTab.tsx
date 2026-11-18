@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { X } from "lucide-react";
 import { useRadarCompare, useRadarCountries, useRadarOffers, useRadarSources } from "@/lib/radar-data";
 import { MAX_COMPARE, METRIC_LABEL, buildCountryComparison, type CompareMetric } from "@/services/radar/country-compare";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { EmptyState, Panel, inputCls } from "./radar-ui";
 
-const METRICS: CompareMetric[] = ["renda", "internet", "atencao", "video", "ofertas", "nota", "proxima_data"];
+const METRICS: CompareMetric[] = ["renda", "internet", "atencao", "video", "ofertas", "nota", "proxima_data", "moeda", "idioma", "fuso"];
 
 export function RadarCompareTab({ projectId }: { projectId?: string }) {
   const countries = useRadarCountries();
@@ -14,12 +16,17 @@ export function RadarCompareTab({ projectId }: { projectId?: string }) {
   const offers = useRadarOffers(projectId);
   const sources = useRadarSources();
   const youtubeConnected = (sources.data ?? []).some((s) => s.slug === "youtube_populares" && s.state === "conectada");
+  const profiles = useQuery({ queryKey: ["radar-country-profiles", picked.join(",")], enabled: picked.length > 0, queryFn: async () => {
+    const { data, error } = await supabase.from("radar_countries").select("iso2,currencies,languages,timezones").in("iso2", picked);
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map((c) => [c.iso2.trim(), c]));
+  } });
   const nameOf = useMemo(() => new Map((countries.data ?? []).map((c) => [c.iso2, c.name_pt])), [countries.data]);
 
   const rows = useMemo(() => buildCountryComparison({
     countries: picked.map((iso) => ({ iso2: iso, name: nameOf.get(iso) ?? iso })),
-    signals: compare.data?.signals ?? [], offers: offers.data ?? [], nextDates: compare.data?.nextDates ?? {}, youtubeConnected,
-  }), [picked, nameOf, compare.data, offers.data, youtubeConnected]);
+    signals: compare.data?.signals ?? [], offers: offers.data ?? [], nextDates: compare.data?.nextDates ?? {}, youtubeConnected, profiles: profiles.data ?? {},
+  }), [picked, nameOf, compare.data, offers.data, youtubeConnected, profiles.data]);
 
   const add = (iso: string) => { if (iso && !picked.includes(iso) && picked.length < MAX_COMPARE) setPicked([...picked, iso]); };
 
