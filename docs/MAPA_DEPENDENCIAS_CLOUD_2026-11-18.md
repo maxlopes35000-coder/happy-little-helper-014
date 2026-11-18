@@ -39,3 +39,14 @@ Nenhum item será marcado como concluído só por compilar. Cada substituição 
 
 ## Evidência e escopo da busca
 Busca de código realizada no repositório em 18/11/2026 para `@lovable.dev/cloud-auth-js`, `createLovableAuth`, `lovable.auth`, `lovable.cloud`, `LOVABLE_DB_MIGRATION_URL`, `@lovable.dev/mcp-js`, `VITE_SUPABASE_URL` e `LOVABLE_`. A busca de código do conector consulta o branch padrão; os caminhos listados devem ser revalidados na branch de trabalho antes de qualquer edição de código. Este mapa é deliberadamente um inventário inicial, não uma afirmação de que todos os usos indiretos foram encontrados.
+
+## Achado crítico adicional — dois destinos no código (revalidação na branch)
+A leitura direta dos arquivos na branch desta auditoria confirmou uma divergência que merece prioridade:
+
+- `src/config/public-backend.ts` injeta `https://c--87600a91-e101-4e0f-88e5-48641df5d25b-prod.lovable.cloud` e project ID `wubpydtahcffuiqpmcrc` quando o ambiente de build não fornece os valores.
+- `src/integrations/supabase/client.ts` mantém como fallback `https://piyqajwbrhewxisgkzgg.supabase.co` (projeto Supabase independente).
+- `vite.config.ts` aplica `missingBackendDefines` durante o build.
+
+**Conclusão:** o endereço independente no cliente não prova que a aplicação publicada esteja usando esse projeto. Quando as variáveis Vite estão ausentes, o build injeta o destino Lovable Cloud antes do fallback do cliente. Isso explica por que trocar ou observar apenas a constante do cliente pode levar a uma conclusão errada.
+
+**Ação segura futura:** criar uma configuração única e explícita por ambiente (desenvolvimento/staging/produção), adicionar validação de project ID/host esperado e testes que falhem se staging/produção apontarem ao projeto errado. Só fazer essa alteração em código depois de definir o ambiente de staging e provar o destino com credenciais de configuração válidas. Não mudar o build publicado durante a recuperação do banco de origem.
