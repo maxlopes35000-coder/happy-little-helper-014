@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdLibraryRouteImport } from './routes/ad-library'
 import { Route as AfiliadosRouteImport } from './routes/afiliados'
+import { Route as AiFactoryRouteImport } from './routes/ai-factory'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
@@ -154,6 +155,11 @@ const AdLibraryRoute = AdLibraryRouteImport.update({
 const AfiliadosRoute = AfiliadosRouteImport.update({
   id: '/afiliados',
   path: '/afiliados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiFactoryRoute = AiFactoryRouteImport.update({
+  id: '/ai-factory',
+  path: '/ai-factory',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AlertsRoute = AlertsRouteImport.update({
@@ -795,6 +801,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ad-library': typeof AdLibraryRoute
   '/afiliados': typeof AfiliadosRoute
+  '/ai-factory': typeof AiFactoryRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
@@ -923,6 +930,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ad-library': typeof AdLibraryRoute
   '/afiliados': typeof AfiliadosRoute
+  '/ai-factory': typeof AiFactoryRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
@@ -1053,6 +1061,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ad-library': typeof AdLibraryRoute
   '/afiliados': typeof AfiliadosRoute
+  '/ai-factory': typeof AiFactoryRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
@@ -1183,6 +1192,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ad-library'
     | '/afiliados'
+    | '/ai-factory'
     | '/alerts'
     | '/analytics'
     | '/api-keys'
@@ -1311,6 +1321,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ad-library'
     | '/afiliados'
+    | '/ai-factory'
     | '/alerts'
     | '/analytics'
     | '/api-keys'
@@ -1440,6 +1451,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/ad-library'
     | '/afiliados'
+    | '/ai-factory'
     | '/alerts'
     | '/analytics'
     | '/api-keys'
@@ -1570,6 +1582,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdLibraryRoute: typeof AdLibraryRoute
   AfiliadosRoute: typeof AfiliadosRoute
+  AiFactoryRoute: typeof AiFactoryRoute
   AlertsRoute: typeof AlertsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
@@ -1720,6 +1733,13 @@ declare module '@tanstack/react-router' {
       path: '/afiliados'
       fullPath: '/afiliados'
       preLoaderRoute: typeof AfiliadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-factory': {
+      id: '/ai-factory'
+      path: '/ai-factory'
+      fullPath: '/ai-factory'
+      preLoaderRoute: typeof AiFactoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alerts': {
@@ -2606,6 +2626,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdLibraryRoute: AdLibraryRoute,
   AfiliadosRoute: AfiliadosRoute,
+  AiFactoryRoute: AiFactoryRoute,
   AlertsRoute: AlertsRoute,
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,

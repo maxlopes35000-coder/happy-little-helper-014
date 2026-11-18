@@ -2445,3 +2445,8 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Testado: 16 testes de product-doc (inclui 2 novos: fontes embutidas e recuo). PDF de exemplo: pdffonts mostra 3 fontes embutidas, acentos extraídos corretamente, 4 páginas renderizadas conferidas visualmente, 78 KB.
 - Achado: o corte automático do pdf-lib apagava letras; por isso as fontes são cortadas antes e embutidas inteiras.
 - Planejado/não verificado: geração dentro da tela da Fábrica no app; revisão de qualidade no servidor publicado pode não conseguir buscar as fontes no próprio site (recua para as padrão). Compra de teste Stripe e voz Android dependem do Max.
+
+## PROMAX AI Factory — Fase B (Brain) · 18/11/2026
+- FEITO: /ai-factory (aba em Criativos e Editor). Production Brief com 23 seções, obrigatórios, bloqueio de promessa de cura/resultado garantido, aprovação com versão (trigger pb_fill) e Memória criativa (personagem, cenário, identidade, prompt, roteiro, preferência) por projeto/produto. Tabelas production_briefs e factory_memory_items com RLS can_access/can_write_project.
+- TESTADO: src/services/promax-factory.test.ts (6), navigation-registry.test.ts (4), navegador logado: criar brief, alerta “curar”, aprovar (APROVADO v2), salvar memória; dados de teste apagados.
+- PLANEJADO: aprovação também validada no banco; fases C (Image), D (Studio), E (Video), F (GPU própria), G (integração global), H (verificação final).

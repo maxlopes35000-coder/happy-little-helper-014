@@ -85,6 +85,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "editor", label: "Editor", to: "/creator" },
     { id: "biblioteca", label: "Cofre de mídia", to: "/creator?aba=biblioteca" },
     { id: "projetos", label: "Projetos", to: "/creator?aba=projetos" },
+    { id: "ai-factory", label: "PROMAX AI Factory", to: "/ai-factory" },
   ] },
   { id: "factory", label: "Fábrica de Produtos", group: "Fábrica de Produtos", status: "live", to: "/fabrica", description: "Encontrar, analisar, criar e lançar produtos digitais originais com direitos conferidos.", tabs: [
     { id: "cacador", label: "Caçador", to: "/fabrica" },
