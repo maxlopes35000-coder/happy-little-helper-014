@@ -11,7 +11,7 @@ import { speak, stopSpeaking, unlockSpeech, useSpeaking, useHandsFree, useHoldMi
 
 type Props = {
   rota: string;                                   // ex.: location.pathname
-  onPerguntar?: (texto: string, ctx: { rota: string }) => Promise<string>; // liga na Edge Function ia_responder (modo rápido)
+  onPerguntar?: (texto: string, ctx: { rota: string; voz?: boolean }) => Promise<string>; // liga na Edge Function ia_responder (modo rápido)
   onAbrirConversa?: () => void;                   // navega para /conversa-ia
   falar?: (texto: string) => void;                // voz premium opcional (Edge Function ia_voz); padrão: voz do navegador
   extras?: string[]; // perguntas rápidas extras (ex.: Cérebro do Projeto)
@@ -172,7 +172,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
 
   // conversa rápida + voz
   const enviar = async (t: string, porVoz = false) => { t = t.trim(); if (!t || sending.current) return; sending.current = true; setTexto(''); setMsgs(m => [...m, { de: 'eu', t }]); setEv('pensar');
-    try { const r = onPerguntar ? await onPerguntar(t, { rota }) : 'A Ninja AI ainda não está conectada aqui. Conecte em Ninja AI > Sala de controle.';
+    try { const r = onPerguntar ? await onPerguntar(t, { rota, voz: porVoz }) : 'A Ninja AI ainda não está conectada aqui. Conecte em Ninja AI > Sala de controle.';
       setMsgs(m => [...m, { de: 'pm', t: r }]); if (!chamada.muted && (porVoz || voicePrefs.spokenReplies || chamada.on)) dizer(r); } catch { setMsgs(m => [...m, { de: 'pm', t: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
     sending.current = false; setEv(null); window.dispatchEvent(new Event('ninja:chat-updated')); };
   const dizer = (t: string) => {

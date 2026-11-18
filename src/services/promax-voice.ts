@@ -12,6 +12,18 @@ export function selectMaleVoice<T extends VoiceInfo>(voices: T[], language = 'pt
   const voice = candidates.sort((a, b) => score(b) - score(a))[0];
   return voice ? { voice, male: true } : null;
 }
+/** Voice actually used to speak: male-identified first; otherwise a voice in the same language whose gender is NOT claimed (better than silence). */
+export function selectSpeakingVoice<T extends VoiceInfo>(voices: T[], language = 'pt-BR'): { voice: T; male: boolean } | null {
+  const male = selectMaleVoice(voices, language);
+  if (male) return male;
+  const base = language.toLowerCase().split('-')[0];
+  const norm = (v: T) => v.lang.toLowerCase().replace('_', '-');
+  const same = voices.filter(v => norm(v).split('-')[0] === base && voiceGender(v) !== 'feminina');
+  const pool = same.length ? same : voices.filter(v => norm(v).split('-')[0] === base);
+  const score = (v: T) => (norm(v) === language.toLowerCase() ? 100 : 0) + (/natural|online|neural|enhanced|google/i.test(v.name) ? 20 : 0) + (v.localService ? 0 : 5);
+  const voice = [...pool].sort((a, b) => score(b) - score(a))[0];
+  return voice ? { voice, male: false } : null;
+}
 export type PromaxVoicePreferences = { voiceURI: string; language: string; rate: number; pitch: number; volume: number; spokenReplies: boolean; continuous: boolean; style: 'natural' | 'conciso' };
 export const DEFAULT_VOICE: PromaxVoicePreferences = { voiceURI: '', language: 'pt-BR', rate: 0.98, pitch: 0.9, volume: 1, spokenReplies: false, continuous: true, style: 'natural' };
 export function normalizeVoicePreferences(value: Partial<PromaxVoicePreferences>): PromaxVoicePreferences {

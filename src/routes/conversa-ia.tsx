@@ -1,3 +1,4 @@
+import { markNextAsVoice, takeVoiceFlag } from "@/lib/promax-brain-client";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -99,7 +100,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
       const token = await getFreshAccessToken();
       return {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: { projectId, message: { id: last?.id ?? "", text, ...(images.length ? { images } : {}) } },
+        body: { projectId, message: { id: last?.id ?? "", text, ...(images.length ? { images } : {}) }, ...(takeVoiceFlag() ? { voice: true } : {}) },
       };
     },
   }), [projectId]);
@@ -153,7 +154,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
     return () => clearInterval(id);
   }, [mic]);
   const sendRef = useRef<(t: string) => void>(() => {});
-  const hands = useHandsFree((t) => sendRef.current(t), busy);
+  const hands = useHandsFree((t) => { markNextAsVoice(); sendRef.current(t); }, busy);
   const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on && !hands.muted || voiceInput);
   sendRef.current = (t) => send(t);
   const send = (text: string) => {
@@ -241,7 +242,7 @@ function ChatWindow({ projectId, initialMessages, onInfo }: { projectId: string;
             <span className="ml-1 flex flex-wrap items-center gap-1.5">
               <Ferramenta rotulo="Anexar"><span ref={attachRef}><AttachButton onFiles={att.add} className="h-10 w-10" /></span></Ferramenta>
               <Ferramenta rotulo="Câmera"><button type="button" aria-label="Tirar foto" onClick={() => cameraRef.current?.click()} className="grid h-10 w-10 place-items-center rounded-lg border border-border text-muted-foreground hover:text-foreground"><Camera size={16} /></button></Ferramenta>
-              <Ferramenta rotulo="Voz"><MicButton disabled={busy || hands.on} className="h-10 w-10" onState={setMic} onText={(t) => { setVoiceInput(true); void sendMessage({ text: t }); }} /></Ferramenta>
+              <Ferramenta rotulo="Voz"><MicButton disabled={busy || hands.on} className="h-10 w-10" onState={setMic} onText={(t) => { setVoiceInput(true); markNextAsVoice(); void sendMessage({ text: t }); }} /></Ferramenta>
               <SpeakToggle on={voice.on || voiceInput} onToggle={() => { voice.toggle(voiceInput); setVoiceInput(false); }} className="h-10 w-10" />
               <HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} muted={hands.muted} onMute={hands.toggleMute} className="h-10" />
               {mic === "rec" && <Led id="ninja-gravando" estado="erro" rotulo="Gravando" detalhe={`${String(Math.floor(segundos / 60)).padStart(2, "0")}:${String(segundos % 60).padStart(2, "0")}`} />}

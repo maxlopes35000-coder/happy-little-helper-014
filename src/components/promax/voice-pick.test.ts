@@ -11,3 +11,17 @@ describe("voz do PROMAX", () => {
     expect(pickMaleVoice([v("Luciana"), v("Google português do Brasil")])).toBeNull();
   });
 });
+import { selectSpeakingVoice } from "@/services/promax-voice";
+describe("voz usada para falar", () => {
+  it("sem masculina, fala com voz pt não feminina e não diz que é masculina", () => {
+    const r = selectSpeakingVoice([v("Luciana"), v("Google português do Brasil"), v("Daniel", "en-GB")]);
+    expect(r?.voice.name).toBe("Google português do Brasil");
+    expect(r?.male).toBe(false);
+  });
+  it("masculina continua tendo prioridade", () => {
+    expect(selectSpeakingVoice([v("Google português do Brasil"), v("Microsoft Antonio Online (Natural)")])?.male).toBe(true);
+  });
+  it("sem nenhuma voz em português devolve nada", () => {
+    expect(selectSpeakingVoice([v("Daniel", "en-GB")])).toBeNull();
+  });
+});

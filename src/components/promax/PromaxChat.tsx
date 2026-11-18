@@ -1,3 +1,4 @@
+import { markNextAsVoice, takeVoiceFlag } from "@/lib/promax-brain-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -58,7 +59,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
       const text = last?.parts.map((p) => (p.type === "text" ? p.text : "")).join("") ?? "";
       const images = (last?.parts ?? []).flatMap((p) => (p.type === "file" && p.mediaType.startsWith("image/") ? [p.url] : []));
       const token = await getFreshAccessToken();
-      return { headers: token ? { Authorization: `Bearer ${token}` } : {}, body: { projectId, message: { id: last?.id ?? "", text, ...(images.length ? { images } : {}) } } };
+      return { headers: token ? { Authorization: `Bearer ${token}` } : {}, body: { projectId, message: { id: last?.id ?? "", text, ...(images.length ? { images } : {}) }, ...(takeVoiceFlag() ? { voice: true } : {}) } };
     },
   }), [projectId]);
 
@@ -83,7 +84,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
   const att = useAttachments();
   const [voiceInput, setVoiceInput] = useState(false);
   const sendRef = useRef<(t: string) => void>(() => {});
-  const hands = useHandsFree((t) => sendRef.current(t), status === "submitted" || status === "streaming");
+  const hands = useHandsFree((t) => { markNextAsVoice(); sendRef.current(t); }, status === "submitted" || status === "streaming");
   const voice = useSpeakReplies(useMemo(() => lastAssistantText(messages), [messages]), status === "ready", hands.on && !hands.muted || voiceInput);
   sendRef.current = (t) => send(t);
   const send = (typed = input) => {
@@ -136,7 +137,7 @@ function ChatBody({ projectId, initialMessages }: { projectId: string; initialMe
           onPaste={(e) => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); att.add(f); } }}
           className="max-h-28 min-h-9 min-w-0 flex-1 resize-none rounded-lg border border-border bg-background/70 px-2.5 py-2 text-[12.5px] outline-none focus:border-ring"
         />
-        <MicButton disabled={busy || hands.on} onText={(t) => { setVoiceInput(true); void sendMessage({ text: t }); }} />
+        <MicButton disabled={busy || hands.on} onText={(t) => { setVoiceInput(true); markNextAsVoice(); void sendMessage({ text: t }); }} />
         <SpeakToggle on={voice.on || voiceInput} onToggle={() => { voice.toggle(voiceInput); setVoiceInput(false); }} />
         <HandsFreeButton on={hands.on} phase={hands.phase} heard={hands.heard} onToggle={hands.toggle} muted={hands.muted} onMute={hands.toggleMute} />
         {busy ? (

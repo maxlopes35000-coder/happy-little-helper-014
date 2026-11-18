@@ -17,7 +17,9 @@ const CONTEXT_MESSAGES = 300;
 const Body = z.object({ projectId: z.string().uuid(), message: z.object({ id: z.string().min(1).max(120), text: z.string(),
   images: z.array(z.string().max(7_000_000).regex(/^data:image\/(png|jpeg|webp|gif);base64,/)).max(4).optional() }),
   /** D8: the screen the person is on travels apart from the text, so it never lands in the visible bubble or history. */
-  screen: z.string().max(200).optional() });
+  screen: z.string().max(200).optional(),
+  /** The text came from the microphone (transcribed); the reply will be read aloud. */
+  voice: z.boolean().optional() });
 
 const json = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -102,7 +104,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const messages: UIMessage[] = [...previous, userMessage];
   const facts = buildChatContext({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] }, Boolean(orders.error || campaigns.error || products.error));
 
-  const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "");
+  const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "") + (body.voice ? "\n\nEsta mensagem foi FALADA pelo Max e transcrita do microfone: o microfone e a transcrição estão funcionando, nunca diga que não consegue ouvir. Responda de forma natural e curta (até 4 frases), sem markdown, listas ou emojis, porque a resposta será lida em voz alta." : "");
   const onError = (error: unknown) => {
     console.error("[ninja-ai-chat] stream failed", error instanceof Error ? error.message : error);
     return "Não foi possível responder agora. Tente de novo em instantes.";
@@ -114,7 +116,10 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     privacy: "privado",
     system: instructions,
     messages: [
-      ...(await convertToModelMessages([...previous.slice(-MODEL_HISTORY), ...(images.length ? [] : [userMessage])])),
+      ...(await convertToModelMessages([...previous.slice(-MODEL_HISTORY), ...(images.length ? [] : [body.voice
+        // Model-only note (never saved): older history may contain "can't hear you" replies the model would repeat.
+        ? { ...userMessage, parts: [{ type: "text" as const, text: `${shownText}\n\n[Nota do sistema: o Max FALOU isto pelo microfone e você OUVIU. Responda falando com ele, curto e natural.]` }] }
+        : userMessage])])),
       ...(images.length ? [{ role: "user" as const, content: [{ type: "text" as const, text: shownText }, ...images.map((image) => ({ type: "image" as const, image }))] }] : []),
     ],
     vision: images.length > 0,

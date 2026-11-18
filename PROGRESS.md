@@ -2477,3 +2477,7 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 ## 2026-11-18 — Fábrica de PDF: ilustrações e versão interativa
 - Feito e testado: ilustração por capítulo (IA grátis Cloudflare ou envio PNG/JPG), embutida no PDF com legenda; versão interativa em HTML único (sumário clicável, exercícios respondíveis, checklist marcável, progresso, salva só no aparelho). 7 testes novos + 16 antigos passaram; teste logado gerou ilustração real, PDF de 3 páginas com 1 ilustração e baixou o HTML com a imagem. Produto de teste apagado.
 - Planejado: PROMAX Voice Intelligence (próxima etapa do prompt-259).
+
+## 2026-11-18 — PROMAX Voice (etapa 1)
+- Corrigido e testado: voz falava nada quando o aparelho não tinha voz masculina identificável (agora usa a melhor voz pt sem afirmar gênero); resposta repetida/reiniciada após atualizar histórico (dedupe por texto); conversa contínua parava quando o Android mostrava o pedido de permissão (blur); mensagens faladas chegam ao cérebro marcadas como voz (resposta curta, sem markdown, nunca "não consigo ouvir"). Botão "Testar comunicação completa com PROMAX": teste com fala simulada transcreveu "PROMAX, você está me ouvindo?", o cérebro respondeu "Oi Max, ouvi sim" e as duas mensagens ficaram no histórico. 20 testes de voz passaram.
+- Planejado/bloqueado: voz masculina garantida no servidor — nenhum provedor gratuito com voz pt-BR (Cloudflare só tem inglês/espanhol); Android real não testado; reprodução audível não verificável no navegador de teste (sem vozes).

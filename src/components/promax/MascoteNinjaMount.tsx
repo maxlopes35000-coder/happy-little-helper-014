@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import MascoteNinja from "./MascoteNinja";
-import { getFreshAccessToken } from "@/lib/session-retry";
+import { askPromax } from "@/lib/promax-brain-client";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { useServerFn } from "@tanstack/react-start";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
@@ -63,37 +63,12 @@ export function MascoteNinjaMount() {
     }
   }, [projectId, navigate, overview, ask]);
 
-  const perguntar = useCallback(async (texto: string, ctx: { rota: string }) => {
+  const perguntar = useCallback(async (texto: string, ctx: { rota: string; voz?: boolean }) => {
     if ((REPO_PERGUNTAS as readonly string[]).includes(texto)) return perguntarRepo(texto, ctx.rota);
     if (!projectId) return "Crie ou escolha um projeto para conversarmos.";
-    const token = await getFreshAccessToken();
-    const res = await fetch("/api/ninja-ai/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ projectId, message: { id: crypto.randomUUID(), text: texto }, screen: ctx.rota }),
-    });
-    if (!res.ok || !res.body) {
-      try { const j = (await res.json()) as { error?: string }; if (j.error) return j.error; } catch { /* sem JSON */ }
-      return NAO_CONECTADA;
-    }
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let buf = "", out = "", erro = "";
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      const linhas = buf.split("\n"); buf = linhas.pop() ?? "";
-      for (const l of linhas) {
-        if (!l.startsWith("data:")) continue;
-        try {
-          const ev = JSON.parse(l.slice(5).trim()) as { type?: string; delta?: string; errorText?: string };
-          if (ev.type === "text-delta" && ev.delta) out += ev.delta;
-          if (ev.type === "error") erro = /payment|402|cr[eé]dito/i.test(ev.errorText ?? "") ? SEM_CREDITO : (ev.errorText || "");
-        } catch { /* [DONE] */ }
-      }
-    }
-    return out.trim() || erro || "Não consegui responder agora. Tente de novo em instantes.";
+    const r = await askPromax(projectId, texto, ctx.rota, undefined, ctx.voz === true);
+    if (r.ok) return r.text;
+    return /payment|402|cr[eé]dito/i.test(r.error) ? SEM_CREDITO : r.error || NAO_CONECTADA;
   }, [projectId, perguntarRepo]);
 
   // Portal no <body>: dentro do shell, efeitos com transform/filter viram o "chão" do position:fixed e o mascote caía para fora da tela.

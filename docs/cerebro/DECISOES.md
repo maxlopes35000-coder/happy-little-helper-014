@@ -173,3 +173,4 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 18/11/2026 — PROMAX Image reaproveita /api/creator/image (mesmo modelo, mesma checagem de projeto) e salva no Cofre de mídia; histórico em factory_image_runs. Uma imagem por clique para controlar custo.
 
 - 2026-11-18: versão interativa da Fábrica é um HTML offline (não página hospedada) para o comprador abrir sem conta e sem rastreamento.
+- 2026-11-18: sem voz masculina identificável, o PROMAX fala com a melhor voz pt do aparelho e avisa que o gênero não é confirmado, em vez de ficar mudo.

@@ -9,6 +9,9 @@ import { transcribeAudio } from "@/lib/audio-transcription";
 import { speak, stopSpeaking, unlockSpeech, pickMaleVoice, useHandsFree, HandsFreeButton } from "@/components/promax/ChatTools";
 import { VoiceSettings } from "@/components/promax/VoiceSettings";
 import { firstFailure, micSteps, type MicFacts } from "../services/mic-test";
+import { askPromax } from "@/lib/promax-brain-client";
+import { useCurrentProject } from "@/lib/ninja-data";
+import { selectSpeakingVoice, voiceGender } from "@/services/promax-voice";
 
 const TITLE = "Central de áudio e permissões — NINJA PROMAX";
 const DESCRIPTION = "Diagnóstico real de captura, gravação, transcrição e reprodução de voz do PROMAX.";
@@ -29,6 +32,9 @@ function MicTestPage() {
   const [playback, setPlayback] = useState<"untested" | "playing" | "finished" | "failed">("untested");
   const [heardVoice, setHeardVoice] = useState<boolean | null>(null); const [voiceError, setVoiceError] = useState("");
   const [continuous, setContinuous] = useState("");
+  const { data: project } = useCurrentProject();
+  const projectId = project?.projectId ?? null;
+  const [brain, setBrain] = useState<{ state: "untested" | "waiting" | "ok" | "failed"; text: string }>({ state: "untested", text: "" });
   const mounted = useRef(true); const cleanup = useRef<(() => void) | null>(null); const abort = useRef<AbortController | null>(null);
   const hands = useHandsFree((text) => { setContinuous(text); void speak(`Ouvi: ${text}`).catch((e: unknown) => setVoiceError(e instanceof Error ? e.message : "Falha na voz.")); }, false);
   useEffect(() => {
@@ -46,8 +52,8 @@ function MicTestPage() {
     if (!running) return;
     const pause = () => { cleanup.current?.(); abort.current?.abort(); setStage("Teste pausado ao sair do app. Inicie novamente."); setRunning(false); };
     const visible = () => { if (document.hidden) pause(); };
-    window.addEventListener("blur", pause); document.addEventListener("visibilitychange", visible);
-    return () => { window.removeEventListener("blur", pause); document.removeEventListener("visibilitychange", visible); };
+    document.addEventListener("visibilitychange", visible);
+    return () => { document.removeEventListener("visibilitychange", visible); };
   }, [running]);
   async function testVoice(text = "Olá, Max. Este é o teste de voz do PROMAX.") {
     unlockSpeech(); setHeardVoice(null); setPlayback("playing"); setVoiceError("");
@@ -56,7 +62,7 @@ function MicTestPage() {
   }
   async function run() {
     if (running) return;
-    hands.stop(); unlockSpeech(); setRunning(true); setStage("Abrindo microfone"); setFormat(""); setPlayback("untested"); setVoiceError(""); setHeardVoice(null);
+    hands.stop(); unlockSpeech(); setRunning(true); setStage("Abrindo microfone"); setFormat(""); setPlayback("untested"); setVoiceError(""); setHeardVoice(null); setBrain({ state: "untested", text: "" });
     if (urlRef.current) URL.revokeObjectURL(urlRef.current); urlRef.current = null; setAudioUrl(null);
     setF((p) => ({ ...p, peakLevel: null, bytes: null, transcript: null, transcribeError: null }));
     const micPromise = requestMicrophone();
@@ -75,8 +81,8 @@ function MicTestPage() {
       const mime = recordingMime(); recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       const mr = recorder; const chunks: Blob[] = []; mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       const completion = new Promise<void>((resolve, reject) => { mr.onstop = () => resolve(); mr.onerror = () => reject(new Error("O aparelho interrompeu a gravação.")); });
-      const duration = new Promise<void>((resolve) => { const timer = setTimeout(resolve, 4000); cancelWait = () => { clearTimeout(timer); resolve(); }; });
-      setStage("Gravando… fale agora (4 s)"); mr.start(); await duration;
+      const duration = new Promise<void>((resolve) => { const timer = setTimeout(resolve, 5000); cancelWait = () => { clearTimeout(timer); resolve(); }; });
+      setStage("Gravando… diga: \"PROMAX, você está me ouvindo?\" (5 s)"); mr.start(); await duration;
       if (stopped || !mounted.current) return;
       mr.stop(); await completion; const blob = new Blob(chunks, { type: mr.mimeType || mime || "audio/webm" });
       finish(); src.disconnect(); setLevel(0); setFormat(blob.type);
@@ -84,8 +90,17 @@ function MicTestPage() {
       setStage("Enviando para transcrição"); abort.current = new AbortController();
       const text = await transcribeAudio(blob, abort.current.signal);
       if (!mounted.current) return;
-      setF((p) => ({ ...p, transcript: text })); setStage("Testando reprodução"); await testVoice(text);
-      setStage("Teste concluído; confirme se ouviu a voz");
+      setF((p) => ({ ...p, transcript: text }));
+      if (!text.trim()) { setStage("Nada foi entendido. Fale mais perto do microfone e tente de novo."); return; }
+      if (!projectId) { setBrain({ state: "failed", text: "Nenhum projeto aberto; o PROMAX precisa de um projeto para responder." }); setStage("Teste interrompido"); return; }
+      setStage("PROMAX pensando…"); setBrain({ state: "waiting", text: "" });
+      const reply = await askPromax(projectId, text, "/teste-microfone", abort.current.signal, true);
+      if (!mounted.current) return;
+      if (!reply.ok) { setBrain({ state: "failed", text: reply.error }); setStage("O PROMAX não respondeu; veja o motivo abaixo e tente de novo."); return; }
+      setBrain({ state: "ok", text: reply.text });
+      window.dispatchEvent(new Event("ninja:chat-updated"));
+      setStage("PROMAX falando…"); await testVoice(reply.text);
+      setStage("Fluxo completo executado; confirme se ouviu a resposta");
     } catch (e) {
       await micPromise.catch(() => {});
       if (mounted.current) { const message = microphoneError(e); setF((p) => ({ ...p, permission: e instanceof Error && e.name === "NotAllowedError" ? "denied" : p.permission, transcribeError: message })); setStage("Teste interrompido"); }
@@ -93,6 +108,7 @@ function MicTestPage() {
   }
   const steps = micSteps(f); const fail = firstFailure(steps);
   const rows = [...steps,
+    { id: "cerebro", label: "Resposta do PROMAX (mesmo cérebro do chat)", ok: brain.state === "ok" ? true : brain.state === "failed" ? false : null, detail: brain.state === "ok" ? brain.text.slice(0, 400) : brain.state === "failed" ? brain.text : brain.state === "waiting" ? "Pensando…" : "Não testado. Fica salva no histórico da conversa." },
     { id: "formato", label: "Formato da gravação", ok: format ? true : null, detail: format || "Não testado." },
     { id: "voz", label: "Voz do PROMAX", ok: playback === "failed" || heardVoice === false ? false : heardVoice === true && playback === "finished" ? true : null, detail: voiceError || (playback === "finished" ? "Reprodução terminou; confirme abaixo se ouviu." : playback === "playing" ? "Reproduzindo…" : "Não testado.") },
     { id: "continua", label: "Conversa contínua", ok: continuous ? true : null, detail: continuous ? `Fala reconhecida: ${continuous}. Retorno audível ainda exige confirmação.` : "Não testado. Teste separadamente abaixo." },
@@ -112,7 +128,7 @@ function MicTestPage() {
         <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">Autorizar no Android</summary><p className="mt-2">A instalação na tela inicial não torna o site um aplicativo nativo. No Chrome, abra Configurações → Configurações do site → Microfone e permita este endereço. No Android, confira Aplicativos → Chrome → Permissões → Microfone. A ausência de Microfone na ficha do atalho não prova bloqueio. Em uma WebView, o aplicativo que a contém precisa oferecer suporte nativo.</p></details>
       </section>
       <section className="space-y-3">
-        <Button onClick={() => void run()} disabled={running || !env?.microphone || hands.on} className="h-auto min-h-10 w-full whitespace-normal py-3"><span className="flex items-center gap-2">{running ? <Loader2 size={18} className="shrink-0 animate-spin" /> : <Mic size={18} className="shrink-0" />}{running ? stage : "Testar sistema completo de áudio"}</span></Button>
+        <Button onClick={() => void run()} disabled={running || !env?.microphone || hands.on} className="h-auto min-h-10 w-full whitespace-normal py-3"><span className="flex items-center gap-2">{running ? <Loader2 size={18} className="shrink-0 animate-spin" /> : <Mic size={18} className="shrink-0" />}{running ? stage : "Testar comunicação completa com PROMAX"}</span></Button>
         <p role="status" className="text-sm text-muted-foreground">{stage || "Aguardando teste de captura, gravação, transcrição e voz."}</p>
         <progress max={1} value={Math.min(1, level * 3)} aria-label="Nível de áudio" className="h-2 w-full accent-primary" />
         <ul className="divide-y divide-border">{rows.map((s) => <li key={s.id} className="flex gap-3 py-3">{s.ok === true ? <CheckCircle2 className="h-5 w-5 shrink-0 text-foreground" /> : s.ok === false ? <XCircle className="h-5 w-5 shrink-0 text-destructive" /> : <CircleDashed className="h-5 w-5 shrink-0 text-muted-foreground" />}<div className="min-w-0"><p className="text-sm font-medium">{s.label}</p><p className="break-words text-xs text-muted-foreground">{s.detail}</p></div></li>)}</ul>
@@ -120,7 +136,8 @@ function MicTestPage() {
         {audioUrl && <audio controls src={audioUrl} className="w-full" aria-label="Ouvir gravação" />}
       </section>
       <section className="space-y-3 border-t border-border pt-5"><h2 className="font-semibold">Voz do PROMAX</h2>
-        <label className="block text-sm">Voz do aparelho<select value={voiceURI} onChange={(e) => setVoiceURI(e.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2 text-foreground"><option value="">{voices.length ? "Automática" : "Nenhuma voz disponível"}</option>{voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}</select></label>
+        <label className="block text-sm">Voz do aparelho<select value={voiceURI} onChange={(e) => setVoiceURI(e.target.value)} className="mt-1 w-full rounded border border-border bg-background p-2 text-foreground"><option value="">{voices.length ? "Automática (masculina; senão melhor voz em português)" : "Nenhuma voz disponível"}</option>{voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang}) · {voiceGender(v)}</option>)}</select></label>
+        <p className="text-xs text-muted-foreground" role="status">{(() => { const chosen = voiceURI ? voices.find((v) => v.voiceURI === voiceURI) : selectSpeakingVoice(voices)?.voice; if (!voices.length) return "O navegador ainda não informou vozes."; if (!chosen) return "Nenhuma voz em português neste aparelho. Instale Português (Brasil) na saída de texto para fala do Android."; const g = voiceGender(chosen); return `Vai falar com: ${chosen.name} (${chosen.lang}) — ${g === "masculina" ? "masculina pelo nome" : g === "feminina" ? "feminina pelo nome" : "gênero não identificado pelo nome; ouça e escolha outra se preferir"}.`; })()}</p>
         <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => void testVoice()} disabled={!env?.speech || playback === "playing"}><Volume2 size={16} />Testar voz</Button><Button variant="outline" onClick={() => { stopSpeaking(); setPlayback("untested"); }}><Square size={16} />Interromper</Button></div>
         {playback === "finished" && <div className="flex flex-wrap items-center gap-2 text-sm"><span>Você ouviu?</span><Button variant="outline" onClick={() => setHeardVoice(true)}>Sim</Button><Button variant="outline" onClick={() => setHeardVoice(false)}>Não</Button></div>}
       </section>

@@ -7,7 +7,7 @@ import { requestMicrophone, retainMicrophone, recordingMime, microphoneError, ne
 import { transcribeAudio } from "@/lib/audio-transcription";
 import { isBargeIn, judgeHeard } from "@/services/voice-call";
 import { haptic, keepScreenOn } from "@/lib/device-feel";
-import { selectMaleVoice } from "@/services/promax-voice";
+import { selectMaleVoice, selectSpeakingVoice } from "@/services/promax-voice";
 import { getVoicePreferences, setVoicePreferences, useVoicePreferences } from "@/lib/promax-voice-preferences";
 import { composeDocumentMessage, documentFormat } from "@/services/chat-documents";
 import { readChatDocument } from "@/lib/chat-document-reader";
@@ -134,8 +134,9 @@ export async function speak(text: string, voiceURI?: string): Promise<void> {
   const voices = await loadVoices(); if (run !== speechRun) return;
   const prefs = getVoicePreferences();
   const desired = voiceURI || prefs.voiceURI;
-  const voice = desired ? voices.find((v) => v.voiceURI === desired) : selectMaleVoice(voices, prefs.language)?.voice;
-  if (!voice) throw new Error(desired ? "A voz escolhida não está disponível neste aparelho. Escolha outra em Identidade e voz do PROMAX." : "Nenhuma voz masculina identificável disponível. Instale uma voz masculina pt-BR ou escolha manualmente em Identidade e voz do PROMAX.");
+  const voice = desired ? voices.find((v) => v.voiceURI === desired) : selectSpeakingVoice(voices, prefs.language)?.voice;
+  if (!voice && desired) throw new Error("A voz escolhida não está disponível neste aparelho. Escolha outra em Identidade e voz do PROMAX.");
+  if (!voice) throw new Error("Este aparelho não tem nenhuma voz em português instalada. No Android: Configurações → Acessibilidade → Saída de texto para fala → instale Português (Brasil).");
   const parts = clean.match(/[^.!?;:]+[.!?;:]?/g)?.flatMap((p) => p.match(/.{1,180}(?:\s|$)|.{1,180}/g) ?? [p]) ?? [clean];
   setSpeaking(true);
   try {
@@ -168,12 +169,12 @@ export function useSpeakReplies(lastAssistant: { id: string; text: string } | nu
   const prefs = useVoicePreferences();
   const on = prefs.spokenReplies;
   const spoken = useRef<string | null>(null);
-  useEffect(() => { spoken.current = lastAssistant?.id ?? null; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { spoken.current = lastAssistant?.text.trim() ?? null; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const active = on || force;
   useEffect(() => {
-    if (!active || !done || !lastAssistant || spoken.current === lastAssistant.id) return;
-    
-    spoken.current = lastAssistant.id;
+    // Keyed by text: the history refresh after a reply swaps message ids, which used to restart the same answer.
+    if (!active || !done || !lastAssistant || spoken.current === lastAssistant.text.trim()) return;
+    spoken.current = lastAssistant.text.trim();
     void speak(lastAssistant.text).catch((e: unknown) => toast.error(e instanceof Error ? e.message : "Falha ao reproduzir voz."));
   }, [active, done, lastAssistant]);
   const toggle = (forceOff = false) => {
@@ -216,8 +217,9 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
   useEffect(() => {
     const pause = () => { if (onRef.current) { stop(); toast.message("Conversa pausada ao sair do app. Toque em Conversa para retomar."); } };
     const visible = () => { if (document.hidden) pause(); };
-    window.addEventListener("blur", pause); document.addEventListener("visibilitychange", visible);
-    return () => { window.removeEventListener("blur", pause); document.removeEventListener("visibilitychange", visible); stop(); };
+    // Only a hidden tab pauses: window blur also fires for the Android permission prompt and killed the call at start.
+    document.addEventListener("visibilitychange", visible);
+    return () => { document.removeEventListener("visibilitychange", visible); stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const waitIdle = async (run: number) => {
     const ac = ctx.current; const s = stream.current; if (!ac || !s) return;
