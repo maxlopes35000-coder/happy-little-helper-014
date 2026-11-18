@@ -2510,3 +2510,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - 🟡 Busca de código do conector consulta o branch padrão; caminhos precisam ser revalidados na branch de trabalho antes de editar código. O mapa declara esse limite.
 - 🔴 Nenhum código de produção foi alterado. Migração continua bloqueada pela falta de exportação verificável do backend de origem e pela ausência de evidência de que o Supabase independente contenha todos os dados atuais.
 - Próximo passo: recuperar temporariamente o Cloud após a renovação gratuita ou solicitar exportação ao suporte; então comparar e restaurar em staging antes de qualquer cutover.
+
+## 2026-11-18 — divergência crítica de destinos do backend
+- 🟢 Revalidados diretamente na branch de independência os arquivos `src/config/public-backend.ts`, `vite.config.ts` e `src/integrations/supabase/client.ts`.
+- 🟢 Confirmado conflito de destinos: build injeta endpoint/project ID Lovable Cloud quando faltam variáveis, enquanto o cliente Supabase mantém o projeto independente como fallback. Portanto, a constante Supabase independente não prova que o site publicado use esse projeto.
+- 🟢 Registrado o achado e a ação segura em `docs/MAPA_DEPENDENCIAS_CLOUD_2026-11-18.md`.
+- 🔴 Nenhum código de runtime foi alterado; não alterar destino do build até ter staging configurado e backup/exportação validada da origem.
+- Próximo passo: recuperar/exportar origem e então preparar configuração única por ambiente com validação de host/project ID e testes de proteção contra apontamento cruzado.
