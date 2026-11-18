@@ -2488,3 +2488,12 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 ## 2026-11-18 — PROMAX Voice (etapa 1)
 - Corrigido e testado: voz falava nada quando o aparelho não tinha voz masculina identificável (agora usa a melhor voz pt sem afirmar gênero); resposta repetida/reiniciada após atualizar histórico (dedupe por texto); conversa contínua parava quando o Android mostrava o pedido de permissão (blur); mensagens faladas chegam ao cérebro marcadas como voz (resposta curta, sem markdown, nunca "não consigo ouvir"). Botão "Testar comunicação completa com PROMAX": teste com fala simulada transcreveu "PROMAX, você está me ouvindo?", o cérebro respondeu "Oi Max, ouvi sim" e as duas mensagens ficaram no histórico. 20 testes de voz passaram.
 - Planejado/bloqueado: voz masculina garantida no servidor — nenhum provedor gratuito com voz pt-BR (Cloudflare só tem inglês/espanhol); Android real não testado; reprodução audível não verificável no navegador de teste (sem vozes).
+
+## 2026-11-18 — Independência de infraestrutura: Etapa 0 (inventário do destino)
+- 🟢 Confirmado pela conexão administrativa: único projeto Supabase acessível é NINJA PROMAX (piyqajwbrhewxisgkzgg), região sa-east-1, ACTIVE_HEALTHY.
+- 🟢 Inventário de metadados: auth.users=1; profiles/organizations/organization_members/workspaces/projects=1 cada; tabelas operacionais examinadas (products, campaigns, customers, orders, crm_leads, creator_projects/assets, integration_connections, market_radar_offers, daily_metrics)=0; Storage buckets/objects=0; 42 migrações listadas. RLS habilitado nas tabelas examinadas.
+- 🔴 Não comprovado que esse Supabase contenha os dados correntes do Max. Código publicado continua injetando backend *.lovable.cloud (wubpydtahcffuiqpmcrc), OAuth usa @lovable.dev/cloud-auth-js, Drizzle usa LOVABLE_DB_MIGRATION_URL.
+- 🔴 Origem Lovable Cloud não aparece na lista de projetos administráveis do conector Supabase; banco pausado não pôde ser consultado. Dados atuais, Auth/identidades, Storage e funções de origem ainda não exportados.
+- Segurança: nenhuma linha pessoal/segredo/token foi exportada; nenhuma alteração em banco, schema, auth, storage, segredo, deploy ou produção.
+- Próximo passo bloqueante: recuperar acesso temporário ou obter backup/exportação oficial e íntegra do Lovable Cloud; validar contagens/IDs e objetos antes de qualquer migração. Não fazer cutover nem remover SDK/variáveis Lovable enquanto a origem não estiver preservada.
+- Relatório: docs/INFRAESTRUTURA_INDEPENDENTE_AUDITORIA_2026-11-18.md.
