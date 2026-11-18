@@ -70,7 +70,7 @@ export type MemoryRef = { kind: string; name: string; details: string };
 const clip = (s: string | undefined, n: number) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 /** Monta o prompt só com o que está no brief e na memória — sem inventar benefícios. */
-export function buildImagePrompt(o: { purpose: string; brief?: BriefFields; memory?: MemoryRef[]; extra?: string; country?: string; aspect?: string }): string {
+export function buildImagePrompt(o: { purpose: string; brief?: BriefFields | undefined; memory?: MemoryRef[] | undefined; extra?: string | undefined; country?: string | undefined; aspect?: string | undefined }): string {
   const p = IMAGE_PURPOSES.find((x) => x[0] === o.purpose)?.[2] ?? "";
   const b = o.brief ?? {};
   const parts = [
