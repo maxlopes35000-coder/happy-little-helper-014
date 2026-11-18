@@ -2463,3 +2463,7 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - TESTADO: promax-factory.test.ts (13); navegador logado: aprovar brief → Montar no Studio → editor abriu em 9:16 com os textos; dados de teste apagados.
 - Celular (390px) verificado: botão e editor abrem certo. Sem imagens, a chamada para ação vem depois do roteiro (sem sobrepor).
 - NÃO VERIFICADO: montagem com imagens reais (sem créditos para gerar); exportação do vídeo montado.
+
+## 18/11/2026 — Zero créditos da Lovable
+- Removido `src/lib/ai-gateway.server.ts` (não usado). Studio: imagem agora via Cloudflare flux-1-schnell (teste real HTTP 200 com imagem), transcrição via Groq whisper-large-v3-turbo (modelo confirmado na lista da Groq; envio de áudio pelo app não testado).
+- Desligados com aviso claro: narração por IA, edição de imagem (remover fundo/melhorar) e cenas de vídeo — nenhuma IA gratuita disponível. Fase E (PROMAX Video) PLANEJADA, aguardando provedor de vídeo gratuito.
