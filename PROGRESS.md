@@ -2439,3 +2439,9 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - 2026-11-17 A15 E4 (parcial): PDF da Fábrica com sumário clicável e marcadores de capítulo (pdf-lib, src/lib/product-pdf.ts). Teste product-doc 14/14; PDF de amostra conferido (5 marcadores levam às páginas certas). Fontes embutidas, cenários 3D por seção: planejado.
 
 - 2026-11-17 Cenários 3D por seção: verificado no navegador autenticado (1280px): Fábrica=forja, Ninja AI=túnel, Vendas/CRM=pilares, Atividade=órbita; WebGL pronto, 0 erros. Desempenho em aparelho físico: não verificado.
+
+## Prompt 248 — Fábrica de PDF: fontes embutidas (18/11/2026)
+- Feito: PDFs dos produtos embutem fontes Noto Sans/Serif (licença SIL OFL, em public/fonts/pdf, cortadas para letras latinas ≈31–40 KB cada). Se as fontes não carregarem, volta às fontes padrão e `fontsEmbedded` informa.
+- Testado: 16 testes de product-doc (inclui 2 novos: fontes embutidas e recuo). PDF de exemplo: pdffonts mostra 3 fontes embutidas, acentos extraídos corretamente, 4 páginas renderizadas conferidas visualmente, 78 KB.
+- Achado: o corte automático do pdf-lib apagava letras; por isso as fontes são cortadas antes e embutidas inteiras.
+- Planejado/não verificado: geração dentro da tela da Fábrica no app; revisão de qualidade no servidor publicado pode não conseguir buscar as fontes no próprio site (recua para as padrão). Compra de teste Stripe e voz Android dependem do Max.

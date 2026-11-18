@@ -324,7 +324,14 @@ export const checkBuildQuality = createServerFn({ method: "POST" })
     const [{ normalizeDoc, runQualityChecks }, { renderProductPdf }] = await Promise.all([import("@/services/product-doc"), import("@/lib/product-pdf")]);
     const doc = normalizeDoc(b.doc);
     let stats = null;
-    try { stats = (await renderProductPdf({ title: b.title, productType: b.product_type, doc, themeId: String(b.theme?.id ?? "carbono") })).stats; } catch (e) { console.error("[product-factory] pdf render failed", e instanceof Error ? e.message : e); }
+    try {
+      const { loadPdfFonts, themeIsSerif } = await import("@/lib/product-pdf");
+      const themeId = String(b.theme?.id ?? "carbono");
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const origin = new URL(getRequest().url).origin;
+      const fontBytes = await loadPdfFonts(themeIsSerif(themeId), origin);
+      stats = (await renderProductPdf({ title: b.title, productType: b.product_type, doc, themeId, fontBytes })).stats;
+    } catch (e) { console.error("[product-factory] pdf render failed", e instanceof Error ? e.message : e); }
     const q = runQualityChecks({ title: b.title, productType: b.product_type, depth: b.depth, doc, manual: b.manual_checks ?? {}, pdf: stats });
     const db = await admin();
     const status = q.ok ? (b.status === "aprovado_venda" ? "aprovado_venda" : "pronto_revisao") : "em_preparacao";

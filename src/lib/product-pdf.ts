@@ -45,7 +45,30 @@ function makeSanitizer(font: PDFFont) {
   };
 }
 
-export type RenderInput = { title: string; productType: string; doc: ProductDoc; themeId?: string };
+/** Raw TTF bytes for the three styles; embedded (pre-trimmed to Latin, embedded whole: pdf-lib subsetting drops glyphs) so every reader shows the same letters. */
+export type PdfFontBytes = { r: Uint8Array; b: Uint8Array; i: Uint8Array };
+
+export type RenderInput = { title: string; productType: string; doc: ProductDoc; themeId?: string; fontBytes?: PdfFontBytes | null };
+
+/** Same-origin Noto fonts (SIL OFL, public/fonts/pdf). Null when any file fails, so the caller falls back to standard fonts. */
+export async function loadPdfFonts(serif: boolean, origin = ""): Promise<PdfFontBytes | null> {
+  const fam = serif ? "NotoSerif" : "NotoSans";
+  try {
+    const get = async (style: string) => {
+      const res = await fetch(`${origin}/fonts/pdf/${fam}-${style}.ttf`);
+      if (!res.ok) throw new Error(`font ${style} ${res.status}`);
+      return new Uint8Array(await res.arrayBuffer());
+    };
+    const [r, b, i] = await Promise.all([get("Regular"), get("Bold"), get("Italic")]);
+    return { r, b, i };
+  } catch {
+    return null;
+  }
+}
+
+export function themeIsSerif(themeId?: string): boolean {
+  return Boolean(themeById(themeId).serif);
+}
 
 export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uint8Array; stats: PdfStats }> {
   const theme = themeById(input.themeId);
@@ -54,7 +77,21 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
   pdf.setAuthor(input.doc.author || "NINJA PROMAX");
   pdf.setCreator("NINJA PROMAX Product Factory");
   pdf.setProducer("NINJA PROMAX");
-  const fonts: Fonts = theme.serif
+  let embedded = false;
+  let fonts: Fonts | null = null;
+  if (input.fontBytes) {
+    try {
+      const fontkit = (await import("@pdf-lib/fontkit")).default;
+      pdf.registerFontkit(fontkit);
+      fonts = {
+        r: await pdf.embedFont(input.fontBytes.r, { subset: false }),
+        b: await pdf.embedFont(input.fontBytes.b, { subset: false }),
+        i: await pdf.embedFont(input.fontBytes.i, { subset: false }),
+      };
+      embedded = true;
+    } catch { fonts = null; }
+  }
+  fonts ??= theme.serif
     ? { r: await pdf.embedFont(StandardFonts.TimesRoman), b: await pdf.embedFont(StandardFonts.TimesRomanBold), i: await pdf.embedFont(StandardFonts.TimesRomanItalic) }
     : { r: await pdf.embedFont(StandardFonts.Helvetica), b: await pdf.embedFont(StandardFonts.HelveticaBold), i: await pdf.embedFont(StandardFonts.HelveticaOblique) };
   const clean = makeSanitizer(fonts.r);
@@ -263,5 +300,5 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
   const emptyPages: number[] = [];
   contentPages.forEach((_, i) => { if (!drawnOn.has(i)) emptyPages.push(i + pageOffset + 1); });
   const bytes = await pdf.save();
-  return { bytes, stats: { pages: all.length, emptyPages, brokenWords } };
+  return { bytes, stats: { pages: all.length, emptyPages, brokenWords, fontsEmbedded: embedded } };
 }

@@ -166,3 +166,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 17/11/2026: camadas de contexto do Globo usam só a última linha do Banco Mundial por país; valor ausente esconde o ponto.
 
 - 2026-11-17: Sumário do PDF vira link interno e também marcador (outline) a partir das mesmas entradas — uma só fonte para número de página, link e marcador.
+
+- 18/11/2026 — PDFs dos produtos embutem fontes Noto (OFL) pré-cortadas para latim; o subset do pdf-lib foi descartado porque apagava letras. Sem fontes, recua para as padrão.

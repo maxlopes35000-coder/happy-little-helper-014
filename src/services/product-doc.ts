@@ -100,7 +100,7 @@ function paragraphs(d: ProductDoc): { where: string; text: string }[] {
   return out;
 }
 
-export type PdfStats = { pages: number; emptyPages: number[]; brokenWords: number };
+export type PdfStats = { pages: number; emptyPages: number[]; brokenWords: number; fontsEmbedded?: boolean };
 
 export function runQualityChecks(input: { title: string; productType: string; depth: Depth; doc: ProductDoc; manual: Record<string, boolean>; pdf?: PdfStats | null }): { ok: boolean; checks: QualityCheck[] } {
   const { doc } = input;

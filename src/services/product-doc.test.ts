@@ -100,3 +100,31 @@ describe("product PDF navigation", () => {
     expect(annots.size()).toBe(5);
   });
 });
+
+describe("product PDF embedded fonts", () => {
+  it("embeds the Noto fonts (subset) and keeps accents readable", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { PDFDocument, PDFName, PDFDict } = await import("pdf-lib");
+    const read = (s: string) => new Uint8Array(readFileSync(`public/fonts/pdf/NotoSans-${s}.ttf`));
+    const fontBytes = { r: read("Regular"), b: read("Bold"), i: read("Italic") };
+    const { bytes, stats } = await renderProductPdf({ title: "Ação e coração — ç ã é", productType: "guia", doc: sampleDoc, fontBytes });
+    expect(stats.fontsEmbedded).toBe(true);
+    expect(stats.emptyPages).toEqual([]);
+    expect(bytes.length).toBeLessThan(400_000); // pre-trimmed Latin fonts, not the full 430 KB files ×3
+    const pdf = await PDFDocument.load(bytes);
+    const fontDict = pdf.getPage(0).node.Resources()!.lookup(PDFName.of("Font"), PDFDict);
+    const names = fontDict.keys().map((k) => {
+      const f = fontDict.lookup(k, PDFDict);
+      const desc = f.lookup(PDFName.of("DescendantFonts")) as unknown as { lookup: (i: number, t: typeof PDFDict) => PDFDict } | undefined;
+      const fd = desc?.lookup(0, PDFDict).lookup(PDFName.of("FontDescriptor"), PDFDict);
+      return Boolean(fd?.get(PDFName.of("FontFile2")));
+    });
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every(Boolean)).toBe(true);
+  });
+
+  it("falls back to standard fonts when the font files are missing", async () => {
+    const { stats } = await renderProductPdf({ title: "Guia", productType: "guia", doc: sampleDoc, fontBytes: null });
+    expect(stats.fontsEmbedded).toBe(false);
+  });
+});

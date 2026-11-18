@@ -260,8 +260,9 @@ function Preview({ b, doc, theme, title, dirty, projectId }: { b: BuildRow; doc:
   async function render() {
     setBusy(true);
     try {
-      const { renderProductPdf } = await import("@/lib/product-pdf");
-      const r = await renderProductPdf({ title, productType: b.product_type, doc, themeId: theme });
+      const { renderProductPdf, loadPdfFonts, themeIsSerif } = await import("@/lib/product-pdf");
+      const fontBytes = await loadPdfFonts(themeIsSerif(theme));
+      const r = await renderProductPdf({ title, productType: b.product_type, doc, themeId: theme, fontBytes });
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       const url = URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: "application/pdf" }));
       urlRef.current = url;
