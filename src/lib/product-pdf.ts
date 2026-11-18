@@ -48,7 +48,15 @@ function makeSanitizer(font: PDFFont) {
 /** Raw TTF bytes for the three styles; embedded (pre-trimmed to Latin, embedded whole: pdf-lib subsetting drops glyphs) so every reader shows the same letters. */
 export type PdfFontBytes = { r: Uint8Array; b: Uint8Array; i: Uint8Array };
 
-export type RenderInput = { title: string; productType: string; doc: ProductDoc; themeId?: string; fontBytes?: PdfFontBytes | null };
+/** images: chapter id → raw PNG/JPEG bytes of its illustration (missing/invalid ones are skipped and counted). */
+export type RenderInput = { title: string; productType: string; doc: ProductDoc; themeId?: string; fontBytes?: PdfFontBytes | null; images?: Record<string, Uint8Array> };
+
+/** PNG or JPEG by magic bytes; anything else is not embeddable. */
+export function imageKind(b: Uint8Array): "png" | "jpg" | null {
+  if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
+  return null;
+}
 
 /** Same-origin Noto fonts (SIL OFL, public/fonts/pdf). Null when any file fails, so the caller falls back to standard fonts. */
 export async function loadPdfFonts(serif: boolean, origin = ""): Promise<PdfFontBytes | null> {
@@ -99,6 +107,8 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
   const primary = hex(theme.primary);
   const doc = input.doc;
   let brokenWords = 0;
+  let illustrations = 0;
+  let missingIllustrations = 0;
 
   const wrap = (text: string, font: PDFFont, size: number, width: number): string[] => {
     const lines: string[] = [];
@@ -209,19 +219,36 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
   };
 
   if (doc.intro.trim()) { newPage(); starts.set("Introdução", contentPages.length - 1); heading("Introdução", 22, 0); y -= 6; blocks(parseBody(doc.intro)); }
-  doc.chapters.forEach((c, i) => {
+  for (const [i, c] of doc.chapters.entries()) {
     newPage();
     starts.set(`ch-${i}`, contentPages.length - 1);
     page.drawText(clean(`CAPÍTULO ${i + 1}`), { x: M, y: y - 10, size: 10, font: fonts.b, color: accent }); y -= 24; mark();
     heading(c.title || `Capítulo ${i + 1}`, 22, 0);
     if (c.objective.trim()) { text(wrap(c.objective, fonts.i, 11.5, CW), fonts.i, 11.5, 17, M, MUTED); y -= 6; }
     page.drawRectangle({ x: M, y: y - 2, width: 48, height: 2.5, color: accent }); y -= 18;
+    if (c.illustration) {
+      const raw = input.images?.[c.id];
+      const kind = raw ? imageKind(raw) : null;
+      let img: Awaited<ReturnType<PDFDocument["embedPng"]>> | null = null;
+      if (raw && kind) { try { img = kind === "png" ? await pdf.embedPng(raw) : await pdf.embedJpg(raw); } catch { img = null; } }
+      if (img) {
+        const scale = Math.min(CW / img.width, 280 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        const cap = wrap(c.illustration.alt, fonts.i, 9, CW);
+        ensure(h + 16 + cap.length * 12);
+        page.drawImage(img, { x: M + (CW - w) / 2, y: y - h, width: w, height: h });
+        y -= h + 8; mark();
+        text(cap, fonts.i, 9, 12, M, MUTED);
+        y -= 10;
+        illustrations++;
+      } else missingIllustrations++;
+    }
     for (const s of c.sections) { if (s.heading.trim()) heading(s.heading, 14, 8); blocks(parseBody(s.body)); }
     if (c.exercises.length) {
       heading("Exercícios", 14, 12);
       c.exercises.forEach((ex, k) => { const lines = wrap(`${k + 1}. ${ex}`, fonts.r, 11, CW - 10); text(lines, fonts.r, 11, 16.5, M + 6); y -= 6; ensure(30); page.drawLine({ start: { x: M + 6, y: y - 14 }, end: { x: M + CW, y: y - 14 }, thickness: 0.4, color: MUTED }); y -= 24; mark(); });
     }
-  });
+  }
   if (doc.conclusion.trim()) { newPage(); starts.set("Conclusão", contentPages.length - 1); heading("Conclusão", 22, 0); y -= 6; blocks(parseBody(doc.conclusion)); }
   if (doc.references.length) {
     newPage(); starts.set("Referências e créditos", contentPages.length - 1); heading("Referências e créditos", 22, 0); y -= 6;
@@ -300,5 +327,5 @@ export async function renderProductPdf(input: RenderInput): Promise<{ bytes: Uin
   const emptyPages: number[] = [];
   contentPages.forEach((_, i) => { if (!drawnOn.has(i)) emptyPages.push(i + pageOffset + 1); });
   const bytes = await pdf.save();
-  return { bytes, stats: { pages: all.length, emptyPages, brokenWords, fontsEmbedded: embedded } };
+  return { bytes, stats: { pages: all.length, emptyPages, brokenWords, fontsEmbedded: embedded, illustrations, missingIllustrations } };
 }

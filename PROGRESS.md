@@ -2473,3 +2473,7 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Radar › Comparar países: moeda, idioma e fuso do cadastro (MANUAL); falta vira "—". Teste novo; visto em 1280 e 390 px.
 - Kit impresso (/entregavel) usa Noto Sans (fonte responde 200); impressão em si não testada no navegador.
 - PLANEJADO: Fábrica de PDF E1–E8, vídeo (sem IA grátis), barreiras de países (sem fonte oficial).
+
+## 2026-11-18 — Fábrica de PDF: ilustrações e versão interativa
+- Feito e testado: ilustração por capítulo (IA grátis Cloudflare ou envio PNG/JPG), embutida no PDF com legenda; versão interativa em HTML único (sumário clicável, exercícios respondíveis, checklist marcável, progresso, salva só no aparelho). 7 testes novos + 16 antigos passaram; teste logado gerou ilustração real, PDF de 3 páginas com 1 ilustração e baixou o HTML com a imagem. Produto de teste apagado.
+- Planejado: PROMAX Voice Intelligence (próxima etapa do prompt-259).

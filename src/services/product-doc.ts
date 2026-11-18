@@ -4,7 +4,9 @@
 // so the preview and the exported file are the same artifact.
 
 export type DocSection = { heading: string; body: string };
-export type DocChapter = { id: string; title: string; objective: string; sections: DocSection[]; exercises: string[] };
+/** Chapter illustration stored in the project's private media (creator-media/<project_id>/...). */
+export type DocIllustration = { path: string; alt: string; source: "ia" | "upload" };
+export type DocChapter = { id: string; title: string; objective: string; sections: DocSection[]; exercises: string[]; illustration?: DocIllustration | undefined };
 export type DocReference = { id: number; name: string; url: string; accessedAt: string; author?: string | undefined; usedFor: string; license?: string | undefined };
 export type DocAttachment = { path: string; name: string; bytes: number; mime: string };
 
@@ -36,6 +38,21 @@ export const EMPTY_DOC: ProductDoc = { subtitle: "", author: "NINJA PROMAX", aud
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
+/** Only same-project media paths (no traversal, image extension) survive; alt text is required for accessibility. */
+export function normalizeIllustration(raw: unknown): DocIllustration | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const path = str(r.path, 400);
+  if (!/^[0-9a-f-]{36}\/[\w/-]+\.(png|jpe?g)$/i.test(path) || path.includes("..")) return undefined;
+  return { path, alt: str(r.alt, 200).trim() || "Ilustração do capítulo", source: r.source === "upload" ? "upload" : "ia" };
+}
+
+/** Prompt for a free chapter illustration: derived only from the chapter's own words, never asks for text, people or brands. */
+export function illustrationPrompt(c: Pick<DocChapter, "title" | "objective">, bookTitle: string): string {
+  const topic = [c.title, c.objective].map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).join(". ").slice(0, 400);
+  return `Ilustração editorial limpa e minimalista para um capítulo de material digital sobre "${bookTitle.slice(0, 120)}". Tema: ${topic || "capítulo"}. Estilo flat, formas simples, poucas cores, fundo claro. Sem texto, sem letras, sem números, sem logotipos, sem pessoas reais.`;
+}
+
 /** Normalizes anything stored in product_builds.doc into a safe ProductDoc. */
 export function normalizeDoc(raw: unknown): ProductDoc {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -52,6 +69,7 @@ export function normalizeDoc(raw: unknown): ProductDoc {
       objective: str(c.objective, 500),
       sections: arr<Record<string, unknown>>(c.sections).slice(0, 30).map((s) => ({ heading: str(s.heading, 160), body: str(s.body, 20000) })),
       exercises: arr<unknown>(c.exercises).slice(0, 30).map((x) => str(x, 1000)).filter(Boolean),
+      illustration: normalizeIllustration(c.illustration),
     })),
     conclusion: str(r.conclusion, 8000),
     references: arr<Record<string, unknown>>(r.references).slice(0, 100).map((x, i) => ({
@@ -100,7 +118,7 @@ function paragraphs(d: ProductDoc): { where: string; text: string }[] {
   return out;
 }
 
-export type PdfStats = { pages: number; emptyPages: number[]; brokenWords: number; fontsEmbedded?: boolean };
+export type PdfStats = { pages: number; emptyPages: number[]; brokenWords: number; fontsEmbedded?: boolean; illustrations?: number; missingIllustrations?: number };
 
 export function runQualityChecks(input: { title: string; productType: string; depth: Depth; doc: ProductDoc; manual: Record<string, boolean>; pdf?: PdfStats | null }): { ok: boolean; checks: QualityCheck[] } {
   const { doc } = input;

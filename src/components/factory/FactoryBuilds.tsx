@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Download, FileText, Plus, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { Download, FileText, Globe, ImageIcon, Plus, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
 import { checkBuildQuality, planBuild, suggestProductIdeas, writeBuildPart } from "@/lib/product-factory.functions";
 import { factoryErrorMessage, useBuilds, useCandidates, useDeleteBuild, useExportVersion, useSaveBuild, useVersions, versionDownloadUrl, type BuildRow, type CandidateRow } from "@/lib/product-factory-data";
-import { EMPTY_DOC, MANUAL_CHECKS, MIN_CHAPTER_WORDS, THEMES, chapterWords, docWords, normalizeDoc, type ProductDoc } from "@/services/product-doc";
+import { EMPTY_DOC, MANUAL_CHECKS, MIN_CHAPTER_WORDS, THEMES, chapterWords, docWords, illustrationPrompt, normalizeDoc, type DocChapter, type DocIllustration, type ProductDoc } from "@/services/product-doc";
+import { interactiveStats, renderInteractiveHtml } from "@/services/product-interactive";
 import { Field, Ok, Panel, btn, btnPrimary, input } from "./factory-ui";
 import { FactoryLaunch } from "./FactoryLaunch";
 
@@ -182,6 +183,7 @@ function BuildEditor({ projectId, b, onDeleted }: { projectId: string; b: BuildR
                     <button className="text-xs text-slate-500 hover:text-orange-300" onClick={() => setCh(i, { sections: c.sections.filter((_, j) => j !== k) })}>remover seção</button>
                   </div>
                 ))}
+                <ChapterIllustration projectId={projectId} chapter={c} bookTitle={meta.title} disabled={published} onChange={(ill) => setCh(i, { illustration: ill })} />
                 <Field label="Exercícios (um por linha)"><textarea className={`${input} min-h-16`} value={c.exercises.join("\n")} onChange={(e) => setCh(i, { exercises: e.target.value.split("\n").filter((x) => x.trim()) })} /></Field>
                 <div className="flex flex-wrap gap-2">
                   <button className={btn} onClick={() => setCh(i, { sections: [...c.sections, { heading: "Nova seção", body: "" }] })}>+ Seção</button>
@@ -253,7 +255,21 @@ function References({ doc, setDoc, disabled }: { doc: ProductDoc; setDoc: (d: Pr
 function Preview({ b, doc, theme, title, dirty, projectId }: { b: BuildRow; doc: ProductDoc; theme: string; title: string; dirty: boolean; projectId: string }) {
   const versions = useVersions(b.id);
   const exp = useExportVersion(projectId);
-  const [pdf, setPdf] = useState<{ url: string; bytes: Uint8Array; pages: number; brokenWords: number; empty: number[] } | null>(null);
+  const [pdf, setPdf] = useState<{ url: string; bytes: Uint8Array; pages: number; brokenWords: number; empty: number[]; ills: number; missing: number } | null>(null);
+  const [htmlBusy, setHtmlBusy] = useState(false);
+  const stats = interactiveStats(doc, b.product_type);
+  async function downloadInteractive() {
+    setHtmlBusy(true);
+    try {
+      const { loadIllustrations } = await import("@/lib/product-illustrations");
+      const ills = await loadIllustrations(doc);
+      const html = renderInteractiveHtml({ title, productType: b.product_type, doc, themeId: theme, buildId: b.id, images: ills.dataUrls });
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const a = document.createElement("a"); a.href = url; a.download = fileName.replace(/\.pdf$/, "-interativo.html"); a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast.success("Versão interativa baixada.");
+    } catch (e) { console.error(e); toast.error("Não foi possível montar a versão interativa."); } finally { setHtmlBusy(false); }
+  }
   const [busy, setBusy] = useState(false);
   const urlRef = useRef<string | null>(null);
   useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
@@ -261,12 +277,13 @@ function Preview({ b, doc, theme, title, dirty, projectId }: { b: BuildRow; doc:
     setBusy(true);
     try {
       const { renderProductPdf, loadPdfFonts, themeIsSerif } = await import("@/lib/product-pdf");
-      const fontBytes = await loadPdfFonts(themeIsSerif(theme));
-      const r = await renderProductPdf({ title, productType: b.product_type, doc, themeId: theme, fontBytes });
+      const { loadIllustrations } = await import("@/lib/product-illustrations");
+      const [fontBytes, ills] = await Promise.all([loadPdfFonts(themeIsSerif(theme)), loadIllustrations(doc)]);
+      const r = await renderProductPdf({ title, productType: b.product_type, doc, themeId: theme, fontBytes, images: ills.bytes });
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       const url = URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: "application/pdf" }));
       urlRef.current = url;
-      setPdf({ url, bytes: r.bytes, pages: r.stats.pages, brokenWords: r.stats.brokenWords, empty: r.stats.emptyPages });
+      setPdf({ url, bytes: r.bytes, pages: r.stats.pages, brokenWords: r.stats.brokenWords, empty: r.stats.emptyPages, ills: r.stats.illustrations ?? 0, missing: r.stats.missingIllustrations ?? 0 });
     } catch (e) { console.error(e); toast.error("Não foi possível gerar o PDF."); } finally { setBusy(false); }
   }
   const fileName = `${title.normalize("NFD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "produto"}.pdf`;
@@ -274,7 +291,7 @@ function Preview({ b, doc, theme, title, dirty, projectId }: { b: BuildRow; doc:
     <Panel title="Prévia e exportação do PDF" right={<button className={btn} disabled={busy} onClick={render}><FileText className="h-4 w-4" /> {busy ? "Gerando…" : pdf ? "Atualizar prévia" : "Gerar prévia"}</button>}>
       {pdf ? (
         <>
-          <p className="mb-2 text-xs text-slate-400">{pdf.pages} páginas · {(pdf.bytes.byteLength / 1024).toFixed(0)} KB{pdf.empty.length ? ` · páginas vazias: ${pdf.empty.join(", ")}` : ""}{pdf.brokenWords ? ` · ${pdf.brokenWords} palavra(s) quebradas` : ""}. O arquivo exportado é exatamente este.</p>
+          <p className="mb-2 text-xs text-slate-400">{pdf.pages} páginas · {(pdf.bytes.byteLength / 1024).toFixed(0)} KB{pdf.empty.length ? ` · páginas vazias: ${pdf.empty.join(", ")}` : ""}{pdf.brokenWords ? ` · ${pdf.brokenWords} palavra(s) quebradas` : ""}{pdf.ills ? ` · ${pdf.ills} ilustração(ões)` : ""}{pdf.missing ? ` · ${pdf.missing} ilustração(ões) não carregaram` : ""}. O arquivo exportado é exatamente este.</p>
           <iframe title="Prévia do PDF" src={pdf.url} className="h-[640px] w-full rounded-lg border border-white/10 bg-white" />
           <div className="mt-3 flex flex-wrap gap-2">
             <a className={btn} href={pdf.url} download={fileName}><Download className="h-4 w-4" /> Baixar este PDF</a>
@@ -282,6 +299,11 @@ function Preview({ b, doc, theme, title, dirty, projectId }: { b: BuildRow; doc:
           </div>
         </>
       ) : <p className="text-sm text-slate-500">Gere a prévia para ver o PDF final (capa, sumário, páginas numeradas).</p>}
+      <div className="mt-4 rounded-lg border border-white/10 p-3">
+        <p className="text-sm text-white">Versão interativa</p>
+        <p className="mt-1 text-xs text-slate-400">Um único arquivo que abre em qualquer navegador, inclusive no celular: sumário clicável, {stats.illustrations} ilustração(ões), {stats.exercises} exercício(s) para responder{stats.checks ? ` e ${stats.checks} item(ns) para marcar` : ""}. As respostas do comprador ficam só no aparelho dele; nada é enviado.</p>
+        <button className={`${btn} mt-2`} disabled={htmlBusy || dirty} title={dirty ? "Salve antes de baixar" : undefined} onClick={downloadInteractive}><Globe className="h-4 w-4" /> {htmlBusy ? "Montando…" : "Baixar versão interativa"}</button>
+      </div>
       <div className="mt-4">
         <p className="mb-1 text-xs text-slate-400">Versões salvas</p>
         {versions.isLoading ? <p className="text-xs text-slate-500">Carregando…</p> : !versions.data?.length ? <p className="text-xs text-slate-500">Nenhuma versão ainda.</p> : (
@@ -294,5 +316,48 @@ function Preview({ b, doc, theme, title, dirty, projectId }: { b: BuildRow; doc:
         )}
       </div>
     </Panel>
+  );
+}
+
+function ChapterIllustration({ projectId, chapter, bookTitle, disabled, onChange }: { projectId: string; chapter: DocChapter; bookTitle: string; disabled: boolean; onChange: (ill: DocIllustration | undefined) => void }) {
+  const ill = chapter.illustration;
+  const [thumb, setThumb] = useState<string | null>(null);
+  const [frame, setFrame] = useState<string | null>(null);
+  const [busy, setBusy] = useState<"ia" | "up" | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    let live = true;
+    setThumb(null);
+    if (ill?.path) void import("@/lib/product-illustrations").then((m) => m.illustrationUrl(ill.path)).then((u) => { if (live) setThumb(u); });
+    return () => { live = false; };
+  }, [ill?.path]);
+  const alt = ill?.alt ?? (chapter.title ? `Ilustração: ${chapter.title}` : "Ilustração do capítulo");
+  async function gen() {
+    setBusy("ia"); setFrame(null);
+    try {
+      const m = await import("@/lib/product-illustrations");
+      onChange(await m.generateIllustration(projectId, illustrationPrompt(chapter, bookTitle), alt.slice(0, 200), setFrame));
+      toast.success("Ilustração criada. Salve as alterações.");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível gerar."); } finally { setBusy(null); setFrame(null); }
+  }
+  async function up(f: File) {
+    setBusy("up");
+    try { const m = await import("@/lib/product-illustrations"); onChange(await m.uploadIllustration(projectId, f, alt.slice(0, 200))); toast.success("Imagem anexada. Salve as alterações."); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível enviar."); } finally { setBusy(null); }
+  }
+  const shown = frame ?? thumb;
+  return (
+    <div className="rounded border border-white/5 p-2">
+      <p className="mb-2 flex items-center gap-1 text-xs text-slate-400"><ImageIcon className="h-3.5 w-3.5" /> Ilustração do capítulo {ill ? <span className="text-slate-500">· {ill.source === "ia" ? "gerada por IA grátis" : "enviada por você"}</span> : null}</p>
+      {shown ? <img src={shown} alt={alt} className={`mb-2 max-h-48 rounded ${frame ? "opacity-70" : ""}`} /> : null}
+      {ill ? <Field label="Legenda / descrição"><input className={input} value={ill.alt} maxLength={200} disabled={disabled} onChange={(e) => onChange({ ...ill, alt: e.target.value })} /></Field> : null}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button className={btn} disabled={disabled || Boolean(busy)} onClick={gen}><Sparkles className="h-4 w-4" /> {busy === "ia" ? "Gerando…" : ill ? "Gerar outra" : "Gerar com IA grátis"}</button>
+        <button className={btn} disabled={disabled || Boolean(busy)} onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" /> {busy === "up" ? "Enviando…" : "Enviar imagem"}</button>
+        {ill ? <button className={btn} disabled={disabled} onClick={() => onChange(undefined)}>Remover</button> : null}
+        <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void up(f); }} />
+      </div>
+      <p className="mt-1 text-[11px] text-slate-500">A IA desenha a partir do título e objetivo do capítulo, sem texto, pessoas reais ou marcas. Revise antes de vender.</p>
+    </div>
   );
 }
