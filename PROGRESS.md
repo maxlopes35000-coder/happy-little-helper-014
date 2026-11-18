@@ -2497,3 +2497,9 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Segurança: nenhuma linha pessoal/segredo/token foi exportada; nenhuma alteração em banco, schema, auth, storage, segredo, deploy ou produção.
 - Próximo passo bloqueante: recuperar acesso temporário ou obter backup/exportação oficial e íntegra do Lovable Cloud; validar contagens/IDs e objetos antes de qualquer migração. Não fazer cutover nem remover SDK/variáveis Lovable enquanto a origem não estiver preservada.
 - Relatório: docs/INFRAESTRUTURA_INDEPENDENTE_AUDITORIA_2026-11-18.md.
+## 2026-11-18 — Verificação Lovable e plano de recuperação sem pagamento
+- 🟢 Conector Lovable confirmou workspace no plano Free e projeto Ninja Pro max publicado/código acessível; agente do editor ready; banco Cloud habilitado (stack Supabase). Isso não prova backend ativo nem permite ler dados enquanto pausado.
+- 🟢 Confirmado em página oficial de preços: plano Free recebe 20 créditos Cloud mensais e 5 créditos diários de construção (até 30/mês); são saldos diferentes.
+- 🟡 Caminho recomendado: aguardar renovação gratuita de 01/12/2026 00:00 UTC (30/11/2026 21:00 em Brasília), conferir saldo e tentar Wake up manual. Não há garantia de que 20 créditos bastem para manter o Cloud ativo por muito tempo.
+- 🔴 Migração segue bloqueada até backend de origem reativar e exportação oficial de banco/arquivos ser obtida. Não houve cobrança, top-up, wake-up, exportação, escrita no banco, alteração de plano ou deploy.
+- Próxima ação: tentar reativação após renovação gratuita; se falhar, suporte Lovable para opção de recuperação/exportação temporária. Preservar Cloud até validar cópia no Supabase independente.
