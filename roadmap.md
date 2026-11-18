@@ -272,8 +272,8 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 ## Global Intelligence (prompt-238)
 - [x] F0 auditoria do Globo
 - [x] F1.1 movimento natural, zoom, foco, nuvens, "Ver no globo"
-- [ ] F1.2 camadas novas com fonte e critério (poder de compra, concorrência, queda, baixa cobertura)
-- [ ] F1.3 painel do marcador com evidências completas
+- [~] F1.2 feito: poder de compra e pessoas online (Banco Mundial). Concorrência/queda/baixa cobertura aguardam fonte oficial
+- [~] F1.3 cartão do país com contexto e fonte feito; evidências de concorrência aguardam conexão
 - [ ] F1.4 comparação de países ampliada (moeda, poder de compra, barreiras)
 - [ ] F2+ Opportunity Intelligence e demais fases
-- [ ] PROMAX AI Factory: C Image e D Studio feitas (geração real não provada: sem créditos), E Video, F infra própria, G integração, H verificação (B Brain feita)
+- [ ] PROMAX AI Factory: C Image (grátis via Cloudflare, provada em 18/11) e D Studio feitas, E Video bloqueada (sem IA grátis de vídeo; créditos Lovable proibidos), F infra própria, G integração, H verificação (B Brain feita)
