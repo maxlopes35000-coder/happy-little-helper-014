@@ -48,3 +48,24 @@ A arquitetura deve priorizar cotas gratuitas, cache, tarefas assíncronas e prov
 - 🔴 Migração de Auth, banco, Storage e funções ainda não iniciada.
 - 🔴 Cutover para Supabase independente ainda não autorizado tecnicamente.
 - 🟢 Nenhum dado ou ambiente de produção alterado.
+
+## Etapa 0 — identificação do destino e comparação de evidências (2026-11-18)
+
+### Projeto Supabase acessível pela conexão administrativa
+- list_projects retornou somente um projeto para a conta conectada: piyqajwbrhewxisgkzgg (NINJA PROMAX), região sa-east-1, estado ACTIVE_HEALTHY.
+- Inventário de tabelas: auth.users = 1; public.profiles, organizations, organization_members, workspaces e projects = 1 cada. products, campaigns, customers, orders, crm_leads, creator_projects, creator_assets, integration_connections, market_radar_offers e daily_metrics = 0. storage.buckets e storage.objects = 0.
+- A lista de migrações deste projeto contém 42 entradas. O inventário não prova que as migrações correspondam integralmente ao schema e aos dados do backend publicado.
+- As tabelas examinadas têm RLS habilitado. Nenhum registro de usuário, e-mail, hash, token, segredo ou arquivo foi exportado.
+
+### Reconfirmação do backend atualmente publicado pelo código
+- src/config/public-backend.ts injeta endpoint *.lovable.cloud e project ID wubpydtahcffuiqpmcrc quando o build não recebe variáveis VITE_*.
+- vite.config.ts injeta esses valores ausentes no build; src/integrations/lovable/index.ts ainda chama @lovable.dev/cloud-auth-js para OAuth.
+- drizzle.config.ts aponta migrações Drizzle para LOVABLE_DB_MIGRATION_URL.
+- O conector Supabase disponível lista apenas o projeto independente piyqajwbrhewxisgkzgg; o projeto Lovable Cloud wubpydtahcffuiqpmcrc não aparece como projeto administrável nessa conexão. Portanto, não foi possível consultar o banco Cloud pausado nem verificar suas contagens/objetos diretamente.
+
+### Conclusão desta etapa
+- O projeto Supabase independente está ativo e tem uma identidade/organização/workspace/projeto, mas as tabelas operacionais e Storage examinados estão vazios. Isso é evidência insuficiente para afirmar que ele contém a conta e os dados atuais do Max.
+- A aplicação publicada continua configurada para o backend Lovable Cloud. A existência de um Supabase separado não significa que o app já esteja migrado.
+- O banco autoritativo dos dados usados atualmente permanece não identificado em nível de conteúdo porque o backend Cloud está pausado/inacessível pelo conector disponível.
+- Próximo passo seguro: recuperar acesso temporário ao backend de origem ou obter uma exportação oficial/backup íntegro do Lovable Cloud, incluindo schema, dados, Auth/identidades, Storage, funções e configurações relevantes. Depois comparar IDs/contagens e fazer cópia verificada no destino.
+- Não foi executada migração, alteração de schema, alteração de autenticação, gravação de dados, cópia de arquivos, alteração de segredo, deploy, publicação ou cutover.
