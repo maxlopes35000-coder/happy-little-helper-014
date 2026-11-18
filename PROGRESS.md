@@ -2451,3 +2451,9 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - TESTADO: src/services/promax-factory.test.ts (6), navigation-registry.test.ts (4), navegador logado: criar brief, alerta “curar”, aprovar (APROVADO v2), salvar memória; dados de teste apagados.
 - Banco recusa aprovação incompleta ou com promessa (testado: "vai curar" → brief_promessa_sem_prova).
 - PLANEJADO: fases C (Image), D (Studio), E (Video), F (GPU própria), G (integração global), H (verificação final).
+
+## PROMAX AI Factory — Fase C (Image) · 18/11/2026
+- FEITO: aba PROMAX Image em /ai-factory, reaproveitando o gerador existente (/api/creator/image). Prompt montado só com brief + memória (+ país/proporção), bloqueio de promessa sem prova, prévia com desfoque, salvamento no Cofre de mídia e histórico (factory_image_runs: modo, finalidade, proporção, prompt, modelo, brief). Ações: variação, remover fundo, outro formato, abrir no Studio.
+- TESTADO: promax-factory.test.ts (10 casos); navegador logado montou o prompt e pediu a geração.
+- NÃO VERIFICADO: geração completa — a IA recusou por falta de créditos (402); a tela mostrou "Os créditos de IA acabaram". Histórico, variação e fundo só serão provados com créditos.
+- PLANEJADO: imagem-para-imagem com referência própria, expansão, quantidade >1, envio ao PROMAX Video; fases D–H.

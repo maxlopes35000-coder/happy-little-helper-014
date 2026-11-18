@@ -20,3 +20,17 @@ describe("Production Brief", () => {
   });
   it("descarta chaves desconhecidas", () => expect(sanitizeFields({ hack: "x", cta: "ok" })).toEqual({ cta: "ok" }));
 });
+
+import { buildImagePrompt, imagePromptProblem } from "./promax-factory";
+describe("PROMAX Image", () => {
+  it("usa só dados do brief e da memória", () => {
+    const p = buildImagePrompt({ purpose: "capa", brief: { produto: "Guia X", paleta: "preto e prata" }, memory: [{ kind: "personagem", name: "Ana", details: "cabelo curto" }], country: "Portugal", aspect: "4:5" });
+    expect(p).toContain("Produto: Guia X.");
+    expect(p).toContain('Manter personagem "Ana": cabelo curto.');
+    expect(p).toContain("Portugal");
+    expect(p).not.toContain("Público:");
+  });
+  it("sempre proíbe texto e marcas na imagem", () => expect(buildImagePrompt({ purpose: "livre", extra: "gato" })).toContain("Sem texto escrito"));
+  it("bloqueia promessa de cura no pedido", () => expect(imagePromptProblem("remédio que vai curar")).toMatch(/curar/));
+  it("aceita pedido normal", () => expect(imagePromptProblem("mesa com café")).toBeNull());
+});

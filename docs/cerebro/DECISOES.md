@@ -170,3 +170,4 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 18/11/2026 — PDFs dos produtos embutem fontes Noto (OFL) pré-cortadas para latim; o subset do pdf-lib foi descartado porque apagava letras. Sem fontes, recua para as padrão.
 
 - 18/11/2026 — PROMAX AI Factory começa pela Fase B (Brain) só com planejamento e memória, sem gerar mídia nem custo; regras puras em src/services/promax-factory.ts; editar um brief aprovado volta para rascunho e cria nova versão.
+- 18/11/2026 — PROMAX Image reaproveita /api/creator/image (mesmo modelo, mesma checagem de projeto) e salva no Cofre de mídia; histórico em factory_image_runs. Uma imagem por clique para controlar custo.

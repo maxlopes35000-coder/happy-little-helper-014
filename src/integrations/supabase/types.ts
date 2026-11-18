@@ -2215,6 +2215,90 @@ export type Database = {
           },
         ]
       }
+      factory_image_runs: {
+        Row: {
+          aspect: string
+          asset_id: string | null
+          brief_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          mode: string
+          model: string
+          parent_id: string | null
+          project_id: string
+          prompt: string
+          purpose: string
+          workspace_id: string
+        }
+        Insert: {
+          aspect: string
+          asset_id?: string | null
+          brief_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mode: string
+          model: string
+          parent_id?: string | null
+          project_id: string
+          prompt: string
+          purpose?: string
+          workspace_id: string
+        }
+        Update: {
+          aspect?: string
+          asset_id?: string | null
+          brief_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          mode?: string
+          model?: string
+          parent_id?: string | null
+          project_id?: string
+          prompt?: string
+          purpose?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "factory_image_runs_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "creator_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factory_image_runs_brief_id_fkey"
+            columns: ["brief_id"]
+            isOneToOne: false
+            referencedRelation: "production_briefs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factory_image_runs_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "factory_image_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factory_image_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "factory_image_runs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       factory_memory_items: {
         Row: {
           created_at: string

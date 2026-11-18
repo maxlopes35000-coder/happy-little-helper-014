@@ -6,6 +6,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
+import { FactoryImage } from "../components/factory/FactoryImage";
 import { BRIEF_FIELDS, MEMORY_KINDS, briefReadiness, prefillFromProduct, sanitizeFields, type BriefFields, type BriefKey } from "../services/promax-factory";
 
 const TITLE = "PROMAX AI Factory — NINJA PROMAX";
@@ -15,18 +16,18 @@ export const Route = createFileRoute("/ai-factory")({
   component: Page,
 });
 
-const PHASES = [["B · Brain", "em uso"], ["C · Image", "planejado"], ["D · Studio", "planejado"], ["E · Video", "planejado"], ["F · Infra própria", "planejado"], ["G · Integração global", "planejado"]] as const;
+const PHASES = [["B · Brain", "em uso"], ["C · Image", "em uso"], ["D · Studio", "planejado"], ["E · Video", "planejado"], ["F · Infra própria", "planejado"], ["G · Integração global", "planejado"]] as const;
 const card = "rounded-2xl border border-white/10 bg-white/[.02] p-4";
 const input = "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white";
 
 function Page() {
   const project = useCurrentProject(); const pid = project.data?.projectId;
-  const [tab, setTab] = useState<"brief" | "memoria">("brief");
+  const [tab, setTab] = useState<"brief" | "memoria" | "imagem">("brief");
   return <AppShell>
-    <PageHeader eyebrow="PROMAX AI FACTORY · FASE B" title="PROMAX Brain" description="Planeje a produção antes de gerar qualquer coisa. Nada aqui gera imagem ou vídeo ainda e nada tem custo." />
+    <PageHeader eyebrow="PROMAX AI FACTORY · FASES B–C" title="PROMAX Brain e Image" description="Planeje a produção, guarde a memória criativa e gere imagens a partir do brief. Vídeo e editor ainda são planejados." />
     <div className="mb-4 flex flex-wrap gap-2 text-xs">{PHASES.map(([n, s]) => <span key={n} className="rounded-full border border-white/10 px-3 py-1 text-slate-300">{n} · <b className={s === "em uso" ? "text-white" : "text-slate-500"}>{s.toUpperCase()}</b></span>)}</div>
-    <div className="mb-4 flex gap-2">{(["brief", "memoria"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`min-h-11 rounded-xl border px-4 text-sm ${tab === t ? "border-white/40 bg-white/10 text-white" : "border-white/10 text-slate-400"}`}>{t === "brief" ? "Production Brief" : "Memória criativa"}</button>)}</div>
-    {!pid ? <Loader2 className="h-4 w-4 animate-spin" /> : tab === "brief" ? <Briefs pid={pid} /> : <Memory pid={pid} />}
+    <div className="mb-4 flex gap-2">{(["brief", "memoria", "imagem"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`min-h-11 rounded-xl border px-4 text-sm ${tab === t ? "border-white/40 bg-white/10 text-white" : "border-white/10 text-slate-400"}`}>{t === "brief" ? "Production Brief" : t === "memoria" ? "Memória criativa" : "PROMAX Image"}</button>)}</div>
+    {!pid ? <Loader2 className="h-4 w-4 animate-spin" /> : tab === "brief" ? <Briefs pid={pid} /> : tab === "memoria" ? <Memory pid={pid} /> : <FactoryImage pid={pid} />}
   </AppShell>;
 }
 

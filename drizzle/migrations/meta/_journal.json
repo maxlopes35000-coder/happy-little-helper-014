@@ -470,6 +470,13 @@
       "when": 1794969689380,
       "tag": "0066_promax_brief_approval_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1794970111226,
+      "tag": "0067_promax_factory_image_runs",
+      "breakpoints": true
     }
   ]
 }
