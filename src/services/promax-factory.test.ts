@@ -34,3 +34,21 @@ describe("PROMAX Image", () => {
   it("bloqueia promessa de cura no pedido", () => expect(imagePromptProblem("remédio que vai curar")).toMatch(/curar/));
   it("aceita pedido normal", () => expect(imagePromptProblem("mesa com café")).toBeNull());
 });
+
+import { briefToTimeline } from "./promax-factory";
+describe("PROMAX Studio", () => {
+  let n = 0; const id = () => `id${n++}`;
+  const img = (i: number) => ({ id: `a${i}`, kind: "image" as const, name: "x", path: "p", duration: null });
+  it("Stories usa 9:16 e corta em 15s", () => {
+    const r = briefToTimeline({ roteiro: "Um. Dois.", cta: "Saiba mais" }, [1, 2, 3, 4, 5, 6].map(img), "stories", id);
+    expect(r.aspect).toBe("9:16");
+    expect(r.timeline.clips.length).toBe(5);
+    expect(r.warnings[0]).toMatch(/15s/);
+  });
+  it("YouTube é 16:9 e CTA fecha o vídeo", () => {
+    const r = briefToTimeline({ cta: "Compre" }, [img(1), img(2)], "youtube", id);
+    expect(r.aspect).toBe("16:9");
+    expect(r.timeline.texts.at(-1)?.text).toBe("Compre");
+  });
+  it("avisa quando não há imagens", () => expect(briefToTimeline({ cta: "x" }, [], "tiktok", id).warnings.join()).toMatch(/Nenhuma imagem/));
+});

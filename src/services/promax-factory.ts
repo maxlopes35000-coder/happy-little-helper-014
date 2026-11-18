@@ -1,3 +1,4 @@
+import { EMPTY_TIMELINE, addText, newClip, totalDuration, type Aspect, type EditorAsset, type Timeline } from "./video-timeline";
 // PROMAX AI Factory — Fase B (Brain): regras puras do Production Brief e da memória criativa.
 export const BRIEF_FIELDS = [
   ["objetivo", "Objetivo da produção", true], ["produto", "Produto anunciado", true], ["publico", "Público-alvo", true],
@@ -97,4 +98,30 @@ export function imagePromptProblem(prompt: string): string | null {
   if (prompt.trim().length < 3) return "Descreva a imagem.";
   const r = findRiskyClaims({ roteiro: prompt });
   return r.length ? `Tire a promessa “${r[0]!.text}” antes de gerar.` : null;
+}
+
+// ───────── PROMAX Studio (Fase D): brief + imagens → projeto no editor existente ─────────
+
+export const STUDIO_FORMATS = [
+  ["tiktok", "TikTok", "9:16", 60], ["reels", "Instagram Reels", "9:16", 90], ["stories", "Instagram Stories", "9:16", 15],
+  ["shorts", "YouTube Shorts", "9:16", 60], ["youtube", "YouTube horizontal", "16:9", 600],
+  ["meta", "Anúncio Meta (feed)", "4:5", 60], ["google", "Anúncio Google (vídeo)", "16:9", 60],
+] as const;
+export type StudioFormat = (typeof STUDIO_FORMATS)[number][0];
+
+/** Linhas do roteiro viram textos na tela; a chamada para ação fecha o vídeo. Nada é inventado. */
+export function briefToTimeline(fields: BriefFields, images: EditorAsset[], format: StudioFormat, makeId: () => string): { timeline: Timeline; aspect: Aspect; warnings: string[] } {
+  const f = STUDIO_FORMATS.find((x) => x[0] === format) ?? STUDIO_FORMATS[0];
+  const aspect = f[2] as Aspect; const maxSec = f[3]; const warnings: string[] = [];
+  let t: Timeline = { ...EMPTY_TIMELINE, clips: [], texts: [], audio: [] };
+  for (const img of images.filter((i) => i.kind === "image")) {
+    if (totalDuration(t) + 3 > maxSec) { warnings.push(`Algumas imagens ficaram de fora: ${f[1]} aceita até ${maxSec}s.`); break; }
+    t = { ...t, clips: [...t.clips, newClip(makeId(), img)] };
+  }
+  if (!t.clips.length) warnings.push("Nenhuma imagem: adicione imagens no editor antes de exportar.");
+  const lines = (fields.roteiro ?? "").split(/\n+|(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean).slice(0, Math.max(1, t.clips.length));
+  lines.forEach((line, i) => { t = addText(t, makeId(), line.slice(0, 120), i * 3, "legenda", 3); });
+  if (fields.cta?.trim()) { const end = totalDuration(t); t = addText(t, makeId(), fields.cta.trim().slice(0, 80), Math.max(0, end - 2.5), "destaque", 2.5); }
+  else warnings.push("Sem chamada para ação no brief.");
+  return { timeline: t, aspect, warnings };
 }

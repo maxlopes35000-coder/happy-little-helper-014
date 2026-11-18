@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import type { Json } from "@/integrations/supabase/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Loader2, Trash2, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -7,7 +8,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { FactoryImage } from "../components/factory/FactoryImage";
-import { BRIEF_FIELDS, MEMORY_KINDS, briefReadiness, prefillFromProduct, sanitizeFields, type BriefFields, type BriefKey } from "../services/promax-factory";
+import { STUDIO_FORMATS, briefToTimeline, type StudioFormat, BRIEF_FIELDS, MEMORY_KINDS, briefReadiness, prefillFromProduct, sanitizeFields, type BriefFields, type BriefKey } from "../services/promax-factory";
 
 const TITLE = "PROMAX AI Factory — NINJA PROMAX";
 const DESCRIPTION = "Cérebro criativo: Production Brief revisável e memória de personagens, cenários e identidade visual por projeto.";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/ai-factory")({
   component: Page,
 });
 
-const PHASES = [["B · Brain", "em uso"], ["C · Image", "em uso"], ["D · Studio", "planejado"], ["E · Video", "planejado"], ["F · Infra própria", "planejado"], ["G · Integração global", "planejado"]] as const;
+const PHASES = [["B · Brain", "em uso"], ["C · Image", "em uso"], ["D · Studio", "em uso"], ["E · Video", "planejado"], ["F · Infra própria", "planejado"], ["G · Integração global", "planejado"]] as const;
 const card = "rounded-2xl border border-white/10 bg-white/[.02] p-4";
 const input = "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white";
 
@@ -86,6 +87,7 @@ function BriefEditor({ pid, brief }: { pid: string; brief: { id: string; title: 
       <button disabled={del.isPending} onClick={() => { if (confirm("Apagar este brief?")) del.mutate(); }} className="min-h-11 rounded-xl px-3 text-sm text-slate-400 hover:text-red-200"><Trash2 className="h-4 w-4" /></button>
     </div>
     {save.error && <p className="mt-2 text-xs text-red-200">Não foi possível salvar.</p>}
+    {brief.status === "aprovado" && !dirty && <StudioBridge pid={pid} briefId={brief.id} title={title} fields={fields} />}
     <p className="mt-3 text-[11px] text-slate-500">Qualquer mudança depois de aprovar volta o brief para rascunho e cria nova versão. A geração (fases C–E) ainda não existe.</p>
   </div>;
 }
@@ -110,5 +112,28 @@ function Memory({ pid }: { pid: string }) {
     <div>{list.isLoading && <Loader2 className="h-4 w-4 animate-spin" />}{list.error && <p className="text-sm text-red-200">Não foi possível ler a memória.</p>}
       {list.data && !list.data.length && <p className="text-sm text-slate-400">Memória vazia. Salve o primeiro personagem, cenário ou identidade visual.</p>}
       <ul className="grid gap-3 sm:grid-cols-2">{list.data?.map((m) => <li key={m.id} className={card}><div className="flex items-start justify-between gap-2"><div><div className="text-[11px] uppercase text-slate-500">{label[m.kind]} · MANUAL</div><div className="font-semibold text-white">{m.name}</div></div><button aria-label="Apagar" onClick={() => del.mutate(m.id)} className="text-slate-500 hover:text-red-200"><Trash2 className="h-4 w-4" /></button></div>{m.details && <p className="mt-2 whitespace-pre-wrap text-xs text-slate-300">{m.details}</p>}</li>)}</ul></div>
+  </div>;
+}
+
+function StudioBridge({ pid, briefId, title, fields }: { pid: string; briefId: string; title: string; fields: BriefFields }) {
+  const nav = useNavigate(); const [format, setFormat] = useState<StudioFormat>("reels"); const [warn, setWarn] = useState<string[]>([]);
+  const go = useMutation({ mutationFn: async () => {
+    const { data, error } = await supabase.from("factory_image_runs").select("created_at, brief_id, creator_assets(id, name, storage_path)").eq("project_id", pid).order("created_at", { ascending: true }).limit(60);
+    if (error) throw error;
+    const rows = (data as unknown as { brief_id: string | null; creator_assets: { id: string; name: string; storage_path: string | null } | null }[]).filter((r) => r.creator_assets?.storage_path);
+    const own = rows.filter((r) => r.brief_id === briefId); const pick = own.length ? own : rows.slice(-10);
+    const images = pick.map((r) => ({ id: r.creator_assets!.id, kind: "image" as const, name: r.creator_assets!.name, path: r.creator_assets!.storage_path!, duration: null }));
+    const r = briefToTimeline(fields, images, format, () => crypto.randomUUID()); setWarn(r.warnings);
+    const name = `${title} — ${STUDIO_FORMATS.find((f) => f[0] === format)?.[1]}`.slice(0, 120);
+    const ins = await supabase.from("creator_projects").insert({ project_id: pid, kind: "video", name, aspect: r.aspect, format: r.aspect, status: "draft", timeline: r.timeline as unknown as Json }).select("id").single();
+    if (ins.error) throw ins.error; return ins.data.id;
+  }, onSuccess: (id) => nav({ to: "/creator", search: { projeto: id, modo: "video" } as never }) });
+  return <div className="mt-4 rounded-xl border border-white/10 p-3">
+    <div className="text-xs font-semibold text-white">PROMAX Studio · montar vídeo</div>
+    <p className="mt-1 text-[11px] text-slate-500">Cria um projeto no editor com as imagens deste brief (ou as últimas geradas), o roteiro como legendas e a chamada para ação no final. Não usa IA nem créditos.</p>
+    <div className="mt-2 flex flex-wrap gap-2"><select className={input + " max-w-xs"} value={format} onChange={(e) => setFormat(e.target.value as StudioFormat)}>{STUDIO_FORMATS.map(([k, l, a, s]) => <option key={k} value={k}>{l} · {a} · até {s}s</option>)}</select>
+      <button disabled={go.isPending} onClick={() => go.mutate()} className="min-h-11 rounded-xl border border-white/20 px-4 text-sm text-white disabled:opacity-40">{go.isPending ? "Montando…" : "Montar no Studio"}</button></div>
+    {warn.map((w) => <p key={w} className="mt-1 text-xs text-amber-200">{w}</p>)}
+    {go.error && <p className="mt-1 text-xs text-red-200">Não foi possível criar o projeto.</p>}
   </div>;
 }

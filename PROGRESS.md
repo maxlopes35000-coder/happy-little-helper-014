@@ -2457,3 +2457,8 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - TESTADO: promax-factory.test.ts (10 casos); navegador logado montou o prompt e pediu a geração.
 - NÃO VERIFICADO: geração completa — a IA recusou por falta de créditos (402); a tela mostrou "Os créditos de IA acabaram". Histórico, variação e fundo só serão provados com créditos.
 - PLANEJADO: imagem-para-imagem com referência própria, expansão, quantidade >1, envio ao PROMAX Video; fases D–H.
+
+## PROMAX AI Factory — Fase D (Studio) · 18/11/2026
+- FEITO: brief aprovado ganha "Montar no Studio": escolhe formato (TikTok, Reels, Stories, Shorts, YouTube, anúncio Meta/Google), cria projeto no editor existente com imagens do brief (ou últimas geradas), roteiro como legendas e CTA no final, cortando no limite de segundos do formato. Sem IA e sem créditos. Regras puras em briefToTimeline.
+- TESTADO: promax-factory.test.ts (13); navegador logado: aprovar brief → Montar no Studio → editor abriu em 9:16 com os textos; dados de teste apagados.
+- NÃO VERIFICADO: montagem com imagens reais (sem créditos para gerar); exportação do vídeo montado.

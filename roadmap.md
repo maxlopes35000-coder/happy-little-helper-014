@@ -276,4 +276,4 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [ ] F1.3 painel do marcador com evidências completas
 - [ ] F1.4 comparação de países ampliada (moeda, poder de compra, barreiras)
 - [ ] F2+ Opportunity Intelligence e demais fases
-- [ ] PROMAX AI Factory: C Image feita (geração real não provada: sem créditos), D Studio, E Video, F infra própria, G integração, H verificação (B Brain feita)
+- [ ] PROMAX AI Factory: C Image e D Studio feitas (geração real não provada: sem créditos), E Video, F infra própria, G integração, H verificação (B Brain feita)
