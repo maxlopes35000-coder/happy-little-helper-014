@@ -2503,3 +2503,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - 🟡 Caminho recomendado: aguardar renovação gratuita de 01/12/2026 00:00 UTC (30/11/2026 21:00 em Brasília), conferir saldo e tentar Wake up manual. Não há garantia de que 20 créditos bastem para manter o Cloud ativo por muito tempo.
 - 🔴 Migração segue bloqueada até backend de origem reativar e exportação oficial de banco/arquivos ser obtida. Não houve cobrança, top-up, wake-up, exportação, escrita no banco, alteração de plano ou deploy.
 - Próxima ação: tentar reativação após renovação gratuita; se falhar, suporte Lovable para opção de recuperação/exportação temporária. Preservar Cloud até validar cópia no Supabase independente.
+
+## 2026-11-18 — mapa de dependências para independência do Cloud
+- 🟢 Criado `docs/MAPA_DEPENDENCIAS_CLOUD_2026-11-18.md` na branch isolada.
+- 🟢 Inventariadas dependências confirmadas: endpoint/fallback Lovable Cloud e injeção no build; cliente Supabase; OAuth via `@lovable.dev/cloud-auth-js`; migrações Drizzle via `LOVABLE_DB_MIGRATION_URL`; rotas/servidor MCP; ponte de conectores Google; autenticação de cron; dependências e lockfile.
+- 🟡 Busca de código do conector consulta o branch padrão; caminhos precisam ser revalidados na branch de trabalho antes de editar código. O mapa declara esse limite.
+- 🔴 Nenhum código de produção foi alterado. Migração continua bloqueada pela falta de exportação verificável do backend de origem e pela ausência de evidência de que o Supabase independente contenha todos os dados atuais.
+- Próximo passo: recuperar temporariamente o Cloud após a renovação gratuita ou solicitar exportação ao suporte; então comparar e restaurar em staging antes de qualquer cutover.
