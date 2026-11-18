@@ -161,7 +161,7 @@ import { buildCountryComparison as bcc } from "./country-compare";
 describe("comparação: moeda, idioma e fuso", () => {
   it("vem do cadastro como MANUAL e falta vira —, nunca zero", () => {
     const rows = bcc({ countries: [{ iso2: "BR", name: "Brasil" }, { iso2: "PT", name: "Portugal" }], signals: [], offers: [], nextDates: {}, youtubeConnected: false, profiles: { BR: { currencies: ["BRL"], languages: ["pt"], timezones: ["America/Sao_Paulo"] } } });
-    expect(rows[0]!.cells.moeda).toMatchObject({ value: "BRL", badge: "MANUAL" });
+    expect(rows[0]!.cells.moeda).toMatchObject({ value: "Real brasileiro (BRL)", badge: "MANUAL" });
     expect(rows[1]!.cells.moeda.value).toBe("—");
   });
 });

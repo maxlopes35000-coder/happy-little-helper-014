@@ -34,6 +34,12 @@ export type CountryProfile = { currencies?: string[] | null; languages?: string[
 const EMPTY = (badge: EvidenceBadge = "INDISPONÍVEL"): CompareCell => ({ value: "—", badge, source: null, collectedAt: null, window: null, method: null });
 const fmtInt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 
+/** Código (BRL, por) → nome em português; código desconhecido fica como está. */
+function displayName(code: string, kind?: "language" | "currency"): string {
+  if (!kind) return code;
+  try { const n = new Intl.DisplayNames(["pt-BR"], { type: kind }).of(code); return n ? `${n} (${code})` : code; } catch { return code; }
+}
+
 function latest(signals: CompareSignal[], pred: (s: CompareSignal) => boolean) {
   return signals.filter(pred).sort((a, b) => b.collected_at.localeCompare(a.collected_at))[0] ?? null;
 }
@@ -57,7 +63,7 @@ export function buildCountryComparison(input: {
     const scored = offers.filter((o) => o.score != null);
     const next = input.nextDates[iso2];
     const prof = input.profiles?.[iso2];
-    const listCell = (v: string[] | null | undefined, max = 3): CompareCell => v && v.length ? { value: v.slice(0, max).join(", ") + (v.length > max ? ` +${v.length - max}` : ""), badge: "MANUAL", source: "Cadastro de países do NINJA", collectedAt: null, window: null, method: "Lista cadastrada do país" } : EMPTY();
+    const listCell = (v: string[] | null | undefined, max = 3, kind?: "language" | "currency"): CompareCell => v && v.length ? { value: v.slice(0, max).map((x) => displayName(x, kind)).join(", ") + (v.length > max ? ` +${v.length - max}` : ""), badge: "MANUAL", source: "Cadastro de países do NINJA", collectedAt: null, window: null, method: "Lista cadastrada do país" } : EMPTY();
 
     const fromSignal = (s: CompareSignal | null, render: (s: CompareSignal) => string): CompareCell =>
       s && s.value != null ? { value: render(s), badge: "OBSERVADO", source: s.source_name, collectedAt: s.collected_at, window: s.window_label, method: s.methodology } : EMPTY();
@@ -85,8 +91,8 @@ export function buildCountryComparison(input: {
         proxima_data: next
           ? { value: `${next.name} · ${new Date(`${next.date}T12:00:00Z`).toLocaleDateString("pt-BR")}`, badge: "OBSERVADO", source: "Nager.Date", collectedAt: next.collectedAt, window: "Próximos 90 dias", method: "Feriado nacional oficial." }
           : EMPTY(),
-        moeda: listCell(prof?.currencies),
-        idioma: listCell(prof?.languages),
+        moeda: listCell(prof?.currencies, 3, "currency"),
+        idioma: listCell(prof?.languages, 3, "language"),
         fuso: listCell(prof?.timezones, 2),
       },
     };
