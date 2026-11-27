@@ -10,6 +10,15 @@
 - Manifesto de prontidão: `docs/migracao/prontidao.json`; estados desconhecidos ficam null, nunca verdadeiro presumido.
 - Este roteiro fixa a sequência e critérios de parada, sem comandos que escrevam no banco.
 
+## Ferramenta de verificação do arquivo (adicionada nesta rodada)
+
+- `scripts/verify-dump.sh` — SOMENTE LEITURA, sem rede: identifica o arquivo (formato, tamanho, sha256), lê o índice interno com `pg_restore --list`, conta objetos por tipo e compara as tabelas do schema `public` com `docs/auditoria-elite/origem-tabelas.txt`. Uso: `bash scripts/verify-dump.sh <arquivo-export>`.
+- `docs/migracao/validacao-pos-restauracao.sql` — consultas somente leitura para rodar no destino depois de restaurar (tabelas, RLS, políticas, triggers, funções, migrações, contagens de referência, número de contas de login).
+
+**Evidência do teste da ferramenta (27/11/2026 UTC):** foi gerado neste ambiente um arquivo somente estrutura do schema `public` e lido pelo verificador — 131 tabelas, 269 políticas, 250 chaves estrangeiras, 131 marcas de RLS, 112 índices, 80 triggers, 72 funções. A comparação fechou com 131 tabelas na origem, 131 no arquivo, 0 faltando, 0 extras e 0 linhas não reconhecidas. Isso prova o verificador, **não** o backup oficial.
+
+**Limitação descoberta no teste:** um dump completo deste ambiente falha com `permission denied for schema auth`. A conexão desta sessão não lê as contas de login, então a cópia completa com Auth só vem da exportação oficial da Lovable; o verificador servirá para conferir esse arquivo quando ele existir.
+
 ## Acesso exato necessário
 
 **Origem:** ferramentas Lovable Cloud existentes, já usadas. Não pedir senha administrativa nem chave service-role Cloud; elas não são disponibilizadas ao proprietário. Export completo pelo produto, não dump artesanal.

@@ -194,3 +194,5 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 - 2026-11-18: versão interativa da Fábrica é um HTML offline (não página hospedada) para o comprador abrir sem conta e sem rastreamento.
 - 2026-11-18: sem voz masculina identificável, o PROMAX fala com a melhor voz pt do aparelho e avisa que o gênero não é confirmado, em vez de ficar mudo.
+
+- 2026-11-27 — A verificação do arquivo de export é feita offline por `scripts/verify-dump.sh` (`pg_restore --list` + comparação com `docs/auditoria-elite/origem-tabelas.txt`); nada é restaurado sem autorização específica. A cópia completa das contas de login só vem da exportação oficial, porque a conexão desta sessão não lê o schema auth.

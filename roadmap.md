@@ -304,3 +304,5 @@ Ordem por impacto e dependência; cada área só avança quando a anterior estiv
 - [x] F1.4 comparação com moeda, idioma e fuso (cadastro, MANUAL); barreiras aguardam fonte oficial
 - [ ] F2+ Opportunity Intelligence e demais fases
 - [~] PROMAX AI Factory: F motores grátis e G integração feitas (18/11); C Image (grátis via Cloudflare, provada em 18/11) e D Studio feitas, E Video bloqueada (sem IA grátis de vídeo; créditos Lovable proibidos), F infra própria, G integração, H verificação (B Brain feita)
+
+- [~] Migração/infra: verificador do arquivo de export pronto e testado (scripts/verify-dump.sh + docs/migracao/validacao-pos-restauracao.sql); falta o arquivo oficial (Max não encontra "Export data") e o projeto isolado de destino.

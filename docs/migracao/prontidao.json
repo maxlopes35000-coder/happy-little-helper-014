@@ -1,5 +1,6 @@
 {
   "recorded_at_utc": "2026-11-27T03:46:00Z",
+  "updated_at_utc": "2026-11-27T04:05:00Z",
   "purpose": "preparation-only-not-an-executor",
   "source_inventory": "docs/auditoria-elite/",
   "source_inventory_complete_for_phase_a": true,
@@ -16,5 +17,11 @@
   "restore_authorized_for_identified_project": false,
   "auth_functionally_verified_after_restore": false,
   "module_flows_verified_after_restore": false,
-  "production_switch_authorized": false
+  "production_switch_authorized": false,
+  "dump_verification_harness": "scripts/verify-dump.sh",
+  "post_restore_validation_script": "docs/migracao/validacao-pos-restauracao.sql",
+  "dump_verification_harness_self_test": "passed-schema-only-public-131-tables-2026-11-27",
+  "session_role_can_dump_auth_schema": false,
+  "official_export_path_confirmed_in_docs": true,
+  "owner_can_locate_export_button": null
 }
