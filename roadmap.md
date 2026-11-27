@@ -1,5 +1,12 @@
 # NINJA PROMAX — Roadmap
 
+## Operação Elite — 27/11/2026, fase A somente leitura
+- [x] Auditar origem acessível, destinos publicados, configurações, dependências e tarefas; destino privado permanece não verificado.
+- [x] Documentar exportação oficial, recuperação, comparativo, Firebase e custos nos cinco relatórios solicitados, sem executar transferência.
+- [x] Preparar ferramenta local de comparação/portão de qualidade com testes, sem alterar endpoints; última rodada: 30 testes selecionados passaram.
+- [ ] Inventário ao vivo do destino e backup restaurado dependem de acesso autorizado e exportação do proprietário.
+- [ ] Staging, Firebase real, transferência e cutover ficam para fases posteriores, com aprovação e backup.
+
 ## Pedido prompt-262 — conferir antes de Max testar
 - [x] App.tsx/comando informado ausentes; seis testes preventivos passaram, sem criar global fictícia.
 - [x] Conferir sete telas autenticadas em computador/celular: 14 vistas sem erros JS, redirecionamento ao login ou rolagem horizontal.

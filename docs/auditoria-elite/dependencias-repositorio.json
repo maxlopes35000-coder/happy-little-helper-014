@@ -1,0 +1,1286 @@
+[
+  {
+    "file": "src/server.ts",
+    "variable_names": [
+      "NODE_ENV"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/config/connection-catalog.ts",
+    "variable_names": [],
+    "hosts": [
+      "ads.tiktok.com",
+      "adstransparency.google.com",
+      "affiliate-program.amazon.com.br",
+      "airtable.com",
+      "aistudio.google.com",
+      "api.slack.com",
+      "aws.amazon.com",
+      "business-api.tiktok.com",
+      "business.facebook.com",
+      "clarity.microsoft.com",
+      "cloud.google.com",
+      "console.anthropic.com",
+      "console.cloud.google.com",
+      "core.telegram.org",
+      "dadosabertos.bcb.gov.br",
+      "dash.cloudflare.com",
+      "dashboard.stripe.com",
+      "datahelpdesk.worldbank.org",
+      "date.nager.at",
+      "developer-docs.amazon.com",
+      "developer.chrome.com",
+      "developer.linkedin.com",
+      "developer.paypal.com",
+      "developer.x.com",
+      "developers.activecampaign.com",
+      "developers.brevo.com",
+      "developers.cloudflare.com",
+      "developers.eduzz.com",
+      "developers.facebook.com",
+      "developers.google.com",
+      "developers.hotmart.com",
+      "developers.hubspot.com",
+      "developers.kommo.com",
+      "developers.mailerlite.com",
+      "developers.mercadolivre.com.br",
+      "developers.notion.com",
+      "developers.pinterest.com",
+      "developers.pipedrive.com",
+      "developers.rdstation.com",
+      "developers.snap.com",
+      "developers.tiktok.com",
+      "discord.com",
+      "doc.wikimedia.org",
+      "docs.asaas.com",
+      "docs.kiwify.com.br",
+      "elevenlabs.io",
+      "help.digistore24.com",
+      "mailchimp.com",
+      "merchants.google.com",
+      "n8n.io",
+      "open.shopee.com",
+      "partner.tiktokshop.com",
+      "pixabay.com",
+      "platform.openai.com",
+      "portals.aliexpress.com",
+      "resend.com",
+      "sendgrid.com",
+      "sentry.io",
+      "shopify.dev",
+      "support.clickbank.com",
+      "tiendanube.github.io",
+      "trends.google.com",
+      "unsplash.com",
+      "uptimerobot.com",
+      "woocommerce.github.io",
+      "www.bing.com",
+      "www.deepl.com",
+      "www.ecb.europa.eu",
+      "www.facebook.com",
+      "www.google.com",
+      "www.indexnow.org",
+      "www.mailgun.com",
+      "www.make.com",
+      "www.mercadopago.com.br",
+      "www.pexels.com",
+      "www.twilio.com",
+      "zapier.com"
+    ]
+  },
+  {
+    "file": "src/config/public-backend.ts",
+    "variable_names": [],
+    "hosts": [
+      "original-cloud-host"
+    ]
+  },
+  {
+    "file": "src/lib/analytics-config.functions.ts",
+    "variable_names": [
+      "GOOGLE_ANALYTICS_API_KEY"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/lib/chat-document-reader.ts",
+    "variable_names": [],
+    "hosts": [
+      "schemas.openxmlformats.org"
+    ]
+  },
+  {
+    "file": "src/lib/creator-ai.server.ts",
+    "variable_names": [
+      "SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": [
+      "api.cloudflare.com",
+      "api.groq.com"
+    ]
+  },
+  {
+    "file": "src/lib/free-ai.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "api.cloudflare.com",
+      "api.groq.com",
+      "api.mistral.ai",
+      "generativelanguage.googleapis.com",
+      "openrouter.ai"
+    ]
+  },
+  {
+    "file": "src/lib/global-intelligence-data.ts",
+    "variable_names": [
+      "VITE_GLOBE_CACHE_MINUTES"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/lib/google-ads-research.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "connector-gateway.lovable.dev"
+    ]
+  },
+  {
+    "file": "src/lib/google-ads.functions.ts",
+    "variable_names": [],
+    "hosts": [
+      "connector-gateway.lovable.dev"
+    ]
+  },
+  {
+    "file": "src/lib/inbound-webhooks.functions.ts",
+    "variable_names": [],
+    "hosts": [
+      "ninja.internal"
+    ]
+  },
+  {
+    "file": "src/lib/ninja-ai-chat.server.ts",
+    "variable_names": [
+      "SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/lib/offer-plans.functions.ts",
+    "variable_names": [],
+    "hosts": [
+      "happy-little-helper-014.lovable.app"
+    ]
+  },
+  {
+    "file": "src/lib/password-recovery.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "ninja-promax.lovable.app"
+    ]
+  },
+  {
+    "file": "src/lib/project-brain.server.ts",
+    "variable_names": [
+      "CLOUDFLARE_ACCOUNT_ID",
+      "CLOUDFLARE_AI_MODEL",
+      "CLOUDFLARE_API_TOKEN",
+      "GROQ_API_KEY",
+      "GROQ_MODEL"
+    ],
+    "hosts": [
+      "api.cloudflare.com",
+      "api.github.com",
+      "api.groq.com"
+    ]
+  },
+  {
+    "file": "src/lib/sales-pages.server.ts",
+    "variable_names": [
+      "SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": [
+      "happy-little-helper-014.lovable.app"
+    ]
+  },
+  {
+    "file": "src/lib/search-console.server.ts",
+    "variable_names": [
+      "GOOGLE_SEARCH_CONSOLE_API_KEY",
+      "LOVABLE_API_KEY"
+    ],
+    "hosts": [
+      "connector-gateway.lovable.dev"
+    ]
+  },
+  {
+    "file": "src/lib/zypher.functions.ts",
+    "variable_names": [
+      "ZYPHER_CLIENT_ID",
+      "ZYPHER_CLIENT_SECRET"
+    ],
+    "hosts": [
+      "api.zypher.lat"
+    ]
+  },
+  {
+    "file": "src/routes/ad-library.tsx",
+    "variable_names": [],
+    "hosts": [
+      "www.facebook.com"
+    ]
+  },
+  {
+    "file": "src/routes/afiliados.tsx",
+    "variable_names": [],
+    "hosts": [
+      "sua-pagina.com"
+    ]
+  },
+  {
+    "file": "src/routes/criar-campanha.tsx",
+    "variable_names": [],
+    "hosts": [
+      "seusite.com"
+    ]
+  },
+  {
+    "file": "src/routes/fila-publicacao.tsx",
+    "variable_names": [],
+    "hosts": [
+      "seusite.com"
+    ]
+  },
+  {
+    "file": "src/routes/integrations.tsx",
+    "variable_names": [],
+    "hosts": [
+      "www.exemplo.com"
+    ]
+  },
+  {
+    "file": "src/routes/meus-sites.tsx",
+    "variable_names": [],
+    "hosts": [
+      "seusite.com"
+    ]
+  },
+  {
+    "file": "src/routes/ninja-organica.tsx",
+    "variable_names": [],
+    "hosts": [
+      "facebook.com"
+    ]
+  },
+  {
+    "file": "src/routes/ofertas.tsx",
+    "variable_names": [],
+    "hosts": [
+      "swipe-trip-angle.vercel.app"
+    ]
+  },
+  {
+    "file": "src/routes/origem-vendas.tsx",
+    "variable_names": [],
+    "hosts": [
+      "seusite.com"
+    ]
+  },
+  {
+    "file": "src/routes/plataformas-gateway.tsx",
+    "variable_names": [],
+    "hosts": [
+      "zypher.lat"
+    ]
+  },
+  {
+    "file": "src/routes/sobre.tsx",
+    "variable_names": [],
+    "hosts": [
+      "happy-little-helper-014.lovable.app"
+    ]
+  },
+  {
+    "file": "src/routes/vpn-ninja.tsx",
+    "variable_names": [],
+    "hosts": [
+      "ipwho.is"
+    ]
+  },
+  {
+    "file": "src/services/ad-library-reference.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "evil.example",
+      "www.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/ad-library-reference.ts",
+    "variable_names": [],
+    "hosts": [
+      "www.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/ads-command-runtime.server.test.ts",
+    "variable_names": [
+      "NINJA_GOOGLE_ADS_ACCESS_TOKEN",
+      "NINJA_GOOGLE_ADS_CUSTOMER_ID",
+      "NINJA_GOOGLE_ADS_DEVELOPER_TOKEN",
+      "NINJA_META_ACCESS_TOKEN",
+      "NINJA_META_AD_ACCOUNT_ID",
+      "NINJA_META_GRAPH_API_VERSION",
+      "NINJA_TIKTOK_ACCESS_TOKEN",
+      "NINJA_TIKTOK_ADVERTISER_ID"
+    ],
+    "hosts": [
+      "ninja.example"
+    ]
+  },
+  {
+    "file": "src/services/ads-command-runtime.server.ts",
+    "variable_names": [
+      "NINJA_GOOGLE_ADS_ACCESS_TOKEN",
+      "NINJA_GOOGLE_ADS_CUSTOMER_ID",
+      "NINJA_GOOGLE_ADS_DEVELOPER_TOKEN",
+      "NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID",
+      "NINJA_META_ACCESS_TOKEN",
+      "NINJA_META_AD_ACCOUNT_ID",
+      "NINJA_TIKTOK_ACCESS_TOKEN",
+      "NINJA_TIKTOK_ADVERTISER_ID"
+    ],
+    "hosts": [
+      "business-api.tiktok.com",
+      "googleads.googleapis.com",
+      "graph.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/affiliate-ledger.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "loja.com"
+    ]
+  },
+  {
+    "file": "src/services/campaign-landing-probe.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "127.0.0.1",
+      "192.168.1.10",
+      "example.com"
+    ]
+  },
+  {
+    "file": "src/services/campaign-prequalification.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "127.0.0.1",
+      "192.168.1.1",
+      "example.com",
+      "localhost"
+    ]
+  },
+  {
+    "file": "src/services/campaign-wizard.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "site.com"
+    ]
+  },
+  {
+    "file": "src/services/chat-display.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "mal.com",
+      "www.exemplo.com",
+      "youtu.be"
+    ]
+  },
+  {
+    "file": "src/services/connect-setup.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "accounts.google.com",
+      "app.exemplo"
+    ]
+  },
+  {
+    "file": "src/services/connection-method.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "example.org"
+    ]
+  },
+  {
+    "file": "src/services/connection-selftest.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "x"
+    ]
+  },
+  {
+    "file": "src/services/crm-messages.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "wa.me"
+    ]
+  },
+  {
+    "file": "src/services/crm-messages.ts",
+    "variable_names": [],
+    "hosts": [
+      "wa.me"
+    ]
+  },
+  {
+    "file": "src/services/custom-funnels.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "site.com"
+    ]
+  },
+  {
+    "file": "src/services/distribution-queue.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "a.com",
+      "instagram.com",
+      "site.com"
+    ]
+  },
+  {
+    "file": "src/services/google-ads-operations.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "googleads.googleapis.com"
+    ]
+  },
+  {
+    "file": "src/services/google-ads-provider.server.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "googleads.googleapis.com"
+    ]
+  },
+  {
+    "file": "src/services/google-ads-provider.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "googleads.googleapis.com"
+    ]
+  },
+  {
+    "file": "src/services/google-ads.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "googleads.googleapis.com"
+    ]
+  },
+  {
+    "file": "src/services/google-ads.test.ts",
+    "variable_names": [
+      "GOOGLE_ADS_DEVELOPER_TOKEN"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/google-analytics-search-console.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "analyticsdata.googleapis.com",
+      "searchconsole.googleapis.com"
+    ]
+  },
+  {
+    "file": "src/services/inbound-webhooks.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "happy-little-helper-014.lovable.app",
+      "id-preview--abc.lovable.app",
+      "localhost",
+      "meusite.com",
+      "x"
+    ]
+  },
+  {
+    "file": "src/services/inbound-webhooks.ts",
+    "variable_names": [],
+    "hosts": [
+      "happy-little-helper-014.lovable.app"
+    ]
+  },
+  {
+    "file": "src/services/income-discovery.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "site.com"
+    ]
+  },
+  {
+    "file": "src/services/infra-health.ts",
+    "variable_names": [],
+    "hosts": [
+      "developers.cloudflare.com",
+      "developers.google.com",
+      "developers.notion.com",
+      "docs.github.com",
+      "docs.railway.com",
+      "docs.sentry.io",
+      "docs.stripe.com",
+      "uptimerobot.com",
+      "vercel.com",
+      "www.postgresql.org"
+    ]
+  },
+  {
+    "file": "src/services/integration-accounts.server.test.ts",
+    "variable_names": [
+      "GOOGLE_OAUTH_CLIENT_ID",
+      "GOOGLE_OAUTH_CLIENT_SECRET",
+      "META_APP_ID",
+      "META_APP_SECRET",
+      "NINJA_INTEGRATION_ENCRYPTION_KEY"
+    ],
+    "hosts": [
+      "example.com",
+      "oauth2.googleapis.com",
+      "www.googleapis.com"
+    ]
+  },
+  {
+    "file": "src/services/integration-accounts.server.ts",
+    "variable_names": [
+      "NINJA_INTEGRATION_ENCRYPTION_KEY",
+      "TIKTOK_ADVERTISER_AUTH_URL"
+    ],
+    "hosts": [
+      "accounts.google.com",
+      "api.github.com",
+      "business-api.tiktok.com",
+      "github.com",
+      "graph.facebook.com",
+      "oauth2.googleapis.com",
+      "openidconnect.googleapis.com",
+      "www.facebook.com",
+      "www.googleapis.com",
+      "www.tiktok.com"
+    ]
+  },
+  {
+    "file": "src/services/integration-readiness.server.ts",
+    "variable_names": [
+      "GOOGLE_ANALYTICS_API_KEY",
+      "GOOGLE_OAUTH_CLIENT_ID",
+      "LOVABLE_API_KEY",
+      "VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"
+    ],
+    "hosts": [
+      "accounts.google.com",
+      "connector-gateway.lovable.dev"
+    ]
+  },
+  {
+    "file": "src/services/mercado-pago-payment-adapter.server.ts",
+    "variable_names": [
+      "PUBLIC_APP_URL"
+    ],
+    "hosts": [
+      "api.mercadopago.com",
+      "localhost"
+    ]
+  },
+  {
+    "file": "src/services/meta-ads-provider.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "graph.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/meta-ads.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "graph.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/meta-offer-mining.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "graph.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/meta-tiktok-operations.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "business-api.tiktok.com",
+      "graph.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/ninja-api-audit.server.test.ts",
+    "variable_names": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": [
+      "external-backend-host"
+    ]
+  },
+  {
+    "file": "src/services/ninja-api-audit.server.ts",
+    "variable_names": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/ninja-api-keys.server.ts",
+    "variable_names": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/ninja-attribution-persistence.server.ts",
+    "variable_names": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/ninja-growth-engine.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "example.com"
+    ]
+  },
+  {
+    "file": "src/services/ninja-organica.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "evil.com",
+      "www.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/ninja-organica.ts",
+    "variable_names": [],
+    "hosts": [
+      "facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/ninja-page-engine.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "checkout.example.test"
+    ]
+  },
+  {
+    "file": "src/services/ninja-public-api.server.test.ts",
+    "variable_names": [
+      "NINJA_ALLOWED_ORIGINS",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": [
+      "external-backend-host",
+      "ninja.test"
+    ]
+  },
+  {
+    "file": "src/services/ninja-public-api.server.ts",
+    "variable_names": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/ninja-request-security.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "admin.example.com",
+      "app.example.com",
+      "evil.example.com"
+    ]
+  },
+  {
+    "file": "src/services/ninja-seo-auto.ts",
+    "variable_names": [],
+    "hosts": [
+      "indexing.googleapis.com",
+      "schema.org",
+      "searchconsole.googleapis.com",
+      "www.meusite.com",
+      "www.sitemaps.org"
+    ]
+  },
+  {
+    "file": "src/services/ninja-seo-pages.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "a.com",
+      "b.com",
+      "loja.com",
+      "meusite.com.br",
+      "www.loja.com"
+    ]
+  },
+  {
+    "file": "src/services/ninja-track-engine.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "ninja.test"
+    ]
+  },
+  {
+    "file": "src/services/offer-to-page.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "pay.kiwify.com.br"
+    ]
+  },
+  {
+    "file": "src/services/organic-publication.server.ts",
+    "variable_names": [
+      "NINJA_ORGANIC_MAX_ATTEMPTS"
+    ],
+    "hosts": [
+      "indexing.googleapis.com",
+      "merchantapi.googleapis.com",
+      "mybusiness.googleapis.com",
+      "www.googleapis.com"
+    ]
+  },
+  {
+    "file": "src/services/payment-http-clients.server.ts",
+    "variable_names": [
+      "MERCADOPAGO_WEBHOOK_SECRET",
+      "STRIPE_WEBHOOK_SECRET"
+    ],
+    "hosts": [
+      "api.mercadopago.com",
+      "api.stripe.com"
+    ]
+  },
+  {
+    "file": "src/services/payment-provider-adapters.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "api.mercadopago.com",
+      "api.stripe.com"
+    ]
+  },
+  {
+    "file": "src/services/payment-provider-bootstrap.server.ts",
+    "variable_names": [
+      "MERCADOPAGO_ACCESS_TOKEN",
+      "STRIPE_SECRET_KEY"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/payment-provider-http.ts",
+    "variable_names": [],
+    "hosts": [
+      "api.mercadopago.com",
+      "api.stripe.com"
+    ]
+  },
+  {
+    "file": "src/services/payment-runtime.server.ts",
+    "variable_names": [
+      "MERCADOPAGO_ACCESS_TOKEN",
+      "MERCADOPAGO_WEBHOOK_SECRET",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/payment-server-bootstrap.server.ts",
+    "variable_names": [
+      "MERCADOPAGO_ACCESS_TOKEN",
+      "STRIPE_SECRET_KEY"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/payment-server-bootstrap.ts",
+    "variable_names": [
+      "MERCADOPAGO_ACCESS_TOKEN",
+      "STRIPE_SECRET_KEY"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/payment-server-registry.server.ts",
+    "variable_names": [
+      "MERCADOPAGO_ACCESS_TOKEN",
+      "STRIPE_SECRET_KEY"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/services/platform-health.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "x"
+    ]
+  },
+  {
+    "file": "src/services/product-doc.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "exemplo.org"
+    ]
+  },
+  {
+    "file": "src/services/product-interactive.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "evil.com",
+      "x.com"
+    ]
+  },
+  {
+    "file": "src/services/product-rights.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "exemplo.com",
+      "site.com",
+      "www.drivedepobre.com",
+      "www.site.com",
+      "x.com"
+    ]
+  },
+  {
+    "file": "src/services/project-secrets.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "x.app"
+    ]
+  },
+  {
+    "file": "src/services/project-secrets.ts",
+    "variable_names": [],
+    "hosts": [
+      "app-vlc.hotmart.com",
+      "business-api.tiktok.com",
+      "console.cloud.google.com",
+      "dashboard.kiwify.com.br",
+      "dashboard.stripe.com",
+      "dev.shopify.com",
+      "developers.facebook.com",
+      "developers.mercadolivre.com.br",
+      "woocommerce.com",
+      "www.mercadopago.com.br"
+    ]
+  },
+  {
+    "file": "src/services/sales-origin.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "loja.com"
+    ]
+  },
+  {
+    "file": "src/services/sales-page-agent.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "127.0.0.1",
+      "example.com",
+      "loja.example",
+      "user"
+    ]
+  },
+  {
+    "file": "src/services/search-console.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "blog.loja.com",
+      "loja.com",
+      "outra.com",
+      "sumiu.com"
+    ]
+  },
+  {
+    "file": "src/services/shopify-connection.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "minhaloja.myshopify.com"
+    ]
+  },
+  {
+    "file": "src/services/shopify-connection.ts",
+    "variable_names": [],
+    "hosts": [
+      "minhaloja.myshopify.com"
+    ]
+  },
+  {
+    "file": "src/services/site-health.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "192.168.0.1",
+      "a.com",
+      "b.com",
+      "localhost",
+      "loja.com.br",
+      "site.com",
+      "www.site.com"
+    ]
+  },
+  {
+    "file": "src/services/site-health.ts",
+    "variable_names": [],
+    "hosts": [
+      "Site.com",
+      "site.com"
+    ]
+  },
+  {
+    "file": "src/services/stage10-ninja-api.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "evil.example",
+      "trusted.example"
+    ]
+  },
+  {
+    "file": "src/services/stage11-security.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "app.example.test",
+      "evil.example"
+    ]
+  },
+  {
+    "file": "src/services/stripe-payment-adapter.server.ts",
+    "variable_names": [
+      "PUBLIC_APP_URL"
+    ],
+    "hosts": [
+      "api.stripe.com",
+      "localhost"
+    ]
+  },
+  {
+    "file": "src/services/team-roles.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "app.test"
+    ]
+  },
+  {
+    "file": "src/services/tiktok-ads-provider.server.ts",
+    "variable_names": [],
+    "hosts": [
+      "business-api.tiktok.com"
+    ]
+  },
+  {
+    "file": "src/services/tiktok-ads.server.ts",
+    "variable_names": [
+      "TIKTOK_CLIENT_KEY",
+      "TIKTOK_CLIENT_SECRET"
+    ],
+    "hosts": [
+      "business-api.tiktok.com"
+    ]
+  },
+  {
+    "file": "src/services/vpn-ninja.ts",
+    "variable_names": [],
+    "hosts": [
+      "mullvad.net",
+      "one.one.one.one",
+      "protonvpn.com",
+      "windscribe.com"
+    ]
+  },
+  {
+    "file": "src/services/radar/collectors.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "pt.wikipedia.org",
+      "www.youtube.com",
+      "x.com"
+    ]
+  },
+  {
+    "file": "src/services/radar/collectors.ts",
+    "variable_names": [],
+    "hosts": [
+      "api.mercadolibre.com",
+      "api.worldbank.org",
+      "connector-gateway.lovable.dev",
+      "data.worldbank.org",
+      "date.nager.at",
+      "trends.google.com",
+      "wikimedia.org",
+      "www.googleapis.com",
+      "www.youtube.com"
+    ]
+  },
+  {
+    "file": "src/services/radar/google-trends.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "trends.google.com"
+    ]
+  },
+  {
+    "file": "src/services/radar/ml-trends.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "lista.mercadolivre.com.br"
+    ]
+  },
+  {
+    "file": "src/services/radar/offer-import.ts",
+    "variable_names": [],
+    "hosts": [
+      ".",
+      "exemplo.com"
+    ]
+  },
+  {
+    "file": "src/services/radar/product-heat.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "a"
+    ]
+  },
+  {
+    "file": "src/services/radar/product-heat.ts",
+    "variable_names": [],
+    "hosts": [
+      "www.facebook.com"
+    ]
+  },
+  {
+    "file": "src/services/radar/radar-f4.test.ts",
+    "variable_names": [],
+    "hosts": [
+      "a.com",
+      "x.com"
+    ]
+  },
+  {
+    "file": "src/routes/api/ads/status.ts",
+    "variable_names": [
+      "NINJA_META_ACCESS_TOKEN",
+      "NINJA_META_AD_ACCOUNT_ID"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/routes/api/checkout/payment.ts",
+    "variable_names": [
+      "PUBLIC_APP_URL"
+    ],
+    "hosts": [
+      "localhost"
+    ]
+  },
+  {
+    "file": "src/routes/api/integrations/refresh.ts",
+    "variable_names": [
+      "CRON_SECRET",
+      "NINJA_INTEGRATION_CRON_SECRET"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/routes/api/ninja-ai/transcribe.ts",
+    "variable_names": [
+      "CLOUDFLARE_ACCOUNT_ID",
+      "CLOUDFLARE_API_TOKEN",
+      "GROQ_API_KEY",
+      "SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": [
+      "api.cloudflare.com",
+      "api.groq.com"
+    ]
+  },
+  {
+    "file": "src/routes/api/offer-mining/search.ts",
+    "variable_names": [
+      "META_AD_LIBRARY_ACCESS_TOKEN",
+      "META_APP_ID",
+      "META_APP_SECRET",
+      "META_GRAPH_API_VERSION"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/routes/api/organic-publication/worker.ts",
+    "variable_names": [
+      "CRON_SECRET",
+      "NINJA_INTEGRATION_CRON_SECRET"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/routes/api/public/webhooks/stripe.ts",
+    "variable_names": [
+      "STRIPE_WEBHOOK_SECRET"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/routes/api/integrations/google/sync.ts",
+    "variable_names": [
+      "GOOGLE_ADS_LOGIN_CUSTOMER_ID"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/lib/mcp/index.ts",
+    "variable_names": [
+      "VITE_SUPABASE_PROJECT_ID"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/integrations/supabase/auth-middleware.ts",
+    "variable_names": [
+      "SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/integrations/supabase/client.server.ts",
+    "variable_names": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/integrations/supabase/client.ts",
+    "variable_names": [
+      "SUPABASE_PUBLISHABLE_KEY",
+      "SUPABASE_URL",
+      "VITE_SUPABASE_PUBLISHABLE_KEY",
+      "VITE_SUPABASE_URL"
+    ],
+    "hosts": [
+      "external-backend-host"
+    ]
+  },
+  {
+    "file": "src/integrations/supabase/cron-auth.ts",
+    "variable_names": [
+      "LOVABLE_CRON_SECRET",
+      "LOVABLE_CRON_SECRET_PREVIOUS"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/integrations/supabase/previewAuthStorage.ts",
+    "variable_names": [],
+    "hosts": [
+      "localhost",
+      "lovable.dev"
+    ]
+  },
+  {
+    "file": "src/components/layout/GoogleAnalyticsRuntime.tsx",
+    "variable_names": [
+      "DEV",
+      "VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"
+    ],
+    "hosts": [
+      "www.googletagmanager.com"
+    ]
+  },
+  {
+    "file": "src/components/layout/PwaRuntime.tsx",
+    "variable_names": [
+      "DEV"
+    ],
+    "hosts": []
+  },
+  {
+    "file": "src/components/modules/OrganicPublicationPanel.tsx",
+    "variable_names": [],
+    "hosts": [
+      "seu-site.com"
+    ]
+  },
+  {
+    "file": "src/components/radar/CountryContextCard.tsx",
+    "variable_names": [],
+    "hosts": [
+      "data.worldbank.org"
+    ]
+  },
+  {
+    "file": "src/components/radar/RadarCountryPanel.tsx",
+    "variable_names": [],
+    "hosts": [
+      "date.nager.at"
+    ]
+  },
+  {
+    "file": "src/components/radar/RadarDatesTab.tsx",
+    "variable_names": [],
+    "hosts": [
+      "date.nager.at"
+    ]
+  },
+  {
+    "file": "drizzle/migrations/0022_radar_f1_base.sql",
+    "variable_names": [],
+    "hosts": [
+      "accounts.clickbank.com",
+      "ads.google.com",
+      "ads.tiktok.com",
+      "adstransparency.google.com",
+      "affiliate.shopee.com.br",
+      "app.hotmart.com",
+      "associados.amazon.com.br",
+      "console.cloud.google.com",
+      "data.worldbank.org",
+      "datahelpdesk.worldbank.org",
+      "date.nager.at",
+      "developers.facebook.com",
+      "developers.google.com",
+      "developers.mercadolivre.com.br",
+      "doc.wikimedia.org",
+      "merchants.google.com",
+      "portals.aliexpress.com",
+      "search.google.com",
+      "tendencias.mercadolivre.com.br",
+      "trends.google.com",
+      "wikimedia.org",
+      "www.amazon.com",
+      "www.amazon.com.br",
+      "www.facebook.com"
+    ]
+  },
+  {
+    "file": "supabase/functions/payment-webhook/index.ts",
+    "variable_names": [],
+    "hosts": [
+      "api.mercadopago.com"
+    ]
+  }
+]

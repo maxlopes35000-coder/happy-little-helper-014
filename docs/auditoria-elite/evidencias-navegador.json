@@ -1,0 +1,55 @@
+[
+  {
+    "path": "/dashboard",
+    "http": 200,
+    "final_path": "/dashboard",
+    "authenticated": true,
+    "backend_requests": [
+      "origem Cloud"
+    ],
+    "page_errors": []
+  },
+  {
+    "path": "/radar",
+    "http": 200,
+    "final_path": "/radar",
+    "authenticated": true,
+    "backend_requests": [],
+    "page_errors": []
+  },
+  {
+    "path": "/diagnostico",
+    "http": 200,
+    "final_path": "/diagnostico",
+    "authenticated": true,
+    "backend_requests": [
+      "origem Cloud"
+    ],
+    "page_errors": []
+  },
+  {
+    "path": "/infraestrutura",
+    "http": 200,
+    "final_path": "/infraestrutura",
+    "authenticated": true,
+    "backend_requests": [
+      "origem Cloud"
+    ],
+    "page_errors": []
+  },
+  {
+    "application": "https://happy-little-helper-014.lovable.app",
+    "bundle_configuration": [
+      "env origem Cloud",
+      "fallback destino independente"
+    ],
+    "note": "configuration observed, not an authenticated backend request"
+  },
+  {
+    "application": "https://happy-little-helper-014.vercel.app",
+    "bundle_configuration": [
+      "fallback destino independente"
+    ],
+    "note": "configuration observed, not an authenticated backend request"
+  }
+]

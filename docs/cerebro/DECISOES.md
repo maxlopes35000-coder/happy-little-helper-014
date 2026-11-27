@@ -1,5 +1,13 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-27 — Operação Elite, preparação sem cutover
+- Inventário e ferramenta offline são evidência de preparação, nunca autorização de migração; origem preservada, destino histórico não considerado equivalente. Transferência exige export oficial restaurado em ambiente isolado, Storage/Auth verificados, comparação semântica e consentimento específico.
+- Não editar clientes/configuração gerados nem fallback runtime na fase somente leitura; registrar risco de alvos mistos e exigir declaração por ambiente antes de mudança futura. Regras puras não são importadas por páginas/servidor.
+- Catálogo e contagens não são cópia restaurável. Export oficial do produto contém Auth/hashes; binários Storage e configurações são separados e não entram no GitHub/chat. Workflow legado não comprova recuperação.
+- Firebase é complementar; FCM usa conexão segura aprovada posteriormente. Crashlytics Web está em preview; não instalar Analytics duplicado nem considerar cotas grátis ilimitadas.
+- Não corrigir avisos RLS/grants cegamente: tabelas internas sem política são fail-closed, triggers definer não são RPC normais. Revisão com testes em staging precede migração/permissões.
+- Pipeline Vercel já vinculado ao GitHub pode reconstruir ao salvar código; não chamar publicação nem trocar vínculo sem autorização. Evidências e bloqueios nos cinco relatórios, decisões de módulos nos guias locais; raiz preservada por orçamento.
+
 ## 2026-11-18 — prompt-262, verificação para testes
 - Reutilizar diagnóstico existente para AI Factory: três fontes privadas reais e testes existentes; não criar tabelas nem considerar fases bloqueadas concluídas por haver registros.
 - Erro em arquivo inexistente não autoriza criar propriedade Window fictícia. Abertura autenticada de 14 vistas é evidência de abertura, não teste integral, voz física ou aprovação para gastos/publicação.
