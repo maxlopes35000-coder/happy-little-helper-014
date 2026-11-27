@@ -1,3 +1,9 @@
+## 2026-11-27 — Preparação direta da migração (sem repetir auditoria)
+- Criado pacote docs/migracao: roteiro operacional, manifesto com ausências null e resultado nominal dos 30 testes anteriores. Nenhum teste foi reexecutado ou atribuído a restauração inexistente; 30 passaram na rodada às 03:27:53 UTC, zero falhas/pulados. Teste de rotas bloqueadas usa lista vazia: cobertura limitada explicitada.
+- A captura anterior era screenshot de Configurações, não export; opcional se dono já localizar exportação. Arquivo oficial sensível deve permanecer privado fora do chat/GitHub. Acesso destino de leitura separado da aprovação administrativa para restauração isolada.
+- Dono respondeu às 03:32 UTC que ainda não tem projeto isolado; manifesto registra false. Nenhum projeto criado, plano alterado ou custo autorizado.
+- Verificado somente roteiro oficial do destino; nenhuma consulta repetida à origem, transferência, dump, restore, mudança runtime/billing/permissões ou publicação acionada. Preparação documental concluída; bloqueios: acesso ao destino, export privado, projeto isolado e consentimento específico.
+
 ## 2026-11-27 — Operação Elite, fase A (PARCIAL; leitura e preparação)
 - OBSERVADO: Cloud ativo; origem com 131 tabelas públicas/131 RLS, 68 registros Drizzle, um usuário, um bucket privado/três objetos, 72 funções públicas, seis jobs ativos listados. Radar: 24 fontes, 580 coleções, 250 países, 502 datas, 15.327 sinais. Catálogo: 1.566 colunas, 250 FKs, 782 constraints, 287 índices e 269 políticas. Contagens não são backup nem prova integral de permissões.
 - OBSERVADO: Chromium na conta existente abriu dashboard, Radar, diagnóstico e infraestrutura, quatro HTTP 200 sem erros JS; captura infraestrutura inspecionada. Nela a auditoria do banco exibida é antiga (10/11), não confundir com catálogo atual lido por ferramenta. Mascote sobrepõe parte do cabeçalho. Não executei auditoria pela tela pois grava estado/eventos.

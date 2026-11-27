@@ -1,5 +1,12 @@
 # NINJA PROMAX — Roadmap
 
+## Operação Elite — preparação da migração, 27/11/2026
+- [x] Esclarecer captura versus export, listar cinco relatórios e os 30 resultados nominais sem repetir auditoria.
+- [x] Preparar roteiro operacional e manifesto de prontidão sem comandos destrutivos.
+- [ ] Comparar destino: aguarda acesso seguro de leitura ou inventário sanitizado.
+- [ ] Ambiente isolado ainda não existe (resposta do dono às 03:32 UTC); criação aguarda escolha/acesso do dono e aprovação de eventual custo.
+- [ ] Inspecionar export e restaurar: aguarda arquivo privado, projeto isolado e autorização específica.
+
 ## Operação Elite — 27/11/2026, fase A somente leitura
 - [x] Auditar origem acessível, destinos publicados, configurações, dependências e tarefas; destino privado permanece não verificado.
 - [x] Documentar exportação oficial, recuperação, comparativo, Firebase e custos nos cinco relatórios solicitados, sem executar transferência.

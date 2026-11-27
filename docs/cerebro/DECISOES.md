@@ -1,5 +1,9 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-27 — Pacote operacional de migração
+- Reusar evidência da fase A sem repetir consultas; separar resultado dos testes unitários de validação pós-restore. Manifesto é registro documental, nunca executor nem configuração do runtime.
+- Não criar restore script genérico antes de conhecer formato exportado e compatibilidade do projeto isolado; acesso de leitura ao destino não concede permissão de restauração/cutover.
+
 ## 2026-11-27 — Operação Elite, preparação sem cutover
 - Inventário e ferramenta offline são evidência de preparação, nunca autorização de migração; origem preservada, destino histórico não considerado equivalente. Transferência exige export oficial restaurado em ambiente isolado, Storage/Auth verificados, comparação semântica e consentimento específico.
 - Não editar clientes/configuração gerados nem fallback runtime na fase somente leitura; registrar risco de alvos mistos e exigir declaração por ambiente antes de mudança futura. Regras puras não são importadas por páginas/servidor.
