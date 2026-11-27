@@ -1,5 +1,9 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-27 — Arquivos e comparação sem evidência presumida
+- Nome de pacote informado não confirma recebimento, formato, integridade ou compatibilidade; listar bloqueios e distinguir arquivo legível de cobertura comparada e recuperação funcional testada.
+- Reutilizar catálogo anterior com seu UTC; destino informado e região não comprovam acesso ou isolamento. Preparação documental não altera runtime; sem executor de restore nesta etapa.
+
 ## 2026-11-27 — Pacote operacional de migração
 - Reusar evidência da fase A sem repetir consultas; separar resultado dos testes unitários de validação pós-restore. Manifesto é registro documental, nunca executor nem configuração do runtime.
 - Não criar restore script genérico antes de conhecer formato exportado e compatibilidade do projeto isolado; acesso de leitura ao destino não concede permissão de restauração/cutover.

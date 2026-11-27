@@ -1,3 +1,9 @@
+## 2026-11-27 — Arquivos anunciados e continuidade (PARCIAL)
+- Verificadas recursivamente as duas pastas de uploads: 444 arquivos em cada, nenhum identificável como database_export ou Criador Mídia. Nenhum tamanho, formato, checksum, integridade ou compatibilidade atribuído a arquivos ausentes; solicitado esclarecimento do envio.
+- Listagem atual de conexões mostra GitHub/Google Ads/Analytics/Search Console; acesso autenticado ao destino independente não demonstrado. Nenhuma consulta repetida à origem nem comparação fictícia com números históricos do destino.
+- Preparado docs/migracao/ANALISE_ARQUIVOS_E_CONTINUIDADE.md: sete entregas, método de inspeção segura, comparação por objeto/conteúdo, inventário recuperável versus reconfigurável, custos não medidos, ambiente isolado, fases e testes. Região sa-east-1 registrada como informada, não verificada.
+- Validação desta rodada: disponibilidade de anexos e listagem de conexões. Não reexecutados os 30 testes anteriores; nenhum teste de backup/restore/mídia/destino realizado. Sem restauração, escrita em bancos, mudança de conexão/runtime, criação de projeto, secrets, custo ou publicação. Bloqueios: arquivos privados, acesso destino e projeto isolado; execução de restore aguarda nova autorização.
+
 ## 2026-11-27 — Preparação direta da migração (sem repetir auditoria)
 - Criado pacote docs/migracao: roteiro operacional, manifesto com ausências null e resultado nominal dos 30 testes anteriores. Nenhum teste foi reexecutado ou atribuído a restauração inexistente; 30 passaram na rodada às 03:27:53 UTC, zero falhas/pulados. Teste de rotas bloqueadas usa lista vazia: cobertura limitada explicitada.
 - A captura anterior era screenshot de Configurações, não export; opcional se dono já localizar exportação. Arquivo oficial sensível deve permanecer privado fora do chat/GitHub. Acesso destino de leitura separado da aprovação administrativa para restauração isolada.

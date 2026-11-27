@@ -1,5 +1,12 @@
 # NINJA PROMAX — Roadmap
 
+## Operação Ninja — arquivos e continuidade, 27/11/2026 03:46 UTC
+- [x] Verificar uploads e conexões disponíveis; os dois arquivos anunciados não aparecem, acesso de leitura ao destino não demonstrado.
+- [x] Reutilizar auditoria sem repetir origem; preparar relatório de inspeção, comparação, integrações, custos, execução e testes.
+- [ ] Inspecionar database_export e Criador Mídia: bloqueado por disponibilização privada dos arquivos.
+- [ ] Comparar destino: bloqueado por acesso seguro de leitura ou inventário sanitizado atual.
+- [ ] Restauração e testes isolados: dependem de projeto separado, compatibilidade e nova autorização; nenhuma alteração de produção autorizada.
+
 ## Operação Elite — preparação da migração, 27/11/2026
 - [x] Esclarecer captura versus export, listar cinco relatórios e os 30 resultados nominais sem repetir auditoria.
 - [x] Preparar roteiro operacional e manifesto de prontidão sem comandos destrutivos.
