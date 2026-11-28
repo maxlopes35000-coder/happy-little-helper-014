@@ -1,5 +1,14 @@
 # NINJA PROMAX — Roadmap
 
+## Migração — conferência do arquivo e projeto novo de teste, 28/11/2026 23:25 UTC
+- [x] Verificador do `.backup` entregue pronto para o computador do dono: `confer-backup.ps1` (Windows), `confer-backup.sh` (Mac/Linux), `origem-tabelas.txt` e o guia `COMO_CONFERIR_BACKUP.md`; somente leitura, sem rede.
+- [x] Verificador testado de ponta a ponta neste ambiente contra um archive real do schema public: 131 tabelas, 269 políticas, 250 FK, 131 RLS, 112 índices, 80 triggers, 72 funções; 131/131 na comparação, 0 faltando, 0 extras, saída idêntica no PowerShell 7.6.5 e no bash.
+- [x] Roteiro do projeto novo e vazio escrito em `docs/migracao/GUIA_NOVO_PROJETO_E_RESTORE.md`; destino atual (82 tabelas, 1 conta) fica intocado.
+- [ ] Conferir o arquivo real `happy-little-helper-014_261127.backup` (4,2 MB, em Downloads): aguarda o dono rodar o verificador no computador dele e mandar a tela.
+- [ ] Criar o projeto novo e vazio na conta independente (autorizado às 23:25 UTC): criação, plano e eventual custo são do dono.
+- [ ] Restaurar no projeto vazio: bloqueado até o verificador do arquivo passar e houver autorização específica.
+- [ ] `creator-media`: download, conteúdo e tamanho ainda não confirmados; Storage não entra no export do banco.
+
 ## Operação Ninja — arquivos e continuidade, 27/11/2026 03:46 UTC
 - [x] Verificar uploads e conexões disponíveis; os dois arquivos anunciados não aparecem, acesso de leitura ao destino não demonstrado.
 - [x] Reutilizar auditoria sem repetir origem; preparar relatório de inspeção, comparação, integrações, custos, execução e testes.

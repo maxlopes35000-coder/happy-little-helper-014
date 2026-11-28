@@ -2516,3 +2516,9 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Bloqueio aberto: Max não encontra "Export data" na tela Configurações; o caminho oficial foi confirmado na documentação e foi pedida uma captura da tela.
 
 - 28/11/2026 UTC — Migração: Max informou (sem enviar o arquivo) que baixou a exportação oficial `happy-little-helper-014_261127.backup`, 4,2 MB. Formato e integridade **não verificados** aqui: o arquivo continua só com o dono. Próximo passo: rodar `scripts/verify-dump.sh` no computador dele ou num ambiente de teste isolado autorizado. Restauração: planejada.
+
+## 28/11/2026 23:25 UTC — Verificador do .backup entregue e testado; roteiro do projeto novo
+- Entregue em Files: `confer-backup.ps1` (Windows), `confer-backup.sh` (Mac/Linux), `origem-tabelas.txt` e `COMO_CONFERIR_BACKUP.md`. Tudo somente leitura, sem rede, sem restaurar.
+- Teste real neste ambiente: archive do schema public gerado com pg_dump (715.890 bytes, cabeçalho PGDMP) lido pelos dois scripts — 131 tabelas, 269 políticas, 250 chaves estrangeiras, 131 marcas de RLS, 112 índices, 80 triggers, 72 funções; comparação com a lista da origem 131/131, 0 faltando, 0 extras. Saída idêntica no PowerShell 7.6.5 e no bash. Prova a ferramenta, **não** o arquivo do dono.
+- Max respondeu ao cartão: "Sim, crio um novo" — projeto novo e vazio na conta independente; o destino atual (82 tabelas, 1 conta) fica intocado. Roteiro em `docs/migracao/GUIA_NOVO_PROJETO_E_RESTORE.md`.
+- Planejado/bloqueado: conferência do arquivo real (aguarda Max rodar o verificador), criação do projeto (ação e custo do dono), restauração (autorização específica), Storage/creator-media, integrações e deploy.

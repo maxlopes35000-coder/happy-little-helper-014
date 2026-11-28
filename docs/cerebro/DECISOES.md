@@ -196,3 +196,6 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - 2026-11-18: sem voz masculina identificável, o PROMAX fala com a melhor voz pt do aparelho e avisa que o gênero não é confirmado, em vez de ficar mudo.
 
 - 2026-11-27 — A verificação do arquivo de export é feita offline por `scripts/verify-dump.sh` (`pg_restore --list` + comparação com `docs/auditoria-elite/origem-tabelas.txt`); nada é restaurado sem autorização específica. A cópia completa das contas de login só vem da exportação oficial, porque a conexão desta sessão não lê o schema auth.
+
+- 28/11/2026 — A conferência do arquivo de export é feita pelo dono no próprio computador com `confer-backup.ps1`/`confer-backup.sh`; eles comparam com a mesma `docs/auditoria-elite/origem-tabelas.txt` usada por `scripts/verify-dump.sh`, para os dois resultados serem comparáveis.
+- 28/11/2026 — A restauração vai para um projeto NOVO e vazio na conta do dono; o destino atual (82 tabelas, 1 conta) fica intocado, porque restaurar sobre dados existentes poderia conflitar.
