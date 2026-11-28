@@ -2514,3 +2514,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Teste real do verificador: arquivo somente estrutura do schema public (131 tabelas, 269 políticas, 250 chaves estrangeiras, 131 RLS, 112 índices, 80 triggers, 72 funções) foi lido e comparado — 131 tabelas na origem, 131 no arquivo, 0 faltando, 0 extras, 0 linhas não reconhecidas. Isso prova a ferramenta, não o backup oficial.
 - Limitação descoberta: um dump completo deste ambiente falha com "permission denied for schema auth" — a conexão desta sessão não lê as contas de login. A cópia completa com contas só vem da exportação oficial da Lovable.
 - Bloqueio aberto: Max não encontra "Export data" na tela Configurações; o caminho oficial foi confirmado na documentação e foi pedida uma captura da tela.
+
+- 28/11/2026 UTC — Migração: Max informou (sem enviar o arquivo) que baixou a exportação oficial `happy-little-helper-014_261127.backup`, 4,2 MB. Formato e integridade **não verificados** aqui: o arquivo continua só com o dono. Próximo passo: rodar `scripts/verify-dump.sh` no computador dele ou num ambiente de teste isolado autorizado. Restauração: planejada.
