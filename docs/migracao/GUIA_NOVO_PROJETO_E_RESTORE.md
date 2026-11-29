@@ -1,5 +1,7 @@
 # Guia — projeto novo e vazio para testar a cópia
 
+> **Substituído em 29/11/2026 UTC por `docs/migracao/PLANO_MIGRACAO_PIYQAJ.md`.** O dono decidiu migrar diretamente para o projeto independente já existente (`piyqajwbrhewxisgkzgg`), sem criar projeto "ninja-teste". Mantido apenas como histórico.
+
 28/11/2026 23:25 UTC. Max respondeu ao cartão: **"Sim, crio um novo"**.
 O projeto de destino de antes (`piyqajwbrhewxisgkzgg`, 82 tabelas e 1 conta de login) **fica intocado**.
 Nada aqui foi criado, restaurado ou apagado por mim: as criações e cliques são do dono.

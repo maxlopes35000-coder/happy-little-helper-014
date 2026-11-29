@@ -1,6 +1,6 @@
 {
   "recorded_at_utc": "2026-11-27T03:46:00Z",
-  "updated_at_utc": "2026-11-28T23:27:00Z",
+  "updated_at_utc": "2026-11-29T00:05:00Z",
   "purpose": "preparation-only-not-an-executor",
   "source_inventory": "docs/auditoria-elite/",
   "source_inventory_complete_for_phase_a": true,
@@ -25,13 +25,21 @@
   "official_export_path_confirmed_in_docs": true,
   "owner_can_locate_export_button": null,
   "owner_declared_export_downloaded": "happy-little-helper-014_261127.backup, 4.2 MB, em Downloads; formato e integridade nao verificados",
-  "owner_card_answer_isolated_project": "Sim, crio um novo (2026-11-28T23:25Z)",
+  "owner_card_answer_isolated_project": "Substituido em 2026-11-29T00:02Z: migrar direto para piyqajwbrhewxisgkzgg sem criar projeto novo",
   "owner_side_verification_tools": [
     "confer-backup.ps1",
     "confer-backup.sh",
     "origem-tabelas.txt",
-    "COMO_CONFERIR_BACKUP.md"
+    "COMO_CONFERIR_BACKUP.md",
+    "docs/migracao/raio-x-destino.sql"
   ],
   "owner_side_verification_self_test": "passed-both-scripts-on-schema-only-archive-131-tables-2026-11-28",
-  "restore_guide": "docs/migracao/GUIA_NOVO_PROJETO_E_RESTORE.md"
+  "destination_xray_sql_self_test": "passed-read-only-on-origin-131-tables-41-populated-90-empty-2026-11-29",
+  "external_supabase_connector_available_with_cloud": false,
+  "origin_storage_verified_2026_11_29": {
+    "app_bucket": "creator-media",
+    "app_objects": 3,
+    "export_bucket_not_migrated": "database_export_27_11_26"
+  },
+  "restore_guide": "docs/migracao/PLANO_MIGRACAO_PIYQAJ.md"
 }
