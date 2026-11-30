@@ -11,7 +11,7 @@ Branch: `feat/oauth-webflow-klaviyo-canva`
 - PKCE S256 para Klaviyo; PKCE `s256` conforme exemplo oficial da Canva.
 - Persistência criptografada do verifier PKCE usando o vault existente.
 - Token exchange Webflow com credenciais no body; Klaviyo e Canva com HTTP Basic.
-- Refresh HTTP Basic para Klaviyo, com suporte à rotação do refresh token pelo mecanismo existente.
+- Refresh HTTP Basic para Klaviyo e Canva, com suporte à rotação do refresh token pelo mecanismo existente.
 - Probes de identidade:
   - Webflow: `GET https://api.webflow.com/v2/sites`; conexão só é aceita se houver ao menos um site com ID.
   - Klaviyo: `GET https://a.klaviyo.com/api/accounts`; envia header `revision` e exige um account ID.
@@ -39,9 +39,10 @@ Branch: `feat/oauth-webflow-klaviyo-canva`
 - App esperado: Public ou Private, user-scoped. Não usar Service App nesta integração inicial.
 - OAuth: `https://www.canva.com/api/oauth/authorize`
 - Token: `https://api.canva.com/rest/v1/oauth/token`
-- PKCE conforme exemplo da documentação Canva e HTTP Basic.
+- PKCE conforme documentação Canva e HTTP Basic.
+- Refresh token suportado para apps Public/Private; cada refresh token é de uso único e rotacionado, e o novo token é persistido criptografado.
 - Escopos read-only: `profile:read asset:read design:meta:read folder:read`.
-- O endpoint específico de geração de token documenta validade atual de 4 horas e ausência de refresh token na resposta; por isso o provider fica sem refresh automático e pode exigir reconexão após expiração. Não armazenamos refresh token para provedores configurados sem suporte de refresh.
+- O endpoint documenta validade atual de 4 horas e retorna refresh token no fluxo authorization-code de apps Public/Private. O provider usa o fluxo de refresh e persiste o refresh token rotacionado. O fluxo client_credentials de Service Apps não retorna refresh token e não é usado nesta integração.
 
 ## Variáveis de ambiente
 
@@ -86,7 +87,7 @@ Resultado observado:
 
 - Coletores/sincronização de campanhas, métricas, designs ou assets.
 - UI de navegação dos dados importados de cada provedor.
-- Reautorização assistida do Canva quando o token expirar.
+- Reautorização assistida do Canva quando o refresh token for revogado ou inválido.
 - Execução de OAuth real com apps registrados e credenciais do usuário.
 - Testes E2E contra contas reais.
 
@@ -98,5 +99,5 @@ Resultado observado:
 - Klaviyo OAuth: https://developers.klaviyo.com/en/docs/set_up_oauth
 - Klaviyo scopes: https://developers.klaviyo.com/en/docs/authenticate_
 - Canva authentication: https://www.canva.dev/docs/apps/rest-apis/authentication/
-- Canva generate access token: https://www.canva.dev/docs/apps/rest-apis/reference/authentication/generate-access-token/
+- Canva generate access token: https://www.canva.dev/docs/apps/rest-apis/reference/authentication/generate-access-token/ (authorization-code e refresh_token; refresh token rotativo)
 - Canva current user: https://www.canva.dev/docs/apps/rest-apis/reference/users/users-me/
