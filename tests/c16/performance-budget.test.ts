@@ -19,9 +19,11 @@ describe("C16 build performance budget", () => {
     const result = evaluateBuildBudget([
       { path: ".output/server/index.mjs", bytes: 30_000_000, gzipBytes: 13_000_000 },
       { path: ".output/public/assets/large.js", bytes: 2_000_000, gzipBytes: 600_000 },
+      { path: ".output/public/uploads/large.pdf", bytes: 20_000_000, gzipBytes: 13_000_000 },
     ], { serverRoot: ".output/server", publicRoot: ".output/public" });
 
     expect(result.violations).toContain("server gzip budget exceeded");
+    expect(result.violations).toContain("public gzip budget exceeded");
     expect(result.violations).toContain("client JavaScript chunk gzip budget exceeded");
   });
 });
