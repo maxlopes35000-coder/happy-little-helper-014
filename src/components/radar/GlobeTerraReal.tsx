@@ -98,7 +98,7 @@ type GlobeUniforms = {
 };
 type GlobeEffect = {
   m: THREE.Object3D; t0: number; dur: number; tipo: "anel" | "arco";
-  mat: THREE.Material & { uniforms?: { uP: Uniform<number>; uF: Uniform<number> } };
+  mat: THREE.Material;
 };
 type GlobeRuntime = {
   nuvens?: THREE.Mesh; UN?: { uSol: Uniform<THREE.Vector3>; uT: Uniform<number>; uOn: Uniform<number> };
@@ -165,7 +165,7 @@ const S = useRef<GlobeRuntime>({} as GlobeRuntime); // estado interno da cena
       if (dedos.size === 2) { const [a, b] = [...dedos.values()] as [{ x: number; y: number }, { x: number; y: number }]; const d = Math.hypot(a.x - b.x, a.y - b.y); dist = clampZoom(dist * (d0 / d), base); d0 = d; return; }
       mov += Math.abs(dx) + Math.abs(dy); const k = 0.0045 * dist / 3.9; s.yaw += dx * k; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * k)); s.vy = dx * k; s.vp = dy * k; };
     cv.onpointerup = e => { dedos.delete(e.pointerId); cv.style.cursor = 'grab'; if (mov < 6 && dedos.size === 0) clique(e.clientX, e.clientY); };
-    cv.onwheel = e => { e.preventDefault(); dist = clampZoom(dist * (1 + e.deltaY * 0.001), base); }; cv.addEventListener('wheel', cv.onwheel as any, { passive: false });
+    cv.onwheel = e => { e.preventDefault(); dist = clampZoom(dist * (1 + e.deltaY * 0.001), base); }; cv.addEventListener('wheel', cv.onwheel as EventListener, { passive: false });
 
     const ro = new ResizeObserver(() => { const w = el.clientWidth || 600, h = el.clientHeight || 600; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       const novo = 1 / Math.sin(0.82 * Math.atan(Math.tan(cam.fov * D2R / 2) * Math.min(1, cam.aspect))); dist = Math.min(Math.max(dist * novo / base, novo * 0.5), novo * 1.45); base = novo; }); ro.observe(el);   // o globo ocupa ~82% da menor dimensão da área
