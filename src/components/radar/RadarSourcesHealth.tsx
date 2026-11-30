@@ -50,7 +50,7 @@ export function RadarSourcesHealth() {
     return classifyProviderStatus({
       spec,
       liveSource,
-      rowsObserved: lastRun?.status === "sucesso" ? Math.max(1, lastRun.rows_written) : liveSource?.state === "conectada" && liveSource.last_ok_at ? 1 : 0,
+      rowsObserved: lastRun?.status === "sucesso" ? Math.max(0, lastRun.rows_written) : 0,
       now,
     });
   });
