@@ -2576,3 +2576,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
   - **Preparação segura de domínio definitivo**: centralizado `src/config/public-site-url.ts` (`PUBLIC_SITE_URL` / `VITE_PUBLIC_SITE_URL` com fallback seguro para `https://happy-little-helper-014.lovable.app`) reutilizado em webhooks, páginas de venda, planos de oferta e `/sobre`; documentado o plano futuro de `ninjapromaxhq.com` (ainda NÃO comprado/conectado) em `docs/DOMINIO_DEFINITIVO_PREPARACAO.md`.
   - **Testes**: 36/36 passando (`first-party-collectors.test.ts` + `intelligence-engine.test.ts` + `intelligence-advanced.test.ts` + `inbound-webhooks.test.ts`).
 - PLANEJADO / PENDENTE: conectar Google Analytics no modo **Read analytics insights (OAuth)** na Lovable para liberar relatórios GA4 no servidor; verificação visual autenticada no navegador e celular; compra e conexão futura de `ninjapromaxhq.com` somente após autorização explícita do proprietário.
+
+
+## 2026-11-30 — GDELT: primeiro coletor público de contexto (em validação)
+- IMPLEMENTADO nesta branch: coletor GDELT DOC 2.0 de uma chamada global por ciclo, janela de 24h, até 40 artigos, validação de URL HTTPS, deduplicação por URL e parser tolerante a resposta HTML/429 sem JSON.
+- CLASSIFICAÇÃO: sinais `contexto`, sem país inferido, sem volume/tendência inventados e com confiança baixa. Notícias não substituem procura, ofertas, anúncios ou vendas.
+- IMPLEMENTADO: passo curto `STEP_SIZE=1`, cadastro idempotente via migração `0025_radar_gdelt_news.sql`, matriz e teste do estado aguardando primeira coleta.
+- PENDENTE: CI da branch, aplicação da migração pelo fluxo autorizado e primeira coleta real. Nenhum banco remoto, segredo, OAuth, cron ou produção foi alterado nesta rodada.
