@@ -7,15 +7,20 @@ describe("calculadora de funil", () => {
     expect(r.ok && r.ticketCents).toBe(3395);
   });
   it("taxa 0% e 100%", () => {
-    expect((calculateOffer({ ...base, frontCents: 1000, bumps: [{ name: "", priceCents: 500, rateBp: 0 }] }) as any).ticketCents).toBe(1000);
-    expect((calculateOffer({ ...base, frontCents: 1000, bumps: [{ name: "", priceCents: 500, rateBp: 10000 }] }) as any).ticketCents).toBe(1500);
+    const zeroRate = calculateOffer({ ...base, frontCents: 1000, bumps: [{ name: "", priceCents: 500, rateBp: 0 }] });
+    const fullRate = calculateOffer({ ...base, frontCents: 1000, bumps: [{ name: "", priceCents: 500, rateBp: 10000 }] });
+    if (!zeroRate.ok || !fullRate.ok) throw new Error("Cálculo de order bump inválido.");
+    expect(zeroRate.ticketCents).toBe(1000);
+    expect(fullRate.ticketCents).toBe(1500);
   });
   it("vírgula, ponto, negativo, vazio, grandes", () => {
     expect(parseMoney("27,90")).toBe(2790); expect(parseMoney("27.90")).toBe(2790); expect(parseMoney("1.234,50")).toBe(123450);
     expect(parseMoney("-5")).toBeNaN(); expect(parseMoney("")).toBeNull(); expect(parsePercent("35,5")).toBe(3550);
     expect(calculateOffer({ ...base, frontCents: -1, bumps: [] }).ok).toBe(false);
     const e = calculateOffer({ ...base, frontCents: null, bumps: [] }); expect(e.ok).toBe(false); expect(e.missing).toContain("preço do front-end");
-    expect((calculateOffer({ ...base, frontCents: 99_999_999, bumps: [] }) as any).ticketCents).toBe(99_999_999);
+    const large = calculateOffer({ ...base, frontCents: 99_999_999, bumps: [] });
+    if (!large.ok) throw new Error("Cálculo de valor alto inválido.");
+    expect(large.ticketCents).toBe(99_999_999);
   });
   it("líquido, lucro, CPA de equilíbrio, ROAS e simulação conferidos à mão", () => {
     // ticket exato 3394,5; −10% (339,45) −100 = 2955,05 → 2955; CPA 2000 → lucro 955; ROAS 3395/2000=1,70
