@@ -2583,3 +2583,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - CLASSIFICAÇÃO: sinais `contexto`, sem país inferido, sem volume/tendência inventados e com confiança baixa. Notícias não substituem procura, ofertas, anúncios ou vendas.
 - IMPLEMENTADO: passo curto `STEP_SIZE=1`, cadastro idempotente via migração `0025_radar_gdelt_news.sql`, matriz e teste do estado aguardando primeira coleta.
 - PENDENTE: CI da branch, aplicação da migração pelo fluxo autorizado e primeira coleta real. Nenhum banco remoto, segredo, OAuth, cron ou produção foi alterado nesta rodada.
+
+## 2026-11-30 — Fallback multi-fonte: precisão de estado
+
+- CORRIGIDO em código: o plano de fallback agora distingue fonte com coletor disponível aguardando primeira coleta (`aguardando_coleta`) de fonte sem coletor implementado. Nenhuma delas entra em `readyAlternatives` sem linhas reais e frescas.
+- CORRIGIDO em código: `maxAlternatives` agora limita o total de candidatas avaliadas, não cada categoria separadamente.
+- TESTE ADICIONADO: GDELT com coletor pronto, mas sem amostra real, permanece alternativa não pronta e explicita que precisa de primeira coleta.
+- PENDENTE: validar execução Vitest/CI no commit atual; não há confirmação de workflow executado para este HEAD ainda. A entrega permanece em PR draft e não altera dados de produção.
