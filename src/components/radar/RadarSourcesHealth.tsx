@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { collectRadarSourceNow } from "@/lib/radar.functions";
 import { radarKeys, useRadarCollections, useRadarSources, type RadarCollection } from "@/lib/radar-data";
 import { CONNECTION_GUIDES, KIND_LABEL, STATE_LABEL, STATE_TONE, sourceIndicator, cadenceLabel, formatDuration, manualCollectBlockReason, type RadarSource, type StateTone } from "@/services/radar/sources";
-import { AUDIT_STATUS_LABEL, UNIVERSAL_PROVIDER_REGISTRY, classifyProviderStatus, summarizeProviderAudit } from "@/services/intelligence/provider-architecture";
+import { AUDIT_STATUS_LABEL, UNIVERSAL_PROVIDER_REGISTRY, classifyProviderStatus, summarizeProviderAudit, type ProviderAuditStatus } from "@/services/intelligence/provider-architecture";
 import { summarizeCollectionEfficiency } from "@/services/intelligence/cache-efficiency";
+import { FirstPartyPanel } from "./FirstPartyPanel";
 
 const TONE_CLASS: Record<StateTone, string> = {
   positivo: "border-radar-positive/40 text-radar-positive",
@@ -30,6 +31,9 @@ export function RadarSourcesHealth() {
   const sources = useRadarSources();
   const collections = useRadarCollections();
   const [guide, setGuide] = useState<RadarSource | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"todos" | ProviderAuditStatus>("todos");
+  const [kindFilter, setKindFilter] = useState<"todos" | RadarSource["kind"]>("todos");
+  const [queryText, setQueryText] = useState("");
   const now = new Date();
 
   if (sources.isLoading) return <Esqueleto linhas={5} />;
@@ -40,37 +44,76 @@ export function RadarSourcesHealth() {
   const lastBySource = new Map<string, RadarCollection>();
   for (const c of collections.data ?? []) if (!lastBySource.has(c.source_id)) lastBySource.set(c.source_id, c);
   const sourceBySlug = new Map(list.map((s) => [s.slug, s]));
-  const auditSummary = summarizeProviderAudit(
-    UNIVERSAL_PROVIDER_REGISTRY.map((spec) => {
-      const liveSource = spec.radarSlug ? sourceBySlug.get(spec.radarSlug) ?? null : null;
-      const lastRun = liveSource ? lastBySource.get(liveSource.id) ?? null : null;
-      return classifyProviderStatus({
-        spec,
-        liveSource,
-        rowsObserved: lastRun?.status === "sucesso" ? Math.max(1, lastRun.rows_written) : liveSource?.state === "conectada" && liveSource.last_ok_at ? 1 : 0,
-        now,
-      });
-    }),
-  );
+  const auditRecords = UNIVERSAL_PROVIDER_REGISTRY.map((spec) => {
+    const liveSource = spec.radarSlug ? sourceBySlug.get(spec.radarSlug) ?? null : null;
+    const lastRun = liveSource ? lastBySource.get(liveSource.id) ?? null : null;
+    return classifyProviderStatus({
+      spec,
+      liveSource,
+      rowsObserved: lastRun?.status === "sucesso" ? Math.max(1, lastRun.rows_written) : liveSource?.state === "conectada" && liveSource.last_ok_at ? 1 : 0,
+      now,
+    });
+  });
+  const auditBySlug = new Map(auditRecords.filter((r) => r.spec.radarSlug).map((r) => [r.spec.radarSlug!, r.status]));
+  const auditSummary = summarizeProviderAudit(auditRecords);
   const efficiency = summarizeCollectionEfficiency(list, collections.data ?? [], now);
+  const normalizedQ = queryText.trim().toLowerCase();
+  const filteredList = list.filter((s) => {
+    if (kindFilter !== "todos" && s.kind !== kindFilter) return false;
+    if (statusFilter !== "todos" && auditBySlug.get(s.slug) !== statusFilter) return false;
+    if (normalizedQ && !`${s.name} ${s.delivers} ${s.coverage}`.toLowerCase().includes(normalizedQ)) return false;
+    return true;
+  });
   const groups: Array<{ title: string; items: RadarSource[] }> = [
-    { title: "Funcionam hoje, sem credencial", items: list.filter((s) => s.collector_status === "pronto" && !s.credential_env.length) },
-    { title: "API oficial — precisa de credencial sua", items: list.filter((s) => s.kind === "api_oficial" && s.credential_env.length) },
-    { title: "Dependem de aprovação ou conta de afiliado", items: list.filter((s) => s.kind === "aprovacao") },
-    { title: "Modo assistido (link pronto + registro manual, nunca raspar)", items: list.filter((s) => s.kind === "assistido") },
-    { title: "Dados da própria plataforma", items: list.filter((s) => s.kind === "interno") },
+    { title: "Funcionam hoje, sem credencial", items: filteredList.filter((s) => s.collector_status === "pronto" && !s.credential_env.length) },
+    { title: "API oficial — precisa de credencial sua", items: filteredList.filter((s) => s.kind === "api_oficial" && s.credential_env.length) },
+    { title: "Dependem de aprovação ou conta de afiliado", items: filteredList.filter((s) => s.kind === "aprovacao") },
+    { title: "Modo assistido (link pronto + registro manual, nunca raspar)", items: filteredList.filter((s) => s.kind === "assistido") },
+    { title: "Dados da própria plataforma", items: filteredList.filter((s) => s.kind === "interno") },
   ];
 
   return (
     <div className="d7-sources space-y-6">
       {collections.error ? <Led id="d7-coletas-parcial" estado="aviso" rotulo="Fontes carregadas; histórico não verificado" codigo="rede" /> : null}
+      <FirstPartyPanel />
       <section aria-label="Resumo da auditoria universal de provedores" className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {(Object.keys(AUDIT_STATUS_LABEL) as Array<keyof typeof AUDIT_STATUS_LABEL>).map((k) => (
-          <div key={k} className="radar-cut-sm border border-radar-line bg-radar-surface p-2.5">
+          <button
+            key={k}
+            type="button"
+            onClick={() => setStatusFilter((prev) => (prev === k ? "todos" : k))}
+            className={`radar-cut-sm border p-2.5 text-left transition ${statusFilter === k ? "border-radar-silver bg-radar-bg" : "border-radar-line bg-radar-surface hover:border-radar-silver/40"}`}
+          >
             <p className="font-mono text-lg text-radar-silver-bright">{auditSummary.counts[k]}</p>
             <p className="mt-0.5 text-[10px] leading-tight text-radar-muted">{AUDIT_STATUS_LABEL[k]}</p>
-          </div>
+          </button>
         ))}
+      </section>
+      <section aria-label="Filtros da central de conexões" className="flex flex-wrap items-center gap-2 border border-radar-line bg-radar-surface p-2.5">
+        <input
+          type="search"
+          value={queryText}
+          onChange={(e) => setQueryText(e.target.value)}
+          placeholder="Filtrar fonte por nome, cobertura ou entrega…"
+          aria-label="Filtrar fontes"
+          className="min-w-[200px] flex-1 border border-radar-line bg-radar-bg px-2.5 py-1.5 text-xs text-radar-silver-bright placeholder:text-radar-muted"
+        />
+        <select
+          aria-label="Filtrar por categoria de acesso"
+          value={kindFilter}
+          onChange={(e) => setKindFilter(e.target.value as "todos" | RadarSource["kind"])}
+          className="border border-radar-line bg-radar-bg px-2 py-1.5 text-xs text-radar-silver"
+        >
+          <option value="todos">Todas as categorias</option>
+          <option value="api_oficial">API oficial</option>
+          <option value="publica">Pública</option>
+          <option value="aprovacao">Aprovação / Afiliado</option>
+          <option value="assistido">Modo assistido</option>
+          <option value="interno">Plataforma</option>
+        </select>
+        {statusFilter !== "todos" || kindFilter !== "todos" || queryText ? (
+          <Botao nivel="fantasma" onClick={() => { setStatusFilter("todos"); setKindFilter("todos"); setQueryText(""); }}>Limpar filtros</Botao>
+        ) : null}
       </section>
       <section aria-label="Eficiência, cache e cotas nas últimas 24h" className="radar-cut-sm border border-radar-line bg-radar-surface p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

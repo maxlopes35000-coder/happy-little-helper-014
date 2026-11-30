@@ -28,7 +28,7 @@ const GA4_GATEWAY = "https://connector-gateway.lovable.dev/google_analytics";
 const CACHE_TTL_MS = 15 * 60_000;
 const FETCH_TIMEOUT_MS = 12_000;
 
-const firstPartyCache = new ProviderEfficiencyCache<unknown>();
+const firstPartyCache = new ProviderEfficiencyCache();
 
 export type SearchConsoleResult =
   | SearchConsoleReport
@@ -122,7 +122,7 @@ export async function collectSearchConsoleSnapshot(input: {
 
   if (input.forceRefresh) firstPartyCache.invalidate(cacheKey);
 
-  const { value } = await firstPartyCache.getOrLoad(cacheKey, CACHE_TTL_MS, async () => {
+  return firstPartyCache.runDeduplicated<SearchConsoleResult>(cacheKey, CACHE_TTL_MS, async () => {
     const headers = {
       Authorization: `Bearer ${lovableKey}`,
       "X-Connection-Api-Key": gscKey,
@@ -212,8 +212,6 @@ export async function collectSearchConsoleSnapshot(input: {
       fetchedAt: new Date().toISOString(),
     } satisfies SearchConsoleResult;
   });
-
-  return value as SearchConsoleResult;
 }
 
 /** Consulta GA4 Data API via gateway quando houver conexão OAuth "Read analytics insights". */
@@ -247,7 +245,7 @@ export async function collectGa4Snapshot(input: {
   const cacheKey = `ga4:${input.selectedPropertyId ?? "auto"}:${days}:${limit}`;
   if (input.forceRefresh) firstPartyCache.invalidate(cacheKey);
 
-  const { value } = await firstPartyCache.getOrLoad(cacheKey, CACHE_TTL_MS, async () => {
+  return firstPartyCache.runDeduplicated<Ga4Result>(cacheKey, CACHE_TTL_MS, async () => {
     const headers = {
       Authorization: `Bearer ${lovableKey}`,
       "X-Connection-Api-Key": gaKey!,
@@ -329,6 +327,4 @@ export async function collectGa4Snapshot(input: {
       fetchedAt: new Date().toISOString(),
     } satisfies Ga4Result;
   });
-
-  return value as Ga4Result;
 }
