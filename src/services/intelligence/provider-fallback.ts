@@ -144,7 +144,15 @@ export function buildProviderFallbackPlan(input: {
     .filter((r) => r.spec.id !== input.failedProviderId && families.some((family) => PROVIDER_FAMILIES[r.spec.id]?.includes(family)))
     .sort((a, b) => (PRIORITY[a.spec.id] ?? 100) - (PRIORITY[b.spec.id] ?? 100) || a.spec.name.localeCompare(b.spec.name));
 
-  const candidates = records.slice(0, maxAlternatives).map((record): ProviderFallbackCandidate => {
+  const readinessOrder: Record<FallbackReadiness, number> = {
+    pronta: 0,
+    precisa_conectar: 1,
+    aguardando_coleta: 2,
+    coletor_pendente: 3,
+    aguarda_aprovacao: 4,
+    indisponivel: 5,
+  };
+  const allCandidates = records.map((record): ProviderFallbackCandidate => {
     const readiness = readinessOf(record);
     const independenceGroup = INDEPENDENCE_GROUP[record.spec.id] ?? record.spec.id;
     const failedGroup = INDEPENDENCE_GROUP[input.failedProviderId] ?? input.failedProviderId;
@@ -158,10 +166,17 @@ export function buildProviderFallbackPlan(input: {
       reason: readinessReason(readiness),
     };
   });
+  // Prefer proven, fresh evidence first, then candidates that can be connected or
+  // collected. Apply maxAlternatives once to the combined shortlist, not per bucket.
+  const candidates = allCandidates
+    .sort((a, b) => readinessOrder[a.readiness] - readinessOrder[b.readiness]
+      || (PRIORITY[a.providerId] ?? 100) - (PRIORITY[b.providerId] ?? 100)
+      || a.name.localeCompare(b.name))
+    .slice(0, maxAlternatives);
 
-  const readyAlternatives = candidates.filter((c) => c.readiness === "pronta").slice(0, maxAlternatives);
-  const connectableAlternatives = candidates.filter((c) => c.readiness === "precisa_conectar" || c.readiness === "coletor_pendente" || c.readiness === "aguardando_coleta").slice(0, maxAlternatives);
-  const blockedAlternatives = candidates.filter((c) => c.readiness === "aguarda_aprovacao" || c.readiness === "indisponivel").slice(0, maxAlternatives);
+  const readyAlternatives = candidates.filter((c) => c.readiness === "pronta");
+  const connectableAlternatives = candidates.filter((c) => c.readiness === "precisa_conectar" || c.readiness === "coletor_pendente" || c.readiness === "aguardando_coleta");
+  const blockedAlternatives = candidates.filter((c) => c.readiness === "aguarda_aprovacao" || c.readiness === "indisponivel");
 
   return {
     failedProviderId: input.failedProviderId,
