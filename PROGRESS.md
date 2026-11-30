@@ -2581,3 +2581,11 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - TESTADO: 56/56 testes offline em sete arquivos (49 contratos de infraestrutura/coleta + 7 gates C16), quatro CSVs validados e diff sem erros; build automático anterior às edições OK às 13:06:50 UTC. Nenhum build/typecheck manual, restore, chamada IA/pagamento ou tarefa executada.
 - BLOQUEIOS: Ads/GSC/GA4 e readiness ainda usam gateway Lovable; fallbacks público/cliente/servidor podem divergir; cron Vercel agenda worker só POST embora use GET, e não agenda seis public/cron. Destino, ambiente remoto, Auth, dados, mídia, recovery e autonomia operacional NÃO VERIFICADOS.
 - PRESERVADO: runtime, bancos/Auth/Storage/RLS/segredos/OAuth/agendas/produção. Não houve cutover/deploy nem projeto novo. Relatórios antigos de “pronto no código” não provam independência; CREATE OR REPLACE do pacote exige revisão e autorização, rollback precisa reconciliação de escritas.
+
+
+## 30/11/2026 — Ferramentas recém-conectadas ao ChatGPT (inventário e limites)
+- DOCUMENTADO em `docs/integracoes/FERRAMENTAS_CHATGPT_CONECTADAS.md`: Higgsfield, Webflow, Klaviyo, Canva e Metricool, com distinção explícita entre autorização do ChatGPT e OAuth/API próprio do NINJA PROMAX.
+- VERIFICAÇÃO SOMENTE LEITURA: Higgsfield perfil autenticado; Webflow sem sites acessíveis; Klaviyo conta acessível, sem campanhas/flows retornados; Canva sem Brand Kit e sem design “NINJA PROMAX” encontrado; Metricool informou que a marca ainda não possui redes sociais conectadas.
+- SEGURANÇA: nenhum token/segredo gravado; nenhuma campanha, flow, design, site, post ou anúncio criado/alterado; nenhuma publicação, envio, deploy ou mudança de produção.
+- PENDENTE: validar APIs oficiais, permissões comerciais, scopes, custos e callbacks; implementar cada serviço pelo Integration Center existente, sem marcar CONECTADO antes de probe real no próprio app.
+- VALIDAÇÃO: alteração documental; GitHub Actions permanece bloqueado pelo problema de billing/limite reportado. Não declarar CI/testes como aprovados.
