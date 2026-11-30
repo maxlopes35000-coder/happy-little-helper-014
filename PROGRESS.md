@@ -1,3 +1,11 @@
+## 2026-11-30 — Gate de qualidade e segurança (estado confirmado nesta rodada)
+- 🟡 PR #8 (Radar): 60 commits à frente da `main`, 22 arquivos alterados. Coletores IBGE SIDRA/BCB SGS/GDELT, adaptadores, catálogo e fallback estão no código. A migration `0026_radar_ibge_bcb_context.sql` é compatível com as colunas e checks definidos em `0022_radar_f1_base.sql` (incluindo `signal_type=contexto`, `source_type=estimado` e cadência mínima de 15 min). Isso é revisão estática, não execução SQL nem validação do banco remoto.
+- 🟡 PR #12 (OAuth): Webflow/Klaviyo/Canva implementados em modo inicial read-only. O refresh concorrente ainda não está protegido por lock atômico; Issue #13 é bloqueador antes de declarar refresh rotativo seguro.
+- 🔴 CI: quatro workflows do HEAD atual do PR #8 terminaram em failure. Os quatro jobs não apresentam steps executados nem logs; portanto não houve evidência de execução de testes, lint, typecheck ou build nesta rodada. O bloqueio de billing/runner continua sem solução confirmada; nenhum limite foi aumentado.
+- 🟡 PR #12: validação anterior registrou 17 testes aprovados antes do último ajuste Canva; o teste novo de refresh rotativo ainda não foi executado. Não contar esse resultado anterior como validação do HEAD atual.
+- 🔒 Segurança: nenhum PR mesclado; nenhuma migration aplicada; nenhum deploy; nenhum secret, OAuth real, billing, DNS ou produção alterado.
+- Critério: somente marcar 🟢 após execução reproduzível do gate correspondente no HEAD exato, com logs/artefatos verificáveis.
+
 ## 2026-11-30 — Expansão de fontes e plano de fallback (em validação)
 - IMPLEMENTADO no código da branch: catálogo universal ampliado com GDELT DOC 2.0 (público, atribuição obrigatória), Reddit Data API (bloqueada para uso comercial até permissão/contrato) e eBay Browse API (conta/chaves e licença).
 - IMPLEMENTADO: `src/services/intelligence/provider-fallback.ts` cria shortlist transparente por família de sinal, separando fallback pronto, alternativa que requer conexão, coletor pendente e bloqueio por aprovação. Fontes do mesmo grupo empresarial não contam como evidência independente.
