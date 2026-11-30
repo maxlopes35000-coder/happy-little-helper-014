@@ -124,6 +124,18 @@ describe("BCB SGS context collector", () => {
     expect(out.signals.every((row) => row.methodology.includes("não representa demanda ou vendas"))).toBe(true);
   });
 
+  it("does not call the Banco Central API when BR is absent from the Radar country registry", async () => {
+    let called = false;
+    const ctx: CollectorContext = {
+      now: new Date(at), validCountries: new Set(["US"]), env: () => undefined, sleep: async () => {},
+      fetchJson: async () => { called = true; return []; },
+    };
+    const out = await collectBcbContext(ctx);
+    expect(called).toBe(false);
+    expect(out.signals).toEqual([]);
+    expect(out.partialErrors[0]).toMatch(/BR não está cadastrado/);
+  });
+
   it("supports scheduled slices without exceeding the requested call count", async () => {
     const urls: string[] = [];
     const ctx: CollectorContext = {
