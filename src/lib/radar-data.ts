@@ -23,6 +23,7 @@ export const radarKeys = {
   dates: (iso2: string) => ["radar", "dates", iso2] as const,
   compare: (isos: string[]) => ["radar", "compare", ...isos] as const,
   attention: ["radar", "attention"] as const,
+  crossSource: ["radar", "cross-source-intelligence"] as const,
 };
 
 export function useRadarSources(enabled = true) {
@@ -233,6 +234,66 @@ export function useRadarCompare(isos: string[]) {
       const nextDates: Record<string, { date: string; name: string; collectedAt: string }> = {};
       for (const d of dates.data ?? []) { const iso = String(d.country_code).trim(); if (!nextDates[iso]) nextDates[iso] = { date: d.date, name: d.name, collectedAt: d.collected_at }; }
       return { signals, nextDates };
+    }),
+  });
+}
+
+/** Cached recent signals + upcoming dates across countries for the Cross-Source Intelligence Engine. */
+export function useRadarCrossSourceSignals(enabled = true) {
+  return useQuery({
+    queryKey: radarKeys.crossSource,
+    enabled,
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+    queryFn: withSessionRetry(async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const until = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+      const [sig, dates, countries] = await Promise.all([
+        supabase
+          .from("radar_signals")
+          .select("id,signal_type,country_code,term,value,unit,trend,collected_at,category,radar_sources(slug,name,cadence_minutes)")
+          .order("collected_at", { ascending: false })
+          .limit(600),
+        supabase
+          .from("radar_dates")
+          .select("country_code,date,name")
+          .gte("date", today)
+          .lte("date", until)
+          .order("date")
+          .limit(120),
+        supabase.from("radar_countries").select("iso2,name_pt"),
+      ]);
+      if (sig.error) throw sig.error;
+      if (dates.error) throw dates.error;
+      if (countries.error) throw countries.error;
+      const countryNames: Record<string, string> = {};
+      for (const c of countries.data ?? []) {
+        const iso = String(c.iso2).trim().toUpperCase();
+        if (iso) countryNames[iso] = c.name_pt;
+      }
+      const signals = (sig.data ?? []).map((r) => {
+        const src = (r as unknown as { radar_sources: { slug: string; name: string; cadence_minutes: number | null } | null }).radar_sources;
+        return {
+          id: r.id,
+          sourceSlug: src?.slug ?? "",
+          sourceName: src?.name ?? "Fonte do Radar",
+          signalType: r.signal_type,
+          countryCode: String(r.country_code).trim().toUpperCase(),
+          term: r.term,
+          value: r.value == null ? null : Number(r.value),
+          unit: r.unit,
+          trend: r.trend,
+          collectedAt: r.collected_at,
+          cadenceMinutes: src?.cadence_minutes ?? null,
+          category: r.category,
+        };
+      });
+      const rawDates = (dates.data ?? []).map((d) => ({
+        countryCode: String(d.country_code).trim().toUpperCase(),
+        date: d.date,
+        name: d.name,
+      }));
+      return { signals, dates: rawDates, countryNames };
     }),
   });
 }

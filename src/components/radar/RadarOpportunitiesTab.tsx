@@ -6,6 +6,7 @@ import { describeCoverage } from "@/services/global-intelligence/opportunity-sco
 import { SOURCE_LABEL, type MarketSource } from "@/services/global-intelligence/types";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { EmptyState, Panel } from "./radar-ui";
+import { RadarCrossSourcePanel } from "./RadarCrossSourcePanel";
 
 /** Oportunidades: offers ordered by Opportunity Score. Missing criteria are left out and the weights are renormalized (never zero-filled). */
 export function RadarOpportunitiesTab({ projectId }: { projectId?: string }) {
@@ -17,7 +18,9 @@ export function RadarOpportunitiesTab({ projectId }: { projectId?: string }) {
   if (!projectId) return <EmptyState title="Entre na sua conta e escolha um projeto para ver as oportunidades." />;
 
   return (
-    <Panel kicker="OPORTUNIDADES" title="Ofertas ordenadas pela nota de oportunidade">
+    <div className="space-y-6">
+      <RadarCrossSourcePanel />
+      <Panel kicker="OPORTUNIDADES" title="Ofertas ordenadas pela nota de oportunidade">
       <p className="mb-3 text-[11px] text-radar-muted">A nota é recalculada a cada hora só com critérios que têm dado real. Quando falta um critério, ele sai da conta e os pesos dos outros são redistribuídos — por isso cada nota mostra o que usou e o que faltou.</p>
       {q.isLoading ? <p className="text-xs text-radar-muted">Carregando…</p> : q.error ? <p role="alert" className="text-xs text-radar-danger">Não foi possível ler as notas agora.</p> : !ranked.length ? (
         <EmptyState title={all.length ? `${all.length} oferta(s) ainda sem nota.` : "Nenhuma oferta neste projeto ainda."}>
@@ -43,6 +46,7 @@ export function RadarOpportunitiesTab({ projectId }: { projectId?: string }) {
         </ol>
       )}
       {ranked.length && unscored ? <p className="mt-3 text-[11px] text-radar-muted">{unscored} oferta(s) ainda sem nota não entram na lista.</p> : null}
-    </Panel>
+      </Panel>
+    </div>
   );
 }

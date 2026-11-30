@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { collectRadarSourceNow } from "@/lib/radar.functions";
 import { radarKeys, useRadarCollections, useRadarSources, type RadarCollection } from "@/lib/radar-data";
 import { CONNECTION_GUIDES, KIND_LABEL, STATE_LABEL, STATE_TONE, sourceIndicator, cadenceLabel, formatDuration, manualCollectBlockReason, type RadarSource, type StateTone } from "@/services/radar/sources";
+import { AUDIT_STATUS_LABEL, UNIVERSAL_PROVIDER_REGISTRY, classifyProviderStatus, summarizeProviderAudit } from "@/services/intelligence/provider-architecture";
 
 const TONE_CLASS: Record<StateTone, string> = {
   positivo: "border-radar-positive/40 text-radar-positive",
@@ -37,6 +38,19 @@ export function RadarSourcesHealth() {
 
   const lastBySource = new Map<string, RadarCollection>();
   for (const c of collections.data ?? []) if (!lastBySource.has(c.source_id)) lastBySource.set(c.source_id, c);
+  const sourceBySlug = new Map(list.map((s) => [s.slug, s]));
+  const auditSummary = summarizeProviderAudit(
+    UNIVERSAL_PROVIDER_REGISTRY.map((spec) => {
+      const liveSource = spec.radarSlug ? sourceBySlug.get(spec.radarSlug) ?? null : null;
+      const lastRun = liveSource ? lastBySource.get(liveSource.id) ?? null : null;
+      return classifyProviderStatus({
+        spec,
+        liveSource,
+        rowsObserved: lastRun?.status === "sucesso" ? Math.max(1, lastRun.rows_written) : liveSource?.state === "conectada" && liveSource.last_ok_at ? 1 : 0,
+        now,
+      });
+    }),
+  );
   const groups: Array<{ title: string; items: RadarSource[] }> = [
     { title: "Funcionam hoje, sem credencial", items: list.filter((s) => s.collector_status === "pronto" && !s.credential_env.length) },
     { title: "API oficial — precisa de credencial sua", items: list.filter((s) => s.kind === "api_oficial" && s.credential_env.length) },
@@ -48,6 +62,14 @@ export function RadarSourcesHealth() {
   return (
     <div className="d7-sources space-y-6">
       {collections.error ? <Led id="d7-coletas-parcial" estado="aviso" rotulo="Fontes carregadas; histórico não verificado" codigo="rede" /> : null}
+      <section aria-label="Resumo da auditoria universal de provedores" className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        {(Object.keys(AUDIT_STATUS_LABEL) as Array<keyof typeof AUDIT_STATUS_LABEL>).map((k) => (
+          <div key={k} className="radar-cut-sm border border-radar-line bg-radar-surface p-2.5">
+            <p className="font-mono text-lg text-radar-silver-bright">{auditSummary.counts[k]}</p>
+            <p className="mt-0.5 text-[10px] leading-tight text-radar-muted">{AUDIT_STATUS_LABEL[k]}</p>
+          </div>
+        ))}
+      </section>
       {groups.map((g) => g.items.length ? (
         <section key={g.title}>
           <h3 className="mb-2 font-mono text-[10px] tracking-[.2em] text-radar-muted">{g.title.toUpperCase()}</h3>
