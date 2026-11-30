@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 const ALLOWED_ROLES = new Set(["Owner", "Admin", "Editor", "Viewer"]);
 
-async function assertWorkspaceMember(supabase: any, userId: string) {
+async function assertWorkspaceMember(supabase: SupabaseClient<Database>, userId: string) {
   const { data, error } = await supabase
     .from("organization_members")
     .select("role")
