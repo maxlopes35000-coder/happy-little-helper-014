@@ -102,7 +102,7 @@ type GlobeEffect = {
 };
 type GlobeRuntime = {
   nuvens?: THREE.Mesh; UN?: { uSol: Uniform<THREE.Vector3>; uT: Uniform<number>; uOn: Uniform<number> };
-  setDist?: (distance: number) => void; getDist?: () => number; getBase?: () => number;
+  setDist: (distance: number) => void; getDist: () => number; getBase: () => number;
   yaw: number; pitch: number; vy: number; vp: number; idle: number; alvo: { yaw: number; pitch: number } | null;
   marc?: THREE.Group; efeitos: GlobeEffect[]; globo?: THREE.Group; U?: GlobeUniforms; sel?: THREE.LineSegments;
   paises: Pais[]; arcosVistos: Set<string>; pulsosAnt: string[] | null; pickables: THREE.Mesh[];
