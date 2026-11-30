@@ -527,7 +527,7 @@ function backoffMs(attempt: number) {
   return Math.min(60 * 60_000, Math.max(30_000, 2 ** Math.min(attempt, 10) * 1_000));
 }
 
-async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: string) {
+export async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: string) {
   const clientId = requiredEnv(config.clientIdEnv);
   const clientSecret = requiredEnv(config.clientSecretEnv);
   const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" };
