@@ -124,7 +124,7 @@ function Language({ plan, onRefresh }: { plan: Plan; onRefresh: () => void }) {
 }
 
 function Calculator({ plan, onSave }: { plan: Plan; onSave: (c: CalcInput) => void }) {
-  const c = plan.calc ?? {}; const toT = (v: number | null | undefined, pct = false) => v == null ? "" : pct ? String(v / 100).replace(".", ",") : (v / 100).toFixed(2).replace(".", ",");
+  const c: Partial<CalcInput> = plan.calc ?? {}; const toT = (v: number | null | undefined, pct = false) => v == null ? "" : pct ? String(v / 100).replace(".", ",") : (v / 100).toFixed(2).replace(".", ",");
   const bumpNames: string[] = (plan.blocks.bumps?.data.itens ?? []).map((b) => b.nome); const upName = plan.blocks.upsell?.data.nome;
   const [f, setF] = useState(() => ({ front: toT(c.frontCents), fee: toT(c.feePercentBp, true), fixed: toT(c.feeFixedCents), cpa: toT(c.cpaCents), bumps: bumpNames.map((_, i) => ({ p: toT(c.bumps?.[i]?.priceCents), r: toT(c.bumps?.[i]?.rateBp, true) })), up: { p: toT(c.upsell?.priceCents), r: toT(c.upsell?.rateBp, true) } }));
   const input: CalcInput = useMemo(() => ({ frontCents: parseMoney(f.front), feePercentBp: parsePercent(f.fee), feeFixedCents: parseMoney(f.fixed), cpaCents: parseMoney(f.cpa), bumps: bumpNames.map((n, i) => ({ name: n, priceCents: parseMoney(f.bumps[i]?.p ?? ""), rateBp: parsePercent(f.bumps[i]?.r ?? "") })), upsell: upName ? { name: upName, priceCents: parseMoney(f.up.p), rateBp: parsePercent(f.up.r) } : null }), [f, bumpNames.join("|"), upName]);
