@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RadarFetchError, collectNager, collectWikimedia, collectYouTube, parseNagerHolidays, parseWikimediaTopPerCountry, parseWorldBank, parseYouTubePopular, redactSecrets, WORLD_BANK_INDICATORS, type CollectorContext } from "./collectors";
+import { RadarFetchError, collectGdeltNews, collectNager, collectWikimedia, collectYouTube, parseGdeltNews, parseNagerHolidays, parseWikimediaTopPerCountry, parseWorldBank, parseYouTubePopular, redactSecrets, WORLD_BANK_INDICATORS, type CollectorContext } from "./collectors";
 
 const valid = new Set(["BR", "PT", "US", "BE", "AD"]);
 const at = "2026-11-01T20:00:00.000Z";
@@ -96,5 +96,35 @@ describe("short steps for scheduled runs", () => {
     expect(first.nextOffset).toBe(4);
     const last = await collectWikimedia(ctx, { offset: 16, size: 4 });
     expect(last.nextOffset).toBeNull();
+  });
+});
+
+
+describe("GDELT news context collector", () => {
+  it("accepts HTTPS articles only and never turns news into demand metrics", () => {
+    const rows = parseGdeltNews({ articles: [
+      { title: "Retail market update", url: "https://news.example/story?id=1", domain: "news.example", seendate: "20261130T090000Z", sourcecountry: "Brazil" },
+      { title: "Unsafe URL", url: "http://news.example/story" },
+      { title: "Missing URL" },
+      { title: "Duplicate", url: "https://news.example/story?id=1" },
+    ] }, at);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ signal_type: "contexto", country_code: null, value: null, trend: null, confidence: "baixa", source_type: "observado", source_url: "https://news.example/story?id=1" });
+    expect(rows[0]!.methodology).toMatch(/não mede demanda de produto nem vendas/);
+  });
+
+  it("treats malformed or rate-limit text responses as empty, not fabricated rows", () => {
+    expect(parseGdeltNews("Please limit requests to one every 5 seconds", at)).toEqual([]);
+    expect(parseGdeltNews({ articles: [{ title: "Bad URL", url: "javascript:alert(1)" }] }, at)).toEqual([]);
+  });
+
+  it("makes exactly one request in a scheduled slice and records failures", async () => {
+    const urls: string[] = [];
+    const ctx: CollectorContext = { now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {}, fetchJson: async (url) => { urls.push(url); return { articles: [{ title: "E-commerce", url: "https://news.example/ecom" }] }; } };
+    const out = await collectGdeltNews(ctx, { offset: 0, size: 1 });
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("timespan=24h");
+    expect(out.signals).toHaveLength(1);
+    expect(out.nextOffset).toBeNull();
   });
 });
