@@ -148,3 +148,9 @@ C16 é o bloqueio final antes de qualquer lançamento público. `READY_TO_LAUNCH
 4. Migrações destrutivas exigem backup e plano de contingência; migration já aplicada não deve ser reescrita para simular rollback.
 5. Breaking changes da API exigem nova versão e aviso; V1 não pode ser quebrada silenciosamente.
 6. Nenhuma métrica/conexão/provider pode ser marcada como real sem evidência da origem.
+
+## 18) PREPARAÇÃO TÉCNICA OFFLINE — MIGRAÇÃO PARA `piyqajwbrhewxisgkzgg` (2026-11-30)
+- **Escopo executado:** preparação 100% offline e somente leitura em `docs/migracao/pacote-piyqaj/` (documentação técnica, 10 scripts SQL aditivos/idempotentes por fase e 7 scripts de verificação somente leitura).
+- **Estado verificado na origem (Lovable Cloud):** 131 tabelas `public` (41 com dados, 90 vazias, 131 RLS, 1.551 colunas) + 1 view `radar_globe_points` (`security_invoker=true`, 15 colunas — total 1.566 colunas), 4 enums, schema auxiliar `private` (5 funções), 72 funções `public`, 80 triggers `public` + 1 trigger `auth`, 269 políticas `public` + 4 `storage.objects`, 250 FKs (8 níveis topológicos, 0 ciclos; 10 FKs para `auth.users`), 287 índices, 357 CHECKs, 1 conta Auth e bucket privado `creator-media` (3 arquivos).
+- **Estado preservado:** nenhuma migração SQL executada; nenhum dado inserido, atualizado ou removido; Auth, Storage, secrets, OAuth, endpoints, domínio e produção no Lovable Cloud permanecem intactos.
+- **Status da migração:** **EM PREPARAÇÃO (não concluída)** — aguarda validação local de `database_export` / `Criador Mídia`, diagnóstico somente leitura no destino (`verificacao/07_relatorio_divergencias.sql`), backup prévio do destino e autorização explícita para cada fase.
