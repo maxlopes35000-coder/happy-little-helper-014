@@ -44,17 +44,17 @@ Referências oficiais:
 - [x] Padronizar a versão do Bun nos workflows para `1.2.19` (commit nesta branch; lockfile preservado).
 - [ ] Adicionar `@cloudflare/vite-plugin` e `wrangler` usando Bun e atualizar `bun.lock` de forma reproduzível.
 - [ ] Criar configuração Wrangler com nome explícito `happy-little-helper-014`, entrypoint customizado e compatibilidade atual; sem campo `assets` manual.
-- [ ] Adaptar o `vite.config.ts` sem retirar suporte existente a Vercel/Railway/Lovable.
+- [ ] Criar config Vite isolada para Cloudflare sem retirar suporte existente a Vercel/Railway/Lovable.
 - [x] Implementar o dispatcher `scheduled` para os dois crons, mantendo `vercel.json` intacto; [ ] validar autenticação, respostas e runtime em preview Workers antes de qualquer cutover.
 - [ ] Inventariar nomes de variáveis e configurar/testar os bindings e secrets necessários no runtime Worker, sem expor valores.
 - [ ] Verificar APIs Node-only e dependências transitivas incompatíveis com Workers.
-- [ ] Adicionar `public/_headers` para cache de assets, `cf-typegen` e incluir os tipos gerados no TypeScript.
+- [x] Adicionar `public/_headers` para cache de assets; [ ] executar `cf-typegen` e incluir/validar os tipos gerados no TypeScript.
 - [ ] Executar build, preview local no runtime Workers, testes e smoke tests de rotas/API/server functions.
 - [ ] Só então preparar o projeto Worker no painel Cloudflare. Não publicar, alterar DNS nem substituir Vercel sem aprovação explícita.
 
 ## Verificação CI observada
 
-Na execução associada ao commit de preparação, os quatro workflows (`CI`, `C16 Production Gate`, `C8 Commerce Gate` e `ninja-promax-ci`) foram disparados. As execuções anteriores terminaram com falha na etapa de lint; a saída de `ninja-promax-ci` registrou 80 erros e 73 avisos em múltiplos arquivos. A nova rodada estava em andamento na última consulta, portanto ainda não há resultado verde confirmado. Os erros precisam ser tratados com correções reais em frente própria, sem desativar regras nem misturar refatorações amplas à migração Cloudflare.
+Na execução associada ao commit de preparação, os quatro workflows (`CI`, `C16 Production Gate`, `C8 Commerce Gate` e `ninja-promax-ci`) foram disparados. As execuções anteriores terminaram com falha na etapa de lint; a saída de `ninja-promax-ci` registrou 80 erros e 73 avisos em múltiplos arquivos. Na nova rodada, `bun install --frozen-lockfile`, TypeScript validation e Unit tests concluíram com sucesso; o job principal ainda estava no build de produção. Os workflows `C16 Production Gate`, `C8 Commerce Gate` e `ninja-promax-ci` falharam em lint. Portanto, ainda não há CI totalmente verde. Os erros precisam ser tratados com correções reais em frente própria, sem desativar regras nem misturar refatorações amplas à migração Cloudflare.
 
 O deploy Preview do Vercel para este branch também retornou `BUILD_FAILED` / `Resource provisioning failed`. A consulta de eventos de build não retornou logs; portanto, não há evidência de erro de compilação da aplicação nesse evento. O mesmo tipo de falha aparece nos previews do PR #8. Isso deve ser investigado como bloqueio de provisionamento/infraestrutura do Vercel, separado do lint do GitHub Actions.
 
