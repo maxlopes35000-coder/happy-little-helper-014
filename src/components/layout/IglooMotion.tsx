@@ -16,14 +16,15 @@ export function IglooMotion({ pathname }: { pathname: string }) {
     const w = wipe.current; if (w) { w.classList.remove("is-on"); void w.offsetWidth; w.classList.add("is-on"); }
     const heads = Array.from(document.querySelectorAll<HTMLElement>(".ninja-route-view h1, .ninja-route-view h2")).filter(h => h.children.length === 0 && (h.textContent ?? "").length <= 60).slice(0, 6);
     const raf: number[] = [];
+    const originalText = new WeakMap<HTMLElement, string>();
     heads.forEach((h, k) => {
       const real = h.textContent ?? ""; if (!real.trim()) return;
       h.setAttribute("aria-label", real); const start = performance.now() + k * 60; const dur = 520;
       const step = (t: number) => { const p = (t - start) / dur; h.textContent = p >= 1 ? real : decodeFrame(real, Math.max(0, p), Math.floor(t / 50)); if (p < 1) raf.push(requestAnimationFrame(step)); };
       raf.push(requestAnimationFrame(step));
-      (h as any).__real = real;
+      originalText.set(h, real);
     });
-    return () => { raf.forEach(id => id > 0 && cancelAnimationFrame(id)); heads.forEach(h => { if ((h as any).__real) h.textContent = (h as any).__real; }); };
+    return () => { raf.forEach(id => id > 0 && cancelAnimationFrame(id)); heads.forEach(h => { const real = originalText.get(h); if (real !== undefined) h.textContent = real; }); };
   }, [pathname, on]);
 
   useEffect(() => {

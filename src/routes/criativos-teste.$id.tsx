@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Blocks } from "@/services/offer-plan";
 import { FORMATS, HOOKS, adCopies, adGatekeeper, hookAvailability, hookHeadline, offerAngles, scoreboard, type AdCopy, type Angle, type Format, type HookId, type Results } from "@/services/ad-creatives";
 
+type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
 const TITLE = "Criativos de teste — NINJA PROMAX";
 const DESC = "Crie criativos de teste por gancho a partir da oferta, confira no porteiro e compare os resultados reais.";
 export const Route = createFileRoute("/criativos-teste/$id")({
@@ -55,7 +57,7 @@ export function CreativesEditor({ id, embedded = false }: { id: string; embedded
   const plan = q.data.plan;
   const toggle = <T,>(arr: T[], v: T, set: (x: T[]) => void, max = 99) => set(arr.includes(v) ? arr.filter(x => x !== v) : arr.length >= max ? arr : [...arr, v]);
   const generate = async () => { const ok = planned.filter(p => !p.blocked.length); if (!ok.length) { toast.error("Nada a gerar: o porteiro bloqueou todos ou falta escolher."); return; } if (ok.length > 24) { toast.error("Máximo de 24 criativos por vez."); return; } setBusy(true);
-    const { error } = await supabase.from("ad_test_creatives").insert(ok.map(p => ({ plan_id: plan.id, project_id: plan.project_id, workspace_id: "00000000-0000-0000-0000-000000000000", hook: p.hook, format: p.format, goal, angle: p.angle as any, headline: p.headline, copies: p.copies as any })));
+    const { error } = await supabase.from("ad_test_creatives").insert(ok.map(p => ({ plan_id: plan.id, project_id: plan.project_id, workspace_id: "00000000-0000-0000-0000-000000000000", hook: p.hook, format: p.format, goal, angle: p.angle as unknown as Json, headline: p.headline, copies: p.copies as unknown as Json })));
     setBusy(false); if (error) { toast.error("Não foi possível salvar (confira sua permissão)."); return; } toast.success(`${ok.length} criativo(s) salvos.`); await qc.invalidateQueries({ queryKey: ["ad-creatives", id] }); };
   return <EditorFrame embedded={embedded}><div className="mx-auto max-w-6xl space-y-4 p-4">
     <Link to="/oferta/$id" params={{ id }} className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Voltar à oferta</Link>
@@ -102,7 +104,7 @@ function CreativeCard({ row, offer, onChange }: { row: Row; offer: string; onCha
   const download = () => ref.current?.toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `criativo-${row.hook}-${row.format.replace(":", "x")}.png`; a.click(); URL.revokeObjectURL(a.href); }, "image/png");
   const saveResults = async () => { const n = (v: string) => Math.max(0, Math.floor(Number(v.replace(",", ".")) || 0)); const results: Results = { impressions: n(res.impressions), clicks: n(res.clicks), sales: n(res.sales), spendCents: Math.round((Number(res.spend.replace(",", ".")) || 0) * 100) };
     if (results.clicks > results.impressions) { toast.error("Cliques não podem passar das impressões."); return; }
-    const { error } = await supabase.from("ad_test_creatives").update({ results: results as any }).eq("id", row.id); if (error) toast.error("Não foi possível salvar."); else { toast.success("Resultado salvo (MANUAL)."); onChange(); } };
+    const { error } = await supabase.from("ad_test_creatives").update({ results: results as unknown as Json }).eq("id", row.id); if (error) toast.error("Não foi possível salvar."); else { toast.success("Resultado salvo (MANUAL)."); onChange(); } };
   const remove = async () => { const { error } = await supabase.from("ad_test_creatives").delete().eq("id", row.id); if (error) toast.error("Não foi possível apagar."); else onChange(); };
   const inp = "h-11 w-full rounded-lg border border-white/10 bg-black px-2 text-sm";
   return <div className="space-y-2 rounded-2xl border border-white/10 p-3">
