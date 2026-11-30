@@ -514,7 +514,7 @@ export function errorText(what: string, e: unknown): string {
 export function redactSecrets(message: string): string {
   return message
     .replace(/([?&](key|token|access_token|api_key|apikey)=)[^&\s]+/gi, "$1[oculto]")
-    .replace(/Bearer\s+[A-Za-z0-9._\-]+/g, "Bearer [oculto]")
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/g, "Bearer [oculto]")
     .slice(0, 500);
 }
 

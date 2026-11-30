@@ -4,6 +4,8 @@ import { useShellPreferences } from "@/lib/shell-preferences";
 
 /** Igloo-inspired layer in NINJA style: shard wipe on route change, decoding titles, cursor reticle, scroll hairline.
  * Text is real from the first frame for screen readers (aria-label) and settles in ≤0.6s; never hides data. */
+type AnimatedHeading = HTMLElement & { __ninjaOriginalText?: string };
+
 export function IglooMotion({ pathname }: { pathname: string }) {
   const { effects, effectIntensity } = useShellPreferences();
   const on = effects === "full" && effectIntensity > 0;
@@ -21,9 +23,9 @@ export function IglooMotion({ pathname }: { pathname: string }) {
       h.setAttribute("aria-label", real); const start = performance.now() + k * 60; const dur = 520;
       const step = (t: number) => { const p = (t - start) / dur; h.textContent = p >= 1 ? real : decodeFrame(real, Math.max(0, p), Math.floor(t / 50)); if (p < 1) raf.push(requestAnimationFrame(step)); };
       raf.push(requestAnimationFrame(step));
-      (h as any).__real = real;
+      (h as AnimatedHeading).__ninjaOriginalText = real;
     });
-    return () => { raf.forEach(id => id > 0 && cancelAnimationFrame(id)); heads.forEach(h => { if ((h as any).__real) h.textContent = (h as any).__real; }); };
+    return () => { raf.forEach(id => id > 0 && cancelAnimationFrame(id)); heads.forEach(h => { const heading = h as AnimatedHeading; if (heading.__ninjaOriginalText) h.textContent = heading.__ninjaOriginalText; }); };
   }, [pathname, on]);
 
   useEffect(() => {
