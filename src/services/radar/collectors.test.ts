@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RadarFetchError, collectGdeltNews, collectNager, collectWikimedia, collectYouTube, parseGdeltNews, parseNagerHolidays, parseWikimediaTopPerCountry, parseWorldBank, parseYouTubePopular, redactSecrets, WORLD_BANK_INDICATORS, type CollectorContext } from "./collectors";
+import { RadarFetchError, collectBcbContext, collectIbgePopulation, collectGdeltNews, collectNager, collectWikimedia, collectYouTube, parseGdeltNews, parseNagerHolidays, parseWikimediaTopPerCountry, parseWorldBank, parseYouTubePopular, redactSecrets, WORLD_BANK_INDICATORS, type CollectorContext } from "./collectors";
 
 const valid = new Set(["BR", "PT", "US", "BE", "AD"]);
 const at = "2026-11-01T20:00:00.000Z";
@@ -77,6 +77,62 @@ describe("YouTube collector", () => {
   it("parses popular videos", () => {
     const rows = parseYouTubePopular({ items: [{ id: "abc", snippet: { title: "Vídeo", categoryId: "10" }, statistics: { viewCount: "1200" } }] }, "BR", at);
     expect(rows[0]).toMatchObject({ signal_type: "video", value: 1200, natural_key: "yt:BR:abc", source_url: "https://www.youtube.com/watch?v=abc" });
+  });
+});
+
+describe("IBGE SIDRA population collector", () => {
+  it("collects municipal population estimates as estimated context, never demand", async () => {
+    const urls: string[] = [];
+    const ctx: CollectorContext = {
+      now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async (url) => {
+        urls.push(url);
+        return [
+          ["Município (Código)", "Município", "Ano", "Variável", "Valor"],
+          ["5106752", "Pontes e Lacerda - MT", "2026", "População residente estimada", "48.000"],
+        ];
+      },
+    };
+    const out = await collectIbgePopulation(ctx);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("/n/n6/all/v/9324/p/last%201");
+    expect(out.signals).toHaveLength(1);
+    expect(out.signals[0]).toMatchObject({
+      signal_type: "contexto", country_code: "BR", value: 48000, unit: "pessoas",
+      source_type: "estimado", natural_key: "ibge:sidra:6579:9324:5106752:2026",
+    });
+    expect(out.signals[0]!.methodology).toMatch(/não representa demanda nem vendas/);
+  });
+});
+
+describe("BCB SGS context collector", () => {
+  it("collects only the configured official macro series and preserves each reference date", async () => {
+    const urls: string[] = [];
+    const ctx: CollectorContext = {
+      now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async (url) => {
+        urls.push(url);
+        const value = url.includes("bcdata.sgs.1/") ? "5,40" : "0,50";
+        return [{ data: "30/10/2026", valor: value }];
+      },
+    };
+    const out = await collectBcbContext(ctx);
+    expect(urls).toHaveLength(3);
+    expect(out.signals).toHaveLength(3);
+    expect(out.signals.every((row) => row.signal_type === "contexto" && row.source_type === "observado")).toBe(true);
+    expect(out.signals.map((row) => row.natural_key)).toContain("bcb:sgs:1:2026-10-30");
+    expect(out.signals.every((row) => row.methodology.includes("não representa demanda ou vendas"))).toBe(true);
+  });
+
+  it("supports scheduled slices without exceeding the requested call count", async () => {
+    const urls: string[] = [];
+    const ctx: CollectorContext = {
+      now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async (url) => { urls.push(url); return [{ data: "30/10/2026", valor: "1,2" }]; },
+    };
+    const out = await collectBcbContext(ctx, { offset: 0, size: 1 });
+    expect(urls).toHaveLength(1);
+    expect(out.nextOffset).toBe(1);
   });
 });
 
