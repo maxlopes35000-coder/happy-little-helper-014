@@ -240,13 +240,12 @@ export function useHandsFree(onText: (t: string) => void, busy: boolean) {
     const mime = pickMime(); const mr = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s); recorder.current = mr;
     const chunks: Blob[] = []; const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(s); src.connect(an);
     const buf = new Uint8Array(1024); let heard = false; let loudFrames = 0; let lastLoud = Date.now(); const began = Date.now();
-    let tick: ReturnType<typeof setInterval>;
     const clean = () => { clearInterval(tick); src.disconnect(); if (recorder.current === mr) recorder.current = null; };
     mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     mr.onerror = () => { clean(); reject(new Error("A gravação foi interrompida pelo aparelho.")); };
     mr.onstop = () => { clean(); resolve({ chunks: heard && !mutedRef.current ? chunks : [], mime: mr.mimeType || mime }); };
     mr.start(); // one complete file, flushed on stop
-    tick = setInterval(() => {
+    const tick = setInterval(() => {
       if (!onRef.current || epoch.current !== run || mutedRef.current) { if (mr.state !== "inactive") mr.stop(); return; }
       if (!s.getAudioTracks().some((t) => t.readyState === "live")) { clean(); reject(new Error("O aparelho encerrou o microfone. Inicie a conversa novamente.")); return; }
       an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
@@ -377,7 +376,7 @@ export function useHoldMic(onText: (t: string) => void) {
       const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); const chunks: Blob[] = [];
       const an = ac.createAnalyser(); an.fftSize = 1024; const src = ac.createMediaStreamSource(stream); src.connect(an);
       const buf = new Uint8Array(1024); let heard = false; let loudFrames = 0; let lastLoud = Date.now(); const began = Date.now();
-      let tick: ReturnType<typeof setInterval>; let cleaned = false;
+      let cleaned = false;
       cleanup.current = () => { if (cleaned) return; cleaned = true; clearInterval(tick); src.disconnect(); void ac?.close().catch(() => {}); release(cancelled.current); };
       mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       mr.onerror = () => { cancelled.current = true; cleanup.current?.(); if (mounted.current) { setState("idle"); toast.error("A gravação foi interrompida pelo aparelho."); } };
@@ -392,7 +391,7 @@ export function useHoldMic(onText: (t: string) => void) {
         if (mounted.current) setState("idle");
       };
       rec.current = mr; mr.start(); setState("rec"); haptic("start");
-      tick = setInterval(() => {
+      const tick = setInterval(() => {
         if (mr.state === "inactive") { cleanup.current?.(); return; }
         an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += (v - 128) ** 2;
         if (Math.sqrt(sum / buf.length) > 6) { loudFrames += 1; heard = loudFrames >= 3; lastLoud = Date.now(); }
