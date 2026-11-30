@@ -59,6 +59,9 @@ const PROVIDER_FAMILIES: Record<string, FallbackFamily[]> = {
   wikimedia_interesse: ["noticias"],
   banco_mundial: ["contexto_macro"],
   nager_feriados: ["contexto_macro"],
+  ibge_sidra: ["contexto_macro"],
+  ibge_localidades: ["contexto_macro"],
+  bcb_sgs: ["contexto_macro"],
 };
 
 const INDEPENDENCE_GROUP: Record<string, string> = {
@@ -83,6 +86,9 @@ const INDEPENDENCE_GROUP: Record<string, string> = {
   wikimedia_interesse: "wikimedia",
   banco_mundial: "world_bank",
   nager_feriados: "nager",
+  ibge_sidra: "ibge",
+  ibge_localidades: "ibge",
+  bcb_sgs: "banco_central",
 };
 
 const PRIORITY: Record<string, number> = {
@@ -105,6 +111,9 @@ const PRIORITY: Record<string, number> = {
   reddit_data_api: 30,
   banco_mundial: 10,
   nager_feriados: 20,
+  ibge_sidra: 15,
+  ibge_localidades: 30,
+  bcb_sgs: 25,
 };
 
 function readinessOf(record: ProviderAuditRecord): FallbackReadiness {
