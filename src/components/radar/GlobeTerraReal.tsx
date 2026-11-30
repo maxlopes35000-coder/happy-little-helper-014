@@ -7,7 +7,17 @@ export type Ponto = { iso2: string; lat: number; lng: number; valor: number; ten
 export type Arco = { id: string; de: [number, number]; para: [number, number] };           // SÓ eventos reais (venda minha, coleta chegando)
 type GeoPosition = [number, number, ...number[]];
 type GeoPolygon = GeoPosition[][];
-type GeoGeometry = { type: "Polygon"; coordinates: GeoPolygon } | { type: "MultiPolygon"; coordinates: GeoPolygon[] };
+export type GeoGeometry = { type: "Polygon"; coordinates: GeoPolygon } | { type: "MultiPolygon"; coordinates: GeoPolygon[] };
+
+export function isGeoGeometry(value: unknown): value is GeoGeometry {
+  if (!value || typeof value !== "object" || !("type" in value) || !("coordinates" in value)) return false;
+  const geometry = value as { type: unknown; coordinates: unknown };
+  const isPosition = (position: unknown): position is GeoPosition => Array.isArray(position) && position.length >= 2 && typeof position[0] === "number" && typeof position[1] === "number";
+  const isRing = (ring: unknown): ring is GeoPosition[] => Array.isArray(ring) && ring.length >= 4 && ring.every(isPosition);
+  if (geometry.type === "Polygon") return Array.isArray(geometry.coordinates) && geometry.coordinates.length > 0 && geometry.coordinates.every(isRing);
+  if (geometry.type === "MultiPolygon") return Array.isArray(geometry.coordinates) && geometry.coordinates.length > 0 && geometry.coordinates.every((polygon) => Array.isArray(polygon) && polygon.length > 0 && polygon.every(isRing));
+  return false;
+}
 export type Pais = { id?: undefined | string | number; properties: { name: string }; geometry: GeoGeometry };   // feições GeoJSON (world-atlas)
 export type Props = {
   pontos: Ponto[]; arcos?: undefined | Arco[]; pulsos?: undefined | string[]; paises?: undefined | Pais[]; modo?: undefined | 'terra' | 'noite' | 'prata'; hora?: undefined | Date; varrendo?: undefined | boolean;
@@ -65,7 +75,7 @@ const FS_ATM = `uniform vec3 uSol; varying vec3 vNL; varying vec3 vNV; void main
 
 function pontoEmPoligono(lat: number, lng: number, g: GeoGeometry): boolean {
   const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-  for (const poly of polys) { const a = poly[0]!; let dentro = false;
+  for (const poly of polys) { const a = poly[0]; if (!a || a.length === 0) continue; let dentro = false;
     for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const [xi, yi] = a[i]!, [xj, yj] = a[j]!;
       if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) dentro = !dentro; }
     if (dentro) return true; }
@@ -82,7 +92,7 @@ function texturaProcedural(paises: Pais[]): THREE.CanvasTexture {
   const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!;
   const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d3558'); gr.addColorStop(.5, '#0b4a7a'); gr.addColorStop(1, '#0d3558'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   for (const f of paises) { const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-    for (const poly of polys) { const a = Math.abs(poly[0].reduce((s: number, p: number[]) => s + p[1]!, 0) / poly[0].length);
+    for (const poly of polys) { const firstRing = poly[0]; if (!firstRing?.length) continue; const latitudes = firstRing.map((point) => point[1]).filter((latitude): latitude is number => typeof latitude === 'number'); if (!latitudes.length) continue; const a = Math.abs(latitudes.reduce((sum, latitude) => sum + latitude, 0) / latitudes.length);
       x.fillStyle = a > 66 ? '#e8eef5' : a > 50 ? '#56704f' : a > 33 ? '#4f7d45' : a > 15 ? '#b39a62' : '#3f7a3b'; x.beginPath();
       for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.fill('evenodd'); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -178,15 +188,15 @@ const S = useRef<GlobeRuntime>({} as GlobeRuntime); // estado interno da cena
       U.uT.value = t; UN.uOn.value += ((P.current.nuvens && P.current.modo !== 'prata' ? 1 : 0) - UN.uOn.value) * Math.min(1, dt * 2); U.uVarre.value += ((P.current.varrendo ? 1 : 0) - U.uVarre.value) * Math.min(1, dt * 5); stars.rotation.y = t * 0.002;
       for (let i = efeitos.length - 1; i >= 0; i--) { const f = efeitos[i]!, k = (t - f.t0) / f.dur;
         if (k >= 1) { (f.m.parent || scene).remove(f.m); if (f.m instanceof THREE.Mesh || f.m instanceof THREE.Line) f.m.geometry.dispose(); f.mat.dispose(); efeitos.splice(i, 1); continue; }
-        if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else if (f.mat instanceof THREE.ShaderMaterial) { f.mat.uniforms.uP.value = Math.min(1.3, k * 1.6); f.mat.uniforms.uF.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }
+        if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else if (f.mat instanceof THREE.ShaderMaterial) { const uP = f.mat.uniforms.uP; const uF = f.mat.uniforms.uF; if (uP && uF) { uP.value = Math.min(1.3, k * 1.6); uF.value = k > .7 ? 1 - (k - .7) / .3 : 1; } } }
       renderer.render(scene, cam); };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.removeEventListener('wheel', cv.onwheel as EventListener); renderer.dispose(); scene.traverse((o: THREE.Object3D) => { if (o instanceof THREE.Mesh || o instanceof THREE.Line || o instanceof THREE.Points) { o.geometry.dispose(); const materials = Array.isArray(o.material) ? o.material : [o.material]; materials.forEach((material) => material.dispose()); } }); el.removeChild(renderer.domElement); };
   }, []); // eslint-disable-line
 
   // modo, hora do sol, contorno do país selecionado
-  useEffect(() => { const s = S.current; if (!s.U) return; s.U.uModo.value = { terra: 0, noite: 1, prata: 2 }[props.modo || 'terra'];
-    const t = setInterval(() => { s.U.uSol.value.copy(solUTC(P.current.hora || new Date())); }, 30000); s.U.uSol.value.copy(solUTC(props.hora || new Date())); return () => clearInterval(t); }, [props.modo, props.hora]);
+  useEffect(() => { const uniforms = S.current.U; if (!uniforms) return; uniforms.uModo.value = { terra: 0, noite: 1, prata: 2 }[props.modo || 'terra'];
+    const t = setInterval(() => { uniforms.uSol.value.copy(solUTC(P.current.hora || new Date())); }, 30000); uniforms.uSol.value.copy(solUTC(props.hora || new Date())); return () => clearInterval(t); }, [props.modo, props.hora]);
   useEffect(() => { const s = S.current; if (!s.sel) return; const f = (props.paises || []).find(p => String(p.id) === String(props.selecionado));
     s.sel.geometry.setAttribute('position', new THREE.Float32BufferAttribute(f ? Array.from(segmentos(f.geometry, 1.004)) : [], 3)); }, [props.selecionado, props.paises]);
 
@@ -210,8 +220,9 @@ const S = useRef<GlobeRuntime>({} as GlobeRuntime); // estado interno da cena
   // A13b: divisas dos estados (só quando o app passa o mapa de um país) e contorno do estado escolhido
   useEffect(() => { const s = S.current; if (!s.globo) return;
     if (!s.uf) { s.uf = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xc9ced6, transparent: true, opacity: .45 })); s.ufSel = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 })); s.globo.add(s.uf); s.globo.add(s.ufSel); }
-    const fs = props.estados?.features ?? []; s.uf.geometry.setAttribute('position', new THREE.Float32BufferAttribute(fs.flatMap(f => Array.from(segmentos(f.geometry, 1.003))), 3));
-    const u = fs.find(f => f.uf === props.estados?.selecionado); s.ufSel.geometry.setAttribute('position', new THREE.Float32BufferAttribute(u ? Array.from(segmentos(u.geometry, 1.005)) : [], 3)); }, [props.estados]);
+    const ufLines = s.uf; const selectedUfLine = s.ufSel; if (!ufLines || !selectedUfLine) return;
+    const fs = props.estados?.features ?? []; ufLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(fs.flatMap(f => Array.from(segmentos(f.geometry, 1.003))), 3));
+    const u = fs.find(f => f.uf === props.estados?.selecionado); selectedUfLine.geometry.setAttribute('position', new THREE.Float32BufferAttribute(u ? Array.from(segmentos(u.geometry, 1.005)) : [], 3)); }, [props.estados]);
 
   // alvos de clique invisíveis (o pauzinho foi removido na A13) com sinal real. Sem ponto, sem marcador.
   useEffect(() => { const s = S.current; if (!s.marc) return; const m: THREE.Group = s.marc;
