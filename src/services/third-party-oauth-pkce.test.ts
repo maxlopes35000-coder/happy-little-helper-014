@@ -63,7 +63,7 @@ describe("OAuth PKCE S256", () => {
     const expected = createHash("sha256").update(verifier, "utf8").digest("base64url");
 
     expect(verifier.length).toBeGreaterThanOrEqual(43);
-    expect(params.get("code_challenge_method")).toBe(provider === "canva" ? "s256" : "S256");
+    expect(params.get("code_challenge_method")).toBe("S256");
     expect(params.get("code_challenge")).toBe(expected);
     expect(authorizationUrl).not.toContain(verifier);
   });
