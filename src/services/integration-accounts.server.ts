@@ -463,7 +463,7 @@ export async function completeOAuth(input: { state: string; code: string }) {
   const identity = await resolveAccountIdentity(config.id, accessToken, payload);
   if (!identity.id) throw new Error("oauth_account_identity_missing");
 
-  const refreshToken = typeof payload.refresh_token === "string" ? payload.refresh_token : null;
+  const refreshToken = config.supportsRefresh && typeof payload.refresh_token === "string" ? payload.refresh_token : null;
   const expiresIn = Number(payload.expires_in);
   const refreshExpiresIn = Number(payload.refresh_expires_in);
   const scopes = typeof payload.scope === "string"
