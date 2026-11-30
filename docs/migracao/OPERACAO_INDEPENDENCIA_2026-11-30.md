@@ -2,7 +2,7 @@
 
 Data UTC: 2026-11-30
 Origem (produção ativa, intocada): Lovable Cloud (`happy-little-helper-014.lovable.app`)
-Destino independente alvo: projeto já existente (`piyqajwbrhewxisgkzgg`, região `sa-east-1` informada pelo dono; não criado nenhum projeto novo)
+Destino independente alvo: projeto já existente (`[IDENTIFICADOR REDIGIDO]`, região `sa-east-1` informada pelo dono; não criado nenhum projeto novo)
 Firebase: não conectado e não bloqueante nesta etapa.
 
 ---
@@ -27,9 +27,9 @@ Firebase: não conectado e não bloqueante nesta etapa.
 - **MCP (`/mcp` e `/.well-known/oauth-protected-resource`)**: usa `@lovable.dev/mcp-js` com `VITE_SUPABASE_PROJECT_ID`; funciona no build independente desde que `VITE_SUPABASE_PROJECT_ID`, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` apontem para o destino, mas exige teste ponta a ponta após deploy.
 
 ### 🔴 Bloqueios reais (e ação exata necessária)
-1. **Leitura do banco independente (`piyqajwbrhewxisgkzgg`) indisponível nesta sessão** — *Depende de Max*
+1. **Leitura do banco independente (`[IDENTIFICADOR REDIGIDO]`) indisponível nesta sessão** — *Depende de Max*
    - **Causa confirmada pela plataforma**: o conector externo de banco só funciona em projetos sem Lovable Cloud; enquanto este projeto usa Lovable Cloud, a sessão só lê a origem.
-   - **Ação exata**: no SQL Editor do projeto independente `piyqajwbrhewxisgkzgg`, executar somente leitura `docs/migracao/pacote-piyqaj/verificacao/07_relatorio_divergencias.sql` e enviar aqui a saída sanitizada (apenas nomes de tabelas/funções/contagens, sem senhas, tokens ou dados pessoais).
+   - **Ação exata**: no SQL Editor do projeto independente `[IDENTIFICADOR REDIGIDO]`, executar somente leitura `docs/migracao/pacote-piyqaj/verificacao/07_relatorio_divergencias.sql` e enviar aqui a saída sanitizada (apenas nomes de tabelas/funções/contagens, sem senhas, tokens ou dados pessoais).
 2. **Validação binária do backup `.backup` baixado** — *Depende de Max*
    - **Causa**: o arquivo no bucket privado `database_export_27_11_26` não é baixável desta sessão (sem chave de serviço exposta) e não deve ser enviado ao chat/GitHub.
    - **Ação exata**: rodar `scripts/verify-dump.sh` (ou `confer-backup.ps1`) na cópia local `happy-little-helper-014_261127.backup` e compartilhar somente o resumo de saída (sem conteúdo de dados).
@@ -42,12 +42,12 @@ Firebase: não conectado e não bloqueante nesta etapa.
 
 ## 2. Etapa 1 — Inventário Comparativo (Janela 2026-11-30 UTC)
 
-| Item | Origem (Lovable Cloud — OBSERVADO) | Destino (`piyqajwbrhewxisgkzgg`) |
+| Item | Origem (Lovable Cloud — OBSERVADO) | Destino (`[IDENTIFICADOR REDIGIDO]`) |
 |---|---|---|
 | Tabelas públicas / View | 131 tabelas + 1 view (`radar_globe_points`), 131 com RLS | NÃO VERIFICADO nesta sessão (bloqueio de conector) |
 | Colunas / FKs / Índices | 1.551 (tabelas) + 15 (view) / 250 FKs / 287 índices | NÃO VERIFICADO nesta sessão |
 | Funções / Triggers / Policies | 72 `public` + 5 `private` / 80 + 1 Auth / 269 + 4 Storage | NÃO VERIFICADO nesta sessão |
-| Usuários Auth (sem senhas/hashes) | 1 usuário (`id: 50c9d318-ad0a-43f5-b4c8-045490c0014a`, `role: authenticated`, `email_confirmed: true`, `provider: email`, criado em `2026-09-12 12:15:57 UTC`) | NÃO VERIFICADO nesta sessão |
+| Usuários Auth (sem senhas/hashes) | 1 usuário (`id: [IDENTIFICADOR REDIGIDO]`, `role: authenticated`, `email_confirmed: true`, `provider: email`, criado em `2026-09-12 12:15:57 UTC`) | NÃO VERIFICADO nesta sessão |
 | Buckets Storage | 2 privados: `creator-media` e `database_export_27_11_26` | NÃO VERIFICADO nesta sessão |
 | Edge Functions | 0 (lógica 100% em TanStack Start `createServerFn` e `src/routes/api/*`) | NÃO APLICÁVEL |
 | Tarefas agendadas (crons) | 6 ativas (detalhadas abaixo) | NÃO VERIFICADO / a configurar na hospedagem |
@@ -81,14 +81,14 @@ Firebase: não conectado e não bloqueante nesta etapa.
 ### Arquitetura independente recomendada (sem depender de créditos Lovable)
 - **Código**: GitHub (branch dedicada de homologação → `main` só após validação).
 - **Hospedagem**: Vercel (já suportada nativamente em `vite.config.ts` com `VERCEL=1` → Nitro preset `vercel`).
-- **Banco / Auth / Storage**: projeto independente `piyqajwbrhewxisgkzgg` (após backup do destino e migração aditiva validada).
+- **Banco / Auth / Storage**: projeto independente `[IDENTIFICADOR REDIGIDO]` (após backup do destino e migração aditiva validada).
 - **IA**: provedores gratuitos já integrados (`GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `GITHUB_MODELS_TOKEN`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`).
 
 ### Variáveis de ambiente necessárias na hospedagem independente (Vercel)
 - **Frontend / Build (`VITE_*`)**:
-  - `VITE_SUPABASE_URL` = URL do projeto independente `piyqajwbrhewxisgkzgg`
+  - `VITE_SUPABASE_URL` = URL do projeto independente `[IDENTIFICADOR REDIGIDO]`
   - `VITE_SUPABASE_PUBLISHABLE_KEY` = chave publishable do destino
-  - `VITE_SUPABASE_PROJECT_ID` = `piyqajwbrhewxisgkzgg`
+  - `VITE_SUPABASE_PROJECT_ID` = `[IDENTIFICADOR REDIGIDO]`
   - `VITE_AUTH_PROVIDER_MODE` = `supabase` (opcional; já detectado automaticamente fora de `*.lovable.cloud`)
   - `VITE_PUBLIC_SITE_URL` = URL HTTPS da hospedagem independente
 - **Servidor (privadas, nunca no navegador)**:
@@ -102,9 +102,9 @@ Firebase: não conectado e não bloqueante nesta etapa.
 
 ### Sequência segura de implantação e rollback
 1. **Pré-gate (somente leitura)**: Max envia saída sanitizada de `07_relatorio_divergencias.sql` no destino + resultado local de `scripts/verify-dump.sh`.
-2. **Backup do destino**: gerar backup prévio do estado atual de `piyqajwbrhewxisgkzgg` antes de qualquer DDL.
-3. **Schema aditivo e dados no destino**: aplicar somente objetos ausentes/compatíveis (preservando o UUID `50c9d318-ad0a-43f5-b4c8-045490c0014a` e sem sobrescrever tabelas exclusivas do destino) + criar bucket privado `creator-media` e subir os 3 arquivos.
-4. **Preview na Vercel (homologação)**: subir branch independente na Vercel apontando para `piyqajwbrhewxisgkzgg`; testar login e-mail/senha, Google OAuth, Dashboard, Radar, Ninja AI, Storage, webhooks e os 6 crons com `CRON_SECRET`.
+2. **Backup do destino**: gerar backup prévio do estado atual de `[IDENTIFICADOR REDIGIDO]` antes de qualquer DDL.
+3. **Schema aditivo e dados no destino**: aplicar somente objetos ausentes/compatíveis (preservando o UUID `[IDENTIFICADOR REDIGIDO]` e sem sobrescrever tabelas exclusivas do destino) + criar bucket privado `creator-media` e subir os 3 arquivos.
+4. **Preview na Vercel (homologação)**: subir branch independente na Vercel apontando para `[IDENTIFICADOR REDIGIDO]`; testar login e-mail/senha, Google OAuth, Dashboard, Radar, Ninja AI, Storage, webhooks e os 6 crons com `CRON_SECRET`.
 5. **Cutover controlado (só com autorização explícita)**: apontar domínio/webhooks externos (Stripe/Kiwify/Hotmart/Zypher) para a URL independente e ativar agendador dos 6 crons.
 6. **Rollback imediato**: a origem Lovable Cloud (`happy-little-helper-014.lovable.app`) permanece intacta e operacional durante toda a transição; qualquer anomalia volta imediatamente para a origem sem perda de dados.
 

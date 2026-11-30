@@ -166,6 +166,8 @@ export type ConnectionGuide = { steps: string[]; secretNames: string[]; cost: st
 
 /** Plain-Portuguese "Como conectar" guides. Secrets are pasted in Lovable's secret field, never in code. */
 export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
+  ibge_sidra_populacao: { steps: ["Nada a fazer: API oficial e pública do IBGE, sem chave.", "O Radar atualiza semanalmente as estimativas oficiais de população municipal."], secretNames: [], cost: "Grátis", note: "Estimativa populacional oficial; contexto territorial, não demanda nem intenção de compra." },
+  bcb_sgs_contexto: { steps: ["Nada a fazer: API oficial e pública do Banco Central, sem chave.", "O Radar atualiza diariamente câmbio e indicadores de inflação."], secretNames: [], cost: "Grátis", note: "Indicadores macroeconômicos nacionais; não representam vendas ou procura por produto." },
   nager_feriados: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda sozinha uma vez por dia."], secretNames: [], cost: "Grátis" },
   banco_mundial: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda sozinha uma vez por semana (o Banco Mundial atualiza esses números poucas vezes por ano)."], secretNames: [], cost: "Grátis" },
   wikimedia_interesse: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda uma vez por dia com os dados de 2 dias atrás (a Wikimedia publica com esse atraso)."], secretNames: [], cost: "Grátis", note: "Mostra o que as pessoas de cada país estão lendo. É sinal de atenção, não de compra." },

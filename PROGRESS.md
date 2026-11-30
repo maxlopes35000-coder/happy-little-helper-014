@@ -1,5 +1,20 @@
+## 2026-11-30 — Gate de qualidade e segurança (estado confirmado nesta rodada)
+- 🟡 PR #8 (Radar): 60 commits à frente da `main`, 22 arquivos alterados. Coletores IBGE SIDRA/BCB SGS/GDELT, adaptadores, catálogo e fallback estão no código. A migration `0026_radar_ibge_bcb_context.sql` é compatível com as colunas e checks definidos em `0022_radar_f1_base.sql` (incluindo `signal_type=contexto`, `source_type=estimado` e cadência mínima de 15 min). Isso é revisão estática, não execução SQL nem validação do banco remoto.
+- 🟡 PR #12 (OAuth): Webflow/Klaviyo/Canva implementados em modo inicial read-only. O refresh concorrente ainda não está protegido por lock atômico; Issue #13 é bloqueador antes de declarar refresh rotativo seguro.
+- 🔴 CI: quatro workflows do HEAD atual do PR #8 terminaram em failure. Os quatro jobs não apresentam steps executados nem logs; portanto não houve evidência de execução de testes, lint, typecheck ou build nesta rodada. O bloqueio de billing/runner continua sem solução confirmada; nenhum limite foi aumentado.
+- 🟡 PR #12: validação anterior registrou 17 testes aprovados antes do último ajuste Canva; o teste novo de refresh rotativo ainda não foi executado. Não contar esse resultado anterior como validação do HEAD atual.
+- 🔒 Segurança: nenhum PR mesclado; nenhuma migration aplicada; nenhum deploy; nenhum secret, OAuth real, billing, DNS ou produção alterado.
+- Critério: somente marcar 🟢 após execução reproduzível do gate correspondente no HEAD exato, com logs/artefatos verificáveis.
+
+## 2026-11-30 — Expansão de fontes e plano de fallback (em validação)
+- IMPLEMENTADO no código da branch: catálogo universal ampliado com GDELT DOC 2.0 (público, atribuição obrigatória), Reddit Data API (bloqueada para uso comercial até permissão/contrato) e eBay Browse API (conta/chaves e licença).
+- IMPLEMENTADO: `src/services/intelligence/provider-fallback.ts` cria shortlist transparente por família de sinal, separando fallback pronto, alternativa que requer conexão, coletor pendente e bloqueio por aprovação. Fontes do mesmo grupo empresarial não contam como evidência independente.
+- CORRIGIDO: a auditoria não transforma mais coleta de zero linhas ou estado antigo em uma linha observada fictícia.
+- TESTES adicionados em `provider-fallback.test.ts`; ainda aguardam execução pelo CI desta branch. Nenhuma nova fonte foi declarada conectada/funcionando.
+- LIMITE: catálogo e plano de roteamento estão implementados; failover automático de chamadas e os coletores GDELT/Reddit/eBay ainda não foram construídos. Sem alteração de banco, secrets, OAuth, crons ou produção.
+
 ## 2026-11-30 — Operação Independência (correções seguras no código + inventário origem/mídia)
-- OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (`50c9d318-ad0a-43f5-b4c8-045490c0014a`, `email_confirmed: true`, `provider: email`), 2 buckets privados (`database_export_27_11_26` com `happy-little-helper-014_261127.backup` de 4.353.066 bytes; `creator-media` com 3 arquivos totalizando 2.009.538 bytes), 6 crons ativos e 22 nomes de segredos. Confirmado via catálogo de conectores que projetos em Lovable Cloud não podem ativar conector externo de banco simultaneamente — destino `piyqajwbrhewxisgkzgg` permanece `NÃO VERIFICADO` nesta sessão.
+- OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (identificador pessoal redigido; confirmação de e-mail e provedor verificados), 2 buckets privados (exportação de banco e mídia; nomes e inventário detalhado preservados no relatório privado), 6 crons ativos e 22 nomes de segredos. O destino externo permanece NÃO VERIFICADO nesta sessão; nenhum identificador de conta, projeto ou recurso privado é publicado neste histórico.
 - IMPLEMENTADO (seguro, sem alterar produção ativa):
   - `src/lib/auth-provider-mode.ts` + `LoginPanel.tsx`: Google OAuth usa Lovable Cloud por padrão em `*.lovable.cloud` e alterna automaticamente para `supabase.auth.signInWithOAuth` em hospedagem/banco independentes (ou via `VITE_AUTH_PROVIDER_MODE`).
   - `src/lib/cron-auth.server.ts` + 6 rotas `/api/public/cron/*` + `/api/cron/ads-control`: aceita `LOVABLE_CRON_SECRET`, `LOVABLE_CRON_SECRET_PREVIOUS`, `CRON_SECRET` (Vercel) e `NINJA_INTEGRATION_CRON_SECRET` via WebCrypto em tempo constante, com suporte a `GET` e `POST`.
@@ -2570,14 +2585,16 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
   - **Testes**: 36/36 passando (`first-party-collectors.test.ts` + `intelligence-engine.test.ts` + `intelligence-advanced.test.ts` + `inbound-webhooks.test.ts`).
 - PLANEJADO / PENDENTE: conectar Google Analytics no modo **Read analytics insights (OAuth)** na Lovable para liberar relatórios GA4 no servidor; verificação visual autenticada no navegador e celular; compra e conexão futura de `ninjapromaxhq.com` somente após autorização explícita do proprietário.
 
-## 30/11/2026 13:04 UTC — Central de Autorizações (prompt-286)
-- IMPLEMENTADO E TESTADO: central reutilizada em Fontes e Saúde, atalho em Contas conectadas, seis estados, filtros, detalhes e checklist oficial Reddit. Eliminado fallback de uma linha inventada; contagens ausentes não viram zero. Reddit permanece bloqueado por aprovação externa.
-- EVIDÊNCIA: 39/39 testes; Chromium autenticado em 1280×800 e 390×844; busca, detalhes e filtro confirmados, sem erro JavaScript ou rolagem horizontal global. Compilação automática OK às 13:03:52 UTC. Leitura exibiu 32 fontes: 5 validadas, 2 configuradas, 9 aprovação, 6 credenciais, 0 coletor como bloqueio principal, 10 indisponíveis para automação.
-- PENDENTE: aprovação comercial Reddit e posterior OAuth/coletor; GA4 Read analytics insights; consulta real Search Console; celular físico. Nenhuma nova conexão, alteração de banco/Auth/Storage/RLS/secrets/OAuth ou deploy. Relatório: `docs/CENTRAL_AUTORIZACOES_286.md`.
 
-## 30/11/2026 — Auditoria de independência (prompt-287)
-- ENTREGUE: `docs/auditoria-287/RELATORIO.md`, matriz por escopo, plano/gates, inventário sanitizado de 740 arquivos (239 entradas de funções/rotas, 795 referências tabelas/RPC, 68 nomes de env e 1.404 referências de dependências). Varredura conservadora não certifica execução nem enumera chamadas computadas.
-- OBSERVADO nesta rodada: quatro GET HTTP 200 para `/` e `/auth` nas hospedagens original/Vercel; isso comprova HTML, não login/dados externos. SELECT origem: 131 tabelas/RLS, 1 view, 72+5 funções, 80+1 triggers, 269+4 políticas, 250 FKs, 287 índices; 1 conta Auth, 2 buckets, 3 arquivos privados do app/2.009.538 bytes.
-- TESTADO: 56/56 testes offline em sete arquivos (49 contratos de infraestrutura/coleta + 7 gates C16), quatro CSVs validados e diff sem erros; build automático anterior às edições OK às 13:06:50 UTC. Nenhum build/typecheck manual, restore, chamada IA/pagamento ou tarefa executada.
-- BLOQUEIOS: Ads/GSC/GA4 e readiness ainda usam gateway Lovable; fallbacks público/cliente/servidor podem divergir; cron Vercel agenda worker só POST embora use GET, e não agenda seis public/cron. Destino, ambiente remoto, Auth, dados, mídia, recovery e autonomia operacional NÃO VERIFICADOS.
-- PRESERVADO: runtime, bancos/Auth/Storage/RLS/segredos/OAuth/agendas/produção. Não houve cutover/deploy nem projeto novo. Relatórios antigos de “pronto no código” não provam independência; CREATE OR REPLACE do pacote exige revisão e autorização, rollback precisa reconciliação de escritas.
+## 2026-11-30 — GDELT: primeiro coletor público de contexto (em validação)
+- IMPLEMENTADO nesta branch: coletor GDELT DOC 2.0 de uma chamada global por ciclo, janela de 24h, até 40 artigos, validação de URL HTTPS, deduplicação por URL e parser tolerante a resposta HTML/429 sem JSON.
+- CLASSIFICAÇÃO: sinais `contexto`, sem país inferido, sem volume/tendência inventados e com confiança baixa. Notícias não substituem procura, ofertas, anúncios ou vendas.
+- IMPLEMENTADO: passo curto `STEP_SIZE=1`, cadastro idempotente via migração `0025_radar_gdelt_news.sql`, matriz e teste do estado aguardando primeira coleta.
+- PENDENTE: CI da branch, aplicação da migração pelo fluxo autorizado e primeira coleta real. Nenhum banco remoto, segredo, OAuth, cron ou produção foi alterado nesta rodada.
+
+## 2026-11-30 — Fallback multi-fonte: precisão de estado
+
+- CORRIGIDO em código: o plano de fallback agora distingue fonte com coletor disponível aguardando primeira coleta (`aguardando_coleta`) de fonte sem coletor implementado. Nenhuma delas entra em `readyAlternatives` sem linhas reais e frescas.
+- CORRIGIDO em código: `maxAlternatives` agora limita o total de candidatas avaliadas, não cada categoria separadamente.
+- TESTE ADICIONADO: GDELT com coletor pronto, mas sem amostra real, permanece alternativa não pronta e explicita que precisa de primeira coleta.
+- PENDENTE: validar execução Vitest/CI no commit atual; não há confirmação de workflow executado para este HEAD ainda. A entrega permanece em PR draft e não altera dados de produção.

@@ -5,6 +5,7 @@
  */
 
 import { ISO_NUMERIC_TO_ALPHA2 } from "./iso-numeric";
+import { bcbSgsRecentUrl, ibgeSidraUrl, parseBcbSgs, parseIbgeSidra } from "./public-data-adapters";
 export type SignalRow = {
   signal_type: "oferta" | "busca" | "video" | "best_seller" | "venda_propria" | "anuncio" | "interesse" | "contexto";
   country_code: string | null;
@@ -41,7 +42,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1, gdelt_news: 1, ibge_sidra_populacao: 1, bcb_sgs_contexto: 1 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -503,6 +504,144 @@ export async function collectMlTrends(ctx: CollectorContext, step: Step = FULL_R
   return out;
 }
 
+// ───────────────────────── GDELT DOC 2.0 (contexto de notícias; nunca demanda/vendas)
+
+export const GDELT_DOC_ENDPOINT = "https://api.gdeltproject.org/api/v2/doc/doc";
+export const GDELT_NEWS_QUERY = '(ecommerce OR "e-commerce" OR "online shopping" OR retail)';
+
+type GdeltArticle = { url?: unknown; title?: unknown; domain?: unknown; seendate?: unknown; language?: unknown; sourcecountry?: unknown };
+
+/** Accepts only real article records with HTTPS URLs; malformed/HTML rate-limit bodies become no rows. */
+export function parseGdeltNews(json: unknown, collectedAt: string, limit = 40): SignalRow[] {
+  const articles = (json as { articles?: GdeltArticle[] } | null)?.articles;
+  if (!Array.isArray(articles)) return [];
+  const out: SignalRow[] = [];
+  const seen = new Set<string>();
+  for (const article of articles) {
+    if (out.length >= limit) break;
+    if (typeof article.title !== "string" || !article.title.trim() || typeof article.url !== "string") continue;
+    let url: URL;
+    try { url = new URL(article.url); } catch { continue; }
+    if (url.protocol !== "https:" || seen.has(url.href)) continue;
+    seen.add(url.href);
+    const rawDate = typeof article.seendate === "string" ? article.seendate : null;
+    const date = rawDate && /^\d{8}T\d{6}Z$/.test(rawDate)
+      ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+      : rawDate && !Number.isNaN(Date.parse(rawDate)) ? new Date(rawDate).toISOString().slice(0, 10) : null;
+    const domain = typeof article.domain === "string" ? article.domain.slice(0, 160) : url.hostname;
+    out.push({
+      signal_type: "contexto", country_code: null, category: "gdelt:noticias_comercio_digital",
+      term: article.title.trim().slice(0, 300), trend: null, value: null,
+      unit: "artigo de notícia; não representa buscas, intenção de compra ou vendas",
+      window_label: date ? `notícia observada em ${date}` : "notícia recente (data informada pela fonte)",
+      collected_at: collectedAt, confidence: "baixa",
+      methodology: `GDELT DOC 2.0 ArtList, janela móvel de 24h, consulta global sobre comércio eletrônico/varejo. Cobertura editorial e atenção contextual; não mede demanda de produto nem vendas. Domínio: ${domain}.`,
+      source_type: "observado", source_url: url.href, natural_key: `gdelt:${url.href}`,
+    });
+  }
+  return out;
+}
+
+/** One global request per scheduled cycle: GDELT throttles requests and is context-only. */
+export async function collectGdeltNews(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const out = emptyOutput();
+  const tasks = [`${GDELT_DOC_ENDPOINT}?query=${encodeURIComponent(GDELT_NEWS_QUERY)}&mode=ArtList&format=json&maxrecords=40&timespan=24h&sort=DateDesc`];
+  out.nextOffset = await runSlice(tasks, step, async (url) => {
+    try {
+      out.calls++;
+      out.signals.push(...parseGdeltNews(await ctx.fetchJson(url), ctx.now.toISOString()));
+      return false;
+    } catch (e) {
+      out.partialErrors.push(errorText("GDELT DOC 2.0", e));
+      return true;
+    }
+  });
+  return out;
+}
+
+// ───────────────────────── IBGE SIDRA — população estimada municipal (contexto, não demanda)
+
+export const IBGE_POPULATION_TABLE = "6579";
+export const IBGE_POPULATION_VARIABLE = "9324";
+export const IBGE_POPULATION_URL = ibgeSidraUrl(IBGE_POPULATION_TABLE, IBGE_POPULATION_VARIABLE, "last 1", "N6");
+
+export async function collectIbgePopulation(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const out = emptyOutput();
+  out.nextOffset = await runSlice([IBGE_POPULATION_URL], step, async (url) => {
+    try {
+      if (!ctx.validCountries.has("BR")) {
+        out.partialErrors.push("IBGE SIDRA: o país BR não está cadastrado no Radar.");
+        return true;
+      }
+      out.calls++;
+      const observations = parseIbgeSidra(await ctx.fetchJson(url), {
+        tableId: IBGE_POPULATION_TABLE,
+        variableId: IBGE_POPULATION_VARIABLE,
+        period: "último período publicado",
+        collectedAt: ctx.now.toISOString(),
+        sourceUrl: url,
+      });
+      for (const row of observations) {
+        if (!row.geoCode || !row.geoLabel || typeof row.value !== "number") continue;
+        out.signals.push({
+          signal_type: "contexto", country_code: "BR", category: "ibge:populacao-residente-estimada",
+          term: `População residente estimada — ${row.geoLabel}`, trend: null, value: row.value, unit: "pessoas",
+          window_label: `ano ${row.referencePeriod}`, collected_at: row.collectedAt, confidence: "media",
+          methodology: `IBGE SIDRA, tabela 6579, variável 9324. Estimativa oficial de população residente do município ${row.geoLabel}; não é contagem censitária e não representa demanda nem vendas.`,
+          source_type: "estimado", source_url: row.sourceUrl,
+          natural_key: `ibge:sidra:6579:9324:${row.geoCode}:${row.referencePeriod}`,
+        });
+      }
+      if (!out.signals.length) out.partialErrors.push("IBGE SIDRA não devolveu observações municipais válidas para a última referência.");
+    } catch (e) {
+      out.partialErrors.push(errorText("IBGE SIDRA população municipal", e));
+    }
+    return true;
+  });
+  return out;
+}
+
+// ───────────────────────── Banco Central SGS — indicadores macroeconômicos (contexto, não demanda)
+
+export const BCB_CONTEXT_SERIES = [
+  { code: 1, label: "Dólar comercial — venda", unit: "R$/US$", observations: 30 },
+  { code: 433, label: "IPCA — variação mensal", unit: "% ao mês", observations: 24 },
+  { code: 4447, label: "IPCA — bens comercializáveis", unit: "% ao mês", observations: 24 },
+] as const;
+
+export async function collectBcbContext(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const out = emptyOutput();
+  if (!ctx.validCountries.has("BR")) {
+    out.partialErrors.push("Banco Central SGS: o país BR não está cadastrado no Radar.");
+    return out;
+  }
+  out.nextOffset = await runSlice([...BCB_CONTEXT_SERIES], step, async (series, i) => {
+    if (i > 0) await pause(ctx, 250);
+    try {
+      out.calls++;
+      const url = bcbSgsRecentUrl(series.code, series.observations);
+      const observations = parseBcbSgs(await ctx.fetchJson(url), {
+        seriesCode: series.code, label: series.label, unit: series.unit,
+        collectedAt: ctx.now.toISOString(), sourceUrl: url,
+      });
+      for (const row of observations) {
+        out.signals.push({
+          signal_type: "contexto", country_code: "BR", category: `bcb:sgs:${series.code}`,
+          term: row.label, trend: null, value: typeof row.value === "number" ? row.value : null,
+          unit: row.unit, window_label: `referência ${row.referencePeriod}`, collected_at: row.collectedAt,
+          confidence: "alta", methodology: row.methodology + " Indicador macroeconômico; não representa demanda ou vendas.",
+          source_type: "observado", source_url: row.sourceUrl,
+          natural_key: `bcb:sgs:${series.code}:${row.referencePeriod}`,
+        });
+      }
+      if (!observations.length) out.partialErrors.push(`BCB SGS série ${series.code}: nenhuma observação válida retornada.`);
+    } catch (e) {
+      out.partialErrors.push(errorText(`BCB SGS série ${series.code}`, e));
+    }
+  });
+  return out;
+}
+
 // ───────────────────────── helpers
 
 export function errorText(what: string, e: unknown): string {
@@ -514,7 +653,7 @@ export function errorText(what: string, e: unknown): string {
 export function redactSecrets(message: string): string {
   return message
     .replace(/([?&](key|token|access_token|api_key|apikey)=)[^&\s]+/gi, "$1[oculto]")
-    .replace(/Bearer\s+[A-Za-z0-9._\-]+/g, "Bearer [oculto]")
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/g, "Bearer [oculto]")
     .slice(0, 500);
 }
 
@@ -526,4 +665,7 @@ export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: numbe
   ml_tendencias: (ctx, _q, step) => collectMlTrends(ctx, step),
   google_trends_rss: (ctx, _q, step) => collectGoogleTrendsRss(ctx, step),
   google_ads_planejador: (ctx, _q, step) => collectGoogleAdsPlanner(ctx, ISO_NUMERIC_TO_ALPHA2, step),
+  gdelt_news: (ctx, _q, step) => collectGdeltNews(ctx, step),
+  ibge_sidra_populacao: (ctx, _q, step) => collectIbgePopulation(ctx, step),
+  bcb_sgs_contexto: (ctx, _q, step) => collectBcbContext(ctx, step),
 };

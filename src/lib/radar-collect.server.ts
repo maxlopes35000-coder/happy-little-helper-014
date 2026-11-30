@@ -7,6 +7,7 @@ import { COLLECTORS, FULL_RUN, RadarFetchError, STEP_SIZE, redactSecrets, type C
 import { missingCredentials, type RadarSource } from "@/services/radar/sources";
 
 const TIMEOUT_MS = 12_000;
+const GDELT_TIMEOUT_MS = 20_000; // DOC 2.0 can be slower than the other lightweight feeds.
 const RETRY_DELAYS_MS = [600, 1800];
 const CHUNK = 500;
 /** Max tasks per manual run for slow sources (the rest continues on the next scheduled ticks). */
@@ -18,7 +19,8 @@ export const realFetchJson: FetchJson = async (url, init) => {
   let lastError: unknown = null;
   for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const timeoutMs = u.host === "api.gdeltproject.org" ? GDELT_TIMEOUT_MS : TIMEOUT_MS;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const res = await fetch(url, { method: init?.method ?? "GET", body: init?.body ?? null, headers: { Accept: "application/json", "User-Agent": "NinjaPromaxRadar/1.0", ...(init?.headers ?? {}) }, signal: controller.signal });
       if (res.status === 204 || res.status === 404) return null;
@@ -26,6 +28,7 @@ export const realFetchJson: FetchJson = async (url, init) => {
       let reason: string | null = null;
       try { const body = (await res.json()) as { error?: { errors?: Array<{ reason?: string }> } }; reason = body?.error?.errors?.[0]?.reason ?? null; } catch { /* body not JSON */ }
       const err = new RadarFetchError(`HTTP ${res.status} em ${where}${reason ? ` (${reason})` : ""}`, res.status, reason);
+      if (u.host === "api.gdeltproject.org" && res.status === 429) throw err; // GDELT asks clients to wait >=5s; do not burst-retry.
       if (res.status !== 429 && res.status < 500) throw err; // client errors are not retried
       lastError = err;
     } catch (e) {

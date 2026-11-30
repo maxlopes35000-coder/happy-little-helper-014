@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { collectRadarSourceNow } from "@/lib/radar.functions";
 import { radarKeys, useRadarCollections, useRadarSources, type RadarCollection } from "@/lib/radar-data";
 import { CONNECTION_GUIDES, KIND_LABEL, STATE_LABEL, STATE_TONE, sourceIndicator, cadenceLabel, formatDuration, manualCollectBlockReason, type RadarSource, type StateTone } from "@/services/radar/sources";
+import { AUDIT_STATUS_LABEL, UNIVERSAL_PROVIDER_REGISTRY, classifyProviderStatus, summarizeProviderAudit, type ProviderAuditStatus } from "@/services/intelligence/provider-architecture";
 import { summarizeCollectionEfficiency } from "@/services/intelligence/cache-efficiency";
-import { AuthorizationCenter } from "./AuthorizationCenter";
+import { FirstPartyPanel } from "./FirstPartyPanel";
 
 const TONE_CLASS: Record<StateTone, string> = {
   positivo: "border-radar-positive/40 text-radar-positive",
@@ -30,6 +31,7 @@ export function RadarSourcesHealth() {
   const sources = useRadarSources();
   const collections = useRadarCollections();
   const [guide, setGuide] = useState<RadarSource | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"todos" | ProviderAuditStatus>("todos");
   const [kindFilter, setKindFilter] = useState<"todos" | RadarSource["kind"]>("todos");
   const [queryText, setQueryText] = useState("");
   const now = new Date();
@@ -41,10 +43,24 @@ export function RadarSourcesHealth() {
 
   const lastBySource = new Map<string, RadarCollection>();
   for (const c of collections.data ?? []) if (!lastBySource.has(c.source_id)) lastBySource.set(c.source_id, c);
+  const sourceBySlug = new Map(list.map((s) => [s.slug, s]));
+  const auditRecords = UNIVERSAL_PROVIDER_REGISTRY.map((spec) => {
+    const liveSource = spec.radarSlug ? sourceBySlug.get(spec.radarSlug) ?? null : null;
+    const lastRun = liveSource ? lastBySource.get(liveSource.id) ?? null : null;
+    return classifyProviderStatus({
+      spec,
+      liveSource,
+      rowsObserved: lastRun?.status === "sucesso" ? Math.max(0, lastRun.rows_written) : 0,
+      now,
+    });
+  });
+  const auditBySlug = new Map(auditRecords.filter((r) => r.spec.radarSlug).map((r) => [r.spec.radarSlug!, r.status]));
+  const auditSummary = summarizeProviderAudit(auditRecords);
   const efficiency = summarizeCollectionEfficiency(list, collections.data ?? [], now);
   const normalizedQ = queryText.trim().toLowerCase();
   const filteredList = list.filter((s) => {
     if (kindFilter !== "todos" && s.kind !== kindFilter) return false;
+    if (statusFilter !== "todos" && auditBySlug.get(s.slug) !== statusFilter) return false;
     if (normalizedQ && !`${s.name} ${s.delivers} ${s.coverage}`.toLowerCase().includes(normalizedQ)) return false;
     return true;
   });
@@ -59,7 +75,20 @@ export function RadarSourcesHealth() {
   return (
     <div className="d7-sources space-y-6">
       {collections.error ? <Led id="d7-coletas-parcial" estado="aviso" rotulo="Fontes carregadas; histórico não verificado" codigo="rede" /> : null}
-      <AuthorizationCenter sources={list} collections={collections.data ?? []} historyVerified={collections.isSuccess} />
+      <FirstPartyPanel />
+      <section aria-label="Resumo da auditoria universal de provedores" className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        {(Object.keys(AUDIT_STATUS_LABEL) as Array<keyof typeof AUDIT_STATUS_LABEL>).map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setStatusFilter((prev) => (prev === k ? "todos" : k))}
+            className={`radar-cut-sm border p-2.5 text-left transition ${statusFilter === k ? "border-radar-silver bg-radar-bg" : "border-radar-line bg-radar-surface hover:border-radar-silver/40"}`}
+          >
+            <p className="font-mono text-lg text-radar-silver-bright">{auditSummary.counts[k]}</p>
+            <p className="mt-0.5 text-[10px] leading-tight text-radar-muted">{AUDIT_STATUS_LABEL[k]}</p>
+          </button>
+        ))}
+      </section>
       <section aria-label="Filtros da central de conexões" className="flex flex-wrap items-center gap-2 border border-radar-line bg-radar-surface p-2.5">
         <input
           type="search"
@@ -82,8 +111,8 @@ export function RadarSourcesHealth() {
           <option value="assistido">Modo assistido</option>
           <option value="interno">Plataforma</option>
         </select>
-        {kindFilter !== "todos" || queryText ? (
-          <Botao nivel="fantasma" onClick={() => { setKindFilter("todos"); setQueryText(""); }}>Limpar filtros</Botao>
+        {statusFilter !== "todos" || kindFilter !== "todos" || queryText ? (
+          <Botao nivel="fantasma" onClick={() => { setStatusFilter("todos"); setKindFilter("todos"); setQueryText(""); }}>Limpar filtros</Botao>
         ) : null}
       </section>
       <section aria-label="Eficiência, cache e cotas nas últimas 24h" className="radar-cut-sm border border-radar-line bg-radar-surface p-3">
