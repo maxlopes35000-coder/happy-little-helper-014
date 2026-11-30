@@ -39,7 +39,7 @@ Branch: `feat/oauth-webflow-klaviyo-canva`
 - App esperado: Public ou Private, user-scoped. Não usar Service App nesta integração inicial.
 - OAuth: `https://www.canva.com/api/oauth/authorize`
 - Token: `https://api.canva.com/rest/v1/oauth/token`
-- PKCE conforme documentação Canva e HTTP Basic.
+- PKCE S256 conforme o parâmetro normativo da documentação Canva e HTTP Basic.
 - Refresh token suportado para apps Public/Private; cada refresh token é de uso único e rotacionado, e o novo token é persistido criptografado.
 - Escopos read-only: `profile:read asset:read design:meta:read folder:read`.
 - O endpoint documenta validade atual de 4 horas e retorna refresh token no fluxo authorization-code de apps Public/Private. O provider usa o fluxo de refresh e persiste o refresh token rotacionado. O fluxo client_credentials de Service Apps não retorna refresh token e não é usado nesta integração.
