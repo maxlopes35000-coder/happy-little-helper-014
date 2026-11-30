@@ -2589,3 +2589,12 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - SEGURANÇA: nenhum token/segredo gravado; nenhuma campanha, flow, design, site, post ou anúncio criado/alterado; nenhuma publicação, envio, deploy ou mudança de produção.
 - PENDENTE: validar APIs oficiais, permissões comerciais, scopes, custos e callbacks; implementar cada serviço pelo Integration Center existente, sem marcar CONECTADO antes de probe real no próprio app.
 - VALIDAÇÃO: alteração documental; GitHub Actions permanece bloqueado pelo problema de billing/limite reportado. Não declarar CI/testes como aprovados.
+
+
+## 30/11/2026 — Próxima fase B3: desenho de OAuth para Webflow, Klaviyo e Canva
+- DESENHO DOCUMENTADO: `docs/superpowers/specs/2026-11-30-third-party-oauth-providers-design.md`.
+- PLANO EXECUTÁVEL DOCUMENTADO: `docs/superpowers/plans/2026-11-30-third-party-oauth-providers-plan.md`, com 5 tarefas, contratos, testes RED/GREEN, revisão e critérios de aceite.
+- RECONHECIMENTO DE CÓDIGO: motor OAuth B3 já tem state hash/consumo único, vault AES-256-GCM, callback, refresh/auditoria; falta PKCE S256 real e autenticação Basic para os novos providers. IDs de provider são text na migration existente; callback e allowlist de OAuth start exigem extensão.
+- DECISÃO: reutilizar motor B3 existente; Klaviyo e Canva com PKCE + Basic auth; Webflow Authorization Code e probe de sites; scopes iniciais read-only. Metricool API direta fica fora enquanto exigir plano Advanced/Custom; Higgsfield API key própria será fase separada após avaliação de custos.
+- BLOQUEIO HONESTO: nenhum código de produção foi alterado nesta fase documental. GitHub Actions segue bloqueado por billing/limite, e os conectores GitHub disponíveis não oferecem execução de Vitest/typecheck local; não foi possível cumprir o RED/GREEN obrigatório com evidência. Implementação deve aguardar runner gratuito/ambiente de teste confiável.
+- SEGURANÇA: nenhuma credencial foi solicitada pelo chat, nenhuma secret foi adicionada, nenhum OAuth real foi iniciado, nenhum deploy/merge/migration remota/ação externa foi executada.
