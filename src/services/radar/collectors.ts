@@ -569,11 +569,11 @@ export async function collectIbgePopulation(ctx: CollectorContext, step: Step = 
   const out = emptyOutput();
   out.nextOffset = await runSlice([IBGE_POPULATION_URL], step, async (url) => {
     try {
-      out.calls++;
       if (!ctx.validCountries.has("BR")) {
         out.partialErrors.push("IBGE SIDRA: o país BR não está cadastrado no Radar.");
         return true;
       }
+      out.calls++;
       const observations = parseIbgeSidra(await ctx.fetchJson(url), {
         tableId: IBGE_POPULATION_TABLE,
         variableId: IBGE_POPULATION_VARIABLE,
@@ -611,6 +611,10 @@ export const BCB_CONTEXT_SERIES = [
 
 export async function collectBcbContext(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
   const out = emptyOutput();
+  if (!ctx.validCountries.has("BR")) {
+    out.partialErrors.push("Banco Central SGS: o país BR não está cadastrado no Radar.");
+    return out;
+  }
   out.nextOffset = await runSlice([...BCB_CONTEXT_SERIES], step, async (series, i) => {
     if (i > 0) await pause(ctx, 250);
     try {
