@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import { authenticateAnyCronRequest } from "@/lib/cron-auth.server";
 
 /** Hourly: advances the due Radar sources by one short step each (each source keeps its own cadence and cursor). */
 async function handler({ request }: { request: Request }) {
-  const authFailure = await authenticateCronRequest(request);
+  const authFailure = await authenticateAnyCronRequest(request);
   if (authFailure) return authFailure;
   try {
     const { collectDueRadarSources } = await import("@/lib/radar-collect.server");
@@ -16,5 +16,5 @@ async function handler({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/public/cron/radar-collect")({
-  server: { handlers: { POST: handler } },
+  server: { handlers: { GET: handler, POST: handler } },
 });

@@ -30,10 +30,19 @@ export const CARD_PROVIDER: Record<string, InboundProvider> = {
 export const PUBLISHED_ORIGIN = "https://happy-little-helper-014.lovable.app";
 
 /** Outside platforms must call the published site; the editor preview sits behind a login. */
-export function webhookBaseOrigin(location: { hostname: string; origin: string }): string {
+export function webhookBaseOrigin(
+  location: { hostname: string; origin: string },
+  configuredOrigin?: string,
+): string {
   const h = location.hostname;
   const isPreview = h === "localhost" || h === "127.0.0.1" || h.startsWith("id-preview--") || h.endsWith(".lovableproject.com") || h.includes("-dev.");
-  return isPreview ? PUBLISHED_ORIGIN : location.origin;
+  const fallbackOrigin =
+    configuredOrigin?.trim().startsWith("https://")
+      ? configuredOrigin.trim().replace(/\/$/, "")
+      : (import.meta.env?.["VITE_PUBLIC_SITE_URL"]?.trim()?.startsWith("https://")
+          ? import.meta.env["VITE_PUBLIC_SITE_URL"].trim().replace(/\/$/, "")
+          : PUBLISHED_ORIGIN);
+  return isPreview ? fallbackOrigin : location.origin;
 }
 
 export function webhookPath(endpointId: string): string {

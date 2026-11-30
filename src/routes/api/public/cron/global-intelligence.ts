@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import { authenticateAnyCronRequest } from "@/lib/cron-auth.server";
 
 async function handler({ request }: { request: Request }) {
-  const authFailure = await authenticateCronRequest(request);
+  const authFailure = await authenticateAnyCronRequest(request);
   if (authFailure) return authFailure;
   try {
     const { runNinjaGlobalIntelligenceEngine } = await import("@/services/global-intelligence/engine.server");
@@ -15,5 +15,5 @@ async function handler({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/public/cron/global-intelligence")({
-  server: { handlers: { POST: handler } },
+  server: { handlers: { GET: handler, POST: handler } },
 });

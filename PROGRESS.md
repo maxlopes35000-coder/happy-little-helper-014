@@ -1,3 +1,13 @@
+## 2026-11-30 — Operação Independência (correções seguras no código + inventário origem/mídia)
+- OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (`50c9d318-ad0a-43f5-b4c8-045490c0014a`, `email_confirmed: true`, `provider: email`), 2 buckets privados (`database_export_27_11_26` com `happy-little-helper-014_261127.backup` de 4.353.066 bytes; `creator-media` com 3 arquivos totalizando 2.009.538 bytes), 6 crons ativos e 22 nomes de segredos. Confirmado via catálogo de conectores que projetos em Lovable Cloud não podem ativar conector externo de banco simultaneamente — destino `piyqajwbrhewxisgkzgg` permanece `NÃO VERIFICADO` nesta sessão.
+- IMPLEMENTADO (seguro, sem alterar produção ativa):
+  - `src/lib/auth-provider-mode.ts` + `LoginPanel.tsx`: Google OAuth usa Lovable Cloud por padrão em `*.lovable.cloud` e alterna automaticamente para `supabase.auth.signInWithOAuth` em hospedagem/banco independentes (ou via `VITE_AUTH_PROVIDER_MODE`).
+  - `src/lib/cron-auth.server.ts` + 6 rotas `/api/public/cron/*` + `/api/cron/ads-control`: aceita `LOVABLE_CRON_SECRET`, `LOVABLE_CRON_SECRET_PREVIOUS`, `CRON_SECRET` (Vercel) e `NINJA_INTEGRATION_CRON_SECRET` via WebCrypto em tempo constante, com suporte a `GET` e `POST`.
+  - `src/services/inbound-webhooks.ts`, `src/lib/sales-pages.server.ts`, `src/lib/offer-plans.functions.ts`: origem pública configurável por `VITE_PUBLIC_SITE_URL` / `PUBLIC_SITE_URL` mantendo fallback atual.
+  - Relatório sanitizado salvo em `docs/migracao/OPERACAO_INDEPENDENCIA_2026-11-30.md`.
+- TESTADO: 23/23 testes (4 arquivos: `auth-provider-mode.test.ts`, `cron-auth.server.test.ts`, `public-backend.test.ts`, `inbound-webhooks.test.ts`) + build automático `build OK`. `src/main.tsx` confirmado ausente (nenhum `Window` fictício adicionado).
+- PLANEJADO/BLOQUEADO: leitura do destino (`07_relatorio_divergencias.sql` por Max), verificação local do `.backup` (`scripts/verify-dump.sh`), configuração Vercel/Auth/Storage/crons e migração aditiva com autorização explícita. Nenhuma alteração feita em bancos, produção, secrets, Auth, Storage ou deploy.
+
 ## 2026-11-27 — Arquivos anunciados e continuidade (PARCIAL)
 - Verificadas recursivamente as duas pastas de uploads: 444 arquivos em cada, nenhum identificável como database_export ou Criador Mídia. Nenhum tamanho, formato, checksum, integridade ou compatibilidade atribuído a arquivos ausentes; solicitado esclarecimento do envio.
 - Listagem atual de conexões mostra GitHub/Google Ads/Analytics/Search Console; acesso autenticado ao destino independente não demonstrado. Nenhuma consulta repetida à origem nem comparação fictícia com números históricos do destino.

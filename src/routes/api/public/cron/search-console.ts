@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import { authenticateAnyCronRequest } from "@/lib/cron-auth.server";
 
 /** Hourly: refreshes the 28-day Google search snapshot of up to 5 sites not read in the last 20 h (oldest first), so each site updates about once a day. */
 async function handler({ request }: { request: Request }) {
-  const authFailure = await authenticateCronRequest(request);
+  const authFailure = await authenticateAnyCronRequest(request);
   if (authFailure) return authFailure;
   try {
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
@@ -33,5 +33,5 @@ async function handler({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/public/cron/search-console")({
-  server: { handlers: { POST: handler } },
+  server: { handlers: { GET: handler, POST: handler } },
 });

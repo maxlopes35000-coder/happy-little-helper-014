@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+import { authenticateAnyCronRequest } from "@/lib/cron-auth.server";
 
 /** Every 10 min: sends up to 2 due items of the free-publication queue through the official Google APIs. */
 async function handler({ request }: { request: Request }) {
-  const authFailure = await authenticateCronRequest(request);
+  const authFailure = await authenticateAnyCronRequest(request);
   if (authFailure) return authFailure;
   try {
     const { processOrganicPublicationQueue } = await import("@/services/organic-publication.server");
@@ -15,5 +15,5 @@ async function handler({ request }: { request: Request }) {
 }
 
 export const Route = createFileRoute("/api/public/cron/organic-publication")({
-  server: { handlers: { POST: handler } },
+  server: { handlers: { GET: handler, POST: handler } },
 });

@@ -77,7 +77,10 @@ export async function executeSalesPage(input: { sb: SB; userId: string; projectI
         const selection = await runFreeJson(z.object({ appearance: z.enum(["original", "premium", "impacto"]) }), { task: "conteudo", privacy: "privado", system: "Escolha só a composição visual adequada. Não gere fatos, preços, promessas ou código. Responda appearance: original, premium ou impacto.", prompt: `${text}\nProduto: ${document.name}\nDescrição: ${document.description}` });
         if (selection.ok) { document.appearance = selection.value.appearance; provider = selection.provider; }
       }
-      const hostingOrigin = input.origin.startsWith("https://") ? input.origin : "https://happy-little-helper-014.lovable.app";
+      const fallbackOrigin = process.env["PUBLIC_SITE_URL"]?.trim()?.startsWith("https://")
+        ? process.env["PUBLIC_SITE_URL"].trim().replace(/\/$/, "")
+        : "https://happy-little-helper-014.lovable.app";
+      const hostingOrigin = input.origin.startsWith("https://") ? input.origin : fallbackOrigin;
       const { data: savedId, error } = await admin.rpc("sales_page_save", { _operation: operation, _page: intent === "edit" && target ? target.id : null as unknown as string, _expected: target?.sales_version ?? 0, _product: productId as unknown as string, _origin: hostingOrigin, _document: document as unknown as Json, _provider: provider });
       if (error || !savedId) return finish("Max, não consegui salvar. Se a página mudou durante o pedido, atualize e tente novamente.", true);
       pageId = savedId;

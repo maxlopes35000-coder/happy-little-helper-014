@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { buildResetRedirect, GENERIC_RESET_NOTICE, isValidEmail } from "@/lib/password-recovery";
 import { LAST_EMAIL_KEY, SIGN_IN_MESSAGES, signInErrorMessage } from "@/lib/auth-messages";
+import { resolveGoogleOAuthMode } from "@/lib/auth-provider-mode";
 
 // Login logic moved here unchanged from /auth so the cinematic entry (/ and /auth) shares it; only the look changed.
 export function LoginPanel({ beforeLeave }: { beforeLeave?: () => Promise<void> }) {
@@ -80,6 +81,19 @@ export function LoginPanel({ beforeLeave }: { beforeLeave?: () => Promise<void> 
     setLoading(true);
     try {
       // Return to the public sign-in page (with the same ?next=), which forwards once the session is saved.
+      const oauthMode = resolveGoogleOAuthMode({
+        supabaseUrl: import.meta.env["VITE_SUPABASE_URL"],
+        explicitMode: import.meta.env["VITE_AUTH_PROVIDER_MODE"],
+      });
+      if (oauthMode === "supabase") {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.href },
+        });
+        if (oauthErr) throw oauthErr;
+        return;
+      }
       const { lovable } = await import("@/integrations/lovable");
       const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.href });
       if (result.error) throw result.error;
