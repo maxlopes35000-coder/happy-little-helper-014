@@ -67,6 +67,30 @@ describe("OAuth token exchange contracts", () => {
     expect(body.has("client_secret")).toBe(false);
   });
 
+  it("uses HTTP Basic and the rotating refresh token for Canva", async () => {
+    process.env.CANVA_CLIENT_ID = "canva-client";
+    process.env.CANVA_CLIENT_SECRET = "canva-secret";
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({
+      access_token: "refreshed-access",
+      refresh_token: "rotated-refresh",
+      expires_in: 14400,
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const payload = await refreshAccessToken(OAUTH_PROVIDERS.canva, "old-refresh");
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const headers = new Headers(init.headers);
+    const body = new URLSearchParams(String(init.body));
+    expect(url).toBe("https://api.canva.com/rest/v1/oauth/token");
+    expect(headers.get("authorization")).toBe(`Basic ${Buffer.from("canva-client:canva-secret").toString("base64")}`);
+    expect(body.get("grant_type")).toBe("refresh_token");
+    expect(body.get("refresh_token")).toBe("old-refresh");
+    expect(body.has("client_id")).toBe(false);
+    expect(body.has("client_secret")).toBe(false);
+    expect(payload.refresh_token).toBe("rotated-refresh");
+  });
+
   it("uses Webflow's documented body credentials and omits an undocumented grant_type", async () => {
     process.env.WEBFLOW_CLIENT_ID = "webflow-client";
     process.env.WEBFLOW_CLIENT_SECRET = "webflow-secret";
