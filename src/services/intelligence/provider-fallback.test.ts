@@ -47,6 +47,20 @@ describe("Catálogo ampliado e fallback multi-fonte", () => {
     expect(plan.note).toContain("evidência complementar");
   });
 
+  it("não confunde coletor pronto aguardando primeira amostra com fallback disponível", () => {
+    const pending = record("gdelt_news", "configurada_sem_dados", "aguardando_coleta");
+    const plan = buildProviderFallbackPlan({
+      failedProviderId: "reddit_data_api",
+      records: [pending],
+    });
+    expect(plan.readyAlternatives).toHaveLength(0);
+    expect(plan.connectableAlternatives[0]).toMatchObject({
+      providerId: "gdelt_news",
+      readiness: "aguardando_coleta",
+    });
+    expect(plan.connectableAlternatives[0]?.reason).toMatch(/sem amostra real/);
+  });
+
   it("não promove fonte desatualizada, com aprovação pendente ou sem coletor para fallback pronto", () => {
     const plan = buildProviderFallbackPlan({
       failedProviderId: "semrush",
