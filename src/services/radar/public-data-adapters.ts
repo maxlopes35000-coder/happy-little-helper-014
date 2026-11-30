@@ -113,9 +113,11 @@ export function parseBcbSgs(
 
 export const IBGE_LOCALIDADES_MUNICIPIOS_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios";
 export const ibgeSidraUrl = (tableId: string, variableId: string, period: string, territorialLevel = "N1"): string => {
-  const safe = (v: string) => /^[A-Za-z0-9,.-]+$/.test(v);
-  if (![tableId, variableId, period, territorialLevel].every(safe)) throw new Error("Parâmetro SIDRA inválido.");
-  return `https://apisidra.ibge.gov.br/values/t/${tableId}/n/${territorialLevel}/v/${variableId}/p/${period}`;
+  const safeId = (v: string) => /^\\d+$/.test(v);
+  const safePeriod = /^\\d{4}$/.test(period) || /^last [1-9]\\d*$/.test(period);
+  const safeLevel = /^N[1-9]$/.test(territorialLevel.toUpperCase());
+  if (!safeId(tableId) || !safeId(variableId) || !safePeriod || !safeLevel) throw new Error("Parâmetro SIDRA inválido.");
+  return `https://apisidra.ibge.gov.br/values/t/${tableId}/n/${territorialLevel.toLowerCase()}/all/v/${variableId}/p/${encodeURIComponent(period)}`;
 };
 export const bcbSgsRecentUrl = (seriesCode: number, observations = 90): string => {
   if (!Number.isInteger(seriesCode) || seriesCode <= 0 || !Number.isInteger(observations) || observations < 1 || observations > 366) {
