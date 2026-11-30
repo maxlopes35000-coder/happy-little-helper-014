@@ -13,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "start": "node .output/server/index.mjs",
     "test:c16": "bunx vitest run tests/c16",
-    "performance:budget": "bun run scripts/c16-performance-budget.ts"
+    "performance:budget": "bun run scripts/c16-performance-budget.ts",
+    "dev:cloudflare": "vite --config vite.cloudflare.config.ts",
+    "build:cloudflare": "vite build --config vite.cloudflare.config.ts",
+    "preview:cloudflare": "vite preview --config vite.cloudflare.config.ts",
+    "cf-typegen": "wrangler types"
   },
   "overrides": {
     "rolldown": "1.2.1"
