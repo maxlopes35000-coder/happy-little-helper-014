@@ -57,7 +57,6 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const rotaRef = useRef(rota); rotaRef.current = rota;
   const quietoAte = useRef(0);
   const pausado = useRef(false); pausado.current = aberto || arrastando || !!ev || !!forcar;
-  const rec = useRef<any>(null);
 
   const limites = () => ({ w: innerWidth, h: innerHeight });
   const colocar = useCallback((fx: number, fy: number) => {
@@ -188,7 +187,8 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const olhos = ['dormir', 'meditar', 'bocejar', 'alongar'].includes(estado) ? (estado === 'dormir' || estado === 'bocejar' ? 'sono' : 'fechado')
     : ['celebrar', 'acenar', 'positivo', 'dancar', 'cha', 'pular', 'mortal', 'falar'].includes(estado) ? 'feliz' : 'normal';
   const sugestoes = [...(extras ?? []), ...(rota.includes('radar') ? ['O que está em alta hoje?', 'Como leio o globo?'] : rota.includes('ad-library') ? ['Como escolher um anúncio para modelar?'] : ['O que posso fazer nesta tela?', 'Qual o próximo passo?'])].slice(0, 6);
-  const estilo = { transform: `translate3d(${pos.x}px,${pos.y}px,0)`, ['--d' as any]: `${s?.dur ?? 3000}ms`, ['--v' as any]: s?.vel ?? 1, ['--lx' as any]: 0, ['--ly' as any]: 0 } as React.CSSProperties;
+  const estilo = { transform: `translate3d(${pos.x}px,${pos.y}px,0)`, '--d': `${s?.dur ?? 3000}ms`, '--v': s?.vel ?? 1, '--lx': 0, '--ly': 0 } as React.CSSProperties & Record<`--${string}`, string | number>;
+  const estiloRp = { '--rp': `${rp}s` } as React.CSSProperties & { '--rp': string };
   const cima = pos.y > 360, abre = lado === 'd' ? 'e' : 'd';
 
   return (
@@ -197,7 +197,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
       role="button" tabIndex={0} aria-label="PROMAX, assistente. Clique para perguntar. Arraste para mover." aria-expanded={aberto}>
       {bolha && !aberto && <div className="pm-bolha" role="status">{bolha}</div>}
       <div className="pm-ent" data-ent={ent}>
-        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={{ ['--rp' as any]: `${rp}s` }}>
+        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={estiloRp}>
           <Figura u={u} />
         </div>
       </div>

@@ -5,13 +5,19 @@ import { IDLE_RESUME_SECONDS, ZOOM_FOCUS, clampZoom } from '@/services/radar/glo
 export type Tend = 'alta' | 'estavel' | 'baixa' | 'atencao';
 export type Ponto = { iso2: string; lat: number; lng: number; valor: number; tendencia: Tend; frescorMin: number; rotulo?: undefined | string; hex?: undefined | string; altura?: undefined | number };
 export type Arco = { id: string; de: [number, number]; para: [number, number] };           // SÓ eventos reais (venda minha, coleta chegando)
-export type Pais = { id?: undefined | string | number; properties: { name: string }; geometry: any };   // feições GeoJSON (world-atlas)
+export type GeoPosition = [number, number];
+export type GeoLinearRing = GeoPosition[];
+export type GeoPolygonCoordinates = GeoLinearRing[];
+export type GeoGeometry =
+  | { type: 'Polygon'; coordinates: GeoPolygonCoordinates }
+  | { type: 'MultiPolygon'; coordinates: GeoPolygonCoordinates[] };
+export type Pais = { id?: undefined | string | number; properties: { name: string }; geometry: GeoGeometry };   // feições GeoJSON (world-atlas)
 export type Props = {
   pontos: Ponto[]; arcos?: undefined | Arco[]; pulsos?: undefined | string[]; paises?: undefined | Pais[]; modo?: undefined | 'terra' | 'noite' | 'prata'; hora?: undefined | Date; varrendo?: undefined | boolean;
   texturaDia?: undefined | string; texturaNoite?: undefined | string; texturaAgua?: undefined | string; qualidade?: undefined | 'completo' | 'reduzido'; selecionado?: undefined | string | number | null;
   luzes?: undefined | { paisId: string; hex: string; intensidade: number }[];
   calor?: undefined | { lat: number; lng: number; forca: number }[];
-  estados?: undefined | { paisId: string; features: { uf: string; geometry: any }[]; luzes: { uf: string; intensidade: number }[]; selecionado: string | null };
+  estados?: undefined | { paisId: string; features: { uf: string; geometry: GeoGeometry }[]; luzes: { uf: string; intensidade: number }[]; selecionado: string | null };
   onEstado?: undefined | ((uf: string | null) => void);
   /** F1: natural rotation speed in rad/s (0 = parado). Never tied to page scroll. */
   velocidade?: undefined | number;
@@ -60,7 +66,7 @@ void main(){ vec2 uv=vec2(fract(vUv.x+uT*.0015),vUv.y); vec2 p=vec2(uv.x*14.,uv.
 const FS_ATM = `uniform vec3 uSol; varying vec3 vNL; varying vec3 vNV; void main(){ float i=pow(.74+vNV.z*.9,3.2); float d=dot(normalize(vNL),normalize(uSol)); float k=.32+.68*smoothstep(-.35,.4,d);
   gl_FragColor=vec4(vec3(.33,.62,1.)*i*k*1.5,1.); }`;
 
-function pontoEmPoligono(lat: number, lng: number, g: any): boolean {
+function pontoEmPoligono(lat: number, lng: number, g: GeoGeometry): boolean {
   const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
   for (const poly of polys) { const a = poly[0]!; let dentro = false;
     for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const [xi, yi] = a[i]!, [xj, yj] = a[j]!;
@@ -68,7 +74,7 @@ function pontoEmPoligono(lat: number, lng: number, g: any): boolean {
     if (dentro) return true; }
   return false;
 }
-function segmentos(g: any, r: number): Float32Array {
+function segmentos(g: GeoGeometry, r: number): Float32Array {
   const out: number[] = []; const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
   for (const poly of polys) for (const ring of poly) for (let i = 1; i < ring.length; i++) { const a = ring[i - 1]!, b = ring[i]!; if (Math.abs(a[0] - b[0]) > 180) continue;
     const p = ll(a[1], a[0], r), q = ll(b[1], b[0], r); out.push(p.x, p.y, p.z, q.x, q.y, q.z); }
@@ -79,15 +85,25 @@ function texturaProcedural(paises: Pais[]): THREE.CanvasTexture {
   const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!;
   const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d3558'); gr.addColorStop(.5, '#0b4a7a'); gr.addColorStop(1, '#0d3558'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   for (const f of paises) { const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-    for (const poly of polys) { const a = Math.abs(poly[0].reduce((s: number, p: number[]) => s + p[1]!, 0) / poly[0].length);
+    for (const poly of polys) { const outer = poly[0]; if (!outer?.length) continue; const a = Math.abs(outer.reduce((sum, point) => sum + point[1], 0) / outer.length);
       x.fillStyle = a > 66 ? '#e8eef5' : a > 50 ? '#56704f' : a > 33 ? '#4f7d45' : a > 15 ? '#b39a62' : '#3f7a3b'; x.beginPath();
-      for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.fill('evenodd'); } }
+      for (const ring of poly) ring.forEach(([lo, la], i) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.fill('evenodd'); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(props, ref) {
   const host = useRef<HTMLDivElement>(null); const P = useRef(props); P.current = props;
-  const S = useRef<any>({}); // estado interno da cena
+  const S = useRef<{
+    nuvens: THREE.Mesh; UN: { uSol: { value: THREE.Vector3 }; uT: { value: number }; uOn: { value: number } };
+    setDist: (d: number) => void; getDist: () => number; getBase: () => number;
+    yaw: number; pitch: number; vy: number; vp: number; idle: number;
+    alvo: { yaw: number; pitch: number } | null;
+    marc: THREE.Group; efeitos: { m: THREE.Object3D; t0: number; dur: number; tipo: 'anel' | 'arco'; mat: THREE.Material }[];
+    globo: THREE.Group; U: { tDia: { value: THREE.Texture }; tNoite: { value: THREE.Texture }; tAgua: { value: THREE.Texture }; uSol: { value: THREE.Vector3 }; uSolV: { value: THREE.Vector3 }; uModo: { value: number }; uBrilho: { value: number }; uT: { value: number }; uVarre: { value: number }; uTemAgua: { value: number }; tRelevo: { value: THREE.Texture }; uTemRelevo: { value: number } };
+    sel: THREE.LineSegments; paises: Pais[]; arcosVistos: Set<string>; pulsosAnt: readonly string[] | null;
+    pickables: THREE.Mesh[]; calor?: { c: HTMLCanvasElement; t: THREE.CanvasTexture };
+    uf?: THREE.LineSegments; ufSel?: THREE.LineSegments;
+  }>({} as never); // estado interno da cena
 
   useImperativeHandle(ref, () => ({
     voarPara: (lat, lng, aproximar = true) => { const v = ll(lat, lng), rho = Math.hypot(v.x, v.z), s = S.current;
@@ -122,8 +138,8 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     // estrelas
     const ne = leve ? 500 : 1400, ea = new Float32Array(ne * 3); for (let i = 0; i < ne; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(30 + Math.random() * 10); ea.set([v.x, v.y, v.z], i * 3); }
     const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ea, 3)), new THREE.PointsMaterial({ color: 0xcfd8e8, size: 1.2, sizeAttenuation: false, transparent: true, opacity: .65 })); scene.add(stars);
-    const marc = new THREE.Group(); globo.add(marc); const efeitos: { m: THREE.Object3D; t0: number; dur: number; tipo: 'anel' | 'arco'; mat: any }[] = [];
-    S.current = { nuvens, UN, setDist: (d: number) => { dist = clampZoom(d, base); }, getDist: () => dist, getBase: () => base, yaw: 0.4, pitch: 0.35, vy: 0, vp: 0, idle: 0, alvo: null, marc, efeitos, globo, U, sel, paises, arcosVistos: new Set<string>(), pulsosAnt: null as any, pickables: [] as THREE.Mesh[] };
+    const marc = new THREE.Group(); globo.add(marc); const efeitos: { m: THREE.Object3D; t0: number; dur: number; tipo: 'anel' | 'arco'; mat: THREE.Material }[] = [];
+    S.current = { nuvens, UN, setDist: (d: number) => { dist = clampZoom(d, base); }, getDist: () => dist, getBase: () => base, yaw: 0.4, pitch: 0.35, vy: 0, vp: 0, idle: 0, alvo: null, marc, efeitos, globo, U, sel, paises, arcosVistos: new Set<string>(), pulsosAnt: null, pickables: [] as THREE.Mesh[] };
     const s = S.current;
 
     const pick = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ visible: false })); globo.add(pick);
@@ -131,7 +147,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
     const mirar = (cx: number, cy: number) => { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); };
     const clique = (cx: number, cy: number) => {
       mirar(cx, cy); const hitT = ray.intersectObject(pick)[0]; const hp = ray.intersectObjects(s.pickables)[0];
-      if (hp && (!hitT || hp.distance < hitT.distance + 0.05)) { P.current.onPonto?.(hp.object.userData.ponto); return; }
+      if (hp && (!hitT || hp.distance < hitT.distance + 0.05)) { P.current.onPonto?.(hp.object.userData.ponto as Ponto); return; }
       if (!hitT) { P.current.onPais?.(null); return; }
       const [la, lo] = deLL(globo.worldToLocal(hitT.point.clone())); const f = paises.find(p => pontoEmPoligono(la, lo, p.geometry));
       P.current.onPais?.(f ? { id: String(f.id ?? ''), nome: f.properties.name, lat: la, lng: lo } : null);
@@ -144,7 +160,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
       if (dedos.size === 2) { const [a, b] = [...dedos.values()] as [{ x: number; y: number }, { x: number; y: number }]; const d = Math.hypot(a.x - b.x, a.y - b.y); dist = clampZoom(dist * (d0 / d), base); d0 = d; return; }
       mov += Math.abs(dx) + Math.abs(dy); const k = 0.0045 * dist / 3.9; s.yaw += dx * k; s.pitch = Math.max(-1.25, Math.min(1.25, s.pitch + dy * k)); s.vy = dx * k; s.vp = dy * k; };
     cv.onpointerup = e => { dedos.delete(e.pointerId); cv.style.cursor = 'grab'; if (mov < 6 && dedos.size === 0) clique(e.clientX, e.clientY); };
-    cv.onwheel = e => { e.preventDefault(); dist = clampZoom(dist * (1 + e.deltaY * 0.001), base); }; cv.addEventListener('wheel', cv.onwheel as any, { passive: false });
+    const wheelHandler = (e: WheelEvent) => { e.preventDefault(); dist = clampZoom(dist * (1 + e.deltaY * 0.001), base); }; cv.addEventListener('wheel', wheelHandler, { passive: false });
 
     const ro = new ResizeObserver(() => { const w = el.clientWidth || 600, h = el.clientHeight || 600; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       const novo = 1 / Math.sin(0.82 * Math.atan(Math.tan(cam.fov * D2R / 2) * Math.min(1, cam.aspect))); dist = Math.min(Math.max(dist * novo / base, novo * 0.5), novo * 1.45); base = novo; }); ro.observe(el);   // o globo ocupa ~82% da menor dimensão da área
@@ -156,11 +172,11 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
       globo.rotation.set(s.pitch, s.yaw, 0); globo.updateMatrixWorld(); U.uSolV.value.copy(U.uSol.value).applyQuaternion(globo.quaternion).normalize(); cam.position.z += (dist - cam.position.z) * Math.min(1, dt * 6);
       U.uT.value = t; UN.uOn.value += ((P.current.nuvens && P.current.modo !== 'prata' ? 1 : 0) - UN.uOn.value) * Math.min(1, dt * 2); U.uVarre.value += ((P.current.varrendo ? 1 : 0) - U.uVarre.value) * Math.min(1, dt * 5); stars.rotation.y = t * 0.002;
       for (let i = efeitos.length - 1; i >= 0; i--) { const f = efeitos[i]!, k = (t - f.t0) / f.dur;
-        if (k >= 1) { (f.m.parent || scene).remove(f.m); (f.m as any).geometry?.dispose(); f.mat.dispose(); efeitos.splice(i, 1); continue; }
-        if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else { f.mat.uniforms.uP.value = Math.min(1.3, k * 1.6); f.mat.uniforms.uF.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }
+        if (k >= 1) { (f.m.parent || scene).remove(f.m); if (f.m instanceof THREE.Mesh || f.m instanceof THREE.Line) f.m.geometry.dispose(); f.mat.dispose(); efeitos.splice(i, 1); continue; }
+        if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else { const shader = f.mat as THREE.ShaderMaterial; shader.uniforms.uP!.value = Math.min(1.3, k * 1.6); shader.uniforms.uF!.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }
       renderer.render(scene, cam); };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.removeEventListener('wheel', cv.onwheel as any); renderer.dispose(); scene.traverse((o: any) => { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => m?.dispose()); }); el.removeChild(renderer.domElement); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.removeEventListener('wheel', wheelHandler); renderer.dispose(); scene.traverse((o: THREE.Object3D) => { if (o instanceof THREE.Mesh || o instanceof THREE.Line || o instanceof THREE.Points) { o.geometry.dispose(); const materials = Array.isArray(o.material) ? o.material : [o.material]; materials.forEach((material) => material.dispose()); } }); el.removeChild(renderer.domElement); };
   }, []); // eslint-disable-line
 
   // modo, hora do sol, contorno do país selecionado
@@ -181,7 +197,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
       for (const poly of polys) { x.beginPath(); for (const ring of poly) { let prev: number | null = null; ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i === 0 || (prev != null && Math.abs(px - prev) > W / 2)) x.moveTo(px, py); else x.lineTo(px, py); prev = px; }); } x.fill('evenodd'); x.globalAlpha = Math.min(1, x.globalAlpha + 0.3); x.stroke(); x.globalAlpha = 0.1 + 0.32 * l.intensidade; } }
     if (E) for (const l of E.luzes) { const f = E.features.find(u => u.uf === l.uf); if (!f) continue; const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
       x.globalAlpha = 0.08 + 0.5 * Math.max(0, Math.min(1, l.intensidade)); x.fillStyle = '#d6dde8';
-      for (const poly of polys) { x.beginPath(); for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.fill('evenodd'); } }
+      for (const poly of polys) { x.beginPath(); for (const ring of poly) ring.forEach(([lo, la], i) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.fill('evenodd'); } }
     x.globalAlpha = 1; for (const c of props.calor || []) { const px = (c.lng + 180) / 360 * W, py = (90 - c.lat) / 180 * H, r = 14 + 46 * c.forca, k = Math.max(0.3, Math.cos(c.lat * Math.PI / 180));
       for (const dx of [0, -W, W]) { const g = x.createRadialGradient(px + dx, py, 0, px + dx, py, r / k); g.addColorStop(0, `rgba(235,240,248,${0.18 + 0.5 * c.forca})`); g.addColorStop(1, 'rgba(235,240,248,0)'); x.fillStyle = g; x.save(); x.translate(px + dx, py); x.scale(1, k); x.translate(-(px + dx), -py); x.beginPath(); x.arc(px + dx, py, r / k, 0, 7); x.fill(); x.restore(); } }
     t.needsUpdate = true; }, [props.luzes, props.paises, props.estados, props.calor]);
@@ -190,11 +206,11 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
   useEffect(() => { const s = S.current; if (!s.globo) return;
     if (!s.uf) { s.uf = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xc9ced6, transparent: true, opacity: .45 })); s.ufSel = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 })); s.globo.add(s.uf); s.globo.add(s.ufSel); }
     const fs = props.estados?.features ?? []; s.uf.geometry.setAttribute('position', new THREE.Float32BufferAttribute(fs.flatMap(f => Array.from(segmentos(f.geometry, 1.003))), 3));
-    const u = fs.find(f => f.uf === props.estados?.selecionado); s.ufSel.geometry.setAttribute('position', new THREE.Float32BufferAttribute(u ? Array.from(segmentos(u.geometry, 1.005)) : [], 3)); }, [props.estados]);
+    const u = fs.find(f => f.uf === props.estados?.selecionado); s.ufSel!.geometry.setAttribute('position', new THREE.Float32BufferAttribute(u ? Array.from(segmentos(u.geometry, 1.005)) : [], 3)); }, [props.estados]);
 
   // alvos de clique invisíveis (o pauzinho foi removido na A13) com sinal real. Sem ponto, sem marcador.
   useEffect(() => { const s = S.current; if (!s.marc) return; const m: THREE.Group = s.marc;
-    while (m.children.length) { const c: any = m.children.pop(); c.traverse((o: any) => { o.geometry?.dispose(); o.material?.dispose(); }); } s.pickables = [];
+    while (m.children.length) { const child = m.children[m.children.length - 1]!; m.remove(child); child.traverse((object) => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); const materials = Array.isArray(object.material) ? object.material : [object.material]; materials.forEach((material) => material.dispose()); } }); } s.pickables = [];
     for (const p of props.pontos) { const n = ll(p.lat, p.lng, 1), g = new THREE.Group(); g.position.copy(n); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.clone().normalize());
       const r = 0.012 + Math.max(0, Math.min(1, p.valor)) * 0.026;
       g.userData.iso = p.iso2;
@@ -206,7 +222,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
       const alvo = new THREE.Mesh(new THREE.SphereGeometry(Math.max(r * 2.2, 0.03), 8, 8), new THREE.MeshBasicMaterial({ visible: false })); alvo.userData.ponto = p; g.add(alvo); m.add(g); s.pickables.push(alvo); } }, [props.pontos]);
   // pulso quando chega sinal/venda real (o app passa os países em `pulsos`)
   useEffect(() => { const s = S.current; if (!s.marc || !props.pulsos?.length || s.pulsosAnt === props.pulsos) return; s.pulsosAnt = props.pulsos; const t0 = performance.now() / 1000;
-    for (const iso of props.pulsos) { const g = s.marc.children.find((c: any) => c.userData.iso === iso); if (!g) continue; const mat = new THREE.MeshBasicMaterial({ color: 0xf2f5fa, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    for (const iso of props.pulsos) { const g = s.marc.children.find((child) => child.userData.iso === iso); if (!g) continue; const mat = new THREE.MeshBasicMaterial({ color: 0xf2f5fa, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
       const anel = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.026, 40).rotateX(-Math.PI / 2), mat); g.add(anel); s.efeitos.push({ m: anel, t0, dur: 1.6, tipo: 'anel', mat }); } }, [props.pulsos]);
   // arcos: só a partir de eventos reais
   useEffect(() => { const s = S.current; if (!s.globo) return; const t0 = performance.now() / 1000;

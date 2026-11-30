@@ -1,0 +1,42 @@
+name: Prepare Cloudflare dependencies
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/cloudflare-deps-bootstrap.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cloudflare-dependency-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  install-and-lock:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.ref == 'infra/cloudflare-workers-readiness-2026-11-30' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || 'infra/cloudflare-workers-readiness-2026-11-30' }}
+          persist-credentials: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.2.19"
+      - name: Install official Cloudflare Workers toolchain
+        run: bun add --dev @cloudflare/vite-plugin@1.70.2 wrangler@4.168.0
+      - name: Commit reproducible dependency lock
+        run: |
+          if git diff --quiet -- package.json bun.lock; then
+            echo "Cloudflare dependencies and lockfile are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json bun.lock
+          git commit -m "build(cloudflare): install Workers Vite toolchain"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref || 'infra/cloudflare-workers-readiness-2026-11-30' }}"

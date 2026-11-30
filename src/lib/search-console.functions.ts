@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 type Fail = { status: "forbidden" | "not_found" | "error"; message: string };
-type Ctx = { supabase: { from: (t: string) => any; rpc: (fn: string, args: Record<string, unknown>) => any } };
+type Ctx = { supabase: SupabaseClient<Database> };
 
 async function editableSite(context: Ctx, siteId: string): Promise<{ id: string; base_url: string } | Fail> {
   const { data: site } = await context.supabase.from("sites").select("id,project_id,base_url").eq("id", siteId).maybeSingle();

@@ -27,7 +27,7 @@ export function rowsToMessages(rows: StoredChatRow[]): ChatMessage[] {
 
 /** Cleans the incoming user text; null when empty. */
 export function cleanUserText(raw: unknown): string | null {
-  const text = String(raw ?? "").replace(/\u0000/g, "").trim().slice(0, MAX_USER_TEXT);
+  const text = String(raw ?? "").split("\u0000").join("").trim().slice(0, MAX_USER_TEXT);
   return text || null;
 }
 

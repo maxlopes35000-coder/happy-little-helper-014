@@ -5,7 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { BROWSER_PERMISSIONS_POLICY } from "./services/browser-permissions-policy";
 
 type ServerEntry = {
-  fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
+  fetch: (request: Request) => Promise<Response> | Response;
 };
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
@@ -58,11 +58,84 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+type WorkerCronBindings = {
+  CRON_SECRET?: unknown;
+  NINJA_INTEGRATION_CRON_SECRET?: unknown;
+  [key: string]: unknown;
+};
+
+type ScheduledControllerLike = {
+  cron: string;
+};
+
+const SCHEDULED_ROUTE_BY_CRON: Record<string, string> = {
+  "0 0 * * *": "/api/cron/ads-control",
+  "0 3 * * *": "/api/organic-publication/worker",
+};
+
+function getCronSecret(
+  env: WorkerCronBindings,
+  route: string,
+): string | undefined {
+  const candidates = route === "/api/cron/ads-control"
+    ? [
+        env.CRON_SECRET,
+        env.NINJA_INTEGRATION_CRON_SECRET,
+        env.LOVABLE_CRON_SECRET,
+        env.LOVABLE_CRON_SECRET_PREVIOUS,
+      ]
+    : [env.CRON_SECRET, env.NINJA_INTEGRATION_CRON_SECRET];
+
+  return candidates.find(
+    (value): value is string =>
+      typeof value === "string" && value.trim().length > 0,
+  )?.trim();
+}
+
+async function dispatchScheduledRoute(
+  controller: ScheduledControllerLike,
+  env: WorkerCronBindings,
+  ctx: unknown,
+): Promise<void> {
+  const route = SCHEDULED_ROUTE_BY_CRON[controller.cron];
+  if (!route) {
+    throw new Error(`Unsupported NINJA PROMAX cron expression: ${controller.cron}`);
+  }
+
+  // Both existing routes accept one of these shared secrets. The organic
+  // publication route intentionally does not accept LOVABLE_CRON_SECRET.
+  const secret = getCronSecret(env, route);
+  if (!secret) {
+    throw new Error(
+      "Missing CRON_SECRET or NINJA_INTEGRATION_CRON_SECRET Worker secret",
+    );
+  }
+
+  const handler = await getServerEntry();
+  const request = new Request(`https://ninja-promax.internal${route}`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${secret}`,
+      "content-type": "application/json",
+      "x-ninja-scheduler": "cloudflare-workers",
+    },
+  });
+
+  const response = await handler.fetch(request);
+  if (!response.ok) {
+    // Do not log response bodies: downstream errors can contain operational
+    // details. The HTTP status is sufficient to fail the Cron Trigger visibly.
+    throw new Error(`NINJA PROMAX scheduled route ${route} failed: HTTP ${response.status}`);
+  }
+
+  console.info(`[NinjaPromaxCron] ${route} completed with HTTP ${response.status}`);
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const response = await handler.fetch(request);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);
@@ -71,5 +144,13 @@ export default {
         headers: { "content-type": "text/html; charset=utf-8" },
       }));
     }
+  },
+
+  async scheduled(
+    controller: ScheduledControllerLike,
+    env: WorkerCronBindings,
+    ctx: unknown,
+  ) {
+    await dispatchScheduledRoute(controller, env, ctx);
   },
 };

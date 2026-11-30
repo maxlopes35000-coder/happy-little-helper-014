@@ -13,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "start": "node .output/server/index.mjs",
     "test:c16": "bunx vitest run tests/c16",
-    "performance:budget": "bun run scripts/c16-performance-budget.ts"
+    "performance:budget": "bun run scripts/c16-performance-budget.ts",
+    "dev:cloudflare": "vite --config vite.cloudflare.config.ts",
+    "build:cloudflare": "vite build --config vite.cloudflare.config.ts",
+    "preview:cloudflare": "vite preview --config vite.cloudflare.config.ts",
+    "cf-typegen": "wrangler types"
   },
   "overrides": {
     "rolldown": "1.2.1"
@@ -97,6 +101,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.70.2",
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-tanstack-config": "2.28.0",
     "@types/node": "^22.16.5",
@@ -118,7 +123,8 @@
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "8.1.5"
+    "vite": "8.1.5",
+    "wrangler": "4.168.0"
   },
   "engines": {
     "node": ">=22"

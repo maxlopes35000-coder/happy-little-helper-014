@@ -1,0 +1,40 @@
+name: Cloudflare Workers Build Gate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "vite.cloudflare.config.ts"
+      - "wrangler.jsonc"
+      - "package.json"
+      - "bun.lock"
+      - "tsconfig.json"
+      - "public/_headers"
+      - ".github/workflows/cloudflare-build-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cloudflare-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.2.19"
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: TypeScript validation
+        run: bun run typecheck
+      - name: Build for Cloudflare Workers
+        run: bun run build:cloudflare
+      - name: Validate Worker bundle without publishing
+        run: bunx wrangler deploy --dry-run
