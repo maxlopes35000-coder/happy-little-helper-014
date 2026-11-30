@@ -19,7 +19,7 @@ export type PublicObservation = {
 };
 
 const safeIsoDate = (value: string): boolean => {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year!, month! - 1, day!));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month! - 1 && date.getUTCDate() === day;
@@ -113,8 +113,8 @@ export function parseBcbSgs(
 
 export const IBGE_LOCALIDADES_MUNICIPIOS_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios";
 export const ibgeSidraUrl = (tableId: string, variableId: string, period: string, territorialLevel = "N1"): string => {
-  const safeId = (v: string) => /^\\d+$/.test(v);
-  const safePeriod = /^\\d{4}$/.test(period) || /^last [1-9]\\d*$/.test(period);
+  const safeId = (v: string) => /^\d+$/.test(v);
+  const safePeriod = /^\d{4}$/.test(period) || /^last [1-9]\d*$/.test(period);
   const safeLevel = /^N[1-9]$/.test(territorialLevel.toUpperCase());
   if (!safeId(tableId) || !safeId(variableId) || !safePeriod || !safeLevel) throw new Error("Parâmetro SIDRA inválido.");
   return `https://apisidra.ibge.gov.br/values/t/${tableId}/n/${territorialLevel.toLowerCase()}/all/v/${variableId}/p/${encodeURIComponent(period)}`;
