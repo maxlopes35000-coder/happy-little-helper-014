@@ -3,6 +3,7 @@ import {
   bcbSgsRecentUrl,
   ibgeSidraUrl,
   parseBcbSgs,
+  isIsoReferenceDate,
   parseIbgeLocalidades,
   parseIbgeSidra,
 } from "./public-data-adapters";
@@ -47,10 +48,16 @@ describe("Banco Central SGS adapter", () => {
     const rows = parseBcbSgs([
       { data: "28/11/2026", valor: "5,4321" },
       { data: "bad-date", valor: "2" },
+      { data: "31/02/2026", valor: "9,99" },
       { data: "29/11/2026", valor: "not-a-number" },
     ], { seriesCode: 1, label: "Taxa", unit: "%", collectedAt, sourceUrl: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados" });
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ sourceId: "bcb_sgs", geoCode: "BR", referencePeriod: "2026-11-28", value: 5.4321, collectedAt });
+  });
+
+  it("rejects impossible calendar dates instead of normalizing them", () => {
+    expect(isIsoReferenceDate("2026-02-28")).toBe(true);
+    expect(isIsoReferenceDate("2026-02-31")).toBe(false);
   });
 
   it("validates series and observation window", () => {
