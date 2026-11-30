@@ -27,7 +27,7 @@ A existência no catálogo não significa que cada integração esteja ativa. O 
 
 | Fonte | Família | Acesso / condição | Situação no código |
 |---|---|---|---|
-| GDELT DOC 2.0 | Notícias/atenção | API pública sem chave; uso comercial permitido com atribuição e link ao projeto | Catalogada; coletor pendente |
+| GDELT DOC 2.0 | Notícias/atenção | API pública sem chave; uso comercial com atribuição e link ao projeto; respeitar limite de chamadas | Coletor implementado na branch; aguarda migração e primeira coleta real |
 | Reddit Data API | Notícias/atenção | OAuth; uso comercial em produto monetizado exige permissão/contrato do Reddit | Bloqueada até aprovação; sem coletor |
 | eBay Browse API | Ofertas de marketplace | Conta de desenvolvedor e chaves; respeitar limites e licença do eBay | Catalogada; coletor pendente |
 
@@ -56,11 +56,11 @@ Referências oficiais:
 
 ## Entrega desta rodada
 
-- Catálogo universal ampliado com GDELT, Reddit e eBay.
+- Catálogo universal ampliado com GDELT, Reddit e eBay.\n- Coletor GDELT DOC 2.0 implementado para contexto editorial global de e-commerce/varejo, com uma consulta por ciclo, janela de 24h, validação HTTPS, deduplicação por URL e testes de resposta malformada. O resultado é `contexto`, sem país, volume ou tendência inventados; não substitui métricas de busca, marketplace ou vendas.
 - Plano puro de fallback que separa alternativas prontas, conectáveis, pendentes de coletor e bloqueadas.
 - Testes para classificação e seleção de alternativas.
 - Correção de auditoria: coleta bem-sucedida com zero linhas não pode ser convertida artificialmente em uma linha observada.
 
 ## Limite atual
 
-Esta entrega prepara o catálogo e o plano de roteamento; não executa ainda failover de rede automático nem implementa os três novos coletores. A execução automática será liberada fonte por fonte, após validar API, licença, esquema, deduplicação, cota e testes com respostas gravadas.
+Esta entrega ainda não executa failover de rede automático. O coletor GDELT está implementado em código e registrado por migração, mas só será operacional após a migração ser aplicada e a primeira coleta real ser observada. Reddit e eBay continuam sem coletores. A cadência e o tratamento de erros devem ser observados em execução antes de aumentar frequência.
