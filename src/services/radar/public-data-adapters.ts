@@ -117,7 +117,7 @@ export const ibgeSidraUrl = (tableId: string, variableId: string, period: string
   const safePeriod = /^\d{4}$/.test(period) || /^last [1-9]\d*$/.test(period);
   const safeLevel = /^N[1-9]$/.test(territorialLevel.toUpperCase());
   if (!safeId(tableId) || !safeId(variableId) || !safePeriod || !safeLevel) throw new Error("Parâmetro SIDRA inválido.");
-  return `https://apisidra.ibge.gov.br/values/t/${tableId}/n/${territorialLevel.toLowerCase()}/all/v/${variableId}/p/${encodeURIComponent(period)}`;
+  return `https://apisidra.ibge.gov.br/values/t/${tableId}/${territorialLevel.toLowerCase()}/all/v/${variableId}/p/${encodeURIComponent(period)}`;
 };
 export const bcbSgsRecentUrl = (seriesCode: number, observations = 90): string => {
   if (!Number.isInteger(seriesCode) || seriesCode <= 0 || !Number.isInteger(observations) || observations < 1 || observations > 366) {
