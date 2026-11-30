@@ -181,7 +181,7 @@ const S = useRef<GlobeRuntime>({} as GlobeRuntime); // estado interno da cena
         if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else if (f.mat instanceof THREE.ShaderMaterial) { f.mat.uniforms.uP.value = Math.min(1.3, k * 1.6); f.mat.uniforms.uF.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }
       renderer.render(scene, cam); };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.removeEventListener('wheel', cv.onwheel as any); renderer.dispose(); scene.traverse((o: THREE.Object3D) => { if (o instanceof THREE.Mesh || o instanceof THREE.Line || o instanceof THREE.Points) { o.geometry.dispose(); const materials = Array.isArray(o.material) ? o.material : [o.material]; materials.forEach((material) => material.dispose()); } }); el.removeChild(renderer.domElement); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.removeEventListener('wheel', cv.onwheel as EventListener); renderer.dispose(); scene.traverse((o: THREE.Object3D) => { if (o instanceof THREE.Mesh || o instanceof THREE.Line || o instanceof THREE.Points) { o.geometry.dispose(); const materials = Array.isArray(o.material) ? o.material : [o.material]; materials.forEach((material) => material.dispose()); } }); el.removeChild(renderer.domElement); };
   }, []); // eslint-disable-line
 
   // modo, hora do sol, contorno do país selecionado
