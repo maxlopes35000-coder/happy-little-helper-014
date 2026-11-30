@@ -71,8 +71,8 @@ export function parseIbgeLocalidades(payload: unknown, collectedAt: string, sour
     const uf = row.microrregiao?.mesorregiao?.UF;
     out.push({
       sourceId: "ibge_localidades", datasetId: "municipios",
-      geoCode: String(row.id), geoLabel: row.nome, referencePeriod: "cadastro vigente na coleta",
-      label: "Município", value: row.nome, unit: typeof uf?.sigla === "string" ? uf.sigla : null,
+      geoCode: String(row.id), geoLabel: typeof uf?.sigla === "string" ? `${row.nome} - ${uf.sigla}` : row.nome, referencePeriod: "cadastro vigente na coleta",
+      label: "Município", value: row.nome, unit: null,
       sourceUrl, collectedAt,
       methodology: "IBGE API de Localidades; cadastro territorial oficial. Não é indicador de demanda.",
     });
