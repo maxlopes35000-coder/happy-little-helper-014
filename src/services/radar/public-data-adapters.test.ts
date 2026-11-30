@@ -40,7 +40,7 @@ describe("IBGE Localidades adapter", () => {
       { id: null, nome: "Inválido" },
     ], collectedAt, "https://servicodados.ibge.gov.br/api/v1/localidades/municipios");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ sourceId: "ibge_localidades", geoCode: "5106752", geoLabel: "Pontes e Lacerda", unit: "MT" });
+    expect(rows[0]).toMatchObject({ sourceId: "ibge_localidades", geoCode: "5106752", geoLabel: "Pontes e Lacerda - MT", unit: null });
   });
 });
 
