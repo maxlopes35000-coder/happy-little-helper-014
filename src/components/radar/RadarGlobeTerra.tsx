@@ -22,7 +22,14 @@ function isUfFeature(value: unknown): value is UfFeature {
   return !!properties && typeof properties === "object" && "uf" in properties && typeof properties.uf === "string" && isGeoGeometry(value.geometry);
 }
 
-function isGeoGeometry(value: unknown): value is GeoGeometry {\n  if (!value || typeof value !== "object") return false;\n  const candidate = value as { type?: unknown; coordinates?: unknown };\n  if (candidate.type !== "Polygon" && candidate.type !== "MultiPolygon") return false;\n  return Array.isArray(candidate.coordinates);\n}\n\nclass Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+function isGeoGeometry(value: unknown): value is GeoGeometry {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as { type?: unknown; coordinates?: unknown };
+  if (candidate.type !== "Polygon" && candidate.type !== "MultiPolygon") return false;
+  return Array.isArray(candidate.coordinates);
+}
+
+class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   override render() { return this.state.failed ? this.props.fallback : this.props.children; }
