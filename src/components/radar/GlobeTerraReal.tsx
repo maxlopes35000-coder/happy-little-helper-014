@@ -7,7 +7,7 @@ export type Ponto = { iso2: string; lat: number; lng: number; valor: number; ten
 export type Arco = { id: string; de: [number, number]; para: [number, number] };           // SÓ eventos reais (venda minha, coleta chegando)
 type GeoPosition = [number, number, ...number[]];
 type GeoPolygon = GeoPosition[][];
-export type GeoGeometry = { type: "Polygon"; coordinates: GeoPolygon } | { type: "MultiPolygon"; coordinates: GeoPolygon[] };
+export export type GeoGeometry = { type: "Polygon"; coordinates: GeoPolygon } | { type: "MultiPolygon"; coordinates: GeoPolygon[] };
 
 export function isGeoGeometry(value: unknown): value is GeoGeometry {
   if (!value || typeof value !== "object" || !("type" in value) || !("coordinates" in value)) return false;
