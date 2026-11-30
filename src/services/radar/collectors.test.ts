@@ -95,7 +95,7 @@ describe("IBGE SIDRA population collector", () => {
     };
     const out = await collectIbgePopulation(ctx);
     expect(urls).toHaveLength(1);
-    expect(urls[0]).toContain("/n/n6/all/v/9324/p/last%201");
+    expect(urls[0]).toContain("/n6/all/v/9324/p/last%201");
     expect(out.signals).toHaveLength(1);
     expect(out.signals[0]).toMatchObject({
       signal_type: "contexto", country_code: "BR", value: 48000, unit: "pessoas",
