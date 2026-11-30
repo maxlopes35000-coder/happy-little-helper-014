@@ -1,5 +1,12 @@
 ## 2026-11-30 — Substituição de build Vercel / prontidão Cloudflare (EM VALIDAÇÃO)
 
+- ATUALIZAÇÃO: PR #10 foi integrado à branch draft do PR #9 por commit de integração `38c0087d31c696fa8da78762a16308e0d53457c6`; isso trouxe 21 arquivos de correção de lint/qualidade para a linha Cloudflare sem merge em main.
+- OBSERVADO: os seis workflows disparados para o novo HEAD falharam em 3–4 segundos, com jobs sem runner atribuído e sem nenhuma etapa executada. A tentativa de reexecução repetiu o mesmo padrão. Logs do job retornam BlobNotFound. Isso é falha de inicialização/execução do Actions, não evidência de falha de TypeScript/lint/build; diagnóstico da infraestrutura Actions permanece aberto.
+- VALIDADO EM OUTRA BRANCH: no HEAD do PR #10 (`f762d09bcafb406fa77ed5ca5e392a528bc0a2ca`), CI, ninja-promax-ci, C8 e C16 concluíram com sucesso. Isso valida as correções naquele commit, mas não substitui validação do HEAD integrado do PR #9.
+- NÃO VALIDADO NESTE HEAD: o novo commit do PR #9 ainda não tem execução de etapas CI confirmada. A build Cloudflare e o dry-run Wrangler passaram em HEAD anterior (`92356d0`), mas devem ser repetidos no HEAD atual.
+- PRs #8, #9 e #10 continuam draft; nenhuma publicação/merge executada.
+
+
 - OBSERVADO: o check Vercel continua apontando para bloqueio de limite de builds da equipe (build-rate-limit), separado dos resultados de compilação do GitHub Actions.
 - IMPLEMENTADO em branch draft `infra/cloudflare-workers-readiness-2026-11-30` / PR #9: pipeline Vite Cloudflare isolado, `wrangler.jsonc` com entrypoint customizado `src/server.ts`, dois Cron Triggers correspondentes aos horários UTC existentes, scripts independentes de dev/build/preview e workflow de validação sem publicação.
 - IMPLEMENTADO: dependências oficiais `@cloudflare/vite-plugin@1.70.2` e `wrangler@4.168.0` instaladas por Bun 1.2.19; `bun.lock` gerado no CI e `bun install --frozen-lockfile` passou. A configuração Vite atual de Lovable/Vercel/Railway permanece preservada.
