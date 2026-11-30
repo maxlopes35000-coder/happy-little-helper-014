@@ -82,7 +82,7 @@ export const UNIVERSAL_PROVIDER_REGISTRY: readonly ProviderAdapterSpec[] = [
   { id: "ahrefs", name: "Ahrefs", category: "inteligencia_competitiva", authKind: "api_key_servidor", secretNames: ["AHREFS_API_KEY"], cacheTtlMinutes: 1440, qualityTier: "sem_evidencia", supportsCommercialAutomation: false, requiresExternalApproval: true, availabilityNote: "API v3 exige plano Enterprise/chave oficial; sem credencial configurada.", docUrl: "https://docs.ahrefs.com" },
   { id: "openseo", name: "OpenSEO / SEO Público", category: "inteligencia_competitiva", authKind: "api_key_servidor", secretNames: [], cacheTtlMinutes: 1440, qualityTier: "sem_evidencia", supportsCommercialAutomation: false, requiresExternalApproval: false, availabilityNote: "Sem provedor oficial configurado no projeto.", docUrl: null },
   { id: "vidiq", name: "vidIQ", category: "video", authKind: "assistido_manual", secretNames: [], cacheTtlMinutes: 0, qualityTier: "sem_evidencia", supportsCommercialAutomation: false, requiresExternalApproval: true, availabilityNote: "Não oferece API pública aberta para integração comercial direta.", docUrl: null },
-  { id: "gdelt_news", name: "GDELT DOC 2.0 (Notícias globais)", category: "contexto", authKind: "publica_sem_chave", secretNames: [], cacheTtlMinutes: 30, qualityTier: "observado_verificado", supportsCommercialAutomation: true, requiresExternalApproval: false, availabilityNote: "API pública sem chave; coletor implementado para cobertura editorial global de comércio eletrônico/varejo, com cadência conservadora. Sinal contextual, não mede procura por produto nem vendas. Uso comercial com atribuição e link ao GDELT; depende da primeira coleta real para ser considerado funcionando.", docUrl: "https://www.gdeltproject.org/data.html" },
+  { id: "gdelt_news", radarSlug: "gdelt_news", name: "GDELT DOC 2.0 (Notícias globais)", category: "contexto", authKind: "publica_sem_chave", secretNames: [], cacheTtlMinutes: 30, qualityTier: "sem_evidencia", supportsCommercialAutomation: true, requiresExternalApproval: false, availabilityNote: "API pública sem chave; coletor implementado para cobertura editorial global de comércio eletrônico/varejo, com cadência conservadora. Sinal contextual, não mede procura por produto nem vendas. Uso comercial com atribuição e link ao GDELT; depende da primeira coleta real para ser considerado funcionando.", docUrl: "https://www.gdeltproject.org/data.html" },
   { id: "reddit_data_api", name: "Reddit Data API", category: "contexto", authKind: "oauth_servidor", secretNames: ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"], cacheTtlMinutes: 120, qualityTier: "manual_declarado", supportsCommercialAutomation: false, requiresExternalApproval: true, availabilityNote: "OAuth obrigatório; uso comercial em produto monetizado exige permissão/contrato do Reddit. Não conectar nem coletar até aprovação. Coletor ainda não implementado.", docUrl: "https://support.reddithelp.com/hc/en-us/articles/14945211791892-Developer-Platform-Accessing-Reddit-Data" },
   { id: "ebay_browse", name: "eBay Browse API", category: "marketplace", authKind: "oauth_servidor", secretNames: ["EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET"], cacheTtlMinutes: 360, qualityTier: "sem_evidencia", supportsCommercialAutomation: true, requiresExternalApproval: false, availabilityNote: "Exige conta no Developers Program e chave de aplicação; limites e licença dependem do endpoint. Coletor ainda não implementado.", docUrl: "https://developer.ebay.com/api-docs/buy/browse/overview.html" },
 ];
@@ -131,6 +131,15 @@ export function classifyProviderStatus(input: {
       status: rowsObserved > 0 ? "parcialmente_funcional" : "configurada_sem_dados",
       syncState: "erro",
       reason: liveSource.last_error ?? "Fonte retornou erro ou limite na última execução.",
+    };
+  }
+
+  if (spec.authKind === "publica_sem_chave" && liveSource?.collector_status === "pronto") {
+    return {
+      ...base,
+      status: "configurada_sem_dados",
+      syncState: "aguardando_coleta",
+      reason: "Coletor público disponível no código; aguardando primeira coleta real e linhas válidas.",
     };
   }
 
