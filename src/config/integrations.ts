@@ -6,7 +6,9 @@ export type IntegrationCategory =
   | "commerce"
   | "payments"
   | "automation"
-  | "developer";
+  | "developer"
+  | "website"
+  | "creative";
 
 export type IntegrationDefinition = {
   id: string;
@@ -23,6 +25,9 @@ export const INTEGRATIONS: readonly IntegrationDefinition[] = [
   { id: "meta-ads", name: "Meta Ads", category: "advertising", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["OAuth autorizado","Access token válido","Ad Account ID"], description: "Campanhas e métricas observadas de mídia Meta; controles de escrita entram no bloco operacional." },
   { id: "google-ads", name: "Google Ads", category: "advertising", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["OAuth autorizado","Customer ID"], description: "Campanhas Search e métricas observadas de Google Ads; controles de escrita entram no bloco operacional." },
   { id: "tiktok-ads", name: "TikTok Ads", category: "advertising", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["App TikTok for Business","URL de autorização de anunciante","Advertiser ID"], description: "Campanhas e métricas observadas de TikTok Ads; controles de orçamento entram no bloco operacional." },
+  { id: "webflow", name: "Webflow", category: "website", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["App Webflow Data Client","OAuth autorizado","Permissão sites:read"], description: "Leitura e inventário dos sites autorizados no Webflow; publicação e edição permanecem desativadas nesta fase." },
+  { id: "klaviyo", name: "Klaviyo", category: "automation", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["App OAuth Klaviyo","OAuth autorizado","Permissões de leitura"], description: "Leitura de conta, campanhas, fluxos, formulários, listas, métricas, perfis e segmentos; sem envio ou alteração nesta fase." },
+  { id: "canva", name: "Canva", category: "creative", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["App Canva público/privado","OAuth com PKCE","Permissões de leitura"], description: "Leitura de perfil, ativos e metadados de designs; criação, edição e publicação permanecem desativadas nesta fase." },
   { id: "microsoft-ads", name: "Microsoft Ads", category: "advertising", status: "soon", auth: "oauth", capabilities: ["read","write","sync"], requirements: ["OAuth autorizado","Customer ID","Account ID"], description: "Integração Microsoft Ads preparada para expansão." },
   { id: "google-analytics", name: "Google Analytics", category: "analytics", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["OAuth autorizado","Property ID"], description: "Eventos e métricas de aquisição e comportamento." },
   { id: "search-console", name: "Google Search Console", category: "analytics", status: "not_connected", auth: "oauth", capabilities: ["read","sync"], requirements: ["OAuth autorizado","Property verificada"], description: "Consultas, páginas, cliques e impressões orgânicas." },
@@ -42,6 +47,8 @@ export const INTEGRATION_CATEGORIES: readonly { id: IntegrationCategory; label: 
   { id: "payments", label: "Pagamentos" },
   { id: "automation", label: "Automação" },
   { id: "developer", label: "Desenvolvimento" },
+  { id: "website", label: "Sites e presença digital" },
+  { id: "creative", label: "Criação e design" },
 ];
 
 /** Portuguese labels shown on the cards (the ids stay in English internally). */

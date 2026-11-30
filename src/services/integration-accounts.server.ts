@@ -8,7 +8,10 @@ export type OAuthProviderId =
   | "search-console"
   | "google-organic"
   | "tiktok-ads"
-  | "github-code";
+  | "github-code"
+  | "webflow"
+  | "klaviyo"
+  | "canva";
 
 export type OAuthConnectionStatus = "pending" | "connected" | "expired" | "revoked" | "error";
 
@@ -22,6 +25,8 @@ export type OAuthProviderConfig = {
   scopeSeparator: " " | ",";
   supportsRefresh: boolean;
   pkce: boolean;
+  pkceMethod?: "S256" | "s256";
+  tokenAuthMethod?: "body" | "basic";
 };
 
 const GOOGLE_SCOPES = [
@@ -115,6 +120,53 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
     scopeSeparator: ",",
     supportsRefresh: true,
     pkce: false,
+  },
+  webflow: {
+    id: "webflow",
+    clientIdEnv: "WEBFLOW_CLIENT_ID",
+    clientSecretEnv: "WEBFLOW_CLIENT_SECRET",
+    authorizationEndpoint: "https://webflow.com/oauth/authorize",
+    tokenEndpoint: "https://api.webflow.com/oauth/access_token",
+    defaultScopes: ["sites:read"],
+    scopeSeparator: " ",
+    supportsRefresh: false,
+    pkce: false,
+    tokenAuthMethod: "body",
+  },
+  klaviyo: {
+    id: "klaviyo",
+    clientIdEnv: "KLAVIYO_CLIENT_ID",
+    clientSecretEnv: "KLAVIYO_CLIENT_SECRET",
+    authorizationEndpoint: "https://www.klaviyo.com/oauth/authorize",
+    tokenEndpoint: "https://a.klaviyo.com/oauth/token",
+    defaultScopes: [
+      "accounts:read",
+      "campaigns:read",
+      "flows:read",
+      "forms:read",
+      "lists:read",
+      "metrics:read",
+      "profiles:read",
+      "segments:read",
+    ],
+    scopeSeparator: " ",
+    supportsRefresh: true,
+    pkce: true,
+    pkceMethod: "S256",
+    tokenAuthMethod: "basic",
+  },
+  canva: {
+    id: "canva",
+    clientIdEnv: "CANVA_CLIENT_ID",
+    clientSecretEnv: "CANVA_CLIENT_SECRET",
+    authorizationEndpoint: "https://www.canva.com/api/oauth/authorize",
+    tokenEndpoint: "https://api.canva.com/rest/v1/oauth/token",
+    defaultScopes: ["profile:read", "asset:read", "design:meta:read", "folder:read"],
+    scopeSeparator: " ",
+    supportsRefresh: true,
+    pkce: true,
+    pkceMethod: "S256",
+    tokenAuthMethod: "basic",
   },
 };
 
@@ -221,6 +273,9 @@ export async function beginOAuth(input: {
   const state = randomToken();
   const scopes = buildScopes(config);
   const codeVerifier = config.pkce ? randomToken() : null;
+  const codeChallenge = codeVerifier
+    ? createHash("sha256").update(codeVerifier, "utf8").digest("base64url")
+    : null;
 
   await db.from("integration_oauth_states").insert({
     project_id: input.projectId,
@@ -241,6 +296,10 @@ export async function beginOAuth(input: {
   url.searchParams.set("redirect_uri", input.redirectUri);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("state", state);
+  if (codeChallenge) {
+    url.searchParams.set("code_challenge", codeChallenge);
+    url.searchParams.set("code_challenge_method", config.pkceMethod ?? "S256");
+  }
   if (!(config.id === "tiktok-ads" && process.env.TIKTOK_ADVERTISER_AUTH_URL)) {
     url.searchParams.set("scope", scopes.join(config.scopeSeparator));
   }
@@ -285,33 +344,73 @@ function jsonRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null ? value as Record<string, unknown> : {};
 }
 
-async function exchangeCode(config: OAuthProviderConfig, code: string, redirectUri: string, codeVerifier?: string) {
-  const body = config.id === "tiktok-ads"
-    ? new URLSearchParams({
-        app_id: requiredEnv(config.clientIdEnv),
-        secret: requiredEnv(config.clientSecretEnv),
-        auth_code: code,
-      })
-    : new URLSearchParams({
-        client_id: requiredEnv(config.clientIdEnv),
-        client_secret: requiredEnv(config.clientSecretEnv),
-        code,
-        grant_type: "authorization_code",
-        redirect_uri: redirectUri,
-      });
-  if (codeVerifier) body.set("code_verifier", codeVerifier);
+export async function exchangeCode(config: OAuthProviderConfig, code: string, redirectUri: string, codeVerifier?: string) {
+  const clientId = requiredEnv(config.clientIdEnv);
+  const clientSecret = requiredEnv(config.clientSecretEnv);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/x-www-form-urlencoded",
+    Accept: "application/json",
+  };
+  const body = new URLSearchParams();
 
-  const response = await fetch(config.tokenEndpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-    body,
-  });
+  if (config.id === "tiktok-ads") {
+    body.set("app_id", clientId);
+    body.set("secret", clientSecret);
+    body.set("auth_code", code);
+  } else {
+    body.set("code", code);
+    if (config.id !== "webflow") body.set("grant_type", "authorization_code");
+    body.set("redirect_uri", redirectUri);
+    if (config.tokenAuthMethod === "basic") {
+      headers.Authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`, "utf8").toString("base64")}`;
+    } else {
+      body.set("client_id", clientId);
+      body.set("client_secret", clientSecret);
+    }
+    if (codeVerifier) body.set("code_verifier", codeVerifier);
+  }
+
+  const response = await fetch(config.tokenEndpoint, { method: "POST", headers, body });
   const payload = jsonRecord(await response.json().catch(() => null));
   if (!response.ok) throw new Error(`oauth_token_exchange_failed:${response.status}`);
   return payload;
 }
 
-async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: string, payload: Record<string, unknown>) {
+export async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: string, payload: Record<string, unknown>) {
+  if (provider === "webflow") {
+    const response = await fetch("https://api.webflow.com/v2/sites", {
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+    });
+    const result = jsonRecord(await response.json().catch(() => null));
+    const sites = Array.isArray(result.sites) ? result.sites : [];
+    const first = jsonRecord(sites[0]);
+    const id = String(first.id ?? "");
+    if (!response.ok || !id) throw new Error("webflow_site_identity_missing");
+    return { id, name: typeof first.displayName === "string" ? first.displayName : typeof first.name === "string" ? first.name : undefined };
+  }
+  if (provider === "klaviyo") {
+    const revision = process.env.KLAVIYO_API_REVISION?.trim() || "2026-07-15";
+    const response = await fetch("https://a.klaviyo.com/api/accounts", {
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json", revision },
+    });
+    const result = jsonRecord(await response.json().catch(() => null));
+    const accounts = Array.isArray(result.data) ? result.data : [];
+    const first = jsonRecord(accounts[0]);
+    const attributes = jsonRecord(first.attributes);
+    const id = String(first.id ?? "");
+    if (!response.ok || !id) throw new Error("klaviyo_account_identity_missing");
+    return { id, name: typeof attributes.name === "string" ? attributes.name : undefined };
+  }
+  if (provider === "canva") {
+    const response = await fetch("https://api.canva.com/rest/v1/users/me", {
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
+    });
+    const result = jsonRecord(await response.json().catch(() => null));
+    const teamUser = jsonRecord(result.team_user);
+    const id = String(teamUser.user_id ?? "");
+    if (!response.ok || !id) throw new Error("canva_user_identity_missing");
+    return { id, name: typeof teamUser.team_id === "string" ? `Team ${teamUser.team_id}` : undefined };
+  }
   if (provider.startsWith("google-")) {
     const response = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -364,7 +463,7 @@ export async function completeOAuth(input: { state: string; code: string }) {
   const identity = await resolveAccountIdentity(config.id, accessToken, payload);
   if (!identity.id) throw new Error("oauth_account_identity_missing");
 
-  const refreshToken = typeof payload.refresh_token === "string" ? payload.refresh_token : null;
+  const refreshToken = config.supportsRefresh && typeof payload.refresh_token === "string" ? payload.refresh_token : null;
   const expiresIn = Number(payload.expires_in);
   const refreshExpiresIn = Number(payload.refresh_expires_in);
   const scopes = typeof payload.scope === "string"
@@ -428,25 +527,23 @@ function backoffMs(attempt: number) {
   return Math.min(60 * 60_000, Math.max(30_000, 2 ** Math.min(attempt, 10) * 1_000));
 }
 
-async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: string) {
-  const body = config.id === "tiktok-ads"
-    ? new URLSearchParams({
-        app_id: requiredEnv(config.clientIdEnv),
-        secret: requiredEnv(config.clientSecretEnv),
-        refresh_token: refreshToken,
-        grant_type: "refresh_token",
-      })
-    : new URLSearchParams({
-        client_id: requiredEnv(config.clientIdEnv),
-        client_secret: requiredEnv(config.clientSecretEnv),
-        refresh_token: refreshToken,
-        grant_type: "refresh_token",
-      });
-  const response = await fetch(config.tokenEndpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  });
+export async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: string) {
+  const clientId = requiredEnv(config.clientIdEnv);
+  const clientSecret = requiredEnv(config.clientSecretEnv);
+  const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" };
+  const body = new URLSearchParams();
+  if (config.id === "tiktok-ads") {
+    body.set("app_id", clientId);
+    body.set("secret", clientSecret);
+  } else if (config.tokenAuthMethod === "basic") {
+    headers.Authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`, "utf8").toString("base64")}`;
+  } else {
+    body.set("client_id", clientId);
+    body.set("client_secret", clientSecret);
+  }
+  body.set("refresh_token", refreshToken);
+  body.set("grant_type", "refresh_token");
+  const response = await fetch(config.tokenEndpoint, { method: "POST", headers, body });
   const payload = jsonRecord(await response.json().catch(() => null));
   if (!response.ok) {
     const code = String(payload.error ?? "refresh_failed").slice(0, 80);
