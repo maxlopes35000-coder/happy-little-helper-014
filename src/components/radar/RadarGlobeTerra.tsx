@@ -3,7 +3,7 @@
  * The old RadarGlobe3D stays as the fallback: on render error or missing WebGL the section shows it instead.
  */
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import GlobeTerraReal, { type GlobeHandle, type Pais, type Ponto } from "./GlobeTerraReal";
+import GlobeTerraReal, { isGeoGeometry, type GeoGeometry, type GlobeHandle, type Pais, type Ponto } from "./GlobeTerraReal";
 import { GLOBE_SPEEDS, parseSpeed, speedRadPerSec, type GlobeSpeed } from "@/services/radar/globe-motion";
 import type { CountryRef, GlobePoint, RadarOffer } from "@/services/radar/globe-points";
 import { AVALIACAO_HEX, AVALIACAO_TEXTO, FILTRO_PADRAO, calorDeProcura, construirBarras, contarPorAvaliacao, type ProdutoSalvo, filtrarBarras, type Avaliacao, type FiltroBarras } from "@/services/radar/globe-bars";
@@ -14,6 +14,13 @@ import type { GlobeLook } from "@/services/radar/globe-terra";
 import { loadGlobeTextures, type LoadedTextures } from "@/lib/globe-terra-assets";
 import { useGlobeTerraData, usePaisFeatures } from "@/lib/globe-terra-data";
 import { SEMAFORO_AVISO } from "@/services/radar/region-light";
+
+type UfFeature = { properties: { uf: string }; geometry: GeoGeometry };
+function isUfFeature(value: unknown): value is UfFeature {
+  if (!value || typeof value !== "object" || !("properties" in value) || !("geometry" in value)) return false;
+  const properties = value.properties;
+  return !!properties && typeof properties === "object" && "uf" in properties && typeof properties.uf === "string" && isGeoGeometry(value.geometry);
+}
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -28,9 +35,9 @@ export default function RadarGlobeTerra(props: {
   reduced: boolean; selectedIso: string | null; onSelectCountry: (iso: string | null) => void; fallback: ReactNode;
   estadoLuzes?: { uf: string; intensidade: number }[]; selectedUf?: string | null; onSelectUf?: (uf: string | null) => void;
 }) {
-  const [ufFeats, setUfFeats] = useState<{ uf: string; geometry: unknown }[] | null>(null);
+  const [ufFeats, setUfFeats] = useState<{ uf: string; geometry: GeoGeometry }[] | null>(null);
   useEffect(() => { if (props.selectedIso !== "BR" || ufFeats) return; let on = true;
-    void fetch("/mapas/br-uf.json").then((r) => r.ok ? r.json() : null).then((j) => { if (on && j) setUfFeats(j.features.map((f: { properties: { uf: string }; geometry: unknown }) => ({ uf: f.properties.uf, geometry: f.geometry }))); }).catch(() => undefined);
+    void fetch("/mapas/br-uf.json").then((r) => r.ok ? r.json() as Promise<unknown> : null).then((j) => { if (!on || !j || typeof j !== "object" || !("features" in j) || !Array.isArray(j.features)) return; setUfFeats(j.features.filter(isUfFeature).map((f) => ({ uf: f.properties.uf, geometry: f.geometry }))); }).catch(() => undefined);
     return () => { on = false; }; }, [props.selectedIso, ufFeats]);
   const [look, setLook] = useState<GlobeLook>("terra");
   // F1: velocidade e nuvens lembradas no navegador (lidas depois de montar para não divergir do servidor)
@@ -48,7 +55,7 @@ export default function RadarGlobeTerra(props: {
   const feats = usePaisFeatures(props.countries, true);
   const data = useGlobeTerraData({ points: props.points, pulseKeys: props.pulseKeys, runningCollections: props.runningCollections, demo: props.demo, now: props.now });
 
-  const paises: Pais[] = useMemo(() => (feats.data?.features ?? []).map((f) => ({ id: f.id ?? undefined, properties: { name: f.nome ?? f.nomeMapa }, geometry: f.geometry })), [feats.data]);
+  const paises: Pais[] = useMemo(() => (feats.data?.features ?? []).flatMap((f) => isGeoGeometry(f.geometry) ? [{ id: f.id ?? undefined, properties: { name: f.nome ?? f.nomeMapa }, geometry: f.geometry }] : []), [feats.data]);
   const isoByNum = useMemo(() => new Map((feats.data?.features ?? []).filter((f) => f.id && f.iso2).map((f) => [f.id as string, f.iso2 as string])), [feats.data]);
   const numByIso = useMemo(() => new Map([...isoByNum].map(([n, i]) => [i, n])), [isoByNum]);
   const [filtro, setFiltro] = useState<FiltroBarras>(FILTRO_PADRAO);
