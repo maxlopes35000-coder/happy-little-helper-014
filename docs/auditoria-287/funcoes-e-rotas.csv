@@ -1,0 +1,240 @@
+file,line,symbol,dependencies,state
+src/lib/ai-run-id.server.ts,4,createLovableAiGatewayRunIdFetch,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ai-run-id.server.ts,39,getLovableAiGatewayRunId,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ai-run-id.server.ts,43,getLovableAiGatewayResponseHeaders,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ai-run-id.server.ts,59,withLovableAiGatewayRunIdHeader,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/analytics-config.functions.ts,10,getAnalyticsMeasurementId,,NÃO_VERIFICADO_NO_DESTINO
+src/lib/budget-guard.functions.ts,9,saveCampaignGuard,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/caixa-ninja.functions.ts,17,listCaixa,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/caixa-ninja.functions.ts,29,runVigiaNow,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/caixa-ninja.functions.ts,40,decidirCaixa,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/campaign-prequal.functions.ts,17,runCampaignPrequal,AUTH_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/connection-selftest.functions.ts,8,runConnectionSelfTest,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/creator-ai.server.ts,50,handleTranscribe,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/creator-ai.server.ts,78,handleNarrate,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/creator-ai.server.ts,91,handleImage,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/creator-ai.server.ts,126,handleSceneCreate,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/creator-ai.server.ts,135,handleScenePoll,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/cron-auth.server.ts,28,authenticateAnyCronRequest,CRON,NÃO_VERIFICADO_NO_DESTINO
+src/lib/deliverable-kits.functions.ts,8,saveDeliverableKit,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/deliverable-kits.functions.ts,28,suggestDeliverableKit,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/free-ai.server.ts,35,configuredFreeProviders,,NÃO_VERIFICADO_NO_DESTINO
+src/lib/free-ai.server.ts,41,runFreeText,,NÃO_VERIFICADO_NO_DESTINO
+src/lib/google-ads-research.server.ts,10,lookupKeywordMetrics,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/google-ads.functions.ts,30,researchKeywords,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/google-ads.functions.ts,52,forecastDraftWithGoogle,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/google-ads.functions.ts,76,searchBrazilStates,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/google-ads.functions.ts,124,searchCountryStates,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/google-ads.functions.ts,143,searchCities,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/inbound-webhook.server.ts,11,processInbound,ADMIN_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/lib/inbound-webhooks.functions.ts,17,createInboundWebhook,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/inbound-webhooks.functions.ts,47,sendInboundTestEvent,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/inbound-webhooks.functions.ts,72,disableInboundWebhook,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/infra-health.functions.ts,19,runDbAudit,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/infra-health.functions.ts,57,getInfraHealth,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/infra-health.functions.ts,80,markInfraEvent,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-ai-chat.functions.ts,9,loadNinjaChat,AUTH_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-ai-chat.functions.ts,26,clearNinjaChat,AUTH_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-ai-chat.server.ts,44,handleNinjaChat,ADMIN_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-ai-diagnosis.functions.ts,18,generateBusinessDiagnosis,AUTH_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-ai-diagnosis.server.ts,13,runDiagnosisModel,,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-ai-recommendations.functions.ts,43,listRecommendations,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-ai-recommendations.functions.ts,56,applyRecommendation,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-vigia.server.ts,17,tentarColetaDeNovo,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-vigia.server.ts,25,abrirTarefaGithub,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/ninja-vigia.server.ts,40,rodarVigia,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/offer-plans.functions.ts,19,buildOfferPlan,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/offer-plans.functions.ts,46,redoOfferBlock,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/offer-plans.functions.ts,67,extractAudienceLanguage,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/offer-plans.functions.ts,87,createPageFromOffer,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,32,huntProducts,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,114,importCandidates,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,162,analyzeCandidate,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,233,suggestProductIdeas,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,255,planBuild,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,278,writeBuildPart,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,316,checkBuildQuality,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,344,draftOffer,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,367,createSalesProduct,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,411,reviewLaunch,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,421,approveBuildForSale,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/product-factory.functions.ts,435,sendLaunchToCampaign,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC ; STORAGE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,21,saveGithubBrainToken,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,36,setGithubBrainLevel,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,48,testGithubBrain,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,57,revokeGithubBrain,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,67,reindexGithubBrain,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,86,askProjectBrain,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,104,readRepoFile,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,117,getBrainOverview,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,151,generateBriefing,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.functions.ts,166,createRepoIssue,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,20,github,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,42,logTool,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,49,loadConnection,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,58,saveToken,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,98,testConnection,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,145,revoke,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,156,runIndex,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,243,privateProviders,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/project-brain.server.ts,253,askPrivate,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/promax-factory.functions.ts,5,getFactoryEngines,AUTH_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar-collect.server.ts,50,collectRadarSource,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar-collect.server.ts,138,collectDueRadarSources,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar-offers.functions.ts,13,importRadarOffers,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar-products.functions.ts,6,listRadarProducts,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar-products.functions.ts,17,saveRadarProduct,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar-products.functions.ts,35,translateText,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar-products.functions.ts,49,listTrendingProducts,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/radar.functions.ts,8,collectRadarSourceNow,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/sales-pages.functions.ts,5,loadSalesPreview,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/sales-pages.functions.ts,13,loadPublicSalesPage,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/sales-pages.server.ts,7,publicSalesClient,ADMIN_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/sales-pages.server.ts,14,readPublicSalesPage,ADMIN_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/sales-pages.server.ts,22,executeSalesPage,ADMIN_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/search-console.functions.ts,17,refreshSiteSearchData,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/search-console.functions.ts,29,searchConsoleVerificationTag,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/search-console.functions.ts,44,searchConsoleVerifySite,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/search-console.server.ts,20,gsc,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/search-console.server.ts,35,listVerified,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/search-console.server.ts,44,refreshSiteSearch,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/lib/seasonality.functions.ts,10,generateSeasonalIdeas,AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/sites-campaigns.functions.ts,14,checkSite,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/sites-campaigns.functions.ts,32,forecastCampaignDraft,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/zypher.functions.ts,9,getZypherBalance,ADMIN_BACKEND ; AUTH_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/lib/first-party-analytics.server.ts,69,readFirstPartyStatus,AUTH_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/lib/first-party-analytics.server.ts,102,collectSearchConsoleSnapshot,AUTH_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/lib/first-party-analytics.server.ts,218,collectGa4Snapshot,AUTH_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/lib/first-party-analytics.functions.ts,19,getFirstPartyStatus,AUTH_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/lib/first-party-analytics.functions.ts,28,querySearchConsoleReport,AUTH_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/lib/first-party-analytics.functions.ts,42,queryGa4Report,AUTH_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/routes/mcp.ts,12,/mcp,DADOS_BACKEND ; MCP_LOVABLE_SDK,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-core.server.ts,13,normalizeAdsObjective,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-core.server.ts,22,validateCampaignCommand,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-core.server.ts,31,normalizeOptimizationPolicy,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-core.server.ts,48,channelFromStoredValue,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-core.server.ts,54,assertSafeExternalCreate,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-runtime.server.ts,14,createConfiguredAdsProviders,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-runtime.server.ts,22,providerEnvStatus,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-runtime.server.ts,30,assertProviderOperational,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-runtime.server.ts,49,createRemoteCampaign,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-runtime.server.ts,97,updateRemoteCampaignStatus,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-command-runtime.server.ts,107,updateRemoteCampaignBudget,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ads-guardrail-runtime.server.ts,20,runAdsGuardrails,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/campaign-landing-probe.server.ts,6,probeLanding,,NÃO_VERIFICADO_NO_DESTINO
+src/services/checkout-payment-runtime.server.ts,23,createCheckoutPayment,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/google-ads-operations.server.ts,63,previewGoogleAdsMutation,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/google-ads-operations.server.ts,76,executeGoogleAdsMutation,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/google-ads-provider.server.ts,7,createGoogleAdsProvider,,NÃO_VERIFICADO_NO_DESTINO
+src/services/google-ads.server.ts,49,listGoogleAdsAccessibleCustomers,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/google-ads.server.ts,80,runGoogleAdsCampaignReport,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/google-analytics-search-console.server.ts,44,runGoogleAnalyticsReport,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/google-analytics-search-console.server.ts,86,runSearchConsoleReport,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,159,encryptSecret,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,167,decryptSecret,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,175,hashOAuthState,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,212,beginOAuth,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,356,completeOAuth,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,460,refreshIntegrationConnection,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,533,refreshDueIntegrationConnections,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,552,markIntegrationSyncResult,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,577,listIntegrationConnections,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,586,getStoredAccessToken,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-accounts.server.ts,605,disconnectIntegration,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/integration-readiness.server.ts,104,getIntegrationReadiness,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/services/media-auto-pause.server.ts,8,runMediaAutoPause,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/media-guardrails.server.ts,11,evaluateMediaGuardrails,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/meta-ads-provider.server.ts,32,createMetaAdsProvider,,NÃO_VERIFICADO_NO_DESTINO
+src/services/meta-ads.server.ts,36,listMetaAdAccounts,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/meta-ads.server.ts,55,runMetaAdsCampaignReport,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/meta-offer-mining.server.ts,5,createMetaOfferMiningProvider,,NÃO_VERIFICADO_NO_DESTINO
+src/services/meta-tiktok-operations.server.ts,38,previewMediaOperation,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/meta-tiktok-operations.server.ts,48,executeMediaOperation,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-action-idempotency.server.ts,19,hashActionBody,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-action-idempotency.server.ts,23,reserveNinjaAction,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-action-idempotency.server.ts,42,completeNinjaAction,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-api-audit.server.ts,21,writeNinjaApiAudit,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-api-keys.server.ts,13,createNinjaApiKey,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-api-keys.server.ts,25,authenticateNinjaApiKey,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-api-keys.server.ts,35,revokeNinjaApiKey,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-api-keys.server.ts,36,rotateNinjaApiKey,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-api-keys.server.ts,40,listNinjaApiKeys,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-attribution-persistence.server.ts,32,persistOrderAttribution,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-attribution-persistence.server.ts,72,trackingRowsToTouchpoints,,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-cache.server.ts,12,cacheKey,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-cache.server.ts,24,setNinjaCache,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-public-api.server.ts,26,handleNinjaPublicApi,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-queue.server.ts,19,enqueueNinjaJob,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-queue.server.ts,35,runNinjaQueue,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-retention.server.ts,6,runNinjaOperationalCleanup,ADMIN_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-security-center.server.ts,9,listSecuritySessions,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-security-center.server.ts,10,revokeSecuritySession,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-security-center.server.ts,11,writeSecurityAudit,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-security-center.server.ts,12,createFraudReviewAlert,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-webhook.server.ts,24,handleNinjaWebhook,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/ninja-webhook.server.ts,53,processNinjaWebhookJob,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/services/organic-publication.server.ts,123,enqueueOrganicPublication,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/organic-publication.server.ts,139,listOrganicQueue,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/organic-publication.server.ts,155,processOrganicPublicationQueue,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-http-clients.server.ts,42,createStripeHttpClient,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-http-clients.server.ts,90,createMercadoPagoHttpClient,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-provider-bootstrap.server.ts,5,registerConfiguredPaymentProviders,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-runtime.server.ts,14,initializePaymentRuntime,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-runtime.server.ts,29,paymentProviderReadiness,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-runtime.server.ts,35,createPaymentWebhookRouter,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-server-bootstrap.server.ts,9,bootstrapPaymentProviders,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-server-bootstrap.server.ts,33,configuredPaymentProviders,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/payment-server-registry.server.ts,11,getPaymentServerRegistry,DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/plugin-readiness.server.ts,8,getStoredPermissions,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/plugin-readiness.server.ts,13,getPluginReadiness,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/shopify-connection.server.ts,10,shopifyPlan,,NÃO_VERIFICADO_NO_DESTINO
+src/services/shopify-connection.server.ts,15,verifyShopify,,NÃO_VERIFICADO_NO_DESTINO
+src/services/site-probe.server.ts,8,fetchPublicText,,NÃO_VERIFICADO_NO_DESTINO
+src/services/site-probe.server.ts,29,probeSite,,NÃO_VERIFICADO_NO_DESTINO
+src/services/tiktok-ads-provider.server.ts,56,createTikTokAdsProvider,,NÃO_VERIFICADO_NO_DESTINO
+src/services/tiktok-ads-provider.server.ts,168,createTikTokAdsRuntimeProvider,,NÃO_VERIFICADO_NO_DESTINO
+src/services/tiktok-ads.server.ts,28,listTikTokAdvertisers,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/tiktok-ads.server.ts,55,runTikTokAdsCampaignReport,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/services/global-intelligence/engine.server.ts,24,runNinjaGlobalIntelligenceEngine,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/[.well-known]/oauth-protected-resource.ts,12,/.well-known/oauth-protected-resource,DADOS_BACKEND ; MCP_LOVABLE_SDK,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/ads/command.ts,257,/api/ads/command,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/ads/status.ts,23,/api/ads/status,,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/ads/sync.ts,102,/api/ads/sync,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/checkout/order.ts,125,/api/checkout/order,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/checkout/payment.ts,123,/api/checkout/payment,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/commerce/stock.ts,71,/api/commerce/stock,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/creator/image.ts,3,/api/creator/image,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/creator/narrate.ts,3,/api/creator/narrate,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/creator/scene.ts,3,/api/creator/scene,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/creator/transcribe.ts,3,/api/creator/transcribe,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/cron/ads-control.ts,23,/api/cron/ads-control,ADMIN_BACKEND ; CRON ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/extension/analyze.ts,33,/api/extension/analyze,ADMIN_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/extension/tracking-debug.ts,59,/api/extension/tracking-debug,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/audit.ts,4,/api/integrations/audit,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/connections.ts,13,/api/integrations/connections,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/media-auto-pause.ts,5,/api/integrations/media-auto-pause,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/media-command.ts,11,/api/integrations/media-command,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/media-guardrails.ts,5,/api/integrations/media-guardrails,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/readiness.ts,40,/api/integrations/readiness,ADMIN_BACKEND ; DADOS_BACKEND ; GATEWAY_LOVABLE ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/refresh.ts,4,/api/integrations/refresh,ADMIN_BACKEND ; CRON ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/ninja-ai/chat.ts,3,/api/ninja-ai/chat,ADMIN_BACKEND ; CLIENTE_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/ninja-ai/transcribe.ts,30,/api/ninja-ai/transcribe,,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/offer-mining/search.ts,137,/api/offer-mining/search,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/organic-publication/queue.ts,6,/api/organic-publication/queue,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/organic-publication/status.ts,6,/api/organic-publication/status,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/organic-publication/worker.ts,3,/api/organic-publication/worker,ADMIN_BACKEND ; CRON ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/plugins/permissions.ts,7,/api/plugins/permissions,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/plugins/readiness.ts,5,/api/plugins/readiness,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/paginas.$slug.ts,2,/api/public/paginas/$slug,ADMIN_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/v1/$.ts,28,/api/v1/$,ADMIN_BACKEND ; DADOS_BACKEND ; SQL_RPC,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/cron/global-intelligence.ts,17,/api/public/cron/global-intelligence,ADMIN_BACKEND ; CRON ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/cron/ninja-vigia.ts,17,/api/public/cron/ninja-vigia,ADMIN_BACKEND ; CRON ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/cron/organic-publication.ts,17,/api/public/cron/organic-publication,ADMIN_BACKEND ; CRON ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/cron/project-brain.ts,24,/api/public/cron/project-brain,ADMIN_BACKEND ; CRON ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/cron/radar-collect.ts,18,/api/public/cron/radar-collect,ADMIN_BACKEND ; CRON ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/cron/search-console.ts,35,/api/public/cron/search-console,ADMIN_BACKEND ; CRON ; DADOS_BACKEND ; GATEWAY_LOVABLE,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/webhooks/stripe.ts,97,/api/public/webhooks/stripe,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/public/webhooks/inbound/$endpointId.ts,7,/api/public/webhooks/inbound/$endpointId,ADMIN_BACKEND ; DADOS_BACKEND ; ORIGEM_PUBLICA,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/google/sync.ts,22,/api/integrations/google/sync,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/oauth/callback.ts,4,/api/integrations/oauth/callback,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO
+src/routes/api/integrations/oauth/start.ts,7,/api/integrations/oauth/start,ADMIN_BACKEND ; DADOS_BACKEND,NÃO_VERIFICADO_NO_DESTINO

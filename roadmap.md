@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Auditoria de independência — prompt-287, 30/11/2026
+- [x] Mapear dependências, funções, ambiente e infraestrutura sem alterações operacionais; relatório e inventários em docs/auditoria-287.
+- [x] Conferir HTML público externo somente leitura e 56 testes offline; entregar matriz/plano sem certificar Auth/dados externos.
+- [ ] Comprovar operação externa integral: bloqueada por catálogo/acesso autorizado ao destino, backup restaurável e autorização para ambiente, adapters, credenciais, jobs e testes reais; nenhuma virada autorizada.
+
 ## Central de Autorizações — prompt-286, 30/11/2026
 - [x] Reutilizar Fontes e Saúde com estados comprováveis, histórico sem números inventados e orientação oficial de autorização do Reddit.
 - [x] Testar regras e navegação autenticada em computador/celular; documentar implementação e bloqueios do proprietário sem alterar conexões ou produção.

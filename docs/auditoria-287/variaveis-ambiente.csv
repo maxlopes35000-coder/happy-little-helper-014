@@ -1,0 +1,69 @@
+name,visibility,references
+CLOUDFLARE_ACCOUNT_ID,SERVIDOR_OU_PIPELINE,src/lib/creator-ai.server.ts:105 ; src/lib/free-ai.server.ts:14 ; src/lib/free-ai.server.ts:24 ; src/lib/project-brain.server.ts:247 ; src/routes/api/ninja-ai/transcribe.ts:37
+CLOUDFLARE_AI_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:25 ; src/lib/project-brain.server.ts:249
+CLOUDFLARE_API_TOKEN,SERVIDOR_OU_PIPELINE,src/lib/creator-ai.server.ts:105 ; src/lib/free-ai.server.ts:14 ; src/lib/free-ai.server.ts:24 ; src/lib/project-brain.server.ts:248 ; src/routes/api/ninja-ai/transcribe.ts:37
+CLOUDFLARE_VISION_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:14
+CRON_SECRET,SERVIDOR_OU_PIPELINE,src/routes/api/integrations/refresh.ts:11 ; src/routes/api/organic-publication/worker.ts:3
+DEV,SERVIDOR_OU_PIPELINE,src/components/layout/GoogleAnalyticsRuntime.tsx:23 ; src/components/layout/PwaRuntime.tsx:24
+GEMINI_API_KEY,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:27
+GEMINI_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:27
+GOOGLE_ADS_API_KEY,SERVIDOR_OU_PIPELINE,src/services/radar/collectors.ts:392
+GOOGLE_ADS_CUSTOMER_ID,SERVIDOR_OU_PIPELINE,src/services/radar/collectors.ts:399
+GOOGLE_ADS_LOGIN_CUSTOMER_ID,SERVIDOR_OU_PIPELINE,src/routes/api/integrations/google/sync.ts:83
+GOOGLE_ANALYTICS_API_KEY,SERVIDOR_OU_PIPELINE,src/lib/analytics-config.functions.ts:11 ; src/lib/first-party-analytics.server.ts:72 ; src/lib/first-party-analytics.server.ts:225 ; src/services/integration-readiness.server.ts:231
+GOOGLE_OAUTH_CLIENT_ID,SERVIDOR_OU_PIPELINE,src/services/integration-readiness.server.ts:245
+GOOGLE_SEARCH_CONSOLE_API_KEY,SERVIDOR_OU_PIPELINE,src/lib/search-console.server.ts:15 ; src/lib/first-party-analytics.server.ts:71 ; src/lib/first-party-analytics.server.ts:110
+GROQ_API_KEY,SERVIDOR_OU_PIPELINE,src/lib/creator-ai.server.ts:59 ; src/lib/free-ai.server.ts:13 ; src/lib/free-ai.server.ts:21 ; src/lib/project-brain.server.ts:245 ; src/routes/api/ninja-ai/transcribe.ts:37
+GROQ_LIGHT_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:22
+GROQ_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:22 ; src/lib/project-brain.server.ts:246
+GROQ_VISION_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:13
+GROQ_WHISPER_MODEL,SERVIDOR_OU_PIPELINE,src/lib/creator-ai.server.ts:62
+LOVABLE_API_KEY,SERVIDOR_OU_PIPELINE,src/lib/search-console.server.ts:14 ; src/lib/first-party-analytics.server.ts:70 ; src/lib/first-party-analytics.server.ts:109 ; src/lib/first-party-analytics.server.ts:224 ; src/services/integration-readiness.server.ts:21 ; src/services/radar/collectors.ts:391
+LOVABLE_CRON_SECRET,SERVIDOR_OU_PIPELINE,src/integrations/supabase/cron-auth.ts:5
+LOVABLE_CRON_SECRET_PREVIOUS,SERVIDOR_OU_PIPELINE,src/integrations/supabase/cron-auth.ts:6
+MERCADOLIVRE_CLIENT_ID,SERVIDOR_OU_PIPELINE,src/services/radar/collectors.ts:474
+MERCADOLIVRE_CLIENT_SECRET,SERVIDOR_OU_PIPELINE,src/services/radar/collectors.ts:475
+MERCADOPAGO_ACCESS_TOKEN,SERVIDOR_OU_PIPELINE,src/services/payment-provider-bootstrap.server.ts:7 ; src/services/payment-runtime.server.ts:21 ; src/services/payment-server-bootstrap.server.ts:23 ; src/services/payment-server-bootstrap.server.ts:36 ; src/services/payment-server-bootstrap.ts:15 ; src/services/payment-server-registry.server.ts:15
+MERCADOPAGO_WEBHOOK_SECRET,SERVIDOR_OU_PIPELINE,src/services/payment-http-clients.server.ts:92 ; src/services/payment-runtime.server.ts:21
+META_AD_LIBRARY_ACCESS_TOKEN,SERVIDOR_OU_PIPELINE,src/routes/api/offer-mining/search.ts:28
+META_APP_ID,SERVIDOR_OU_PIPELINE,src/routes/api/offer-mining/search.ts:52
+META_APP_SECRET,SERVIDOR_OU_PIPELINE,src/routes/api/offer-mining/search.ts:52
+META_GRAPH_API_VERSION,SERVIDOR_OU_PIPELINE,src/routes/api/offer-mining/search.ts:74
+MISTRAL_API_KEY,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:29
+MISTRAL_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:29
+NINJA_GOOGLE_ADS_ACCESS_TOKEN,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:17 ; src/services/ads-command-runtime.server.ts:25 ; src/services/ads-command-runtime.server.ts:65 ; src/services/ads-command-runtime.server.ts:102 ; src/services/ads-command-runtime.server.ts:113
+NINJA_GOOGLE_ADS_CUSTOMER_ID,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:17 ; src/services/ads-command-runtime.server.ts:25 ; src/services/ads-command-runtime.server.ts:63 ; src/services/ads-command-runtime.server.ts:100 ; src/services/ads-command-runtime.server.ts:111
+NINJA_GOOGLE_ADS_DEVELOPER_TOKEN,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:17 ; src/services/ads-command-runtime.server.ts:25 ; src/services/ads-command-runtime.server.ts:65 ; src/services/ads-command-runtime.server.ts:102 ; src/services/ads-command-runtime.server.ts:113
+NINJA_GOOGLE_ADS_LOGIN_CUSTOMER_ID,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:66 ; src/services/ads-command-runtime.server.ts:103 ; src/services/ads-command-runtime.server.ts:114
+NINJA_INTEGRATION_CRON_SECRET,SERVIDOR_OU_PIPELINE,src/routes/api/integrations/refresh.ts:8 ; src/routes/api/organic-publication/worker.ts:3
+NINJA_INTEGRATION_ENCRYPTION_KEY,SERVIDOR_OU_PIPELINE,src/services/integration-accounts.server.ts:149
+NINJA_META_ACCESS_TOKEN,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:16 ; src/services/ads-command-runtime.server.ts:24 ; src/services/ads-command-runtime.server.ts:54 ; src/services/ads-command-runtime.server.ts:98 ; src/services/ads-command-runtime.server.ts:109 ; src/routes/api/ads/status.ts:13
+NINJA_META_AD_ACCOUNT_ID,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:16 ; src/services/ads-command-runtime.server.ts:24 ; src/services/ads-command-runtime.server.ts:52 ; src/routes/api/ads/status.ts:14
+NINJA_ORGANIC_MAX_ATTEMPTS,SERVIDOR_OU_PIPELINE,src/services/organic-publication.server.ts:21
+NINJA_TIKTOK_ACCESS_TOKEN,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:18 ; src/services/ads-command-runtime.server.ts:26 ; src/services/ads-command-runtime.server.ts:59 ; src/services/ads-command-runtime.server.ts:99 ; src/services/ads-command-runtime.server.ts:110
+NINJA_TIKTOK_ADVERTISER_ID,SERVIDOR_OU_PIPELINE,src/services/ads-command-runtime.server.ts:18 ; src/services/ads-command-runtime.server.ts:26 ; src/services/ads-command-runtime.server.ts:59 ; src/services/ads-command-runtime.server.ts:60 ; src/services/ads-command-runtime.server.ts:99 ; src/services/ads-command-runtime.server.ts:110
+NODE_ENV,SERVIDOR_OU_PIPELINE,src/server.ts:25 ; vite.config.ts:14
+OPENROUTER_API_KEY,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:31
+OPENROUTER_MODEL,SERVIDOR_OU_PIPELINE,src/lib/free-ai.server.ts:31
+PUBLIC_APP_URL,SERVIDOR_OU_PIPELINE,src/services/mercado-pago-payment-adapter.server.ts:20 ; src/services/stripe-payment-adapter.server.ts:15 ; src/routes/api/checkout/payment.ts:78
+PUBLIC_SITE_URL,SERVIDOR_OU_PIPELINE,src/config/public-site-url.ts:6 ; src/config/public-site-url.ts:43
+RAILWAY_ENVIRONMENT,SERVIDOR_OU_PIPELINE,vite.config.ts:17
+STRIPE_SECRET_KEY,SERVIDOR_OU_PIPELINE,src/services/payment-provider-bootstrap.server.ts:6 ; src/services/payment-runtime.server.ts:17 ; src/services/payment-server-bootstrap.server.ts:16 ; src/services/payment-server-bootstrap.server.ts:35 ; src/services/payment-server-bootstrap.ts:12 ; src/services/payment-server-registry.server.ts:12
+STRIPE_WEBHOOK_SECRET,SERVIDOR_OU_PIPELINE,src/services/payment-http-clients.server.ts:44 ; src/services/payment-runtime.server.ts:17 ; src/routes/api/public/webhooks/stripe.ts:10
+SUPABASE_PUBLISHABLE_KEY,SERVIDOR_OU_PIPELINE,src/lib/creator-ai.server.ts:27 ; src/lib/ninja-ai-chat.server.ts:28 ; src/lib/sales-pages.server.ts:8 ; src/routes/api/ninja-ai/transcribe.ts:36 ; src/integrations/supabase/auth-middleware.ts:38 ; src/integrations/supabase/client.ts:40
+SUPABASE_SERVICE_ROLE_KEY,SERVIDOR_OU_PIPELINE,src/services/ninja-api-audit.server.ts:16 ; src/services/ninja-api-keys.server.ts:8 ; src/services/ninja-attribution-persistence.server.ts:28 ; src/services/ninja-public-api.server.ts:20 ; src/integrations/supabase/client.server.ts:34
+SUPABASE_URL,SERVIDOR_OU_PIPELINE,src/lib/creator-ai.server.ts:27 ; src/lib/ninja-ai-chat.server.ts:28 ; src/lib/sales-pages.server.ts:8 ; src/services/ninja-api-audit.server.ts:15 ; src/services/ninja-api-keys.server.ts:8 ; src/services/ninja-attribution-persistence.server.ts:28 ; src/services/ninja-public-api.server.ts:20 ; src/routes/api/ninja-ai/transcribe.ts:36 ; src/integrations/supabase/auth-middleware.ts:37 ; src/integrations/supabase/client.server.ts:33 ; src/integrations/supabase/client.ts:35
+TIKTOK_ADVERTISER_AUTH_URL,SERVIDOR_OU_PIPELINE,src/services/integration-accounts.server.ts:244
+TIKTOK_CLIENT_KEY,SERVIDOR_OU_PIPELINE,src/services/tiktok-ads.server.ts:35
+TIKTOK_CLIENT_SECRET,SERVIDOR_OU_PIPELINE,src/services/tiktok-ads.server.ts:36
+VERCEL,SERVIDOR_OU_PIPELINE,vite.config.ts:16
+VITE_AUTH_PROVIDER_MODE,PÚBLICA_BUILD,src/components/entry/LoginPanel.tsx:86
+VITE_GLOBE_CACHE_MINUTES,PÚBLICA_BUILD,src/lib/global-intelligence-data.ts:8
+VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY,PÚBLICA_BUILD,src/services/integration-readiness.server.ts:230 ; src/components/layout/GoogleAnalyticsRuntime.tsx:13
+VITE_PUBLIC_SITE_URL,PÚBLICA_BUILD,src/config/public-site-url.ts:7
+VITE_SUPABASE_PROJECT_ID,PÚBLICA_BUILD,src/lib/mcp/index.ts:6
+VITE_SUPABASE_PUBLISHABLE_KEY,PÚBLICA_BUILD,src/integrations/supabase/client.ts:39
+VITE_SUPABASE_URL,PÚBLICA_BUILD,src/integrations/supabase/client.ts:34 ; src/components/entry/LoginPanel.tsx:85
+YOUTUBE_API_KEY,SERVIDOR_OU_PIPELINE,src/services/radar/collectors.ts:222
+ZYPHER_CLIENT_ID,SERVIDOR_OU_PIPELINE,src/lib/zypher.functions.ts:12
+ZYPHER_CLIENT_SECRET,SERVIDOR_OU_PIPELINE,src/lib/zypher.functions.ts:13

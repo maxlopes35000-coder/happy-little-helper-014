@@ -1,0 +1,41 @@
+{
+  "head_auditado": "dbcd37a2f46e4e7a3394bcd0430a88fa38b08a09",
+  "scope": "Leitura estática conservadora; inclui comentários/imports, não prova execução; excludes testes, árvore gerada e tipos gerados. Imports dinâmicos literais rastreados; nomes computados não resolvidos.",
+  "files_scanned": 740,
+  "direct_reference_count": 1404,
+  "function_route_entries": 239,
+  "env_names": 68,
+  "table_rpc_references": 795,
+  "external_database_tested": false,
+  "runtime_changed": false,
+  "http": [
+    {
+      "origin": "https://happy-little-helper-014.vercel.app",
+      "path": "/",
+      "status": 200,
+      "title": "NINJA PROMAX — Command Center de Negócios Digitais",
+      "html": true
+    },
+    {
+      "origin": "https://happy-little-helper-014.vercel.app",
+      "path": "/auth",
+      "status": 200,
+      "title": "Entrar — NINJA PROMAX",
+      "html": true
+    },
+    {
+      "origin": "https://happy-little-helper-014.lovable.app",
+      "path": "/",
+      "status": 200,
+      "title": "NINJA PROMAX — Entrar no centro de comando",
+      "html": true
+    },
+    {
+      "origin": "https://happy-little-helper-014.lovable.app",
+      "path": "/auth",
+      "status": 200,
+      "title": "Entrar — NINJA PROMAX",
+      "html": true
+    }
+  ]
+}

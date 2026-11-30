@@ -1,5 +1,9 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-11-30 — Auditoria de independência, prompt-287
+- GET 200 de HTML na Vercel comprova somente disponibilidade dessas páginas, nunca Auth/dados/isolamento externo; gateways Google seguem dependência Lovable e alvos browser/servidor devem ser provados por ambiente.
+- Pacote SQL histórico é candidato de revisão, não autorização: CREATE OR REPLACE pode sobrescrever função existente; rollback após novas escritas exige reconciliação, não apenas troca de URL. Relatório e inventários sanitizados em docs/auditoria-287; nenhuma mudança operacional.
+
 ## 2026-11-27 — Arquivos e comparação sem evidência presumida
 - Nome de pacote informado não confirma recebimento, formato, integridade ou compatibilidade; listar bloqueios e distinguir arquivo legível de cobertura comparada e recuperação funcional testada.
 - Reutilizar catálogo anterior com seu UTC; destino informado e região não comprovam acesso ou isolamento. Preparação documental não altera runtime; sem executor de restore nesta etapa.
