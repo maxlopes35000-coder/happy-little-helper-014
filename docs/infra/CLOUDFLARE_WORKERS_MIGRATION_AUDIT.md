@@ -106,3 +106,16 @@ O workflow `.github/workflows/cloudflare-deps-bootstrap.yml` foi adicionado para
 - [ ] Somente após todas as validações, preparar um plano de ativação sem cron duplicado e sem cutover automático.
 
 **Estado:** configuração e trilha de instalação preparadas no GitHub; ainda não há build Cloudflare aprovado, Worker criado, deploy, domínio ou DNS alterado. Vercel e Railway permanecem intactos.
+
+
+## Auditoria adicional de APIs de runtime
+
+Busca de código no repositório (branch desta migração):
+
+- Não foi encontrado uso de `node:child_process` em código do produto.
+- As referências a `node:fs` encontradas estão em scripts/testes, não em módulos server-side da aplicação.
+- Os módulos server-side usam `node:crypto` para `randomUUID`, SHA-256, HMAC, comparação de assinatura e criptografia AES. Essas APIs precisam ser confirmadas pelo build/preview em Workers; não substituir por implementações próprias sem necessidade.
+- Há leituras de `process.env` em módulos server-side. O Worker foi configurado com compatibilidade de 30/11/2026, que ativa a compatibilidade Node atual; ainda é obrigatório validar os nomes das bindings/secrets em runtime. Nenhum valor secreto foi copiado para o repositório.
+- O entrypoint customizado agora chama o handler TanStack com a assinatura documentada `fetch(request)`; as bindings são usadas pelo dispatcher de Cron e a autenticação das rotas permanece no código existente.
+
+Isto é uma auditoria estática, não comprovação de compatibilidade runtime. O workflow Cloudflare Workers Build Gate é a próxima evidência necessária.
