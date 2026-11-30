@@ -95,3 +95,23 @@ O Integration Center já existente continua sendo a fonte de verdade para conex�
 - Metricool — acesso à API: https://help.metricool.com/pt/acesso-a-api-exporte-seus-dados-do-metricool-para-outras-ferramentas-e-automatize-tarefas-x8ln5
 
 A disponibilidade documental da API não equivale a credencial, permissão comercial, plano pago ou acesso verificado. Nenhuma integração foi ativada nesta pesquisa.
+
+
+## Preparação do próximo passo — cadastro dos aplicativos OAuth
+
+A implementação de OAuth do produto está especificada em `docs/superpowers/specs/2026-11-30-third-party-oauth-providers-design.md` e planejada em `docs/superpowers/plans/2026-11-30-third-party-oauth-providers-plan.md`.
+
+Quando o código estiver implementado e publicado em ambiente de teste, o cadastro dos apps deverá usar exatamente este callback:
+`https://happy-little-helper-014.vercel.app/api/integrations/oauth/callback`
+
+O callback só deve ser registrado se esse for confirmado como o domínio/ambiente que receberá o OAuth; para preview/staging, cadastrar a URL correspondente daquele ambiente.
+
+### Cadastro necessário
+
+- **Webflow:** criar um Data Client app no Workspace Dashboard > Apps & Integrations > App Development; registrar callback; começar com `sites:read`. Documentação: https://developers.webflow.com/data/reference/oauth-app
+- **Klaviyo:** criar OAuth app em Manage Apps com scopes read-only `accounts:read campaigns:read flows:read forms:read lists:read metrics:read profiles:read segments:read`; cadastrar callback; usar o fluxo de autorização de app. A criação do OAuth app requer papel Owner/Admin/Manager. Documentação: https://developers.klaviyo.com/en/docs/set_up_oauth
+- **Canva:** criar app public/private user-scoped no Developer Portal; cadastrar callback; habilitar PKCE; começar com scopes read-only `profile:read asset:read design:meta:read folder:read`. Evitar Service App porque usa créditos de API da equipe. Documentação: https://www.canva.dev/docs/apps/rest-apis/authentication/
+
+Os IDs e segredos devem ser adicionados diretamente aos secrets do ambiente de hospedagem, nunca enviados pelo chat ou commitados no GitHub. Variáveis planejadas: `WEBFLOW_CLIENT_ID`, `WEBFLOW_CLIENT_SECRET`, `KLAVIYO_CLIENT_ID`, `KLAVIYO_CLIENT_SECRET`, `CANVA_CLIENT_ID`, `CANVA_CLIENT_SECRET`.
+
+**Atenção:** esses nomes são planejamento, ainda não são variáveis consumidas pelo código. Não tente iniciar OAuth até a implementação e o deploy de teste existirem.
