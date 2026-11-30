@@ -1,3 +1,10 @@
+## 2026-11-30 — Expansão de fontes e plano de fallback (em validação)
+- IMPLEMENTADO no código da branch: catálogo universal ampliado com GDELT DOC 2.0 (público, atribuição obrigatória), Reddit Data API (bloqueada para uso comercial até permissão/contrato) e eBay Browse API (conta/chaves e licença).
+- IMPLEMENTADO: `src/services/intelligence/provider-fallback.ts` cria shortlist transparente por família de sinal, separando fallback pronto, alternativa que requer conexão, coletor pendente e bloqueio por aprovação. Fontes do mesmo grupo empresarial não contam como evidência independente.
+- CORRIGIDO: a auditoria não transforma mais coleta de zero linhas ou estado antigo em uma linha observada fictícia.
+- TESTES adicionados em `provider-fallback.test.ts`; ainda aguardam execução pelo CI desta branch. Nenhuma nova fonte foi declarada conectada/funcionando.
+- LIMITE: catálogo e plano de roteamento estão implementados; failover automático de chamadas e os coletores GDELT/Reddit/eBay ainda não foram construídos. Sem alteração de banco, secrets, OAuth, crons ou produção.
+
 ## 2026-11-30 — Operação Independência (correções seguras no código + inventário origem/mídia)
 - OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (`50c9d318-ad0a-43f5-b4c8-045490c0014a`, `email_confirmed: true`, `provider: email`), 2 buckets privados (`database_export_27_11_26` com `happy-little-helper-014_261127.backup` de 4.353.066 bytes; `creator-media` com 3 arquivos totalizando 2.009.538 bytes), 6 crons ativos e 22 nomes de segredos. Confirmado via catálogo de conectores que projetos em Lovable Cloud não podem ativar conector externo de banco simultaneamente — destino `piyqajwbrhewxisgkzgg` permanece `NÃO VERIFICADO` nesta sessão.
 - IMPLEMENTADO (seguro, sem alterar produção ativa):
