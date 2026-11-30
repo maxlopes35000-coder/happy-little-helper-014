@@ -6,11 +6,12 @@ import { ExternalLink, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 import { Botao, Led, Selo } from "../ninja-ui";
 import { getFirstPartyStatus, queryGa4Report, querySearchConsoleReport } from "@/lib/first-party-analytics.functions";
 import type { Ga4Result, SearchConsoleResult } from "@/lib/first-party-analytics.server";
+import type { ReportEvidence } from "@/services/intelligence/authorization-center";
 
 const fmtInt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const fmtPct = (n: number) => `${(n * 100).toFixed(2).replace(".", ",")}%`;
 
-export function FirstPartyPanel() {
+export function FirstPartyPanel({ onReportEvidence }: { onReportEvidence?: (id: string, evidence: ReportEvidence | null) => void }) {
   const readStatus = useServerFn(getFirstPartyStatus);
   const runGsc = useServerFn(querySearchConsoleReport);
   const runGa4 = useServerFn(queryGa4Report);
@@ -34,7 +35,9 @@ export function FirstPartyPanel() {
     try {
       const res = await runGsc({ data: { selectedSiteUrl: selectedSiteUrl ?? null, days: 28, forceRefresh } });
       setGscRes(res);
+      onReportEvidence?.("search_console", res.status === "ok" ? { rows: res.topQueries.length + res.topPages.length, fetchedAt: res.fetchedAt } : null);
     } catch (e) {
+      onReportEvidence?.("search_console", null);
       setGscRes({ status: "error", message: e instanceof Error ? e.message : "Falha ao consultar Search Console." });
     } finally {
       setGscBusy(false);
@@ -46,7 +49,9 @@ export function FirstPartyPanel() {
     try {
       const res = await runGa4({ data: { selectedPropertyId: selectedPropertyId ?? null, days: 28, forceRefresh } });
       setGa4Res(res);
+      onReportEvidence?.("ga4", res.status === "ok" ? { rows: res.channels.length + res.landingPages.length, fetchedAt: res.fetchedAt } : null);
     } catch (e) {
+      onReportEvidence?.("ga4", null);
       setGa4Res({ status: "error", mode: statusQ.data?.ga4.mode ?? "unconfigured", message: e instanceof Error ? e.message : "Falha ao consultar GA4." });
     } finally {
       setGa4Busy(false);

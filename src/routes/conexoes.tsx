@@ -6,6 +6,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDateTimeLocalized } from "@/i18n/runtime";
+import { Button } from "@/components/ui/button";
 import { ACCESS_LABEL, accessState, daysLeft, providerLabel, type AccessState, type ConnectionRow } from "../services/connection-health";
 
 const TITLE = "Contas conectadas — NINJA PROMAX";
@@ -43,7 +44,8 @@ function ConnectionsPage() {
     enabled: Boolean(projectId),
     queryKey: ["connections", projectId],
     queryFn: async (): Promise<ConnectionRow[]> => {
-      const { data, error } = await supabase.from("integration_connections").select(SAFE_COLUMNS).eq("project_id", projectId!).order("created_at", { ascending: false });
+      if (!projectId) return [];
+      const { data, error } = await supabase.from("integration_connections").select(SAFE_COLUMNS).eq("project_id", projectId).order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as ConnectionRow[];
     },
@@ -54,6 +56,7 @@ function ConnectionsPage() {
     <AppShell>
       <main className="mx-auto max-w-[1400px] p-4 sm:p-6 lg:p-8">
         <PageHeader eyebrow="INTEGRAÇÕES // CONTAS CONECTADAS" title="Contas conectadas" description="Cada conta que você autorizou, até quando o acesso vale e quando sincronizou pela última vez. As chaves ficam cifradas no servidor e nunca aparecem aqui." />
+        <Button asChild variant="outline" className="mb-5 h-auto whitespace-normal"><Link to="/radar" search={{ aba: "fontes" }}><ShieldCheck size={16} />Central de Autorizações</Link></Button>
         {projectLoading ? <p className="text-sm text-slate-500">Carregando…</p> : !projectId ? (
           <p className="rounded-xl border border-dashed border-white/10 p-6 text-sm text-slate-400">Entre na sua conta e selecione um projeto. <Link to="/auth" className="text-red-300 underline">Entrar</Link></p>
         ) : (

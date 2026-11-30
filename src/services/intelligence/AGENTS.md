@@ -1,0 +1,1 @@
+- Authorization Center uses pure authorization-center.ts over existing source/history reads and session report evidence; absent counts stay null and Reddit remains approval-blocked — configuration or a submitted request cannot prove data access.

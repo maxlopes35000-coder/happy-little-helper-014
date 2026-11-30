@@ -1,5 +1,10 @@
 # NINJA PROMAX — Roadmap
 
+## Central de Autorizações — prompt-286, 30/11/2026
+- [x] Reutilizar Fontes e Saúde com estados comprováveis, histórico sem números inventados e orientação oficial de autorização do Reddit.
+- [x] Testar regras e navegação autenticada em computador/celular; documentar implementação e bloqueios do proprietário sem alterar conexões ou produção.
+- [ ] Aprovação comercial Reddit e OAuth GA4: dependem do proprietário/provedores; nenhuma conexão nova autorizada neste pedido.
+
 ## Migração — plano aprovado para `piyqajwbrhewxisgkzgg`, 29/11/2026 00:05 UTC
 - [x] Plano único aprovado pelo dono (29/11/2026): migrar diretamente para `piyqajwbrhewxisgkzgg`, sem criar projeto novo nem mexer na produção. Guia em `docs/migracao/PLANO_MIGRACAO_PIYQAJ.md`.
 - [x] Origem reconferida somente leitura: 131 tabelas (41 com dados, 90 vazias, 131 RLS), 72 funções, 80 triggers, 269 políticas, 1 conta Auth; Storage tem 1 bucket do app (`creator-media`, privado, 3 arquivos, 4 políticas) e 1 bucket só do export (`database_export_27_11_26`, não migrar).
