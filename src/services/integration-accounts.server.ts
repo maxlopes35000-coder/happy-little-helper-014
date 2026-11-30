@@ -637,7 +637,7 @@ export async function refreshIntegrationConnection(connectionId: string) {
       const message = error instanceof Error ? error.message.slice(0, 180) : "oauth_refresh_failed";
       // Error state and lease release are conditional on still owning the lease.
       const failed = await db.from("integration_connections").update({
-        status: attempt >= 3 ? "expired" : "error",
+        status: attempt >= 3 ? "expired" : "connected",
         refresh_attempts: attempt,
         next_refresh_at: nextRefresh,
         last_error: message,
