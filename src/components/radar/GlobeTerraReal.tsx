@@ -7,7 +7,7 @@ export type Ponto = { iso2: string; lat: number; lng: number; valor: number; ten
 export type Arco = { id: string; de: [number, number]; para: [number, number] };           // SÓ eventos reais (venda minha, coleta chegando)
 type GeoPosition = [number, number, ...number[]];
 type GeoPolygon = GeoPosition[][];
-export export type GeoGeometry = { type: "Polygon"; coordinates: GeoPolygon } | { type: "MultiPolygon"; coordinates: GeoPolygon[] };
+export type GeoGeometry = { type: "Polygon"; coordinates: GeoPolygon } | { type: "MultiPolygon"; coordinates: GeoPolygon[] };
 
 export function isGeoGeometry(value: unknown): value is GeoGeometry {
   if (!value || typeof value !== "object" || !("type" in value) || !("coordinates" in value)) return false;
@@ -75,8 +75,8 @@ const FS_ATM = `uniform vec3 uSol; varying vec3 vNL; varying vec3 vNV; void main
 
 function pontoEmPoligono(lat: number, lng: number, g: GeoGeometry): boolean {
   const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-  for (const poly of polys) { const a = poly[0]; if (!a || a.length === 0) continue; let dentro = false;
-    for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const [xi, yi] = a[i]!, [xj, yj] = a[j]!;
+  for (const poly of polys) { const a = poly[0]; if (!a || a.length < 3) continue; let dentro = false;
+    for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const pi = a[i], pj = a[j]; if (!pi || !pj) continue; const [xi, yi] = pi, [xj, yj] = pj;
       if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) dentro = !dentro; }
     if (dentro) return true; }
   return false;
