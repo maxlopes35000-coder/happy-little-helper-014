@@ -579,5 +579,6 @@ export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: numbe
   youtube_populares: (ctx, q, step) => collectYouTube(ctx, q, step),
   ml_tendencias: (ctx, _q, step) => collectMlTrends(ctx, step),
   google_trends_rss: (ctx, _q, step) => collectGoogleTrendsRss(ctx, step),
-  google_ads_planejador: (ctx, _q, step) => collectGoogleAdsPlanner(ctx, ISO_NUMERIC_TO_ALPHA2, step),\n  gdelt_news: (ctx, _q, step) => collectGdeltNews(ctx, step),
+  google_ads_planejador: (ctx, _q, step) => collectGoogleAdsPlanner(ctx, ISO_NUMERIC_TO_ALPHA2, step),
+  gdelt_news: (ctx, _q, step) => collectGdeltNews(ctx, step),
 };
