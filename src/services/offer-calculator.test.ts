@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { calculateOffer, parseMoney, parsePercent } from "./offer-calculator";
-const base = { feePercentBp: null, feeFixedCents: null, cpaCents: null, upsell: null };\nfunction ticketCents(input: Parameters<typeof calculateOffer>[0]): number {\n  const result = calculateOffer(input);\n  if (!result.ok) throw new Error("Expected a valid offer calculation");\n  return result.ticketCents;\n}
+const base = { feePercentBp: null, feeFixedCents: null, cpaCents: null, upsell: null };
+
+function ticketCents(input: Parameters<typeof calculateOffer>[0]): number {
+  const result = calculateOffer(input);
+  if (!result.ok) throw new Error("Expected a valid offer calculation");
+  return result.ticketCents;
+}
 describe("calculadora de funil", () => {
   it("exemplo: R$ 33,95 exato", () => {
     const r = calculateOffer({ ...base, frontCents: 2790, bumps: [{ name: "b1", priceCents: 990, rateBp: 3500 }, { name: "b2", priceCents: 1290, rateBp: 2000 }] });
