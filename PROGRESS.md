@@ -1,3 +1,10 @@
+## 2026-11-30 — Expansão de fontes e plano de fallback (em validação)
+- IMPLEMENTADO no código da branch: catálogo universal ampliado com GDELT DOC 2.0 (público, atribuição obrigatória), Reddit Data API (bloqueada para uso comercial até permissão/contrato) e eBay Browse API (conta/chaves e licença).
+- IMPLEMENTADO: `src/services/intelligence/provider-fallback.ts` cria shortlist transparente por família de sinal, separando fallback pronto, alternativa que requer conexão, coletor pendente e bloqueio por aprovação. Fontes do mesmo grupo empresarial não contam como evidência independente.
+- CORRIGIDO: a auditoria não transforma mais coleta de zero linhas ou estado antigo em uma linha observada fictícia.
+- TESTES adicionados em `provider-fallback.test.ts`; ainda aguardam execução pelo CI desta branch. Nenhuma nova fonte foi declarada conectada/funcionando.
+- LIMITE: catálogo e plano de roteamento estão implementados; failover automático de chamadas e os coletores GDELT/Reddit/eBay ainda não foram construídos. Sem alteração de banco, secrets, OAuth, crons ou produção.
+
 ## 2026-11-30 — Operação Independência (correções seguras no código + inventário origem/mídia)
 - OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (`50c9d318-ad0a-43f5-b4c8-045490c0014a`, `email_confirmed: true`, `provider: email`), 2 buckets privados (`database_export_27_11_26` com `happy-little-helper-014_261127.backup` de 4.353.066 bytes; `creator-media` com 3 arquivos totalizando 2.009.538 bytes), 6 crons ativos e 22 nomes de segredos. Confirmado via catálogo de conectores que projetos em Lovable Cloud não podem ativar conector externo de banco simultaneamente — destino `piyqajwbrhewxisgkzgg` permanece `NÃO VERIFICADO` nesta sessão.
 - IMPLEMENTADO (seguro, sem alterar produção ativa):
@@ -2569,15 +2576,3 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
   - **Preparação segura de domínio definitivo**: centralizado `src/config/public-site-url.ts` (`PUBLIC_SITE_URL` / `VITE_PUBLIC_SITE_URL` com fallback seguro para `https://happy-little-helper-014.lovable.app`) reutilizado em webhooks, páginas de venda, planos de oferta e `/sobre`; documentado o plano futuro de `ninjapromaxhq.com` (ainda NÃO comprado/conectado) em `docs/DOMINIO_DEFINITIVO_PREPARACAO.md`.
   - **Testes**: 36/36 passando (`first-party-collectors.test.ts` + `intelligence-engine.test.ts` + `intelligence-advanced.test.ts` + `inbound-webhooks.test.ts`).
 - PLANEJADO / PENDENTE: conectar Google Analytics no modo **Read analytics insights (OAuth)** na Lovable para liberar relatórios GA4 no servidor; verificação visual autenticada no navegador e celular; compra e conexão futura de `ninjapromaxhq.com` somente após autorização explícita do proprietário.
-
-## 30/11/2026 13:04 UTC — Central de Autorizações (prompt-286)
-- IMPLEMENTADO E TESTADO: central reutilizada em Fontes e Saúde, atalho em Contas conectadas, seis estados, filtros, detalhes e checklist oficial Reddit. Eliminado fallback de uma linha inventada; contagens ausentes não viram zero. Reddit permanece bloqueado por aprovação externa.
-- EVIDÊNCIA: 39/39 testes; Chromium autenticado em 1280×800 e 390×844; busca, detalhes e filtro confirmados, sem erro JavaScript ou rolagem horizontal global. Compilação automática OK às 13:03:52 UTC. Leitura exibiu 32 fontes: 5 validadas, 2 configuradas, 9 aprovação, 6 credenciais, 0 coletor como bloqueio principal, 10 indisponíveis para automação.
-- PENDENTE: aprovação comercial Reddit e posterior OAuth/coletor; GA4 Read analytics insights; consulta real Search Console; celular físico. Nenhuma nova conexão, alteração de banco/Auth/Storage/RLS/secrets/OAuth ou deploy. Relatório: `docs/CENTRAL_AUTORIZACOES_286.md`.
-
-## 30/11/2026 — Auditoria de independência (prompt-287)
-- ENTREGUE: `docs/auditoria-287/RELATORIO.md`, matriz por escopo, plano/gates, inventário sanitizado de 740 arquivos (239 entradas de funções/rotas, 795 referências tabelas/RPC, 68 nomes de env e 1.404 referências de dependências). Varredura conservadora não certifica execução nem enumera chamadas computadas.
-- OBSERVADO nesta rodada: quatro GET HTTP 200 para `/` e `/auth` nas hospedagens original/Vercel; isso comprova HTML, não login/dados externos. SELECT origem: 131 tabelas/RLS, 1 view, 72+5 funções, 80+1 triggers, 269+4 políticas, 250 FKs, 287 índices; 1 conta Auth, 2 buckets, 3 arquivos privados do app/2.009.538 bytes.
-- TESTADO: 56/56 testes offline em sete arquivos (49 contratos de infraestrutura/coleta + 7 gates C16), quatro CSVs validados e diff sem erros; build automático anterior às edições OK às 13:06:50 UTC. Nenhum build/typecheck manual, restore, chamada IA/pagamento ou tarefa executada.
-- BLOQUEIOS: Ads/GSC/GA4 e readiness ainda usam gateway Lovable; fallbacks público/cliente/servidor podem divergir; cron Vercel agenda worker só POST embora use GET, e não agenda seis public/cron. Destino, ambiente remoto, Auth, dados, mídia, recovery e autonomia operacional NÃO VERIFICADOS.
-- PRESERVADO: runtime, bancos/Auth/Storage/RLS/segredos/OAuth/agendas/produção. Não houve cutover/deploy nem projeto novo. Relatórios antigos de “pronto no código” não provam independência; CREATE OR REPLACE do pacote exige revisão e autorização, rollback precisa reconciliação de escritas.
