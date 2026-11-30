@@ -51,7 +51,7 @@ describe("Webflow, Klaviyo and Canva OAuth provider contracts", () => {
       tokenEndpoint: "https://api.canva.com/rest/v1/oauth/token",
       defaultScopes: ["profile:read", "asset:read", "design:meta:read", "folder:read"],
       scopeSeparator: " ",
-      supportsRefresh: false,
+      supportsRefresh: true,
       pkce: true,
       tokenAuthMethod: "basic",
     });
