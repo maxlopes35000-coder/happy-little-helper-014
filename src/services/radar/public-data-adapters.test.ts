@@ -27,7 +27,7 @@ describe("IBGE SIDRA public adapter", () => {
   });
 
   it("builds validated SIDRA URLs", () => {
-    expect(ibgeSidraUrl("6579", "9324", "2024", "N6")).toBe("https://apisidra.ibge.gov.br/values/t/6579/n/n6/all/v/9324/p/2024");
+    expect(ibgeSidraUrl("6579", "9324", "2024", "N6")).toBe("https://apisidra.ibge.gov.br/values/t/6579/n6/all/v/9324/p/2024");
     expect(ibgeSidraUrl("6579", "9324", "last 1", "N6")).toContain("/n/n6/all/v/9324/p/last%201");
     expect(() => ibgeSidraUrl("6579?x=1", "9324", "2024")).toThrow();
   });
