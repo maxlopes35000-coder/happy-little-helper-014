@@ -5,6 +5,6 @@ describe("Android male voice", () => {
     expect(voiceGender({ name: "pt-br-x-ptd-network", lang: "pt-BR" } as unknown as SpeechSynthesisVoice)).toBe("masculina");
   });
   it("never picks a generic voice as male", () => {
-    expect(selectMaleVoice([{ name: "Português Brasil", lang: "pt-BR" } as any])).toBeNull();
+    expect(selectMaleVoice([{ name: "Português Brasil", lang: "pt-BR" } as unknown as SpeechSynthesisVoice])).toBeNull();
   });
 });
