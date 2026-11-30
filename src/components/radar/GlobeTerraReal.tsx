@@ -84,7 +84,7 @@ function texturaProcedural(paises: Pais[]): THREE.CanvasTexture {
   for (const f of paises) { const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
     for (const poly of polys) { const a = Math.abs(poly[0].reduce((s: number, p: number[]) => s + p[1]!, 0) / poly[0].length);
       x.fillStyle = a > 66 ? '#e8eef5' : a > 50 ? '#56704f' : a > 33 ? '#4f7d45' : a > 15 ? '#b39a62' : '#3f7a3b'; x.beginPath();
-      for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.fill('evenodd'); } }
+      for (const ring of poly) ring.forEach(([lo = 0, la = 0]: number[], i: number) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.fill('evenodd'); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
