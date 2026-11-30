@@ -1,3 +1,10 @@
+## 2026-11-30 — OAuth refresh serializado (PR #14; EM REVISÃO)
+- IMPLEMENTADO EM BRANCH: `fix/oauth-refresh-atomic-lease`, dependente de PR #12. Migration `0068_oauth_refresh_atomic_lease.sql` adiciona lease com proprietário UUID e expiração; RPC `ninja_claim_integration_refresh` faz claim atômico antes da chamada externa e é executável somente por `service_role`.
+- IMPLEMENTADO EM BRANCH: `refreshIntegrationConnection()` agora exige claim, usa timeout HTTP de 25s dentro de lease de 60s, persiste tokens somente se ainda detém o lock e libera a lease em sucesso/falha. Recuperação de lease abandonada ocorre após expiração.
+- SEGURANÇA: migration NÃO aplicada no banco remoto; nenhum segredo, conta OAuth, produção ou deploy alterado. PR #14 permanece draft e tem como base a branch do PR #12; não mesclar isoladamente em main.
+- PENDENTE/BLOQUEADO: testes reais de concorrência PostgreSQL (duas chamadas, falha do provedor, lease expirada/crash, persistência única), suíte de serviço, TypeScript, lint e build. GitHub Actions continua sem executar steps; status de CI não serve como validação de código.
+- STATUS: risco de concorrência mitigado em código proposto; revisão adicional corrigiu a elegibilidade de retry após falha transitória. Ainda não fechado/verde até validação executável e revisão da migration.
+
 ## 2026-11-30 — Operação Independência (correções seguras no código + inventário origem/mídia)
 - OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (`50c9d318-ad0a-43f5-b4c8-045490c0014a`, `email_confirmed: true`, `provider: email`), 2 buckets privados (`database_export_27_11_26` com `happy-little-helper-014_261127.backup` de 4.353.066 bytes; `creator-media` com 3 arquivos totalizando 2.009.538 bytes), 6 crons ativos e 22 nomes de segredos. Confirmado via catálogo de conectores que projetos em Lovable Cloud não podem ativar conector externo de banco simultaneamente — destino `piyqajwbrhewxisgkzgg` permanece `NÃO VERIFICADO` nesta sessão.
 - IMPLEMENTADO (seguro, sem alterar produção ativa):
