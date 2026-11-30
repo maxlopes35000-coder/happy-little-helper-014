@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { evaluateBuildBudget, type BuildArtifactMeasurement } from "../src/services/c16-performance-budget";
 
 // Nitro writes to a different directory per target: .output (node/CI default),
@@ -33,7 +33,7 @@ async function walk(dir: string) {
 
     const content = await readFile(path);
     files.push({
-      path: relative(process.cwd(), path).replace(/\\\\/g, "/"),
+      path: relative(process.cwd(), path).split(sep).join("/"),
       bytes: content.byteLength,
       gzipBytes: gzipSync(content).byteLength,
     });
