@@ -18,9 +18,9 @@ Referências oficiais:
    - `@tanstack/react-start`: `1.168.60`
    - `@tanstack/react-router`: `1.170.41`
    - `@tanstack/router-plugin`: `1.168.42`
-   - Os pacotes centrais do TanStack estão em versões diferentes. O guia oficial pede alinhar os pacotes `@tanstack/*` do framework antes da migração. **Não atualizar automaticamente**: primeiro verificar compatibilidade, changelogs e impacto no lockfile.
+   - O guia oficial pede manter os pacotes TanStack do framework em um conjunto compatível. As versões dos pacotes do ecossistema não são necessariamente numericamente idênticas (os próprios changelogs mostram versões coordenadas distintas). **Não atualizar automaticamente**: verificar peer dependencies, matriz de versões e changelogs antes de qualquer atualização.
 
-2. O projeto usa Bun e mantém `bun.lock` (aprox. 315 KB). O arquivo não deve ser editado manualmente nem re-resolvido de forma ampla. As dependências Cloudflare precisam ser adicionadas com Bun e o lockfile gerado pela mesma versão de Bun usada pelo CI.
+2. O projeto usa Bun e mantém `bun.lock` (aprox. 315 KB). Os workflows `ninja-promax-ci` e `c16-production-gate` fixam Bun `1.2.19`, enquanto `ci.yml` usa `latest`; isso cria risco de lockfile não reproduzível. O arquivo não deve ser editado manualmente nem re-resolvido de forma ampla. Padronizar a versão do Bun nos workflows antes de gerar o lockfile; adicionar as dependências Cloudflare com Bun `1.2.19` e confirmar `bun install --frozen-lockfile`.
 
 3. `vite.config.ts` importa `@lovable.dev/vite-tanstack-config`. O wrapper inclui Nitro e aplica configuração de runtime; também contém lógica condicional para Vercel e Railway. A migração precisa remover Nitro apenas do caminho Cloudflare sem quebrar o fluxo Lovable/Vercel/Railway. O guia oficial usa o plugin Cloudflare como primeiro plugin Vite e substitui o adaptador Nitro nesse alvo.
 
@@ -40,7 +40,8 @@ Referências oficiais:
 
 ## Bloqueios antes de ativar o Worker
 
-- [ ] Alinhar versões dos pacotes centrais TanStack Start/Router/Router Plugin em um conjunto compatível, com changelog e testes.
+- [ ] Confirmar/alinhar o conjunto compatível de TanStack Start/Router/Router Plugin pelas peer dependencies e changelogs (não forçar versões numericamente iguais), com testes.
+- [ ] Padronizar a versão do Bun nos workflows (hoje há `latest` e `1.2.19`) antes de atualizar `bun.lock`.
 - [ ] Adicionar `@cloudflare/vite-plugin` e `wrangler` usando Bun e atualizar `bun.lock` de forma reproduzível.
 - [ ] Criar configuração Wrangler com nome explícito `happy-little-helper-014`, entrypoint customizado e compatibilidade atual; sem campo `assets` manual.
 - [ ] Adaptar o `vite.config.ts` sem retirar suporte existente a Vercel/Railway/Lovable.
