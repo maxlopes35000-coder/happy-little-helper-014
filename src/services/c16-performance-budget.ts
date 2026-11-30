@@ -24,6 +24,10 @@ export type BuildBudgetResult = {
 
 const MiB = 1024 * 1024;
 
+function withTrailingSlash(path: string): string {
+  return path.endsWith("/") ? path : path + "/";
+}
+
 /**
  * Evaluates deployable server and static payloads independently using gzip size.
  * Raw combined output is not a browser-performance metric: it double-counts
@@ -33,12 +37,12 @@ export function evaluateBuildBudget(
   files: BuildArtifactMeasurement[],
   limits: BuildBudgetLimits,
 ): BuildBudgetResult {
-  const serverPrefix = `${limits.serverRoot.replace(/\\/+$/, "")}/`;
-  const publicPrefix = `${limits.publicRoot.replace(/\\/+$/, "")}/`;
+  const serverPrefix = withTrailingSlash(limits.serverRoot);
+  const publicPrefix = withTrailingSlash(limits.publicRoot);
   const serverFiles = files.filter((file) => file.path.startsWith(serverPrefix));
   const publicFiles = files.filter((file) => file.path.startsWith(publicPrefix));
   const clientChunks = publicFiles
-    .filter((file) => file.path.startsWith(`${publicPrefix}assets/`) && /\\.(?:m?js)$/i.test(file.path))
+    .filter((file) => file.path.startsWith(publicPrefix + "assets/") && (file.path.endsWith(".js") || file.path.endsWith(".mjs")))
     .sort((a, b) => b.gzipBytes - a.gzipBytes);
   const largestClientChunk = clientChunks[0] ?? null;
   const serverBytes = serverFiles.reduce((sum, file) => sum + file.bytes, 0);
