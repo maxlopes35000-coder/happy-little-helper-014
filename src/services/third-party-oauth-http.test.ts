@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OAUTH_PROVIDERS, exchangeCode, resolveAccountIdentity } from "./integration-accounts.server";
+import { OAUTH_PROVIDERS, exchangeCode, refreshAccessToken, resolveAccountIdentity } from "./integration-accounts.server";
 
 const jsonResponse = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
@@ -44,6 +44,25 @@ describe("OAuth token exchange contracts", () => {
     expect(headers.get("authorization")).toBe(`Basic ${Buffer.from("canva-client:canva-secret").toString("base64")}`);
     expect(body.get("grant_type")).toBe("authorization_code");
     expect(body.get("code_verifier")).toBe("verifier");
+    expect(body.has("client_id")).toBe(false);
+    expect(body.has("client_secret")).toBe(false);
+  });
+
+  it("uses HTTP Basic for Klaviyo refresh and keeps credentials out of the form body", async () => {
+    process.env.KLAVIYO_CLIENT_ID = "klaviyo-client";
+    process.env.KLAVIYO_CLIENT_SECRET = "klaviyo-secret";
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ access_token: "refreshed-access", refresh_token: "rotated-refresh" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await refreshAccessToken(OAUTH_PROVIDERS.klaviyo, "old-refresh");
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const headers = new Headers(init.headers);
+    const body = new URLSearchParams(String(init.body));
+    expect(url).toBe("https://a.klaviyo.com/oauth/token");
+    expect(headers.get("authorization")).toBe(`Basic ${Buffer.from("klaviyo-client:klaviyo-secret").toString("base64")}`);
+    expect(body.get("grant_type")).toBe("refresh_token");
+    expect(body.get("refresh_token")).toBe("old-refresh");
     expect(body.has("client_id")).toBe(false);
     expect(body.has("client_secret")).toBe(false);
   });
