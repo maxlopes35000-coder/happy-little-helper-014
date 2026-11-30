@@ -15,13 +15,15 @@ function record(id: string, status: ProviderAuditRecord["status"], syncState: Pr
 }
 
 describe("Catálogo ampliado e fallback multi-fonte", () => {
-  it("cadastra GDELT como fonte pública sem fingir que o coletor já existe", () => {
+  it("cadastra GDELT como fonte pública e aguarda a primeira coleta real", () => {
     const spec = UNIVERSAL_PROVIDER_REGISTRY.find((item) => item.id === "gdelt_news");
     expect(spec?.authKind).toBe("publica_sem_chave");
     expect(spec?.secretNames).toEqual([]);
-    const status = classifyProviderStatus({ spec: spec!, now: NOW });
+    expect(spec?.radarSlug).toBe("gdelt_news");
+    const status = classifyProviderStatus({ spec: spec!, liveSource: { collector_status: "pronto" } as never, now: NOW });
     expect(status.status).toBe("configurada_sem_dados");
-    expect(status.syncState).toBe("sem_coletor");
+    expect(status.syncState).toBe("aguardando_coleta");
+    expect(status.reason).toMatch(/primeira coleta real/);
   });
 
   it("mantém Reddit bloqueado para uso comercial até aprovação expressa do provedor", () => {
