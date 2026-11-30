@@ -16,26 +16,28 @@ O conector GitHub continua acessível para leitura, branches, commits e PRs. O b
 | GitHub (repo) | Repositório acessível pelo conector; operações de leitura/branch/PR disponíveis | Não é o runner, mas segue como fonte de código | Manter como fonte canônica |
 | GitHub Actions | Workflows bloqueados antes de iniciar runner por mensagem de billing/limite | Não | Não aumentar orçamento como solução padrão |
 | Vercel CI | Projeto ligado ao repo; nenhuma invocação Vercel CI retornada na consulta | Não há pipeline CI ativo identificado | Não contar como CI disponível |
-| Vercel Sandbox | Nenhum named sandbox existente; plano da equipe observado como Hobby | Tecnicamente pode executar comandos em VM isolada, mas ainda exige preparar o código privado e consumir limites/recursos | Não criar sandbox sem validar custo/uso e método seguro de importar código |
+| Vercel Sandbox | Um sandbox efêmero foi criado, usado para testes OAuth direcionados e depois parado/deletado | Sim, para validação direcionada com arquivos importados; ainda não é clone integral privado do repositório | Usar como runner temporário para testes focados, controlando uso e sem secrets |
 | Vercel Deployments | O bot da Vercel reportou api-deployments-free-per-day e “more than 100” no PR #11 | Não usar deploys como substituto de testes | Pausar tentativas repetidas de deploy; preservar a cota |
-| Railway | Projeto NINJA PROMAX Production com dois serviços ativos apontando ao mesmo repo; sandbox/agent MCP não está operacional nesta sessão (o agente respondeu “Turn on the agent dashboard to start runs from outside it”; não há ferramenta MCP de criação de fork disponível) | Não usar serviço de produção como runner | Manter apenas observabilidade/hosting; habilitar agente/sandbox somente após confirmar custo e isolamento |
+| Railway | Agent Dashboard foi habilitado; a execução do agente foi bloqueada pela mensagem “Your trial has expired. Please upgrade to use agent features.” | Não, sem upgrade/trial ativo | Não fazer upgrade por padrão; não usar serviços de produção como runner |
 | Render | Workspace único identificado; três web services Free apontando ao mesmo repo; nenhum Render Workflow existente | Os conectores disponíveis não expõem shell/runner nesses web services. Workflows/Sandboxes executam compute e podem gerar cobrança | Não alterar serviços Free nem criar workflow pago para contornar CI |
 | Floot | Conta conectada, mas sem projetos | Possui run_tests, typecheck e VM, porém não existe projeto importado do NINJA PROMAX | Não criar uma segunda cópia do SaaS apenas para testar |
 | Replit | Conta conectada, mas nenhum app encontrado | Nenhum projeto/runner existente | Não iniciar projeto duplicado |
 
 ### Evidências importantes
 
-- Vercel CI: consulta de invocações para maxlopes35000-coder/happy-little-helper-014 retornou lista vazia; consulta de sandboxes nomeados também retornou lista vazia.
+- Vercel CI: consulta de invocações para maxlopes35000-coder/happy-little-helper-014 retornou lista vazia. O sandbox temporário foi criado fora do CI nativo e não dependeu de deployment.
 - Vercel: a equipe observada está no plano Hobby. A documentação oficial informa limite de 100 deployments/dia e 32 builds/hora no Hobby. O próprio Vercel bot já reportou o limite diário excedido neste projeto.
 - Vercel Hobby é descrito nos termos oficiais como destinado a uso pessoal/não comercial. Como o NINJA PROMAX é um produto SaaS, confirmar a adequação do plano antes de depender dele como hospedagem comercial.
-- Railway: os dois serviços observados usam maxlopes35000-coder/happy-little-helper-014; não foi feito deploy, restart, alteração de configuração ou acesso a valores de secrets.
+- Railway: os dois serviços observados usam maxlopes35000-coder/happy-little-helper-014; nenhum deploy, restart, alteração de configuração ou acesso a valores de secrets. Agent Dashboard foi habilitado, mas a execução de agente exige upgrade após trial expirado; nenhum upgrade foi feito.
 - Render: três serviços existentes estão no plano Free, com auto-deploy por commit em main; nenhum workflow foi criado.
-- Nenhuma dessas consultas alterou código, banco, domínio, secrets, configuração de serviço ou produção.
+- Sandbox Vercel usado: 1 vCPU, 2 GB RAM, timeout de 10 min, não persistente, região gru1. Foi encerrado e o named sandbox foi deletado após os testes. Medição reportada pela API: 18.581 ms de CPU ativa, 462.548 ms de duração, 35.168.110 bytes de entrada e 286.585 bytes de saída. Isso representa uso da quota/medição Vercel; não afirmar custo final zero sem consultar o faturamento da conta.
+- No sandbox, os testes do motor OAuth existentes passaram (3/3). Na implementação OAuth Webflow/Klaviyo/Canva, o RED inicial registrou 6 falhas esperadas; após implementar, 4 arquivos de teste passaram com 17/17 testes, e o TypeScript focado nos módulos OAuth, testes, catálogo e rota de início passou. A suíte completa, lint global e build global não foram executados porque o sandbox recebeu apenas os arquivos necessários ao teste focado.
+- Nenhuma consulta/execução alterou banco, domínio, secrets, configuração de hosting, serviço de produção ou aplicação publicada. Nenhum secret foi copiado para o sandbox.
 
 ## Arquitetura de contingência recomendada
 
 1. **Fonte canônica:** GitHub continua guardando código, histórico, branches e PRs.
-2. **Runner isolado:** preferir sandbox temporário/efêmero (Railway Sandbox ou Vercel Sandbox) somente quando a criação estiver disponível no conector, o código puder ser importado com segurança e o custo/limite estiver confirmado.
+2. **Runner isolado:** Vercel Sandbox foi comprovado para testes direcionados. Para executar a suíte inteira, ainda é necessário um método aprovado de importar/clonar o repositório privado integralmente e controlar os limites de uso. Railway Agent não está disponível sem upgrade após trial expirado.
 3. **Pipeline portável:** manter comandos de validação no próprio projeto (test, typecheck, lint, build) e documentar um script único para poder executá-los em qualquer Linux/Node/Bun sem depender de YAML específico de um fornecedor.
 4. **Sem produção:** nunca rodar testes de escrita contra o banco/serviços de produção. Usar fixtures, mocks e banco isolado.
 5. **Sem segredo:** não copiar tokens de conectores ChatGPT, secrets de hosting ou variáveis de produção para sandbox, logs, PRs ou chat.
@@ -57,8 +59,9 @@ Para adicionar uma fonte ao produto:
 
 ## Próximo passo seguro
 
-- Continuar a implementação OAuth apenas depois de existir runner de teste confiável.
-- Primeiro candidato a avaliar quando habilitado: sandbox efêmero do Railway, porque a plataforma documenta sandboxes em todos os planos; porém a criação/execução não está disponível pelos conectores atuais nesta sessão. Alternativa: Vercel Sandbox, após confirmar limites, custo e transferência segura do código privado.
+- Runner de testes direcionados está disponível por Vercel Sandbox e foi usado para implementar/validar a fase OAuth read-only em PR #12.
+- PR #12 permanece em rascunho; executar a suíte global e os gates completos antes de aprovar merge/publicação. Para isso, preparar checkout privado integral em sandbox isolado ou CI nativo disponível.
+- Railway Agent não será habilitado via upgrade enquanto o trial exigir pagamento. Não criar serviços/workflows pagos para contornar GitHub Actions.
 - Não criar serviços, sandboxes, workflows, projetos duplicados, deploys ou upgrades sem estimar custo e obter aprovação quando houver possibilidade de cobrança.
 
 ## Documentação oficial consultada
