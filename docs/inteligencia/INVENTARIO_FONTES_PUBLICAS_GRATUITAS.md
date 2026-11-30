@@ -70,3 +70,27 @@ Expandir a cobertura Brasil + internacional usando fontes públicas oficiais, se
 - O parser agora rejeita datas impossíveis de calendário (por exemplo, 31/02/2026), além de rejeitar formatos inválidos.
 - O período de referência continua separado de `collected_at`; nenhum dado ausente é convertido em zero.
 - Foi adicionado teste para datas válidas e impossíveis. Execução ainda pendente em runner; não declarar teste aprovado até execução real.
+
+
+## Coletores públicos adicionados — IBGE e Banco Central (30/11/2026)
+
+### IBGE SIDRA — população municipal
+- Coletor: `ibge_sidra_populacao`.
+- Endpoint oficial: API de Agregados SIDRA, tabela 6579, variável 9324, nível municipal N6, todos os municípios, último período publicado.
+- Sem chave, sem cadastro e sem custo de API.
+- Os valores entram como `ESTIMADO`, unidade pessoas, com município, código territorial, ano de referência, horário de coleta e URL de origem.
+- É estimativa populacional (não contagem censitária) e não é interpretada como procura, venda ou intenção de compra.
+- Cadência proposta: semanal.
+
+### Banco Central — SGS macroeconômico
+- Coletor: `bcb_sgs_contexto`.
+- Séries oficiais: SGS 1 (dólar comercial venda diário), 433 (IPCA mensal) e 4447 (IPCA de bens comercializáveis mensal).
+- Sem chave, sem cadastro e sem custo de API.
+- Cada observação mantém a data de referência original e o instante de coleta, com unidade e metodologia identificadas.
+- São indicadores macroeconômicos nacionais, não sinais de demanda ou vendas.
+- Cadência proposta: diária; cada execução agendada processa uma série por etapa para respeitar a API.
+
+### Estado de implementação
+- Adaptadores, coletores, registro de provedores, guias de conexão e migration de catálogo foram adicionados à branch deste PR.
+- A migration apenas cadastra as fontes como prontas para coleta; não foi aplicada em banco remoto.
+- Testes novos foram escritos, mas ainda precisam ser executados em runner. Não declarar suíte verde antes da execução real.
