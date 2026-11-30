@@ -5,7 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { BROWSER_PERMISSIONS_POLICY } from "./services/browser-permissions-policy";
 
 type ServerEntry = {
-  fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
+  fetch: (request: Request) => Promise<Response> | Response;
 };
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
@@ -73,10 +73,22 @@ const SCHEDULED_ROUTE_BY_CRON: Record<string, string> = {
   "0 3 * * *": "/api/organic-publication/worker",
 };
 
-function getCronSecret(env: WorkerCronBindings): string | undefined {
-  const candidates = [env.CRON_SECRET, env.NINJA_INTEGRATION_CRON_SECRET];
+function getCronSecret(
+  env: WorkerCronBindings,
+  route: string,
+): string | undefined {
+  const candidates = route === "/api/cron/ads-control"
+    ? [
+        env.CRON_SECRET,
+        env.NINJA_INTEGRATION_CRON_SECRET,
+        env.LOVABLE_CRON_SECRET,
+        env.LOVABLE_CRON_SECRET_PREVIOUS,
+      ]
+    : [env.CRON_SECRET, env.NINJA_INTEGRATION_CRON_SECRET];
+
   return candidates.find(
-    (value): value is string => typeof value === "string" && value.trim().length > 0,
+    (value): value is string =>
+      typeof value === "string" && value.trim().length > 0,
   )?.trim();
 }
 
@@ -92,7 +104,7 @@ async function dispatchScheduledRoute(
 
   // Both existing routes accept one of these shared secrets. The organic
   // publication route intentionally does not accept LOVABLE_CRON_SECRET.
-  const secret = getCronSecret(env);
+  const secret = getCronSecret(env, route);
   if (!secret) {
     throw new Error(
       "Missing CRON_SECRET or NINJA_INTEGRATION_CRON_SECRET Worker secret",
@@ -109,7 +121,7 @@ async function dispatchScheduledRoute(
     },
   });
 
-  const response = await handler.fetch(request, env, ctx);
+  const response = await handler.fetch(request);
   if (!response.ok) {
     // Do not log response bodies: downstream errors can contain operational
     // details. The HTTP status is sufficient to fail the Cron Trigger visibly.
