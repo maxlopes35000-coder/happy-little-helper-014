@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { UNIVERSAL_PROVIDER_REGISTRY, classifyProviderStatus, type ProviderAuditRecord } from "./provider-architecture";
+import { buildProviderFallbackPlan } from "./provider-fallback";
+
+const NOW = new Date("2026-11-30T12:00:00.000Z");
+
+function record(id: string, status: ProviderAuditRecord["status"], syncState: ProviderAuditRecord["syncState"], rowsObserved = 0): ProviderAuditRecord {
+  const spec = UNIVERSAL_PROVIDER_REGISTRY.find((item) => item.id === id);
+  if (!spec) throw new Error(`Missing provider spec: ${id}`);
+  return {
+    spec, status, syncState, rowsObserved, lastUpdatedAt: status === "conectada_funcionando" ? "2026-11-30T11:30:00.000Z" : null,
+    cadenceMinutes: spec.cacheTtlMinutes || null, dailyQuota: null, quotaUsedToday: 0, quotaUnit: null,
+    lastError: null, reason: "test fixture",
+  };
+}
+
+describe("Catálogo ampliado e fallback multi-fonte", () => {
+  it("cadastra GDELT como fonte pública sem fingir que o coletor já existe", () => {
+    const spec = UNIVERSAL_PROVIDER_REGISTRY.find((item) => item.id === "gdelt_news");
+    expect(spec?.authKind).toBe("publica_sem_chave");
+    expect(spec?.secretNames).toEqual([]);
+    const status = classifyProviderStatus({ spec: spec!, now: NOW });
+    expect(status.status).toBe("configurada_sem_dados");
+    expect(status.syncState).toBe("sem_coletor");
+  });
+
+  it("mantém Reddit bloqueado para uso comercial até aprovação expressa do provedor", () => {
+    const spec = UNIVERSAL_PROVIDER_REGISTRY.find((item) => item.id === "reddit_data_api");
+    expect(spec?.requiresExternalApproval).toBe(true);
+    expect(classifyProviderStatus({ spec: spec!, now: NOW }).status).toBe("dependente_aprovacao");
+  });
+
+  it("só coloca no fallback fontes comprovadamente frescas e distingue o mesmo grupo empresarial", () => {
+    const plan = buildProviderFallbackPlan({
+      failedProviderId: "google_trends_rss",
+      records: [
+        record("google_ads_planejador", "conectada_funcionando", "sincronizada", 40),
+        record("google_trends_api", "sem_credenciais", "sem_coletor"),
+        record("search_console", "configurada_sem_dados", "sem_coletor"),
+      ],
+    });
+    expect(plan.readyAlternatives.map((item) => item.providerId)).toEqual(["google_ads_planejador"]);
+    expect(plan.readyAlternatives[0]?.independentEvidence).toBe(false);
+    expect(plan.connectableAlternatives.map((item) => item.providerId)).toContain("google_trends_api");
+    expect(plan.note).toContain("evidência complementar");
+  });
+
+  it("não promove fonte desatualizada, com aprovação pendente ou sem coletor para fallback pronto", () => {
+    const plan = buildProviderFallbackPlan({
+      failedProviderId: "semrush",
+      records: [
+        record("ahrefs", "sem_credenciais", "sem_coletor"),
+        record("similarweb", "dependente_aprovacao", "sem_coletor"),
+        record("openseo", "configurada_sem_dados", "sem_coletor"),
+      ],
+    });
+    expect(plan.readyAlternatives).toHaveLength(0);
+    expect(plan.connectableAlternatives.map((item) => item.providerId)).toContain("ahrefs");
+    expect(plan.blockedAlternatives.map((item) => item.providerId)).toContain("similarweb");
+    expect(plan.connectableAlternatives.map((item) => item.providerId)).toContain("openseo");
+  });
+
+  it("limita o número de alternativas e retorna vazio para fonte sem família conhecida", () => {
+    const records = [
+      record("google_ads_planejador", "conectada_funcionando", "sincronizada", 10),
+      record("google_trends_api", "conectada_funcionando", "sincronizada", 10),
+      record("search_console", "conectada_funcionando", "sincronizada", 10),
+    ];
+    expect(buildProviderFallbackPlan({ failedProviderId: "google_trends_rss", records, maxAlternatives: 1 }).readyAlternatives).toHaveLength(1);
+    expect(buildProviderFallbackPlan({ failedProviderId: "unknown", records }).families).toEqual([]);
+  });
+});
