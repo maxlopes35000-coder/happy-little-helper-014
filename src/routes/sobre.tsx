@@ -12,8 +12,9 @@ import aiAsset from "@/assets/ninja-ai.jpg.asset.json";
 import architectureAsset from "@/assets/ninja-architecture.jpg.asset.json";
 import shieldAsset from "@/assets/ninja-shield.jpg.asset.json";
 import { NinjaImmersiveShell } from "@/components/landing/NinjaImmersiveShell";
+import { getClientPublicSiteOrigin } from "@/config/public-site-url";
 
-const SITE = "https://happy-little-helper-014.lovable.app";
+const SITE = getClientPublicSiteOrigin();
 
 export const Route = createFileRoute("/sobre")({
   head: () => ({

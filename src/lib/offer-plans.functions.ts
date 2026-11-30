@@ -100,9 +100,8 @@ export const createPageFromOffer = createServerFn({ method: "POST" })
     if (claimed.error || claim.blocked || !claim.id) return { status: "error", message: claim.blocked === "limit" ? "Limite de 20 operações de página por dia atingido." : claim.blocked ? "Já há uma página sendo preparada; espere." : "Não foi possível iniciar com segurança." };
     const prevPage = (plan.blocks as any)?.pagina?.id as string | undefined;
     const { data: prev } = prevPage ? await sb.from("seo_pages").select("id, sales_version").eq("id", prevPage).maybeSingle() : { data: null };
-    const defaultOrigin = process.env["PUBLIC_SITE_URL"]?.trim()?.startsWith("https://")
-      ? process.env["PUBLIC_SITE_URL"].trim().replace(/\/$/, "")
-      : "https://happy-little-helper-014.lovable.app";
+    const { getServerPublicSiteOrigin } = await import("@/config/public-site-url");
+    const defaultOrigin = getServerPublicSiteOrigin();
     const { data: pageId, error } = await admin.rpc("sales_page_save", { _operation: claim.id, _page: (prev?.id ?? null) as unknown as string, _expected: prev?.sales_version ?? 0, _product: null as unknown as string, _origin: defaultOrigin, _document: document as any, _provider: "oferta-a20" });
     await admin.from("sales_page_operations").update({ status: error ? "failed" : "done", page_id: pageId ?? null, result: { text: error ? "falhou" : "página da oferta salva" } }).eq("id", claim.id);
     if (error || !pageId) { console.error("[offer-page]", error?.message); return { status: "error", message: "Não foi possível salvar a página." }; }

@@ -27,7 +27,9 @@ export const CARD_PROVIDER: Record<string, InboundProvider> = {
   hotmart: "hotmart",
 };
 
-export const PUBLISHED_ORIGIN = "https://happy-little-helper-014.lovable.app";
+import { PUBLISHED_FALLBACK_ORIGIN, getClientPublicSiteOrigin } from "@/config/public-site-url";
+
+export const PUBLISHED_ORIGIN = PUBLISHED_FALLBACK_ORIGIN;
 
 /** Outside platforms must call the published site; the editor preview sits behind a login. */
 export function webhookBaseOrigin(
@@ -36,12 +38,7 @@ export function webhookBaseOrigin(
 ): string {
   const h = location.hostname;
   const isPreview = h === "localhost" || h === "127.0.0.1" || h.startsWith("id-preview--") || h.endsWith(".lovableproject.com") || h.includes("-dev.");
-  const fallbackOrigin =
-    configuredOrigin?.trim().startsWith("https://")
-      ? configuredOrigin.trim().replace(/\/$/, "")
-      : (import.meta.env?.["VITE_PUBLIC_SITE_URL"]?.trim()?.startsWith("https://")
-          ? import.meta.env["VITE_PUBLIC_SITE_URL"].trim().replace(/\/$/, "")
-          : PUBLISHED_ORIGIN);
+  const fallbackOrigin = getClientPublicSiteOrigin(configuredOrigin);
   return isPreview ? fallbackOrigin : location.origin;
 }
 
