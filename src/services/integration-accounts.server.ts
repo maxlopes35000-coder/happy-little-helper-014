@@ -165,7 +165,7 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
     scopeSeparator: " ",
     supportsRefresh: true,
     pkce: true,
-    pkceMethod: "s256",
+    pkceMethod: "S256",
     tokenAuthMethod: "basic",
   },
 };
