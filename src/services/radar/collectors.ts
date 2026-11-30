@@ -41,7 +41,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1, gdelt_news: 1 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -503,6 +503,60 @@ export async function collectMlTrends(ctx: CollectorContext, step: Step = FULL_R
   return out;
 }
 
+// ───────────────────────── GDELT DOC 2.0 (contexto de notícias; nunca demanda/vendas)
+
+export const GDELT_DOC_ENDPOINT = "https://api.gdeltproject.org/api/v2/doc/doc";
+export const GDELT_NEWS_QUERY = '(ecommerce OR "e-commerce" OR "online shopping" OR retail)';
+
+type GdeltArticle = { url?: unknown; title?: unknown; domain?: unknown; seendate?: unknown; language?: unknown; sourcecountry?: unknown };
+
+/** Accepts only real article records with HTTPS URLs; malformed/HTML rate-limit bodies become no rows. */
+export function parseGdeltNews(json: unknown, collectedAt: string, limit = 40): SignalRow[] {
+  const articles = (json as { articles?: GdeltArticle[] } | null)?.articles;
+  if (!Array.isArray(articles)) return [];
+  const out: SignalRow[] = [];
+  const seen = new Set<string>();
+  for (const article of articles) {
+    if (out.length >= limit) break;
+    if (typeof article.title !== "string" || !article.title.trim() || typeof article.url !== "string") continue;
+    let url: URL;
+    try { url = new URL(article.url); } catch { continue; }
+    if (url.protocol !== "https:" || seen.has(url.href)) continue;
+    seen.add(url.href);
+    const rawDate = typeof article.seendate === "string" ? article.seendate : null;
+    const date = rawDate && /^\\d{8}T\\d{6}Z$/.test(rawDate)
+      ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+      : rawDate && !Number.isNaN(Date.parse(rawDate)) ? new Date(rawDate).toISOString().slice(0, 10) : null;
+    const domain = typeof article.domain === "string" ? article.domain.slice(0, 160) : url.hostname;
+    out.push({
+      signal_type: "contexto", country_code: null, category: "gdelt:noticias_comercio_digital",
+      term: article.title.trim().slice(0, 300), trend: null, value: null,
+      unit: "artigo de notícia; não representa buscas, intenção de compra ou vendas",
+      window_label: date ? `notícia observada em ${date}` : "notícia recente (data informada pela fonte)",
+      collected_at: collectedAt, confidence: "baixa",
+      methodology: `GDELT DOC 2.0 ArtList, janela móvel de 24h, consulta global sobre comércio eletrônico/varejo. Cobertura editorial e atenção contextual; não mede demanda de produto nem vendas. Domínio: ${domain}.`,
+      source_type: "observado", source_url: url.href, natural_key: `gdelt:${url.href}`,
+    });
+  }
+  return out;
+}
+
+/** One global request per scheduled cycle: GDELT throttles requests and is context-only. */
+export async function collectGdeltNews(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const out = emptyOutput();
+  const tasks = [`${GDELT_DOC_ENDPOINT}?query=${encodeURIComponent(GDELT_NEWS_QUERY)}&mode=ArtList&format=json&maxrecords=40&timespan=24h&sort=DateDesc`];
+  out.nextOffset = await runSlice(tasks, step, async (url) => {
+    try {
+      out.calls++;
+      out.signals.push(...parseGdeltNews(await ctx.fetchJson(url), ctx.now.toISOString()));
+    } catch (e) {
+      out.partialErrors.push(errorText("GDELT DOC 2.0", e));
+      return true;
+    }
+  });
+  return out;
+}
+
 // ───────────────────────── helpers
 
 export function errorText(what: string, e: unknown): string {
@@ -525,5 +579,5 @@ export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: numbe
   youtube_populares: (ctx, q, step) => collectYouTube(ctx, q, step),
   ml_tendencias: (ctx, _q, step) => collectMlTrends(ctx, step),
   google_trends_rss: (ctx, _q, step) => collectGoogleTrendsRss(ctx, step),
-  google_ads_planejador: (ctx, _q, step) => collectGoogleAdsPlanner(ctx, ISO_NUMERIC_TO_ALPHA2, step),
+  google_ads_planejador: (ctx, _q, step) => collectGoogleAdsPlanner(ctx, ISO_NUMERIC_TO_ALPHA2, step),\n  gdelt_news: (ctx, _q, step) => collectGdeltNews(ctx, step),
 };
