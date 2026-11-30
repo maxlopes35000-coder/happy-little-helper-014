@@ -9,6 +9,7 @@ import { collectRadarSourceNow } from "@/lib/radar.functions";
 import { radarKeys, useRadarCollections, useRadarSources, type RadarCollection } from "@/lib/radar-data";
 import { CONNECTION_GUIDES, KIND_LABEL, STATE_LABEL, STATE_TONE, sourceIndicator, cadenceLabel, formatDuration, manualCollectBlockReason, type RadarSource, type StateTone } from "@/services/radar/sources";
 import { AUDIT_STATUS_LABEL, UNIVERSAL_PROVIDER_REGISTRY, classifyProviderStatus, summarizeProviderAudit } from "@/services/intelligence/provider-architecture";
+import { summarizeCollectionEfficiency } from "@/services/intelligence/cache-efficiency";
 
 const TONE_CLASS: Record<StateTone, string> = {
   positivo: "border-radar-positive/40 text-radar-positive",
@@ -51,6 +52,7 @@ export function RadarSourcesHealth() {
       });
     }),
   );
+  const efficiency = summarizeCollectionEfficiency(list, collections.data ?? [], now);
   const groups: Array<{ title: string; items: RadarSource[] }> = [
     { title: "Funcionam hoje, sem credencial", items: list.filter((s) => s.collector_status === "pronto" && !s.credential_env.length) },
     { title: "API oficial — precisa de credencial sua", items: list.filter((s) => s.kind === "api_oficial" && s.credential_env.length) },
@@ -69,6 +71,19 @@ export function RadarSourcesHealth() {
             <p className="mt-0.5 text-[10px] leading-tight text-radar-muted">{AUDIT_STATUS_LABEL[k]}</p>
           </div>
         ))}
+      </section>
+      <section aria-label="Eficiência, cache e cotas nas últimas 24h" className="radar-cut-sm border border-radar-line bg-radar-surface p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-mono text-[10px] tracking-[.2em] text-radar-muted">EFICIÊNCIA, CACHE E COTAS (24H)</h3>
+          <span className="text-[11px] text-radar-muted">Sincronização incremental — sem chamadas extras dentro da janela</span>
+        </div>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="border border-radar-line bg-radar-bg p-2"><p className="font-mono text-base text-radar-silver-bright">{efficiency.totalRuns24h}</p><p className="text-[10px] text-radar-muted">Coletas em 24h</p></div>
+          <div className="border border-radar-line bg-radar-bg p-2"><p className="font-mono text-base text-radar-silver-bright">{efficiency.totalRows24h.toLocaleString("pt-BR")}</p><p className="text-[10px] text-radar-muted">Sinais gravados</p></div>
+          <div className="border border-radar-line bg-radar-bg p-2"><p className="font-mono text-base text-radar-silver-bright">{efficiency.overallSuccessRatePct != null ? `${efficiency.overallSuccessRatePct}%` : "—"}</p><p className="text-[10px] text-radar-muted">Taxa de sucesso</p></div>
+          <div className="border border-radar-line bg-radar-bg p-2"><p className="font-mono text-base text-radar-positive">{efficiency.providersWithinCache}</p><p className="text-[10px] text-radar-muted">Dentro do cache</p></div>
+          <div className="border border-radar-line bg-radar-bg p-2"><p className={`font-mono text-base ${efficiency.providersNearQuota > 0 ? "text-radar-attention" : "text-radar-silver-bright"}`}>{efficiency.providersNearQuota}</p><p className="text-[10px] text-radar-muted">Perto da cota (≥80%)</p></div>
+        </div>
       </section>
       {groups.map((g) => g.items.length ? (
         <section key={g.title}>

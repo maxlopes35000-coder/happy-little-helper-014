@@ -14,6 +14,15 @@ import { checkTestPlan, parseMoneyToCents } from "@/services/radar/test-plan";
 import { checkAgainstCaps, labDbError, needsEscalationJustification } from "@/services/test-lab";
 import { EvidenceBadge } from "./EvidenceBadge";
 import { RadarRiskCeiling } from "./RadarRiskCeiling";
+import {
+  DEFAULT_RADAR_FILTERS,
+  LIFECYCLE_META,
+  classifyOfferLifecycle,
+  extractAvailableLanguages,
+  filterRadarOffers,
+  summarizeLifecycleCounts,
+  type OfferLifecycleStage,
+} from "@/services/intelligence/radar-advanced-filters";
 import { CURRENCIES, EmptyState, FILLED_BY_DATABASE, FieldLabel, Panel, agoLabel, btnCls, formatMoney, ghostBtnCls, inputCls } from "./radar-ui";
 
 export type OfferPreset = "todas" | "infoproduto" | "fisico";
@@ -27,15 +36,33 @@ const TREND_VIEW: Record<Trend, { label: string; Icon: typeof TrendingUp; cls: s
 export function RadarOffersTab({ projectId, preset }: { projectId?: string; preset: OfferPreset }) {
   const offers = useRadarOffers(projectId);
   const countries = useRadarCountries();
-  const [trend, setTrend] = useState<Trend | "todas" | "sem">("todas");
+  const [lifecycle, setLifecycle] = useState<"todos" | OfferLifecycleStage>("todos");
   const [category, setCategory] = useState("todas");
+  const [country, setCountry] = useState("todos");
+  const [language, setLanguage] = useState("todos");
+  const [periodDays, setPeriodDays] = useState<"todos" | 7 | 30 | 90>("todos");
+  const [query, setQuery] = useState("");
   const [showAdd, setShowAdd] = useState(false);
-  const nameOf = useMemo(() => new Map((countries.data ?? []).map((c) => [c.iso2, c.name_pt])), [countries.data]);
+  const countryList = countries.data ?? [];
+  const nameOf = useMemo(() => new Map(countryList.map((c) => [c.iso2, c.name_pt])), [countryList]);
 
   const base = useMemo(() => (offers.data ?? []).filter((o) => preset === "todas" || offerKind(o.offerType) === preset), [offers.data, preset]);
   const categories = useMemo(() => [...new Set(base.map((o) => o.category).filter((c): c is string => Boolean(c)))].sort(), [base]);
-  const list = base.filter((o) => (trend === "todas" || (trend === "sem" ? o.trend == null : o.trend === trend)) && (category === "todas" || o.category === category));
-  const count = (t: Trend) => base.filter((o) => o.trend === t).length;
+  const availableCountries = useMemo(
+    () => [...new Set(base.map((o) => o.countryCode?.trim().toUpperCase()).filter((c): c is string => Boolean(c)))].sort(),
+    [base],
+  );
+  const languages = useMemo(() => extractAvailableLanguages(countryList), [countryList]);
+  const lifecycleCounts = useMemo(() => summarizeLifecycleCounts(base), [base]);
+  const list = useMemo(
+    () =>
+      filterRadarOffers(
+        base,
+        { ...DEFAULT_RADAR_FILTERS, country, language, category, kind: preset, lifecycle, periodDays, query },
+        countryList,
+      ),
+    [base, country, language, category, preset, lifecycle, periodDays, query, countryList],
+  );
   const title = preset === "infoproduto" ? "Infoprodutos no radar" : preset === "fisico" ? "Produtos físicos no radar" : "Ofertas no radar";
 
   if (!projectId) return <EmptyState title="Entre na sua conta e escolha um projeto para ver as ofertas." />;
@@ -45,13 +72,38 @@ export function RadarOffersTab({ projectId, preset }: { projectId?: string; pres
       <RadarRiskCeiling projectId={projectId} />
       <PainelComando rotulo="OFERTAS" titulo={title} acao={<Botao nivel="prata" onClick={() => setShowAdd((v) => !v)} aria-expanded={showAdd}><Plus size={14} />Adicionar ou importar</Botao>}>
         {showAdd ? <AddOffers projectId={projectId} onDone={() => setShowAdd(false)} /> : null}
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por tendência">
-          {([["todas", `Todas (${base.length})`], ["alta", `Em alta (${count("alta")})`], ["estavel", `Estáveis (${count("estavel")})`], ["baixa", `Em baixa (${count("baixa")})`], ["sem", "Sem base de tendência"]] as const).map(([id, label]) => (
-            <Botao key={id} nivel="fantasma" aria-pressed={trend === id} onClick={() => setTrend(id)} className={`px-3 text-xs ${trend === id ? "border-radar-silver bg-radar-surface text-radar-silver-bright" : "border-radar-line text-radar-silver"}`}>{label}</Botao>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por estágio do ciclo">
+          {([
+            ["todos", `Todas (${base.length})`],
+            ["emergente", `Emergentes (${lifecycleCounts.emergente})`],
+            ["crescimento", `Em crescimento (${lifecycleCounts.crescimento})`],
+            ["estavel", `Estáveis (${lifecycleCounts.estavel})`],
+            ["queda", `Em queda (${lifecycleCounts.queda})`],
+            ["saturacao", `Saturação (${lifecycleCounts.saturacao})`],
+            ["sem_base", `Sem base (${lifecycleCounts.sem_base})`],
+          ] as const).map(([id, label]) => (
+            <Botao key={id} nivel="fantasma" aria-pressed={lifecycle === id} onClick={() => setLifecycle(id)} className={`px-3 text-xs ${lifecycle === id ? "border-radar-silver bg-radar-surface text-radar-silver-bright" : "border-radar-line text-radar-silver"}`}>{label}</Botao>
           ))}
-          <select aria-label="Categoria" value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputCls} ml-auto w-44`} disabled={!categories.length}>
+        </div>
+        <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filtros avançados do Radar">
+          <input aria-label="Buscar oferta" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar nome, categoria ou fonte…" className={inputCls} />
+          <select aria-label="País" value={country} onChange={(e) => setCountry(e.target.value)} className={inputCls} disabled={!availableCountries.length}>
+            <option value="todos">{availableCountries.length ? "Todos os países" : "Sem país ainda"}</option>
+            {availableCountries.map((iso) => <option key={iso} value={iso}>{nameOf.get(iso) ?? iso} ({iso})</option>)}
+          </select>
+          <select aria-label="Idioma" value={language} onChange={(e) => setLanguage(e.target.value)} className={inputCls} disabled={!languages.length}>
+            <option value="todos">Todos os idiomas</option>
+            {languages.map((lang) => <option key={lang} value={lang}>{lang.toUpperCase()}</option>)}
+          </select>
+          <select aria-label="Categoria" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} disabled={!categories.length}>
             <option value="todas">{categories.length ? "Todas as categorias" : "Sem categorias ainda"}</option>
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <select aria-label="Período" value={String(periodDays)} onChange={(e) => setPeriodDays(e.target.value === "todos" ? "todos" : (Number(e.target.value) as 7 | 30 | 90))} className={inputCls}>
+            <option value="todos">Qualquer período</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
           </select>
         </div>
 
@@ -74,6 +126,7 @@ export function RadarOffersTab({ projectId, preset }: { projectId?: string; pres
 function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; projectId: string; countryName: string }) {
   const [open, setOpen] = useState<null | "catalogo" | "plano">(null);
   const t = offer.trend ? TREND_VIEW[offer.trend] : null;
+  const stage = LIFECYCLE_META[classifyOfferLifecycle(offer)];
   const manual = (offer.entryMode ?? "coletado") !== "coletado";
   const plans = useTestPlans(projectId);
   const myPlans = (plans.data ?? []).filter((p) => p.offer_id === offer.id);
@@ -95,7 +148,7 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
         </div>
       </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
-        <dt className="text-radar-muted">Tendência</dt><dd>{t ? <span className={`inline-flex items-center gap-1 ${t.cls}`}><t.Icon size={12} />{t.label}</span> : <span className="text-radar-muted">sem base ainda</span>}</dd>
+        <dt className="text-radar-muted">Tendência / Ciclo</dt><dd>{t ? <span className={`inline-flex items-center gap-1 ${t.cls}`}><t.Icon size={12} />{t.label} · {stage.label}</span> : <span className="text-radar-muted">{stage.label}</span>}</dd>
         <dt className="text-radar-muted">Entrou no radar em</dt><dd className="text-radar-silver">{offer.firstSeenAt ? new Date(offer.firstSeenAt).toLocaleDateString("pt-BR") : "—"}</dd>
         <dt className="text-radar-muted">Frescor</dt><dd className="text-radar-silver">visto {agoLabel(offer.lastSeenAt)}</dd>
         <dt className="text-radar-muted">Fonte</dt>

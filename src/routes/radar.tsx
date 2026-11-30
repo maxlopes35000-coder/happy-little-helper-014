@@ -9,6 +9,7 @@ import { RadarOffersTab } from "../components/radar/RadarOffersTab";
 import { RadarDatesTab } from "../components/radar/RadarDatesTab";
 import { RadarCompareTab } from "../components/radar/RadarCompareTab";
 import { RadarOpportunitiesTab } from "../components/radar/RadarOpportunitiesTab";
+import { RadarCompetitiveTab } from "../components/radar/RadarCompetitiveTab";
 import { useCurrentProject } from "../lib/ninja-data";
 import { useGeoDemand, useOpportunityScores } from "../lib/global-intelligence-data";
 import { useRadarRealtime } from "../lib/radar-realtime";
@@ -23,6 +24,7 @@ const TABS = [
   { id: "datas", label: "Datas por país" },
   { id: "comparar", label: "Comparar países" },
   { id: "oportunidades", label: "Oportunidades" },
+  { id: "concorrencia", label: "Concorrência" },
   { id: "fontes", label: "Fontes e saúde" },
 ] as const;
 
@@ -98,6 +100,7 @@ function RadarPage() {
             : tab === "datas" ? <RadarDatesTab {...projectProps} />
             : tab === "comparar" ? <RadarCompareTab {...projectProps} />
             : tab === "oportunidades" ? <RadarOpportunitiesTab {...projectProps} />
+            : tab === "concorrencia" ? <RadarCompetitiveTab {...projectProps} />
             : (
               <>
                 <p className="mb-4 max-w-3xl text-sm text-radar-silver">"Conectada" só aparece depois de uma coleta real bem-sucedida. As fontes gratuitas coletam sozinhas de hora em hora, cada uma no seu ritmo. Fontes sem API pública ficam no modo assistido: link pronto e registro manual, nunca raspagem.</p>
