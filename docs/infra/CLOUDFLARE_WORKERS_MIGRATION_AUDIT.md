@@ -79,3 +79,30 @@ O nome npm atual é `tanstack_start_ts`, portanto o Wrangler deve declarar expli
 4. Gerar tipos Wrangler, validar o dispatcher `scheduled`, executar build e preview Workers e smoke tests.
 5. Resolver os erros de lint preexistentes em frente separada; não relaxar regras nem mascarar falhas.
 6. Solicitar confirmação do usuário antes de qualquer criação/publicação do Worker no painel Cloudflare.
+
+
+## Implementação isolada em preparação — 30/11/2026
+
+Foi criada uma trilha Cloudflare separada, sem substituir a configuração Vite padrão:
+
+- `vite.cloudflare.config.ts` usa o plugin oficial `@cloudflare/vite-plugin` antes de TanStack Start e React, mantendo Tailwind, aliases do tsconfig, dedupe React, divisão de chunks e injeção somente dos valores públicos de backend já documentados.
+- `vite.config.ts` continua preservado para Lovable/Vercel/Railway; o adaptador Nitro não foi removido do pipeline existente.
+- `wrangler.jsonc` aponta para o entrypoint customizado `src/server.ts`, preservando o wrapper de segurança e o handler `scheduled`. Os dois cron expressions já existentes em `vercel.json` foram espelhados em `triggers.crons`; isto é configuração versionada, ainda não ativada em produção.
+- `package.json` tem scripts separados `dev:cloudflare`, `build:cloudflare`, `preview:cloudflare` e `cf-typegen`. Nenhum script de deploy foi adicionado.
+- `tsconfig.json` inclui a nova configuração Vite.
+
+### Dependências reproduzíveis
+
+O workflow `.github/workflows/cloudflare-deps-bootstrap.yml` foi adicionado para executar Bun 1.2.19 e gerar `package.json` + `bun.lock` com o plugin Cloudflare 1.70.2 e Wrangler 4.168.0. A versão do plugin aceita Vite 8 e requer Wrangler 4.168.0 ou superior. O workflow só atua na branch desta migração e não publica/deploya o Worker.
+
+### Validações ainda obrigatórias
+
+- [ ] Confirmar que o workflow de dependências concluiu e que o lockfile foi gerado pelo Bun.
+- [ ] Executar typecheck, lint e build específico Cloudflare.
+- [ ] Executar preview local no runtime Workers e smoke tests de SSR, server functions, APIs e rotas.
+- [ ] Testar os dois handlers agendados por simulação local, verificando autenticação e idempotência.
+- [ ] Auditar APIs Node-only e bindings/secrets exigidos pelo runtime.
+- [ ] Verificar tamanho do bundle Worker e limites aplicáveis.
+- [ ] Somente após todas as validações, preparar um plano de ativação sem cron duplicado e sem cutover automático.
+
+**Estado:** configuração e trilha de instalação preparadas no GitHub; ainda não há build Cloudflare aprovado, Worker criado, deploy, domínio ou DNS alterado. Vercel e Railway permanecem intactos.
