@@ -55,7 +55,7 @@ export function CreativesEditor({ id, embedded = false }: { id: string; embedded
   const plan = q.data.plan;
   const toggle = <T,>(arr: T[], v: T, set: (x: T[]) => void, max = 99) => set(arr.includes(v) ? arr.filter(x => x !== v) : arr.length >= max ? arr : [...arr, v]);
   const generate = async () => { const ok = planned.filter(p => !p.blocked.length); if (!ok.length) { toast.error("Nada a gerar: o porteiro bloqueou todos ou falta escolher."); return; } if (ok.length > 24) { toast.error("Máximo de 24 criativos por vez."); return; } setBusy(true);
-    const { error } = await supabase.from("ad_test_creatives").insert(ok.map(p => ({ plan_id: plan.id, project_id: plan.project_id, workspace_id: "00000000-0000-0000-0000-000000000000", hook: p.hook, format: p.format, goal, angle: p.angle as any, headline: p.headline, copies: p.copies as any })));
+    const { error } = await supabase.from("ad_test_creatives").insert(ok.map(p => ({ plan_id: plan.id, project_id: plan.project_id, workspace_id: "00000000-0000-0000-0000-000000000000", hook: p.hook, format: p.format, goal, angle: p.angle, headline: p.headline, copies: p.copies })));
     setBusy(false); if (error) { toast.error("Não foi possível salvar (confira sua permissão)."); return; } toast.success(`${ok.length} criativo(s) salvos.`); await qc.invalidateQueries({ queryKey: ["ad-creatives", id] }); };
   return <EditorFrame embedded={embedded}><div className="mx-auto max-w-6xl space-y-4 p-4">
     <Link to="/oferta/$id" params={{ id }} className="inline-flex min-h-11 items-center gap-1 text-sm text-slate-400"><ArrowLeft className="h-4 w-4" />Voltar à oferta</Link>
