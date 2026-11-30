@@ -76,13 +76,27 @@ describe("Catálogo ampliado e fallback multi-fonte", () => {
     expect(plan.connectableAlternatives.map((item) => item.providerId)).toContain("openseo");
   });
 
-  it("limita o número de alternativas e retorna vazio para fonte sem família conhecida", () => {
+  it("limita o número total de alternativas e prioriza evidência pronta sobre pendências", () => {
+    const plan = buildProviderFallbackPlan({
+      failedProviderId: "reddit_data_api",
+      maxAlternatives: 1,
+      records: [
+        record("gdelt_news", "configurada_sem_dados", "aguardando_coleta"),
+        record("wikimedia_interesse", "conectada_funcionando", "sincronizada", 12),
+      ],
+    });
+    const total = plan.readyAlternatives.length + plan.connectableAlternatives.length + plan.blockedAlternatives.length;
+    expect(total).toBe(1);
+    expect(plan.readyAlternatives.map((item) => item.providerId)).toEqual(["wikimedia_interesse"]);
+    expect(plan.connectableAlternatives).toHaveLength(0);
+  });
+
+  it("retorna vazio para fonte sem família conhecida", () => {
     const records = [
       record("google_ads_planejador", "conectada_funcionando", "sincronizada", 10),
       record("google_trends_api", "conectada_funcionando", "sincronizada", 10),
       record("search_console", "conectada_funcionando", "sincronizada", 10),
     ];
-    expect(buildProviderFallbackPlan({ failedProviderId: "google_trends_rss", records, maxAlternatives: 1 }).readyAlternatives).toHaveLength(1);
     expect(buildProviderFallbackPlan({ failedProviderId: "unknown", records }).families).toEqual([]);
   });
 });
