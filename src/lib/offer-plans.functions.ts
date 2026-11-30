@@ -104,7 +104,7 @@ export const createPageFromOffer = createServerFn({ method: "POST" })
     if (!plan) return { status: "invalid", message: "Oferta não encontrada." };
     const g = await guard(sb, plan.project_id); if (g) return { status: "forbidden", message: g };
     const { buildPageFromOffer, gatekeeper } = await import("@/services/offer-to-page");
-    const { document, missing } = buildPageFromOffer({ name: plan.name, blocks: plan.blocks as Blocks, calc: plan.calc as unknown as Json }, { checkoutUrl: data.checkoutUrl, contact: data.contact });
+    const { document, missing } = buildPageFromOffer({ name: plan.name, blocks: plan.blocks as Blocks, calc: plan.calc as unknown as { frontCents?: number | null } | null }, { checkoutUrl: data.checkoutUrl, contact: data.contact });
     const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
     const claimed = await admin.rpc("sales_page_claim", { _project: plan.project_id, _user: context.userId, _message: `offer:${data.requestId}`, _intent: "create" });
     const claim = (claimed.data ?? {}) as { id?: string; existing?: boolean; blocked?: string };
