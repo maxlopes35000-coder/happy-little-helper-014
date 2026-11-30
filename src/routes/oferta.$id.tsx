@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ArrowLeft, History, Loader2, RefreshCw, Save } from "lucide-react";
 import { EditorFrame } from "@/components/producer/EditorFrame";
-import { supabase } from "@/integrations/supabase/client";\nimport type { Database, Json } from "@/integrations/supabase/types";
+import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { createPageFromOffer, extractAudienceLanguage, redoOfferBlock } from "../lib/offer-plans.functions";
 import { BLOCK_IDS, BLOCK_LABEL, GUARANTEE_NOTICE, IDEA_STAGE, PROOF_SCRIPT, STATUSES, hasFakeClaim, type BlockId, type Blocks, type Seal } from "../services/offer-plan";
