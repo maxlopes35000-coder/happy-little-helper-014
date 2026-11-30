@@ -65,3 +65,8 @@ Expandir a cobertura Brasil + internacional usando fontes públicas oficiais, se
 **Próximas etapas obrigatórias antes de ativar:** ligar os adaptadores ao orquestrador `COLLECTORS`, implementar persistência/telemetria compatível com o esquema existente, criar testes de integração com respostas gravadas, confirmar licenças e limites e observar primeira coleta real. Não aplicar migrações remotas nem ativar cron nesta etapa.
 
 **Validação:** os testes foram escritos, mas não executados porque o GitHub Actions está bloqueado pelo limite/faturamento reportado pelo GitHub. Nenhum resultado verde é alegado.
+
+### Endurecimento de qualidade — BCB SGS (30/11/2026)
+- O parser agora rejeita datas impossíveis de calendário (por exemplo, 31/02/2026), além de rejeitar formatos inválidos.
+- O período de referência continua separado de `collected_at`; nenhum dado ausente é convertido em zero.
+- Foi adicionado teste para datas válidas e impossíveis. Execução ainda pendente em runner; não declarar teste aprovado até execução real.
