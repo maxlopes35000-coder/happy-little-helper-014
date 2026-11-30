@@ -78,7 +78,8 @@ Comandos executados:
 
 Resultado observado:
 - 4 arquivos de teste aprovados.
-- 17 testes aprovados.
+- 17 testes aprovados na execução anterior à correção de refresh Canva.
+- Um teste adicional de refresh rotativo do Canva foi escrito após essa execução e ainda está pendente de runner.
 - TypeScript focado nos arquivos acima aprovado.
 - Testes RED foram observados antes da implementação: 6 falhas mostrando os três providers ausentes e PKCE não iniciado; depois da implementação, GREEN.
 - Não foram executados a suíte inteira do projeto, lint global ou build global, pois o sandbox continha somente o subconjunto necessário para o teste focado. Não declarar esses gates como aprovados.
