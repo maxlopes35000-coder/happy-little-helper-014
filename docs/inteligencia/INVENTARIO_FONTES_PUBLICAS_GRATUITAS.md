@@ -54,3 +54,14 @@ Expandir a cobertura Brasil + internacional usando fontes públicas oficiais, se
 - Uma chave gratuita só será solicitada quando a documentação oficial exigir e o benefício justificar; nenhum segredo será colocado no repositório.
 - O GitHub Actions está atualmente bloqueado por faturamento/limite de gastos reportado pelo próprio GitHub. Alterações nesta fase não podem ser declaradas testadas enquanto a execução não for possível.
 - Nenhuma fonte será rotulada como ativa antes de uma coleta real validada.
+## Progresso de implementação — 30/11/2026
+
+**Lote A iniciado no código (ainda não operacional):**
+- Criado `src/services/radar/public-data-adapters.ts` com parsers puros e builders validados para IBGE SIDRA, IBGE Localidades e Banco Central SGS.
+- Criados testes unitários em `src/services/radar/public-data-adapters.test.ts` cobrindo payloads válidos/malformados, datas, valores decimais e URLs.
+- IBGE SIDRA, IBGE Localidades e BCB SGS registrados no catálogo universal e na matriz de famílias de fallback.
+- Os registros deixam explícito que o coletor/persistência ainda estão pendentes; não são marcados como ativos ou fallback pronto.
+
+**Próximas etapas obrigatórias antes de ativar:** ligar os adaptadores ao orquestrador `COLLECTORS`, implementar persistência/telemetria compatível com o esquema existente, criar testes de integração com respostas gravadas, confirmar licenças e limites e observar primeira coleta real. Não aplicar migrações remotas nem ativar cron nesta etapa.
+
+**Validação:** os testes foram escritos, mas não executados porque o GitHub Actions está bloqueado pelo limite/faturamento reportado pelo GitHub. Nenhum resultado verde é alegado.
