@@ -11,6 +11,7 @@ export type FallbackFamily =
 export type FallbackReadiness =
   | "pronta"
   | "precisa_conectar"
+  | "aguardando_coleta"
   | "aguarda_aprovacao"
   | "coletor_pendente"
   | "indisponivel";
@@ -110,6 +111,7 @@ function readinessOf(record: ProviderAuditRecord): FallbackReadiness {
   if (record.status === "conectada_funcionando" && record.syncState === "sincronizada" && record.rowsObserved > 0) return "pronta";
   if (record.status === "indisponivel_descontinuada") return "indisponivel";
   if (record.status === "dependente_aprovacao") return "aguarda_aprovacao";
+  if (record.syncState === "aguardando_coleta") return "aguardando_coleta";
   if (record.syncState === "sem_coletor") return "coletor_pendente";
   if (record.status === "sem_credenciais") return "precisa_conectar";
   if (record.status === "parcialmente_funcional" || record.syncState === "erro" || record.syncState === "desatualizada") return "precisa_conectar";
@@ -120,6 +122,7 @@ function readinessReason(readiness: FallbackReadiness): string {
   switch (readiness) {
     case "pronta": return "Coleta real fresca com linhas observadas.";
     case "precisa_conectar": return "Alternativa identificada, mas requer credencial ou correção antes do uso.";
+    case "aguardando_coleta": return "Coletor disponível, mas ainda sem amostra real; não pode ser usado como fallback até validar linhas e atualização.";
     case "aguarda_aprovacao": return "Depende de aprovação, contrato ou permissão do provedor.";
     case "coletor_pendente": return "Fonte catalogada, mas o coletor ainda não está implementado/validado.";
     case "indisponivel": return "Não há automação comercial permitida/disponível nesta modalidade.";
@@ -141,7 +144,7 @@ export function buildProviderFallbackPlan(input: {
     .filter((r) => r.spec.id !== input.failedProviderId && families.some((family) => PROVIDER_FAMILIES[r.spec.id]?.includes(family)))
     .sort((a, b) => (PRIORITY[a.spec.id] ?? 100) - (PRIORITY[b.spec.id] ?? 100) || a.spec.name.localeCompare(b.spec.name));
 
-  const candidates = records.map((record): ProviderFallbackCandidate => {
+  const candidates = records.slice(0, maxAlternatives).map((record): ProviderFallbackCandidate => {
     const readiness = readinessOf(record);
     const independenceGroup = INDEPENDENCE_GROUP[record.spec.id] ?? record.spec.id;
     const failedGroup = INDEPENDENCE_GROUP[input.failedProviderId] ?? input.failedProviderId;
@@ -157,7 +160,7 @@ export function buildProviderFallbackPlan(input: {
   });
 
   const readyAlternatives = candidates.filter((c) => c.readiness === "pronta").slice(0, maxAlternatives);
-  const connectableAlternatives = candidates.filter((c) => c.readiness === "precisa_conectar" || c.readiness === "coletor_pendente").slice(0, maxAlternatives);
+  const connectableAlternatives = candidates.filter((c) => c.readiness === "precisa_conectar" || c.readiness === "coletor_pendente" || c.readiness === "aguardando_coleta").slice(0, maxAlternatives);
   const blockedAlternatives = candidates.filter((c) => c.readiness === "aguarda_aprovacao" || c.readiness === "indisponivel").slice(0, maxAlternatives);
 
   return {
