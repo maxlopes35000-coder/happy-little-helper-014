@@ -524,7 +524,7 @@ export function parseGdeltNews(json: unknown, collectedAt: string, limit = 40): 
     if (url.protocol !== "https:" || seen.has(url.href)) continue;
     seen.add(url.href);
     const rawDate = typeof article.seendate === "string" ? article.seendate : null;
-    const date = rawDate && /^\\d{8}T\\d{6}Z$/.test(rawDate)
+    const date = rawDate && /^\d{8}T\d{6}Z$/.test(rawDate)
       ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
       : rawDate && !Number.isNaN(Date.parse(rawDate)) ? new Date(rawDate).toISOString().slice(0, 10) : null;
     const domain = typeof article.domain === "string" ? article.domain.slice(0, 160) : url.hostname;
