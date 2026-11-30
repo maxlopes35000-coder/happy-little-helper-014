@@ -54,7 +54,9 @@ Referências oficiais:
 
 ## Verificação CI observada
 
-Na execução associada ao commit de preparação, o workflow `CI` ainda estava em andamento na última leitura. Os workflows `C16 Production Gate`, `C8 Commerce Gate` e `ninja-promax-ci` terminaram com falha na etapa de lint. A saída de `ninja-promax-ci` registrou 80 erros e 73 avisos de lint em múltiplos arquivos já existentes; portanto, não é correto declarar a branch verde. Esses erros precisam ser tratados em uma frente própria de qualidade, sem misturar correções amplas de lint com a migração Cloudflare.
+Na execução associada ao commit de preparação, os quatro workflows (`CI`, `C16 Production Gate`, `C8 Commerce Gate` e `ninja-promax-ci`) foram disparados. As execuções anteriores terminaram com falha na etapa de lint; a saída de `ninja-promax-ci` registrou 80 erros e 73 avisos em múltiplos arquivos. A nova rodada estava em andamento na última consulta, portanto ainda não há resultado verde confirmado. Os erros precisam ser tratados com correções reais em frente própria, sem desativar regras nem misturar refatorações amplas à migração Cloudflare.
+
+O deploy Preview do Vercel para este branch também retornou `BUILD_FAILED` / `Resource provisioning failed`. A consulta de eventos de build não retornou logs; portanto, não há evidência de erro de compilação da aplicação nesse evento. O mesmo tipo de falha aparece nos previews do PR #8. Isso deve ser investigado como bloqueio de provisionamento/infraestrutura do Vercel, separado do lint do GitHub Actions.
 
 ## Compatibilidade do Vite — bloqueio confirmado
 
