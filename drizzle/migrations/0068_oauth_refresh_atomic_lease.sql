@@ -35,7 +35,6 @@ BEGIN
       updated_at = now()
   WHERE id = _connection_id
     AND status = 'connected'
-    AND refresh_token_ciphertext IS NOT NULL
     AND (
       refresh_lock_owner IS NULL
       OR refresh_lock_expires_at IS NULL
