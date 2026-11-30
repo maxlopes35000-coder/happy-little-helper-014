@@ -102,3 +102,17 @@ Resultado observado:
 - Canva authentication: https://www.canva.dev/docs/apps/rest-apis/authentication/
 - Canva generate access token: https://www.canva.dev/docs/apps/rest-apis/reference/authentication/generate-access-token/ (authorization-code e refresh_token; refresh token rotativo)
 - Canva current user: https://www.canva.dev/docs/apps/rest-apis/reference/users/users-me/
+
+
+## Serialização do refresh OAuth — implementação em revisão
+
+A branch dependente `fix/oauth-refresh-atomic-lease` adiciona a migration `0068_oauth_refresh_atomic_lease.sql` e altera `refreshIntegrationConnection()` para:
+
+- adquirir uma lease por RPC transacional antes de descriptografar ou enviar o refresh token ao provedor;
+- impedir uma segunda execução enquanto a lease estiver ativa;
+- usar lease de 60 segundos (limitada no banco entre 30 e 120 segundos) e timeout de 25 segundos na chamada HTTP;
+- persistir access token e refresh token rotacionado somente quando o mesmo proprietário ainda detiver a lease;
+- liberar a lease em sucesso, falha e caminhos de erro, com recuperação automática após expiração;
+- não incluir tokens nos logs nem nos metadados de auditoria.
+
+A migration está somente no GitHub, em branch/PR de revisão. **Não foi aplicada ao banco remoto.** A implementação ainda requer execução de testes reais de concorrência em PostgreSQL/Supabase, testes do serviço, TypeScript, lint e build antes de ser considerada pronta. O CI do repositório permanece bloqueado antes dos steps por problema de runner/billing previamente observado.
