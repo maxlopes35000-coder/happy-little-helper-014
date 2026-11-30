@@ -85,7 +85,7 @@ function texturaProcedural(paises: Pais[]): THREE.CanvasTexture {
   const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!;
   const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d3558'); gr.addColorStop(.5, '#0b4a7a'); gr.addColorStop(1, '#0d3558'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
   for (const f of paises) { const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-    for (const poly of polys) { const a = Math.abs(poly[0].reduce((s: number, p: number[]) => s + p[1]!, 0) / poly[0].length);
+    for (const poly of polys) { const outer = poly[0]; if (!outer?.length) continue; const a = Math.abs(outer.reduce((sum, point) => sum + point[1], 0) / outer.length);
       x.fillStyle = a > 66 ? '#e8eef5' : a > 50 ? '#56704f' : a > 33 ? '#4f7d45' : a > 15 ? '#b39a62' : '#3f7a3b'; x.beginPath();
       for (const ring of poly) ring.forEach(([lo, la], i) => { const px = (lo + 180) / 360 * W, py = (90 - la) / 180 * H; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.fill('evenodd'); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -173,7 +173,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
       U.uT.value = t; UN.uOn.value += ((P.current.nuvens && P.current.modo !== 'prata' ? 1 : 0) - UN.uOn.value) * Math.min(1, dt * 2); U.uVarre.value += ((P.current.varrendo ? 1 : 0) - U.uVarre.value) * Math.min(1, dt * 5); stars.rotation.y = t * 0.002;
       for (let i = efeitos.length - 1; i >= 0; i--) { const f = efeitos[i]!, k = (t - f.t0) / f.dur;
         if (k >= 1) { (f.m.parent || scene).remove(f.m); if (f.m instanceof THREE.Mesh || f.m instanceof THREE.Line) f.m.geometry.dispose(); f.mat.dispose(); efeitos.splice(i, 1); continue; }
-        if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else { const shader = f.mat as THREE.ShaderMaterial; shader.uniforms.uP.value = Math.min(1.3, k * 1.6); shader.uniforms.uF.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }
+        if (f.tipo === 'anel') { const e = 1 + k * 4; f.m.scale.set(e, e, e); f.mat.opacity = 0.7 * (1 - k); } else { const shader = f.mat as THREE.ShaderMaterial; shader.uniforms.uP!.value = Math.min(1.3, k * 1.6); shader.uniforms.uF!.value = k > .7 ? 1 - (k - .7) / .3 : 1; } }
       renderer.render(scene, cam); };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.removeEventListener('wheel', wheelHandler); renderer.dispose(); scene.traverse((o: THREE.Object3D) => { if (o instanceof THREE.Mesh || o instanceof THREE.Line || o instanceof THREE.Points) { o.geometry.dispose(); const materials = Array.isArray(o.material) ? o.material : [o.material]; materials.forEach((material) => material.dispose()); } }); el.removeChild(renderer.domElement); };
@@ -206,7 +206,7 @@ const GlobeTerraReal = forwardRef<GlobeHandle, Props>(function GlobeTerraReal(pr
   useEffect(() => { const s = S.current; if (!s.globo) return;
     if (!s.uf) { s.uf = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xc9ced6, transparent: true, opacity: .45 })); s.ufSel = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1 })); s.globo.add(s.uf); s.globo.add(s.ufSel); }
     const fs = props.estados?.features ?? []; s.uf.geometry.setAttribute('position', new THREE.Float32BufferAttribute(fs.flatMap(f => Array.from(segmentos(f.geometry, 1.003))), 3));
-    const u = fs.find(f => f.uf === props.estados?.selecionado); s.ufSel.geometry.setAttribute('position', new THREE.Float32BufferAttribute(u ? Array.from(segmentos(u.geometry, 1.005)) : [], 3)); }, [props.estados]);
+    const u = fs.find(f => f.uf === props.estados?.selecionado); s.ufSel!.geometry.setAttribute('position', new THREE.Float32BufferAttribute(u ? Array.from(segmentos(u.geometry, 1.005)) : [], 3)); }, [props.estados]);
 
   // alvos de clique invisíveis (o pauzinho foi removido na A13) com sinal real. Sem ponto, sem marcador.
   useEffect(() => { const s = S.current; if (!s.marc) return; const m: THREE.Group = s.marc;
