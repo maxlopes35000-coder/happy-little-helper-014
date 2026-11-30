@@ -18,7 +18,12 @@ export type PublicObservation = {
   methodology: string;
 };
 
-const safeIsoDate = (value: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(value);
+const safeIsoDate = (value: string): boolean => {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year!, month! - 1, day!));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month! - 1 && date.getUTCDate() === day;
+};
 const finiteNumber = (value: unknown): number | null => {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value !== "string" || !value.trim()) return null;
@@ -92,11 +97,13 @@ export function parseBcbSgs(
     const row = item as { data?: unknown; valor?: unknown };
     if (typeof row.data !== "string" || !/^\d{2}\/\d{2}\/\d{4}$/.test(row.data)) continue;
     const [day, month, year] = row.data.split("/");
+    const referencePeriod = `${year}-${month}-${day}`;
+    if (!safeIsoDate(referencePeriod)) continue;
     const value = finiteNumber(row.valor);
     if (value === null) continue;
     out.push({
       sourceId: "bcb_sgs", datasetId: String(input.seriesCode), geoCode: "BR", geoLabel: "Brasil",
-      referencePeriod: `${year}-${month}-${day}`, label: input.label, value, unit: input.unit,
+      referencePeriod, label: input.label, value, unit: input.unit,
       sourceUrl: input.sourceUrl, collectedAt: input.collectedAt,
       methodology: `Banco Central do Brasil, SGS série ${input.seriesCode}; observação oficial na data de referência informada. Contexto econômico, não demanda por produto.`,
     });
