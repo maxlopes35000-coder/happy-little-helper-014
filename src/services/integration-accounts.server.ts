@@ -344,7 +344,7 @@ function jsonRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null ? value as Record<string, unknown> : {};
 }
 
-async function exchangeCode(config: OAuthProviderConfig, code: string, redirectUri: string, codeVerifier?: string) {
+export async function exchangeCode(config: OAuthProviderConfig, code: string, redirectUri: string, codeVerifier?: string) {
   const clientId = requiredEnv(config.clientIdEnv);
   const clientSecret = requiredEnv(config.clientSecretEnv);
   const headers: Record<string, string> = {
@@ -376,7 +376,7 @@ async function exchangeCode(config: OAuthProviderConfig, code: string, redirectU
   return payload;
 }
 
-async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: string, payload: Record<string, unknown>) {
+export async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: string, payload: Record<string, unknown>) {
   if (provider === "webflow") {
     const response = await fetch("https://api.webflow.com/v2/sites", {
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
