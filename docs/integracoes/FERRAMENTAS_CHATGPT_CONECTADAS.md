@@ -71,3 +71,27 @@ O Integration Center já existente continua sendo a fonte de verdade para conex�
 3. Selecionar o primeiro provedor com melhor combinação de utilidade, custo, permissão comercial e viabilidade técnica.
 4. Implementar em branch isolada, com testes de contrato e readiness fail-closed.
 5. Não mesclar nem publicar sem revisão e aprovação do proprietário.
+
+
+## Viabilidade técnica das APIs oficiais (pesquisa documental — 30/11/2026)
+
+| Serviço | Mecanismo oficial identificado | Requisito / impacto | Decisão inicial |
+|---|---|---|---|
+| Higgsfield | API REST com API key própria (não reutiliza a sessão MCP do ChatGPT) | Criar chave separada no console de API; verificar créditos, modelos, limites e custo antes de ativar | Integração possível por credencial server-side, mas não presumir custo zero |
+| Webflow | OAuth 2.0 Authorization Code | Criar app e registrar callback; scopes concedem acesso a sites/workspace escolhidos | Viável após selecionar conta/site e cadastrar app OAuth |
+| Klaviyo | OAuth Authorization Code com PKCE | Criar app no Manage Apps; usuário Owner/Admin/Manager necessário para criar OAuth app; token e revoke usam `a.klaviyo.com` | Viável; exigir scopes mínimos e não usar private key de conta no cliente |
+| Canva | OAuth 2.0 Authorization Code com PKCE para apps public/private; Client Credentials para service apps | Criar integração no Developer Portal e escolher o tipo correto de app; Autofill pode exigir acesso aprovado/Enterprise | Viável com app OAuth e scopes; recursos Autofill sujeitos a aprovação |
+| Metricool | API token próprio em `X-Mc-Auth`, junto com `userId` e `blogId` | Documentação oficial informa API apenas nos planos Advanced e Custom; Free/Starter não incluem API | Não priorizar para integração direta enquanto custo/plano não for aprovado; MCP do ChatGPT pode continuar sendo usado pelo assistente |
+
+### Documentação oficial consultada
+
+- Higgsfield API Quick Start: https://open.higgsfield.ai/quick-start
+- Higgsfield API Console: https://open.higgsfield.ai/api-keys
+- Webflow OAuth App: https://developers.webflow.com/data/reference/oauth-app
+- Webflow Authentication: https://developers.webflow.com/data/reference/authentication
+- Klaviyo OAuth: https://developers.klaviyo.com/en/docs/set_up_oauth
+- Canva Connect API Authentication: https://www.canva.dev/docs/apps/rest-apis/authentication/
+- Metricool — guia básico da API (português): https://help.metricool.com/pt/guia-basico-de-integracao-com-api-r97af
+- Metricool — acesso à API: https://help.metricool.com/pt/acesso-a-api-exporte-seus-dados-do-metricool-para-outras-ferramentas-e-automatize-tarefas-x8ln5
+
+A disponibilidade documental da API não equivale a credencial, permissão comercial, plano pago ou acesso verificado. Nenhuma integração foi ativada nesta pesquisa.
