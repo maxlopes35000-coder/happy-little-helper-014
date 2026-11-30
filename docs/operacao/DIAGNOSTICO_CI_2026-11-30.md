@@ -35,3 +35,14 @@ Antes de preparar deploy independente, é necessário separar falhas preexistent
 ## Segurança
 
 Somente inspeção de logs. Nenhum código de aplicação, banco, Auth, Storage, secrets, cron, deployment ou tráfego foi alterado.
+
+## 2. Remediação de lint — rodada 1 (branch isolada)
+
+Foram aplicadas correções localizadas, sem desativar regras ESLint e sem autofix global:
+- Removidas expressões ternárias usadas como instruções isoladas no motor 3D e no globo.
+- Substituídos caracteres NUL via string operation, removidos escapes desnecessários e corrigidos `prefer-const`.
+- Removidos casts explícitos `any` dos testes de calculadora/voz, do Radar Capture Desk, do PROMAX, de componentes de rota e de funções server-side; adicionados contratos tipados para JSON/Supabase.
+- Corrigido o componente público de página de vendas para chamar o hook de rota dentro de componente React nomeado.
+- Mantida a lógica funcional e os limites de segurança; nenhuma alteração em banco, Auth, Storage, secrets, cron, domínio ou deploy.
+
+**Estado:** alterações de código commitadas na branch `ops/continuidade-operacional-2026-11-29`. A CI completa da nova cabeça ainda precisa ser executada para confirmar lint, typecheck, testes e build. Os três runs antigos continuam registrando 79 erros/70 avisos e não devem ser tratados como validação das correções posteriores.
