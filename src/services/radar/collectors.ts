@@ -549,6 +549,7 @@ export async function collectGdeltNews(ctx: CollectorContext, step: Step = FULL_
     try {
       out.calls++;
       out.signals.push(...parseGdeltNews(await ctx.fetchJson(url), ctx.now.toISOString()));
+      return false;
     } catch (e) {
       out.partialErrors.push(errorText("GDELT DOC 2.0", e));
       return true;
