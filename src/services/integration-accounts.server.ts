@@ -359,7 +359,7 @@ async function exchangeCode(config: OAuthProviderConfig, code: string, redirectU
     body.set("auth_code", code);
   } else {
     body.set("code", code);
-    body.set("grant_type", "authorization_code");
+    if (config.id !== "webflow") body.set("grant_type", "authorization_code");
     body.set("redirect_uri", redirectUri);
     if (config.tokenAuthMethod === "basic") {
       headers.Authorization = `Basic ${Buffer.from(`${clientId}:${clientSecret}`, "utf8").toString("base64")}`;
