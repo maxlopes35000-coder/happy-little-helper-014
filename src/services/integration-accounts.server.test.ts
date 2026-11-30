@@ -110,4 +110,35 @@ describe("B3.3 integration account engine", () => {
     expect(mockDb.from).not.toHaveBeenCalled();
   });
 
+
+  it("keeps transient refresh failures connected so the backoff scheduler can retry", async () => {
+    process.env.CANVA_CLIENT_ID = "canva-client";
+    process.env.CANVA_CLIENT_SECRET = "canva-secret";
+    (mockAdmin as unknown as { from: unknown }).from = mockDb.from;
+    mockAdmin.rpc.mockResolvedValue({ data: true, error: null });
+    const connection = query({
+      id: "connection-1", project_id: "project-1", organization_id: "org-1",
+      provider_id: "canva", created_by: "user-1", status: "connected",
+      refresh_token_ciphertext: encryptSecret("old-refresh-token"), refresh_attempts: 0,
+    });
+    const failedUpdate = query({ id: "connection-1" });
+    mockDb.from
+      .mockReturnValueOnce(connection)
+      .mockReturnValueOnce(failedUpdate)
+      .mockReturnValueOnce(query(null))
+      .mockReturnValueOnce(query(null));
+    vi.stubGlobal("fetch", vi.fn(async () => ({
+      ok: false,
+      status: 503,
+      json: async () => ({ error: "temporarily_unavailable" }),
+    })));
+
+    await expect(refreshIntegrationConnection("connection-1")).rejects.toThrow();
+
+    const updatePayload = (failedUpdate.update as ReturnType<typeof vi.fn>).mock.calls[0][0] as Record<string, unknown>;
+    expect(updatePayload.status).toBe("connected");
+    expect(updatePayload.sync_status).toBe("error");
+    expect(updatePayload.next_refresh_at).toBeTruthy();
+  });
+
 });
