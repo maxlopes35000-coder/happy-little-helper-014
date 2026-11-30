@@ -40,7 +40,7 @@ export function OfferEditor({ id, embedded = false, pageOnly = false }: { id: st
     if (!plan) return;
     const prev = { blocks: plan.blocks, calc: plan.calc, name: plan.name, status: plan.status };
     const version = plan.version + 1;
-    const { error } = await supabase.from("offer_plans").update({ ...(patch as unknown as Record<string, unknown>), version, updated_at: new Date().toISOString() }).eq("id", plan.id);
+    const { error } = await supabase.from("offer_plans").update({ ...(patch as unknown as Database["public"]["Tables"]["offer_plans"]["Update"]), version, updated_at: new Date().toISOString() }).eq("id", plan.id);
     if (error) return void toast.error("Não foi possível salvar. Seu papel pode só permitir ver.");
     await supabase.from("offer_plan_versions").insert({ project_id: plan.project_id, workspace_id: W, plan_id: plan.id, version, snapshot: { ...prev, ...patch } as unknown as Json, author: "eu", note });
     refresh();
