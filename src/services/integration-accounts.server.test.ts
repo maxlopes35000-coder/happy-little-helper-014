@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockDb, mockAdmin } = vi.hoisted(() => ({
   mockDb: { from: vi.fn() },
-  mockAdmin: { auth: { getUser: vi.fn() } },
+  mockAdmin: { auth: { getUser: vi.fn() }, rpc: vi.fn() },
 }));
 
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: mockAdmin }));
 
-import { beginOAuth, hashOAuthState, OAUTH_PROVIDERS } from "./integration-accounts.server";
+import { beginOAuth, hashOAuthState, OAUTH_PROVIDERS, encryptSecret, refreshIntegrationConnection } from "./integration-accounts.server";
 
 function query(data: Record<string, unknown> | null, error: { message?: string } | null = null) {
   const chain: Record<string, unknown> = {};
@@ -21,6 +21,7 @@ function query(data: Record<string, unknown> | null, error: { message?: string }
 
 describe("B3.3 integration account engine", () => {
   beforeEach(() => {
+    vi.unstubAllGlobals();
     vi.clearAllMocks();
     mockAdmin.auth.getUser.mockResolvedValue({ data: { user: { id: "user-1" } }, error: null });
     mockDb.from.mockReset();
