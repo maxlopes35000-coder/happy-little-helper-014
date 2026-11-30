@@ -1,3 +1,15 @@
+## 2026-11-30 — Substituição de build Vercel / prontidão Cloudflare (EM VALIDAÇÃO)
+
+- OBSERVADO: o check Vercel continua apontando para bloqueio de limite de builds da equipe (build-rate-limit), separado dos resultados de compilação do GitHub Actions.
+- IMPLEMENTADO em branch draft `infra/cloudflare-workers-readiness-2026-11-30` / PR #9: pipeline Vite Cloudflare isolado, `wrangler.jsonc` com entrypoint customizado `src/server.ts`, dois Cron Triggers correspondentes aos horários UTC existentes, scripts independentes de dev/build/preview e workflow de validação sem publicação.
+- IMPLEMENTADO: dependências oficiais `@cloudflare/vite-plugin@1.70.2` e `wrangler@4.168.0` instaladas por Bun 1.2.19; `bun.lock` gerado no CI e `bun install --frozen-lockfile` passou. A configuração Vite atual de Lovable/Vercel/Railway permanece preservada.
+- CORRIGIDO: o dispatcher Worker usa a assinatura `handler.fetch(request)` do TanStack Start. Seleção do segredo de Cron respeita as variáveis aceitas por cada rota.
+- TESTADO: PR #10 (`fix/lint-motor-cena-2026-11-30`) concluiu com sucesso CI, `ninja-promax-ci`, C8 e C16. O gate C16 agora mede bytes gzip dos ativos do cliente: 29.010.572 bytes brutos / 10.375.113 bytes gzip, abaixo do limite de 12.582.912 bytes. Nenhuma regra de lint foi desativada.
+- EM EXECUÇÃO: no PR #9, TypeScript do Cloudflare Workers Build Gate passou no commit `b04e24b`; build Vite Cloudflare e dry-run Wrangler ainda aguardam conclusão.
+- BLOQUEADO/PENDENTE: gates gerais do PR #9 ainda falham na etapa de lint herdada da base; não representam falha do novo build Cloudflare. A validação Cloudflare ainda não terminou.
+- SEGURANÇA: nenhum merge, deploy, publicação, DNS, domínio, banco, Auth, Storage, segredo, OAuth, cron ativo ou billing foi alterado. O Worker ainda não foi criado nem ativado. Vercel/Railway permanecem intactos.
+- PRs permanecem draft; próximo passo: concluir build Cloudflare + Wrangler dry-run, corrigir eventuais incompatibilidades e fazer smoke tests locais antes de propor cutover.
+
 ## 2026-11-30 — Operação Independência (correções seguras no código + inventário origem/mídia)
 - OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (`50c9d318-ad0a-43f5-b4c8-045490c0014a`, `email_confirmed: true`, `provider: email`), 2 buckets privados (`database_export_27_11_26` com `happy-little-helper-014_261127.backup` de 4.353.066 bytes; `creator-media` com 3 arquivos totalizando 2.009.538 bytes), 6 crons ativos e 22 nomes de segredos. Confirmado via catálogo de conectores que projetos em Lovable Cloud não podem ativar conector externo de banco simultaneamente — destino `piyqajwbrhewxisgkzgg` permanece `NÃO VERIFICADO` nesta sessão.
 - IMPLEMENTADO (seguro, sem alterar produção ativa):
