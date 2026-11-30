@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "happy-little-helper-014",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-11-30",
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": [
+      "0 0 * * *",
+      "0 3 * * *"
+    ]
+  }
+}
