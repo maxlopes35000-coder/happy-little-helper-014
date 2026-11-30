@@ -4,6 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { KitDocument } from "@/services/deliverable-kit";
 import { KitSuggestion, validateKitSuggestion, type KitSuggestionDoc } from "@/services/producer-workflow";
 
+type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
 /** A23 · salva o kit da oferta; o contrato e a leitura humana são sempre recalculados do documento (nunca guardados). */
 export const saveDeliverableKit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -18,7 +20,7 @@ export const saveDeliverableKit = createServerFn({ method: "POST" })
     if ((cur?.version ?? 0) !== data.expectedVersion) return { status: "conflict", message: "O kit mudou em outra aba. Recarregue." };
     const version = (cur?.version ?? 0) + 1;
     const res = cur
-      ? await sb.from("deliverable_kits").update({ document: data.document as any, version, updated_at: new Date().toISOString() }).eq("id", cur.id).eq("version", cur.version)
+      ? await sb.from("deliverable_kits").update({ document: data.document as unknown as Json, version, updated_at: new Date().toISOString() }).eq("id", cur.id).eq("version", cur.version)
       : await sb.from("deliverable_kits").insert({ plan_id: plan.id, project_id: plan.project_id, workspace_id: "00000000-0000-0000-0000-000000000000", document: data.document as any });
     if (res.error) { console.error("[kit-save]", res.error.message); return { status: "error", message: "Não foi possível salvar o kit." }; }
     return { status: "ok", version };
