@@ -1,5 +1,15 @@
 # NINJA PROMAX — Roadmap
 
+## Continuidade — prompt-289, 01/12/2026
+- [x] Corrigir adaptadores Google existentes reutilizando OAuth cifrado, autorização por projeto/provedor, propriedades reais e paginação; gateway atual preservado.
+- [x] Revisar sete crons e worker legado; corrigir GET/POST e autenticação do worker, limite de 2 itens; nenhum job ativo alterado.
+- [x] Executar 68 testes direcionados, suíte global (1.263), lint global e dirigido e telas autenticadas; registrar evidências sem certificar operação externa.
+- [ ] Qualidade global: lint retornou 81 erros e 73 avisos em código legado; correção transversal precisa de rodada própria, sem silenciar regras.
+- [ ] Crons: recuperação de itens presos, timeout de publicação e idempotência externa durável precisam de revisão adicional antes de certificar entrega.
+- [ ] Migração: bloqueada por inventário atual do destino e backup restaurável validado; nenhuma virada autorizada.
+- [ ] Webflow/Klaviyo/Canva e fontes externas: dependem de configuração oficial e PRs antigos acessíveis; não duplicar migration 0068 aplicada.
+- [ ] Validar consultas Google e fluxos comerciais reais: dependem de contas/propriedades autorizadas e dados reais, sem gastos/publicação.
+
 ## Renovação OAuth segura — prompt-288, 01/12/2026
 - [x] Lease atômica, timeout, classificação de falhas e retomada pelo agendador na `main`; testes A–L com banco simulado.
 - [x] Aplicado no banco (`drizzle/migrations/0068_oauth_refresh_atomic_lease.sql`) com autorização do dono e validado no PostgreSQL real (transação revertida, 0 dados alterados) + 23/23 testes.
