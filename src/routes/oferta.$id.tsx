@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ArrowLeft, History, Loader2, RefreshCw, Save } from "lucide-react";
 import { EditorFrame } from "@/components/producer/EditorFrame";
+import { OfferQualityBanner } from "@/components/producer/ProducerQualityPanel";
 import { supabase } from "@/integrations/supabase/client";
 import { createPageFromOffer, extractAudienceLanguage, redoOfferBlock } from "../lib/offer-plans.functions";
 import { BLOCK_IDS, BLOCK_LABEL, GUARANTEE_NOTICE, IDEA_STAGE, PROOF_SCRIPT, STATUSES, hasFakeClaim, type BlockId, type Blocks, type Seal } from "../services/offer-plan";
@@ -62,6 +63,7 @@ export function OfferEditor({ id, embedded = false, pageOnly = false }: { id: st
         <select aria-label="Status" className="h-11 rounded-lg border border-white/10 bg-black px-2 text-sm" value={plan.status} onChange={(e) => void setStatus(e.target.value)}>{STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <span className="text-xs text-slate-500">v{plan.version}{plan.provider ? ` · montada por ${plan.provider}` : ""}</span></div>
       <div className="mt-3 flex flex-wrap gap-1 text-xs">{["Visão geral", "Copy", "Página", "Entregáveis", "Criativos", "Resultados"].map((v, i) => <span key={v} className={`rounded-lg border px-3 py-2 ${i ? "border-white/5 text-slate-600" : "border-white/20 text-white"}`}>{v}{i ? " · Em breve" : ""}</span>)}</div>
+      <OfferQualityBanner blocks={plan.blocks} />
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         {BLOCK_IDS.map((b) => <BlockCard key={b} id={b} plan={plan} onSave={(data) => save({ blocks: { ...plan.blocks, [b]: { seal: "MANUAL", data } } as Blocks }, BLOCK_LABEL[b])} onRefresh={refresh} />)}
         <Language plan={plan} onRefresh={refresh} />

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Download, Trash2 } from "lucide-react";
 import { EditorFrame } from "@/components/producer/EditorFrame";
+import { CreativeBlueprintsPanel } from "@/components/producer/ProducerQualityPanel";
 import { supabase } from "@/integrations/supabase/client";
 import type { Blocks } from "@/services/offer-plan";
 import { FORMATS, HOOKS, adCopies, adGatekeeper, hookAvailability, hookHeadline, offerAngles, scoreboard, type AdCopy, type Angle, type Format, type HookId, type Results } from "@/services/ad-creatives";
@@ -62,6 +63,7 @@ export function CreativesEditor({ id, embedded = false }: { id: string; embedded
     <h1 className="text-xl font-semibold text-white">A24 · Criativos de teste — {plan.name}</h1>
     <div className="flex gap-1" aria-label="Progresso">{steps.map((s, i) => <div key={i} className={`h-1.5 flex-1 rounded ${s ? "bg-white" : "bg-white/15"}`} />)}</div>
     <p className="text-xs text-slate-500">Textos montados só com as palavras da sua oferta (MOLDE). A plataforma nunca publica anúncio nem gasta dinheiro.</p>
+    <CreativeBlueprintsPanel offerName={plan.name} blocks={blocks} />
 
     <section className={card}><h2 className="text-sm font-semibold text-white">1 · Objetivo e canal</h2><div className="mt-2 flex flex-wrap gap-2">
       {([["venda", "Vender direto"], ["quiz", "Levar ao quiz"], ["contato", "Captar contato"]] as const).map(([k, l]) => <button key={k} className={chip(goal === k)} onClick={() => setGoal(k)}>{l}</button>)}

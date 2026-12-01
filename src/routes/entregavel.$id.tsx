@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Plus, Printer, RefreshCw, Save, Trash2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditorFrame } from "@/components/producer/EditorFrame";
+import { DeliverableQualityBanner } from "@/components/producer/ProducerQualityPanel";
 import { appendKitSuggestion, draftKitFromOffer, type KitSuggestionDoc } from "@/services/producer-workflow";
 import type { Blocks } from "@/services/offer-plan";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,6 +86,7 @@ export function DeliverableEditor({ id, embedded = false }: { id: string; embedd
       <div className="flex flex-wrap gap-2"><Button onClick={acceptSuggestion}><Plus />Adicionar ao rascunho</Button><Button variant="outline" onClick={() => setSuggestion(null)}>Descartar sugestão</Button></div>
     </section>}
     <p className="text-sm text-slate-400">As atividades são montadas e conferidas por código (gabarito garantido). O texto fica como texto, nunca dentro de imagem.</p>
+    <DeliverableQualityBanner doc={doc} promiseText={promise} />
     {review && <section className="rounded-2xl border border-white/10 p-4"><h2 className="text-sm font-semibold text-white">Contrato do kit (contagem real)</h2>
       <p className="mt-2 text-sm text-slate-300">{review.contract.pieces} peça(s) · {review.contract.activities} atividade(s) · {review.contract.totalPages} página(s) no total, com {FIXED_PAGES.length} fixas e gabaritos · {review.contract.failed} com falha</p>
       <h2 className="mt-4 text-sm font-semibold text-white">Leitura Humana — o comprador recebe o que foi prometido?</h2>

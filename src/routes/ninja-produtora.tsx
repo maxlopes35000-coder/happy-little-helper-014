@@ -1,14 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Clapperboard, FileText, Lightbulb, Loader2, Package, Search, Sparkles, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clapperboard, FileText, Lightbulb, Loader2, Package, Layers } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
+import { ProducerOpportunityHub } from "@/components/producer/ProducerOpportunityHub";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { buildOfferPlan } from "@/lib/offer-plans.functions";
+import type { CatalogOpportunity, ObservedRadarOfferRow } from "@/services/producer-catalog";
 import { OfferEditor } from "./oferta.$id";
 import { DeliverableEditor } from "./entregavel.$id";
 import { CreativesEditor } from "./criativos-teste.$id";
@@ -32,17 +34,19 @@ function Page() {
   const project = useCurrentProject(); const pid = project.data?.projectId;
   const qc = useQueryClient(); const build = useServerFn(buildOfferPlan);
   const [selected, setSelected] = useState<string | null>(null);
-  const [step, setStep] = useState(0); const [search, setSearch] = useState("");
+  const [step, setStep] = useState(0);
+  const [savingOppId, setSavingOppId] = useState<string | null>(null);
   useEffect(() => { setSelected(null); setStep(0); }, [pid]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [step]);
   const q = useQuery({ queryKey: ["producer", pid], enabled: Boolean(pid), queryFn: async () => {
     if (!pid) throw new Error("Escolha um projeto.");
-    const [plans, ideas] = await Promise.all([
+    const [plans, ideas, radar] = await Promise.all([
       supabase.from("offer_plans").select("id, name, version, idea_id").eq("project_id", pid).order("updated_at", { ascending: false }).limit(200),
       supabase.from("offer_ideas").select("id, title, audience, promise, delivery_format, seal, status").eq("project_id", pid).in("status", ["nova", "aprovada", "oferta", "produzindo", "pronta"]).order("created_at", { ascending: false }).limit(200),
+      supabase.from("market_radar_offers").select("id, offer_name, category, country_code, source, source_url, last_seen_at, saturation_label, active_distinct_ads, offer_type, analysis_summary").eq("project_id", pid).order("last_seen_at", { ascending: false }).limit(100),
     ]);
     if (plans.error || ideas.error) throw plans.error || ideas.error;
-    return { plans: plans.data ?? [], ideas: ideas.data ?? [] };
+    return { plans: plans.data ?? [], ideas: ideas.data ?? [], observedOffers: (radar.data ?? []) as ObservedRadarOfferRow[] };
   } });
   const offer = q.data?.plans.find(p => p.id === selected);
   const generate = useMutation({ mutationFn: async (ideaId: string) => {
@@ -54,8 +58,37 @@ function Page() {
     setSelected(r.planId); setStep(1);
     toast(r.mode === "molde" ? "Oferta em molde: preencha os campos vazios." : "Oferta carregada. Revise as hipóteses antes de avançar.");
   }, onError: () => toast.error("Não foi possível gerar a oferta. Tente novamente.") });
+  const saveOpportunityAsIdea = async (item: CatalogOpportunity) => {
+    if (!pid) { toast.error("Escolha um projeto."); return; }
+    setSavingOppId(item.id);
+    try {
+      const priceMin = item.priceBand === "ate_47" ? 1900 : item.priceBand === "48_97" ? 4900 : item.priceBand === "98_197" ? 9900 : 19700;
+      const priceMax = item.priceBand === "ate_47" ? 4700 : item.priceBand === "48_97" ? 9700 : item.priceBand === "98_197" ? 19700 : 49700;
+      const { data, error } = await supabase.from("offer_ideas").insert({
+        project_id: pid,
+        workspace_id: "00000000-0000-0000-0000-000000000000",
+        date_key: item.isSeasonal ? "sazonal" : "evergreen",
+        date_label: item.isSeasonal ? "Sazonal" : "Evergreen",
+        title: item.title.slice(0, 120),
+        audience: `${item.audience} (${item.ageRange})`.slice(0, 160),
+        audience_type: "misto",
+        promise: item.promiseDraft.slice(0, 300),
+        delivery_format: item.format.slice(0, 120),
+        price_min_cents: priceMin,
+        price_max_cents: priceMax,
+        why_now: `${item.origin} · ${item.sourceLabel}`.slice(0, 240),
+        saturation: item.competition === "baixa" || item.competition === "alta" ? item.competition : "media",
+        tags: [item.category, item.strategy, item.country].slice(0, 5),
+        seal: "MOLDE",
+        status: "nova",
+      }).select("id").single();
+      if (error || !data) { toast.error("Não foi possível salvar a ideia (confira sua permissão)."); return; }
+      await qc.invalidateQueries({ queryKey: ["producer", pid] });
+      toast.success("Oportunidade salva como ideia. Montando rascunho da oferta…");
+      generate.mutate(data.id);
+    } finally { setSavingOppId(null); }
+  };
   const current = stages[step] ?? stages[0]; const Icon = current?.icon ?? Lightbulb;
-  const filtered = q.data?.ideas.filter(i => `${i.title} ${i.audience}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))) ?? [];
 
   return <AppShell><div className="mx-auto max-w-7xl space-y-7 pb-10">
     <header className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-6">
@@ -71,11 +104,17 @@ function Page() {
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-3 text-xl font-semibold"><Icon className={`size-5 ${current?.color}`} />{current?.title}</h2>
         {step === 0 && Boolean(q.data?.plans.length) && <select aria-label="Retomar oferta" value={selected ?? ""} onChange={e => { setSelected(e.target.value || null); if (e.target.value) setStep(1); }} className="h-11 w-full max-w-sm rounded-md border border-border bg-background px-3 text-sm"><option value="">Retomar uma oferta existente</option>{q.data?.plans.map(p => <option key={p.id} value={p.id}>{p.name} · v{p.version}</option>)}</select>}
       </div>
-      {step === 0 && <>
-        <div className="flex flex-wrap items-center gap-3"><label className="flex min-h-11 w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:max-w-md"><Search className="size-4 text-muted-foreground" /><input aria-label="Buscar ideia" placeholder="Buscar ideia ou público" value={search} onChange={e => setSearch(e.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label><Button variant="outline" asChild><Link to="/sazonalidade"><Lightbulb />Novas ideias sazonais</Link></Button><Button variant="outline" asChild><Link to="/fabrica"><Package />Fábrica de produtos</Link></Button></div>
-        {!filtered.length && <div className="border-y border-dashed border-border py-12 text-center"><Lightbulb className="mx-auto mb-3 size-8 text-producer-idea" /><p className="text-muted-foreground">{search ? "Nenhuma ideia encontrada." : "Nenhuma ideia disponível neste projeto."}</p></div>}
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{filtered.map(idea => <article key={idea.id} className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-producer-idea/50"><div className="mb-4 flex items-center justify-between gap-2"><Lightbulb className="size-5 text-producer-idea" /><span className="text-xs text-muted-foreground">{idea.seal === "HIPOTESE_IA" ? "HIPÓTESE DA IA" : idea.seal} · fonte: ideia salva</span></div><h3 className="break-words text-lg font-semibold">{idea.title}</h3><p className="mt-3 text-sm text-muted-foreground">{idea.audience}</p><p className="mt-2 break-words text-sm text-foreground">{idea.promise}</p><p className="mt-4 text-xs text-muted-foreground">{idea.delivery_format}</p><Button disabled={generate.isPending} onClick={() => generate.mutate(idea.id)} className={`mt-6 min-h-11 w-full ${stages[0]?.action}`}>{generate.isPending && generate.variables === idea.id ? <Loader2 className="animate-spin" /> : <Sparkles />}{generate.isPending && generate.variables === idea.id ? "Montando oferta…" : "Gerar oferta"}<ArrowRight /></Button></article>)}</div>
-      </>}
+      {step === 0 && (
+        <ProducerOpportunityHub
+          projectId={pid}
+          ideas={q.data?.ideas ?? []}
+          observedOffers={q.data?.observedOffers ?? []}
+          generatingIdeaId={generate.isPending ? (generate.variables ?? null) : null}
+          savingOpportunityId={savingOppId}
+          onGenerateOffer={(ideaId) => generate.mutate(ideaId)}
+          onSaveOpportunityAsIdea={(item) => void saveOpportunityAsIdea(item)}
+        />
+      )}
       {offer && <div hidden={step !== 1}><OfferEditor key={offer.id} id={offer.id} embedded /></div>}
       {offer && <div hidden={step !== 2}><p className="mb-4 border-l-2 border-producer-kit pl-3 text-sm text-muted-foreground">Rascunho baseado na oferta. Revise e complete o conteúdo; ele não comprova um produto pronto.</p><DeliverableEditor key={offer.id} id={offer.id} embedded /></div>}
       {offer && <div hidden={step !== 3}><CreativesEditor key={offer.id} id={offer.id} embedded /></div>}

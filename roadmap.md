@@ -1,5 +1,15 @@
 # NINJA PROMAX — Roadmap
 
+## Operação Evolução Total — prompt-293, 01/12/2026
+- [x] Bloco 1 — Ninja Produtora: catálogo híbrido 520+ oportunidades (OBSERVADO / HIPÓTESE / SUGESTÃO DE CRIAÇÃO) com paginação e deduplicação, filtros avançados + 9 filtros rápidos + presets locais, biblioteca de 16 ganchos + gerador original, ranking explicável TOP 5, avaliação automática de oferta/entregável e 12 estruturas de criativos de 6 etapas; sem migration, sem alterar produção nem publicar.
+- [ ] Bloco 2 — Inteligência multifonte: ampliar registro universal, adaptadores e fallback por categoria com fontes oficiais autorizadas.
+- [ ] Bloco 3 — Globo e Radar 3D: evolução visual geográfica 3D com fallback WebGL e indicadores por evidência real.
+- [ ] Bloco 4 — Distribuição gratuita: novos canais (automático oficial vs. assistido vs. manual), conteúdo multiformato e aprovação prévia.
+- [ ] Bloco 5 — Conectores Google Ads e Meta Ads: fluxos OAuth oficiais, contas, sincronização e inteligência cruzada com credenciais válidas.
+- [ ] Bloco 6 — Reforma visual e animação ninja 3D sob demanda com respeito a reduced-motion e performance.
+- [ ] Bloco 7 — Novas capacidades (Offer Lab, Creative Intelligence, Profit Simulator, Campaign Guard, Source Health, Learning Loop).
+- [ ] Bloco 8 — Auditoria final, testes e matriz de conclusão.
+
 ## Expansão estrutural — prompt-290, 01/12/2026
 - [x] Etapa inicial: inspeção dirigida e NINJA TURBO compacto beta com estações, responsabilidades e atividade real; 1.269 testes + navegação autenticada desktop/mobile; documentação de limites. Não certifica auditoria integral nem agentes executores.
 - [ ] Reforma 3D por seção e escritório navegável: depende de etapas posteriores, modelo licenciado e referência visual (terceira imagem não anexada neste pedido); medir em aparelho físico.

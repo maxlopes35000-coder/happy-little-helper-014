@@ -1,5 +1,11 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-12-01 — Operação Evolução Total (Bloco 1 — Ninja Produtora)
+- Catálogo híbrido de 520+ oportunidades construído de forma determinística e pura (`src/services/producer-catalog.ts`) mesclando registros reais de `market_radar_offers` (`OBSERVADO`) e `offer_ideas` (`HIPÓTESE`) com modelos criativos (`SUGESTÃO DE CRIAÇÃO`), sem jamais rotular sugestões como produtos comprovadamente vendidos e sem alterar o banco de dados.
+- Filtro rápido "Baixa concorrência observada" exige evidência real de saturação vinda do Radar; itens sem evidência ficam como `sem_evidencia`. Presets de filtros ficam em `localStorage` por projeto para evitar DDL nesta etapa.
+- Ranking usa obrigatoriamente o título `TOP 5 OPORTUNIDADES ANALISADAS PELO NINJA PROMAX` com pontuação explicável e separação entre evidência observada e estimativa.
+- Qualidade automática de oferta e entregável (`src/services/producer-hooks.ts`) reutiliza `hasFakeClaim` e `buyerReview`, e exibe explicitamente formatos de exportação reais (PDF disponível; EPUB/DOCX planejados).
+
 ## 2026-12-01 — expansão 290, NINJA TURBO compacto
 - Entrega incremental: escritório beta é navegação/atividade sobre módulos existentes; contratos de agentes não são executores, permissões ou runs reais. Sem métricas de agentes trabalhando nem autonomia comercial.
 - Reutilizar activity-load com origem/UTC e cobertura parcial/limitada; leitura falha não significa zero eventos. Escritório compacto não monta ambiente mecânico repetido nem mascote flutuante; demais cenas/chat preservados.
