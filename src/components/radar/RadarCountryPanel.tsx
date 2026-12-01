@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, ExternalLink, Scale, Search, Sparkles, X } from "lucide-react";
 import { useRadarCountryDetail, type CountrySignal } from "@/lib/radar-data";
+import { useOpportunityScores } from "@/lib/global-intelligence-data";
+import { topMarketOpportunities } from "@/services/radar/country-compare";
 import { daysUntil, type CountryRef, type RadarOffer } from "@/services/radar/globe-points";
 import { freshness, freshnessLabel } from "@/services/radar/sources";
 import { EvidenceBadge } from "./EvidenceBadge";
@@ -10,6 +12,8 @@ const nf = (v: number, max = 1) => v.toLocaleString("pt-BR", { maximumFractionDi
 
 export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, onClose }: { projectId?: string | undefined; iso2: string; country: CountryRef | undefined; offers: RadarOffer[]; demoMode: boolean; onClose: () => void }) {
   const detail = useRadarCountryDetail(demoMode ? null : iso2);
+  const market = useOpportunityScores(demoMode ? undefined : projectId);
+  const marketTop = topMarketOpportunities(market.data ?? [], iso2, 3);
   const now = new Date();
   const countryOffers = offers.filter((o) => o.countryCode?.toUpperCase() === iso2);
   const byTrend = { alta: countryOffers.filter((o) => o.trend === "alta"), estavel: countryOffers.filter((o) => o.trend === "estavel" || o.trend == null), baixa: countryOffers.filter((o) => o.trend === "baixa") };
@@ -39,6 +43,17 @@ export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, 
         {scores.length ? <p className="text-2xl font-semibold text-radar-silver-bright">{Math.round(Math.max(...scores))}<span className="ml-1 text-xs text-radar-muted">/100 · maior nota entre {scores.length} oferta(s)</span></p>
           : <p className="text-xs text-radar-muted">Sem nota: nenhuma oferta com nota neste país ainda.</p>}
       </Section>
+
+      {!demoMode && projectId ? <Section title="Oportunidades do Radar de Mercado" icon={<Sparkles size={13} />}>
+        {market.isError ? <p role="alert" className="text-xs text-radar-danger">Não foi possível ler as notas agora — nenhuma nota foi estimada.</p>
+          : market.isLoading ? <p className="text-xs text-radar-muted">Carregando…</p>
+          : marketTop.length ? <ul className="space-y-1.5">{marketTop.map((o) => (
+            <li key={o.id} className="flex items-start justify-between gap-2 text-xs">
+              <span className="min-w-0"><span className="block truncate text-radar-silver-bright">{o.offerName}</span><span className="text-radar-muted">nota {Math.round(o.score!.value)}/100 · {o.score!.trend === "alta" ? "em alta" : o.score!.trend === "baixa" ? "em baixa" : "estável"}{o.score!.missingCriteria.length ? ` · falta: ${o.score!.missingCriteria.join(", ")}` : ""}</span></span>
+              <EvidenceBadge badge="ESTIMADO" provenance={{ source: o.score!.sourcesUsed.length ? `Opportunity Score (${o.score!.sourcesUsed.join(", ")})` : "Opportunity Score (NINJA)", collectedAt: o.score!.calculatedAt, window: null, method: `Critérios usados: ${o.score!.criteriaUsed.join(", ") || "—"}`, confidence: "Média", limitations: "Nota calculada a partir de sinais reais; não garante venda." }} />
+            </li>))}</ul>
+          : <p className="text-xs text-radar-muted">Nenhuma oferta com nota calculada neste país ainda.</p>}
+      </Section> : null}
 
       <Section title="Ofertas">
         {countryOffers.length ? (
@@ -106,7 +121,7 @@ export function RadarCountryPanel({ projectId, iso2, country, offers, demoMode, 
       <div className="mt-4 grid gap-2">
         {countryOffers.length ? <Link to="/radar" search={{ aba: "ofertas" }} className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-silver/40 px-3 py-2 text-xs text-radar-silver-bright hover:bg-radar-silver/10"><ExternalLink size={13} />Ver ofertas e criar plano de teste</Link>
           : <Disabled label="Ver oferta" reason="Nenhuma oferta registrada neste país. Cadastre ou importe na aba Ofertas." />}
-        <Link to="/radar" search={{ aba: "comparar" }} className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-line px-3 py-2 text-xs text-radar-silver hover:border-radar-silver/40">Comparar países</Link>
+        <Link to="/radar" search={{ aba: "comparar", paises: iso2 === "BR" ? "BR,PT,US" : `BR,${iso2}` }} className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-line px-3 py-2 text-xs text-radar-silver hover:border-radar-silver/40">Comparar países</Link>
         <Link to="/radar" search={{ aba: "datas" }} className="radar-cut-sm inline-flex items-center justify-center gap-2 border border-radar-line px-3 py-2 text-xs text-radar-silver hover:border-radar-silver/40">Datas e sugestões deste período</Link>
       </div>
     </aside>

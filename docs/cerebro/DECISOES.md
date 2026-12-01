@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-12-01 — Bloco 3 (Globo e Radar) (prompt-295)
+- Comparação de países passa a ler o Radar de Mercado pré-calculado (geo_demand_index / opportunity_scores) como ESTIMADO, sem recalcular no navegador; ausência de leitura = AGUARDANDO CONEXÃO, leitura sem linha = INDISPONÍVEL, nunca zero.
+- "Lidera" só quando 2+ países têm número real e o maior é único; ofertas próprias e tamanho de lista de vídeos não entram — não é recomendação de compra.
+- Países comparados ficam no endereço (`?aba=comparar&paises=`, máx. 3) para links compartilháveis a partir do painel do globo.
+
 ## 2026-12-01 — Bloco 2 (Inteligência Multifonte) + Integração Elite Exa AI (prompt-294)
 - Exa AI integrada como provedor complementar (`exa_ai`) sobre a API oficial v2 (`https://api.exa.ai/search` e `/contents`, header `x-api-key`), reutilizando `UNIVERSAL_PROVIDER_REGISTRY` e `ProviderEfficiencyCache` (TTL 15 min + deduplicação em voo) com teto local de 30 consultas/hora e timeout de 15s.
 - Regra de honestidade: sem `EXA_API_KEY` no servidor, a UI exibe `VERMELHO · AGUARDANDO CONFIGURAÇÃO DA FONTE` e ativa fallback automático para as fontes existentes; status `VERDE` só ocorre após chave válida + teste autenticado + pesquisa real validada; saldos/créditos nunca são inventados.

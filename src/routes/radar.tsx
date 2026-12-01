@@ -4,6 +4,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { Radar360Panel } from "../components/modules/Radar360Panel";
 import { RadarGlobeSection } from "../components/radar/RadarGlobeSection";
 import { parseCountryParam } from "@/services/radar/globe-motion";
+import { parseCompareParam } from "@/services/radar/country-compare";
 import { RadarSourcesHealth } from "../components/radar/RadarSourcesHealth";
 import { RadarOffersTab } from "../components/radar/RadarOffersTab";
 import { RadarDatesTab } from "../components/radar/RadarDatesTab";
@@ -32,10 +33,11 @@ type RadarTab = (typeof TABS)[number]["id"];
 const TAB_IDS = new Set<string>(TABS.map((t) => t.id));
 
 export const Route = createFileRoute("/radar")({
-  validateSearch: (search: Record<string, unknown>): { aba?: RadarTab; pais?: string } => {
-    const pais = parseCountryParam(search.pais);
-    const aba = typeof search.aba === "string" && TAB_IDS.has(search.aba) && search.aba !== "globo" ? (search.aba as RadarTab) : undefined;
-    return { ...(aba ? { aba } : {}), ...(pais && !aba ? { pais } : {}) };
+  validateSearch: (search: Record<string, unknown>): { aba?: RadarTab; pais?: string; paises?: string } => {
+    const pais = parseCountryParam(search["pais"]);
+    const aba = typeof search["aba"] === "string" && TAB_IDS.has(search["aba"]) && search["aba"] !== "globo" ? (search["aba"] as RadarTab) : undefined;
+    const paises = aba === "comparar" ? parseCompareParam(search["paises"]).join(",") : "";
+    return { ...(aba ? { aba } : {}), ...(pais && !aba ? { pais } : {}), ...(paises ? { paises } : {}) };
   },
   head: () => ({
     meta: [
@@ -51,7 +53,7 @@ export const Route = createFileRoute("/radar")({
 });
 
 function RadarPage() {
-  const { aba, pais } = Route.useSearch();
+  const { aba, pais, paises } = Route.useSearch();
   const tab: RadarTab = aba ?? "globo";
   const navigate = useNavigate({ from: "/radar" });
   const setTab = (t: RadarTab) => navigate({ search: t === "globo" ? {} : { aba: t }, replace: true });
@@ -98,7 +100,7 @@ function RadarPage() {
             : tab === "infoprodutos" ? <RadarOffersTab {...projectProps} preset="infoproduto" />
             : tab === "fisicos" ? <RadarOffersTab {...projectProps} preset="fisico" />
             : tab === "datas" ? <RadarDatesTab {...projectProps} />
-            : tab === "comparar" ? <RadarCompareTab {...projectProps} />
+            : tab === "comparar" ? <RadarCompareTab {...projectProps} picked={parseCompareParam(paises)} onPickedChange={(isos) => navigate({ search: { aba: "comparar", ...(isos.length ? { paises: isos.join(",") } : {}) }, replace: true })} />
             : tab === "oportunidades" ? <RadarOpportunitiesTab {...projectProps} />
             : tab === "concorrencia" ? <RadarCompetitiveTab {...projectProps} />
             : (

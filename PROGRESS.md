@@ -1,3 +1,11 @@
+## 2026-12-01 — prompt-295: Bloco 3 (Globo e Radar)
+- `src/pages/Index.tsx` não existe e a string TS2339 não aparece em `src/`; nenhuma propriedade fictícia em `Window` foi criada. Pedido do anexo: concluir os blocos em fila, um por vez.
+- ENCONTRADO: globo 3D real (texturas, fallback 2D/WebGL, barras por item, camadas de contexto, estados/cidades) e comparação de 3 países já existiam; a comparação ignorava as notas pré-calculadas do Radar de Mercado e não guardava os países no endereço.
+- IMPLEMENTADO (sem migration, sem alterar produção, sem publicar): `country-compare.ts` com linhas Índice de demanda / Melhor oportunidade (ESTIMADO, fonte, critérios e faltantes), `compareLeaders` (líder só com 2+ números reais e sem empate), `parseCompareParam` e `topMarketOpportunities`; `RadarCompareTab` com `?paises=`, "Ver no globo" por coluna e selo "Lidera"; `RadarCountryPanel` com "Oportunidades do Radar de Mercado" e atalho de comparação já com o país.
+- TESTADO: `country-compare.test.ts` (6) + suíte do Radar 131/131; build OK; Chromium autenticado 1280×1800 e 390×844 — tabela, URL `paises=BR,US,PT`, "Ver no globo" abrindo o painel do Brasil, 0 px de rolagem lateral, sem erros JS.
+- OBSERVADO NOS DADOS REAIS: renda, internet, atenção, vídeos e datas aparecem com selo; Índice de demanda e Melhor oportunidade mostram INDISPONÍVEL porque o projeto ainda não tem ofertas com nota calculada.
+- PLANEJADO: Blocos 4 a 8.
+
 ## 2026-12-01 — prompt-294: Bloco 2 (Inteligência Multifonte) + Integração Elite Exa AI
 - `src/pages/Index.tsx` não existe e a string TS2339 não aparece em `src/`; nenhuma propriedade fictícia em `Window` foi criada.
 - DOCUMENTAÇÃO CONSULTADA: Exa API v2 oficial (`https://api.exa.ai/search` e `/contents`, header `x-api-key`, sem endpoints legados `/findSimilar`/`/context` nem `category: "tweet"`).
