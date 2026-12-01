@@ -1,6 +1,6 @@
 -- NINJA PROMAX — Atomic lease for OAuth refresh (rotating refresh tokens: Canva, Klaviyo, TikTok…)
--- STATUS: PRONTO, NÃO APLICADO. Fica fora de drizzle/migrations porque lá todo arquivo é aplicado
--- no banco na hora. Aplicar só com autorização do dono, pela ferramenta de migração.
+-- STATUS: APLICADO EM 2026-12-01 em drizzle/migrations/0068_oauth_refresh_atomic_lease.sql
+-- com autorização do dono e validado no PostgreSQL real. Mantido aqui apenas como referência histórica.
 -- Idempotente e aditivo: não apaga nem altera dados existentes.
 --
 -- Por quê: dois workers renovando a mesma conexão ao mesmo tempo gastam o mesmo refresh token.

@@ -2,7 +2,7 @@
 
 ## Renovação OAuth segura — prompt-288, 01/12/2026
 - [x] Lease atômica, timeout, classificação de falhas e retomada pelo agendador na `main`; testes A–L com banco simulado.
-- [ ] Aplicar `docs/oauth-refresh-lease/0068_oauth_refresh_atomic_lease.sql` e testar em PostgreSQL real: aguarda autorização do dono.
+- [x] Aplicado no banco (`drizzle/migrations/0068_oauth_refresh_atomic_lease.sql`) com autorização do dono e validado no PostgreSQL real (transação revertida, 0 dados alterados) + 23/23 testes.
 - [ ] PRs #8/#12/#14 e Issue #13: repositório privado, branches não sincronizam aqui; revisar quando estiverem na `main` ou acessíveis.
 - [ ] Saída do Lovable Cloud: continua bloqueada por backup restaurável validado, inventário do destino e autorização de virada.
 

@@ -3164,6 +3164,8 @@ export type Database = {
           provider_account_id: string
           provider_id: string
           refresh_attempts: number
+          refresh_lock_expires_at: string | null
+          refresh_lock_owner: string | null
           refresh_token_ciphertext: string | null
           refresh_token_expires_at: string | null
           scopes: string[]
@@ -3190,6 +3192,8 @@ export type Database = {
           provider_account_id: string
           provider_id: string
           refresh_attempts?: number
+          refresh_lock_expires_at?: string | null
+          refresh_lock_owner?: string | null
           refresh_token_ciphertext?: string | null
           refresh_token_expires_at?: string | null
           scopes?: string[]
@@ -3216,6 +3220,8 @@ export type Database = {
           provider_account_id?: string
           provider_id?: string
           refresh_attempts?: number
+          refresh_lock_expires_at?: string | null
+          refresh_lock_owner?: string | null
           refresh_token_ciphertext?: string | null
           refresh_token_expires_at?: string | null
           scopes?: string[]
@@ -7747,6 +7753,23 @@ export type Database = {
       }
       infra_auditar_banco_catalogo: { Args: never; Returns: Json }
       is_org_member: { Args: { _org: string }; Returns: boolean }
+      ninja_claim_integration_refresh: {
+        Args: {
+          p_connection_id: string
+          p_lease_seconds?: number
+          p_owner: string
+        }
+        Returns: {
+          created_by: string
+          id: string
+          organization_id: string
+          project_id: string
+          provider_id: string
+          refresh_attempts: number
+          refresh_lock_expires_at: string
+          status: string
+        }[]
+      }
       ninja_list_user_sessions: {
         Args: { p_user_id: string }
         Returns: {
@@ -7758,6 +7781,10 @@ export type Database = {
           updated_at: string
           user_agent: string
         }[]
+      }
+      ninja_release_integration_refresh: {
+        Args: { p_connection_id: string; p_owner: string }
+        Returns: boolean
       }
       ninja_revoke_user_session: {
         Args: { p_session_id: string; p_user_id: string }
