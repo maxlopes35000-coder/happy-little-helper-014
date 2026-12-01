@@ -529,12 +529,15 @@ export async function refreshIntegrationConnection(connectionId: string): Promis
   const attempt = Number(claimed.refresh_attempts ?? 0) + 1;
   let rotated = false;
   let providerAccepted = false;
+  // Se alguém desconectar ou reconectar durante a renovação, o token gravado muda e nada é sobrescrito.
+  let claimedCiphertext: string | null = null;
   try {
     const secretRow = await db.from("integration_connections")
       .select("refresh_token_ciphertext")
       .eq("id", connectionId).eq("refresh_lock_owner", owner).maybeSingle();
     if (secretRow.error || !secretRow.data?.refresh_token_ciphertext) throw new Error("integration_refresh_token_unavailable");
-    const currentRefresh = decryptSecret(String(secretRow.data.refresh_token_ciphertext));
+    claimedCiphertext = String(secretRow.data.refresh_token_ciphertext);
+    const currentRefresh = decryptSecret(claimedCiphertext);
 
     const fresh = await fetchRefreshPayload(config, currentRefresh);
     providerAccepted = true;
@@ -558,6 +561,7 @@ export async function refreshIntegrationConnection(connectionId: string): Promis
     };
     const persist = () => db.from("integration_connections").update(patch)
       .eq("id", connectionId).eq("refresh_lock_owner", owner).gt("refresh_lock_expires_at", new Date().toISOString())
+      .in("status", ["connected", "error"]).eq("refresh_token_ciphertext", claimedCiphertext)
       .select("id,status,last_refresh_at,next_refresh_at,access_token_expires_at").maybeSingle();
     let saved = await persist();
     if (saved.error) saved = await persist(); // uma nova tentativa para falha momentânea de gravação
@@ -587,7 +591,7 @@ export async function refreshIntegrationConnection(connectionId: string): Promis
       refresh_lock_owner: null,
       refresh_lock_expires_at: null,
       updated_at: new Date().toISOString(),
-    }).eq("id", connectionId).eq("refresh_lock_owner", owner).select("id").maybeSingle();
+    }).eq("id", connectionId).eq("refresh_lock_owner", owner).in("status", ["connected", "error"]).select("id").maybeSingle();
     if (failed.error || !failed.data) await releaseRefreshLease(connectionId, owner);
     await audit("token.refresh", "failure", {
       attempt, error: message.split(":")[0], code: message.split(":")[1] ?? null,

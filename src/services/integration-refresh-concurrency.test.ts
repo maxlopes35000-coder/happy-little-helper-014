@@ -188,6 +188,28 @@ describe("renovação OAuth com lease atômica", () => {
     expect(row().refresh_lock_owner).toBe("w_new_owner_00000");
   });
 
+  it("desconectar durante a renovação: a conexão continua revogada", async () => {
+    seed();
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      Object.assign(row(), { status: "revoked", refresh_token_ciphertext: null });
+      return new Response(JSON.stringify({ access_token: "late", refresh_token: "late-r", expires_in: 3600 }), { status: 200 });
+    }));
+    const out = await refreshIntegrationConnection(ID);
+    expect(out).toMatchObject({ refreshed: false, skipped: "lease_lost" });
+    expect(row()).toMatchObject({ status: "revoked", refresh_token_ciphertext: null });
+  });
+
+  it("reconectar durante a renovação: os tokens novos da reconexão são mantidos", async () => {
+    seed();
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      row().refresh_token_ciphertext = encryptSecret("fresh-from-reconnect");
+      return new Response(JSON.stringify({ access_token: "late", refresh_token: "late-r", expires_in: 3600 }), { status: 200 });
+    }));
+    const out = await refreshIntegrationConnection(ID);
+    expect(out.refreshed).toBe(false);
+    expect(decryptSecret(String(row().refresh_token_ciphertext))).toBe("fresh-from-reconnect");
+  });
+
   it("J: auditoria e erros não carregam tokens nem segredos", async () => {
     seed();
     providerReturns({ error: "invalid_grant", error_description: "token old-refresh is bad" }, 400);
