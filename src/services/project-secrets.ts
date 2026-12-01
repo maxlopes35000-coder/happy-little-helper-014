@@ -18,6 +18,7 @@ export type SecretRequirement = {
 
 export const SECRET_REQUIREMENTS: readonly SecretRequirement[] = [
   { integrationId: "google-analytics", integrationName: "Google Analytics", names: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], whereToGet: "Google Cloud → APIs e serviços → Credenciais → ID do cliente OAuth (Aplicativo da Web).", url: "https://console.cloud.google.com/apis/credentials", priority: 1 },
+  { integrationId: "exa-ai", integrationName: "Exa AI", names: ["EXA_API_KEY"], whereToGet: "Exa Dashboard → API Keys → Create API Key (nunca colar no frontend ou no GitHub).", url: "https://dashboard.exa.ai/api-keys", priority: 2 },
   { integrationId: "meta-ads", integrationName: "Meta Ads", names: ["META_APP_ID", "META_APP_SECRET"], whereToGet: "Meta for Developers → Meus apps → Criar app (tipo Empresa) → Configurações do app → Básico.", url: "https://developers.facebook.com/apps", priority: 2 },
   { integrationId: "tiktok-ads", integrationName: "TikTok Ads", names: ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"], whereToGet: "TikTok for Business Developers → My Apps → criar app → App ID e Secret. Exige aprovação do TikTok (alguns dias).", url: "https://business-api.tiktok.com/portal/apps", priority: 4 },
   { integrationId: "mercado-livre", integrationName: "Mercado Livre", names: ["MERCADOLIVRE_CLIENT_ID", "MERCADOLIVRE_CLIENT_SECRET"], whereToGet: "Mercado Livre Developers → Minhas aplicações → Criar aplicação → Client ID e Client Secret.", url: "https://developers.mercadolivre.com.br/devcenter", priority: 3 },

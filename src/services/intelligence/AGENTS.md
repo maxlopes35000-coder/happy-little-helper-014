@@ -1,1 +1,2 @@
 - Authorization Center uses pure authorization-center.ts over existing source/history reads and session report evidence; absent counts stay null and Reddit remains approval-blocked — configuration or a submitted request cannot prove data access.
+- Exa AI provider (exa-provider.ts + src/lib/exa.server.ts + exa.functions.ts) reads EXA_API_KEY only server-side, uses 15-min TTL cache + 30/h cap + 15s timeout + prompt-injection sanitization, falls back automatically to existing sources when unconfigured/failing, and only turns green after real authenticated search validation.

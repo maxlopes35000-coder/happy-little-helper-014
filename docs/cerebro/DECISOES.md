@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-12-01 — Bloco 2 (Inteligência Multifonte) + Integração Elite Exa AI (prompt-294)
+- Exa AI integrada como provedor complementar (`exa_ai`) sobre a API oficial v2 (`https://api.exa.ai/search` e `/contents`, header `x-api-key`), reutilizando `UNIVERSAL_PROVIDER_REGISTRY` e `ProviderEfficiencyCache` (TTL 15 min + deduplicação em voo) com teto local de 30 consultas/hora e timeout de 15s.
+- Regra de honestidade: sem `EXA_API_KEY` no servidor, a UI exibe `VERMELHO · AGUARDANDO CONFIGURAÇÃO DA FONTE` e ativa fallback automático para as fontes existentes; status `VERDE` só ocorre após chave válida + teste autenticado + pesquisa real validada; saldos/créditos nunca são inventados.
+- Texto externo retornado pela Exa passa por sanitização HTML, bloqueio de URLs privadas/locais e detecção de prompt injection, sendo injetado na Ninja AI estritamente como DADO com citação `[EXA-N]`, sem consumir créditos de IA da Lovable.
+
 ## 2026-12-01 — Operação Evolução Total (Bloco 1 — Ninja Produtora)
 - Catálogo híbrido de 520+ oportunidades construído de forma determinística e pura (`src/services/producer-catalog.ts`) mesclando registros reais de `market_radar_offers` (`OBSERVADO`) e `offer_ideas` (`HIPÓTESE`) com modelos criativos (`SUGESTÃO DE CRIAÇÃO`), sem jamais rotular sugestões como produtos comprovadamente vendidos e sem alterar o banco de dados.
 - Filtro rápido "Baixa concorrência observada" exige evidência real de saturação vinda do Radar; itens sem evidência ficam como `sem_evidencia`. Presets de filtros ficam em `localStorage` por projeto para evitar DDL nesta etapa.

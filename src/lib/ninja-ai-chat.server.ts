@@ -7,6 +7,7 @@ import { periodRange } from "@/lib/executive-data";
 import { buildChatContext } from "@/services/chat-context";
 import { chatErrorMessage, chatInstructions, MODEL_HISTORY, cleanUserText, hasVisibleText, rowsToMessages, type ChatPart } from "@/services/ninja-ai-chat";
 import { rotaSegura, separarContextoTela } from "@/services/chat-display";
+import { formatExaContextForAi, shouldUseExaForChat } from "@/services/intelligence/exa-provider";
 
 const PERIOD = "30 dias" as const;
 /** Every message is kept forever; this is how many of the most recent ones the AI reads per answer. */
@@ -104,7 +105,20 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const messages: UIMessage[] = [...previous, userMessage];
   const facts = buildChatContext({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] }, Boolean(orders.error || campaigns.error || products.error));
 
-  const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "") + (body.voice ? "\n\nEsta mensagem foi FALADA pelo Max e transcrita do microfone: o microfone e a transcrição estão funcionando, nunca diga que não consegue ouvir. Responda de forma natural e curta (até 4 frases), sem markdown, listas ou emojis, porque a resposta será lida em voz alta." : "");
+  let exaContextBlock = "";
+  if (text && process.env["EXA_API_KEY"] && shouldUseExaForChat(text)) {
+    try {
+      const { searchExa } = await import("@/lib/exa.server");
+      const exaRes = await searchExa({ mode: "ia", query: text, numResults: 4 });
+      if (exaRes.ok && exaRes.results.length > 0) {
+        exaContextBlock = `\n\n${formatExaContextForAi(exaRes.results)}`;
+      }
+    } catch {
+      // Fail-safe: chat continues normally with project facts and free AI bridge.
+    }
+  }
+
+  const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + exaContextBlock + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "") + (body.voice ? "\n\nEsta mensagem foi FALADA pelo Max e transcrita do microfone: o microfone e a transcrição estão funcionando, nunca diga que não consegue ouvir. Responda de forma natural e curta (até 4 frases), sem markdown, listas ou emojis, porque a resposta será lida em voz alta." : "");
   const onError = (error: unknown) => {
     console.error("[ninja-ai-chat] stream failed", error instanceof Error ? error.message : error);
     return "Não foi possível responder agora. Tente de novo em instantes.";

@@ -7,6 +7,7 @@ import { SOURCE_LABEL, type MarketSource } from "@/services/global-intelligence/
 import { EvidenceBadge } from "./EvidenceBadge";
 import { EmptyState, Panel } from "./radar-ui";
 import { RadarCrossSourcePanel } from "./RadarCrossSourcePanel";
+import { ExaResearchPanel } from "@/components/intelligence/ExaResearchPanel";
 
 /** Oportunidades: offers ordered by Opportunity Score. Missing criteria are left out and the weights are renormalized (never zero-filled). */
 export function RadarOpportunitiesTab({ projectId }: { projectId?: string }) {
@@ -20,6 +21,7 @@ export function RadarOpportunitiesTab({ projectId }: { projectId?: string }) {
   return (
     <div className="space-y-6">
       <RadarCrossSourcePanel />
+      <ExaResearchPanel mode="radar" />
       <Panel kicker="OPORTUNIDADES" title="Ofertas ordenadas pela nota de oportunidade">
       <p className="mb-3 text-[11px] text-radar-muted">A nota é recalculada a cada hora só com critérios que têm dado real. Quando falta um critério, ele sai da conta e os pesos dos outros são redistribuídos — por isso cada nota mostra o que usou e o que faltou.</p>
       {q.isLoading ? <p className="text-xs text-radar-muted">Carregando…</p> : q.error ? <p role="alert" className="text-xs text-radar-danger">Não foi possível ler as notas agora.</p> : !ranked.length ? (

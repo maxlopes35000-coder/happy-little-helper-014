@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { ProducerOpportunityHub } from "@/components/producer/ProducerOpportunityHub";
+import { ExaResearchPanel } from "@/components/intelligence/ExaResearchPanel";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { buildOfferPlan } from "@/lib/offer-plans.functions";
@@ -105,15 +106,18 @@ function Page() {
         {step === 0 && Boolean(q.data?.plans.length) && <select aria-label="Retomar oferta" value={selected ?? ""} onChange={e => { setSelected(e.target.value || null); if (e.target.value) setStep(1); }} className="h-11 w-full max-w-sm rounded-md border border-border bg-background px-3 text-sm"><option value="">Retomar uma oferta existente</option>{q.data?.plans.map(p => <option key={p.id} value={p.id}>{p.name} · v{p.version}</option>)}</select>}
       </div>
       {step === 0 && (
-        <ProducerOpportunityHub
-          projectId={pid}
-          ideas={q.data?.ideas ?? []}
-          observedOffers={q.data?.observedOffers ?? []}
-          generatingIdeaId={generate.isPending ? (generate.variables ?? null) : null}
-          savingOpportunityId={savingOppId}
-          onGenerateOffer={(ideaId) => generate.mutate(ideaId)}
-          onSaveOpportunityAsIdea={(item) => void saveOpportunityAsIdea(item)}
-        />
+        <div className="space-y-6">
+          <ProducerOpportunityHub
+            projectId={pid}
+            ideas={q.data?.ideas ?? []}
+            observedOffers={q.data?.observedOffers ?? []}
+            generatingIdeaId={generate.isPending ? (generate.variables ?? null) : null}
+            savingOpportunityId={savingOppId}
+            onGenerateOffer={(ideaId) => generate.mutate(ideaId)}
+            onSaveOpportunityAsIdea={(item) => void saveOpportunityAsIdea(item)}
+          />
+          <ExaResearchPanel mode="produtora" />
+        </div>
       )}
       {offer && <div hidden={step !== 1}><OfferEditor key={offer.id} id={offer.id} embedded /></div>}
       {offer && <div hidden={step !== 2}><p className="mb-4 border-l-2 border-producer-kit pl-3 text-sm text-muted-foreground">Rascunho baseado na oferta. Revise e complete o conteúdo; ele não comprova um produto pronto.</p><DeliverableEditor key={offer.id} id={offer.id} embedded /></div>}

@@ -18,6 +18,7 @@ import { buildTodoList, secretInventory, type TodoItem } from "../services/proje
 import { CARD_PROVIDER } from "../services/inbound-webhooks";
 import { WebhookPanel } from "../components/integrations/WebhookPanel";
 import { ConnectionCatalogPanel } from "../components/integrations/ConnectionCatalogPanel";
+import { ExaControlPanel } from "../components/integrations/ExaControlPanel";
 import { PUBLISHED_ORIGIN } from "../services/inbound-webhooks";
 import { connectionMethod } from "../services/connection-method";
 import { ConnectionMethodGuide } from "../components/integrations/ConnectionMethodGuide";
@@ -360,6 +361,8 @@ function IntegrationsPage() {
           </div>
           {failure ? <div className="sm:col-span-3"><ErrorDetailsBox input={failure} onRetry={() => void refreshReadiness()} compact /></div> : null}
         </section>
+
+        <ExaControlPanel />
 
         <details className="mt-6 border-y border-border py-3">
           <summary className="cursor-pointer text-sm text-muted-foreground">Configurações avançadas</summary>

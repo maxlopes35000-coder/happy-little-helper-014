@@ -1,3 +1,15 @@
+## 2026-12-01 — prompt-294: Bloco 2 (Inteligência Multifonte) + Integração Elite Exa AI
+- `src/pages/Index.tsx` não existe e a string TS2339 não aparece em `src/`; nenhuma propriedade fictícia em `Window` foi criada.
+- DOCUMENTAÇÃO CONSULTADA: Exa API v2 oficial (`https://api.exa.ai/search` e `/contents`, header `x-api-key`, sem endpoints legados `/findSimilar`/`/context` nem `category: "tweet"`).
+- IMPLEMENTADO (sem migration, sem alterar produção, sem publicação, sem consumo de créditos IA Lovable):
+  - `src/services/intelligence/exa-provider.ts`: contrato oficial Exa, 12 tipos de infoproduto, consultas multilíngues, sanitização HTML, proteção SSRF, detecção de prompt injection, redação de segredos, ranking explicável `TOP 5` (`ESTIMATIVA INTERNA`), separação observado vs. sugestão em criativos e seletor multifonte com fallback automático.
+  - `src/lib/exa.server.ts` e `src/lib/exa.functions.ts`: adaptador autenticado via `EXA_API_KEY` (somente servidor), cache TTL 15 min com deduplicação em voo (`ProviderEfficiencyCache`), timeout 15s, limite de proteção 30 consultas/hora e telemetria real sem saldos fictícios.
+  - Registro em `src/services/intelligence/provider-architecture.ts` (`exa_ai`) e `src/services/project-secrets.ts` (`EXA_API_KEY`).
+  - UI responsiva: `ExaControlPanel` em `/integrations`, `ExaResearchPanel` em `/ninja-produtora` (Etapa 01) e `/radar?aba=oportunidades`, e enriquecimento sob demanda na Ninja AI (`src/lib/ninja-ai-chat.server.ts`).
+  - Documentação em `docs/EXA_AI_INTEGRATION.md`.
+- STATUS REAL DA EXA AI: **VERMELHO · AGUARDANDO CONFIGURAÇÃO DA FONTE** (`EXA_API_KEY` ainda não cadastrada nos segredos do servidor; nenhuma conexão simulada).
+- PLANEJADO: configurar `EXA_API_KEY` e rodar pesquisa real para validar status **VERDE**, além dos Blocos 3 a 8 do roadmap.
+
 ## 2026-12-01 — prompt-293: Operação Evolução Total — Bloco 1 (Ninja Produtora)
 - `src/pages/Index.tsx` não existe e a string TS2339 não aparece em `src/`; nenhuma propriedade fictícia em `Window` foi criada.
 - IMPLEMENTADO (Bloco 1 — Ninja Produtora, sem migration, sem alterar produção, sem publicação):

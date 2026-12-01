@@ -2,7 +2,7 @@
 
 ## Operação Evolução Total — prompt-293, 01/12/2026
 - [x] Bloco 1 — Ninja Produtora: catálogo híbrido 520+ oportunidades (OBSERVADO / HIPÓTESE / SUGESTÃO DE CRIAÇÃO) com paginação e deduplicação, filtros avançados + 9 filtros rápidos + presets locais, biblioteca de 16 ganchos + gerador original, ranking explicável TOP 5, avaliação automática de oferta/entregável e 12 estruturas de criativos de 6 etapas; sem migration, sem alterar produção nem publicar.
-- [ ] Bloco 2 — Inteligência multifonte: ampliar registro universal, adaptadores e fallback por categoria com fontes oficiais autorizadas.
+- [x] Bloco 2 + Integração Elite Exa AI — registro universal ampliado com `exa_ai`, adaptador oficial de servidor (`api.exa.ai/search` e `/contents`, `EXA_API_KEY`, cache 15 min, deduplicação, timeout 15s, teto 30/h, sanitização/prompt-injection), fallback automático por categoria, Painel de Controle em `/integrations`, pesquisa + TOP 5 explicável na Produtora e Radar, e contexto sob demanda na Ninja AI; status real `VERMELHO · AGUARDANDO CONFIGURAÇÃO DA FONTE` até configurar `EXA_API_KEY`.
 - [ ] Bloco 3 — Globo e Radar 3D: evolução visual geográfica 3D com fallback WebGL e indicadores por evidência real.
 - [ ] Bloco 4 — Distribuição gratuita: novos canais (automático oficial vs. assistido vs. manual), conteúdo multiformato e aprovação prévia.
 - [ ] Bloco 5 — Conectores Google Ads e Meta Ads: fluxos OAuth oficiais, contas, sincronização e inteligência cruzada com credenciais válidas.
