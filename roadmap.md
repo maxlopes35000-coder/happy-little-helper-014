@@ -1,5 +1,11 @@
 # NINJA PROMAX — Roadmap
 
+## Renovação OAuth segura — prompt-288, 01/12/2026
+- [x] Lease atômica, timeout, classificação de falhas e retomada pelo agendador na `main`; testes A–L com banco simulado.
+- [ ] Aplicar `docs/oauth-refresh-lease/0068_oauth_refresh_atomic_lease.sql` e testar em PostgreSQL real: aguarda autorização do dono.
+- [ ] PRs #8/#12/#14 e Issue #13: repositório privado, branches não sincronizam aqui; revisar quando estiverem na `main` ou acessíveis.
+- [ ] Saída do Lovable Cloud: continua bloqueada por backup restaurável validado, inventário do destino e autorização de virada.
+
 ## Auditoria de independência — prompt-287, 30/11/2026
 - [x] Mapear dependências, funções, ambiente e infraestrutura sem alterações operacionais; relatório e inventários em docs/auditoria-287.
 - [x] Conferir HTML público externo somente leitura e 56 testes offline; entregar matriz/plano sem certificar Auth/dados externos.

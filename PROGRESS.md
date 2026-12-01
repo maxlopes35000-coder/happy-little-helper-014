@@ -1,3 +1,11 @@
+## 2026-12-01 — prompt-288: renovação OAuth com lease atômica (PARCIAL)
+- Os PRs #8/#12/#14 e a Issue #13 não puderam ser lidos: o repositório é privado e só a `main` sincroniza aqui. O problema que o PR #14 descreve foi confirmado na `main` e corrigido nela.
+- Defeitos reais encontrados em `src/services/integration-accounts.server.ts`: sem trava (dois workers gastavam o mesmo refresh token), falha temporária deixava a conexão em `error` e o agendador só lia `connected` (nunca mais tentava), `invalid_grant` era tentado de novo, sem timeout, e falha de gravação depois de girar o token não era tratada.
+- Corrigido: lease atômica antes de ler o token e chamar o provedor, timeout de 15 s, gravação só se a lease ainda é do worker, liberação com condição de dono, falhas classificadas (`src/services/oauth-refresh-lease.ts`), agendador relê `error` após o backoff. Sem a função do banco, falha fechado (nenhuma chamada ao provedor).
+- Testes: 21/21 (`oauth-refresh-lease.test.ts`, `integration-refresh-concurrency.test.ts` cobrindo A–L, `integration-accounts.server.test.ts`) com banco simulado; NÃO testado em PostgreSQL real.
+- PLANEJADO: aplicar `docs/oauth-refresh-lease/0068_oauth_refresh_atomic_lease.sql` (aguarda autorização do dono; 0 conexões OAuth hoje, então nada quebra enquanto isso). Ao reconciliar com a branch do PR #14, conferir conflito com o arquivo 0068 de lá.
+- Não feito por regra do próprio pedido: migração para fora do Lovable Cloud, deploy, merge, alteração de banco remoto.
+
 ## 2026-11-30 — Operação Independência (correções seguras no código + inventário origem/mídia)
 - OBSERVADO (somente leitura na origem Lovable Cloud): 1 usuário Auth (`50c9d318-ad0a-43f5-b4c8-045490c0014a`, `email_confirmed: true`, `provider: email`), 2 buckets privados (`database_export_27_11_26` com `happy-little-helper-014_261127.backup` de 4.353.066 bytes; `creator-media` com 3 arquivos totalizando 2.009.538 bytes), 6 crons ativos e 22 nomes de segredos. Confirmado via catálogo de conectores que projetos em Lovable Cloud não podem ativar conector externo de banco simultaneamente — destino `piyqajwbrhewxisgkzgg` permanece `NÃO VERIFICADO` nesta sessão.
 - IMPLEMENTADO (seguro, sem alterar produção ativa):

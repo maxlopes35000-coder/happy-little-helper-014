@@ -1,5 +1,13 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  isRefreshDue,
+  planRefreshFailure,
+  PROVIDER_TIMEOUT_MS,
+  REFRESH_LEASE_SECONDS,
+  safeRefreshError,
+  validateRefreshPayload,
+} from "./oauth-refresh-lease";
 
 export type OAuthProviderId =
   | "meta-ads"
@@ -119,6 +127,7 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
 };
 
 type Db = {
+  rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }>;
   from: (table: string) => {
     select: (...args: unknown[]) => Query;
     insert: (value: unknown) => Query;
@@ -130,6 +139,8 @@ type Db = {
 type Query = PromiseLike<{ data: unknown; error: { message?: string } | null }> & {
   eq: (column: string, value: unknown) => Query;
   lt: (column: string, value: unknown) => Query;
+  gt: (column: string, value: unknown) => Query;
+  in: (column: string, values: unknown[]) => Query;
   is: (column: string, value: unknown) => Query;
   maybeSingle: () => Promise<{ data: Record<string, unknown> | null; error: { message?: string } | null }>;
   single: () => Promise<{ data: Record<string, unknown> | null; error: { message?: string } | null }>;
@@ -424,11 +435,7 @@ async function auditIntegration(input: {
   });
 }
 
-function backoffMs(attempt: number) {
-  return Math.min(60 * 60_000, Math.max(30_000, 2 ** Math.min(attempt, 10) * 1_000));
-}
-
-async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: string) {
+async function fetchRefreshPayload(config: OAuthProviderConfig, refreshToken: string) {
   const body = config.id === "tiktok-ads"
     ? new URLSearchParams({
         app_id: requiredEnv(config.clientIdEnv),
@@ -442,109 +449,166 @@ async function refreshAccessToken(config: OAuthProviderConfig, refreshToken: str
         refresh_token: refreshToken,
         grant_type: "refresh_token",
       });
-  const response = await fetch(config.tokenEndpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  });
+  let response: Response;
+  try {
+    response = await fetch(config.tokenEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+  } catch {
+    throw new Error("oauth_refresh_network_or_timeout");
+  }
   const payload = jsonRecord(await response.json().catch(() => null));
   if (!response.ok) {
-    const code = String(payload.error ?? "refresh_failed").slice(0, 80);
+    const code = String(payload.error ?? `http_${response.status}`).replace(/[^a-z0-9_]/gi, "_").slice(0, 60);
     throw new Error(`oauth_refresh_failed:${code}`);
   }
-  const accessToken = String(payload.access_token ?? "");
-  if (!accessToken) throw new Error("oauth_refresh_access_token_missing");
-  return payload;
+  return validateRefreshPayload(payload);
 }
 
-export async function refreshIntegrationConnection(connectionId: string) {
-  const result = await db.from("integration_connections")
-    .select("id,project_id,organization_id,provider_id,created_by,status,refresh_token_ciphertext,refresh_attempts")
-    .eq("id", connectionId).maybeSingle();
-  if (result.error || !result.data) throw new Error("integration_connection_not_found");
-  const row = result.data;
-  if (String(row.status) === "revoked") throw new Error("integration_connection_revoked");
-  const config = providerConfig(String(row.provider_id));
-  if (!config.supportsRefresh || !row.refresh_token_ciphertext) {
+type ClaimedConnection = {
+  id: string;
+  project_id: string;
+  organization_id: string;
+  provider_id: string;
+  created_by: string | null;
+  refresh_attempts: number | null;
+};
+
+export type RefreshOutcome =
+  | { id: string; status: "connected"; refreshed: true; last_refresh_at: string; next_refresh_at: string | null; access_token_expires_at: string | null }
+  | { id: string; refreshed: false; skipped: "lease_held_or_not_eligible" | "lease_lost" };
+
+async function releaseRefreshLease(connectionId: string, owner: string) {
+  // Libera só se ainda for nossa; nunca apaga a lease de outro worker.
+  await db.rpc("ninja_release_integration_refresh", { p_connection_id: connectionId, p_owner: owner }).then(() => undefined, () => undefined);
+}
+
+/**
+ * Renovação protegida por lease atômica (docs/oauth-refresh-lease).
+ * 1) adquire a lease no banco; 2) só então lê/decifra o refresh token; 3) chama o provedor com timeout;
+ * 4) grava apenas se a lease ainda é deste worker; 5) libera com condição de dono; 6) audita sem tokens.
+ * Sem a função no banco, falha fechado: nenhuma chamada ao provedor acontece.
+ */
+export async function refreshIntegrationConnection(connectionId: string): Promise<RefreshOutcome> {
+  const owner = `w_${randomBytes(16).toString("hex")}`;
+  const claim = await db.rpc("ninja_claim_integration_refresh", {
+    p_connection_id: connectionId,
+    p_owner: owner,
+    p_lease_seconds: REFRESH_LEASE_SECONDS,
+  });
+  if (claim.error) throw new Error("integration_refresh_lease_unavailable");
+  const claimedRows = Array.isArray(claim.data) ? claim.data as ClaimedConnection[] : [];
+  const claimed = claimedRows[0];
+  if (!claimed) {
+    const current = await db.from("integration_connections").select("id,status").eq("id", connectionId).maybeSingle();
+    if (current.error || !current.data) throw new Error("integration_connection_not_found");
+    if (String(current.data.status) === "revoked") throw new Error("integration_connection_revoked");
+    return { id: connectionId, refreshed: false, skipped: "lease_held_or_not_eligible" };
+  }
+
+  const audit = (action: string, outcome: "success" | "failure" | "blocked", safeMetadata: Record<string, unknown>) =>
+    auditIntegration({
+      projectId: String(claimed.project_id), organizationId: String(claimed.organization_id),
+      connectionId, ...(claimed.created_by ? { userId: String(claimed.created_by) } : {}),
+      providerId: String(claimed.provider_id), action, outcome, safeMetadata,
+    }).catch(() => undefined);
+
+  const config = providerConfig(String(claimed.provider_id));
+  if (!config.supportsRefresh) {
     await db.from("integration_connections").update({
-      status: "expired",
-      sync_status: "stale",
-      last_error: "refresh_not_supported_or_refresh_token_missing",
-      next_refresh_at: null,
-      updated_at: new Date().toISOString(),
-    }).eq("id", connectionId);
-    await auditIntegration({
-      projectId: String(row.project_id), organizationId: String(row.organization_id),
-      connectionId, userId: String(row.created_by), providerId: config.id,
-      action: "token.refresh", outcome: "blocked",
-      safeMetadata: { reason: "refresh_not_supported_or_refresh_token_missing" },
-    });
+      status: "expired", sync_status: "stale", last_error: "refresh_not_supported", next_refresh_at: null,
+      refresh_lock_owner: null, refresh_lock_expires_at: null, updated_at: new Date().toISOString(),
+    }).eq("id", connectionId).eq("refresh_lock_owner", owner);
+    await audit("token.refresh", "blocked", { reason: "refresh_not_supported" });
     throw new Error("integration_refresh_unavailable");
   }
 
-  const attempt = Number(row.refresh_attempts ?? 0) + 1;
+  const attempt = Number(claimed.refresh_attempts ?? 0) + 1;
+  let rotated = false;
+  let providerAccepted = false;
   try {
-    const payload = await refreshAccessToken(config, decryptSecret(String(row.refresh_token_ciphertext)));
-    const accessToken = String(payload.access_token);
-    const refreshToken = typeof payload.refresh_token === "string" ? payload.refresh_token : decryptSecret(String(row.refresh_token_ciphertext));
-    const expiresIn = Number(payload.expires_in);
-    const resultUpdate = await db.from("integration_connections").update({
+    const secretRow = await db.from("integration_connections")
+      .select("refresh_token_ciphertext")
+      .eq("id", connectionId).eq("refresh_lock_owner", owner).maybeSingle();
+    if (secretRow.error || !secretRow.data?.refresh_token_ciphertext) throw new Error("integration_refresh_token_unavailable");
+    const currentRefresh = decryptSecret(String(secretRow.data.refresh_token_ciphertext));
+
+    const fresh = await fetchRefreshPayload(config, currentRefresh);
+    providerAccepted = true;
+    rotated = fresh.rotatedRefreshToken !== null;
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const patch = {
       status: "connected",
-      access_token_ciphertext: encryptSecret(accessToken),
-      refresh_token_ciphertext: encryptSecret(refreshToken),
-      access_token_expires_at: Number.isFinite(expiresIn) ? new Date(Date.now() + expiresIn * 1000).toISOString() : null,
+      access_token_ciphertext: encryptSecret(fresh.accessToken),
+      refresh_token_ciphertext: encryptSecret(fresh.rotatedRefreshToken ?? currentRefresh),
+      access_token_expires_at: fresh.expiresInSeconds ? new Date(now + fresh.expiresInSeconds * 1000).toISOString() : null,
       refresh_attempts: 0,
-      next_refresh_at: Number.isFinite(expiresIn) ? new Date(Date.now() + Math.max(30, expiresIn - 300) * 1000).toISOString() : null,
-      last_refresh_at: new Date().toISOString(),
-      last_verified_at: new Date().toISOString(),
+      next_refresh_at: fresh.expiresInSeconds ? new Date(now + Math.max(30, fresh.expiresInSeconds - 300) * 1000).toISOString() : null,
+      last_refresh_at: nowIso,
+      last_verified_at: nowIso,
       last_error: null,
       sync_status: "healthy",
-      updated_at: new Date().toISOString(),
-    }).eq("id", connectionId).select("id,status,last_refresh_at,next_refresh_at,access_token_expires_at").maybeSingle();
-    if (resultUpdate.error || !resultUpdate.data) throw new Error("integration_refresh_persist_failed");
-    await auditIntegration({
-      projectId: String(row.project_id), organizationId: String(row.organization_id),
-      connectionId, userId: String(row.created_by), providerId: config.id,
-      action: "token.refresh", outcome: "success",
-      safeMetadata: { rotatedRefreshToken: typeof payload.refresh_token === "string" },
-    });
-    return resultUpdate.data;
+      refresh_lock_owner: null,
+      refresh_lock_expires_at: null,
+      updated_at: nowIso,
+    };
+    const persist = () => db.from("integration_connections").update(patch)
+      .eq("id", connectionId).eq("refresh_lock_owner", owner).gt("refresh_lock_expires_at", new Date().toISOString())
+      .select("id,status,last_refresh_at,next_refresh_at,access_token_expires_at").maybeSingle();
+    let saved = await persist();
+    if (saved.error) saved = await persist(); // uma nova tentativa para falha momentânea de gravação
+    if (saved.error) throw new Error(rotated ? "integration_refresh_persist_failed_after_rotation" : "integration_refresh_persist_failed");
+    if (!saved.data) {
+      // Perdemos a lease (expirou e outro worker assumiu): não sobrescrever tokens mais novos.
+      await audit("token.refresh", "blocked", { reason: "lease_lost", rotatedRefreshToken: rotated });
+      return { id: connectionId, refreshed: false, skipped: "lease_lost" };
+    }
+    await audit("token.refresh", "success", { rotatedRefreshToken: rotated });
+    return {
+      id: connectionId, status: "connected", refreshed: true,
+      last_refresh_at: String(saved.data.last_refresh_at),
+      next_refresh_at: saved.data.next_refresh_at ? String(saved.data.next_refresh_at) : null,
+      access_token_expires_at: saved.data.access_token_expires_at ? String(saved.data.access_token_expires_at) : null,
+    };
   } catch (error) {
-    const nextRefresh = new Date(Date.now() + backoffMs(attempt)).toISOString();
-    const message = error instanceof Error ? error.message.slice(0, 180) : "oauth_refresh_failed";
-    await db.from("integration_connections").update({
-      status: attempt >= 3 ? "expired" : "error",
-      refresh_attempts: attempt,
-      next_refresh_at: nextRefresh,
-      last_error: message,
-      sync_status: "error",
+    const message = safeRefreshError(error);
+    const plan = planRefreshFailure({ attempt, message, now: Date.now() });
+    const failed = await db.from("integration_connections").update({
+      status: plan.status,
+      sync_status: plan.sync_status,
+      refresh_attempts: plan.refresh_attempts,
+      next_refresh_at: plan.next_refresh_at,
+      last_error: plan.last_error,
+      ...(plan.clearRefreshToken ? { refresh_token_ciphertext: null } : {}),
+      refresh_lock_owner: null,
+      refresh_lock_expires_at: null,
       updated_at: new Date().toISOString(),
-    }).eq("id", connectionId);
-    await auditIntegration({
-      projectId: String(row.project_id), organizationId: String(row.organization_id),
-      connectionId, userId: String(row.created_by), providerId: config.id,
-      action: "token.refresh", outcome: "failure",
-      safeMetadata: { attempt, error: message.split(":")[0] },
+    }).eq("id", connectionId).eq("refresh_lock_owner", owner).select("id").maybeSingle();
+    if (failed.error || !failed.data) await releaseRefreshLease(connectionId, owner);
+    await audit("token.refresh", "failure", {
+      attempt, error: message.split(":")[0], code: message.split(":")[1] ?? null,
+      providerAccepted, rotatedRefreshToken: rotated, nextStatus: plan.status,
     });
-    throw error;
+    throw new Error(message);
   }
 }
 
 export async function refreshDueIntegrationConnections(limit = 25) {
   const result = await db.from("integration_connections")
     .select("id,access_token_expires_at,next_refresh_at,status")
-    .eq("status", "connected").limit(limit);
+    .in("status", ["connected", "error"]).limit(limit);
   if (result.error) throw new Error("integration_connections_read_failed");
   const rows = (result.data ?? []) as Record<string, unknown>[];
-  const due = rows.filter((row) => {
-    const next = row.next_refresh_at ? new Date(String(row.next_refresh_at)).getTime() : 0;
-    const expiry = row.access_token_expires_at ? new Date(String(row.access_token_expires_at)).getTime() : 0;
-    return (next > 0 && next <= Date.now()) || (expiry > 0 && expiry <= Date.now() + 5 * 60_000);
-  });
-  const results = [];
+  const now = Date.now();
+  const due = rows.filter((row) => isRefreshDue(row, now));
+  const results: Array<RefreshOutcome | { id: unknown; error: string }> = [];
   for (const row of due) {
     try { results.push(await refreshIntegrationConnection(String(row.id))); }
-    catch (error) { results.push({ id: row.id, error: error instanceof Error ? error.message : "refresh_failed" }); }
+    catch (error) { results.push({ id: row.id, error: safeRefreshError(error) }); }
   }
   return results;
 }
@@ -591,13 +655,17 @@ export async function getStoredAccessToken(connectionId: string, projectId: stri
   const expiresAt = result.data.access_token_expires_at ? new Date(String(result.data.access_token_expires_at)).getTime() : 0;
   if (expiresAt && expiresAt <= Date.now() + 30_000) {
     try {
-      const refreshed = await refreshIntegrationConnection(connectionId);
-      const fresh = await db.from("integration_connections").select("access_token_ciphertext").eq("id", connectionId).maybeSingle();
-      if (fresh.data?.access_token_ciphertext) return decryptSecret(String(fresh.data.access_token_ciphertext));
-      if (refreshed) return decryptSecret(String((fresh.data ?? result.data).access_token_ciphertext));
+      await refreshIntegrationConnection(connectionId);
     } catch {
       throw new Error("integration_access_token_expired");
     }
+    // Relê depois da renovação (nossa ou de outro worker); token ainda vencido não é entregue.
+    const fresh = await db.from("integration_connections").select("access_token_ciphertext,access_token_expires_at,status").eq("id", connectionId).maybeSingle();
+    const freshExpiry = fresh.data?.access_token_expires_at ? new Date(String(fresh.data.access_token_expires_at)).getTime() : 0;
+    if (fresh.error || !fresh.data?.access_token_ciphertext || String(fresh.data.status) !== "connected" || (freshExpiry && freshExpiry <= Date.now() + 30_000)) {
+      throw new Error("integration_access_token_expired");
+    }
+    return decryptSecret(String(fresh.data.access_token_ciphertext));
   }
   return decryptSecret(String(result.data.access_token_ciphertext));
 }
