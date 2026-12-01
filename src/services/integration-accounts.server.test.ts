@@ -7,7 +7,7 @@ const { mockDb, mockAdmin } = vi.hoisted(() => ({
 
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: mockAdmin }));
 
-import { beginOAuth, hashOAuthState, OAUTH_PROVIDERS } from "./integration-accounts.server";
+import { beginOAuth, getStoredAccessToken, hashOAuthState, OAUTH_PROVIDERS } from "./integration-accounts.server";
 
 function query(data: Record<string, unknown> | null, error: { message?: string } | null = null) {
   const chain: Record<string, unknown> = {};
@@ -41,6 +41,22 @@ describe("B3.3 integration account engine", () => {
     expect(OAUTH_PROVIDERS["google-ads"].defaultScopes).toContain("https://www.googleapis.com/auth/adwords");
     expect(OAUTH_PROVIDERS["meta-ads"].defaultScopes).toEqual(["ads_read", "ads_management"]);
     expect(OAUTH_PROVIDERS["google-ads"].tokenEndpoint).toBe("https://oauth2.googleapis.com/token");
+  });
+
+  it("rejects a connection from another provider before decrypting", async () => {
+    (mockAdmin as unknown as { from: unknown }).from = mockDb.from;
+    mockDb.from.mockReturnValueOnce(query({ organization_id: "org" }))
+      .mockReturnValueOnce(query({ role: "Owner" }))
+      .mockReturnValueOnce(query({ provider_id: "meta-ads", status: "connected", access_token_ciphertext: "must-not-decrypt" }));
+    await expect(getStoredAccessToken("connection", "project", "user", "google-ads")).rejects.toThrow("integration_provider_mismatch");
+  });
+
+  it("rejects pending connections before decrypting", async () => {
+    (mockAdmin as unknown as { from: unknown }).from = mockDb.from;
+    mockDb.from.mockReturnValueOnce(query({ organization_id: "org" }))
+      .mockReturnValueOnce(query({ role: "Owner" }))
+      .mockReturnValueOnce(query({ provider_id: "google-ads", status: "pending", access_token_ciphertext: "must-not-decrypt" }));
+    await expect(getStoredAccessToken("connection", "project", "user", "google-ads")).rejects.toThrow("integration_connection_not_ready");
   });
 
   it("creates a Google authorization URL without exposing the client secret", async () => {

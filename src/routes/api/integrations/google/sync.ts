@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { googleSyncInput } from "@/services/google-sync-input";
+import { GoogleReadError } from "@/services/google-read-http.server";
 import {
   listGoogleAdsAccessibleCustomers,
   runGoogleAdsCampaignReport,
@@ -8,16 +9,8 @@ import {
   runGoogleAnalyticsReport,
   runSearchConsoleReport,
 } from "@/services/google-analytics-search-console.server";
-import { markIntegrationSyncResult } from "@/services/integration-accounts.server";
 import { listMetaAdAccounts, runMetaAdsCampaignReport } from "@/services/meta-ads.server";
 import { listTikTokAdvertisers, runTikTokAdsCampaignReport } from "@/services/tiktok-ads.server";
-
-type Body =
-  | { provider: "google-ads"; connectionId: string; projectId: string; customerId?: string; loginCustomerId?: string; days?: number; discover?: boolean }
-  | { provider: "google-analytics"; connectionId: string; projectId: string; propertyId: string; days?: number }
-  | { provider: "meta-ads"; connectionId: string; projectId: string; adAccountId?: string; days?: number; discover?: boolean }
-  | { provider: "tiktok-ads"; connectionId: string; projectId: string; advertiserId?: string; days?: number; discover?: boolean }
-  | { provider: "search-console"; connectionId: string; projectId: string; siteUrl: string; days?: number };
 
 export const Route = createFileRoute("/api/integrations/google/sync")({
   server: {
@@ -27,13 +20,15 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
         const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
         if (!token) return Response.json({ error: "authentication_required" }, { status: 401 });
 
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: auth, error: authError } = await supabaseAdmin.auth.getUser(token);
         if (authError || !auth.user) return Response.json({ error: "invalid_session" }, { status: 401 });
 
-        const body = await request.json().catch(() => null) as Body | null;
-        if (!body?.provider || !body.connectionId || !body.projectId) {
+        const parsed = googleSyncInput.safeParse(await request.json().catch(() => null));
+        if (!parsed.success) {
           return Response.json({ error: "invalid_sync_request" }, { status: 400 });
         }
+        const body = parsed.data;
 
         const { data: project, error: projectError } = await supabaseAdmin
           .from("projects")
@@ -97,38 +92,41 @@ export const Route = createFileRoute("/api/integrations/google/sync")({
               customerId: body.customerId,
               ...(loginCustomerId === undefined ? {} : { loginCustomerId }),
               ...(body.days === undefined ? {} : { days: body.days }),
+              ...(body.pageToken === undefined ? {} : { pageToken: body.pageToken }),
             }));
           }
 
           if (body.provider === "google-analytics") {
-            if (!body.propertyId) return Response.json({ error: "property_id_required" }, { status: 400 });
             return Response.json(await runGoogleAnalyticsReport({
               connectionId: body.connectionId,
               projectId: body.projectId,
               userId: auth.user.id,
-              propertyId: body.propertyId,
+              ...(body.propertyId === undefined ? {} : { propertyId: body.propertyId }),
+              ...(body.discover === undefined ? {} : { discover: body.discover }),
               ...(body.days === undefined ? {} : { days: body.days }),
             }));
           }
 
-          if (!body.siteUrl) return Response.json({ error: "site_url_required" }, { status: 400 });
           return Response.json(await runSearchConsoleReport({
             connectionId: body.connectionId,
             projectId: body.projectId,
             userId: auth.user.id,
-            siteUrl: body.siteUrl,
+            ...(body.siteUrl === undefined ? {} : { siteUrl: body.siteUrl }),
+            ...(body.targetUrl === undefined ? {} : { targetUrl: body.targetUrl }),
+            ...(body.discover === undefined ? {} : { discover: body.discover }),
+            ...(body.startRow === undefined ? {} : { startRow: body.startRow }),
             ...(body.days === undefined ? {} : { days: body.days }),
           }));
         } catch (error) {
-          await markIntegrationSyncResult({
-            connectionId: body.connectionId,
-            ok: false,
-            error: error instanceof Error ? error.message : "sync_failed",
-          }).catch(() => undefined);
+          // No writes here: connection ownership/provider may have failed validation.
+          const providerStatus = error instanceof GoogleReadError ? error.status : null;
+          const retryAfter = error instanceof GoogleReadError ? error.retryAfterSeconds : null;
           return Response.json({
             error: "integration_sync_failed",
-            message: error instanceof Error ? error.message : "sync_failed",
-          }, { status: 502 });
+            providerStatus,
+            retryAfterSeconds: retryAfter,
+            message: "Não foi possível validar ou consultar a conexão. Confira a autorização e a configuração do provedor.",
+          }, { status: providerStatus === 429 ? 429 : 502, headers: { "Cache-Control": "no-store", ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}) } });
         }
       },
     },

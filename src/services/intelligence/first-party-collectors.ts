@@ -122,8 +122,9 @@ export function resolveVerifiedSearchConsoleSite(input: {
   if (input.targetUrl) {
     try {
       target = new URL(input.targetUrl);
+      if (!["https:", "http:"].includes(target.protocol)) throw new Error("invalid_protocol");
     } catch {
-      target = null;
+      return { status: "no_verified_property", verifiedCount: verified.length, message: "URL alvo inválida." };
     }
   }
 
@@ -131,8 +132,10 @@ export function resolveVerifiedSearchConsoleSite(input: {
     ? verified.filter((e) => coversSearchConsoleTarget(e.siteUrl, target))
     : verified;
 
-  // Se a URL alvo não bateu com nenhuma propriedade, ainda permitimos escolha explícita entre as propriedades verificadas da conta
-  const pool = matching.length > 0 ? matching : verified;
+  const pool = matching;
+  if (pool.length === 0) {
+    return { status: "no_verified_property", verifiedCount: verified.length, message: "Nenhuma propriedade verificada cobre a URL alvo." };
+  }
 
   if (input.selectedSiteUrl) {
     const exact = pool.find((e) => e.siteUrl === input.selectedSiteUrl);
@@ -146,8 +149,9 @@ export function resolveVerifiedSearchConsoleSite(input: {
     return { status: "selected", siteUrl: exact.siteUrl, verifiedCount: verified.length };
   }
 
-  if (pool.length === 1) {
-    return { status: "selected", siteUrl: pool[0]!.siteUrl, verifiedCount: verified.length };
+  const sole = pool[0];
+  if (pool.length === 1 && sole) {
+    return { status: "selected", siteUrl: sole.siteUrl, verifiedCount: verified.length };
   }
 
   return {

@@ -19,6 +19,11 @@ import {
 } from "@/config/public-site-url";
 
 describe("Search Console — resolução de propriedades verificadas e paginação", () => {
+  it("rejects verified properties that do not cover the target and invalid targets", () => {
+    const entries = [{ siteUrl: "https://other.example/", permissionLevel: "siteOwner" }];
+    expect(resolveVerifiedSearchConsoleSite({ entries, targetUrl: "https://owned.example/" }).status).toBe("no_verified_property");
+    expect(resolveVerifiedSearchConsoleSite({ entries, targetUrl: "invalid" }).status).toBe("no_verified_property");
+  });
   it("exclui siteUnverifiedUser e retorna selection_required quando há múltiplas propriedades verificadas", () => {
     const res = resolveVerifiedSearchConsoleSite({
       targetUrl: "https://happy-little-helper-014.lovable.app/",

@@ -651,11 +651,13 @@ export async function listIntegrationConnections(projectId: string, userId: stri
   return result.data ?? [];
 }
 
-export async function getStoredAccessToken(connectionId: string, projectId: string, userId: string) {
+export async function getStoredAccessToken(connectionId: string, projectId: string, userId: string, expectedProvider?: OAuthProviderId) {
   await assertProjectManager(projectId, userId);
-  const result = await db.from("integration_connections").select("access_token_ciphertext,status,access_token_expires_at").eq("id", connectionId).eq("project_id", projectId).maybeSingle();
+  const result = await db.from("integration_connections").select("access_token_ciphertext,status,access_token_expires_at,provider_id").eq("id", connectionId).eq("project_id", projectId).maybeSingle();
   if (result.error || !result.data) throw new Error("integration_connection_not_found");
+  if (expectedProvider && result.data.provider_id !== expectedProvider) throw new Error("integration_provider_mismatch");
   if (String(result.data.status) === "revoked") throw new Error("integration_connection_revoked");
+  if (!["connected", "error"].includes(String(result.data.status))) throw new Error("integration_connection_not_ready");
   const expiresAt = result.data.access_token_expires_at ? new Date(String(result.data.access_token_expires_at)).getTime() : 0;
   if (expiresAt && expiresAt <= Date.now() + 30_000) {
     try {
@@ -664,13 +666,14 @@ export async function getStoredAccessToken(connectionId: string, projectId: stri
       throw new Error("integration_access_token_expired");
     }
     // Relê depois da renovação (nossa ou de outro worker); token ainda vencido não é entregue.
-    const fresh = await db.from("integration_connections").select("access_token_ciphertext,access_token_expires_at,status").eq("id", connectionId).maybeSingle();
+    const fresh = await db.from("integration_connections").select("access_token_ciphertext,access_token_expires_at,status,provider_id").eq("id", connectionId).eq("project_id", projectId).maybeSingle();
     const freshExpiry = fresh.data?.access_token_expires_at ? new Date(String(fresh.data.access_token_expires_at)).getTime() : 0;
-    if (fresh.error || !fresh.data?.access_token_ciphertext || String(fresh.data.status) !== "connected" || (freshExpiry && freshExpiry <= Date.now() + 30_000)) {
+    if (fresh.error || !fresh.data?.access_token_ciphertext || (expectedProvider && fresh.data.provider_id !== expectedProvider) || String(fresh.data.status) !== "connected" || (freshExpiry && freshExpiry <= Date.now() + 30_000)) {
       throw new Error("integration_access_token_expired");
     }
     return decryptSecret(String(fresh.data.access_token_ciphertext));
   }
+  if (String(result.data.status) !== "connected" || !result.data.access_token_ciphertext) throw new Error("integration_connection_not_ready");
   return decryptSecret(String(result.data.access_token_ciphertext));
 }
 

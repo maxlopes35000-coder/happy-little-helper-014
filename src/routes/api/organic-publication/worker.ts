@@ -1,3 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { processOrganicPublicationQueue } from "@/services/organic-publication.server";
-export const Route=createFileRoute("/api/organic-publication/worker")({server:{handlers:{POST:async({request})=>{const expected=process.env.CRON_SECRET?.trim()||process.env.NINJA_INTEGRATION_CRON_SECRET?.trim();const supplied=request.headers.get("authorization")?.replace(/^Bearer\s+/,"").trim()||request.headers.get("x-ninja-cron-secret")?.trim();if(!expected||!supplied||supplied!==expected)return Response.json({error:"cron_forbidden"},{status:401});try{return Response.json(await processOrganicPublicationQueue());}catch(e){return Response.json({error:e instanceof Error?e.message:"organic_worker_failed"},{status:500});}}}}});
+import { authenticateAnyCronRequest } from "@/lib/cron-auth.server";
+
+async function handler({ request }: { request: Request }) {
+  const rejected = await authenticateAnyCronRequest(request);
+  if (rejected) return rejected;
+  try {
+    return Response.json(await processOrganicPublicationQueue({ maxItems: 2 }), { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return Response.json({ error: "organic_worker_failed" }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  }
+}
+
+export const Route = createFileRoute("/api/organic-publication/worker")({ server: { handlers: { GET: handler, POST: handler } } });
