@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity, Bot, Database, Funnel, LayoutDashboard, LogOut, Radar, ShieldCheck, ShoppingCart,
   Settings, Search, Megaphone, Globe, Menu, X, Star, Clock3, ChevronRight, LockKeyhole, Plug,
-  Clapperboard, LifeBuoy, Factory, PanelLeftClose, PanelLeftOpen,
+  Clapperboard, LifeBuoy, Factory, PanelLeftClose, PanelLeftOpen, Building2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IglooMotion } from "./IglooMotion";
@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 type IconType = ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>;
 
 const iconByModule: Record<string, IconType> = {
+  turbo: Building2,
   overview: LayoutDashboard,
   ai: Bot,
   radar: Radar,
@@ -125,6 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const soonModuleId = location.pathname.startsWith("/em-breve/") ? location.pathname.split("/")[2] : undefined;
   const activeModuleId = currentModule?.id ?? soonModuleId;
+  const compactOffice = activeModuleId === "turbo";
   const secaoAtual = useSecao(activeModuleId);
 
   useEffect(() => {
@@ -179,7 +181,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div data-layout={forcedLayout} data-secao={secaoAtual} style={{ "--section-color": sectionColorVar(activeModuleId) } as React.CSSProperties} className="ninja-app-shell min-h-screen overflow-x-clip bg-[#050508] pb-24 text-slate-100 lg:pb-0">
       <FundoVivo galaxia />
-      <ImmersiveEnvironment moduleId={activeModuleId} pathname={location.pathname} />
+      {!compactOffice && <ImmersiveEnvironment moduleId={activeModuleId} pathname={location.pathname} />}
       <IglooMotion pathname={location.pathname} />
       <div className="ninja-smoke ninja-smoke-a" aria-hidden="true" />
       <div className="ninja-smoke ninja-smoke-b" aria-hidden="true" />
@@ -391,7 +393,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {signedIn && <MascoteNinjaMount />}
+      {signedIn && !compactOffice && <MascoteNinjaMount />}
       {signedIn && <OrganicRestToast />}
     </div>
   );

@@ -1,5 +1,11 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-12-01 — expansão 290, NINJA TURBO compacto
+- Entrega incremental: escritório beta é navegação/atividade sobre módulos existentes; contratos de agentes não são executores, permissões ou runs reais. Sem métricas de agentes trabalhando nem autonomia comercial.
+- Reutilizar activity-load com origem/UTC e cobertura parcial/limitada; leitura falha não significa zero eventos. Escritório compacto não monta ambiente mecânico repetido nem mascote flutuante; demais cenas/chat preservados.
+- Persistência nova exige comparação com entidades existentes, desenho de estado/idempotência/consentimento e autorização de migration; nenhuma tabela duplicada/DDL aplicado nesta etapa. Guias raiz preservados por orçamento, regra técnica registrada em src/services/AGENTS.md.
+- Auditoria local é parcial, não revalidação do destino/serviços. Catálogos estáticos não provam conexão. Escritório 3D, Canva, agentes executores, evergreen/multiformato e migração seguem explicitamente planejados.
+
 ## 2026-11-30 — Auditoria de independência, prompt-287
 - GET 200 de HTML na Vercel comprova somente disponibilidade dessas páginas, nunca Auth/dados/isolamento externo; gateways Google seguem dependência Lovable e alvos browser/servidor devem ser provados por ambiente.
 - Pacote SQL histórico é candidato de revisão, não autorização: CREATE OR REPLACE pode sobrescrever função existente; rollback após novas escritas exige reconciliação, não apenas troca de URL. Relatório e inventários sanitizados em docs/auditoria-287; nenhuma mudança operacional.

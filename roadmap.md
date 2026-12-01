@@ -1,5 +1,12 @@
 # NINJA PROMAX — Roadmap
 
+## Expansão estrutural — prompt-290, 01/12/2026
+- [x] Etapa inicial: inspeção dirigida e NINJA TURBO compacto beta com estações, responsabilidades e atividade real; 1.269 testes + navegação autenticada desktop/mobile; documentação de limites. Não certifica auditoria integral nem agentes executores.
+- [ ] Reforma 3D por seção e escritório navegável: depende de etapas posteriores, modelo licenciado e referência visual (terceira imagem não anexada neste pedido); medir em aparelho físico.
+- [ ] Orquestração durável de agentes/workflows: exige desenho incremental, revisão de permissões e autorização específica antes de persistência/execução operacional.
+- [ ] Evergreen, Canva e produção multiformato: ampliar módulos existentes em etapas; recursos externos dependem de API, autorização e custo comprovados.
+- [ ] Multiprovedor e migração: preservar adapters atuais; novas conexões e virada dependem de credenciais oficiais, backup validado e catálogo do destino.
+
 ## Continuidade — prompt-289, 01/12/2026
 - [x] Corrigir adaptadores Google existentes reutilizando OAuth cifrado, autorização por projeto/provedor, propriedades reais e paginação; gateway atual preservado.
 - [x] Revisar sete crons e worker legado; corrigir GET/POST e autenticação do worker, limite de 2 itens; nenhum job ativo alterado.

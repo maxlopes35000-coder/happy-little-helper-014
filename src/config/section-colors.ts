@@ -6,6 +6,7 @@
 export type SectionColor = { token: string; meaning: string };
 
 export const SECTION_COLORS: Record<string, SectionColor> = {
+  turbo: { token: "--section-turbo", meaning: "Escritório de inteligência e operações" },
   overview: { token: "--section-overview", meaning: "Visão geral do negócio" },
   ai: { token: "--section-ai", meaning: "Inteligência e conversa" },
   radar: { token: "--section-radar", meaning: "Mercados e descoberta" },

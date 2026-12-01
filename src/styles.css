@@ -135,6 +135,7 @@
   --radar-danger: #FF4D4D;
   /* Cor de cada seção: identifica a função do espaço (o vermelho segue sendo a marca da plataforma). */
   --section-overview: #E6EBF2;
+  --section-turbo: var(--radar-silver);
   --section-ai: #FF1F4B;
   --section-radar: #22D3EE;
   --section-ads-library: #F472B6;

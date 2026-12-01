@@ -1,5 +1,13 @@
 # NINJA PRODUCT FACTORY — auditoria e estado (04–05/11/2026)
 
+## Adendo 01/12/2026 — expansão 290 (histórico preservado)
+
+NINJA TURBO agora abre Fábrica e Ninja Produtora pelas estações existentes, sem criar produto, alterar direitos ou disparar IA. Navegação autenticada estação→`/fabrica` validada em Chromium. Isso não revalida exportação PDF, aprovação de venda ou dados comerciais históricos descritos abaixo.
+
+Próximas etapas: separar pesquisa sazonal/evergreen usando candidatos/ideias existentes, adicionar preview e evidências transparentes; ampliar formatos modularmente, só com APIs autorizadas. Canva não executa produção nesta etapa; não exibir design gerado sem resposta oficial. Reutilizar creator_projects/assets, product_builds/versions e offer_plans conforme `docs/SUPABASE_EXPANSION.md`.
+
+Referências antigas à IA/gateway e renderização no servidor abaixo são históricas: regras atuais usam provedores privados gratuitos, PDF no navegador e direitos conferidos; não restaurar arquitetura antiga. EPUB/DOCX/cursos/planilhas/Canva permanecem planejados nesta expansão, sem prometer formatos disponíveis.
+
 ## 1. Auditoria: o que já existia e foi reaproveitado
 | Necessidade | Reaproveitado de | Como |
 |---|---|---|

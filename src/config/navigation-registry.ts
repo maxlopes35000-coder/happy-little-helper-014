@@ -29,6 +29,7 @@ export type ModuleItem = {
 };
 
 export const navigationRegistry: ModuleItem[] = [
+  { id: "turbo", label: "NINJA TURBO", group: "NINJA TURBO", status: "beta", to: "/ninja-turbo", description: "Escritório de inteligência: estações guiadas, responsabilidades e atividade real do projeto." },
   { id: "overview", label: "Visão Geral", group: "Visão Geral", status: "live", to: "/dashboard", description: "Resumo operacional, alertas, recomendações e atividade.", tabs: [
     { id: "resumo", label: "Resumo", to: "/dashboard" },
     { id: "hoje", label: "Hoje", to: "/hoje" },

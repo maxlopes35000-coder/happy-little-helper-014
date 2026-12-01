@@ -36,6 +36,7 @@ export const TABLE_SCOPE: Record<string, TableScope> = {
 
 /** Key: `${moduleId}/${tabId}`. Every non-"soon" tab in the registry must have an entry (enforced by test). */
 export const EVIDENCE: Record<string, EvidenceSpec> = {
+  "turbo/turbo": { tables: [t("campaigns"), t("alerts"), t("ninja_ai_audit"), t("creator_projects"), t("fila_publicacao_organica"), t("integration_audit_logs"), t("seo_pages")], tests: [s("ninja-turbo.test.ts"), s("activity-feed.test.ts")], note: "Escritório compacto beta: estações guiadas e atividade dos módulos existentes. Registros não comprovam execução de agentes, workflow automático ou escritório 3D; cobertura da tela é limitada por fonte/período." },
   "overview/resumo": { tables: [t("orders"), t("campaigns"), t("daily_metrics")], tests: [s("executive-overview.test.ts"), s("ninja-command-center-observed.test.ts")] },
   "overview/hoje": { tables: [t("alerts"), t("orders")], tests: [s("test-lab.test.ts")], note: "Resumo do dia montado com alertas abertos, vendas confirmadas de hoje e testes em andamento." },
   "overview/ninja-produtora": { tables: [t("offer_ideas"), t("offer_plans", "updated_at")], tests: [s("producer-workflow.test.ts"), s("deliverable-kit.test.ts"), s("offer-to-page.test.ts")], note: "Cinco etapas com a mesma oferta; sugestões são hipóteses para revisão. Registro existente não comprova produto completo nem publicação." },
