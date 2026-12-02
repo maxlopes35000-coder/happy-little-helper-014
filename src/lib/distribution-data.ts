@@ -52,6 +52,20 @@ export function useSavePost(projectId?: string) {
   });
 }
 
+/** Inserts several drafts at once (copies of one post for other channels). Rows are drafts: nothing is published. */
+export function useInsertPosts(projectId?: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (rows: PostWrite[]) => {
+      if (!projectId) throw new Error("project_required");
+      if (!rows.length) return;
+      const { error } = await supabase.from("distribution_posts").insert(rows.map((r) => ({ project_id: projectId, ...r })));
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qKey(projectId) }),
+  });
+}
+
 export function useDeletePost(projectId?: string) {
   const qc = useQueryClient();
   return useMutation({
