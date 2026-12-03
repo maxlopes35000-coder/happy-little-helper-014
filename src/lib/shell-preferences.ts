@@ -15,6 +15,8 @@ export type ShellPreferences = {
   radarDemo: boolean;
   /** Desktop sidebar hidden completely; remembered across modules and reloads. */
   sidebarCollapsed: boolean;
+  /** 3D ambient ninja scene stays in standby until explicitly activated per session. */
+  scene3dOnDemand: boolean;
 };
 
 export const DEFAULT_SHELL_PREFERENCES: ShellPreferences = {
@@ -26,6 +28,7 @@ export const DEFAULT_SHELL_PREFERENCES: ShellPreferences = {
   compare: true,
   radarDemo: false,
   sidebarCollapsed: false,
+  scene3dOnDemand: true,
 };
 
 const STORAGE_KEY = "ninja:shell-preferences:v1";
@@ -44,12 +47,15 @@ export function parseShellPreferences(raw: unknown): ShellPreferences {
     // Demo is opt-in: anything other than an explicit `true` keeps real data.
     radarDemo: value.radarDemo === true,
     sidebarCollapsed: value.sidebarCollapsed === true,
+    scene3dOnDemand: value.scene3dOnDemand === false ? false : true,
   };
 }
 
 let state: ShellPreferences = DEFAULT_SHELL_PREFERENCES;
 let loaded = false;
+let scene3dSessionActive = false;
 const listeners = new Set<() => void>();
+const session3dListeners = new Set<() => void>();
 
 function load() {
   if (loaded || typeof window === "undefined") return;
@@ -92,6 +98,25 @@ function subscribe(listener: () => void) {
 /** Server snapshot is always the defaults so SSR and first client render match. */
 export function useShellPreferences(): ShellPreferences {
   return useSyncExternalStore(subscribe, getShellPreferences, () => DEFAULT_SHELL_PREFERENCES);
+}
+
+export function getScene3dSessionActive(): boolean {
+  return scene3dSessionActive;
+}
+
+export function setScene3dSessionActive(active: boolean) {
+  if (scene3dSessionActive === active) return;
+  scene3dSessionActive = active;
+  session3dListeners.forEach((listener) => listener());
+}
+
+function subscribeScene3dSession(listener: () => void) {
+  session3dListeners.add(listener);
+  return () => session3dListeners.delete(listener);
+}
+
+export function useScene3dSessionActive(): boolean {
+  return useSyncExternalStore(subscribeScene3dSession, getScene3dSessionActive, () => false);
 }
 
 /** Short, quiet confirmation tone. Only plays when the user turned sound on and after a user gesture. */

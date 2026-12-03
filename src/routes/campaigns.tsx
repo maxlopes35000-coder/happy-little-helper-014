@@ -14,6 +14,7 @@ import { runCampaignPrequal } from "../lib/campaign-prequal.functions";
 import type { PrequalResult } from "../services/campaign-prequalification";
 import { Plus, Trash2 } from "lucide-react";
 import { OrganicPublicationPanel } from "../components/modules/OrganicPublicationPanel";
+import { CrossChannelAdsPanel } from "../components/campaigns/CrossChannelAdsPanel";
 
 export const Route = createFileRoute("/campaigns")({ head: () => contentHead("Campanhas e operação", "Acompanhe campanhas, orçamento e dados observados por período."), component: CampaignsPage });
 
@@ -185,6 +186,7 @@ function CampaignsPage() {
         <PageHeader eyebrow="NINJA CAMPAIGNS" title="Central de métricas da campanha" description="Acompanhe investimento, receita, ROAS, CTR e conversões com o período selecionado." />
         <DenseCampaignOperations metrics={liveMetrics.data} campaigns={campaigns.data ?? []} />
       <div className="mt-3"><LiveOperationMapPanel campaigns={campaigns.data ?? []} /></div>
+      <CrossChannelAdsPanel projectId={project.data?.projectId} campaigns={campaigns.data ?? []} onSync={syncAds} syncFeedback={syncFeedback} />
 
         <>
             <section className="ninja-panel mt-6 rounded-2xl border-red-400/20 bg-gradient-to-br from-red-500/[.08] via-black/35 to-black/25 p-6">

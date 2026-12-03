@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-12-03 — Blocos 5 a 8 (Operação Evolução Total, prompt-300)
+- Inteligência cruzada Google Ads × Meta Ads (`src/services/ads-cross-intelligence.ts`) só compara registros `OBSERVADO`, não elege líder em empate e exibe `AGUARDANDO CONEXÃO` com requisitos reais quando faltam contas OAuth.
+- Cena Ninja 3D (`src/services/visual-performance-policy.ts` + `scene3dOnDemand`) inicia leve por padrão na sessão, só carrega WebGL sob demanda ou quando o usuário desativa o modo sob demanda, e respeita obrigatoriamente `prefers-reduced-motion`, aba oculta e canvas operacional visível.
+- As 6 novas capacidades (`Offer Lab`, `Creative Intelligence`, `Profit Simulator`, `Campaign Guard`, `Source Health`, `Learning Loop`) ficam centralizadas em `/capacidades` sobre funções puras testadas (`src/services/advanced-capabilities.ts`), sempre separando simulações (`ESTIMADO`) de leituras reais do projeto.
+
 ## 2026-12-01 — Bloco 3 (Globo e Radar) (prompt-295)
 - Comparação de países passa a ler o Radar de Mercado pré-calculado (geo_demand_index / opportunity_scores) como ESTIMADO, sem recalcular no navegador; ausência de leitura = AGUARDANDO CONEXÃO, leitura sem linha = INDISPONÍVEL, nunca zero.
 - "Lidera" só quando 2+ países têm número real e o maior é único; ofertas próprias e tamanho de lista de vídeos não entram — não é recomendação de compra.

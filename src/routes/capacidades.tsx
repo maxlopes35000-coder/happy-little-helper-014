@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { AdvancedCapabilitiesLab } from "../components/capabilities/AdvancedCapabilitiesLab";
 import {
   AVAILABILITY_LABEL, DOMAIN_LABEL, EXAMPLE_INTENTS, PERMISSION_LABEL, STATE_LABEL, STATE_ORDER,
   capabilities, countByState, searchCapabilities, type Capability, type Domain, type ImplementationState,
@@ -66,6 +67,8 @@ function CapabilitiesPage() {
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-6 sm:p-8">
         <PageHeader eyebrow="NINJA CAPABILITY REGISTRY" title="Central de capacidades" description="Tudo o que a plataforma faz ou vai fazer, em uma lista só. A situação de cada função não é marcada à mão: vem da prova que existe na tela correspondente." />
+
+        <AdvancedCapabilitiesLab />
 
         <section className="space-y-3" aria-label="Buscar função">
           <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3 focus-within:border-red-400/40">
