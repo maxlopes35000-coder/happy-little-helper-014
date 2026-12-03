@@ -12,7 +12,7 @@ import { ExaResearchPanel } from "@/components/intelligence/ExaResearchPanel";
 /** Oportunidades: offers ordered by Opportunity Score. Missing criteria are left out and the weights are renormalized (never zero-filled). */
 export function RadarOpportunitiesTab({ projectId }: { projectId?: string }) {
   const q = useOpportunityScores(projectId);
-  const all = q.data ?? [];
+  const all = useMemo(() => q.data ?? [], [q.data]);
   const ranked = useMemo(() => [...all].filter((o) => o.score).sort((a, b) => (b.score!.value - a.score!.value) || a.offerName.localeCompare(b.offerName)), [all]);
   const unscored = all.length - ranked.length;
 

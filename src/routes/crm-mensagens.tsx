@@ -119,7 +119,7 @@ function SendPanel({ projectId, t, onEdit }: { projectId: string; t: TemplateRow
   const mark = useMarkSent(projectId);
   const [tag, setTag] = useState("todas");
   const [showBlocked, setShowBlocked] = useState(false);
-  const all = recipients.data ?? [];
+  const all = useMemo(() => recipients.data ?? [], [recipients.data]);
   const tags = useMemo(() => [...new Set(all.flatMap((c) => c.tags))].sort(), [all]);
   const rows = all.filter((c) => tag === "todas" || c.tags.includes(tag)).map((c) => eligibility(c, t.channel));
   const ok = rows.filter((r) => r.ok);

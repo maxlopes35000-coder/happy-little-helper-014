@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { selectMaleVoice, voiceGender } from "./promax-voice";
+import { selectMaleVoice, voiceGender, type VoiceInfo } from "./promax-voice";
+const voice = (name: string, lang: string): VoiceInfo => ({ name, lang, voiceURI: name, localService: false });
 describe("Android male voice", () => {
   it("recognizes Google pt-BR male voice id (ptd)", () => {
-    expect(voiceGender({ name: "pt-br-x-ptd-network", lang: "pt-BR" } as any)).toBe("masculina");
+    expect(voiceGender(voice("pt-br-x-ptd-network", "pt-BR"))).toBe("masculina");
   });
   it("never picks a generic voice as male", () => {
-    expect(selectMaleVoice([{ name: "Português Brasil", lang: "pt-BR" } as any])).toBeNull();
+    expect(selectMaleVoice([voice("Português Brasil", "pt-BR")])).toBeNull();
   });
 });

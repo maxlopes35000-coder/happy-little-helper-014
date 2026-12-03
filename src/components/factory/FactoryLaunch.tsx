@@ -8,7 +8,8 @@ import { approveBuildForSale, createSalesProduct, draftOffer, reviewLaunch, send
 import { factoryErrorMessage, useLaunch, useSaveBuild, useSaveOffer, type BuildRow } from "@/lib/product-factory-data";
 import { checkOfferClaims, normalizeOffer, type LaunchCheck, type Offer } from "@/services/product-launch";
 import type { ProductDoc } from "@/services/product-doc";
-import { Field, Ok, Panel, btn, btnPrimary, fromCents, input, money, toCents, toNum } from "./factory-ui";
+import { Field, Ok, Panel, btn, btnPrimary, input } from "./factory-ui";
+import { fromCents, money, toCents, toNum } from "./factory-format";
 
 export function FactoryLaunch({ projectId, b, doc }: { projectId: string; b: BuildRow; doc: ProductDoc }) {
   const qc = useQueryClient();

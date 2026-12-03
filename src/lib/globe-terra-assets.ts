@@ -5,6 +5,7 @@
  */
 import { GLOBE_TEXTURE_PATHS, buildPaisFeatures, type AtlasFeature, type PaisFeature } from "@/services/radar/globe-terra";
 import type { CountryRef } from "@/services/radar/globe-points";
+type AtlasTopology = Parameters<typeof import("topojson-client").feature>[0] & { objects: { countries: Parameters<typeof import("topojson-client").feature>[1] } };
 
 export type TextureKey = keyof typeof GLOBE_TEXTURE_PATHS;
 export type LoadedTextures = { dia: string | null; noite: string | null; agua: string | null; failed: TextureKey[] };
@@ -34,8 +35,7 @@ export async function loadGlobeTextures(paths: Record<TextureKey, string> = GLOB
 /** Country shapes joined with the platform countries (Portuguese names via radar_countries.iso_num). */
 export async function loadPaisFeatures(countries: Array<CountryRef & { iso_num?: string | null }>): Promise<{ features: PaisFeature[]; unmatched: string[] }> {
   const [{ feature }, topoMod] = await Promise.all([import("topojson-client"), import("world-atlas/countries-110m.json")]);
-  const topo = (topoMod as { default?: unknown }).default ?? topoMod;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const fc = feature(topo as any, (topo as any).objects.countries) as unknown as { features: AtlasFeature[] };
+  const topo = ((topoMod as { default?: unknown }).default ?? topoMod) as AtlasTopology;
+  const fc = feature(topo, topo.objects.countries) as unknown as { features: AtlasFeature[] };
   return buildPaisFeatures(fc.features, countries);
 }

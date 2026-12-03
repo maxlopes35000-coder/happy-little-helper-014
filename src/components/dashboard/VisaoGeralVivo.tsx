@@ -14,12 +14,8 @@ import { ACTIVITY_CATEGORIES, type ActivityCategory } from "@/services/activity-
 import { PainelComando, Esqueleto } from "@/components/comando/PainelComando";
 import { Led } from "@/components/ninja-ui/Led";
 import { EstadoVazio } from "@/components/ninja-ui/EstadoVazio";
+import { nivelDemanda } from "./nivel-demanda";
 
-/** D6 · nível de demanda a partir da nota real (0–100). Sem nota = sem demanda medida. */
-export function nivelDemanda(nota: number | null | undefined): "alta" | "média" | "baixa" | null {
-  if (nota == null || !Number.isFinite(nota)) return null;
-  return nota >= 70 ? "alta" : nota >= 40 ? "média" : "baixa";
-}
 const ESTADO = { alta: "ok", "média": "aviso", baixa: "desligado" } as const;
 const btn = "inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm font-semibold text-foreground hover:bg-accent";
 

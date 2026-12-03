@@ -12,7 +12,8 @@ import { useCurrentProject } from "@/lib/ninja-data";
 import { loadNinjaChat } from "@/lib/ninja-ai-chat.functions";
 import { textoDaBolha } from "@/services/chat-display";
 import { emitPromax } from "@/services/promax-mascot";
-import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
+import { useHandsFree, lastAssistantText, useAttachments, useSpeakReplies } from "./ChatTools";
+import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, SpeakToggle } from "./ChatToolsButtons";
 
 function errorText(error: Error): string {
   try {

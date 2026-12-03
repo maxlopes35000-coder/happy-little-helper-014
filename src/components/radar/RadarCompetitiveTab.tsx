@@ -12,7 +12,8 @@ import {
   type CompetitiveProductItem,
 } from "@/services/intelligence/competitive-intelligence";
 import { Esqueleto, EstadoVazio, PainelComando, Selo } from "../ninja-ui";
-import { EmptyState, agoLabel } from "./radar-ui";
+import { EmptyState } from "./radar-ui";
+import { agoLabel } from "./radar-format";
 
 const SATURATION_LABEL = {
   baixa: { text: "Baixa frequência observada", cls: "text-radar-silver" },

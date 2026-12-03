@@ -53,7 +53,7 @@ function QueuePage() {
   const calendar = search.vista === "calendario";
   const now = new Date();
   const [year, month] = parseMonthParam(search.mes, now);
-  const list = posts.data ?? [];
+  const list = useMemo(() => posts.data ?? [], [posts.data]);
   const counts = summarizeQueue(list, now);
   const grouped = useMemo(() => {
     const g = new Map<Bucket, PostRow[]>();

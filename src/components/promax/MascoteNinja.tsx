@@ -57,7 +57,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const rotaRef = useRef(rota); rotaRef.current = rota;
   const quietoAte = useRef(0);
   const pausado = useRef(false); pausado.current = aberto || arrastando || !!ev || !!forcar;
-  const rec = useRef<any>(null);
+  const rec = useRef<unknown>(null);
 
   const limites = () => ({ w: innerWidth, h: innerHeight });
   const colocar = useCallback((fx: number, fy: number) => {
@@ -76,7 +76,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     LS.gravar('promax:ultimaEntrada', e); setEnt(e ?? ''); const t = setTimeout(() => setEnt(''), 1500);
     const rs = () => setPos(p => ({ x: Math.min(p.x, innerWidth - W - M), y: Math.min(p.y, innerHeight - H - M) }));
     addEventListener('resize', rs); return () => { clearTimeout(t); removeEventListener('resize', rs); };
-  }, []); // eslint-disable-line
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- entrada sorteada só ao montar; posição/config lidas por ref
 
   // D4: sai da frente de campos, janelas e áreas data-no-mascot (foco, digitação, janela abrindo, tamanho)
   useEffect(() => {
@@ -92,7 +92,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
     mo.observe(document.body, { childList: true, subtree: true });
     const t = setTimeout(desviar, 1600);
     return () => { cancelAnimationFrame(raf); clearTimeout(t); mo.disconnect(); removeEventListener('focusin', digitou); removeEventListener('input', digitou, true); removeEventListener('resize', desviar); removeEventListener('scroll', desviar, { capture: true }); };
-  }, []); // eslint-disable-line
+  }, []);
 
   // motor: escolhe o próximo comportamento, sem repetir
   useEffect(() => {
@@ -144,7 +144,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
       else { setEv(x[0]); if (x[1]) setTimeout(() => setEv(null), x[1]); }
       if (d.texto) mostrar(String(d.texto)); };
     addEventListener('promax:evento', h); return () => removeEventListener('promax:evento', h);
-  }, []); // eslint-disable-line
+  }, []);
 
   const mostrar = (t: string) => { if (Date.now() < cfg.current.silencioAte) return; setBolha(t); window.setTimeout(() => setBolha(b => (b === t ? '' : b)), 7000); };
   // dica da tela: no máximo uma a cada ~3 min, sem repetir até acabar o baralho
@@ -157,7 +157,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
       const dica = baralho.current.pop(); if (dica) mostrar(dica); }, 180000 + motor.rnd() * 60000);
     const primeiro = window.setTimeout(() => { baralho.current = [...dicasDa(rota)].sort(() => motor.rnd() - 0.5); const dica = baralho.current.pop(); if (dica) mostrar(dica); }, 12000);
     return () => { clearInterval(t); clearTimeout(primeiro); };
-  }, [rota]); // eslint-disable-line
+  }, [rota]); // eslint-disable-line react-hooks/exhaustive-deps -- baralho reinicia só quando a rota muda; o resto é lido por ref
 
   // arrastar (Pointer Events) e clicar
   const arr = useRef({ x0: 0, y0: 0, ox: 0, oy: 0, mov: false, ativo: false });
@@ -188,7 +188,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
   const olhos = ['dormir', 'meditar', 'bocejar', 'alongar'].includes(estado) ? (estado === 'dormir' || estado === 'bocejar' ? 'sono' : 'fechado')
     : ['celebrar', 'acenar', 'positivo', 'dancar', 'cha', 'pular', 'mortal', 'falar'].includes(estado) ? 'feliz' : 'normal';
   const sugestoes = [...(extras ?? []), ...(rota.includes('radar') ? ['O que está em alta hoje?', 'Como leio o globo?'] : rota.includes('ad-library') ? ['Como escolher um anúncio para modelar?'] : ['O que posso fazer nesta tela?', 'Qual o próximo passo?'])].slice(0, 6);
-  const estilo = { transform: `translate3d(${pos.x}px,${pos.y}px,0)`, ['--d' as any]: `${s?.dur ?? 3000}ms`, ['--v' as any]: s?.vel ?? 1, ['--lx' as any]: 0, ['--ly' as any]: 0 } as React.CSSProperties;
+  const estilo = { transform: `translate3d(${pos.x}px,${pos.y}px,0)`, '--d': `${s?.dur ?? 3000}ms`, '--v': s?.vel ?? 1, '--lx': 0, '--ly': 0 } as React.CSSProperties;
   const cima = pos.y > 360, abre = lado === 'd' ? 'e' : 'd';
 
   return (
@@ -197,7 +197,7 @@ export default function MascoteNinja({ rota, extras, onPerguntar, onAbrirConvers
       role="button" tabIndex={0} aria-label="PROMAX, assistente. Clique para perguntar. Arraste para mover." aria-expanded={aberto}>
       {bolha && !aberto && <div className="pm-bolha" role="status">{bolha}</div>}
       <div className="pm-ent" data-ent={ent}>
-        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={{ ['--rp' as any]: `${rp}s` }}>
+        <div className="pm" data-s={estado} data-e={olhos} data-b={piscar ? 1 : 0} data-esp={s?.espelho ? 1 : 0} style={{ '--rp': `${rp}s` } as React.CSSProperties}>
           <Figura u={u} />
         </div>
       </div>

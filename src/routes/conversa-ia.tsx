@@ -24,7 +24,8 @@ import { setActiveProjectId, useCurrentProject, useProjects } from "../lib/ninja
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import { emitPromax } from "../services/promax-mascot";
 import { eAnalise, nomeProvedor, semIaLivre, textoDaBolha, type ChipAnexo } from "../services/chat-display";
-import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, useHandsFree, SpeakToggle, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
+import { useHandsFree, lastAssistantText, useAttachments, useSpeakReplies } from "../components/promax/ChatTools";
+import { AttachButton, AttachPreview, AudioSettingsLink, HandsFreeButton, MicButton, SpeakToggle } from "../components/promax/ChatToolsButtons";
 import avatar from "../assets/ninja-ai-avatar.png";
 import { MODEL_HISTORY } from "@/services/ninja-ai-chat";
 import { SalesPageChatResult } from "@/components/sales/SalesPageChatResult";

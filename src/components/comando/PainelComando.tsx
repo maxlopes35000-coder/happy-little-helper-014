@@ -1,6 +1,7 @@
 // D2 F3 — command panel and metric. Colours come only from semantic tokens (--led, --texto, --borda...).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
+import { haQuanto } from "./ha-quanto";
 
 export type Selo = "OBSERVADO" | "MANUAL" | "ESTIMADO" | "DEMONSTRAÇÃO" | "AGUARDANDO CONEXÃO" | "INDISPONÍVEL" | "DESATUALIZADO" | "HIPÓTESE DA IA";
 
@@ -26,13 +27,6 @@ export function PainelComando({ titulo, rotulo, selo, atualizadoEm, acao, childr
   </section>;
 }
 
-export function haQuanto(iso: string, agora = Date.now()) {
-  const min = Math.max(0, Math.round((agora - new Date(iso).getTime()) / 60000));
-  if (min < 1) return "agora";
-  if (min < 60) return `há ${min} min`;
-  const h = Math.round(min / 60);
-  return h < 24 ? `há ${h} h` : `há ${Math.round(h / 24)} d`;
-}
 
 function MiniLinha({ pontos }: { pontos: number[] }) {
   if (pontos.length < 2) return null;

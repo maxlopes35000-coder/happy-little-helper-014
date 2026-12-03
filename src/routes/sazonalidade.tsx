@@ -52,11 +52,11 @@ function SeasonalityPage() {
       return { ov: (ov.data ?? []) as Override[], man: (man.data ?? []) as unknown as ManualRow[], ideas: (ideas.data ?? []) as Idea[], ts: ts.data };
     },
   });
-  const ov = q.data?.ov ?? [], man = q.data?.man ?? [];
+  const ov = useMemo(() => q.data?.ov ?? [], [q.data]), man = useMemo(() => q.data?.man ?? [], [q.data]);
   const yearDates = useMemo(() => datesForYear(ym.y, ov, man), [ym.y, ov, man]);
   const monthDates = yearDates.filter((d) => Number(d.date.slice(5, 7)) === ym.m && d.active && (!filter.cat || d.category === filter.cat) && (!filter.str || d.strength === filter.str));
   const cats = [...new Set(yearDates.map((d) => d.category))];
-  const ideas = q.data?.ideas ?? [];
+  const ideas = useMemo(() => q.data?.ideas ?? [], [q.data]);
   const ts = q.data?.ts;
   const profile = useMemo(() => ts?.paused ? [] : tasteProfile(ideas.filter((i) => !ts?.reset_at || i.created_at > ts.reset_at), ts?.forgotten ?? []), [ideas, ts]);
   const refresh = () => qc.invalidateQueries({ queryKey: ["a19", pid] });

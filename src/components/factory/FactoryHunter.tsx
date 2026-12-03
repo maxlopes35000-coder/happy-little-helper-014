@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { huntProducts, importCandidates, type HuntResult, type CandidateInput } from "@/lib/product-factory.functions";
 import { factoryKey, useResearchJobs } from "@/lib/product-factory-data";
 import { PRODUCT_SOURCES, sourceForUrl } from "@/services/product-sources";
-import { Field, KindTag, Panel, btn, btnPrimary, input, toCents } from "./factory-ui";
+import { Field, KindTag, Panel, btn, btnPrimary, input } from "./factory-ui";
+import { toCents } from "./factory-format";
 
 const FORMATS = ["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"] as const;
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Row = Record<string, unknown>;
@@ -36,7 +36,7 @@ export function CommerceC8Panel({ projectId }: { projectId: string }) {
   const [fxRate,setFxRate]=useState("");
   const [fxSource,setFxSource]=useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     const [p,s,a,k,sh,t,f]=await Promise.all([
       supabase.from("trust_policies" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
       supabase.from("trust_seals" as never).select("*").eq("project_id",projectId).order("created_at",{ascending:false}),
@@ -52,8 +52,8 @@ export function CommerceC8Panel({ projectId }: { projectId: string }) {
     setProviderSetups((providerRows ?? []) as Row[]);
     const {data: settings}=await supabase.from("commerce_settings" as never).select("affiliate_refund_window_days").eq("project_id",projectId).maybeSingle();
     setRefundWindow(settings && typeof (settings as Row).affiliate_refund_window_days === "number" ? String((settings as Row).affiliate_refund_window_days) : "");
-  }
-  useEffect(()=>{void load()},[projectId]);
+  }, [projectId]);
+  useEffect(()=>{void load()},[load]);
 
 async function saveProviderSetup(provider: "stripe" | "mercado_pago") {
     const webhookUrl = typeof window !== "undefined"

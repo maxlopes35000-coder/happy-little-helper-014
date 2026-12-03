@@ -15,7 +15,8 @@ import { CommandCenterC7Modules } from "../../components/dashboard/CommandCenter
 import { useDashboardLayout, usePersistedFilter } from "../../lib/ninja-ux";
 import { Metrica } from "../../components/comando/PainelComando";
 import { isFeatureEnabled } from "../../lib/ninja-feature-flags";
-import { HistoriaNucleo, AlternarModo, useModoVisaoGeral } from "../../components/dashboard/HistoriaNucleo";
+import { HistoriaNucleo, AlternarModo } from "../../components/dashboard/HistoriaNucleo";
+import { useModoVisaoGeral } from "../../components/dashboard/use-modo-visao-geral";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [

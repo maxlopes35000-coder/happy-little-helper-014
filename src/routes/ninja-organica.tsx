@@ -56,7 +56,7 @@ function OrganicPage() {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [c, setC] = useState({ title: search.titulo ?? "", body: "", link: search.link ?? "", rest: DEFAULT_REST_MIN });
-  const all = groups.data ?? [];
+  const all = useMemo(() => groups.data ?? [], [groups.data]);
   const found = useMemo(() => searchGroups(all, q), [all, q]);
   const radar = useMemo(() => nicheRadar(all).slice(0, 8), [all]);
   const byId = useMemo(() => new Map(all.map((x) => [x.id, x])), [all]);

@@ -24,7 +24,7 @@ export function ImageEditor({ projectId, initialProjectId }: { projectId: string
   const images = useRef(new Map<string, HTMLImageElement>());
   const blobs = useRef(new Map<string, Blob>());
   const [heights, setHeights] = useState<Record<string, number>>({});
-  const [, force] = useState(0);
+  const [imagesVersion, force] = useState(0); // bumps when an image finishes loading so the canvas repaints
 
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
@@ -69,7 +69,9 @@ export function ImageEditor({ projectId, initialProjectId }: { projectId: string
     if (!ctx) return;
     const h = renderDoc(ctx, doc, aspect, images.current);
     setHeights((prev) => (JSON.stringify(prev) === JSON.stringify(h) ? prev : h));
-  });
+  }, [cw, ch, doc, aspect, imagesVersion]);
+  // web fonts can finish after the first paint; repaint once they are ready
+  useEffect(() => { let alive = true; void document.fonts?.ready.then(() => { if (alive) force((n) => n + 1); }); return () => { alive = false; }; }, []);
 
   // ───── media ─────
   const ensureImage = useCallback(async (a: EditorAsset): Promise<HTMLImageElement | null> => {

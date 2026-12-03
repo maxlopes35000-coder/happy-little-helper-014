@@ -23,7 +23,8 @@ import {
   summarizeLifecycleCounts,
   type OfferLifecycleStage,
 } from "@/services/intelligence/radar-advanced-filters";
-import { CURRENCIES, EmptyState, FILLED_BY_DATABASE, FieldLabel, Panel, agoLabel, btnCls, formatMoney, ghostBtnCls, inputCls } from "./radar-ui";
+import { CURRENCIES, EmptyState, FILLED_BY_DATABASE, FieldLabel, Panel, btnCls, ghostBtnCls, inputCls } from "./radar-ui";
+import { agoLabel, formatMoney } from "./radar-format";
 
 export type OfferPreset = "todas" | "infoproduto" | "fisico";
 
@@ -43,7 +44,7 @@ export function RadarOffersTab({ projectId, preset }: { projectId?: string; pres
   const [periodDays, setPeriodDays] = useState<"todos" | 7 | 30 | 90>("todos");
   const [query, setQuery] = useState("");
   const [showAdd, setShowAdd] = useState(false);
-  const countryList = countries.data ?? [];
+  const countryList = useMemo(() => countries.data ?? [], [countries.data]);
   const nameOf = useMemo(() => new Map(countryList.map((c) => [c.iso2, c.name_pt])), [countryList]);
 
   const base = useMemo(() => (offers.data ?? []).filter((o) => preset === "todas" || offerKind(o.offerType) === preset), [offers.data, preset]);

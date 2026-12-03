@@ -54,7 +54,7 @@ function AffiliatesPage() {
   const [linkPage, setLinkPage] = useState("");
   const [statusFilter, setStatusFilter] = useState<CommissionStatus | "todas">("todas");
 
-  const list = conversions.data ?? [];
+  const list = useMemo(() => conversions.data ?? [], [conversions.data]);
   const { byCurrency, byAffiliate } = useMemo(() => summarize(list), [list]);
   const mainCurrency = [...byCurrency.entries()].sort((a, b) => b[1].count - a[1].count)[0]?.[0] ?? "BRL";
   const totals = byCurrency.get(mainCurrency);

@@ -164,7 +164,7 @@ function TrendingTab({ projectId, onModel }: { projectId?: string | undefined; o
     },
   });
 
-  const offers = search.data?.offers ?? [];
+  const offers = useMemo(() => search.data?.offers ?? [], [search.data]);
   const visible = useMemo(() => {
     const term = draft.query.trim().toLowerCase();
     const list = offers

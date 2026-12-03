@@ -25,7 +25,8 @@ export function RadarDatesTab({ projectId }: { projectId?: string }) {
   const attention = useRadarAttentionCounts();
   const [form, setForm] = useState({ date: "", name: "" });
   const [busy, setBusy] = useState(false);
-  const now = useMemo(() => new Date(), [official.dataUpdatedAt, mine.dataUpdatedAt]);
+  // reference time = last successful read of either list (recomputed when they refresh)
+  const now = useMemo(() => new Date(Math.max(official.dataUpdatedAt, mine.dataUpdatedAt) || Date.now()), [official.dataUpdatedAt, mine.dataUpdatedAt]);
 
   const items = useMemo(() => [...(official.data ?? []), ...(mine.data ?? []).filter((d) => d.countryCode === iso)], [official.data, mine.data, iso]);
   const suggestions = useMemo(() => buildDateSuggestions({ dates: items, attentionByCountry: attention.data ?? {}, now }), [items, attention.data, now]);

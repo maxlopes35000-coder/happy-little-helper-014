@@ -49,7 +49,9 @@ export function saveDashboardLayout(layout: DashboardWidgetLayout[]) {
 }
 
 export function useDashboardLayout(ids: string[]) {
-  const normalized = useMemo(() => ids.slice(), [ids.join("|")]);
+  // the caller may pass a new array each render; the joined key keeps the list stable while the ids are the same
+  const idsKey = ids.join("|");
+  const normalized = useMemo(() => (idsKey ? idsKey.split("|") : []), [idsKey]);
   const [layout, setLayout] = useState<DashboardWidgetLayout[]>(() => readDashboardLayout(normalized));
 
   useEffect(() => {

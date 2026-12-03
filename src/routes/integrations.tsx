@@ -141,7 +141,7 @@ function IntegrationsPage() {
     }
   }, [projectId]);
 
-  useEffect(() => { void refreshReadiness(); }, [projectId]);
+  useEffect(() => { void refreshReadiness(); }, [refreshReadiness]);
   useEffect(() => { if (projectId) void refreshAudit(); }, [projectId, refreshAudit]);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);

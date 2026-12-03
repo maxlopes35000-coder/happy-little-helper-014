@@ -43,9 +43,9 @@ export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }
   const [estadoLuzes, setEstadoLuzes] = useState<EstadoLuz[]>([]);
   const [selectedUf, setSelectedUf] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [tick, setTick] = useState(0);
+  const [clock, setClock] = useState(() => Date.now());
   // Re-evaluates freshness/pulses every minute so a pulse stops by itself once the data is no longer new.
-  useEffect(() => { const id = window.setInterval(() => setTick((t) => t + 1), 60_000); return () => window.clearInterval(id); }, []);
+  useEffect(() => { const id = window.setInterval(() => setClock(Date.now()), 60_000); return () => window.clearInterval(id); }, []);
 
   useEffect(() => {
     setHydrated(true);
@@ -66,7 +66,8 @@ export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }
   const collections = useRadarCollections();
   const counters = useRadarCounters();
 
-  const now = useMemo(() => new Date(), [rows.dataUpdatedAt, offers.dataUpdatedAt, tick]);
+  // "now" = latest of the minute clock and the last successful reads (same moments the old recompute used)
+  const now = useMemo(() => new Date(Math.max(clock, rows.dataUpdatedAt, offers.dataUpdatedAt)), [clock, rows.dataUpdatedAt, offers.dataUpdatedAt]);
   const built = useMemo(() => buildGlobePoints({ rows: rows.data ?? [], offers: offers.data ?? [], countries: countries.data ?? [], layers, filters, now }),
     [rows.data, offers.data, countries.data, layers, filters, now]);
   const mode: PerformanceMode = modeOverride ?? performanceModeFromEffects(prefs.effects, reducedMotion);

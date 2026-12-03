@@ -14,11 +14,6 @@ import { Selo } from "@/components/ninja-ui/Selo";
 import { formatMoney } from "@/lib/ninja-data";
 
 type Vivo = { hasData: boolean; revenueCents: number; spendCents: number; orders?: number } | undefined;
-/** Always opens on the dense panel (no scroll story in the way); the 3D story is opt-in per visit. */
-export function useModoVisaoGeral(): [modo: "historia" | "denso", setModo: (m: "historia" | "denso") => void] {
-  const [modo, setModoState] = useState<"historia" | "denso">("denso");
-  return [modo, setModoState];
-}
 
 export function AlternarModo({ modo, setModo }: { modo: "historia" | "denso"; setModo: (m: "historia" | "denso") => void }) {
   return <div role="group" aria-label="Como ver a Visão Geral" className="inline-flex rounded-lg border border-border p-1">

@@ -8,7 +8,8 @@ import { factoryErrorMessage, factoryKey, useCandidates, useSaveRights, useUpdat
 import { RIGHTS_CLASSES, RIGHTS_LABEL, LICENSED_CLASSES, evaluateRights, validateRightsInput, type RightsClass, type RightsEvidence } from "@/services/product-rights";
 import { VERDICT_LABEL, type AnalysisResult, type Verdict } from "@/services/product-intelligence";
 import { sourceById } from "@/services/product-sources";
-import { Field, KindTag, Ok, Panel, btn, btnPrimary, input, money, toCents, toNum } from "./factory-ui";
+import { Field, KindTag, Ok, Panel, btn, btnPrimary, input } from "./factory-ui";
+import { money, toCents, toNum } from "./factory-format";
 
 const STATUS_LABEL: Record<string, string> = { encontrado: "Encontrado", em_analise: "Em análise", aguardando_direitos: "Aguardando direitos", aprovado: "Aprovado", arquivado: "Arquivado" };
 const VERDICT_TONE: Record<Verdict, string> = { promissora: "text-emerald-300", mais_dados: "text-slate-300", teste_limitado: "text-sky-300", risco_elevado: "text-orange-300", nao_recomendado: "text-red-300" };

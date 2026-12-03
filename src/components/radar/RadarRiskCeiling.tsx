@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { radarKeys, useRiskCeiling } from "@/lib/radar-data";
 import { parseMoneyToCents } from "@/services/radar/test-plan";
-import { CURRENCIES, FILLED_BY_DATABASE, btnCls, formatMoney, inputCls } from "./radar-ui";
+import { CURRENCIES, FILLED_BY_DATABASE, btnCls, inputCls } from "./radar-ui";
+import { formatMoney } from "./radar-format";
 
 /** Teto de Risco: the most the project accepts to lose in one test. Test plans can never pass it (database-enforced). */
 export function RadarRiskCeiling({ projectId }: { projectId: string }) {

@@ -41,7 +41,7 @@ export function refreshBackoffMs(attempt: number): number {
 /** Mensagem segura para log/banco: só o código, nunca corpo de resposta ou token. */
 export function safeRefreshError(error: unknown): string {
   const raw = error instanceof Error ? error.message : "oauth_refresh_failed";
-  const cleaned = raw.replace(/[^a-z0-9_:.\-]/gi, "_").slice(0, 120);
+  const cleaned = raw.replace(/[^a-z0-9_:.-]/gi, "_").slice(0, 120);
   return cleaned || "oauth_refresh_failed";
 }
 

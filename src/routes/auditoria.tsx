@@ -86,7 +86,7 @@ function AuditPage() {
     },
   });
 
-  const rows = audit.data ?? [];
+  const rows = useMemo(() => audit.data ?? [], [audit.data]);
   const tables = useMemo(() => [...new Set(rows.map((r) => r.target_table))], [rows]);
   const visible = rows.filter((r) => table === "todas" || r.target_table === table);
 

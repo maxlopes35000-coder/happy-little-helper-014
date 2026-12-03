@@ -317,4 +317,3 @@ function setupScroll(g: Gsap, ST: typeof import("gsap/ScrollTrigger").ScrollTrig
   });
 }
 
-export const isSoundOn = soundOn;

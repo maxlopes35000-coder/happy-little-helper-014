@@ -46,7 +46,7 @@ function ActivityPage() {
   const since = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - days + 1); return d.toISOString(); }, [days]);
   const feed = useQuery({ enabled: Boolean(projectId), queryKey: ["activity-feed", projectId, since], staleTime: 60_000, queryFn: () => loadActivity(projectId!, since) });
 
-  const events = feed.data?.events ?? [];
+  const events = useMemo(() => feed.data?.events ?? [], [feed.data]);
   const counts = useMemo(() => { const c: Partial<Record<ActivityCategory, number>> = {}; for (const e of events) c[e.category] = (c[e.category] ?? 0) + 1; return c; }, [events]);
   const shown = category === "all" ? events : events.filter((e) => e.category === category);
   const groups = groupByDay(shown);

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity, Bot, Database, Funnel, LayoutDashboard, LogOut, Radar, ShieldCheck, ShoppingCart,
@@ -140,17 +140,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileMenuOpen]);
 
-  const recordRecent = (id: string) => {
+  const recordRecent = useCallback((id: string) => {
     setRecents((current) => {
       const next = [id, ...current.filter((item) => item !== id)].slice(0, 8);
       writeList(RECENTS_KEY, next);
       return next;
     });
-  };
+  }, []);
 
+  const currentModuleId = currentModule?.id;
   useEffect(() => {
-    if (currentModule) recordRecent(currentModule.id);
-  }, [currentModule?.id]);
+    if (currentModuleId) recordRecent(currentModuleId);
+  }, [currentModuleId, recordRecent]);
 
   const toggleFavorite = (id: string) => {
     setFavorites((current) => {
