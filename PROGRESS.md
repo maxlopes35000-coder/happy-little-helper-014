@@ -1,3 +1,8 @@
+## 2026-12-03 — prompt-305: Operação Zero Erros
+- Corrigido: teste de evidências da Inteligência Criativa (`system-diagnostics.ts`), 81 erros e 73 avisos de lint (tipagens no lugar de `any`, regex, efeitos com dependências corretas, zoom duplicado do globo), 3 erros de tipo no globo, e separação de hooks/auxiliares/variantes em arquivos próprios (chat de voz, fábrica, Radar, painel, botões da interface).
+- Testado: `oj typecheck -b --noEmit` 0 erros; `eslint .` 0 erros e 0 avisos; `vitest run` 231 arquivos / 1332 testes passando; `bun run test:c16` 7/7; `bun run build` OK; Chromium autenticado (usuário de teste) em /conversa-ia, /teste-microfone, /dashboard, /fabrica, /radar e /viabilidade com 0 erros JS.
+- Pendente (já falhava antes): `bun run performance:budget` (portão C16) mede ~66 MB contra limite de 12 MB — exige decisão sobre o limite ou divisão/remoção de arquivos grandes (PDF/7z em public/uploads, linguagens de realce de código, texturas).
+
 ## 2026-12-03 — prompt-300: Blocos 5 a 8 (Operação Evolução Total concluída no código)
 - **Bloco 5 (Google Ads × Meta Ads):** criado `src/services/ads-cross-intelligence.ts` + testes e `src/components/campaigns/CrossChannelAdsPanel.tsx` em `/campaigns`, exibindo status OAuth real por plataforma, botão de sincronização e inteligência cruzada apenas sobre métricas `OBSERVADO` (sem simular contas ou gastos).
 - **Bloco 6 (Animação Ninja 3D sob demanda):** criado `src/services/visual-performance-policy.ts` + testes, preferência `scene3dOnDemand` em `src/lib/shell-preferences.ts`, atualização de `ImmersiveEnvironment.tsx` (respeito a `prefers-reduced-motion`, pausa por aba oculta e canvas operacional) e botão Ativar/Pausar cena 3D em `EffectsControls.tsx` / `/settings/appearance`.

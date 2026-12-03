@@ -246,3 +246,6 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 03/12/2026 — Inteligência Criativa, Ofertas e Arquitetura de Páginas (prompt-301)
 - A camada central `NINJA CREATIVE & OFFER INTELLIGENCE ENGINE` vive em módulos puros (`creative-formats-20.ts`, `creative-offer-engine.ts`, `sales-page-architect.ts`) reutilizando as tabelas já existentes (`products`, `campaigns`, `creator_projects`, `seo_pages`) sem novas migrations.
 - Modo A cria rascunhos privados via `createDraftSalesPageFromBlueprint` (verificando `can_write_project` e o gatekeeper comercial; nunca publica sozinho). Modo B gera prompt autocontido de 24 itens sem credenciais. O PROMAX recebe o resumo desse contexto pela ponte gratuita, sem créditos IA Lovable.
+
+## 03/12/2026 — Operação Zero Erros (prompt-305)
+- Arquivos .tsx exportam só componentes; hooks, funções e variantes ficam em .ts irmãos. Nenhuma regra de lint foi desligada; `.oj-cache` (cache de build) saiu do lint.
