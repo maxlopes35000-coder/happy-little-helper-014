@@ -33,9 +33,6 @@ export const navigationRegistry: ModuleItem[] = [
   { id: "overview", label: "Visão Geral", group: "Visão Geral", status: "live", to: "/dashboard", description: "Resumo operacional, alertas, recomendações e atividade.", tabs: [
     { id: "resumo", label: "Resumo", to: "/dashboard" },
     { id: "hoje", label: "Hoje", to: "/hoje" },
-    { id: "ninja-produtora", label: "Ninja Produtora", to: "/ninja-produtora" },
-    { id: "sazonalidade", label: "Sazonalidade", to: "/sazonalidade" },
-    { id: "minhas-ofertas", label: "Minhas ofertas", to: "/minhas-ofertas" },
     { id: "saude", label: "Saúde da plataforma", to: "/diagnostico" },
     { id: "infraestrutura", label: "Infraestrutura", to: "/infraestrutura" },
     { id: "caixa-ninja", label: "Caixa Ninja", to: "/caixa-ninja" },
@@ -62,8 +59,12 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "renda", label: "Oportunidades de renda", to: "/oportunidades-renda" },
     { id: "laboratorio", label: "Laboratório de testes", to: "/laboratorio" },
   ] },
-  { id: "offers", label: "Ofertas", group: "Ofertas", status: "live", to: "/ofertas", description: "Ofertas escaladas de equipes parceiras e ofertas salvas.", tabs: [
-    { id: "trip-angle", label: "Trip Angle", to: "/ofertas" },
+  { id: "offers", label: "Ofertas", group: "Ofertas", status: "live", to: "/ofertas", description: "Centro comercial: sazonalidade, Ninja Produtora, suas ofertas e ofertas de equipes parceiras.", tabs: [
+    { id: "central", label: "Central de ofertas", to: "/ofertas" },
+    { id: "sazonalidade", label: "Sazonalidade", to: "/sazonalidade" },
+    { id: "ninja-produtora", label: "Ninja Produtora", to: "/ninja-produtora" },
+    { id: "minhas-ofertas", label: "Minhas ofertas", to: "/minhas-ofertas" },
+    { id: "trip-angle", label: "Trip Angle", to: "/ofertas?aba=trip-angle" },
   ] },
   { id: "gateways", label: "Plataformas gateway", group: "Plataformas gateway", status: "live", to: "/plataformas-gateway", description: "Plataformas onde você vende seus infoprodutos, abertas dentro do app.", tabs: [
     { id: "zypher", label: "Zypher", to: "/plataformas-gateway" },

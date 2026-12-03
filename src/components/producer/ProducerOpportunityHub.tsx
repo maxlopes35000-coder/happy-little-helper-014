@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookmarkPlus, ChevronLeft, ChevronRight, Filter, Lightbulb, Loader2, Package, Plus, RotateCcw, Search, Sparkles, Trophy, Wand2 } from "lucide-react";
+import { ArrowRight, BookmarkPlus, ChevronDown, Filter, Lightbulb, Loader2, Package, Plus, RotateCcw, Search, Sparkles, Trophy, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   CATALOG_CATEGORIES, DESIRE_OPTIONS, EMPTY_CATALOG_FILTERS, PAIN_OPTIONS, QUICK_FILTERS, STRATEGY_OPTIONS, TOP5_HEADING,
-  computeTop5Opportunities, filterOpportunities, mergeHybridCatalog, paginateOpportunities,
+  computeTop5Opportunities, filterOpportunities, mergeHybridCatalog,
   type CatalogFilters, type CatalogOpportunity, type ObservedRadarOfferRow, type SavedIdeaRow,
 } from "@/services/producer-catalog";
 import { SALES_HOOKS, generateHookCombination, type CombinationInput } from "@/services/producer-hooks";
+import { opportunityFreshness, refreshSummary, takeVisible, type FreshnessState, type SourceReading } from "@/services/opportunity-freshness";
 
 type HubTab = "ideias" | "catalogo" | "top5" | "ganchos";
 type Preset = { name: string; filters: CatalogFilters };
@@ -21,7 +22,31 @@ interface Props {
   savingOpportunityId: string | null;
   onGenerateOffer: (ideaId: string) => void;
   onSaveOpportunityAsIdea: (item: CatalogOpportunity) => void;
+  refresh: {
+    sources: SourceReading[];
+    /** When the sources were last read (ms); also the reference time for freshness. */
+    updatedAt: number;
+    refreshing: boolean;
+    onRefresh: () => void;
+    autoMinutes: number;
+    autoOptions: number[];
+    onAutoChange: (minutes: number) => void;
+  };
 }
+
+const PAGE_STEP = 24;
+
+const FRESH_CLASS: Record<FreshnessState, string> = {
+  ATUALIZADO: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+  PARCIAL: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+  DESATUALIZADO: "border-orange-500/40 bg-orange-500/10 text-orange-300",
+  FALHA: "border-destructive/50 bg-destructive/10 text-destructive",
+  AGUARDANDO_FONTE: "border-border bg-muted/40 text-muted-foreground",
+};
+const FRESH_DOT: Record<FreshnessState, string> = {
+  ATUALIZADO: "bg-emerald-400", PARCIAL: "bg-amber-300", DESATUALIZADO: "bg-orange-400", FALHA: "bg-destructive", AGUARDANDO_FONTE: "bg-muted-foreground",
+};
+const fmtDateTime = (iso: string | number) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 const PRESET_KEY = (pid: string) => `ninja_producer_filter_presets_${pid}`;
 
@@ -33,13 +58,13 @@ function originBadgeClass(origin: CatalogOpportunity["origin"]) {
 
 export function ProducerOpportunityHub({
   projectId, ideas, observedOffers, generatingIdeaId, savingOpportunityId,
-  onGenerateOffer, onSaveOpportunityAsIdea,
+  onGenerateOffer, onSaveOpportunityAsIdea, refresh,
 }: Props) {
   const [tab, setTab] = useState<HubTab>("catalogo");
   const [ideaSearch, setIdeaSearch] = useState("");
   const [filters, setFilters] = useState<CatalogFilters>(EMPTY_CATALOG_FILTERS);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [page, setPage] = useState(1);
+  const [visible, setVisible] = useState(PAGE_STEP);
   const [presets, setPresets] = useState<Preset[]>([]);
   const [presetName, setPresetName] = useState("");
   const [selectedHookId, setSelectedHookId] = useState<string>(SALES_HOOKS[0]?.id ?? "dor-imediata");
@@ -54,7 +79,8 @@ export function ProducerOpportunityHub({
 
   const hybridCatalog = useMemo(() => mergeHybridCatalog(observedOffers, ideas), [observedOffers, ideas]);
   const filteredCatalog = useMemo(() => filterOpportunities(hybridCatalog, filters), [hybridCatalog, filters]);
-  const paginated = useMemo(() => paginateOpportunities(filteredCatalog, page, 24), [filteredCatalog, page]);
+  const shown = useMemo(() => takeVisible(filteredCatalog, visible, PAGE_STEP), [filteredCatalog, visible]);
+  const summary = useMemo(() => refreshSummary(refresh.sources), [refresh.sources]);
   const top5 = useMemo(() => computeTop5Opportunities(hybridCatalog), [hybridCatalog]);
   const filteredIdeas = useMemo(
     () => ideas.filter((i) => `${i.title} ${i.audience}`.toLocaleLowerCase("pt-BR").includes(ideaSearch.toLocaleLowerCase("pt-BR"))),
@@ -65,7 +91,7 @@ export function ProducerOpportunityHub({
 
   const updateFilter = <K extends keyof CatalogFilters>(key: K, value: CatalogFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
-    setPage(1);
+    setVisible(PAGE_STEP);
   };
 
   const savePreset = () => {
@@ -82,6 +108,32 @@ export function ProducerOpportunityHub({
 
   return (
     <div className="space-y-5">
+      <section aria-label="Atualização das oportunidades" className="grid gap-3 rounded-lg border border-border bg-card p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <div className="min-w-0 space-y-1">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+            <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${FRESH_DOT[summary.state]}`} />
+            <span>{summary.label}</span>
+            {refresh.updatedAt > 0 && <span className="text-xs font-normal text-muted-foreground">· última leitura {fmtDateTime(refresh.updatedAt)}</span>}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {summary.responded.length ? `Responderam: ${summary.responded.join(", ")}.` : "Nenhuma fonte respondeu ainda."}
+            {summary.failed.length ? ` Sem resposta: ${summary.failed.join(", ")} (resultados já obtidos foram mantidos).` : ""}
+            {" "}Relê as fontes já coletadas; a coleta do Radar roda pelo agendamento dele. Ideias salvas nunca são apagadas.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+            Automático
+            <select aria-label="Atualização automática" value={refresh.autoMinutes} onChange={(e) => refresh.onAutoChange(Number(e.target.value))} className="h-10 rounded-md border border-border bg-background px-2 text-sm text-foreground">
+              {refresh.autoOptions.map((m) => <option key={m} value={m}>{m ? `a cada ${m} min` : "desligado"}</option>)}
+            </select>
+          </label>
+          <Button onClick={refresh.onRefresh} disabled={refresh.refreshing} className="min-h-10 gap-2 font-semibold">
+            {refresh.refreshing ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
+            {refresh.refreshing ? "ATUALIZANDO…" : "ATUALIZAR OPORTUNIDADES"}
+          </Button>
+        </div>
+      </section>
       <div role="tablist" aria-label="Exploração de oportunidades" className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
         {([
           ["catalogo", `Catálogo (${hybridCatalog.length})`, Sparkles],
@@ -113,7 +165,7 @@ export function ProducerOpportunityHub({
             <Button variant="outline" size="sm" onClick={() => setShowAdvanced((v) => !v)} className="min-h-10 gap-2">
               <Filter className="size-4" />{showAdvanced ? "Ocultar filtros" : "Filtros avançados"}
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => { setFilters(EMPTY_CATALOG_FILTERS); setPage(1); }} className="min-h-10 gap-1.5">
+            <Button variant="ghost" size="sm" onClick={() => { setFilters(EMPTY_CATALOG_FILTERS); setVisible(PAGE_STEP); }} className="min-h-10 gap-1.5">
               <RotateCcw className="size-4" />Limpar
             </Button>
           </div>
@@ -176,27 +228,23 @@ export function ProducerOpportunityHub({
                 <input aria-label="Nome do filtro salvo" placeholder="Nome para salvar esta combinação..." value={presetName} onChange={(e) => setPresetName(e.target.value)} className="h-9 flex-1 min-w-[200px] rounded-md border border-border bg-background px-2.5 text-xs" />
                 <Button size="sm" variant="outline" onClick={savePreset}><BookmarkPlus className="size-3.5" />Salvar filtro</Button>
                 {presets.map((p) => (
-                  <Button key={p.name} size="sm" variant="secondary" onClick={() => { setFilters(p.filters); setPage(1); }}>{p.name}</Button>
+                  <Button key={p.name} size="sm" variant="secondary" onClick={() => { setFilters(p.filters); setVisible(PAGE_STEP); }}>{p.name}</Button>
                 ))}
               </div>
             </section>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>Exibindo {paginated.items.length} de {paginated.totalItems} oportunidades (página {paginated.page} de {paginated.totalPages})</span>
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline" disabled={paginated.page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}><ChevronLeft className="size-4" />Anterior</Button>
-              <Button size="sm" variant="outline" disabled={paginated.page >= paginated.totalPages} onClick={() => setPage((p) => Math.min(paginated.totalPages, p + 1))}>Próxima<ChevronRight className="size-4" /></Button>
-            </div>
-          </div>
+          <p className="text-xs text-muted-foreground">Exibindo {shown.items.length} de {filteredCatalog.length} oportunidades.</p>
 
-          {!paginated.items.length ? (
+          {!shown.items.length ? (
             <div className="rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
               Nenhuma oportunidade corresponde a esta combinação de filtros. Se usou “Baixa concorrência observada”, o filtro exige evidência real de saturação no Radar.
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {paginated.items.map((item) => (
+              {shown.items.map((item) => {
+                const fresh = opportunityFreshness(item, refresh.updatedAt);
+                return (
                 <article key={item.id} className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-4">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <span className={`rounded border px-2 py-0.5 text-[10px] font-medium ${originBadgeClass(item.origin)}`}>{item.origin}</span>
@@ -206,13 +254,25 @@ export function ProducerOpportunityHub({
                   <p className="mt-1 text-xs text-muted-foreground">{item.audience} ({item.ageRange}) · {item.format}</p>
                   <p className="mt-2 break-words text-sm text-foreground">{item.promiseDraft}</p>
                   <p className="mt-2 text-xs text-muted-foreground">Dor: {item.pain} · Desejo: {item.desire}</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">Fonte: {item.sourceLabel} · Complexidade: {item.complexity} ({item.creationTime})</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">Fonte: {item.sourceLabel}{item.alsoSeenIn?.length ? ` · também vista em ${item.alsoSeenIn.join(", ")}` : ""} · Complexidade: {item.complexity} ({item.creationTime})</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${FRESH_CLASS[fresh.state]}`}>{fresh.label}</span>
+                    {item.observedAt ? <span>Última observação: {fmtDateTime(item.observedAt)}</span> : <span>Sem observação de fonte (modelo ou ideia)</span>}
+                  </p>
                   <Button size="sm" variant="outline" disabled={savingOpportunityId === item.id} onClick={() => onSaveOpportunityAsIdea(item)} className="mt-4 min-h-10 w-full gap-1.5">
                     {savingOpportunityId === item.id ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
                     {savingOpportunityId === item.id ? "Salvando ideia…" : "Salvar como ideia e produzir"}
                   </Button>
                 </article>
-              ))}
+                );
+              })}
+            </div>
+          )}
+          {shown.remaining > 0 && (
+            <div className="flex justify-center">
+              <Button variant="outline" onClick={() => setVisible(shown.nextVisible)} className="min-h-11 gap-2 font-semibold">
+                <ChevronDown className="size-4" />VER OUTRAS OPORTUNIDADES ({shown.remaining} restantes)
+              </Button>
             </div>
           )}
         </div>

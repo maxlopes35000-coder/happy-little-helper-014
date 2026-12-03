@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { buildOfferPlan } from "@/lib/offer-plans.functions";
 import type { CatalogOpportunity, ObservedRadarOfferRow } from "@/services/producer-catalog";
+import { refreshSummary, type SourceReading } from "@/services/opportunity-freshness";
 import { OfferEditor } from "./oferta.$id";
 import { DeliverableEditor } from "./entregavel.$id";
 import { CreativesEditor } from "./criativos-teste.$id";
@@ -22,6 +23,9 @@ export const Route = createFileRoute("/ninja-produtora")({
   head: () => ({ meta: [{ title: TITLE }, { name: "description", content: DESCRIPTION }, { property: "og:title", content: TITLE }, { property: "og:description", content: DESCRIPTION }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
+
+const AUTO_KEY = "ninja_producer_auto_refresh_min";
+const AUTO_OPTIONS = [0, 15, 60];
 
 const stages = [
   { title: "Achar oferta", icon: Lightbulb, color: "text-producer-idea", active: "border-producer-idea bg-producer-idea/10", action: "bg-producer-idea text-background hover:bg-producer-idea/90" },
@@ -37,6 +41,10 @@ function Page() {
   const [selected, setSelected] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [savingOppId, setSavingOppId] = useState<string | null>(null);
+  const [autoMinutes, setAutoMinutes] = useState(0);
+  useEffect(() => {
+    try { const v = Number(localStorage.getItem(AUTO_KEY)); if (AUTO_OPTIONS.includes(v)) setAutoMinutes(v); } catch { /* ignore */ }
+  }, []);
   useEffect(() => { setSelected(null); setStep(0); }, [pid]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [step]);
   const q = useQuery({ queryKey: ["producer", pid], enabled: Boolean(pid), queryFn: async () => {
@@ -47,8 +55,24 @@ function Page() {
       supabase.from("market_radar_offers").select("id, offer_name, category, country_code, source, source_url, last_seen_at, saturation_label, active_distinct_ads, offer_type, analysis_summary").eq("project_id", pid).order("last_seen_at", { ascending: false }).limit(100),
     ]);
     if (plans.error || ideas.error) throw plans.error || ideas.error;
-    return { plans: plans.data ?? [], ideas: ideas.data ?? [], observedOffers: (radar.data ?? []) as ObservedRadarOfferRow[] };
-  } });
+    // A failed Radar read is reported as a failed source, never as "no opportunities".
+    const sources: SourceReading[] = [
+      { id: "ideas", label: "Ideias salvas", ok: true, rows: ideas.data?.length ?? 0 },
+      { id: "radar", label: "Radar de Mercado", ok: !radar.error, rows: radar.data?.length ?? 0 },
+    ];
+    return { plans: plans.data ?? [], ideas: ideas.data ?? [], observedOffers: (radar.data ?? []) as ObservedRadarOfferRow[], sources };
+  }, refetchInterval: autoMinutes ? autoMinutes * 60_000 : false });
+  const refreshOpportunities = async () => {
+    const r = await q.refetch();
+    if (r.error || !r.data) { toast.error("Falha na consulta: não foi possível reler as oportunidades."); return; }
+    const sum = refreshSummary(r.data.sources);
+    if (sum.state === "ATUALIZADO") toast.success(`Oportunidades atualizadas. Fontes que responderam: ${sum.responded.join(", ")}.`);
+    else toast.warning(`${sum.label}: ${sum.failed.join(", ")} não respondeu. Resultados já obtidos foram mantidos.`);
+  };
+  const changeAuto = (minutes: number) => {
+    setAutoMinutes(minutes);
+    try { localStorage.setItem(AUTO_KEY, String(minutes)); } catch { /* ignore */ }
+  };
   const offer = q.data?.plans.find(p => p.id === selected);
   const generate = useMutation({ mutationFn: async (ideaId: string) => {
     if (!pid) throw new Error("Escolha um projeto.");
@@ -115,6 +139,15 @@ function Page() {
             savingOpportunityId={savingOppId}
             onGenerateOffer={(ideaId) => generate.mutate(ideaId)}
             onSaveOpportunityAsIdea={(item) => void saveOpportunityAsIdea(item)}
+            refresh={{
+              sources: q.data?.sources ?? [],
+              updatedAt: q.dataUpdatedAt,
+              refreshing: q.isFetching,
+              onRefresh: () => void refreshOpportunities(),
+              autoMinutes,
+              autoOptions: AUTO_OPTIONS,
+              onAutoChange: changeAuto,
+            }}
           />
           <ExaResearchPanel mode="produtora" />
         </div>

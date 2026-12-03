@@ -1,5 +1,18 @@
 # NINJA PROMAX — Roadmap
 
+## Inteligência comercial unificada — prompt-307, 03/12/2026
+- [x] Fase 1 — Auditoria e mapa atual (`docs/auditoria-307/FASE1_MAPA_OFERTAS.md`).
+- [x] Fase 2 — Ofertas reorganizada: Central de ofertas, Sazonalidade, Ninja Produtora, Minhas ofertas e Trip Angle no mesmo espaço; Visão Geral sem essas abas.
+- [x] Fase 3 — Atualizar oportunidades (manual + automático opcional), Ver outras oportunidades sem repetir, selos de frescor, fontes que responderam e junção do mesmo produto visto por várias fontes.
+- [ ] Fase 4 — Modelar oferta com Ninja AI e preencher campo a campo.
+- [ ] Fase 5 — Biblioteca de ganchos por categoria (A–F) e estruturas de copy justificadas.
+- [ ] Fase 6 — Entregáveis e bônus com status de produção.
+- [ ] Fase 7 — 40 formatos de imagem: não existem no código; aguarda decisão do dono sobre a lista do prompt-302.
+- [ ] Fase 8 — Prompts de vídeo e variações por ângulo/testes A/B.
+- [ ] Fase 9 — Classificador de 16 tipos de produto e página por categoria.
+- [ ] Fase 10 — Pontos de entrada únicos (Radar, Biblioteca, Visão Geral, Criativos, Página).
+- [ ] Fase 11 — Regressão e documentação final.
+
 ## Operação Evolução Total — prompt-293, 01/12/2026
 - [x] Bloco 1 — Ninja Produtora: catálogo híbrido 520+ oportunidades (OBSERVADO / HIPÓTESE / SUGESTÃO DE CRIAÇÃO) com paginação e deduplicação, filtros avançados + 9 filtros rápidos + presets locais, biblioteca de 16 ganchos + gerador original, ranking explicável TOP 5, avaliação automática de oferta/entregável e 12 estruturas de criativos de 6 etapas; sem migration, sem alterar produção nem publicar.
 - [x] Bloco 2 + Integração Elite Exa AI — registro universal ampliado com `exa_ai`, adaptador oficial de servidor (`api.exa.ai/search` e `/contents`, `EXA_API_KEY`, cache 15 min, deduplicação, timeout 15s, teto 30/h, sanitização/prompt-injection), fallback automático por categoria, Painel de Controle em `/integrations`, pesquisa + TOP 5 explicável na Produtora e Radar, e contexto sob demanda na Ninja AI; status real `VERMELHO · AGUARDANDO CONFIGURAÇÃO DA FONTE` até configurar `EXA_API_KEY`.

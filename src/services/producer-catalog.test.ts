@@ -37,6 +37,21 @@ describe("Ninja Produtora: catálogo híbrido 500+, filtros e TOP 5", () => {
     expect(matched[0]?.competition).toBe("baixa");
   });
 
+  it("mesmo produto achado por três fontes vira uma oportunidade só, com as fontes e a observação mais recente", () => {
+    const row = (id: string, source: string, name: string, url: string | null, seen: string): ObservedRadarOfferRow => ({
+      id, offer_name: name, category: "Produtividade", country_code: "BR", source, source_url: url,
+      last_seen_at: seen, saturation_label: null, active_distinct_ads: 1, offer_type: "digital", analysis_summary: null,
+    });
+    const merged = mergeHybridCatalog([
+      row("a", "meta_ad_library", "Planner Digital 2027", "https://hotmart.com/p/planner?utm_source=fb", "2026-12-01T10:00:00Z"),
+      row("b", "exa_ai", "Planner Digital 2027", null, "2026-12-02T10:00:00Z"),
+      row("c", "google_trends", "Planner 2027 (página)", "https://www.hotmart.com/p/planner/", "2026-11-30T10:00:00Z"),
+    ], [], []);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]?.alsoSeenIn).toEqual(["Radar (exa_ai)", "Radar (google_trends)"]);
+    expect(merged[0]?.observedAt).toBe("2026-12-02T10:00:00Z");
+  });
+
   it("não classifica sugestões sem evidência como baixa concorrência observada", () => {
     const base = buildBaseOpportunityCatalog();
     const lowComp = filterOpportunities(base, { ...EMPTY_CATALOG_FILTERS, quick: "baixa_concorrencia" });

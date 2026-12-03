@@ -1,3 +1,4 @@
+import { normalizeSourceUrl } from "./opportunity-freshness";
 export type OpportunityOrigin = "OBSERVADO" | "HIPÓTESE" | "SUGESTÃO DE CRIAÇÃO";
 export type ProductKind = "digital" | "fisico_afiliado";
 export type ComplexityLevel = "baixa" | "media" | "alta";
@@ -52,6 +53,8 @@ export interface CatalogOpportunity {
   sourceLabel: string;
   sourceUrl?: string;
   observedAt?: string;
+  /** Other sources that observed the same product (merged, never counted as separate opportunities). */
+  alsoSeenIn?: string[];
   evidenceNote: string;
   category: CatalogCategory;
   productKind: ProductKind;
@@ -282,10 +285,20 @@ export function mergeHybridCatalog(
   const seen = new Set<string>();
   const out: CatalogOpportunity[] = [];
 
+  const byKey = new Map<string, CatalogOpportunity>();
+  const byUrl = new Map<string, CatalogOpportunity>();
   for (const row of observedOffers) {
     const country = (row.country_code || "BR").toUpperCase();
     const key = norm(`${row.offer_name} ${country}`);
-    if (seen.has(key)) continue;
+    const url = normalizeSourceUrl(row.source_url);
+    const existing = byKey.get(key) ?? (url ? byUrl.get(url) : undefined);
+    if (existing) {
+      // Same product seen by another provider/collection: merge instead of listing it again.
+      const label = `Radar (${row.source})`;
+      if (label !== existing.sourceLabel && !(existing.alsoSeenIn ?? []).includes(label)) existing.alsoSeenIn = [...(existing.alsoSeenIn ?? []), label];
+      if (!existing.observedAt || Date.parse(row.last_seen_at) > Date.parse(existing.observedAt)) existing.observedAt = row.last_seen_at;
+      continue;
+    }
     seen.add(key);
     const kind: ProductKind = norm(row.offer_type).includes("fisic") ? "fisico_afiliado" : "digital";
     const signals = row.active_distinct_ads && row.active_distinct_ads > 0 ? Math.min(10, 1 + Math.floor(row.active_distinct_ads / 3)) : 1;
@@ -321,6 +334,8 @@ export function mergeHybridCatalog(
       promiseDraft: row.analysis_summary?.trim() || "Revisar proposta de valor original sem copiar concorrentes.",
       risks: ["Observação de anúncio/referência não equivale a volume comprovado de vendas."],
     });
+    const added = out[out.length - 1];
+    if (added) { byKey.set(key, added); if (url) byUrl.set(url, added); }
   }
 
   for (const idea of savedIdeas) {

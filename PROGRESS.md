@@ -1,3 +1,10 @@
+## 2026-12-03 — prompt-307: Fases 1 a 3 (Ofertas + oportunidades)
+- Fase 1: mapa em `docs/auditoria-307/FASE1_MAPA_OFERTAS.md`. "Trimp Angel" = Trip Angle no código. Os 40 formatos de imagem citados não existem no código (só os 20 de `creative-formats-20.ts`).
+- Fase 2: espaço Ofertas com Central (`/ofertas`, contagens OBSERVADAS de ideias/ofertas e atalhos), Sazonalidade, Ninja Produtora, Minhas ofertas e Trip Angle (`/ofertas?aba=trip-angle`); abas saíram da Visão Geral; rotas e dados preservados.
+- Fase 3: `src/services/opportunity-freshness.ts` (puro) — frescor ATUALIZADO/PARCIAL/DESATUALIZADO/FALHA/AGUARDANDO FONTE, resumo por fonte, carregamento incremental e URL normalizada; `mergeHybridCatalog` junta o mesmo produto de várias fontes (`alsoSeenIn`, observação mais recente). Ninja Produtora: botão ATUALIZAR OPORTUNIDADES, automático opcional (desligado/15/60 min, só relê o banco), VER OUTRAS OPORTUNIDADES; falha do Radar agora aparece como fonte sem resposta.
+- Testado: 29 testes (opportunity-freshness 9, producer-catalog 6, navigation-registry 4, system-diagnostics 10); lint dirigido limpo; typecheck 0 erros; Chromium autenticado 1280×1800 e 390×844 (Central, Trip Angle, atualizar, ver mais) sem erros e 0 px de rolagem lateral.
+- Planejado: Fases 4 a 11 (ver roadmap). A coleta do Radar continua no agendamento dele; o botão relê dados já coletados.
+
 ## 2026-12-03 — prompt-305: Operação Zero Erros
 - Corrigido: teste de evidências da Inteligência Criativa (`system-diagnostics.ts`), 81 erros e 73 avisos de lint (tipagens no lugar de `any`, regex, efeitos com dependências corretas, zoom duplicado do globo), 3 erros de tipo no globo, e separação de hooks/auxiliares/variantes em arquivos próprios (chat de voz, fábrica, Radar, painel, botões da interface).
 - Testado: `oj typecheck -b --noEmit` 0 erros; `eslint .` 0 erros e 0 avisos; `vitest run` 231 arquivos / 1332 testes passando; `bun run test:c16` 7/7; `bun run build` OK; Chromium autenticado (usuário de teste) em /conversa-ia, /teste-microfone, /dashboard, /fabrica, /radar e /viabilidade com 0 erros JS.

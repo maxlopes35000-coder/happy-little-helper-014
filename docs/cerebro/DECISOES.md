@@ -252,3 +252,7 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 ## 03/12/2026 — Orçamento de tamanho C16 (prompt-306)
 - Decisão do dono: nunca remover arquivos, texturas ou recursos da plataforma para reduzir MB. O teto padrão de `scripts/c16-performance-budget.ts` subiu de 12 MiB para 150 MiB (`src/services/c16-budget-policy.ts`), com expansão opcional via `C16_MAX_BUNDLE_MB` e aviso antecipado em 85% do limite.
+
+## 03/12/2026 — Ofertas e frescor de oportunidades (prompt-307)
+- Sazonalidade, Ninja Produtora e Minhas ofertas pertencem ao espaço Ofertas (mesmas rotas); `/ofertas` virou Central com atalhos e contagens reais, Trip Angle em `?aba=trip-angle`.
+- Frescor e repetição são regras puras em `src/services/opportunity-freshness.ts`: só OBSERVADO com data pode ser ATUALIZADO (≤72 h); modelos e ideias ficam AGUARDANDO FONTE; o mesmo produto (nome+país ou URL normalizada) vira uma oportunidade só.
