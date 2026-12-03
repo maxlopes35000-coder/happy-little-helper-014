@@ -5,11 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import {
   CREATIVE_ASPECT_SPECS,
-  CREATIVE_FORMATS_20,
   type CreativeAspectRatio,
   type CreativeFormat,
   type FunnelStage,
 } from "@/services/creative-formats-20";
+import { CREATIVE_FORMATS_ALL, formatLibraryOf } from "@/services/creative-formats-library";
 import { generateCreativePromptPackage, type ProductContext } from "@/services/creative-offer-engine";
 import { EMPTY_DOC } from "@/services/image-doc";
 
@@ -93,18 +93,19 @@ export function CreativePromptPanel({
       {/* Controles */}
       <section className="grid gap-3 rounded-2xl border border-white/10 bg-[#0D0E12] p-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="space-y-1 text-xs text-slate-400">
-          <span>Formato (20 disponíveis)</span>
+          <span>Formato (43 fichas: 20 validados + 23 estratégicas)</span>
           <select
             value={selectedFormat.id}
             onChange={(e) => {
-              const found = CREATIVE_FORMATS_20.find((f) => f.id === e.target.value);
+              const found = CREATIVE_FORMATS_ALL.find((f) => f.id === e.target.value);
               if (found) onSelectFormat(found);
             }}
             className="h-11 w-full rounded-xl border border-white/10 bg-[#050508] px-3 text-sm text-white"
           >
-            {CREATIVE_FORMATS_20.map((f) => (
+            {CREATIVE_FORMATS_ALL.map((f) => (
               <option key={f.id} value={f.id}>
                 #{String(f.number).padStart(2, "0")} — {f.name}
+                {formatLibraryOf(f) === "ESTRATEGICA" ? " (hipótese)" : ""}
               </option>
             ))}
           </select>

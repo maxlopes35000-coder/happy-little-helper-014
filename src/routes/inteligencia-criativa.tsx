@@ -181,7 +181,7 @@ function CreativeIntelligencePage() {
 
   const tabs: { id: TabId; label: string; icon: typeof Brain }[] = [
     { id: "contexto", label: "Contexto & Oferta", icon: Brain },
-    { id: "formatos", label: "20 Formatos", icon: Sparkles },
+    { id: "formatos", label: "43 Formatos", icon: Sparkles },
     { id: "prompts", label: "Prompts de Imagem", icon: Wand2 },
     { id: "paginas", label: "Geradora de Páginas", icon: LayoutTemplate },
   ];

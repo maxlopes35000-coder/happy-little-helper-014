@@ -256,3 +256,7 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 03/12/2026 — Ofertas e frescor de oportunidades (prompt-307)
 - Sazonalidade, Ninja Produtora e Minhas ofertas pertencem ao espaço Ofertas (mesmas rotas); `/ofertas` virou Central com atalhos e contagens reais, Trip Angle em `?aba=trip-angle`.
 - Frescor e repetição são regras puras em `src/services/opportunity-freshness.ts`: só OBSERVADO com data pode ser ATUALIZADO (≤72 h); modelos e ideias ficam AGUARDANDO FONTE; o mesmo produto (nome+país ou URL normalizada) vira uma oportunidade só.
+
+## 03/12/2026 — Organização dos 40 formatos (prompt-308)
+- O dono aprovou a organização proposta no prompt-302: 43 fichas canônicas (20 validados + 23 estratégicas) e os 17 nomes restantes como outros nomes, variações ou marcadores — os 60 nomes continuam pesquisáveis sem virar 60 entradas artificiais.
+- Fichas estratégicas ficam fora do ranking automático (`recommendCreativeFormats`) até haver resultado de teste próprio; são exibidas como HIPÓTESE.

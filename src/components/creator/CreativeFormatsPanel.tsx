@@ -2,14 +2,29 @@ import { useEffect, useMemo, useState } from "react";
 import { Bookmark, CheckCircle2, Search, Sparkles, Wand2 } from "lucide-react";
 import {
   CREATIVE_BEST_PRACTICES,
-  filterCreativeFormats,
   type CreativeFormat,
   type FunnelStage,
 } from "@/services/creative-formats-20";
+import {
+  RECEIVED_FORMAT_NAMES_40,
+  RECEIVED_NAME_KIND_LABEL,
+  CREATIVE_FORMATS_ALL,
+  filterAllCreativeFormats,
+  formatLibraryOf,
+  libraryCounts,
+  receivedNamesFor,
+  type FormatLibrary,
+} from "@/services/creative-formats-library";
 import type { CreativeRecommendation } from "@/services/creative-offer-engine";
 
 const FAV_KEY = "ninja_creative_formats_favorites_v1";
 const STAGES: (FunnelStage | "TODOS")[] = ["TODOS", "TOPO", "MEIO", "FUNDO"];
+const COUNTS = libraryCounts();
+const LIBRARIES: { id: FormatLibrary | "TODAS"; label: string }[] = [
+  { id: "TODAS", label: `Todas (${COUNTS.total})` },
+  { id: "VALIDADOS", label: `Validados (${COUNTS.validated})` },
+  { id: "ESTRATEGICA", label: `Estratégicas (${COUNTS.strategic})` },
+];
 
 export function CreativeFormatsPanel({
   recommendations,
@@ -24,6 +39,7 @@ export function CreativeFormatsPanel({
 }) {
   const [stage, setStage] = useState<FunnelStage | "TODOS">("TODOS");
   const [query, setQuery] = useState("");
+  const [library, setLibrary] = useState<FormatLibrary | "TODAS">("TODAS");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
 
@@ -54,9 +70,10 @@ export function CreativeFormatsPanel({
   const recMap = useMemo(() => new Map(recommendations.map((r) => [r.format.id, r])), [recommendations]);
 
   const formats = useMemo(() => {
-    const base = filterCreativeFormats({ stage, query });
+    const base = filterAllCreativeFormats({ stage, query, library });
     return onlyFavorites ? base.filter((f) => favorites.includes(f.id)) : base;
-  }, [stage, query, onlyFavorites, favorites]);
+  }, [stage, query, library, onlyFavorites, favorites]);
+  const nameOf = (id: string | null) => CREATIVE_FORMATS_ALL.find((f) => f.id === id);
 
   return (
     <div className="space-y-6">
@@ -114,7 +131,7 @@ export function CreativeFormatsPanel({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar entre os 20 formatos (ex.: unboxing, depoimento, meme)..."
+              placeholder="Buscar entre as 43 fichas, também pelos nomes em inglês (ex.: Whiteboard, iPhone Notes)..."
               aria-label="Buscar formatos de criativos"
               className="h-11 w-full rounded-xl border border-white/10 bg-[#0D0E12] pl-9 pr-3 text-sm text-white placeholder:text-slate-500"
             />
@@ -129,7 +146,7 @@ export function CreativeFormatsPanel({
                   stage === s ? "border-white/35 bg-white/10 text-white" : "border-white/10 text-slate-400 hover:text-white"
                 }`}
               >
-                {s === "TODOS" ? "Todos (20)" : s}
+                {s === "TODOS" ? "Todas as etapas" : s}
               </button>
             ))}
             <button
@@ -144,7 +161,27 @@ export function CreativeFormatsPanel({
           </div>
         </div>
 
-        {/* Grade dos 20 formatos */}
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por biblioteca">
+          {LIBRARIES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              onClick={() => setLibrary(l.id)}
+              aria-pressed={library === l.id}
+              className={`min-h-10 rounded-xl border px-3 text-xs font-medium transition ${
+                library === l.id ? "border-white/35 bg-white/10 text-white" : "border-white/10 text-slate-400 hover:text-white"
+              }`}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] text-slate-400">
+          Validados: 20 formatos com referência externa. Estratégicas: 23 fichas novas organizadas a partir da sua lista de 40 nomes —
+          HIPÓTESE, sem benchmark; valide com teste próprio antes de escalar.
+        </p>
+
+        {/* Grade das 43 fichas */}
         {formats.length === 0 ? (
           <p className="rounded-xl border border-dashed border-white/10 p-6 text-center text-sm text-slate-400">
             Nenhum formato encontrado para o filtro atual.
@@ -165,7 +202,10 @@ export function CreativeFormatsPanel({
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[11px] font-mono text-slate-400">FORMATO #{String(f.number).padStart(2, "0")}</span>
+                        <span className="text-[11px] font-mono text-slate-400">
+                          FICHA #{String(f.number).padStart(2, "0")} ·{" "}
+                          {formatLibraryOf(f) === "VALIDADOS" ? "VALIDADO" : "ESTRATÉGICA · HIPÓTESE"}
+                        </span>
                         <h3 className="text-sm font-semibold text-white">{f.name}</h3>
                       </div>
                       <button
@@ -192,6 +232,11 @@ export function CreativeFormatsPanel({
                     </div>
 
                     <p className="text-xs text-slate-300">{f.description}</p>
+                    {receivedNamesFor(f.id).length > 0 ? (
+                      <p className="text-[10px] text-slate-500">
+                        Também chamado: {receivedNamesFor(f.id).map((r) => r.received).join(", ")}
+                      </p>
+                    ) : null}
                     <p className="text-[11px] text-slate-400">
                       <strong className="text-slate-300">Por que funciona:</strong> {f.whyItWorks}
                     </p>
@@ -201,7 +246,7 @@ export function CreativeFormatsPanel({
                     <p className="text-[10px] text-slate-500">
                       {f.externalBenchmark.label} · Fonte: {f.externalBenchmark.source}
                     </p>
-                    {f.evidenceRequirements.requiresRealProof || f.evidenceRequirements.requiresAuthority ? (
+                    {f.evidenceRequirements.requiresRealProof || f.evidenceRequirements.requiresAuthority || f.evidenceRequirements.requiresRealDeadlineOrPrice ? (
                       <p className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-1.5 text-[11px] text-amber-200">
                         {f.evidenceRequirements.note}
                       </p>
@@ -232,6 +277,25 @@ export function CreativeFormatsPanel({
             })}
           </div>
         )}
+
+        {/* Onde cada um dos 40 nomes recebidos vive */}
+        <details className="rounded-2xl border border-white/10 bg-[#0D0E12] p-4">
+          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.15em] text-slate-300">
+            Os 40 nomes recebidos: {COUNTS.fichas} fichas · {COUNTS.aliases} outros nomes · {COUNTS.variations} variações · {COUNTS.markers} apresentação/produção
+          </summary>
+          <ul className="mt-3 grid gap-1.5 text-xs text-slate-300 md:grid-cols-2">
+            {RECEIVED_FORMAT_NAMES_40.map((r) => {
+              const target = nameOf(r.targetId);
+              return (
+                <li key={r.n} className="min-w-0 rounded-lg border border-white/5 px-2.5 py-1.5">
+                  <span className="font-mono text-slate-500">{String(r.n).padStart(2, "0")}</span>{" "}
+                  <strong className="text-white">{r.received}</strong> — {RECEIVED_NAME_KIND_LABEL[r.kind]}
+                  {target ? ` #${String(target.number).padStart(2, "0")} ${target.name}` : ""}. <span className="text-slate-500">{r.note}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
 
         {/* Boas práticas visuais */}
         <details className="rounded-2xl border border-white/10 bg-[#0D0E12] p-4">

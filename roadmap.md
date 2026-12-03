@@ -7,7 +7,7 @@
 - [ ] Fase 4 — Modelar oferta com Ninja AI e preencher campo a campo.
 - [ ] Fase 5 — Biblioteca de ganchos por categoria (A–F) e estruturas de copy justificadas.
 - [ ] Fase 6 — Entregáveis e bônus com status de produção.
-- [ ] Fase 7 — 40 formatos de imagem: não existem no código; aguarda decisão do dono sobre a lista do prompt-302.
+- [x] Fase 7 — Biblioteca de 43 fichas (20 validados + 23 estratégicas HIPÓTESE) com os 40 nomes recebidos pesquisáveis (23 fichas, 8 aliases, 4 variações, 5 marcadores); aprovado pelo dono em 03/12/2026 (prompt-308). Fichas novas também no gerador de prompt; o ranking automático continua só nos 20 validados.
 - [ ] Fase 8 — Prompts de vídeo e variações por ângulo/testes A/B.
 - [ ] Fase 9 — Classificador de 16 tipos de produto e página por categoria.
 - [ ] Fase 10 — Pontos de entrada únicos (Radar, Biblioteca, Visão Geral, Criativos, Página).

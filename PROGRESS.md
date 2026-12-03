@@ -2675,3 +2675,9 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 ## 03/12/2026 — Expansão do Portão C16 de Tamanho (prompt-306)
 - IMPLEMENTADO E TESTADO: teto do portão de tamanho (`scripts/c16-performance-budget.ts` + `src/services/c16-budget-policy.ts`) expandido de 12 MiB para **150 MiB** padrão (configurável via `C16_MAX_BUNDLE_MB`), com aviso antecipado em 85% do limite e detalhamento por pasta e maiores arquivos. Nenhum arquivo, mídia ou recurso da plataforma foi removido.
 - EVIDÊNCIA: testes C16 (8/8 em `tests/c16/release-gates.test.ts`), lint e verificação automática de build.
+
+## 03/12/2026 — Fase 7: biblioteca de 43 formatos (prompt-308)
+- IMPLEMENTADO E TESTADO: `src/services/creative-formats-library.ts` com 23 fichas estratégicas novas (#21–#43) somadas às 20 validadas, e os 40 nomes recebidos mapeados (23 fichas, 8 outros nomes, 4 variações, 5 apresentação/produção). Tela `/inteligencia-criativa` → aba "43 Formatos" com filtro Todas/Validados/Estratégicas, busca pelos nomes em inglês e lista dos 40 nomes; gerador de prompt aceita as 43.
+- Selo: fichas estratégicas = HIPÓTESE, sem benchmark; estoque baixo, pacote e versões exigem preço/estoque real; dado e zero estrelas exigem prova; podcast exige pessoa real autorizada.
+- EVIDÊNCIA: 6 testes novos + 9 do motor criativo passando; navegador (usuário de teste) 1280×1800 e 390×844 sem erros e sem rolagem lateral.
+- PLANEJADO: incluir fichas estratégicas no ranking automático só depois de testes próprios; Fases 4–6 e 8–11 do prompt-307.
