@@ -14,7 +14,7 @@ export function DistributionCalendar({ posts, year, month, todayKey, tzOffset, o
     <section aria-label="Calendário de publicação" className="rounded-2xl border border-white/8 bg-black/25 p-3 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <button type="button" aria-label="Mês anterior" onClick={() => onMonth(monthParam(year, month - 1))} className="rounded-md border border-white/10 p-1.5 text-slate-300 hover:border-white/25"><ChevronLeft size={14} /></button>
-        <h2 className="text-sm font-semibold capitalize text-white">{MONTHS[month]} de {year}</h2>
+        <h2 className="text-sm font-semibold text-white"><span className="capitalize">{MONTHS[month]}</span> de {year}</h2>
         <button type="button" aria-label="Próximo mês" onClick={() => onMonth(monthParam(year, month + 1))} className="rounded-md border border-white/10 p-1.5 text-slate-300 hover:border-white/25"><ChevronRight size={14} /></button>
       </div>
       <div className="overflow-x-auto">

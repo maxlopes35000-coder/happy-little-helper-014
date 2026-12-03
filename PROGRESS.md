@@ -1,3 +1,9 @@
+## 2026-12-03 — prompt-296..299: Bloco 4 (Distribuição gratuita)
+- Feito: `src/services/distribution-channels.ts` (puro) define modo por canal (assistido = abre o compositor oficial da plataforma; manual = você copia e posta; automático oficial = planejado, exige OAuth aprovado), playbook, limite de caracteres sem truncar, rascunhos multicanal com UTM por canal, grade mensal no fuso local e resumo de rastreio.
+- Tela `/fila-publicacao`: alternância Lista/Calendário no endereço (`?vista=calendario&mes=AAAA-MM`), painel de Rastreio (OBSERVADO — marcado por você), contador por canal e "Criar também rascunhos para" outros canais (inserção em lote, só rascunhos).
+- Testado: 17 testes (`distribution-channels`, `distribution-queue`); build OK; navegador autenticado 1280×1800 e 390×844 — formulário abre, calendário troca de mês, volta à lista, 0 px de rolagem lateral, nenhum erro JS. Não criei posts reais no teste (dados de produção intocados).
+- Planejado: publicação automática oficial por canal (depende de apps aprovados/OAuth de cada plataforma); métricas de alcance só com API oficial conectada.
+
 ## 2026-12-01 — prompt-295: Bloco 3 (Globo e Radar)
 - `src/pages/Index.tsx` não existe e a string TS2339 não aparece em `src/`; nenhuma propriedade fictícia em `Window` foi criada. Pedido do anexo: concluir os blocos em fila, um por vez.
 - ENCONTRADO: globo 3D real (texturas, fallback 2D/WebGL, barras por item, camadas de contexto, estados/cidades) e comparação de 3 países já existiam; a comparação ignorava as notas pré-calculadas do Radar de Mercado e não guardava os países no endereço.
