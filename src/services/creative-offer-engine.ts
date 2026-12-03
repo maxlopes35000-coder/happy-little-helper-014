@@ -834,7 +834,7 @@ export function evaluateOfferAndCreativeReadiness(
       opts.selectedFormat ? "forte" : "inconclusivo",
       opts.selectedFormat ? `Formato selecionado: ${opts.selectedFormat.name}.` : "Nenhum formato criativo selecionado ainda.",
       opts.selectedFormat ? [opts.selectedFormat.name] : [],
-      opts.selectedFormat ? [] : ["Escolher formato na Biblioteca dos 20 Formatos"],
+      opts.selectedFormat ? [] : ["Escolher formato na Biblioteca dos 43 Formatos"],
       "Selecionar 3 formatos compatíveis para teste comparativo.",
     ),
     dim(

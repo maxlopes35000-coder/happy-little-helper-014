@@ -21,7 +21,7 @@ import {
 } from "@/services/creative-offer-engine";
 
 const TITLE = "Inteligência Criativa, Ofertas & Páginas — NINJA PROMAX";
-const DESCRIPTION = "Motor central compartilhado: contexto de produto, 20 formatos de criativos validados, gerador de prompts de imagem, engenharia de ofertas e arquitetura inteligente de páginas de vendas.";
+const DESCRIPTION = "Motor central compartilhado: contexto de produto, 43 formatos de criativos (20 validados + 23 estratégicos), gerador de prompts de imagem, engenharia de ofertas e arquitetura inteligente de páginas de vendas.";
 
 export const Route = createFileRoute("/inteligencia-criativa")({
   head: () => ({
