@@ -249,3 +249,6 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 ## 03/12/2026 — Operação Zero Erros (prompt-305)
 - Arquivos .tsx exportam só componentes; hooks, funções e variantes ficam em .ts irmãos. Nenhuma regra de lint foi desligada; `.oj-cache` (cache de build) saiu do lint.
+
+## 03/12/2026 — Orçamento de tamanho C16 (prompt-306)
+- Decisão do dono: nunca remover arquivos, texturas ou recursos da plataforma para reduzir MB. O teto padrão de `scripts/c16-performance-budget.ts` subiu de 12 MiB para 150 MiB (`src/services/c16-budget-policy.ts`), com expansão opcional via `C16_MAX_BUNDLE_MB` e aviso antecipado em 85% do limite.

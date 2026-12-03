@@ -6,6 +6,7 @@ import { validateTrackingEvent, trackingEventKey, resolveTrackingAttribution } f
 import { isNinjaLiveApiKey, isApiKeyUsable, maskApiKey } from "../../src/services/ninja-api-key-policy";
 import { E2E_CRITICAL_FLOWS, hasCompleteE2EEvidence } from "../../src/services/stage13-e2e-policy";
 import { redactSensitive } from "../../supabase/functions/payment-webhook/security";
+import { DEFAULT_C16_MAX_MB, evaluateBuildBudget, resolveMaxBudgetBytes } from "../../src/services/c16-budget-policy";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -76,5 +77,37 @@ describe("C16 — contratos críticos de release", () => {
     const manifest = await readFile(resolve(root, "public/manifest.webmanifest"), "utf8");
     expect(css).toContain("prefers-reduced-motion");
     expect(manifest).toContain('"display"');
+  });
+
+  test("orçamento de build C16: comporta plataforma completa (150 MiB padrão), aceita expansão e avisa antes do teto", () => {
+    expect(DEFAULT_C16_MAX_MB).toBe(150);
+    const def = resolveMaxBudgetBytes(undefined);
+    expect(def.maxTotalMb).toBe(150);
+
+    const expanded = resolveMaxBudgetBytes("250");
+    expect(expanded.maxTotalMb).toBe(250);
+    expect(() => resolveMaxBudgetBytes("0")).toThrow();
+    expect(() => resolveMaxBudgetBytes("-10")).toThrow();
+    expect(() => resolveMaxBudgetBytes("abc")).toThrow();
+
+    const currentPlatform = evaluateBuildBudget([
+      { root: "dist/server", path: "dist/server/index.mjs", bytes: 42 * 1024 * 1024 },
+      { root: "dist/client", path: "dist/client/assets/app.js", bytes: 24 * 1024 * 1024 },
+    ], def.maxTotalBytes);
+    expect(currentPlatform.status).toBe("pass");
+    expect(currentPlatform.warning).toBe(false);
+    expect(currentPlatform.totalMb).toBe(66);
+    expect(currentPlatform.breakdown).toHaveLength(2);
+
+    const nearCeiling = evaluateBuildBudget([
+      { root: "dist/client", path: "dist/client/bundle.js", bytes: 135 * 1024 * 1024 },
+    ], def.maxTotalBytes);
+    expect(nearCeiling.status).toBe("pass");
+    expect(nearCeiling.warning).toBe(true);
+
+    const exceeded = evaluateBuildBudget([
+      { root: "dist/client", path: "dist/client/huge.bin", bytes: 151 * 1024 * 1024 },
+    ], def.maxTotalBytes);
+    expect(exceeded.status).toBe("fail");
   });
 });

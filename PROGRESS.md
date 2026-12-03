@@ -2664,3 +2664,7 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
   - **Tela e Integrações**: nova rota `/inteligencia-criativa` (4 abas + seletor de produto real + salvar no Cofre de Criativos `creator_projects`), aba no menu sob `Criativos e Editor`, atalho em `FactoryLaunch.tsx`, classificação nos 20 formatos em `ad-library-reference.ts` e contexto compartilhado no PROMAX (`ninja-ai-chat.server.ts`).
   - **Testes**: 22/22 passando (`creative-offer-engine.test.ts`, `sales-page-architect.test.ts`, `ad-library-reference.test.ts`, `navigation-registry.test.ts`).
 - PENDENTE / DEPENDE DO DONO: cadastrar depoimentos/provas reais autorizadas e links HTTPS de checkout por produto antes de publicar páginas; publicar no ar quando aprovar.
+
+## 03/12/2026 — Expansão do Portão C16 de Tamanho (prompt-306)
+- IMPLEMENTADO E TESTADO: teto do portão de tamanho (`scripts/c16-performance-budget.ts` + `src/services/c16-budget-policy.ts`) expandido de 12 MiB para **150 MiB** padrão (configurável via `C16_MAX_BUNDLE_MB`), com aviso antecipado em 85% do limite e detalhamento por pasta e maiores arquivos. Nenhum arquivo, mídia ou recurso da plataforma foi removido.
+- EVIDÊNCIA: testes C16 (8/8 em `tests/c16/release-gates.test.ts`), lint e verificação automática de build.

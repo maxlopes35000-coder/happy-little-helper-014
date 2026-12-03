@@ -1,41 +1,40 @@
 import { existsSync } from "node:fs";
 import { readdir, stat } from "node:fs/promises";
-import { resolve, join } from "node:path";
-
+import { resolve, join, relative } from "node:path";
+import { evaluateBuildBudget, resolveMaxBudgetBytes, type BuildFileEntry } from "../src/services/c16-budget-policy";
 
 // Nitro writes to a different directory per target: .output (node/CI default),
 // .vercel/output (Vercel preset) or dist (Lovable/Cloudflare build). Measure the
-// first layout that exists; the budget itself is unchanged.
-const layouts = [
+// first layout that exists; never remove platform assets to shrink MB.
+const layouts: ReadonlyArray<readonly [string, string]> = [
   [".output/server", ".output/public"],
   [".vercel/output/functions", ".vercel/output/static"],
   ["dist/server", "dist/client"],
 ];
-const layout = layouts.find(([server]) => existsSync(resolve(server))) ?? layouts[0];
-const roots = layout.map((dir) => resolve(dir));
-let total = 0;
-const files: Array<{ path: string; bytes: number }> = [];
+const layout = layouts.find(([server]) => existsSync(resolve(server))) ?? layouts[0]!;
+const files: BuildFileEntry[] = [];
 
-async function walk(dir: string) {
+async function walk(dir: string, rootLabel: string) {
   let entries;
   try { entries = await readdir(dir, { withFileTypes: true }); } catch { return; }
   for (const entry of entries) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) await walk(path);
+    if (entry.isDirectory()) await walk(path, rootLabel);
     else {
       const bytes = (await stat(path)).size;
-      total += bytes;
-      files.push({ path, bytes });
+      files.push({ path: relative(process.cwd(), path), bytes, root: rootLabel });
     }
   }
 }
 
-for (const root of roots) await walk(root);
+for (const dir of layout) await walk(resolve(dir), dir);
 if (!files.length) throw new Error("C16 performance gate requires a production build in .output, .vercel/output or dist");
 
-const maxTotalBytes = 12 * 1024 * 1024;
-if (total > maxTotalBytes) {
-  throw new Error(`C16 bundle budget exceeded: ${total} bytes > ${maxTotalBytes}`);
+const { maxTotalBytes } = resolveMaxBudgetBytes(process.env["C16_MAX_BUNDLE_MB"]);
+const report = evaluateBuildBudget(files, maxTotalBytes);
+console.log(JSON.stringify(report, null, 2));
+if (report.status === "fail") {
+  throw new Error(
+    `C16 bundle budget exceeded: ${report.totalMb} MiB (${report.totalBytes} bytes) > ${report.maxTotalMb} MiB (${report.maxTotalBytes} bytes). Raise C16_MAX_BUNDLE_MB if growth is intentional.`,
+  );
 }
-const largest = [...files].sort((a,b)=>b.bytes-a.bytes).slice(0,5);
-console.log(JSON.stringify({ gate: "C16_BUILD_SIZE", status: "pass", totalBytes: total, maxTotalBytes, largest }, null, 2));

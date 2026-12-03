@@ -32,7 +32,7 @@ Cobertura mínima:
 
 ## 2. Performance
 
-`scripts/c16-performance-budget.ts` roda após o build e falha se `.output/server + .output/public` ultrapassar 12 MiB.
+`scripts/c16-performance-budget.ts` (regras puras em `src/services/c16-budget-policy.ts`) roda após o build sobre `.output`, `.vercel/output` ou `dist` com teto padrão de **150 MiB** (ajustável via `C16_MAX_BUNDLE_MB`), aviso antecipado em 85% do teto e detalhamento por pasta/maiores arquivos. Nenhum arquivo ou recurso da plataforma é removido para reduzir MB.
 
 Isso é um guard de regressão de artefato, não uma medição de RUM/LCP/INP. Performance física em Android e produção continua sendo evidência externa.
 
