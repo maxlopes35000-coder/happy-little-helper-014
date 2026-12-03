@@ -84,6 +84,7 @@ export const navigationRegistry: ModuleItem[] = [
   ] },
   { id: "creator", label: "Criativos e Editor", group: "Criativos e Editor", status: "live", to: "/creator", description: "Produção criativa e projetos.", tabs: [
     { id: "editor", label: "Editor", to: "/creator" },
+    { id: "inteligencia-criativa", label: "Inteligência Criativa & Páginas", to: "/inteligencia-criativa" },
     { id: "biblioteca", label: "Cofre de mídia", to: "/creator?aba=biblioteca" },
     { id: "projetos", label: "Projetos", to: "/creator?aba=projetos" },
     { id: "ai-factory", label: "PROMAX AI Factory", to: "/ai-factory" },

@@ -4,6 +4,7 @@
  * (triggers, offer, format). Third-party copy or files are never stored or reused.
  */
 import { buildStructuredAdAnalysis } from "./meta-ad-library-intelligence";
+import { classifyAdIntoCreativeFormat } from "./creative-offer-engine";
 
 export const PUBLIC_AD_LIBRARY_BASE = "https://www.facebook.com/ads/library/";
 
@@ -31,6 +32,8 @@ export type ModelingStructure = {
   formatoCriativo: string;
   estruturaOferta: string;
   entrega: string;
+  formato20Id?: string;
+  formato20Nome?: string;
 };
 
 /**
@@ -43,11 +46,19 @@ export function analyzeObservedAd(input: { observedText: string; format?: string
     captions: [],
     platforms: input.platforms ?? [],
   });
+  const triggers = analysis.gatilhos.filter((g): g is string => typeof g === "string");
+  const classified = classifyAdIntoCreativeFormat({
+    observedText: input.observedText,
+    ...(input.format ? { formatHint: input.format } : {}),
+    triggers,
+  });
   return {
-    gatilhos: analysis.gatilhos.filter((g): g is string => typeof g === "string"),
+    gatilhos: triggers,
     formatoCriativo: input.format?.trim() || analysis.formatoCriativo,
     estruturaOferta: analysis.estruturaOferta,
     entrega: analysis.entrega,
+    formato20Id: classified.formatId,
+    formato20Nome: classified.formatName,
   };
 }
 

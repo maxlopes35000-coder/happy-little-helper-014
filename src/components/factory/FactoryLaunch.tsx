@@ -48,6 +48,7 @@ export function FactoryLaunch({ projectId, b, doc }: { projectId: string; b: Bui
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-white">Oferta e materiais</h3>
           <div className="flex gap-2">
+            <Link to="/inteligencia-criativa" className={btn}>Inteligência Criativa &amp; Página</Link>
             <button className={btn} disabled={Boolean(busy)} onClick={() => call("draft", () => draftFn({ data: { buildId: b.id } }), (r) => { setOffer(null); if ("issues" in r && Array.isArray(r.issues) && r.issues.length) toast.warning(`${r.issues.length} frase(s) da oferta precisam de ajuste.`); })}><Sparkles className="h-4 w-4" /> {busy === "draft" ? "Montando…" : current.name ? "Refazer oferta com IA" : "Montar oferta com IA"}</button>
             {offer ? <button className={btnPrimary} disabled={saveOffer.isPending} onClick={() => saveOffer.mutate({ buildId: b.id, offer }, { onSuccess: () => { setOffer(null); toast.success("Oferta salva."); }, onError: (e) => toast.error(factoryErrorMessage(e)) })}>Salvar oferta</button> : null}
           </div>

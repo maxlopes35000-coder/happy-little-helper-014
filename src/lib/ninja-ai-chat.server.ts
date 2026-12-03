@@ -79,12 +79,13 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
 
   // History comes from the database, never from the browser.
   const { startIso, endIso } = periodRange(PERIOD);
-  const [history, orders, campaigns, products] = await Promise.all([
+  const [history, orders, campaigns, products, offerPlans] = await Promise.all([
     // Newest messages first, then flipped: the AI always remembers the latest part of a long conversation.
     sb.from("ninja_ai_chat_messages").select("message_id, role, parts, created_at").eq("project_id", projectId).eq("user_id", userId).order("created_at", { ascending: false }).limit(CONTEXT_MESSAGES),
     sb.from("orders").select("amount_cents, fee_cents, status, currency, data_kind").eq("project_id", projectId).gte("created_at", startIso).lt("created_at", endIso).limit(5000),
     sb.from("campaigns").select("name, channel, spend_cents, clicks, impressions, conversions, data_kind").eq("project_id", projectId).gte("created_at", startIso).lt("created_at", endIso).limit(2000),
-    sb.from("products").select("name, price_cents, cost_cents, status").eq("project_id", projectId).limit(1000),
+    sb.from("products").select("name, price_cents, cost_cents, status, type, description").eq("project_id", projectId).limit(1000),
+    sb.from("offer_plans").select("name, status, version").eq("project_id", projectId).order("updated_at", { ascending: false }).limit(10),
   ]);
   if (history.error) return json(500, "Não foi possível ler sua conversa agora. Tente novamente para preservar a continuidade.");
 
@@ -105,6 +106,16 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
   const messages: UIMessage[] = [...previous, userMessage];
   const facts = buildChatContext({ periodLabel: `últimos ${PERIOD}`, orders: orders.data ?? [], campaigns: campaigns.data ?? [], products: products.data ?? [] }, Boolean(orders.error || campaigns.error || products.error));
 
+  const sharedCreativeBrief = [
+    "\n\n=== INTELIGÊNCIA CRIATIVA, OFERTAS E PÁGINAS (CONTEXTO COMPARTILHADO) ===",
+    "Você atua como gerente estratégico de marketing usando o NINJA CREATIVE & OFFER INTELLIGENCE ENGINE.",
+    `Produtos cadastrados (${(products.data ?? []).length}): ${(products.data ?? []).slice(0, 8).map((p) => `${p.name} (${p.type || "digital"}, ${p.price_cents ? `R$ ${(p.price_cents / 100).toFixed(2)}` : "sem preço"})`).join("; ") || "nenhum cadastrado"}.`,
+    `Ofertas registradas (${(offerPlans.data ?? []).length}): ${(offerPlans.data ?? []).slice(0, 6).map((o) => `${o.name} [${o.status} v${o.version}]`).join("; ") || "nenhuma"}.`,
+    "Biblioteca disponível em /inteligencia-criativa: 20 Formatos de Criativos Validados (Banner de Oferta, Unboxing, Depoimento, Autoridade, Antes/Depois, Nós vs. Eles, Listicle, Carta Pessoal, Posição Inusitada, Post-it, Bloco de Notas, Print de Conversa, Post Social, Manchete, Tipografia, Anti-Anúncio, Foto Caseira, Grade 2x2, Callouts, Meme).",
+    "Arquiteturas de página disponíveis: Low Ticket (Raio-X 13 seções + Checkout separado), Ticket Médio, Ticket Alto, E-commerce, Produtos Físicos, Serviços, Software/Assinaturas e Validação.",
+    "Regras obrigatórias: explique o porquê de cada formato/página usando os dados reais do produto, aponte dados faltantes e NUNCA invente depoimentos, números, descontos, prazos ou garantias.",
+  ].join("\n");
+
   let exaContextBlock = "";
   if (text && process.env["EXA_API_KEY"] && shouldUseExaForChat(text)) {
     try {
@@ -118,7 +129,7 @@ export async function handleNinjaChat(request: Request): Promise<Response> {
     }
   }
 
-  const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + exaContextBlock + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "") + (body.voice ? "\n\nEsta mensagem foi FALADA pelo Max e transcrita do microfone: o microfone e a transcrição estão funcionando, nunca diga que não consegue ouvir. Responda de forma natural e curta (até 4 frases), sem markdown, listas ou emojis, porque a resposta será lida em voz alta." : "");
+  const instructions = chatInstructions(facts, `últimos ${PERIOD}`) + sharedCreativeBrief + exaContextBlock + (screen ? `\n\nTela em que o Max está agora (só contexto, não repita na resposta): ${screen}` : "") + (body.voice ? "\n\nEsta mensagem foi FALADA pelo Max e transcrita do microfone: o microfone e a transcrição estão funcionando, nunca diga que não consegue ouvir. Responda de forma natural e curta (até 4 frases), sem markdown, listas ou emojis, porque a resposta será lida em voz alta." : "");
   const onError = (error: unknown) => {
     console.error("[ninja-ai-chat] stream failed", error instanceof Error ? error.message : error);
     return "Não foi possível responder agora. Tente de novo em instantes.";

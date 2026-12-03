@@ -48,6 +48,7 @@ import { Route as HelpRouteImport } from './routes/help'
 import { Route as HojeRouteImport } from './routes/hoje'
 import { Route as InfraestruturaRouteImport } from './routes/infraestrutura'
 import { Route as IntegrationsRouteImport } from './routes/integrations'
+import { Route as InteligenciaCriativaRouteImport } from './routes/inteligencia-criativa'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as LaboratorioRouteImport } from './routes/laboratorio'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -331,6 +332,11 @@ const InfraestruturaRoute = InfraestruturaRouteImport.update({
 const IntegrationsRoute = IntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InteligenciaCriativaRoute = InteligenciaCriativaRouteImport.update({
+  id: '/inteligencia-criativa',
+  path: '/inteligencia-criativa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntelligenceRoute = IntelligenceRouteImport.update({
@@ -842,6 +848,7 @@ export interface FileRoutesByFullPath {
   '/hoje': typeof HojeRoute
   '/infraestrutura': typeof InfraestruturaRoute
   '/integrations': typeof IntegrationsRoute
+  '/inteligencia-criativa': typeof InteligenciaCriativaRoute
   '/intelligence': typeof IntelligenceRoute
   '/laboratorio': typeof LaboratorioRoute
   '/mcp': typeof McpRoute
@@ -972,6 +979,7 @@ export interface FileRoutesByTo {
   '/hoje': typeof HojeRoute
   '/infraestrutura': typeof InfraestruturaRoute
   '/integrations': typeof IntegrationsRoute
+  '/inteligencia-criativa': typeof InteligenciaCriativaRoute
   '/intelligence': typeof IntelligenceRoute
   '/laboratorio': typeof LaboratorioRoute
   '/mcp': typeof McpRoute
@@ -1104,6 +1112,7 @@ export interface FileRoutesById {
   '/hoje': typeof HojeRoute
   '/infraestrutura': typeof InfraestruturaRoute
   '/integrations': typeof IntegrationsRoute
+  '/inteligencia-criativa': typeof InteligenciaCriativaRoute
   '/intelligence': typeof IntelligenceRoute
   '/laboratorio': typeof LaboratorioRoute
   '/mcp': typeof McpRoute
@@ -1236,6 +1245,7 @@ export interface FileRouteTypes {
     | '/hoje'
     | '/infraestrutura'
     | '/integrations'
+    | '/inteligencia-criativa'
     | '/intelligence'
     | '/laboratorio'
     | '/mcp'
@@ -1366,6 +1376,7 @@ export interface FileRouteTypes {
     | '/hoje'
     | '/infraestrutura'
     | '/integrations'
+    | '/inteligencia-criativa'
     | '/intelligence'
     | '/laboratorio'
     | '/mcp'
@@ -1497,6 +1508,7 @@ export interface FileRouteTypes {
     | '/hoje'
     | '/infraestrutura'
     | '/integrations'
+    | '/inteligencia-criativa'
     | '/intelligence'
     | '/laboratorio'
     | '/mcp'
@@ -1629,6 +1641,7 @@ export interface RootRouteChildren {
   HojeRoute: typeof HojeRoute
   InfraestruturaRoute: typeof InfraestruturaRoute
   IntegrationsRoute: typeof IntegrationsRoute
+  InteligenciaCriativaRoute: typeof InteligenciaCriativaRoute
   IntelligenceRoute: typeof IntelligenceRoute
   LaboratorioRoute: typeof LaboratorioRoute
   McpRoute: typeof McpRoute
@@ -1991,6 +2004,13 @@ declare module '@tanstack/react-router' {
       path: '/integrations'
       fullPath: '/integrations'
       preLoaderRoute: typeof IntegrationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inteligencia-criativa': {
+      id: '/inteligencia-criativa'
+      path: '/inteligencia-criativa'
+      fullPath: '/inteligencia-criativa'
+      preLoaderRoute: typeof InteligenciaCriativaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/intelligence': {
@@ -2681,6 +2701,7 @@ const rootRouteChildren: RootRouteChildren = {
   HojeRoute: HojeRoute,
   InfraestruturaRoute: InfraestruturaRoute,
   IntegrationsRoute: IntegrationsRoute,
+  InteligenciaCriativaRoute: InteligenciaCriativaRoute,
   IntelligenceRoute: IntelligenceRoute,
   LaboratorioRoute: LaboratorioRoute,
   McpRoute: McpRoute,

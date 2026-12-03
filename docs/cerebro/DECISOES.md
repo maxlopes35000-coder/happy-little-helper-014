@@ -242,3 +242,7 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 
 ## 03/12/2026 — Bloco 4: distribuição gratuita
 - Modo por canal decidido em `src/services/distribution-channels.ts` (puro): assistido abre só compositores oficiais; sem link oficial o motivo aparece; nenhum canal é marcado como automático sem OAuth aprovado. Calendário/visão ficam no endereço; o app nunca publica sozinho.
+
+## 03/12/2026 — Inteligência Criativa, Ofertas e Arquitetura de Páginas (prompt-301)
+- A camada central `NINJA CREATIVE & OFFER INTELLIGENCE ENGINE` vive em módulos puros (`creative-formats-20.ts`, `creative-offer-engine.ts`, `sales-page-architect.ts`) reutilizando as tabelas já existentes (`products`, `campaigns`, `creator_projects`, `seo_pages`) sem novas migrations.
+- Modo A cria rascunhos privados via `createDraftSalesPageFromBlueprint` (verificando `can_write_project` e o gatekeeper comercial; nunca publica sozinho). Modo B gera prompt autocontido de 24 itens sem credenciais. O PROMAX recebe o resumo desse contexto pela ponte gratuita, sem créditos IA Lovable.
