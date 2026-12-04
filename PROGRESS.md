@@ -2692,3 +2692,11 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Selo: fichas estratégicas = HIPÓTESE, sem benchmark; estoque baixo, pacote e versões exigem preço/estoque real; dado e zero estrelas exigem prova; podcast exige pessoa real autorizada.
 - EVIDÊNCIA: 6 testes novos + 9 do motor criativo passando; navegador (usuário de teste) 1280×1800 e 390×844 sem erros e sem rolagem lateral.
 - PLANEJADO: incluir fichas estratégicas no ranking automático só depois de testes próprios; Fases 4–6 e 8–11 do prompt-307.
+
+## 2026-12-04 — Exa Search hardening (branch em revisão)
+- Reaproveitada a fundação do PR #17 em branch nova baseada na main atual, sem herdar sua base antiga.
+- Corrigido o registro da rota no routeTree do TanStack, que era a causa identificada da falha de TypeScript do PR antigo.
+- Validação de domínios extraída e corrigida; datas ISO agora rejeitam datas de calendário impossíveis.
+- Leitura do corpo HTTP limitada pelo stream real a 8 KB, sem confiar em Content-Length; cancelamento quando excede o limite.
+- Testes adicionados para domínios, datas, JSON inválido e payload acima do limite sem Content-Length.
+- Pendente: CI, revisão e conexão real Exa. Sem EXA_API_KEY, sem consulta real, sem cache ou UI da Fábrica.
