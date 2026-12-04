@@ -30,8 +30,9 @@ function useSignals(): { signals: EcoSignals; loading: boolean } {
     },
   });
   const secrets = useQuery({
-    queryKey: ["eco-secrets"],
-    queryFn: async () => (await presence()).present,
+    queryKey: ["eco-secrets", project?.projectId],
+    enabled: !!project?.projectId,
+    queryFn: async () => (await presence({ data: { projectId: project!.projectId } })).present,
   });
   return {
     loading: projectLoading || brain.isLoading || secrets.isLoading,
