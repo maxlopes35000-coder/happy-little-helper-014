@@ -9,9 +9,8 @@ export type ExaSearchResponse =
 export type ExaSearchOptions = { numResults?: number; includeDomains?: string[]; excludeDomains?: string[]; startPublishedDate?: string; endPublishedDate?: string };
 type ExaDependencies = { apiKey?: string; fetchImpl?: typeof fetch };
 
-function validDate(value: string | undefined): boolean {
-  return value === undefined || (!Number.isNaN(Date.parse(value)) && /^\d{4}-\d{2}-\d{2}(T.*)?$/.test(value));
-}
+import { isValidIsoDate } from "./exa-request-validation";
+
 function normalizeResult(raw: Record<string, unknown>): ExaSearchResult | null {
   const url = typeof raw.url === "string" ? raw.url : "";
   try { const parsed = new URL(url); if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null; } catch { return null; }
@@ -28,7 +27,7 @@ function normalizeResult(raw: Record<string, unknown>): ExaSearchResult | null {
 export async function searchExa(query: string, options: ExaSearchOptions = {}, dependencies: ExaDependencies = {}): Promise<ExaSearchResponse> {
   const normalizedQuery = query.trim().replace(/\s+/g, " ");
   if (normalizedQuery.length < 3 || normalizedQuery.length > 500) return { status: "invalid", message: "A pesquisa deve conter entre 3 e 500 caracteres." };
-  if (!validDate(options.startPublishedDate) || !validDate(options.endPublishedDate)) return { status: "invalid", message: "Informe datas válidas no formato ISO." };
+  if (!isValidIsoDate(options.startPublishedDate) || !isValidIsoDate(options.endPublishedDate)) return { status: "invalid", message: "Informe datas válidas no formato ISO." };
   if (options.startPublishedDate && options.endPublishedDate && Date.parse(options.startPublishedDate) > Date.parse(options.endPublishedDate)) {
     return { status: "invalid", message: "A data inicial não pode ser posterior à data final." };
   }
