@@ -234,12 +234,12 @@ export const PENDING_ITEMS: readonly PendingItem[] = [
     check: { kind: "planned" },
   },
   {
-    id: "orquestracao", title: "Orquestração multiagente supervisionada", moduleId: "engenharia", module: PENDING_MODULES["engenharia"]!, group: "Construção técnica",
-    priority: "baixa", owner: "sistema", external: false, service: "NINJA PROMAX",
-    reason: "Ainda não construído: registro de tarefas, subtarefas, aprovação e consolidação.",
-    where: { label: "Centro de engenharia", to: "/dev-ecosistema" },
-    steps: ["Construção técnica."], permissions: "—", risk: "—",
-    howToTest: "Criar uma tarefa e ver subtarefas atribuídas.", expected: "Histórico de execução com aprovação.",
+    id: "orquestracao", title: "Conectar ponte de execução multiagente", moduleId: "engenharia", module: PENDING_MODULES["engenharia"]!, group: "Construção técnica",
+    priority: "baixa", owner: "sistema", external: true, service: "NINJA PROMAX + agente autorizado",
+    reason: "O quadro local de planejamento, etapas e aprovações já existe; falta a ponte oficial para executar tarefas em agentes reais com isolamento de arquivos.",
+    where: { label: "Orquestração supervisionada", to: "/dev-ecosistema" },
+    steps: ["Definir o agente e o ambiente autorizados.", "Implementar ponte com escopos mínimos e isolamento por branch/worktree.", "Exigir aprovação antes de qualquer escrita e validar o resultado por testes."], permissions: "Acesso explicitamente autorizado ao repositório e aos arquivos selecionados.", risk: "Alto — execução pode alterar código; exige branch isolada, revisão e confirmação.",
+    howToTest: "Executar uma tarefa de teste em branch descartável, verificar arquivos tocados, logs e PR sem merge.", expected: "Agente real executa apenas a tarefa aprovada e entrega evidência auditável.",
     check: { kind: "planned" },
   },
 ];
