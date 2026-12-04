@@ -30,7 +30,7 @@ export function prMergeState(pr: { draft: boolean; mergeable: boolean | null; me
   if (pr.draft || pr.mergeableState === "draft") return { state: "rascunho", status: "cinza", label: "Rascunho" };
   switch (pr.mergeableState) {
     case "clean":
-    case "has_hooks": return { state: "pronto", status: "verde", label: "Sem conflito e checks ok" };
+    case "has_hooks": return { state: "pronto", status: "verde", label: "Sem conflito; GitHub informa estado limpo" };
     case "unstable": return { state: "checks_falhando", status: "amarelo", label: "Sem conflito, mas checks falhando" };
     case "blocked": return { state: "bloqueado", status: "amarelo", label: "Bloqueado por revisão ou regra da branch" };
     case "behind": return { state: "desatualizado", status: "amarelo", label: "Atrás da branch de destino" };
