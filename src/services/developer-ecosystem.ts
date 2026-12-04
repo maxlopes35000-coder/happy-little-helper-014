@@ -92,11 +92,11 @@ export const ECO_MODULES: readonly EcoModule[] = [
   },
   {
     id: "learning", name: "Learning Hub", phase: 8,
-    purpose: "Cursos, trilhas, resumos, flashcards e tutor sobre materiais autorizados.",
+    purpose: "Trilhas curtas de marketing, criação de produtos e tráfego com prática guiada e fontes oficiais.",
     reuses: [],
-    implemented: [],
-    missing: ["Tabelas de cursos/aulas/progresso", "Importação de PDFs e links com origem e licença", "Tutor sobre materiais autorizados"],
-    tests: [], dependsOn: "nada",
+    implemented: ["3 trilhas com 11 aulas, objetivos e exercícios práticos", "Links para materiais oficiais e progresso local validado"],
+    missing: ["Sincronização de progresso por projeto entre dispositivos", "Importação de PDFs/links com controle de origem e licença", "Tutor contextual sobre materiais autorizados"],
+    tests: ["src/services/learning-hub.test.ts"], dependsOn: "nada",
   },
   {
     id: "documentacao", name: "Biblioteca de documentação", phase: 2,
