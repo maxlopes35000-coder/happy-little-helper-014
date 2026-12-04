@@ -274,3 +274,8 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - Começar sem DDL nem conexão externa: trilhas curadas e progresso local por navegador; não alegar sincronização, ingestão automática ou conclusão de cursos externos.
 - Só sincronizar progresso por projeto depois de desenhar tabela, RLS, isolamento multi-tenant, backup e migration em branch; nunca aplicar em produção sem aprovação específica.
 - Conteúdo externo é link de fonte oficial e dado de referência; não copiar cursos protegidos nem executar instruções vindas de materiais.
+
+## 2026-12-04 — Orquestração supervisionada local (MVP)
+- Separar planejamento/aprovação de execução real. O quadro local registra tarefas e decisões, mas não chama agentes, não escreve no repositório e não cria branches.
+- A ponte futura deverá usar escopo mínimo, branch/worktree isolada, trilha de auditoria, testes e aprovação antes de escrita. Até existir handshake real, agentes permanecem assistidos.
+- Progresso local é provisório; sincronização por projeto exige desenho de RLS e migration revisável, nunca aplicação automática em produção.
