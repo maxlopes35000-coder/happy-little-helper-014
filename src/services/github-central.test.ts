@@ -7,6 +7,8 @@ describe("Central GitHub — Actions", () => {
     expect(runStatus({ status: "completed", conclusion: "failure" }).status).toBe("vermelho");
     expect(runStatus({ status: "in_progress", conclusion: null }).status).toBe("amarelo");
     expect(runStatus({ status: "completed", conclusion: null }).status).toBe("cinza");
+    expect(runStatus({ status: null, conclusion: "success" }).status).toBe("cinza");
+    expect(runStatus({ status: null, conclusion: "success" }).label).toBe("Estado não informado");
   });
 });
 
