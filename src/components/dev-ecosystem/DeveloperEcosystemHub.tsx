@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EcoBadge, EcoPanel } from "./EcoParts";
 import { ECO_TONE } from "./eco-tones";
 import { GithubCentralPanel } from "./GithubCentralPanel";
+import { LearningHubPanel } from "./LearningHubPanel";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { getEcosystemSecretPresence } from "@/lib/developer-ecosystem.functions";
 import {
@@ -96,6 +97,8 @@ export function DeveloperEcosystemHub() {
           })}
         </div>
       </EcoPanel>
+
+      <LearningHubPanel />
 
       <GithubCentralPanel />
 
