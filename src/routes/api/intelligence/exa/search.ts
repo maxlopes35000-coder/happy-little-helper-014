@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { searchExa } from "@/lib/exa-research.server";
+import { isValidDomain, readLimitedJson } from "@/lib/exa-request-validation";
 
 const MAX_BODY_BYTES = 8_000;
 const ALLOWED_ROLES = new Set(["Owner", "Admin"]);
@@ -20,29 +21,11 @@ export const Route = createFileRoute("/api/intelligence/exa/search")({
         const { data: auth, error: authError } = await supabaseAdmin.auth.getUser(token);
         if (authError || !auth.user) return jsonError("invalid_session", 401);
 
-        let body: unknown;
-        try {
-          const reader = request.body?.getReader();
-          if (!reader) return jsonError("invalid_json", 400);
-          const chunks: Uint8Array[] = [];
-          let total = 0;
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            total += value.byteLength;
-            if (total > MAX_BODY_BYTES) {
-              await reader.cancel();
-              return jsonError("request_too_large", 413);
-            }
-            chunks.push(value);
-          }
-          const bytes = new Uint8Array(total);
-          let offset = 0;
-          for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-          body = JSON.parse(new TextDecoder().decode(bytes));
-        } catch {
-          return jsonError("invalid_json", 400);
+        const parsedBody = await readLimitedJson(request, MAX_BODY_BYTES);
+        if (!parsedBody.ok) {
+          return jsonError(parsedBody.status === 413 ? "request_too_large" : "invalid_json", parsedBody.status);
         }
+        const body = parsedBody.value;
         if (!body || typeof body !== "object" || Array.isArray(body)) return jsonError("invalid_request", 400);
         const input = body as Record<string, unknown>;
         const projectId = typeof input.projectId === "string" ? input.projectId : "";
@@ -75,7 +58,7 @@ export const Route = createFileRoute("/api/intelligence/exa/search")({
           if (value === undefined) return undefined;
           if (!Array.isArray(value) || value.length > 10) throw new Error("invalid_domains");
           const domains = value.map((item) => {
-            if (typeof item !== "string" || item.length > 253 || !/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}$/i.test(item.trim())) {
+            if (!isValidDomain(item)) {
               throw new Error("invalid_domains");
             }
             return item.trim().toLowerCase();
