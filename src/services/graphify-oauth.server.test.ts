@@ -30,6 +30,7 @@ describe("Graphify OAuth public-client PKCE", () => {
     expect(pkce.challenge).toBe(createHash("sha256").update(pkce.verifier).digest("base64url"));
     const url = new URL(buildGraphifyAuthorizationUrl({ metadata, client: { client_id: "public-client", token_endpoint_auth_method: "none" }, redirectUri: "https://app.example/api/integrations/graphify/callback", pkce }));
     expect(url.searchParams.get("scope")).toBe("graphify:query");
+    expect(url.searchParams.get("resource")).toBe("https://api.graphify.com/mcp");
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
     expect(url.searchParams.get("state")).toBe(pkce.state);
   });
@@ -47,6 +48,7 @@ describe("Graphify OAuth public-client PKCE", () => {
     expect(result).toEqual({ accessToken: "access-secret", tokenType: "Bearer", expiresInSeconds: 3600, refreshToken: "refresh-secret", scope: ["graphify:query"] });
     const init = (fetcher.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit]>)[0]?.[1];
     expect(String(init?.body)).toContain("code_verifier=");
+    expect(String(init?.body)).toContain("resource=https%3A%2F%2Fapi.graphify.com%2Fmcp");
     expect(String(init?.body)).not.toContain("client_secret");
   });
 
