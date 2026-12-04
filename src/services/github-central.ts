@@ -8,7 +8,10 @@ export type RunInfo = { status: string | null; conclusion: string | null };
 
 /** Resultado de um workflow do GitHub Actions em VERDE/AMARELO/VERMELHO/CINZA. */
 export function runStatus(run: RunInfo): { status: EcoStatus; label: string } {
-  if (run.status && run.status !== "completed") return { status: "amarelo", label: run.status === "queued" ? "Na fila" : "Rodando" };
+  if (run.status !== "completed") {
+    if (run.status === null) return { status: "cinza", label: "Estado não informado" };
+    return { status: "amarelo", label: run.status === "queued" ? "Na fila" : "Rodando" };
+  }
   switch (run.conclusion) {
     case "success": return { status: "verde", label: "Passou" };
     case "failure": return { status: "vermelho", label: "Falhou" };
