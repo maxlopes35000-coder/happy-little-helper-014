@@ -2699,3 +2699,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - A interface declara claramente que o progresso é local e não sincroniza entre dispositivos; não importa conteúdo externo nem afirma que cursos de terceiros foram concluídos.
 - Testes unitários adicionados para catálogo, IDs únicos, progresso, dados adulterados e JSON inválido. CI e revisão ainda pendentes; não marcar como validado antes dos checks.
 - Próximas etapas: sincronização por projeto (requer desenho de schema/RLS e migration aprovada), importação autorizada de materiais com proveniência/licença e tutor contextual com fontes citadas.
+
+## 2026-12-04 — Orquestração supervisionada local (MVP em revisão)
+- Adicionado quadro de tarefas ao Developer Ecosystem: criação de rascunho, papel sugerido, etapas, envio para aprovação, aprovação explícita, acompanhamento manual, bloqueio e histórico local.
+- Máquina de estados impede iniciar sem aprovação e concluir sem todas as etapas marcadas; dados são saneados ao carregar e o histórico é limitado.
+- Limite explícito: nenhum agente é chamado, nenhum código é alterado, nenhuma branch/PR é criada e nenhuma tarefa é apresentada como execução automática. O quadro é planejamento e auditoria manual local.
+- Testes unitários adicionados para estados, aprovação, transições, etapas independentes, bloqueio e persistência. CI ainda precisa concluir.
+- Pendente: ponte autorizada para agentes reais, isolamento de branch/worktree e sincronização multi-dispositivo/projeto.
