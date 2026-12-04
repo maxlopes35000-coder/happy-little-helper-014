@@ -225,12 +225,12 @@ export const PENDING_ITEMS: readonly PendingItem[] = [
     check: { kind: "planned" },
   },
   {
-    id: "learning-hub", title: "Learning Hub", moduleId: "engenharia", module: PENDING_MODULES["engenharia"]!, group: "Construção técnica",
+    id: "learning-sync", title: "Sincronizar progresso do Learning Hub", moduleId: "engenharia", module: PENDING_MODULES["engenharia"]!, group: "Construção técnica",
     priority: "baixa", owner: "sistema", external: false, service: "NINJA PROMAX",
-    reason: "Ainda não construído: precisa de tabelas de trilhas, materiais com origem/licença e progresso.",
-    where: { label: "Centro de engenharia", to: "/dev-ecosistema" },
-    steps: ["Construção técnica."], permissions: "—", risk: "—",
-    howToTest: "Criar uma trilha e marcar progresso.", expected: "Trilha salva e progresso visível.",
+    reason: "O MVP já permite estudar e marcar aulas neste navegador; falta persistência por projeto e sincronização entre dispositivos.",
+    where: { label: "Learning Hub", to: "/dev-ecosistema" },
+    steps: ["Desenhar tabela e RLS por projeto.", "Criar migration revisável e testes de isolamento.", "Aplicar somente após backup validado e aprovação do dono."], permissions: "Acesso autenticado ao projeto; leitura e escrita por papel, sem acesso cruzado.", risk: "Médio — envolve dados de progresso; migration não deve ser aplicada sem validação.",
+    howToTest: "Marcar uma aula em dois dispositivos e confirmar sincronização no mesmo projeto, sem vazamento entre projetos.", expected: "Progresso sincronizado e isolado por projeto.",
     check: { kind: "planned" },
   },
   {
