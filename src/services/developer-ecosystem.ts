@@ -52,9 +52,9 @@ export const ECO_MODULES: readonly EcoModule[] = [
     id: "repositorios", name: "Central de repositórios", phase: 5,
     purpose: "Repositório, commits, issues e índice do código, lidos com chave cifrada no servidor.",
     reuses: [{ label: "Cérebro do Projeto", to: "/cerebro-projeto" }],
-    implemented: ["Conexão GitHub cifrada (só Owner)", "Índice do código, perguntas, mapa do PROGRESS e briefing", "Commits das últimas 24 h e issues abertas"],
-    missing: ["Branches, pull requests e status do GitHub Actions"],
-    tests: ["src/services/project-brain.test.ts"], dependsOn: "github_brain",
+    implemented: ["Conexão GitHub cifrada (só Owner)", "Índice do código, perguntas, mapa do PROGRESS e briefing", "Commits das últimas 24 h e issues abertas", "Central GitHub: branches × principal, PRs com conflito/checks e GitHub Actions (leitura)"],
+    missing: ["Criar branch e PR pelo app (exige chave Nível 2 e sua confirmação)", "Logs detalhados de CI e comparação de alterações por arquivo"],
+    tests: ["src/services/project-brain.test.ts", "src/services/github-central.test.ts"], dependsOn: "github_brain",
   },
   {
     id: "graphify", name: "Graphify Architecture Intelligence", phase: 4,
@@ -111,7 +111,7 @@ export const ECO_MODULES: readonly EcoModule[] = [
     purpose: "Saúde de cada tela com evidência e funções com prova.",
     reuses: [{ label: "Saúde da plataforma", to: "/diagnostico" }, { label: "Central de capacidades", to: "/capacidades" }],
     implemented: ["Diagnóstico com evidência por tela e leituras ao vivo", "Central de capacidades com estado comprovado"],
-    missing: ["Resultado do GitHub Actions por commit"],
+    missing: ["Histórico de cobertura de testes por commit"],
     tests: ["src/services/system-diagnostics.test.ts", "src/services/capability-registry.test.ts"], dependsOn: "nada",
   },
   {

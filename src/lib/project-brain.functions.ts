@@ -148,6 +148,70 @@ export const getBrainOverview = createServerFn({ method: "POST" })
     };
   });
 
+/**
+ * Central GitHub (prompt-310): branches, pull requests e GitHub Actions — somente leitura.
+ * Cada parte informa se foi lida; uma falha nunca vira lista vazia "ok".
+ */
+export const getGithubCentral = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => ProjectInput.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertOwner(context.supabase, data.projectId);
+    const { loadConnection, github, logTool } = await import("./project-brain.server");
+    const loaded = await loadConnection(data.projectId);
+    if (!loaded) return { connected: false as const };
+    const { conn, token } = loaded;
+    const repo = conn.repository;
+    const safe = async (path: string) => { try { return await github(token, path); } catch { return { status: 0, headers: new Headers(), body: null }; } };
+    const info = await safe(`repos/${repo}`);
+    const defaultBranch = info.status === 200 ? String((info.body as { default_branch?: string }).default_branch ?? "main") : "main";
+    const [branchesRes, pullsRes, runsRes] = await Promise.all([
+      safe(`repos/${repo}/branches?per_page=30`),
+      safe(`repos/${repo}/pulls?state=open&per_page=15&sort=updated&direction=desc`),
+      safe(`repos/${repo}/actions/runs?per_page=10`),
+    ]);
+    type B = { name: string; protected?: boolean; commit?: { sha?: string } };
+    const branchList = branchesRes.status === 200 ? (branchesRes.body as B[]) : [];
+    const others = branchList.filter((b) => b.name !== defaultBranch).slice(0, 10);
+    const compares = await Promise.all(others.map((b) => safe(`repos/${repo}/compare/${encodeURIComponent(defaultBranch)}...${encodeURIComponent(b.name)}`)));
+    const branches = others.map((b, i) => {
+      const c = compares[i];
+      const body = c && c.status === 200 ? (c.body as { ahead_by?: number; behind_by?: number }) : null;
+      return {
+        name: redigir(b.name).text.slice(0, 120), protected: !!b.protected, sha: (b.commit?.sha ?? "").slice(0, 7),
+        compare: body ? { aheadBy: Number(body.ahead_by ?? 0), behindBy: Number(body.behind_by ?? 0) } : null,
+      };
+    });
+    type P = { number: number; title: string; html_url: string; draft?: boolean; updated_at?: string; head?: { ref?: string }; base?: { ref?: string }; user?: { login?: string } };
+    const pullList = pullsRes.status === 200 ? (pullsRes.body as P[]) : [];
+    const details = await Promise.all(pullList.slice(0, 8).map((p) => safe(`repos/${repo}/pulls/${p.number}`)));
+    const pulls = pullList.map((p, i) => {
+      const d = details[i];
+      const db = d && d.status === 200 ? (d.body as { mergeable?: boolean | null; mergeable_state?: string; changed_files?: number; additions?: number; deletions?: number }) : null;
+      return {
+        number: p.number, title: redigir(p.title).text.slice(0, 160), url: p.html_url, draft: !!p.draft,
+        head: redigir(p.head?.ref ?? "").text.slice(0, 120), base: p.base?.ref ?? "", author: p.user?.login ?? "",
+        updatedAt: p.updated_at ?? null,
+        mergeable: db ? (db.mergeable ?? null) : null, mergeableState: db?.mergeable_state ?? null,
+        changedFiles: db?.changed_files ?? null, additions: db?.additions ?? null, deletions: db?.deletions ?? null,
+      };
+    });
+    type R = { id: number; name?: string; display_title?: string; status?: string; conclusion?: string | null; head_branch?: string; head_sha?: string; html_url: string; created_at?: string };
+    const runBody = runsRes.status === 200 ? (runsRes.body as { workflow_runs?: R[] }) : null;
+    const runs = (runBody?.workflow_runs ?? []).map((r) => ({
+      id: r.id, name: redigir(r.name ?? "workflow").text.slice(0, 80), title: redigir(r.display_title ?? "").text.slice(0, 160),
+      status: r.status ?? null, conclusion: r.conclusion ?? null, branch: r.head_branch ?? "", sha: (r.head_sha ?? "").slice(0, 7),
+      url: r.html_url, createdAt: r.created_at ?? null,
+    }));
+    await logTool(data.projectId, context.userId, "repo_central_github", repo, `${branches.length} branches, ${pulls.length} PRs, ${runs.length} execuções`);
+    return {
+      connected: true as const, repository: repo, level: conn.level, defaultBranch, checkedAt: new Date().toISOString(),
+      branches, branchesStatus: branchesRes.status,
+      pulls, pullsStatus: pullsRes.status,
+      runs, runsStatus: runsRes.status,
+    };
+  });
+
 export const generateBriefing = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid(), kind: z.enum(["correcao", "nova_funcao", "auditoria"]), objetivo: z.string().trim().min(5).max(800) }).parse(d))

@@ -40,6 +40,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "teste-microfone", label: "Teste de microfone", to: "/teste-microfone" },
     { id: "alertas", label: "Alertas", to: "/alerts" },
     { id: "capacidades", label: "Central de capacidades", to: "/capacidades" },
+    { id: "pendencias", label: "Pendências e ações do dono", to: "/pendencias" },
     { id: "notificacoes", label: "Notificações", to: "/notificacoes" },
     { id: "atividade", label: "Atividade recente", to: "/atividade" },
   ] },

@@ -265,3 +265,7 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 03/12/2026 — Organização dos 40 formatos (prompt-308)
 - O dono aprovou a organização proposta no prompt-302: 43 fichas canônicas (20 validados + 23 estratégicas) e os 17 nomes restantes como outros nomes, variações ou marcadores — os 60 nomes continuam pesquisáveis sem virar 60 entradas artificiais.
 - Fichas estratégicas ficam fora do ranking automático (`recommendCreativeFormats`) até haver resultado de teste próprio; são exibidas como HIPÓTESE.
+
+## 04/12/2026 — Pendências e Central GitHub (prompt-310)
+- Pendências do dono vivem em `src/services/owner-actions.ts` (puro): VERDE só quando o teste real de conexão diz conectado ou o nível do GitHub confirma; ações manuais ficam AMARELAS e construções ausentes VERMELHAS — a tela nunca marca algo como feito sem evidência.
+- Central GitHub é somente leitura (`getGithubCentral`, Owner): estados de PR/Actions/branch decididos em `src/services/github-central.ts`; PR em cálculo é "desconhecido", nunca "pronto"; merge e publicação não existem no app.

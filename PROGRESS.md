@@ -1,3 +1,9 @@
+## 2026-12-04 — prompt-310: Central de pendências + Central GitHub (ciclo 1 da Operação de Finalização)
+- Nova tela `/pendencias` (Visão Geral → "Pendências e ações do dono"): 19 pendências com módulo, prioridade, responsável (dono/construção técnica/provedor) e dependência externa; filtros no endereço; cada ação mostra motivo, onde fazer, passo a passo, permissões, risco, como testar e resultado esperado; ações agrupadas (ex.: Google — uma autorização). Estado vem do teste real de conexões (`/api/integrations/readiness`) e do nível da chave do GitHub; ação que o app não confirma fica AMARELA, construção ausente VERMELHA.
+- `/dev-ecosistema` ganhou a Central GitHub (somente leitura, só Owner): branches × principal (à frente/atrás), PRs abertos com conflito/checks/arquivos alterados e últimas execuções do GitHub Actions; falha de leitura aparece como "não verificado". Criar branch/PR segue pendente (chave atual Nível 1).
+- Evidência: `owner-actions.test.ts` (8) + `github-central.test.ts` (7) + menu/diagnóstico/ecossistema passando; typecheck 0 erros; eslint dirigido limpo; Chromium com usuário de teste 1280×1800 e 390×844 sem erros JS e sem rolagem lateral (filtro por responsável e abertura de detalhes conferidos).
+- Planejado: cliente Graphify (OAuth/PKCE + MCP), Learning Hub, orquestração multiagente, revisão dos avisos do banco e inventário de PRs com decisão por PR. Não verificado com a conta do dono: a Central GitHub com o repositório real (usuário de teste não é Owner do projeto conectado).
+
 ## 2026-12-04 — prompt-309: Developer Ecosystem, Fases 1 a 3
 - Nova seção `/dev-ecosistema` (menu "Developer Ecosystem", beta): 10 módulos com estado calculado por regras puras, agentes (Groq/Cloudflare pelo servidor; Codex, Claude Code, VS Code, Graphify assistidos), 7 papéis, catálogo MCP e fluxo antes/depois.
 - Evidência: `developer-ecosystem.test.ts` (11) + testes de menu/diagnóstico/mascote/ajuda/turbo (46 no total) passando.

@@ -66,6 +66,7 @@ import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
 import { Route as OrigemVendasRouteImport } from './routes/origem-vendas'
+import { Route as PendenciasRouteImport } from './routes/pendencias'
 import { Route as PermissoesRouteImport } from './routes/permissoes'
 import { Route as PlataformasGatewayRouteImport } from './routes/plataformas-gateway'
 import { Route as PluginsRouteImport } from './routes/plugins'
@@ -423,6 +424,11 @@ const OportunidadesRendaRoute = OportunidadesRendaRouteImport.update({
 const OrigemVendasRoute = OrigemVendasRouteImport.update({
   id: '/origem-vendas',
   path: '/origem-vendas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PendenciasRoute = PendenciasRouteImport.update({
+  id: '/pendencias',
+  path: '/pendencias',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PermissoesRoute = PermissoesRouteImport.update({
@@ -872,6 +878,7 @@ export interface FileRoutesByFullPath {
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
+  '/pendencias': typeof PendenciasRoute
   '/permissoes': typeof PermissoesRoute
   '/plataformas-gateway': typeof PlataformasGatewayRoute
   '/plugins': typeof PluginsRoute
@@ -1004,6 +1011,7 @@ export interface FileRoutesByTo {
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
+  '/pendencias': typeof PendenciasRoute
   '/permissoes': typeof PermissoesRoute
   '/plataformas-gateway': typeof PlataformasGatewayRoute
   '/plugins': typeof PluginsRoute
@@ -1138,6 +1146,7 @@ export interface FileRoutesById {
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
   '/origem-vendas': typeof OrigemVendasRoute
+  '/pendencias': typeof PendenciasRoute
   '/permissoes': typeof PermissoesRoute
   '/plataformas-gateway': typeof PlataformasGatewayRoute
   '/plugins': typeof PluginsRoute
@@ -1272,6 +1281,7 @@ export interface FileRouteTypes {
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
+    | '/pendencias'
     | '/permissoes'
     | '/plataformas-gateway'
     | '/plugins'
@@ -1404,6 +1414,7 @@ export interface FileRouteTypes {
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
+    | '/pendencias'
     | '/permissoes'
     | '/plataformas-gateway'
     | '/plugins'
@@ -1537,6 +1548,7 @@ export interface FileRouteTypes {
     | '/offer-mining'
     | '/oportunidades-renda'
     | '/origem-vendas'
+    | '/pendencias'
     | '/permissoes'
     | '/plataformas-gateway'
     | '/plugins'
@@ -1671,6 +1683,7 @@ export interface RootRouteChildren {
   OfferMiningRoute: typeof OfferMiningRoute
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
   OrigemVendasRoute: typeof OrigemVendasRoute
+  PendenciasRoute: typeof PendenciasRoute
   PermissoesRoute: typeof PermissoesRoute
   PlataformasGatewayRoute: typeof PlataformasGatewayRoute
   PluginsRoute: typeof PluginsRoute
@@ -2143,6 +2156,13 @@ declare module '@tanstack/react-router' {
       path: '/origem-vendas'
       fullPath: '/origem-vendas'
       preLoaderRoute: typeof OrigemVendasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pendencias': {
+      id: '/pendencias'
+      path: '/pendencias'
+      fullPath: '/pendencias'
+      preLoaderRoute: typeof PendenciasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/permissoes': {
@@ -2739,6 +2759,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfferMiningRoute: OfferMiningRoute,
   OportunidadesRendaRoute: OportunidadesRendaRoute,
   OrigemVendasRoute: OrigemVendasRoute,
+  PendenciasRoute: PendenciasRoute,
   PermissoesRoute: PermissoesRoute,
   PlataformasGatewayRoute: PlataformasGatewayRoute,
   PluginsRoute: PluginsRoute,

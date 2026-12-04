@@ -1,5 +1,14 @@
 # NINJA PROMAX — Roadmap
 
+## Operação de Finalização Total — prompt-310, 04/12/2026
+- [x] Central de pendências e ações do dono (`/pendencias`) com filtros e estado real.
+- [x] Central GitHub de leitura (branches, PRs, Actions) no Centro de engenharia.
+- [ ] Criar branch/PR pelo app — aguarda chave GitHub Nível 2 do dono.
+- [ ] Cliente Graphify (OAuth/PKCE + MCP Streamable HTTP) — aguarda conta do dono no Graphify.
+- [ ] Learning Hub e orquestração multiagente (tabelas novas).
+- [ ] Inventário de PRs com decisão por PR (manter/atualizar/encerrar), sem merge.
+- [ ] Avisos de segurança/desempenho do banco: proposta por política com testes, aplicar só com aprovação.
+
 ## Developer Ecosystem — prompt-309, 04/12/2026
 - [x] Fase 1 — Inventário (`docs/auditoria-309/FASE1_INVENTARIO.md`): Cérebro, MCP próprio, registro de provedores, diagnóstico reaproveitados.
 - [x] Fase 2 — Arquitetura e regras de estado (`docs/auditoria-309/FASE2_ARQUITETURA.md`).
