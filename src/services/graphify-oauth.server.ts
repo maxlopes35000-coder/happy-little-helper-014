@@ -34,7 +34,7 @@ function randomBase64Url(bytes = 32) { return randomBytes(bytes).toString("base6
 function trustedGraphifyUrl(raw: unknown, label: string): string {
   if (typeof raw !== "string") throw new Error(`graphify_oauth_${label}_missing`);
   const url = new URL(raw);
-  if (url.protocol !== "https:" || url.origin !== GRAPHIFY_OAUTH_ISSUER || url.username || url.password || url.hash) {
+  if (url.protocol !== "https:" || url.origin !== GRAPHIFY_OAUTH_ISSUER || url.username || url.password || url.hash || url.search) {
     throw new Error(`graphify_oauth_${label}_untrusted`);
   }
   return url.toString();
@@ -47,8 +47,26 @@ function callbackUri(raw: string): string {
   return url.toString();
 }
 async function readJson(response: Response, code: string): Promise<RecordValue> {
-  const raw = await response.text();
-  if (new TextEncoder().encode(raw).byteLength > 64_000) throw new Error(`${code}_response_too_large`);
+  if (!response.body) throw new Error(`${code}_empty_response`);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let raw = "";
+  let bytes = 0;
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > 64_000) {
+        await reader.cancel();
+        throw new Error(`${code}_response_too_large`);
+      }
+      raw += decoder.decode(chunk.value, { stream: true });
+    }
+    raw += decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch { throw new Error(`${code}_invalid_json`); }
   if (!isRecord(parsed)) throw new Error(`${code}_invalid_payload`);
@@ -138,6 +156,7 @@ export function buildGraphifyAuthorizationUrl(input: {
   url.searchParams.set("redirect_uri", callbackUri(input.redirectUri));
   url.searchParams.set("response_type", "code");
   url.searchParams.set("scope", GRAPHIFY_OAUTH_SCOPE);
+  url.searchParams.set("resource", "https://api.graphify.com/mcp");
   url.searchParams.set("state", input.pkce.state);
   url.searchParams.set("code_challenge", input.pkce.challenge);
   url.searchParams.set("code_challenge_method", "S256");
@@ -161,6 +180,7 @@ export async function exchangeGraphifyAuthorizationCode(input: {
     grant_type: "authorization_code",
     redirect_uri: callbackUri(input.redirectUri),
     code_verifier: input.verifier,
+    resource: "https://api.graphify.com/mcp",
   }), "graphify_oauth_token");
   if (typeof payload.access_token !== "string" || !payload.access_token.trim()) throw new Error("graphify_oauth_access_token_missing");
   if (typeof payload.token_type !== "string" || payload.token_type.toLowerCase() !== "bearer") throw new Error("graphify_oauth_token_type_unsupported");
