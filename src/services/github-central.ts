@@ -8,7 +8,10 @@ export type RunInfo = { status: string | null; conclusion: string | null };
 
 /** Resultado de um workflow do GitHub Actions em VERDE/AMARELO/VERMELHO/CINZA. */
 export function runStatus(run: RunInfo): { status: EcoStatus; label: string } {
-  if (run.status && run.status !== "completed") return { status: "amarelo", label: run.status === "queued" ? "Na fila" : "Rodando" };
+  if (run.status !== "completed") {
+    if (run.status === null) return { status: "cinza", label: "Estado não informado" };
+    return { status: "amarelo", label: run.status === "queued" ? "Na fila" : "Rodando" };
+  }
   switch (run.conclusion) {
     case "success": return { status: "verde", label: "Passou" };
     case "failure": return { status: "vermelho", label: "Falhou" };
@@ -30,7 +33,7 @@ export function prMergeState(pr: { draft: boolean; mergeable: boolean | null; me
   if (pr.draft || pr.mergeableState === "draft") return { state: "rascunho", status: "cinza", label: "Rascunho" };
   switch (pr.mergeableState) {
     case "clean":
-    case "has_hooks": return { state: "pronto", status: "verde", label: "Sem conflito e checks ok" };
+    case "has_hooks": return { state: "pronto", status: "verde", label: "Sem conflito; GitHub informa estado limpo" };
     case "unstable": return { state: "checks_falhando", status: "amarelo", label: "Sem conflito, mas checks falhando" };
     case "blocked": return { state: "bloqueado", status: "amarelo", label: "Bloqueado por revisão ou regra da branch" };
     case "behind": return { state: "desatualizado", status: "amarelo", label: "Atrás da branch de destino" };
