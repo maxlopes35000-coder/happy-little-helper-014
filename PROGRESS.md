@@ -2692,3 +2692,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Selo: fichas estratégicas = HIPÓTESE, sem benchmark; estoque baixo, pacote e versões exigem preço/estoque real; dado e zero estrelas exigem prova; podcast exige pessoa real autorizada.
 - EVIDÊNCIA: 6 testes novos + 9 do motor criativo passando; navegador (usuário de teste) 1280×1800 e 390×844 sem erros e sem rolagem lateral.
 - PLANEJADO: incluir fichas estratégicas no ranking automático só depois de testes próprios; Fases 4–6 e 8–11 do prompt-307.
+
+## 2026-12-04 — Learning Hub local-first (MVP em revisão)
+- Implementado em branch isolada: 3 trilhas (fundamentos de marketing, criação de produto digital e tráfego/análise responsável), 11 aulas com objetivo, exercício, tempo estimado e link para material oficial.
+- Painel adicionado ao Developer Ecosystem; progresso pode ser marcado/desmarcado e é validado contra IDs conhecidos antes de ser salvo no localStorage do navegador.
+- A interface declara claramente que o progresso é local e não sincroniza entre dispositivos; não importa conteúdo externo nem afirma que cursos de terceiros foram concluídos.
+- Testes unitários adicionados para catálogo, IDs únicos, progresso, dados adulterados e JSON inválido. CI e revisão ainda pendentes; não marcar como validado antes dos checks.
+- Próximas etapas: sincronização por projeto (requer desenho de schema/RLS e migration aprovada), importação autorizada de materiais com proveniência/licença e tutor contextual com fontes citadas.
