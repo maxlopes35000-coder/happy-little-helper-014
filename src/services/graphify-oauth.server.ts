@@ -37,7 +37,7 @@ function trustedGraphifyUrl(raw: unknown, label: string): string {
   if (url.protocol !== "https:" || url.origin !== GRAPHIFY_OAUTH_ISSUER || url.username || url.password || url.hash || url.search) {
     throw new Error(`graphify_oauth_${label}_untrusted`);
   }
-  return url.toString();
+  return url.pathname === "/" ? url.origin : url.toString();
 }
 function callbackUri(raw: string): string {
   const url = new URL(raw);
