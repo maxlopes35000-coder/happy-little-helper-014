@@ -50,8 +50,26 @@ function parseSse(text: string): unknown {
 }
 
 async function readEnvelope(response: Response): Promise<McpEnvelope> {
-  const raw = await response.text();
-  if (new TextEncoder().encode(raw).byteLength > GRAPHIFY_MAX_RESPONSE_BYTES) throw new Error("graphify_mcp_response_too_large");
+  if (!response.body) throw new Error("graphify_mcp_empty_response");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let raw = "";
+  let bytes = 0;
+  try {
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > GRAPHIFY_MAX_RESPONSE_BYTES) {
+        await reader.cancel();
+        throw new Error("graphify_mcp_response_too_large");
+      }
+      raw += decoder.decode(chunk.value, { stream: true });
+    }
+    raw += decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch {
     if (raw.includes("data:")) parsed = parseSse(raw);
@@ -63,7 +81,7 @@ async function readEnvelope(response: Response): Promise<McpEnvelope> {
 
 function safeEndpoint(endpoint: string): string {
   const url = new URL(endpoint);
-  if (url.protocol !== "https:" || url.origin !== "https://api.graphify.com" || url.pathname !== "/mcp" || url.search || url.username || url.password) {
+  if (url.protocol !== "https:" || url.origin !== "https://api.graphify.com" || url.pathname !== "/mcp" || url.search || url.hash || url.username || url.password) {
     throw new Error("graphify_mcp_endpoint_not_allowed");
   }
   return url.toString();
