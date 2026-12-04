@@ -8,6 +8,8 @@
 - O OAuth server anuncia protected-resource metadata em `/.well-known/oauth-protected-resource/mcp`, authorization-server metadata em `/.well-known/oauth-authorization-server`, PKCE S256, clientes públicos e Dynamic Client Registration. Escopo documentado: `graphify:query`.
 
 ## O que esta branch entrega
+- Primitivas OAuth para discovery de metadata, validação do issuer/endpoints no domínio oficial, Dynamic Client Registration de cliente público, PKCE S256, escopo mínimo `graphify:query`, resource audience fixo e troca de authorization code.
+- Validação de redirect URI para callback esperado, resposta OAuth limitada a 64 KB em streaming e erros sem conteúdo sensível.
 - Cliente MCP exclusivamente server-side, endpoint fixado ao domínio oficial e TLS obrigatório.
 - Inicialização MCP, notificação initialized, captura de MCP-Session-Id, tools/list e tools/call.
 - Timeout limitado, tamanho máximo de resposta, validação de envelope/ID JSON-RPC e tratamento explícito de 401/403.
@@ -15,7 +17,7 @@
 - Nenhum token é logado, persistido ou retornado por este módulo. O chamador deverá obter token OAuth cifrado e isolado por projeto.
 
 ## O que NÃO está concluído
-- OAuth DCR/PKCE no app, callback e armazenamento cifrado por projeto.
+- Orquestração de ponta a ponta do OAuth no app: persistência de state/PKCE, callback, armazenamento cifrado por projeto e renovação/revogação.
 - UI para iniciar/desconectar OAuth, seleção de workspace/repositório e prova de identidade.
 - Handshake real com conta Graphify do proprietário, porque ainda não existe credencial OAuth autorizada no app.
 - Teste de integração real com o Graphify hospedado e validação de quotas/plano.
