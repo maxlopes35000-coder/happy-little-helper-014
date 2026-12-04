@@ -1,5 +1,10 @@
 # Decisões (datadas, mais nova no topo)
 
+## 2026-12-04 — Developer Ecosystem (prompt-309)
+- Central nova reaproveita Cérebro, MCP, registro de provedores e diagnóstico; nenhum serviço duplicado e nenhuma tabela nova nesta etapa.
+- Estado VERDE só com código + teste + conexão verificada; chave presente ou MCP conectado em outro assistente nunca vira "conectado".
+- Codex, Claude Code, VS Code e Graphify ficam "assistidos": rodam no computador/conta do dono; o app não os alcança sem ponte oficial autorizada.
+
 ## 2026-12-03 — Blocos 5 a 8 (Operação Evolução Total, prompt-300)
 - Inteligência cruzada Google Ads × Meta Ads (`src/services/ads-cross-intelligence.ts`) só compara registros `OBSERVADO`, não elege líder em empate e exibe `AGUARDANDO CONEXÃO` com requisitos reais quando faltam contas OAuth.
 - Cena Ninja 3D (`src/services/visual-performance-policy.ts` + `scene3dOnDemand`) inicia leve por padrão na sessão, só carrega WebGL sob demanda ou quando o usuário desativa o modo sob demanda, e respeita obrigatoriamente `prefers-reduced-motion`, aba oculta e canvas operacional visível.

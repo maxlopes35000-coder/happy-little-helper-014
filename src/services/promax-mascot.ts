@@ -124,6 +124,11 @@ export const SECTION_TIPS: Record<string, string[]> = {
   integrations: [
     "Um card só fica 'Conectado' depois de um teste real. Use Testar conexões para conferir.",
   ],
+  dev: [
+    "Aqui cada parte da engenharia mostra se está pronta, parcial ou ausente, sempre com o motivo.",
+    "Agentes como Codex e Claude Code funcionam no seu computador; o app não os controla sem uma ponte autorizada.",
+    "Nada fica verde só porque uma chave existe: precisa de teste real.",
+  ],
   security: [
     "Veja quem fez o quê na Auditoria. Só donos podem mexer em outros donos.",
   ],

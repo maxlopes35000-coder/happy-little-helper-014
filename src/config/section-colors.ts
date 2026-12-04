@@ -21,6 +21,7 @@ export const SECTION_COLORS: Record<string, SectionColor> = {
   data: { token: "--section-data", meaning: "Números e relatórios" },
   automation: { token: "--section-automation", meaning: "Rotinas com aprovação" },
   integrations: { token: "--section-integrations", meaning: "Conexões externas" },
+  dev: { token: "--section-dev", meaning: "Engenharia e agentes de programação" },
   security: { token: "--section-security", meaning: "Proteção e auditoria" },
   settings: { token: "--section-settings", meaning: "Preferências" },
   help: { token: "--section-help", meaning: "Ajuda e guia" },

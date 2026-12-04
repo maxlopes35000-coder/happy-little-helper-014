@@ -1,5 +1,17 @@
 # NINJA PROMAX — Roadmap
 
+## Developer Ecosystem — prompt-309, 04/12/2026
+- [x] Fase 1 — Inventário (`docs/auditoria-309/FASE1_INVENTARIO.md`): Cérebro, MCP próprio, registro de provedores, diagnóstico reaproveitados.
+- [x] Fase 2 — Arquitetura e regras de estado (`docs/auditoria-309/FASE2_ARQUITETURA.md`).
+- [x] Fase 3 — Central `/dev-ecosistema` no menu: 10 módulos com VERDE/AMARELO/VERMELHO/CINZA, agentes, papéis, MCP e fluxo antes/depois.
+- [ ] Fase 4 — Graphify: aguarda conta do dono e token oficial para uso pelo servidor.
+- [ ] Fase 5 — GitHub (branches, PR #19, Actions) e investigação dos avisos do banco de 03/12 — sem corrigir sem autorização.
+- [ ] Fase 6 — Codex e Claude Code: aguarda escolha de chave oficial ou ponte local.
+- [ ] Fase 7 — VS Code e MCP de terceiros.
+- [ ] Fase 8 — Learning Hub (tabelas novas; materiais com origem e licença).
+- [ ] Fase 9 — Sistema multiagente com registro de tarefas.
+- [ ] Fase 10 — Testes, segurança e otimização.
+
 ## Inteligência comercial unificada — prompt-307, 03/12/2026
 - [x] Fase 1 — Auditoria e mapa atual (`docs/auditoria-307/FASE1_MAPA_OFERTAS.md`).
 - [x] Fase 2 — Ofertas reorganizada: Central de ofertas, Sazonalidade, Ninja Produtora, Minhas ofertas e Trip Angle no mesmo espaço; Visão Geral sem essas abas.

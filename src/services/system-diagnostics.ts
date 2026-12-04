@@ -46,6 +46,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "overview/teste-microfone": { tables: [], tests: [s("voice-call.test.ts")], note: "Teste local do microfone no navegador (permissão, nível, gravação e transcrição); nada é salvo." },
   "overview/infraestrutura": { tables: [], tests: [s("infra-health.test.ts")], note: "Auditoria só de leitura do banco e das fontes; fontes externas e custos oficiais ainda não verificados." },
   "overview/caixa-ninja": { tables: [t("caixa_ninja", "criado_em")], tests: [s("ninja-vigia.test.ts")], note: "Vigia de hora em hora: só tenta de novo coletas do globo; banco, código e chaves vão para o Caixa; dinheiro e apagar dados bloqueados." },
+  "dev/dev": { tables: [], tests: [s("developer-ecosystem.test.ts")], note: "Estados dos 10 módulos calculados por regras puras; GitHub lido como Owner e chaves só como nomes presentes. Graphify, Codex, Claude Code e VS Code aparecem como assistidos ou ausentes — nenhuma conexão simulada." },
   "ai/cerebro": { tables: [], tests: [s("project-brain.test.ts")], note: "Leitura do repositório GitHub com chave guardada cifrada; o estado da conexão aparece na própria tela." },
   "radar/laboratorio": { tables: [t("radar_test_plans")], tests: [s("test-lab.test.ts")] },
   "offers/central": { tables: [t("offer_ideas"), t("offer_plans", "updated_at")], tests: [s("offer-plan.test.ts")], note: "Central só mostra contagens reais de ideias e ofertas do projeto e atalhos para as telas completas; nada é copiado." },

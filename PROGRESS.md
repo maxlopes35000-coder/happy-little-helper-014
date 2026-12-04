@@ -1,3 +1,8 @@
+## 2026-12-04 — prompt-309: Developer Ecosystem, Fases 1 a 3
+- Nova seção `/dev-ecosistema` (menu "Developer Ecosystem", beta): 10 módulos com estado calculado por regras puras, agentes (Groq/Cloudflare pelo servidor; Codex, Claude Code, VS Code, Graphify assistidos), 7 papéis, catálogo MCP e fluxo antes/depois.
+- Evidência: `developer-ecosystem.test.ts` (11) + testes de menu/diagnóstico/mascote/ajuda/turbo (46 no total) passando.
+- Planejado: Fases 4–10; Graphify, PR #19 e avisos do banco não consultados.
+
 ## 2026-12-03 — prompt-307: Fases 1 a 3 (Ofertas + oportunidades)
 - Fase 1: mapa em `docs/auditoria-307/FASE1_MAPA_OFERTAS.md`. "Trimp Angel" = Trip Angle no código. Os 40 formatos de imagem citados não existem no código (só os 20 de `creative-formats-20.ts`).
 - Fase 2: espaço Ofertas com Central (`/ofertas`, contagens OBSERVADAS de ideias/ofertas e atalhos), Sazonalidade, Ninja Produtora, Minhas ofertas e Trip Angle (`/ofertas?aba=trip-angle`); abas saíram da Visão Geral; rotas e dados preservados.

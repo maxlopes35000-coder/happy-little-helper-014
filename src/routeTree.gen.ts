@@ -36,6 +36,7 @@ import { Route as CrmRouteImport } from './routes/crm'
 import { Route as CrmMensagensRouteImport } from './routes/crm-mensagens'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as DemandFinderRouteImport } from './routes/demand-finder'
+import { Route as DevEcosistemaRouteImport } from './routes/dev-ecosistema'
 import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as DiagnosticoIaRouteImport } from './routes/diagnostico-ia'
 import { Route as ExperimentsRouteImport } from './routes/experiments'
@@ -272,6 +273,11 @@ const DataRoute = DataRouteImport.update({
 const DemandFinderRoute = DemandFinderRouteImport.update({
   id: '/demand-finder',
   path: '/demand-finder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevEcosistemaRoute = DevEcosistemaRouteImport.update({
+  id: '/dev-ecosistema',
+  path: '/dev-ecosistema',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiagnosticoRoute = DiagnosticoRouteImport.update({
@@ -836,6 +842,7 @@ export interface FileRoutesByFullPath {
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
+  '/dev-ecosistema': typeof DevEcosistemaRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
@@ -967,6 +974,7 @@ export interface FileRoutesByTo {
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
+  '/dev-ecosistema': typeof DevEcosistemaRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
@@ -1100,6 +1108,7 @@ export interface FileRoutesById {
   '/crm-mensagens': typeof CrmMensagensRoute
   '/data': typeof DataRoute
   '/demand-finder': typeof DemandFinderRoute
+  '/dev-ecosistema': typeof DevEcosistemaRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/diagnostico-ia': typeof DiagnosticoIaRoute
   '/experiments': typeof ExperimentsRoute
@@ -1233,6 +1242,7 @@ export interface FileRouteTypes {
     | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
+    | '/dev-ecosistema'
     | '/diagnostico'
     | '/diagnostico-ia'
     | '/experiments'
@@ -1364,6 +1374,7 @@ export interface FileRouteTypes {
     | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
+    | '/dev-ecosistema'
     | '/diagnostico'
     | '/diagnostico-ia'
     | '/experiments'
@@ -1496,6 +1507,7 @@ export interface FileRouteTypes {
     | '/crm-mensagens'
     | '/data'
     | '/demand-finder'
+    | '/dev-ecosistema'
     | '/diagnostico'
     | '/diagnostico-ia'
     | '/experiments'
@@ -1629,6 +1641,7 @@ export interface RootRouteChildren {
   CrmMensagensRoute: typeof CrmMensagensRoute
   DataRoute: typeof DataRoute
   DemandFinderRoute: typeof DemandFinderRoute
+  DevEcosistemaRoute: typeof DevEcosistemaRoute
   DiagnosticoRoute: typeof DiagnosticoRoute
   DiagnosticoIaRoute: typeof DiagnosticoIaRoute
   ExperimentsRoute: typeof ExperimentsRoute
@@ -1920,6 +1933,13 @@ declare module '@tanstack/react-router' {
       path: '/demand-finder'
       fullPath: '/demand-finder'
       preLoaderRoute: typeof DemandFinderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev-ecosistema': {
+      id: '/dev-ecosistema'
+      path: '/dev-ecosistema'
+      fullPath: '/dev-ecosistema'
+      preLoaderRoute: typeof DevEcosistemaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diagnostico': {
@@ -2689,6 +2709,7 @@ const rootRouteChildren: RootRouteChildren = {
   CrmMensagensRoute: CrmMensagensRoute,
   DataRoute: DataRoute,
   DemandFinderRoute: DemandFinderRoute,
+  DevEcosistemaRoute: DevEcosistemaRoute,
   DiagnosticoRoute: DiagnosticoRoute,
   DiagnosticoIaRoute: DiagnosticoIaRoute,
   ExperimentsRoute: ExperimentsRoute,

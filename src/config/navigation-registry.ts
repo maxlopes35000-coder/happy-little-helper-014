@@ -132,6 +132,7 @@ export const navigationRegistry: ModuleItem[] = [
     { id: "teste", label: "Testar conexões", to: "/diagnostico/conexoes" },
     { id: "api", label: "Chaves de API", to: "/api-keys" },
   ] },
+  { id: "dev", label: "Developer Ecosystem", group: "Developer Ecosystem", status: "beta", to: "/dev-ecosistema", description: "Centro de engenharia: agentes de programação, repositórios, MCP, integrações técnicas, testes e aprendizado, com estado real de cada parte." },
   { id: "security", label: "Segurança e Auditoria", group: "Segurança e Auditoria", status: "live", to: "/core", description: "Conta, organização, permissões e segurança.", tabs: [
     { id: "organizacao", label: "Organização", to: "/core" },
     { id: "permissoes", label: "Papéis e permissões", to: "/permissoes" },
