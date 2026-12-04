@@ -47,9 +47,9 @@ export function startOrchestrationTask(task:OrchestrationTask,now=new Date().toI
 }
 export function toggleOrchestrationStep(task:OrchestrationTask,stepId:string,now=new Date().toISOString()):OrchestrationTask{
  if(task.status!=="em_execucao")return task;
+ const target=task.steps.find(s=>s.id===stepId);if(!target)return task;
  const steps=task.steps.map(s=>s.id===stepId?{...s,done:!s.done}:s);
- if(steps.every(s=>s.done)===task.steps.every(s=>s.done))return task;
- return {...task,steps,updatedAt:now,history:[...task.history,{at:now,action:"etapa_atualizada",detail:task.steps.find(s=>s.id===stepId)?.title??stepId}].slice(-100)};
+ return {...task,steps,updatedAt:now,history:[...task.history,{at:now,action:"etapa_atualizada",detail:target.title}].slice(-100)};
 }
 export function completeOrchestrationTask(task:OrchestrationTask,now=new Date().toISOString()):OrchestrationTask{
  if(task.status!=="em_execucao"||task.steps.length===0||!task.steps.every(s=>s.done))return task;
