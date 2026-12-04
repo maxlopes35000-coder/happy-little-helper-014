@@ -269,3 +269,8 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 04/12/2026 — Pendências e Central GitHub (prompt-310)
 - Pendências do dono vivem em `src/services/owner-actions.ts` (puro): VERDE só quando o teste real de conexão diz conectado ou o nível do GitHub confirma; ações manuais ficam AMARELAS e construções ausentes VERMELHAS — a tela nunca marca algo como feito sem evidência.
 - Central GitHub é somente leitura (`getGithubCentral`, Owner): estados de PR/Actions/branch decididos em `src/services/github-central.ts`; PR em cálculo é "desconhecido", nunca "pronto"; merge e publicação não existem no app.
+
+## 2026-12-04 — Exa Search hardening
+- Endpoint de pesquisa usa limite real de bytes ao ler o stream, valida hostnames com regex testada e rejeita datas de calendário inválidas.
+- Credencial Exa permanece server-side e opcional; sem credencial, a fonte permanece não configurada e nunca é exibida como conectada.
+- Integração continua sem UI, persistência ou ingestão automática; resultados são evidência qualitativa OBSERVADA, não prova de demanda ou vendas.
