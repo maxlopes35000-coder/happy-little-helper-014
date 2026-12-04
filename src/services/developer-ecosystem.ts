@@ -86,9 +86,9 @@ export const ECO_MODULES: readonly EcoModule[] = [
     id: "laboratorio", name: "Laboratório de desenvolvimento", phase: 9,
     purpose: "Tarefas com repositório, branch, objetivo, agente, arquivos, testes e PR.",
     reuses: [{ label: "Briefing do Cérebro", to: "/cerebro-projeto?aba=briefing" }],
-    implemented: ["Briefing de tarefa e criação de issue a partir do Cérebro"],
-    missing: ["Registro de tarefa com branch, commit inicial, testes e PR", "Isolamento por branch/worktree entre agentes"],
-    tests: ["src/services/project-brain.test.ts"], dependsOn: "github_brain",
+    implemented: ["Briefing de tarefa e criação de issue a partir do Cérebro", "Quadro local de tarefas com etapas, histórico e aprovação explícita"],
+    missing: ["Ponte autorizada para execução real por agentes", "Criação de branch/PR e isolamento por branch/worktree"],
+    tests: ["src/services/project-brain.test.ts", "src/services/supervised-orchestration.test.ts"], dependsOn: "github_brain",
   },
   {
     id: "learning", name: "Learning Hub", phase: 8,
