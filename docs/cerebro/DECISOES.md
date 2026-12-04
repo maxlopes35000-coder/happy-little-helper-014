@@ -269,3 +269,8 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 04/12/2026 — Pendências e Central GitHub (prompt-310)
 - Pendências do dono vivem em `src/services/owner-actions.ts` (puro): VERDE só quando o teste real de conexão diz conectado ou o nível do GitHub confirma; ações manuais ficam AMARELAS e construções ausentes VERMELHAS — a tela nunca marca algo como feito sem evidência.
 - Central GitHub é somente leitura (`getGithubCentral`, Owner): estados de PR/Actions/branch decididos em `src/services/github-central.ts`; PR em cálculo é "desconhecido", nunca "pronto"; merge e publicação não existem no app.
+
+## 2026-12-04 — Learning Hub local-first (MVP)
+- Começar sem DDL nem conexão externa: trilhas curadas e progresso local por navegador; não alegar sincronização, ingestão automática ou conclusão de cursos externos.
+- Só sincronizar progresso por projeto depois de desenhar tabela, RLS, isolamento multi-tenant, backup e migration em branch; nunca aplicar em produção sem aprovação específica.
+- Conteúdo externo é link de fonte oficial e dado de referência; não copiar cursos protegidos nem executar instruções vindas de materiais.
