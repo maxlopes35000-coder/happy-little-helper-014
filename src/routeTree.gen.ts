@@ -119,6 +119,7 @@ import { Route as ApiIntegrationsMediaAutoPauseRouteImport } from './routes/api/
 import { Route as ApiIntegrationsMediaCommandRouteImport } from './routes/api/integrations/media-command'
 import { Route as ApiIntegrationsMediaGuardrailsRouteImport } from './routes/api/integrations/media-guardrails'
 import { Route as ApiIntegrationsReadinessRouteImport } from './routes/api/integrations/readiness'
+import { Route as ApiIntelligenceExaSearchRouteImport } from './routes/api/intelligence/exa/search'
 import { Route as ApiIntegrationsRefreshRouteImport } from './routes/api/integrations/refresh'
 import { Route as ApiNinjaAiChatRouteImport } from './routes/api/ninja-ai/chat'
 import { Route as ApiNinjaAiTranscribeRouteImport } from './routes/api/ninja-ai/transcribe'
@@ -698,6 +699,12 @@ const ApiIntegrationsReadinessRoute =
     path: '/api/integrations/readiness',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiIntelligenceExaSearchRoute =
+  ApiIntelligenceExaSearchRouteImport.update({
+    id: '/api/intelligence/exa/search',
+    path: '/api/intelligence/exa/search',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiIntegrationsRefreshRoute = ApiIntegrationsRefreshRouteImport.update({
   id: '/api/integrations/refresh',
   path: '/api/integrations/refresh',
@@ -931,6 +938,7 @@ export interface FileRoutesByFullPath {
   '/api/integrations/media-command': typeof ApiIntegrationsMediaCommandRoute
   '/api/integrations/media-guardrails': typeof ApiIntegrationsMediaGuardrailsRoute
   '/api/integrations/readiness': typeof ApiIntegrationsReadinessRoute
+  '/api/intelligence/exa/search': typeof ApiIntelligenceExaSearchRoute
   '/api/integrations/refresh': typeof ApiIntegrationsRefreshRoute
   '/api/ninja-ai/chat': typeof ApiNinjaAiChatRoute
   '/api/ninja-ai/transcribe': typeof ApiNinjaAiTranscribeRoute
@@ -1733,6 +1741,7 @@ export interface RootRouteChildren {
   ApiIntegrationsMediaCommandRoute: typeof ApiIntegrationsMediaCommandRoute
   ApiIntegrationsMediaGuardrailsRoute: typeof ApiIntegrationsMediaGuardrailsRoute
   ApiIntegrationsReadinessRoute: typeof ApiIntegrationsReadinessRoute
+  ApiIntelligenceExaSearchRoute: typeof ApiIntelligenceExaSearchRoute
   ApiIntegrationsRefreshRoute: typeof ApiIntegrationsRefreshRoute
   ApiNinjaAiChatRoute: typeof ApiNinjaAiChatRoute
   ApiNinjaAiTranscribeRoute: typeof ApiNinjaAiTranscribeRoute
@@ -2529,6 +2538,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsReadinessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/intelligence/exa/search': {
+      id: '/api/intelligence/exa/search'
+      path: '/api/intelligence/exa/search'
+      fullPath: '/api/intelligence/exa/search'
+      preLoaderRoute: typeof ApiIntelligenceExaSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/integrations/refresh': {
       id: '/api/integrations/refresh'
       path: '/api/integrations/refresh'
@@ -2810,6 +2826,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsMediaCommandRoute: ApiIntegrationsMediaCommandRoute,
   ApiIntegrationsMediaGuardrailsRoute: ApiIntegrationsMediaGuardrailsRoute,
   ApiIntegrationsReadinessRoute: ApiIntegrationsReadinessRoute,
+  ApiIntelligenceExaSearchRoute: ApiIntelligenceExaSearchRoute,
   ApiIntegrationsRefreshRoute: ApiIntegrationsRefreshRoute,
   ApiNinjaAiChatRoute: ApiNinjaAiChatRoute,
   ApiNinjaAiTranscribeRoute: ApiNinjaAiTranscribeRoute,
