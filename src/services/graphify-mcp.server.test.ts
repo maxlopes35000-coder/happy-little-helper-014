@@ -23,8 +23,9 @@ describe("Graphify hosted MCP client", () => {
     expect(handshake.sessionEstablished).toBe(true);
     expect(handshake.availableTools).toEqual(["query_graph", "graphify_impact"]);
     expect(handshake.ignoredTools).toEqual(["remember", "set_workspace"]);
-    expect(fetcher.mock.calls[0]?.[1]?.headers).toBeDefined();
-    expect(fetcher.mock.calls[1]?.[1]?.headers).toMatchObject({ "Mcp-Session-Id": "session-1" });
+    const calls = fetcher.mock.calls as unknown as Array<[RequestInfo | URL, RequestInit]>;
+    expect(new Headers(calls[0]?.[1]?.headers).get("authorization")).toBe("Bearer secret-token");
+    expect(new Headers(calls[1]?.[1]?.headers).get("mcp-session-id")).toBe("session-1");
   });
 
   it("only calls tools in the read-only allowlist that the server actually advertised", async () => {
