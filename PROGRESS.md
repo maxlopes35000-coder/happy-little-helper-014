@@ -2706,3 +2706,8 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Limite explícito: nenhum agente é chamado, nenhum código é alterado, nenhuma branch/PR é criada e nenhuma tarefa é apresentada como execução automática. O quadro é planejamento e auditoria manual local.
 - Testes unitários adicionados para estados, aprovação, transições, etapas independentes, bloqueio e persistência. CI ainda precisa concluir.
 - Pendente: ponte autorizada para agentes reais, isolamento de branch/worktree e sincronização multi-dispositivo/projeto.
+
+## 2026-12-04 — Consolidação de segurança e Central GitHub no PR #24
+- Portada a correção do PR #23: consulta de presença de nomes de segredos exige Owner do projeto e recebe projectId; o cache da interface é isolado por projeto. Nenhum valor de segredo é retornado.
+- Consolidadas no mesmo branch as duas correções dos PRs #21 e #22: merge state do PR não afirma que checks passaram; workflow só fica verde com status explicitamente completed e conclusion success; status nulo permanece cinza.
+- Testes de regressão combinados. CI precisa rodar novamente sobre este head atualizado.
