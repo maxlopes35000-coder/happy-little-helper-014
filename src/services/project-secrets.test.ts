@@ -29,9 +29,9 @@ describe("buildTodoList", () => {
     expect(list.some((i) => i.integrationId === "stripe")).toBe(false);
   });
 
-  it("asks only for the missing key names", () => {
+  it("copies only the missing server-side variable names", () => {
     const list = buildTodoList({ ...none, presentNames: new Set(["META_APP_ID"]) });
-    expect(list.find((i) => i.integrationId === "meta-ads")!.copyText).toBe("quero colar META_APP_SECRET");
+    expect(list.find((i) => i.integrationId === "meta-ads")!.copyText).toBe("META_APP_SECRET");
   });
 
   it("includes YouTube Data API as a server-side Radar credential", () => {
