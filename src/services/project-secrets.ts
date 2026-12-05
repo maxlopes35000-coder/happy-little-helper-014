@@ -41,7 +41,9 @@ export type TodoItem = {
   title: string;
   steps: string[];
   url?: string | undefined;
-  /** Text to copy (secret names to ask for in the chat, or a return address). */
+  /** Link to the server-side environment variable settings. */
+  storageUrl?: string | undefined;
+  /** Text to copy (variable names only, or a return address). */
   copyText?: string | undefined;
   priority: number;
 };
