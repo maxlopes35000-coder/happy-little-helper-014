@@ -2692,3 +2692,8 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Selo: fichas estratégicas = HIPÓTESE, sem benchmark; estoque baixo, pacote e versões exigem preço/estoque real; dado e zero estrelas exigem prova; podcast exige pessoa real autorizada.
 - EVIDÊNCIA: 6 testes novos + 9 do motor criativo passando; navegador (usuário de teste) 1280×1800 e 390×844 sem erros e sem rolagem lateral.
 - PLANEJADO: incluir fichas estratégicas no ranking automático só depois de testes próprios; Fases 4–6 e 8–11 do prompt-307.
+
+## 04/12/2026 — Coordenação GitHub, estados do Graphify e especialistas (prompt-311)
+- DIAGNÓSTICO: `docs/auditoria-311/DIAGNOSTICO_COORDENACAO.md` (21 PRs abertos; Graphify no #26, Learning Hub/orquestração no #24, Exa duplicada no #25).
+- IMPLEMENTADO E TESTADO: estados do Graphify + evidência x hipótese (`graphify-connection-state.ts`), 9 especialistas (`dev-specialists.ts`), dois painéis novos em /dev-ecosistema. Graphify aparece "Não conectado" porque o cliente ainda está no PR #26.
+- PLANEJADO: botão Conectar Graphify, callback e token cifrado (após aprovação do #26 e migração aprovada).

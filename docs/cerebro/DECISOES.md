@@ -269,3 +269,7 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 04/12/2026 — Pendências e Central GitHub (prompt-310)
 - Pendências do dono vivem em `src/services/owner-actions.ts` (puro): VERDE só quando o teste real de conexão diz conectado ou o nível do GitHub confirma; ações manuais ficam AMARELAS e construções ausentes VERMELHAS — a tela nunca marca algo como feito sem evidência.
 - Central GitHub é somente leitura (`getGithubCentral`, Owner): estados de PR/Actions/branch decididos em `src/services/github-central.ts`; PR em cálculo é "desconhecido", nunca "pronto"; merge e publicação não existem no app.
+
+## 04/12/2026 — Graphify e especialistas (prompt-311)
+- Uma só implementação do Graphify: o cliente vem do PR #26; a principal só traz o contrato de estados/evidência. Verde só após leitura autenticada com índice do último commit.
+- Especialistas sem executor real ficam "assistidos"; resposta em texto não conclui tarefa.
