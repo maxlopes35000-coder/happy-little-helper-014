@@ -1,0 +1,9 @@
+import {describe,expect,it} from "vitest";
+import {EMPTY_LEARNING_PROGRESS,LEARNING_TRACKS,learningOverallProgress,learningTrackProgress,parseLearningProgress,toggleLearningLesson} from "./learning-hub";
+describe("Learning Hub — catálogo e progresso local",()=>{
+ it("tem trilhas e ids de aulas únicos",()=>{const ids=LEARNING_TRACKS.flatMap(t=>t.lessons.map(l=>l.id));expect(LEARNING_TRACKS.length).toBeGreaterThanOrEqual(3);expect(new Set(ids).size).toBe(ids.length);expect(ids.length).toBeGreaterThanOrEqual(10);});
+ it("progresso inicial é vazio e conta todas as aulas",()=>{expect(EMPTY_LEARNING_PROGRESS.completedLessonIds).toEqual([]);expect(learningOverallProgress(EMPTY_LEARNING_PROGRESS)).toEqual({done:0,total:11,percent:0});});
+ it("marca e desmarca aula de forma determinística",()=>{const marked=toggleLearningLesson(EMPTY_LEARNING_PROGRESS,"fm-publico","2026-12-04T12:00:00.000Z");expect(marked.completedLessonIds).toEqual(["fm-publico"]);expect(learningTrackProgress(LEARNING_TRACKS[0]!,marked).percent).toBe(25);expect(toggleLearningLesson(marked,"fm-publico").completedLessonIds).toEqual([]);});
+ it("ignora aulas desconhecidas e progresso adulterado",()=>{expect(toggleLearningLesson(EMPTY_LEARNING_PROGRESS,"inventada")).toBe(EMPTY_LEARNING_PROGRESS);const parsed=parseLearningProgress(JSON.stringify({version:1,completedLessonIds:["fm-publico","inventada","fm-publico"],updatedAt:"x"}));expect(parsed.completedLessonIds).toEqual(["fm-publico"]);});
+ it("JSON inválido volta ao estado vazio sem quebrar a tela",()=>{expect(parseLearningProgress("{")).toEqual(EMPTY_LEARNING_PROGRESS);expect(parseLearningProgress(null)).toEqual(EMPTY_LEARNING_PROGRESS);});
+});

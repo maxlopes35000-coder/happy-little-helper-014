@@ -273,3 +273,17 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 04/12/2026 — Graphify e especialistas (prompt-311)
 - Uma só implementação do Graphify: o cliente vem do PR #26; a principal só traz o contrato de estados/evidência. Verde só após leitura autenticada com índice do último commit.
 - Especialistas sem executor real ficam "assistidos"; resposta em texto não conclui tarefa.
+
+## 2026-12-04 — Learning Hub local-first (MVP)
+- Começar sem DDL nem conexão externa: trilhas curadas e progresso local por navegador; não alegar sincronização, ingestão automática ou conclusão de cursos externos.
+- Só sincronizar progresso por projeto depois de desenhar tabela, RLS, isolamento multi-tenant, backup e migration em branch; nunca aplicar em produção sem aprovação específica.
+- Conteúdo externo é link de fonte oficial e dado de referência; não copiar cursos protegidos nem executar instruções vindas de materiais.
+
+## 2026-12-04 — Orquestração supervisionada local (MVP)
+- Separar planejamento/aprovação de execução real. O quadro local registra tarefas e decisões, mas não chama agentes, não escreve no repositório e não cria branches.
+- A ponte futura deverá usar escopo mínimo, branch/worktree isolada, trilha de auditoria, testes e aprovação antes de escrita. Até existir handshake real, agentes permanecem assistidos.
+- Progresso local é provisório; sincronização por projeto exige desenho de RLS e migration revisável, nunca aplicação automática em produção.
+
+## 2026-12-04 — Consolidação Central GitHub e segredo
+- A leitura da presença de variáveis de ambiente é restrita ao Owner do projeto e recebe projectId; retornar apenas nomes, nunca valores.
+- O campo mergeable do GitHub não substitui o resultado dos checks. Estado de workflow ausente nunca é sucesso; conclusão só é interpretada depois de status completed.

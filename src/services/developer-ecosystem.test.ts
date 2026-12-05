@@ -27,10 +27,10 @@ describe("Developer Ecosystem — status", () => {
   it("conexão externa nunca fica VERDE, mesmo completa", () => {
     expect(moduleStatus(mod({ dependsOn: "externo" }), base).status).toBe("amarelo");
   });
-  it("Graphify e Learning Hub aparecem como ausentes (sem conexão simulada)", () => {
+  it("Graphify permanece ausente e Learning Hub fica parcial até sincronização", () => {
     const byId = Object.fromEntries(ECO_MODULES.map((m) => [m.id, moduleStatus(m, base).status]));
     expect(byId["graphify"]).toBe("vermelho");
-    expect(byId["learning"]).toBe("vermelho");
+    expect(byId["learning"]).toBe("amarelo");
   });
   it("contagem soma os 10 módulos", () => {
     const c = countStatuses(base);
