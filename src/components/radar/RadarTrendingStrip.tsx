@@ -26,7 +26,9 @@ export function RadarTrendingStrip({ projectId, demo, onSelectCountry }: { proje
         : !cards.length ? <p className="mt-2 text-xs text-radar-muted">Nenhum produto ainda. Toque num país no globo e use "Cadastrar produto" — as plataformas de afiliado não entregam ranking por conta própria.</p>
         : (
           <ul className="mt-2 flex flex-col gap-2 sm:flex-row sm:overflow-x-auto sm:pb-1">
-            {shown.map((c) => (
+            {shown.map((c) => {
+              const link = (() => { try { const u = new URL(c.affiliate_url ?? ""); return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null; } catch { return null; } })();
+              return (
               <li key={c.id} className="min-w-0 border border-radar-line p-2 text-xs sm:w-56 sm:shrink-0">
                 <div className="flex items-center justify-between gap-1">
                   <span className="border border-radar-line px-1 font-mono text-[10px]">{c.product_kind === "info" ? "DIGITAL" : "FÍSICO"}</span>
@@ -44,9 +46,13 @@ export function RadarTrendingStrip({ projectId, demo, onSelectCountry }: { proje
                   {c.light.color === "cinza" ? "Cinza: faltam procura, tendência e concorrência." : c.light.color}
                 </p>
                 <p className="text-[10px] text-radar-muted">Entrou no radar em {new Date(c.created_at).toLocaleDateString("pt-BR")}</p>
-                <button type="button" className="mt-1 underline" onClick={() => onSelectCountry(c.country_code)}>Ver no globo</button>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  <button type="button" className="underline" onClick={() => onSelectCountry(c.country_code)}>Ver no globo</button>
+                  {link ? <a href={link} target="_blank" rel="noopener noreferrer nofollow" className="underline">Abrir produto</a> : null}
+                </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
     </section>
