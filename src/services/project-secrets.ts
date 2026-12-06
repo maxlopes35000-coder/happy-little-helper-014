@@ -12,6 +12,8 @@ export type SecretRequirement = {
   /** Where the owner gets these values. */
   whereToGet: string;
   url: string;
+  /** Server-side location where the owner configures the variable; values never pass through chat. */
+  storageUrl?: string;
   /** Lower = do first. Free sources without approval come first. */
   priority: number;
 };
@@ -19,6 +21,7 @@ export type SecretRequirement = {
 export const SECRET_REQUIREMENTS: readonly SecretRequirement[] = [
   { integrationId: "google-analytics", integrationName: "Google Analytics", names: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"], whereToGet: "Google Cloud → APIs e serviços → Credenciais → ID do cliente OAuth (Aplicativo da Web).", url: "https://console.cloud.google.com/apis/credentials", priority: 1 },
   { integrationId: "exa-ai", integrationName: "Exa AI", names: ["EXA_API_KEY"], whereToGet: "Exa Dashboard → API Keys → Create API Key (nunca colar no frontend ou no GitHub).", url: "https://dashboard.exa.ai/api-keys", priority: 2 },
+  { integrationId: "youtube-radar", integrationName: "YouTube Data API (Radar)", names: ["YOUTUBE_API_KEY"], whereToGet: "Google Cloud Console → APIs e serviços → Biblioteca → ativar YouTube Data API v3 → Credenciais → Criar chave de API; restrinja a chave somente à YouTube Data API v3.", url: "https://console.cloud.google.com/apis/credentials", storageUrl: "https://vercel.com/dashboard", priority: 2 },
   { integrationId: "meta-ads", integrationName: "Meta Ads", names: ["META_APP_ID", "META_APP_SECRET"], whereToGet: "Meta for Developers → Meus apps → Criar app (tipo Empresa) → Configurações do app → Básico.", url: "https://developers.facebook.com/apps", priority: 2 },
   { integrationId: "tiktok-ads", integrationName: "TikTok Ads", names: ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"], whereToGet: "TikTok for Business Developers → My Apps → criar app → App ID e Secret. Exige aprovação do TikTok (alguns dias).", url: "https://business-api.tiktok.com/portal/apps", priority: 4 },
   { integrationId: "mercado-livre", integrationName: "Mercado Livre", names: ["MERCADOLIVRE_CLIENT_ID", "MERCADOLIVRE_CLIENT_SECRET"], whereToGet: "Mercado Livre Developers → Minhas aplicações → Criar aplicação → Client ID e Client Secret.", url: "https://developers.mercadolivre.com.br/devcenter", priority: 3 },
@@ -38,7 +41,9 @@ export type TodoItem = {
   title: string;
   steps: string[];
   url?: string | undefined;
-  /** Text to copy (secret names to ask for in the chat, or a return address). */
+  /** Link to the server-side environment variable settings. */
+  storageUrl?: string | undefined;
+  /** Text to copy (variable names only, or a return address). */
   copyText?: string | undefined;
   priority: number;
 };
@@ -86,14 +91,17 @@ export function buildTodoList(facts: TodoFacts): TodoItem[] {
     items.push({
       id: `secrets:${requirement.integrationId}`,
       integrationId: requirement.integrationId,
-      title: `${requirement.integrationName}: criar o app e colar ${missing.length === 1 ? "a chave" : `${missing.length} chaves`}`,
+      title: `${requirement.integrationName}: configurar ${missing.length === 1 ? "a chave" : `${missing.length} chaves`} no servidor`,
       steps: [
         `Onde obter: ${requirement.whereToGet}`,
-        "Copie os valores. Não cole no chat nem no código.",
-        `No chat, escreva: "quero colar ${missing.join(" e ")}". Eu abro o campo seguro da Lovable para você colar.`,
+        "No Vercel, abra o projeto happy-little-helper-014 → Settings → Environment Variables.",
+        `Cadastre exatamente: ${missing.join(", ")}. Selecione Production e Preview (e Development se usar ambiente local); use o valor somente no campo seguro do Vercel.`,
+        "Salve e faça um novo deploy para a variável entrar em vigor. Depois volte ao NINJA PROMAX e clique em Verificar agora / Testar conexão.",
+        "Nunca cole o valor da chave no chat, no GitHub, no frontend ou em logs.",
       ],
       url: requirement.url,
-      copyText: `quero colar ${missing.join(" e ")}`,
+      storageUrl: requirement.storageUrl ?? "https://vercel.com/dashboard",
+      copyText: missing.join("\n"),
       priority: requirement.priority,
     });
   }

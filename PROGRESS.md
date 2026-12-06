@@ -1,3 +1,9 @@
+## 2026-12-05 — conexão de fontes Radar e cofre de credenciais
+- Corrigido o fluxo de orientação: chaves de servidor devem ser cadastradas no painel Environment Variables da Vercel, nunca enviadas ao chat nem coladas em código; o painel oferece acesso ao site oficial do provedor, ao painel Vercel e cópia apenas dos nomes das variáveis.
+- Incluída a credencial `YOUTUBE_API_KEY` no inventário central, alinhando “Segredos do projeto” ao coletor real `youtube_populares`.
+- Atualizados os guias do Radar para YouTube e Mercado Livre com os nomes de variáveis efetivamente lidos pelos coletores e o procedimento de novo deploy. Google Ads continua explicitamente dependente do gateway Lovable até existir substituição independente.
+- Testes adicionados para a nova chave e instruções sem segredo; nenhum valor de credencial foi lido, alterado ou exibido. Nenhuma conexão foi declarada verde sem coleta observada.
+
 ## 2026-12-04 — prompt-310: Central de pendências + Central GitHub (ciclo 1 da Operação de Finalização)
 - Nova tela `/pendencias` (Visão Geral → "Pendências e ações do dono"): 19 pendências com módulo, prioridade, responsável (dono/construção técnica/provedor) e dependência externa; filtros no endereço; cada ação mostra motivo, onde fazer, passo a passo, permissões, risco, como testar e resultado esperado; ações agrupadas (ex.: Google — uma autorização). Estado vem do teste real de conexões (`/api/integrations/readiness`) e do nível da chave do GitHub; ação que o app não confirma fica AMARELA, construção ausente VERMELHA.
 - `/dev-ecosistema` ganhou a Central GitHub (somente leitura, só Owner): branches × principal (à frente/atrás), PRs abertos com conflito/checks/arquivos alterados e últimas execuções do GitHub Actions; falha de leitura aparece como "não verificado". Criar branch/PR segue pendente (chave atual Nível 1).

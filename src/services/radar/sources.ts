@@ -164,7 +164,7 @@ export function manualCollectBlockReason(input: { source: Pick<RadarSource, "col
 
 export type ConnectionGuide = { steps: string[]; secretNames: string[]; cost: string; note?: string };
 
-/** Plain-Portuguese "Como conectar" guides. Secrets are pasted in Lovable's secret field, never in code. */
+/** Plain-Portuguese "Como conectar" guides. Secrets are configured only in the server host, never in chat, frontend or repository. */
 export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
   nager_feriados: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda sozinha uma vez por dia."], secretNames: [], cost: "Grátis" },
   banco_mundial: { steps: ["Nada a fazer: fonte pública e gratuita, sem chave.", "A coleta roda sozinha uma vez por semana (o Banco Mundial atualiza esses números poucas vezes por ano)."], secretNames: [], cost: "Grátis" },
@@ -177,7 +177,7 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
       "Vá em \"APIs e serviços\" → \"Biblioteca\", procure \"YouTube Data API v3\" e clique em \"Ativar\".",
       "Vá em \"APIs e serviços\" → \"Credenciais\" → \"Criar credenciais\" → \"Chave de API\".",
       "Clique em \"Restringir chave\" e deixe só a YouTube Data API v3.",
-      "Me envie no chat \"conectar YouTube\": eu abro o campo de segredo da Lovable e você cola a chave lá com o nome YOUTUBE_API_KEY.",
+      "No Vercel, abra o projeto happy-little-helper-014 → Settings → Environment Variables e cadastre YOUTUBE_API_KEY em Production e Preview. Salve e faça novo deploy; depois use Testar/Coletar agora.",
     ],
     secretNames: ["YOUTUBE_API_KEY"], cost: "Grátis até 10.000 unidades por dia (cada coleta usa cerca de 10).",
   },
@@ -186,7 +186,7 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
       "Abra developers.mercadolivre.com.br e entre com sua conta do Mercado Livre.",
       "Clique em \"Minhas aplicações\" → \"Criar aplicação\" e preencha nome e descrição.",
       "Anote o App ID e a Chave secreta que aparecem no fim.",
-      "Me envie \"conectar Mercado Livre\": eu preparo a autorização e o campo de segredo da Lovable.",
+      "Cadastre MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET no Vercel → projeto happy-little-helper-014 → Settings → Environment Variables (Production e Preview). Faça novo deploy; a coleta usa client_credentials no servidor.",
     ],
     secretNames: ["MERCADOLIVRE_ACCESS_TOKEN"], cost: "Grátis",
     note: "[CONFIRMAR NA DOC OFICIAL] O token do Mercado Livre vence em poucas horas e precisa ser renovado; a coleta automática só será ligada depois de confirmarmos a renovação.",
@@ -196,7 +196,7 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
       "Abra developers.mercadolivre.com.br e entre com sua conta do Mercado Livre.",
       "Clique em \"Minhas aplicações\" → \"Criar aplicação\". Nome e descrição livres; em \"URI de redirect\" use o endereço do seu app publicado.",
       "No fim aparecem o App ID (Client ID) e a Chave secreta (Client Secret).",
-      "Cole os dois nos campos de segredo da Lovable: MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET.",
+      "Cadastre MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET no Vercel → projeto happy-little-helper-014 → Settings → Environment Variables (Production e Preview), salve e faça novo deploy.",
     ],
     secretNames: ["MERCADOLIVRE_CLIENT_ID", "MERCADOLIVRE_CLIENT_SECRET"], cost: "Grátis",
     note: "Tendências de busca de AR, BR, CL, MX, CO, UY e PE (lista semanal das buscas em destaque; mostra a posição, não o volume). A autorização do app é renovada a cada coleta.",
@@ -206,7 +206,7 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
     secretNames: [], cost: "Grátis", note: "Usa SOMENTE a Merchant API (a antiga Content API for Shopping foi desativada).",
   },
   search_console: { steps: ["Verifique seus sites em search.google.com/search-console.", "Me envie \"conectar Search Console\" para eu preparar a autorização do Google."], secretNames: [], cost: "Grátis", note: "Mostra só buscas que levam aos SEUS sites." },
-  google_ads_planejador: { steps: ["Tenha uma conta do Google Ads (só o login do Google).", "Conecte o Google Ads na Lovable (Conectores → Google Ads) e me envie \"conectar\".", "A coleta roda sozinha uma vez por semana para 20 países. Não cria anúncio e não gasta nada."], secretNames: [], cost: "Grátis (só leitura do Planejador; nenhum anúncio é criado)", note: "Mostra a média de buscas por mês dos últimos 12 meses, arredondada pelo Google. As palavras partem de categorias de produto fixas (fone, air fryer, smartwatch, skincare, suplementos, cursos, tênis, aspirador robô) no idioma de cada país." },
+  google_ads_planejador: { steps: ["Tenha uma conta do Google Ads (só o login do Google).", "Atenção: este coletor ainda usa o gateway de conexão da Lovable. A migração para OAuth independente do gateway é uma pendência técnica; não cadastre chaves aleatórias nem marque como independente.", "A coleta roda sozinha uma vez por semana para 20 países. Não cria anúncio e não gasta nada."], secretNames: [], cost: "Grátis (só leitura do Planejador; nenhum anúncio é criado)", note: "Mostra a média de buscas por mês dos últimos 12 meses, arredondada pelo Google. As palavras partem de categorias de produto fixas (fone, air fryer, smartwatch, skincare, suplementos, cursos, tênis, aspirador robô) no idioma de cada país." },
   meta_biblioteca_api: { steps: ["Confirme sua identidade em facebook.com/ID.", "Crie um app em developers.facebook.com.", "Me envie \"conectar Biblioteca da Meta\" para eu abrir o campo de segredo."], secretNames: ["META_AD_LIBRARY_TOKEN"], cost: "Grátis", note: "Não entrega anúncio comercial do Brasil: para isso use o site (modo assistido)." },
   google_transparencia_bq: { steps: ["Crie um projeto no Google Cloud com o BigQuery ativado.", "Me envie \"conectar BigQuery\" para eu preparar o acesso."], secretNames: ["GOOGLE_BIGQUERY_CREDENTIALS"], cost: "BigQuery tem cota grátis mensal; acima dela é pago pelo Google.", note: "Só cobre Europa (EEE) e Turquia." },
   minhas_vendas: { steps: ["Planejado: o checkout ainda não grava o país do comprador.", "Quando gravar, cada venda paga acende o país no globo."], secretNames: [], cost: "Grátis" },
