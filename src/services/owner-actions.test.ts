@@ -17,7 +17,7 @@ describe("pendências — verde só com verificação real", () => {
   });
   it("ações manuais nunca ficam verdes sozinhas e construções ausentes ficam vermelhas", () => {
     expect(evaluatePending(item("backup-origem"), none).status).toBe("amarelo");
-    expect(evaluatePending(item("learning-hub"), none).status).toBe("vermelho");
+    expect(evaluatePending(item("learning-sync"), none).status).toBe("vermelho");
   });
   it("GitHub Nível 1 não libera criar PRs", () => {
     expect(evaluatePending(item("github-nivel2"), { integrations: null, githubLevel: 1 }).status).toBe("amarelo");
