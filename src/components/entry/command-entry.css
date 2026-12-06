@@ -10,8 +10,8 @@
 }
 .cmd-effects { position: fixed; left: 60px; bottom: 16px; z-index: 60; }
 .cmd-root :is(.cmd-canvas, .cmd-css-bg) { opacity: var(--ninja-effect-opacity, 1); }
-html[data-ninja-effects="reduced"] .cmd-root :is(.cmd-floor,.cmd-stars,.cmd-glass::before,.cmd-dot,.cmd-scroll-hint),
-html[data-ninja-effects="off"] .cmd-root :is(.cmd-floor,.cmd-stars,.cmd-glass::before,.cmd-dot,.cmd-scroll-hint) { animation: none !important; }
+html[data-ninja-effects="reduced"] .cmd-root :is(.cmd-floor,.cmd-stars,.cmd-glass::before,.cmd-dot,.cmd-scroll-hint,.cmd-css-bg::before,.cmd-css-bg::after),
+html[data-ninja-effects="off"] .cmd-root :is(.cmd-floor,.cmd-stars,.cmd-glass::before,.cmd-dot,.cmd-scroll-hint,.cmd-css-bg::before,.cmd-css-bg::after) { animation: none !important; }
 html[data-ninja-effects="off"] .cmd-root :is(.cmd-css-bg,.cmd-cursor,.cmd-flash) { display: none; }
 html[data-ninja-effects="reduced"] .cmd-root .cmd-cursor { display: none; }
 .cmd-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; z-index: 0; }
@@ -31,6 +31,14 @@ html[data-ninja-effects="reduced"] .cmd-root .cmd-cursor { display: none; }
   background-size: 60px 60px; mask-image: linear-gradient(to top, #000 10%, transparent 90%); animation: cmd-floor 4s linear infinite; }
 @keyframes cmd-drift { to { transform: translate(340px, 340px); } }
 @keyframes cmd-floor { to { background-position: 0 60px, 0 0; } }
+/* Camada operacional: varredura de radar + linhas de varredura. Sem canvas. */
+.cmd-css-bg::before { content: ""; position: absolute; right: -8%; top: -16%; width: min(72vw, 660px); aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 298deg, color-mix(in oklab, var(--cmd-led) 30%, transparent) 338deg, transparent 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 56%, transparent 70%); mask-image: radial-gradient(circle, #000 0 56%, transparent 70%);
+  opacity: .5; animation: cmd-sweep 14s linear infinite; }
+.cmd-css-bg::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, #ffffff09 0 1px, transparent 1px 4px); opacity: .3; animation: cmd-scan 9s linear infinite; }
+@keyframes cmd-sweep { to { transform: rotate(360deg); } }
+@keyframes cmd-scan { to { transform: translateY(4px); } }
 
 .cmd-flash { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(circle, var(--cmd-led), transparent 70%); }
 .cmd-cursor { position: fixed; left: 0; top: 0; width: 320px; height: 320px; z-index: 1; pointer-events: none; border-radius: 50%;

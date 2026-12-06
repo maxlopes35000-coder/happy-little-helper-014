@@ -18,10 +18,58 @@
 .ninja-app-shell .ninja-immersive-environment { overflow: hidden; }
 .ninja-immersive-environment[data-paused="true"] canvas { visibility: hidden; }
 .ninja-app-shell .ninja-immersive-environment[data-core-module="creator"] { opacity: calc(var(--ninja-effect-opacity, 1) * .35); }
-.shadow-core-fallback { position: absolute; right: 8%; top: 18%; width: min(60vw, 540px); aspect-ratio: 1; perspective: 700px; }
-.shadow-core-fallback i { position: absolute; inset: 12%; border: 3px solid var(--radar-silver); border-radius: 50%; transform: rotateX(55deg) rotateY(20deg); opacity: .2; }
-.shadow-core-fallback i:nth-child(2) { inset: 20%; transform: rotateY(65deg) rotateX(20deg); border-color: var(--section-color); }
-.shadow-core-fallback i:nth-child(3) { inset: 32%; transform: rotateX(20deg) rotateY(-30deg); }
+/* Fundo operacional (sem WebGL): malha tecnica, varredura de radar e aneis. So transform/opacity. */
+.shadow-core-fallback { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.shadow-core-fallback::before {
+  content: ""; position: absolute; inset: -12%;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--section-color) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--section-color) 18%, transparent) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(ellipse at 72% 18%, #000 0%, transparent 62%);
+  mask-image: radial-gradient(ellipse at 72% 18%, #000 0%, transparent 62%);
+  opacity: .16;
+  animation: ninja-grid-pan 48s linear infinite;
+}
+.shadow-core-fallback::after {
+  content: ""; position: absolute; right: -10%; top: -14%; width: min(74vw, 660px); aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 292deg, color-mix(in oklab, var(--section-color) 30%, transparent) 336deg, transparent 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 58%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0 58%, transparent 70%);
+  opacity: .42;
+  animation: ninja-sweep 16s linear infinite;
+}
+.shadow-core-fallback i {
+  position: absolute; right: 4%; top: -2%; width: min(62vw, 560px); aspect-ratio: 1;
+  border: 1px solid color-mix(in oklab, var(--section-color) 20%, transparent);
+  border-radius: 50%; opacity: .55;
+}
+.shadow-core-fallback i:nth-child(2) {
+  width: min(44vw, 400px); right: 13%; top: 7%;
+  border-style: dashed; border-color: color-mix(in oklab, var(--radar-silver) 20%, transparent);
+  opacity: .4; animation: ninja-spin 64s linear infinite;
+}
+.shadow-core-fallback i:nth-child(3) {
+  width: min(26vw, 240px); right: 22%; top: 16%;
+  border-color: color-mix(in oklab, var(--section-color) 32%, transparent);
+  box-shadow: 0 0 26px color-mix(in oklab, var(--section-color) 18%, transparent), inset 0 0 18px color-mix(in oklab, var(--section-color) 12%, transparent);
+  opacity: .5; animation: ninja-pulse-ring 6s ease-in-out infinite;
+}
+@keyframes ninja-grid-pan {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 52px, 52px 0; }
+}
+@keyframes ninja-sweep { to { transform: rotate(360deg); } }
+@keyframes ninja-spin { to { transform: rotate(-360deg); } }
+@keyframes ninja-pulse-ring { 0%, 100% { opacity: .32; } 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) {
+  .shadow-core-fallback::before, .shadow-core-fallback::after, .shadow-core-fallback i { animation: none !important; }
+}
+html[data-ninja-effects="reduced"] .shadow-core-fallback::before,
+html[data-ninja-effects="reduced"] .shadow-core-fallback::after,
+html[data-ninja-effects="reduced"] .shadow-core-fallback i,
+html[data-ninja-effects="off"] .shadow-core-fallback * { animation: none !important; }
+html[data-ninja-effects="off"] .shadow-core-fallback { display: none; }
 .ninja-app-shell .ninja-route-view > main { background-color: transparent; }
 .ninja-app-shell:has([data-scene-ready="true"][data-core-mode="webgl"]:not([data-paused="true"])) .ninja-galaxia-global { opacity: .15; }
 .ninja-app-shell .ninja-smoke, .ninja-app-shell .ninja-laser-sweep { display: none; }

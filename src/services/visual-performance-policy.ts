@@ -12,6 +12,8 @@ export type Ninja3DDecisionInput = {
   documentHidden: boolean;
   operationalCanvasVisible: boolean;
   webglFailed: boolean;
+  /** Telas pequenas/touch: o ambiente 3D de fundo sai de cena para preservar bateria e fluidez. */
+  compactDevice?: boolean;
 };
 
 export type Ninja3DMode = "webgl" | "standby" | "fallback" | "off";
@@ -56,6 +58,15 @@ export function resolveNinja3DState(input: Ninja3DDecisionInput): Ninja3DDecisio
       shouldRenderWebGL: false,
       mode: "fallback",
       reason: "Modo otimizado ativo para preservar fluidez e bateria.",
+      canActivateOnDemand: false,
+    };
+  }
+
+  if (input.compactDevice) {
+    return {
+      shouldRenderWebGL: false,
+      mode: "fallback",
+      reason: "Ambiente 3D desligado em telas pequenas; fundo leve animado assume.",
       canActivateOnDemand: false,
     };
   }
