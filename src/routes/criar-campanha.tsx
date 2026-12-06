@@ -1,17 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { CheckCircle2, ChevronLeft, ChevronRight, Gauge, Lock, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Copy, ExternalLink, Gauge, Lock, Plus, Share2, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 import { formatDateTimeLocalized } from "@/i18n/runtime";
 import { friendlyDbError, useDeleteDraft, useDrafts, useSaveDraft, useWizardRefs, type DraftRow } from "../lib/sites-campaigns-data";
+import { useInsertPosts, type PostWrite } from "../lib/distribution-data";
 import { forecastCampaignDraft } from "../lib/sites-campaigns.functions";
 import { forecastDraftWithGoogle } from "../lib/google-ads.functions";
 import type { GoogleForecast } from "../services/keyword-research";
 import { CHANNEL_LABEL, OBJECTIVE_LABEL, STEPS, dailyCap, parseMoneyToCents, readiness, splitCountries, splitLines, validateStep, type DraftForm, type Objective, type StepId, type WizardChannel } from "../services/campaign-wizard";
+import { ORGANIC_CHOICES, ORGANIC_DEFAULT, buildOrganicPosts, campaignUtmName } from "../services/campaign-organic";
+import type { Channel } from "../services/distribution-queue";
 import type { PrequalResult } from "../services/campaign-prequalification";
 
 const TITLE = "Criar campanha — NINJA PROMAX";
@@ -258,6 +261,8 @@ function Wizard({ projectId, draft, onClose }: { projectId: string; draft: Draft
             <button type="button" disabled className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-500"><Lock size={13} />Enviar para {CHANNEL_LABEL[form.channel]}</button>
             <p className="mt-2 text-xs text-slate-500">{connected ? "Conta conectada, mas o envio por aqui ainda não está liberado." : "Envio bloqueado: nenhuma conta de anúncios conectada."} A conexão das contas de anúncio fica para a etapa final. Até lá, use o rascunho para montar a campanha no gerenciador oficial.</p>
           </div>
+
+          <OrganicPublisher projectId={projectId} form={form} />
         </div>
       )}
 
@@ -270,5 +275,97 @@ function Wizard({ projectId, draft, onClose }: { projectId: string; draft: Draft
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Free (organic) publishing: builds queue-ready posts from the campaign's own words and saves them as
+ * drafts. The person publishes each one through the official share link (or by pasting) and marks it in
+ * the queue. Nothing is sent automatically and nothing is spent.
+ */
+function OrganicPublisher({ projectId, form }: { projectId: string; form: DraftForm }) {
+  const insertMany = useInsertPosts(projectId);
+  const [selected, setSelected] = useState<Channel[]>(ORGANIC_DEFAULT);
+  const [savedCount, setSavedCount] = useState<number | null>(null);
+  const posts = useMemo(() => buildOrganicPosts(form, selected), [form, selected]);
+  const utm = campaignUtmName(form);
+  const hasLink = /^https:\/\//i.test(form.landing_url.trim());
+
+  const toggle = (c: Channel) => {
+    setSavedCount(null);
+    setSelected((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
+  };
+
+  const save = () => {
+    const rows: PostWrite[] = posts.map((p) => ({
+      channel: p.channel,
+      body: p.body,
+      link_url: form.landing_url.trim() || null,
+      final_url: p.finalUrl,
+      utm_campaign: utm,
+      creator_asset_id: null,
+      scheduled_for: null,
+      status: "draft" as const,
+    }));
+    if (!rows.length) { toast.error("Escolha pelo menos um canal."); return; }
+    insertMany.mutate(rows, {
+      onSuccess: () => { setSavedCount(rows.length); toast.success(`${rows.length} post(s) salvos na fila de publicação.`); },
+      onError: () => toast.error("Não foi possível salvar na fila agora."),
+    });
+  };
+
+  const copy = async (text: string) => {
+    try { await navigator.clipboard.writeText(text); toast.success("Texto copiado."); }
+    catch { toast.error("Não foi possível copiar. Selecione o texto manualmente."); }
+  };
+
+  return (
+    <div className="rounded-lg border border-emerald-400/20 bg-emerald-500/[0.04] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-white"><Share2 size={15} />Publicar de graça (orgânico)</h3>
+        <span className="rounded-full border border-emerald-400/30 px-2 py-0.5 text-[11px] text-emerald-300">sem custo · sem conta de anúncio</span>
+      </div>
+      <p className="mt-1 text-xs text-slate-400">A plataforma monta o post com as palavras da sua campanha e o link rastreado de cada canal. Você publica pelo link oficial e marca na fila; nada é postado sozinho e nada é gasto.</p>
+
+      <fieldset className="mt-3">
+        <legend className="mb-1.5 text-xs text-slate-400">Canais</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {ORGANIC_CHOICES.map((c) => (
+            <button key={c.channel} type="button" aria-pressed={selected.includes(c.channel)} onClick={() => toggle(c.channel)} className={`rounded-full border px-2.5 py-1 text-[11px] ${selected.includes(c.channel) ? "border-emerald-400/50 bg-emerald-500/10 text-white" : "border-white/10 text-slate-400 hover:border-white/25"}`}>{c.label}</button>
+          ))}
+        </div>
+      </fieldset>
+
+      {!hasLink ? <p className="mt-3 rounded-lg border border-orange-400/20 bg-orange-500/10 p-2 text-xs text-orange-200">Adicione uma página https na etapa “Produto e página” para gerar os links rastreados.</p> : null}
+
+      <ul className="mt-3 space-y-2">
+        {posts.map((p) => {
+          const label = ORGANIC_CHOICES.find((c) => c.channel === p.channel)?.label ?? p.channel;
+          return (
+            <li key={p.channel} className="rounded-lg border border-white/10 bg-black/20 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-white">{label}</p>
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => void copy(p.fullText)} className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2 py-1 text-[11px] text-slate-200 hover:border-white/30"><Copy size={11} />Copiar</button>
+                  {p.shareUrl ? (
+                    <a href={p.shareUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 rounded-md border border-emerald-400/30 px-2 py-1 text-[11px] text-emerald-200 hover:border-emerald-400/60"><ExternalLink size={11} />Abrir</a>
+                  ) : (
+                    <span className="text-[11px] text-slate-500">{p.blocked ?? "Publicação manual"}</span>
+                  )}
+                </div>
+              </div>
+              <p className="mt-1.5 whitespace-pre-line break-words text-xs text-slate-300">{p.fullText}</p>
+              {p.over ? <p className="mt-1 text-[11px] text-orange-300">Passa do limite do canal ({p.used}/{p.limit}); o texto não é cortado.</p> : null}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" onClick={save} disabled={insertMany.isPending || !posts.length} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50">{insertMany.isPending ? "Salvando…" : "Salvar na fila de publicação"}</button>
+        <Link to="/fila-publicacao" className="text-xs text-emerald-300 underline">Abrir a fila</Link>
+        {savedCount != null ? <span className="text-[11px] text-emerald-300">{savedCount} post(s) na fila, com link rastreado por canal.</span> : null}
+      </div>
+    </div>
   );
 }
