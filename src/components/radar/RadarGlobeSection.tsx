@@ -35,6 +35,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }
   const [webgl, setWebgl] = useState<"checking" | "ok" | "none">("checking");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [modeOverride, setModeOverride] = useState<PerformanceMode | null>(null);
+  const [smallScreen, setSmallScreen] = useState(false);
   const [layers, setLayers] = useState<Set<LayerId>>(new Set(DEFAULT_LAYERS));
   const [filters, setFilters] = useState<GlobeFilters>(DEFAULT_FILTERS);
   const [selectedIso, setSelectedIso] = useState<string | null>(initialIso ?? null);
@@ -51,6 +52,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }
     setHydrated(true);
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
+    setSmallScreen(window.matchMedia("(max-width: 767px)").matches);
     const canvas = document.createElement("canvas");
     setWebgl(detectWebGL((kind) => canvas.getContext(kind)) ? "ok" : "none");
   }, []);
@@ -70,7 +72,8 @@ export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }
   const now = useMemo(() => new Date(Math.max(clock, rows.dataUpdatedAt, offers.dataUpdatedAt)), [clock, rows.dataUpdatedAt, offers.dataUpdatedAt]);
   const built = useMemo(() => buildGlobePoints({ rows: rows.data ?? [], offers: offers.data ?? [], countries: countries.data ?? [], layers, filters, now }),
     [rows.data, offers.data, countries.data, layers, filters, now]);
-  const mode: PerformanceMode = modeOverride ?? performanceModeFromEffects(prefs.effects, reducedMotion);
+  const baseMode = performanceModeFromEffects(prefs.effects, reducedMotion);
+  const mode: PerformanceMode = modeOverride ?? (smallScreen && baseMode === "completo" ? "reduzido" : baseMode);
   const demo = prefs.radarDemo;
   const shown = useMemo(() => limitPoints(pointsForMode(built.points, demo), mode === "desligado" ? "completo" : mode), [built.points, demo, mode]);
 
