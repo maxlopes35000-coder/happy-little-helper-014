@@ -19,6 +19,13 @@ describe("Central GitHub — pull requests", () => {
     expect(r.state).toBe("desconhecido");
     expect(r.status).toBe("cinza");
   });
+
+  it("não afirma que checks passaram sem ler os checks explicitamente", () => {
+    const result = prMergeState({ draft: false, mergeable: true, mergeableState: "clean" });
+    expect(result.status).toBe("verde");
+    expect(result.label).toBe("Sem conflito; GitHub informa estado limpo");
+  });
+
   it("checks falhando ficam amarelos mesmo sem conflito", () => {
     expect(prMergeState({ draft: false, mergeable: true, mergeableState: "unstable" }).status).toBe("amarelo");
     expect(prMergeState({ draft: false, mergeable: true, mergeableState: "clean" }).status).toBe("verde");
