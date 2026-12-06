@@ -2,12 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
-      "path": "/api/cron/ads-control",
-      "schedule": "0 0 * * *"
+      "path": "/api/public/cron/organic-publication",
+      "schedule": "0 3 * * *"
     },
     {
-      "path": "/api/organic-publication/worker",
-      "schedule": "0 3 * * *"
+      "path": "/api/public/cron/global-intelligence",
+      "schedule": "0 4 * * *"
     }
   ]
 }
