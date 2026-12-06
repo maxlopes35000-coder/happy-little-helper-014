@@ -50,7 +50,7 @@ export function trendScore(growthPct: number | null): number | null {
 }
 
 /** Card view for "Em alta agora", built only from a stored product row. */
-export type TrendingRow = { id: string; title: string; product_kind: "info" | "fisico"; country_code: string; price: number | null; currency: string | null; sales_signal: number | null; origin: "OBSERVED" | "MANUAL"; created_at: string; updated_at: string };
+export type TrendingRow = { id: string; title: string; product_kind: "info" | "fisico"; country_code: string; price: number | null; currency: string | null; sales_signal: number | null; origin: "OBSERVED" | "MANUAL"; affiliate_url?: string | null; created_at: string; updated_at: string };
 
 export function trendingCard(p: TrendingRow) {
   const ev = evidenceLevel({ ownSaleObserved: false, officialRankRising: false, adsOver30Days: false, demandGrowing: false,

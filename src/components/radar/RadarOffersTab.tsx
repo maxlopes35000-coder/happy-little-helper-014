@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BookmarkPlus, FileUp, Globe2, FlaskConical, Minus, Plus, TrendingDown, TrendingUp, Radar, RefreshCw } from "lucide-react";
+import { BookmarkPlus, ExternalLink, FileUp, Globe2, FlaskConical, Minus, Plus, TrendingDown, TrendingUp, Radar, RefreshCw } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Botao, Detalhes, Esqueleto, EstadoVazio, Led, LogoMarca, Numero, PainelComando, Selo } from "../ninja-ui";
 import { toast } from "sonner";
@@ -132,6 +132,12 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
   const plans = useTestPlans(projectId);
   const myPlans = (plans.data ?? []).filter((p) => p.offer_id === offer.id);
   const latestPlan = myPlans[0];
+  const offerLink = (() => {
+    try {
+      const u = new URL(offer.sourceUrl ?? "");
+      return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+    } catch { return null; }
+  })();
 
   return (
     <article className="radar-cut border border-radar-line bg-radar-bg p-3">
@@ -160,6 +166,7 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
       </p></Detalhes></div>
       {latestPlan ? <p className="mt-1 text-[11px] text-radar-silver">{myPlans.length} plano(s) de teste em rascunho · último com máximo de {formatMoney(latestPlan.max_cost_cents, latestPlan.currency)}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
+        {offerLink ? <a href={offerLink} target="_blank" rel="noopener noreferrer nofollow" className={`${ghostBtnCls} inline-flex items-center gap-1`}><ExternalLink size={14} />Abrir oferta</a> : null}
         {offer.savedProductId ? <span className="inline-flex items-center gap-1 text-[11px] text-radar-positive"><BookmarkPlus size={12} />No catálogo</span> : (
           <Botao nivel="fantasma" onClick={() => setOpen(open === "catalogo" ? null : "catalogo")} aria-expanded={open === "catalogo"}><BookmarkPlus size={14} />Salvar no catálogo</Botao>
         )}

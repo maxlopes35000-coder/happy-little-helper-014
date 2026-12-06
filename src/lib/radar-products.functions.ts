@@ -51,7 +51,7 @@ export const listTrendingProducts = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => z.object({ projectId: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase.from("radar_products")
-      .select("id, title, product_kind, country_code, price, currency, sales_signal, origin, created_at, updated_at")
+      .select("id, title, product_kind, country_code, price, currency, sales_signal, origin, affiliate_url, created_at, updated_at")
       .eq("project_id", data.projectId).order("updated_at", { ascending: false }).limit(300);
     if (error) return { rows: [], error: "Não foi possível ler os produtos agora." };
     return { rows: (rows ?? []) as import("@/services/radar/evidence-light").TrendingRow[], error: null as string | null };
