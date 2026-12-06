@@ -49,7 +49,7 @@ export function RadarCaptureDesk({ points, now, onSelect, loading }: { points: G
         </label>
         <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Filtrar por camada">
           <Chip on={layer === "todas"} onClick={() => setLayer("todas")}>Todas</Chip>
-          {present.map((l) => <Chip key={l.id} on={layer === l.id} onClick={() => setLayer(l.id)}>{l.label.split(" (")[0]}</Chip>)}
+          {present.map((l) => <Chip key={l.id} on={layer === l.id} onClick={() => setLayer(l.id)}>{l.label.split(" (")[0]} ({points.filter((p) => p.layer === l.id).length})</Chip>)}
         </div>
       </div>
 
