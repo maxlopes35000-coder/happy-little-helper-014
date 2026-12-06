@@ -184,7 +184,7 @@ export function RadarGlobeSection({ projectId, onOpenSources, live, initialIso }
           {!demo && !signedOut && noRealData ? (
             <div className="mt-2 border border-radar-line p-3 text-xs text-radar-silver" role="status">
               <p className="font-medium text-radar-silver-bright">Nenhum sinal ainda — aguardando conexão.</p>
-              <p className="mt-1 text-radar-muted">O globo fica parado até chegar um dado real. As fontes gratuitas coletam sozinhas de hora em hora; você também pode coletar agora.</p>
+              <p className="mt-1 text-radar-muted">O globo fica parado até chegar um dado real. As fontes gratuitas (feriados, Wikipédia, Google Trends, Banco Mundial) coletam sozinhas, sem credencial; você também pode coletar agora.</p>
               <button type="button" onClick={onOpenSources} className="mt-2 underline">Abrir Fontes e saúde</button>
             </div>
           ) : null}

@@ -7,7 +7,7 @@ import { useShellPreferences } from "@/lib/shell-preferences";
 import { useMovimentoReduzido } from "@/lib/design/hooks";
 import { LoginPanel } from "./LoginPanel";
 import { setSound, soundOn, tick, whoosh } from "./entry-sound";
-import type { SceneMode, SceneState } from "./command-scene";
+import type { SceneState } from "./command-scene";
 import "./command-entry.css";
 
 const INTRO_KEY = "cmd-intro-visto";
@@ -20,15 +20,13 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
   const [status, setStatus] = useState("Iniciando…");
   const [progress, setProgress] = useState(0.05);
   const [phase, setPhase] = useState<"intro" | "on">("intro");
-  const [mode, setMode] = useState<SceneMode | null>(null);
+  const mode = "css" as const;
   const [som, setSom] = useState(false);
   const state = useRef<SceneState>({ jump: 0, scroll: 0, px: 0, py: 0, flash: 0 });
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const loginRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const gsapRef = useRef<Gsap | null>(null);
-  const sceneRef = useRef<{ pause: () => void; resume: () => void; dispose: () => void } | null>(null);
   const finished = useRef(false);
   const reduced = useRef(false);
 
@@ -93,37 +91,20 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
     })();
 
     void (async () => {
-      const [{ gsap }, { ScrollTrigger }, sceneMod] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("./command-scene")]);
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
       if (!alive) return;
       gsap.registerPlugin(ScrollTrigger);
       gsapRef.current = gsap;
       context = gsap.context(() => { if (!reduced.current) animateCircuits(gsap, rootRef.current); }, rootRef.current ?? undefined);
-      const m = reduced.current ? "css" : sceneMod.escolherModo();
-      const canvas = canvasRef.current;
-      const fallback = () => { sceneRef.current?.dispose(); sceneRef.current = null; setMode("css"); };
-      if (m === "css" || !canvas) { setMode("css"); step("Pronto."); }
-      else {
-        try {
-          setMode(m);
-          sceneRef.current = sceneMod.createCommandScene(canvas, m, state.current, { onFallback: fallback, onFirstFrame: () => step("Pronto.") });
-        } catch { fallback(); step("Pronto."); }
-      }
+      // Entrada 100% CSS: sem canvas, sem WebGL e sem o "boneco" repetido atras do login.
+      step("Pronto.");
       context.add(() => setupScroll(gsap, ScrollTrigger, rootRef.current, state.current, reduced.current));
     })();
 
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") finishIntro(false); };
     window.addEventListener("keydown", onKey);
-    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("keydown", onKey); context?.revert(); sceneRef.current?.dispose(); sceneRef.current = null; };
+    return () => { alive = false; window.clearTimeout(timer); window.removeEventListener("keydown", onKey); context?.revert(); };
   }, [checkSession, finishIntro, prefs.effects, systemReduced]);
-
-  // Pause when the tab is hidden or the entry leaves the screen.
-  useEffect(() => {
-    const vis = () => (document.hidden ? sceneRef.current?.pause() : sceneRef.current?.resume());
-    document.addEventListener("visibilitychange", vis);
-    const io = new IntersectionObserver(([e]) => (e?.isIntersecting && !document.hidden ? sceneRef.current?.resume() : sceneRef.current?.pause()));
-    if (rootRef.current) io.observe(rootRef.current);
-    return () => { document.removeEventListener("visibilitychange", vis); io.disconnect(); };
-  }, []);
 
   // Pointer parallax (mouse or finger), cursor glow and magnetic buttons.
   useEffect(() => {
@@ -149,8 +130,7 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
   const focusLogin = () => { window.scrollTo({ top: 0, behavior: reduced.current ? "auto" : "smooth" }); window.setTimeout(() => loginRef.current?.querySelector<HTMLInputElement>("input")?.focus(), 350); };
 
   return (
-    <div ref={rootRef} className={`cmd-root ${mode === "css" ? "is-css" : ""}`} data-cena={mode ?? "pendente"}>
-      <canvas ref={canvasRef} className="cmd-canvas" aria-hidden />
+    <div ref={rootRef} className="cmd-root is-css" data-cena="css">
       <div className="cmd-css-bg" aria-hidden><i className="cmd-stars" /><i className="cmd-floor" /></div>
       <div ref={flashRef} className="cmd-flash" aria-hidden />
       <div className="cmd-cursor" aria-hidden />

@@ -17,8 +17,11 @@ export function escolherModo(): SceneMode {
   const cores = navigator.hardwareConcurrency || 4;
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
   if (cores <= 2 || mem <= 2) return "css";
-  const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
-  if (mobile || cores <= 4 || mem <= 4) return "media";
+  // Celular/tablet: a cena WebGL custa mais do que entrega. O fundo CSS animado assume,
+  // sem canvas, sem GPU e sem o "boneco" repetido atras do login.
+  const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 900;
+  if (mobile) return "css";
+  if (cores <= 4 || mem <= 4) return "media";
   return "alta";
 }
 

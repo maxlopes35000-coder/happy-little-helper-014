@@ -11,7 +11,7 @@
  * nem aprovado para produção e NUNCA deve ser usado como fallback ou canônico até
  * registro, configuração de DNS e autorização explícita do proprietário.
  */
-export const PUBLISHED_FALLBACK_ORIGIN = "https://happy-little-helper-014.lovable.app";
+export const PUBLISHED_FALLBACK_ORIGIN = "https://happy-little-helper-014.vercel.app";
 
 export function normalizeHttpsOrigin(raw?: string | null): string | null {
   const value = raw?.trim();

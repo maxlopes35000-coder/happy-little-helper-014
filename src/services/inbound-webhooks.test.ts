@@ -61,8 +61,8 @@ describe("inbound webhooks — identity and summary", () => {
   });
 
   it("outside platforms always get the published address, never the preview", () => {
-    expect(webhookBaseOrigin({ hostname: "id-preview--abc.lovable.app", origin: "https://id-preview--abc.lovable.app" })).toBe("https://happy-little-helper-014.lovable.app");
-    expect(webhookBaseOrigin({ hostname: "localhost", origin: "http://localhost:8080" })).toBe("https://happy-little-helper-014.lovable.app");
+    expect(webhookBaseOrigin({ hostname: "id-preview--abc.lovable.app", origin: "https://id-preview--abc.lovable.app" })).toBe("https://happy-little-helper-014.vercel.app");
+    expect(webhookBaseOrigin({ hostname: "localhost", origin: "http://localhost:8080" })).toBe("https://happy-little-helper-014.vercel.app");
     expect(webhookBaseOrigin({ hostname: "meusite.com", origin: "https://meusite.com" })).toBe("https://meusite.com");
   });
 });
