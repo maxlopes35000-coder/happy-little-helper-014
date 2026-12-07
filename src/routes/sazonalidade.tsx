@@ -11,7 +11,7 @@ import { useCurrentProject } from "../lib/ninja-data";
 import { generateSeasonalIdeas } from "../lib/seasonality.functions";
 import { buildOfferPlan } from "../lib/offer-plans.functions";
 import { useNavigate } from "@tanstack/react-router";
-import { datesForYear, daysUntil, launchWindow, todayUtc, upcoming, HEALTH_WARNING, type ManualRow, type Override, type SeasonalDate } from "../services/seasonal-calendar";
+import { datesForYear, daysUntil, launchWindow, todayUtc, upcoming, upcomingCandidates, HEALTH_WARNING, type ManualRow, type Override, type SeasonalDate } from "../services/seasonal-calendar";
 import { AUDIENCES, DISCARD_REASONS, DOWN_REASONS, FUNNEL, UP_REASONS, likeChance, tasteProfile, type AudienceType } from "../services/offer-ideas";
 
 const TITLE = "Sazonalidade — NINJA PROMAX";
@@ -74,12 +74,7 @@ function SeasonalityPage() {
   });
   const ov = useMemo(() => q.data?.ov ?? [], [q.data]), man = useMemo(() => q.data?.man ?? [], [q.data]);
   const yearDates = useMemo(() => datesForYear(ym.y, ov, man), [ym.y, ov, man]);
-  const nextDates = useMemo(() => {
-    const year = Number(today.slice(0, 4));
-    return [...datesForYear(year, ov, man), ...datesForYear(year + 1, ov, man)]
-      .filter((date) => date.active && daysUntil(date.date, today) >= 0 && daysUntil(date.date, today) <= 90)
-      .sort((left, right) => left.date.localeCompare(right.date));
-  }, [today, ov, man]);
+  const nextDates = useMemo(() => upcomingCandidates(today, 90, ov, man), [today, ov, man]);
   const monthDates = yearDates.filter((d) => Number(d.date.slice(5, 7)) === ym.m && d.active && (!filter.cat || d.category === filter.cat) && (!filter.str || d.strength === filter.str));
   const cats = [...new Set(yearDates.map((d) => d.category))];
   const ideas = useMemo(() => q.data?.ideas ?? [], [q.data]);
