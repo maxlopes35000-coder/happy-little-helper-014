@@ -2731,3 +2731,9 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - IMPLEMENTADO E TESTADO: estado vazio de /conversa-ia deixou de ser uma linha de status. Novo SemProjeto lista projetos, permite criar projeto na própria tela via RPC create_ninja_organization e abre a conversa. bun run build exit 0.
 - BLOQUEADO: comparação de componentes, queries, policies e migrations com o original exige export do projeto Lovable, repo original ou dump do banco. Listado em docs/RECUPERACAO_TOTAL/PLANO_DE_RESTAURACAO.md.
 - PROCESSO: branch dedicada + PR, sem merge na main e sem deploy de produção.
+## 2026-12-07 — nova rodada de CI e correção de evidência SEO orgânico
+- A CI do commit `aa14c7f77b78821e7f12c7830ee977f6ca002632` terminou: TypeScript passou; suíte teve 1.412 testes passando e 1 falha (cobertura de evidência para `seo/organico`); lint continuou bloqueado por 51 ocorrências de `no-explicit-any` em Edge Functions.
+- Corrigida a matriz `EVIDENCE` com `seo/organico`, vinculando tabelas `organic_offers`, `organic_pages`, `organic_content` e testes já existentes. A nota deixa explícito que geração/agendamento não equivale a publicação automática.
+- Commit desta correção: `5dec6ba7d156b508dcf7f2be2f209316b57c8cc4`. Aguardar CI desta nova cabeça antes de declarar teste resolvido.
+- Gates C8/C16 e CI geral continuam vermelhos até nova execução completa; 51 erros de lint ainda pendentes. Não foram desativadas regras nem usados casts para mascarar tipos.
+- Nenhuma alteração em produção, banco, RLS, credenciais, OAuth ou publicação externa.
