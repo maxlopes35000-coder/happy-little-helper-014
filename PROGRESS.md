@@ -1,3 +1,11 @@
+## 2026-12-07 — parsers de contexto macro para Brasil (IBGE + BCB)
+- Criado `src/services/radar/open-data-parsers.ts` com parsers puros para IBGE/SIDRA e Banco Central/SGS, sem fazer chamadas de rede nem persistir dados.
+- IBGE: restringe explicitamente o agregado nacional Brasil (D1C=1/Brasil), mantém período/unidade/proveniência e ignora valores ausentes ou inválidos.
+- BCB: normaliza datas dd/MM/yyyy para ISO sem deriva de fuso, interpreta decimal brasileiro e rejeita datas impossíveis/valores ausentes.
+- Testes novos em `src/services/radar/open-data-parsers.test.ts`: payload malformado, agregados subnacionais, valores ausentes, decimal, data e proveniência; execução aguarda CI.
+- **Ainda não há coletores ativos**: os parsers não estão ligados ao orquestrador nem ao banco. Próxima etapa exige validar o worker/ciclo de persistência, adicionar coletores com timeout/backoff/cache e registrar fontes por migration; nada foi aplicado ao destino Supabase.
+- Nenhuma chave é necessária para estes dois endpoints públicos; nenhuma variável/segredo foi adicionada.
+
 ## 2026-12-07 — expansão multifonte rodada 1 (catálogo oficial aberto)
 - Adicionados 8 provedores complementares ao catálogo universal: IBGE SIDRA, Banco Central SGS, Eurostat, OECD SDMX, UN Comtrade, GDELT, U.S. Census Bureau e U.S. Bureau of Labor Statistics.
 - Escopo desta rodada: cadastro e planejamento técnico; **nenhum dos oito coletores foi declarado ativo ou conectado**. IBGE/BCB priorizados para Brasil; Eurostat/OECD para comparação internacional; UN Comtrade para importação/exportação por produto; GDELT como contexto editorial; Census/BLS para EUA.
