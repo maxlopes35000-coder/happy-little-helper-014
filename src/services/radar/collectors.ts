@@ -5,6 +5,7 @@
  */
 
 import { ISO_NUMERIC_TO_ALPHA2 } from "./iso-numeric";
+import { parseBcbSgs, parseIbgeSidra, type BcbSgsIndicator, type IbgeSidraIndicator } from "./open-data-parsers";
 export type SignalRow = {
   signal_type: "oferta" | "busca" | "video" | "best_seller" | "venda_propria" | "anuncio" | "interesse" | "contexto";
   country_code: string | null;
@@ -41,7 +42,7 @@ export type CollectorOutput = {
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1, ibge_sidra: 1, bcb_sgs: 2 };
 
 const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
 
@@ -503,6 +504,72 @@ export async function collectMlTrends(ctx: CollectorContext, step: Step = FULL_R
   return out;
 }
 
+
+/* ───────────────────────── IBGE SIDRA — contexto macroeconômico do Brasil */
+
+export const IBGE_SIDRA_INDICATORS: readonly IbgeSidraIndicator[] = [
+  { tableId: "1737", variableId: "63", label: "IPCA — variação mensal", unit: "%" },
+];
+
+/** Public official SIDRA API. A 12-period window is cached by natural key; this is not a product-demand metric. */
+export async function collectIbgeSidra(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const out = emptyOutput();
+  const collectedAt = ctx.now.toISOString();
+  const period = "last 12";
+  out.nextOffset = await runSlice([...IBGE_SIDRA_INDICATORS], step, async (indicator) => {
+    const url = `https://apisidra.ibge.gov.br/values/t/${indicator.tableId}/n1/all/v/${indicator.variableId}/p/${encodeURIComponent(period)}`;
+    try {
+      out.calls++;
+      const payload = await ctx.fetchJson(url);
+      const rows = parseIbgeSidra(payload, indicator, collectedAt, period);
+      if (!rows.length) out.partialErrors.push(`IBGE SIDRA ${indicator.tableId}/${indicator.variableId}: API sem observações nacionais válidas.`);
+      out.signals.push(...rows);
+    } catch (e) {
+      out.partialErrors.push(errorText("IBGE SIDRA", e));
+    }
+  });
+  return out;
+}
+
+/* ───────────────────────── Banco Central SGS — contexto macroeconômico do Brasil */
+
+export const BCB_SGS_INDICATORS: readonly BcbSgsIndicator[] = [
+  { seriesId: 1, label: "Câmbio — dólar americano venda", unit: "BRL por USD" },
+  { seriesId: 432, label: "Meta Selic definida pelo Copom", unit: "% ao ano" },
+  { seriesId: 11, label: "Taxa Selic efetiva", unit: "% ao dia" },
+];
+
+function bcbDateParam(date: Date): string {
+  return `${String(date.getUTCDate()).padStart(2, "0")}/${String(date.getUTCMonth() + 1).padStart(2, "0")}/${date.getUTCFullYear()}`;
+}
+
+/** Fetches a bounded 30-day window per series, respecting BCB's daily-series query limits. */
+export async function collectBcbSgs(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
+  const out = emptyOutput();
+  const collectedAt = ctx.now.toISOString();
+  const until = new Date(ctx.now);
+  const since = new Date(until.getTime() - 30 * 86_400_000);
+  out.nextOffset = await runSlice([...BCB_SGS_INDICATORS], step, async (indicator, index) => {
+    if (index > 0) await pause(ctx, 350);
+    const params = new URLSearchParams({
+      formato: "json",
+      dataInicial: bcbDateParam(since),
+      dataFinal: bcbDateParam(until),
+    });
+    const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${indicator.seriesId}/dados?${params.toString()}`;
+    try {
+      out.calls++;
+      const payload = await ctx.fetchJson(url);
+      const rows = parseBcbSgs(payload, indicator, collectedAt, url);
+      if (!rows.length) out.partialErrors.push(`Banco Central SGS ${indicator.seriesId}: API sem observações válidas no intervalo consultado.`);
+      out.signals.push(...rows);
+    } catch (e) {
+      out.partialErrors.push(errorText(`Banco Central SGS ${indicator.seriesId}`, e));
+    }
+  });
+  return out;
+}
+
 // ───────────────────────── helpers
 
 export function errorText(what: string, e: unknown): string {
@@ -526,4 +593,6 @@ export const COLLECTORS: Record<string, (ctx: CollectorContext, quotaLeft: numbe
   ml_tendencias: (ctx, _q, step) => collectMlTrends(ctx, step),
   google_trends_rss: (ctx, _q, step) => collectGoogleTrendsRss(ctx, step),
   google_ads_planejador: (ctx, _q, step) => collectGoogleAdsPlanner(ctx, ISO_NUMERIC_TO_ALPHA2, step),
+  ibge_sidra: (ctx, _q, step) => collectIbgeSidra(ctx, step),
+  bcb_sgs: (ctx, _q, step) => collectBcbSgs(ctx, step),
 };
