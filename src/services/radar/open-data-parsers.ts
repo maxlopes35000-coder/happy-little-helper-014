@@ -47,7 +47,7 @@ export function parseIbgeSidra(
     if (value === null) return [];
     const referencePeriod = String(row.D3N ?? row.D3C ?? period).trim();
     if (!referencePeriod) return [];
-    const sourceUrl = `https://apisidra.ibge.gov.br/values/t/${safeSegment(indicator.tableId)}/n1/all/v/${safeSegment(indicator.variableId)}/p/${safeSegment(period)}`;
+    const sourceUrl = `https://apisidra.ibge.gov.br/values/t/${safeSegment(indicator.tableId)}/n1/1/v/${safeSegment(indicator.variableId)}/p/${safeSegment(period)}`;
     return [{
       signal_type: "contexto",
       country_code: "BR",
