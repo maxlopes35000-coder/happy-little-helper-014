@@ -1,4 +1,7 @@
 ## 2026-12-07 — coletores operacionais em código: IBGE SIDRA + Banco Central SGS
+- Correção de precisão da API SIDRA após revisão do contrato: consulta agora usa `n1/1` (somente Brasil nacional), não `n1/all` (todos os níveis territoriais); URL de proveniência e testes foram alinhados. Isso evita baixar agregados subnacionais desnecessários e reduz risco de mistura de geografia. Commit: `19074752a763f0ed281770d41448ff0527d1d81b`.
+- Validação após a correção: PR #35 permanece Draft/aberta; GitHub Actions não retornou runs para a cabeça mais recente; status Vercel de preview está pendente. Nenhuma aprovação de CI ou deploy concluído deve ser presumida.
+
 - Revisão estática adicional: relógio do coletor BCB clonado via `getTime()` para compatibilidade de TypeScript; fontes continuam isoladas por etapa. GitHub Actions detectou execuções CI/C8 em fila no commit anterior desta rodada; a cabeça mais recente ainda não tem conclusão CI confirmada. Não marcar como aprovado até resultado final.
 
 - IBGE SIDRA: adicionado coletor oficial sem chave para IPCA mensal nacional (tabela 1737/variável 63), janela dos últimos 12 períodos, parser que aceita apenas agregado Brasil, natural key por período e proveniência.
