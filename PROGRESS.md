@@ -2745,3 +2745,11 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Commits de tipagem: `5a20c30`, `108ec28`, `1cc447c`; cobertura de assinaturas e SEO está na matriz de diagnóstico.
 - Novos gates C8/C16 foram disparados para a cabeça `1cc447c` e estavam em execução na última consulta. Ainda não declarar lint/typecheck/testes/build aprovados até concluir todos os workflows.
 - Nenhuma alteração em produção, schema/RLS, credenciais, OAuth, publicação externa ou merge.
+
+
+## 2026-12-07 — gates C8/C16 aprovados e ajuste final de evidência
+- C8 Commerce Gate: SUCCESS na cabeça `1cc447c` — TypeScript, lint e build de produção passaram.
+- C16 Production Gate: SUCCESS na cabeça `1cc447c` — TypeScript, lint, testes críticos C16, build e orçamento de performance passaram.
+- CI geral: 1.412 testes passaram e 1 falhou; a única falha era ausência de evidência para `sales/conectores` em `system-diagnostics.test.ts`. Corrigida a matriz com `integration_connections` e testes existentes de readiness/health, sem declarar API externa conectada.
+- Aguardando nova CI da cabeça atual para confirmar a correção; o build/preview READY da Vercel é apenas preview, não validação funcional completa nem produção.
+- Nenhum merge, deploy de produção, alteração de banco/RLS, OAuth, credenciais ou publicação externa.
