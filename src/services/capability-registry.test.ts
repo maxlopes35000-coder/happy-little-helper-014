@@ -18,8 +18,8 @@ describe("central de capacidades", () => {
     expect(deriveState({ declared: "bloqueado" })).toBe("bloqueado");
   });
 
-  it("tela Em breve não vira pronta, mesmo com a função declarada", () => {
-    expect(deriveState({ screen: "sales/assinaturas" })).toBe("planejado");
+  it("rota ativa sem evidência registrada permanece parcial, nunca pronta", () => {
+    expect(deriveState({ screen: "sales/assinaturas" })).toBe("parcial");
   });
 
   it("tela de demonstração é no máximo parcial", () => {
