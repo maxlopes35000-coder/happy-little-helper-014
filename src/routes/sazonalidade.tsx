@@ -55,7 +55,7 @@ function SeasonalityPage() {
         safeRead(supabase.from("seasonal_date_overrides").select("date_key, active, production_days, ad_days").eq("project_id", pid!)),
         safeRead(supabase.from("seasonal_dates").select("*").eq("project_id", pid!)),
         safeRead(supabase.from("offer_ideas").select("*").eq("project_id", pid!).order("created_at", { ascending: false }).limit(1000)),
-        safeRead(supabase.from("taste_settings").select("paused, reset_at, forgotten").eq("project_id", pid!).maybeSingle()),
+        safeRead<{ paused: boolean; reset_at: string | null; forgotten: string[] }>(supabase.from("taste_settings").select("paused, reset_at, forgotten").eq("project_id", pid!).maybeSingle() as unknown as PromiseLike<{ data: { paused: boolean; reset_at: string | null; forgotten: string[] } | null; error: unknown | null }>),
       ]);
       const warnings = [
         ov.failed ? "Preferências de datas não foram carregadas." : null,
