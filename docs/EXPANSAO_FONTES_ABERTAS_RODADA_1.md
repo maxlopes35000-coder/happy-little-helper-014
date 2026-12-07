@@ -65,3 +65,16 @@ Ampliar o Radar com fontes oficiais complementares para contexto macroeconômico
 - Testes offline para parser e regras de catálogo criados; aguardam CI.
 - **Não conectado ao worker, não executa chamadas HTTP, não grava no Supabase e não altera o estado operacional das fontes.** Esta separação é intencional até validar o contrato do orquestrador e a migration de registro.
 
+
+## Implementação efetiva do primeiro par de coletores
+
+Em 07/12/2026, IBGE SIDRA e BCB SGS avançaram de catálogo para **coletores implementados em código**:
+
+- IBGE SIDRA: IPCA mensal nacional, tabela 1737/variável 63, últimos 12 períodos.
+- BCB SGS: séries oficiais 1 (dólar venda), 432 (meta Selic) e 11 (Selic efetiva), janela limitada aos últimos 30 dias.
+- Ambos estão conectados ao dispatcher `COLLECTORS`, usam o runner existente, timeout/retry central, etapas curtas, upsert idempotente por `natural_key` e log de coleta.
+- Migration de cadastro: `drizzle/migrations/0069_radar_ibge_bcb_collectors.sql`; journal Drizzle atualizado.
+- Testes offline cobrem URL, parser, datas, janela, dados vazios, falhas parciais e cursor de execução.
+
+**Estado operacional ainda pendente:** migration não aplicada ao Supabase remoto, primeira coleta real não executada, persistência e freshness não verificadas. Portanto não apresentar os dois provedores como conectados/funcionando até evidência de execução bem-sucedida.
+
