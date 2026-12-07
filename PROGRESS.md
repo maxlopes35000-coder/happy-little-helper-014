@@ -2737,3 +2737,11 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Commit desta correção: `5dec6ba7d156b508dcf7f2be2f209316b57c8cc4`. Aguardar CI desta nova cabeça antes de declarar teste resolvido.
 - Gates C8/C16 e CI geral continuam vermelhos até nova execução completa; 51 erros de lint ainda pendentes. Não foram desativadas regras nem usados casts para mascarar tipos.
 - Nenhuma alteração em produção, banco, RLS, credenciais, OAuth ou publicação externa.
+
+## 2026-12-07 — tipagem segura das Edge Functions e cobertura de assinaturas
+- CI da cabeça anterior `3a120c4`: suíte Vitest executou 1.413 testes, 1.412 passaram; a única falha era a aba ativa `sales/assinaturas` sem chave na matriz de evidências. Corrigido com leitura de `customer_memberships`; a nota alerta que isso não comprova cobrança recorrente ativa.
+- Removidas anotações explícitas `any` em `campaign-dispatch/index.ts`, `campaign-dispatch/providers.ts` e `organic-engine/index.ts`. Payloads usam `Record<string, unknown>`, cliente tem alias derivado de `createClient`, e respostas externas são tratadas como objetos desconhecidos com validação de estrutura.
+- Mantidas as regras de lint; não foram introduzidos casts para `any`, desativação de regras ou mudanças de permissões.
+- Commits de tipagem: `5a20c30`, `108ec28`, `1cc447c`; cobertura de assinaturas e SEO está na matriz de diagnóstico.
+- Novos gates C8/C16 foram disparados para a cabeça `1cc447c` e estavam em execução na última consulta. Ainda não declarar lint/typecheck/testes/build aprovados até concluir todos os workflows.
+- Nenhuma alteração em produção, schema/RLS, credenciais, OAuth, publicação externa ou merge.
