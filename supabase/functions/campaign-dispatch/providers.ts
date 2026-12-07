@@ -4,6 +4,12 @@ import type { CampaignRow, SendResult } from "./types.ts";
 /* helpers                                                             */
 /* ------------------------------------------------------------------ */
 
+type JsonObject = Record<string, unknown>;
+
+function isRecord(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 const GRAPH = "https://graph.facebook.com/v21.0";
 
 function need<T = string>(value: unknown, name: string): T {
@@ -26,9 +32,9 @@ function esc(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-async function jsonOrThrow(res: Response, label: string): Promise<any> {
+async function jsonOrThrow(res: Response, label: string): Promise<JsonObject> {
   const text = await res.text();
-  let data: any = null;
+  let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
@@ -184,7 +190,7 @@ async function graphPost(
   path: string,
   token: string,
   body: Record<string, unknown>,
-): Promise<any> {
+): Promise<JsonObject> {
   const res = await fetch(`${GRAPH}/${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
