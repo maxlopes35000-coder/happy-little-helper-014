@@ -517,7 +517,7 @@ export async function collectIbgeSidra(ctx: CollectorContext, step: Step = FULL_
   const collectedAt = ctx.now.toISOString();
   const period = "last 12";
   out.nextOffset = await runSlice([...IBGE_SIDRA_INDICATORS], step, async (indicator) => {
-    const url = `https://apisidra.ibge.gov.br/values/t/${indicator.tableId}/n1/all/v/${indicator.variableId}/p/${encodeURIComponent(period)}`;
+    const url = `https://apisidra.ibge.gov.br/values/t/${indicator.tableId}/n1/1/v/${indicator.variableId}/p/${encodeURIComponent(period)}`;
     try {
       out.calls++;
       const payload = await ctx.fetchJson(url);
