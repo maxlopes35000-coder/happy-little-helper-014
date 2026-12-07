@@ -92,6 +92,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "seo/palavras-chave": { tables: [], tests: [s("keyword-research.test.ts")], note: "Mesma tela de Demanda: Planejador do Google Ads, só leitura." },
   "sales/produtos": { tables: [t("products"), t("offers")], tests: [s("commerce-rules.test.ts")] },
   "sales/assinaturas": { tables: [t("customer_memberships")], tests: [], note: "Rota de assinaturas registrada para diagnóstico; a tabela de membros é evidência de persistência, não comprova cobrança recorrente ativa nem integração de pagamentos." },
+  "sales/conectores": { tables: [t("integration_connections", "updated_at")], tests: [s("integration-readiness.server.test.ts"), s("connection-health.test.ts")], note: "Conectores externos: estado vem de conexões vinculadas ao projeto e verificações de prontidão; registro salvo não comprova que a API do provedor respondeu agora." },
   "sales/checkout": { tables: [t("checkout_sessions", "updated_at")], tests: [s("ninja-sales-payment-suite.test.ts")] },
   "sales/pedidos": { tables: [t("orders")], tests: [s("payment-order-reconciliation.test.ts")] },
   "sales/clientes": { tables: [t("customers"), t("customer_interactions")], tests: [s("crm-contacts.test.ts")], note: "Cliente só com pedido pago observado ligado ao contato; compras somadas por moeda, sem conversão; mensagens só com aceite registrado." },
