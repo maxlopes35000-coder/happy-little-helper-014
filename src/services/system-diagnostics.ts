@@ -52,6 +52,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "offers/central": { tables: [t("offer_ideas"), t("offer_plans", "updated_at")], tests: [s("offer-plan.test.ts")], note: "Central só mostra contagens reais de ideias e ofertas do projeto e atalhos para as telas completas; nada é copiado." },
   "offers/trip-angle": { tables: [], tests: [], note: "Abre o site público da equipe parceira dentro do app; nenhum dado é salvo aqui." },
   "gateways/zypher": { tables: [], tests: [s("zypher-balance.test.ts"), s("inbound-webhooks.test.ts")], note: "Saldo só de leitura e avisos de venda assinados; sem saques nem transferências." },
+  "campaigns/disparo": { tables: [], tests: [], note: "Central de disparo com tabelas próprias por user_id. O diagnóstico por projeto ainda não agrega essas tabelas com segurança; manter como sem evidência de dados até existir leitura explicitamente escopada por usuário e teste de integração." },
   "campaigns/organica": { tables: [t("distribution_posts"), t("organic_groups")], tests: [s("ninja-organica.test.ts"), s("distribution-queue.test.ts")] },
   "campaigns/postador-automatico": { tables: [], tests: [], note: "Guia para a extensão de computador; o app não publica sozinho." },
   "overview/alertas": { tables: [t("alerts")], tests: [s("ninja-alert-engine.test.ts")] },
