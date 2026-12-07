@@ -2810,3 +2810,11 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Nenhuma migração remota aplicada; nenhuma alteração em RLS/Auth, credenciais, OAuth, produção, publicação externa ou merge.
 
 - Atualização de validação: preview Vercel do commit 54c2f4e concluiu com estado READY. Isso confirma build/deploy de preview, não testes Vitest nem smoke test autenticado. CI do GitHub continua sem workflow run para esta cabeça.
+
+
+## 2026-12-07 — smoke test autenticado e compatibilidade de rota
+- Inspeção somente de leitura no preview protegido, com perfil de navegador: Sazonalidade exibiu Natal (25/12/2026), Réveillon (31/12), Volta às aulas (02/01/2027) e Carnaval (09/02/2027), além de 4 ideias com selo HIPÓTESE DA IA; Minhas Ofertas exibiu 4 rascunhos; Ninja Produtora mostrou catálogo de 526 oportunidades (24 na tela); Central de Ofertas mostrou 8 ideias salvas e 4 ofertas montadas/rascunhos.
+- Radar mostrou 1.270 sinais e 6/13 fontes no resumo, mas a seção “Em alta agora” retornou erro de leitura e 0 produtos; demanda por país, notas de ofertas e próximas datas comerciais estavam vazias. Não usar sinais geográficos agregados como ranking de produto/demanda sem proveniência e validação.
+- Visão Geral: indicadores comerciais sem dados e módulos aguardando conexão; saúde dos provedores exibiu `invalid_session`. Trip Angle exige autenticação separada no site externo. Nenhum registro foi criado/editado e nenhuma conexão foi iniciada.
+- O caminho legado `/visao-geral/resumo` não existia; a rota canônica é `/dashboard`. Adicionada rota de compatibilidade `src/routes/visao-geral/resumo.tsx` que redireciona para `/dashboard` (commit `5755d3a`). Aguardar build e smoke test deste commit.
+- GitHub Actions não retornou workflow runs para a nova cabeça. Não declarar CI/testes aprovados. PR #35 segue Draft/aberta; produção e Supabase remoto permanecem intocados.
