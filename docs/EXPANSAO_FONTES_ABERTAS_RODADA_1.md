@@ -57,3 +57,11 @@ Ampliar o Radar com fontes oficiais complementares para contexto macroeconômico
 - Idempotência por chave natural e deduplicação entre fontes sem apagar a proveniência original.
 - Testes de que nenhuma fonte vira conectada sem coleta bem-sucedida e linhas válidas persistidas.
 - Integração ao orquestrador e cadastro operacional só depois de validar o contrato atual de persistência e a cadência de execução.
+
+## Trabalho técnico iniciado nesta rodada
+
+- Catálogo universal ampliado com oito fontes.
+- Parsers puros criados para IBGE SIDRA e BCB SGS em `src/services/radar/open-data-parsers.ts`.
+- Testes offline para parser e regras de catálogo criados; aguardam CI.
+- **Não conectado ao worker, não executa chamadas HTTP, não grava no Supabase e não altera o estado operacional das fontes.** Esta separação é intencional até validar o contrato do orquestrador e a migration de registro.
+
