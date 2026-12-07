@@ -14,6 +14,10 @@ const CORS = {
   "access-control-allow-methods": "POST, OPTIONS",
 };
 
+type SupabaseAdmin = ReturnType<typeof createClient>;
+
+type Payload = Record<string, unknown>;
+
 const PER_MESSAGE: Channel[] = ["whatsapp", "telegram", "email"];
 const MANUAL: Channel[] = ["whatsapp_group", "facebook_group"];
 const ADS: Channel[] = ["meta_ads", "google_ads"];
@@ -72,7 +76,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action ?? "");
-    const payload = (body?.payload ?? {}) as Record<string, any>;
+    const payload = (body?.payload ?? {}) as Payload;
 
     const data = await handle(admin, userId, action, payload);
     return reply(200, { ok: true, data });
@@ -85,7 +89,7 @@ async function handle(
   admin: ReturnType<typeof createClient>,
   userId: string,
   action: string,
-  payload: Record<string, any>,
+  payload: Payload,
 ): Promise<unknown> {
   switch (action) {
     case "save_account":
@@ -111,7 +115,7 @@ async function handle(
 
 /* ------------------------------------------------------------------ */
 
-async function saveAccount(admin: any, userId: string, payload: any) {
+async function saveAccount(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const channel = payload.channel as Channel;
   if (!channel) throw new Error("channel_required");
   const label = String(payload.label ?? "default");
@@ -198,7 +202,7 @@ async function enqueue(admin: any, userId: string, payload: any) {
   if (targetError) throw targetError;
 
   const wanted = new Set<Channel>(
-    (payload.channels?.length ? payload.channels : targets.map((t: any) => t.channel)) as Channel[],
+    (payload.channels?.length ? payload.channels : (targets ?? []).map((t) => t.channel)) as Channel[],
   );
 
   const rows: Record<string, unknown>[] = [];
