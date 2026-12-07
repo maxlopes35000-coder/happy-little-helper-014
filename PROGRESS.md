@@ -2825,3 +2825,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - As funções `listRadarProducts` e `listTrendingProducts` agora retornam mensagem acionável + código técnico permitido, sem expor mensagem interna bruta do banco. Isso prepara a correção certa sem contornar RLS nem inventar catálogo.
 - Teste novo `src/services/radar/read-error.test.ts` cobre classificação e redação. **Ainda não executado por CI**; GitHub Actions não retornou runs para a cabeça `17e2a19`.
 - Preview da cabeça mais recente foi enfileirado na Vercel; aguardar READY e validar a nova mensagem no navegador antes de afirmar correção.
+
+
+## 2026-12-07 — recuperação da qualidade de build
+- A primeira execução dos gates identificou dois erros TypeScript: inferência `never` no retorno opcional de `taste_settings` e rota nova ainda não registrada no route tree gerado.
+- Corrigida a tipagem da leitura opcional de `taste_settings` com tipo explícito e removida a rota file-based não registrada. O caminho legado agora usa redirect nativo da Vercel em `vercel.json` para `/dashboard`, evitando alterar arquivo gerado do TanStack Router.
+- Cabeça atual: `31f9f49`. Preview Vercel `dpl_FTnF9i6T4i3yUyixPfysvwoRKzNr` está QUEUED no último polling; build ainda não confirmado.
+- Os cinco workflows anteriores falharam no mesmo passo de TypeScript. A correção foi enviada depois desses runs; ainda não há execução CI para a cabeça atual. Não declarar build/testes verdes até nova execução.
