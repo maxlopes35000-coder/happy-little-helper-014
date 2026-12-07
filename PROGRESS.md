@@ -2753,3 +2753,16 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - CI geral: 1.412 testes passaram e 1 falhou; a única falha era ausência de evidência para `sales/conectores` em `system-diagnostics.test.ts`. Corrigida a matriz com `integration_connections` e testes existentes de readiness/health, sem declarar API externa conectada.
 - Aguardando nova CI da cabeça atual para confirmar a correção; o build/preview READY da Vercel é apenas preview, não validação funcional completa nem produção.
 - Nenhum merge, deploy de produção, alteração de banco/RLS, OAuth, credenciais ou publicação externa.
+
+
+## 2026-12-07 — confirmação CI completa e auditoria ao vivo de destino
+- CI geral SUCCESS na cabeça de código `f6a4fcd`: 1.413 testes aprovados, TypeScript, lint, build e todos os gates de IA, Radar, Ads, CRM, Creator Studio, API, Segurança, Infraestrutura, Runtime, E2E e auditoria final.
+- C8 Commerce Gate SUCCESS; C16 Production Gate SUCCESS; `ninja-promax-ci` SUCCESS. Cabeça atual do PR #35: `18c43ad`; Draft/aberto, sem merge.
+- Supabase destino ACTIVE_HEALTHY (PostgreSQL 17.6.1.166); 168/168 tabelas públicas com RLS; 42 migrações registradas.
+- Radar no banco: 24 fontes, 4 conectadas por coleta real, 3 prontas aguardando credenciais, 5 oficiais planejadas, 4 aguardando aprovação, 7 assistidas/manuais e 1 interna planejada. Histórico: 622 coletas (609 sucesso, 5 parciais, 8 erros), 16.531 sinais e 533 datas.
+- Sazonalidade sem dados persistidos: `seasonal_dates` e `seasonal_date_overrides` com zero registros. `integration_connections` com zero conexões OAuth. Não marcar módulos como completos por existirem rotas.
+- Vercel tem `EXA_API_KEY`, `OPENAI_API_KEY` e variáveis Supabase presentes. O roteador independente de chat usa Groq/Cloudflare/Gemini/Mistral/OpenRouter; nenhuma dessas chaves foi identificada no inventário Vercel. OpenAI não está no roteador atual.
+- Dependência Lovable ainda confirmada em Google Ads, Search Console, GA4 e verificação de credenciais (`connector-gateway.lovable.dev` / `LOVABLE_API_KEY`); login social também conserva `@lovable.dev/cloud-auth-js`. Independência total ainda NÃO confirmada.
+- Supabase avisos read-only: 51 RPCs SECURITY DEFINER executáveis por anon e 51 por authenticated; proteção de senha vazada desabilitada; 48 avisos de plano RLS; 20 grupos de políticas permissivas múltiplas; 10 índices duplicados; 1 função com search_path mutável. Não corrigidos automaticamente.
+- Preview Vercel protegido; teste de navegador sem sessão recebeu `login_required`. Teste visual autenticado continua pendente.
+- Nenhuma mudança em produção, banco/RLS/Auth, credenciais, OAuth, publicação externa ou merge.
