@@ -133,7 +133,7 @@ export async function collectSearchConsoleSnapshot(input: {
   const days = Math.max(7, Math.min(90, Math.floor(input.days ?? 28)));
   const rowLimit = Math.max(5, Math.min(50, Math.floor(input.rowLimit ?? 15)));
   const targetUrl = input.targetUrl?.trim() || undefined;
-  const cacheKey = `gsc:${targetUrl}:${input.selectedSiteUrl ?? "auto"}:${days}:${rowLimit}`;
+  const cacheKey = `gsc:${input.projectId}:${connection.id}:${targetUrl ?? "all"}:${input.selectedSiteUrl ?? "auto"}:${days}:${rowLimit}`;
 
   if (input.forceRefresh) firstPartyCache.invalidate(cacheKey);
 
@@ -264,7 +264,7 @@ export async function collectGa4Snapshot(input: {
 
   const days = Math.max(7, Math.min(90, Math.floor(input.days ?? 28)));
   const limit = Math.max(5, Math.min(50, Math.floor(input.limit ?? 15)));
-  const cacheKey = `ga4:${input.selectedPropertyId ?? "auto"}:${days}:${limit}`;
+  const cacheKey = `ga4:${input.projectId}:${connection!.id}:${input.selectedPropertyId ?? "auto"}:${days}:${limit}`;
   if (input.forceRefresh) firstPartyCache.invalidate(cacheKey);
 
   return firstPartyCache.runDeduplicated<Ga4Result>(cacheKey, CACHE_TTL_MS, async () => {
