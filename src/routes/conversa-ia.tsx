@@ -20,6 +20,7 @@ import { Botao, botaoVariantes, Detalhes, Led, LogoMarca, Selo } from "../compon
 import { Emblema3D } from "../components/ninja-ui/Emblema3D";
 import { useQualidade } from "../lib/design/hooks";
 import { getFreshAccessToken } from "../lib/session-retry";
+import { supabase } from "../integrations/supabase/client";
 import { setActiveProjectId, useCurrentProject, useProjects } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import { emitPromax } from "../services/promax-mascot";
@@ -274,6 +275,105 @@ function ListaProjetos({ ativo, onEscolher }: { ativo: string | null; onEscolher
   ))}</ul>;
 }
 
+function SemProjeto({ onEscolher }: { onEscolher: (id: string) => void }) {
+  const projetos = useProjects();
+  const qc = useQueryClient();
+  const [nome, setNome] = useState("");
+  const [criando, setCriando] = useState(false);
+  const lista = projetos.data ?? [];
+
+  const criar = async () => {
+    if (criando) return;
+    setCriando(true);
+    try {
+      const nomeFinal = nome.trim() || "Meu primeiro projeto";
+      const { error } = await supabase.rpc("create_ninja_organization", {
+        p_name: nomeFinal,
+        p_workspace_name: "Command Workspace",
+        p_project_name: nomeFinal,
+      });
+      if (error) throw error;
+      const { data } = await supabase
+        .from("projects")
+        .select("id")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      await qc.invalidateQueries({ queryKey: ["projects"] });
+      await qc.invalidateQueries({ queryKey: ["current-project"] });
+      setNome("");
+      if (data && typeof data.id === "string") {
+        onEscolher(data.id);
+        toast.success("Projeto criado e aberto.");
+      } else {
+        toast.success("Projeto criado.");
+      }
+    } catch (error) {
+      const motivo = error instanceof Error && error.message ? error.message.slice(0, 140) : "motivo não informado";
+      toast.error(`Não foi possível criar o projeto: ${motivo}`);
+    } finally {
+      setCriando(false);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-slate-600/70 bg-[#0D0E12] p-5">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Emblema3D secao="ninja" />
+        <h2 className="text-base font-semibold text-slate-100">Nenhum projeto aberto</h2>
+        <p className="max-w-md text-sm text-slate-300">
+          A conversa, a memória e o contexto ficam presos a um projeto. Escolha um abaixo ou crie o primeiro agora — o Ninja AI responde na hora.
+        </p>
+      </div>
+
+      {lista.length ? (
+        <div className="mt-5">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-300">Abrir projeto existente</h3>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {lista.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onClick={() => onEscolher(p.id)}
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-600/70 px-3 text-left text-sm text-slate-100 hover:border-[var(--acc)]"
+                >
+                  <FolderKanban className="size-4 shrink-0 text-[var(--acc)]" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-5 rounded-xl border border-slate-600/70 bg-[#050508] p-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          {lista.length ? "Ou criar outro projeto" : "Criar meu primeiro projeto"}
+        </h3>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <input
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") void criar(); }}
+            maxLength={80}
+            placeholder="Nome do projeto (ex.: Low ticket junho)"
+            aria-label="Nome do projeto"
+            className="min-h-10 flex-1 rounded-lg border border-slate-600/70 bg-[#0D0E12] px-3 text-sm text-slate-100"
+          />
+          <Botao nivel="prata" onClick={() => void criar()} carregando={criando} textoCarregando="Criando…">
+            Criar projeto
+          </Botao>
+        </div>
+        <p className="mt-2 text-[11px] text-slate-400">
+          Cria organização, espaço de trabalho e projeto de uma vez. Você pode renomear depois em Configurações.
+        </p>
+      </div>
+
+      {projetos.isError ? <div className="mt-3"><Led id="ninja-projetos-erro" estado="erro" rotulo="Não foi possível listar seus projetos" detalhe="tente recarregar a página" /></div> : null}
+    </section>
+  );
+}
+
 function PainelContexto({ info }: { info: InfoConversa }) {
   return <div className="space-y-3 text-sm">
     <section className="space-y-1">
@@ -383,7 +483,7 @@ function ConversationPage() {
           </aside>
 
           <section className="min-w-0">
-            {!projectLoading && !projectId && <Led id="ninja-sem-projeto" estado="aviso" rotulo="Sem projeto aberto" detalhe="crie ou escolha um projeto" />}
+            {!projectLoading && !projectId && <SemProjeto onEscolher={escolherProjeto} />}
             {history.isLoading && <p className="mt-6 inline-flex items-center gap-2 text-sm text-slate-300"><Loader2 size={14} className="animate-spin" /> Carregando a conversa…</p>}
             {history.isError && <Led id="ninja-historico" estado="erro" rotulo="A conversa não carregou" detalhe="recarregue a página" />}
             {projectId && history.data && (
