@@ -9,7 +9,6 @@ import {
   EXTERNAL_PROVIDER_ADAPTERS,
   buildSearchConsoleQueryBody,
   classifyHttpApiFailure,
-  detectGa4ConnectionMode,
   evaluateExternalAdapterState,
   parseGa4AccountSummaries,
   parseGa4ReportRows,
@@ -105,7 +104,7 @@ export async function readFirstPartyStatus(projectId: string, userId: string): P
   };
 }
 
-/** Consulta Google Search Console seguindo estritamente GET /sites -> validação de propriedade -> searchAnalytics/query. */
+/** Consulta Google Search Console oficial seguindo estritamente GET /sites -> validação de propriedade -> searchAnalytics/query. */
 export async function collectSearchConsoleSnapshot(input: {
   projectId: string;
   userId: string;
@@ -226,7 +225,7 @@ export async function collectSearchConsoleSnapshot(input: {
   });
 }
 
-/** Consulta GA4 Data API via gateway quando houver conexão OAuth "Read analytics insights". */
+/** Consulta GA4 Data API oficial com token OAuth armazenado no cofre "Read analytics insights". */
 export async function collectGa4Snapshot(input: {
   projectId: string;
   userId: string;
