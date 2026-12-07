@@ -161,6 +161,6 @@ describe("URL pública centralizada (preparação sem ativar domínio provisóri
     expect(normalizeHttpsOrigin("http://ninjapromaxhq.com")).toBeNull();
     expect(normalizeHttpsOrigin("https://exemplo.com/rota/extra")).toBe("https://exemplo.com");
     expect(getClientPublicSiteOrigin(null)).toBe(PUBLISHED_FALLBACK_ORIGIN);
-    expect(PUBLISHED_FALLBACK_ORIGIN).toBe("https://happy-little-helper-014.lovable.app");
+    expect(PUBLISHED_FALLBACK_ORIGIN).toBe("https://happy-little-helper-014.vercel.app");
   });
 });
