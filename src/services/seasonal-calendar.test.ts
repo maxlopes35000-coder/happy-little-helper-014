@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blackFriday, datesForYear, easter, launchWindow, nthWeekday, upcoming } from "./seasonal-calendar";
+import { blackFriday, datesForYear, easter, launchWindow, nthWeekday, upcoming, upcomingCandidates } from "./seasonal-calendar";
 import { filterIdeas, moldIdeas, tasteProfile, likeChance, type AiIdea } from "./offer-ideas";
 
 describe("datas móveis", () => {
@@ -15,6 +15,17 @@ describe("datas móveis", () => {
     expect(d.carnaval).toBe("2027-02-09"); expect(d["dia-maes"]).toBe("2027-05-09"); expect(d["dia-pais"]).toBe("2027-08-08"); expect(blackFriday(2027)).toBe("2027-11-26"); expect(d["corpus-christi"]).toBe("2027-05-27");
   });
   it("nthWeekday", () => expect(nthWeekday(2026, 11, 4, 4)).toBe("2026-11-26"));
+});
+describe("oportunidades futuras", () => {
+  it("mostra datas dos próximos 90 dias mesmo quando uma data base ainda precisa de confirmação", () => {
+    const dates = upcomingCandidates("2026-12-07", 90);
+    expect(dates.some((date) => date.key === "natal")).toBe(true);
+    expect(dates.some((date) => date.key === "reveillon")).toBe(true);
+    const school = dates.find((date) => date.key === "volta-aulas");
+    expect(school).toBeDefined();
+    expect(school?.confirmed).toBe(false);
+    expect(upcoming("2026-12-07", 90).some((date) => date.key === "volta-aulas")).toBe(false);
+  });
 });
 describe("janela de lançamento", () => {
   const d = { date: "2026-10-25", productionDays: 25, adDays: 10 };
