@@ -547,7 +547,7 @@ function bcbDateParam(date: Date): string {
 export async function collectBcbSgs(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
   const out = emptyOutput();
   const collectedAt = ctx.now.toISOString();
-  const until = new Date(ctx.now);
+  const until = new Date(ctx.now.getTime());
   const since = new Date(until.getTime() - 30 * 86_400_000);
   out.nextOffset = await runSlice([...BCB_SGS_INDICATORS], step, async (indicator, index) => {
     if (index > 0) await pause(ctx, 350);
