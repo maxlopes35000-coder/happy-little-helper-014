@@ -91,6 +91,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "seo/organico": { tables: [t("organic_offers"), t("organic_pages"), t("organic_content")], tests: [s("ninja-organica.test.ts"), s("distribution-queue.test.ts")], note: "Motor orgânico: ofertas, páginas e conteúdo gerados para revisão e agendamento. O diagnóstico conta apenas registros do projeto; geração não significa publicação automática." },
   "seo/palavras-chave": { tables: [], tests: [s("keyword-research.test.ts")], note: "Mesma tela de Demanda: Planejador do Google Ads, só leitura." },
   "sales/produtos": { tables: [t("products"), t("offers")], tests: [s("commerce-rules.test.ts")] },
+  "sales/assinaturas": { tables: [t("customer_memberships")], tests: [], note: "Rota de assinaturas registrada para diagnóstico; a tabela de membros é evidência de persistência, não comprova cobrança recorrente ativa nem integração de pagamentos." },
   "sales/checkout": { tables: [t("checkout_sessions", "updated_at")], tests: [s("ninja-sales-payment-suite.test.ts")] },
   "sales/pedidos": { tables: [t("orders")], tests: [s("payment-order-reconciliation.test.ts")] },
   "sales/clientes": { tables: [t("customers"), t("customer_interactions")], tests: [s("crm-contacts.test.ts")], note: "Cliente só com pedido pago observado ligado ao contato; compras somadas por moeda, sem conversão; mensagens só com aceite registrado." },
