@@ -17,6 +17,7 @@ import { Route as AiFactoryRouteImport } from './routes/ai-factory'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiKeysRouteImport } from './routes/api-keys'
+import { Route as AssinaturasRouteImport } from './routes/assinaturas'
 import { Route as AtividadeRouteImport } from './routes/atividade'
 import { Route as AuditoriaRouteImport } from './routes/auditoria'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -27,6 +28,7 @@ import { Route as CampanhasDisparoRouteImport } from './routes/campanhas-disparo
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CerebroProjetoRouteImport } from './routes/cerebro-projeto'
 import { Route as CommerceRouteImport } from './routes/commerce'
+import { Route as ConectoresRouteImport } from './routes/conectores'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
 import { Route as ConversaIaRouteImport } from './routes/conversa-ia'
 import { Route as ConviteRouteImport } from './routes/convite'
@@ -183,6 +185,11 @@ const ApiKeysRoute = ApiKeysRouteImport.update({
   path: '/api-keys',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssinaturasRoute = AssinaturasRouteImport.update({
+  id: '/assinaturas',
+  path: '/assinaturas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtividadeRoute = AtividadeRouteImport.update({
   id: '/atividade',
   path: '/atividade',
@@ -231,6 +238,11 @@ const CerebroProjetoRoute = CerebroProjetoRouteImport.update({
 const CommerceRoute = CommerceRouteImport.update({
   id: '/commerce',
   path: '/commerce',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConectoresRoute = ConectoresRouteImport.update({
+  id: '/conectores',
+  path: '/conectores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConexoesRoute = ConexoesRouteImport.update({
@@ -841,6 +853,7 @@ export interface FileRoutesByFullPath {
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
+  '/assinaturas': typeof AssinaturasRoute
   '/atividade': typeof AtividadeRoute
   '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
@@ -851,6 +864,7 @@ export interface FileRoutesByFullPath {
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
+  '/conectores': typeof ConectoresRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
   '/convite': typeof ConviteRoute
@@ -976,6 +990,7 @@ export interface FileRoutesByTo {
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
+  '/assinaturas': typeof AssinaturasRoute
   '/atividade': typeof AtividadeRoute
   '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
@@ -986,6 +1001,7 @@ export interface FileRoutesByTo {
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
+  '/conectores': typeof ConectoresRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
   '/convite': typeof ConviteRoute
@@ -1113,6 +1129,7 @@ export interface FileRoutesById {
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
   '/api-keys': typeof ApiKeysRoute
+  '/assinaturas': typeof AssinaturasRoute
   '/atividade': typeof AtividadeRoute
   '/auditoria': typeof AuditoriaRoute
   '/auth': typeof AuthRoute
@@ -1123,6 +1140,7 @@ export interface FileRoutesById {
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
+  '/conectores': typeof ConectoresRoute
   '/conexoes': typeof ConexoesRoute
   '/conversa-ia': typeof ConversaIaRoute
   '/convite': typeof ConviteRoute
@@ -1250,6 +1268,7 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/analytics'
     | '/api-keys'
+    | '/assinaturas'
     | '/atividade'
     | '/auditoria'
     | '/auth'
@@ -1260,6 +1279,7 @@ export interface FileRouteTypes {
     | '/capacidades'
     | '/cerebro-projeto'
     | '/commerce'
+    | '/conectores'
     | '/conexoes'
     | '/conversa-ia'
     | '/convite'
@@ -1385,6 +1405,7 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/analytics'
     | '/api-keys'
+    | '/assinaturas'
     | '/atividade'
     | '/auditoria'
     | '/auth'
@@ -1395,6 +1416,7 @@ export interface FileRouteTypes {
     | '/capacidades'
     | '/cerebro-projeto'
     | '/commerce'
+    | '/conectores'
     | '/conexoes'
     | '/conversa-ia'
     | '/convite'
@@ -1521,6 +1543,7 @@ export interface FileRouteTypes {
     | '/alerts'
     | '/analytics'
     | '/api-keys'
+    | '/assinaturas'
     | '/atividade'
     | '/auditoria'
     | '/auth'
@@ -1531,6 +1554,7 @@ export interface FileRouteTypes {
     | '/capacidades'
     | '/cerebro-projeto'
     | '/commerce'
+    | '/conectores'
     | '/conexoes'
     | '/conversa-ia'
     | '/convite'
@@ -1658,6 +1682,7 @@ export interface RootRouteChildren {
   AlertsRoute: typeof AlertsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ApiKeysRoute: typeof ApiKeysRoute
+  AssinaturasRoute: typeof AssinaturasRoute
   AtividadeRoute: typeof AtividadeRoute
   AuditoriaRoute: typeof AuditoriaRoute
   AuthRoute: typeof AuthRoute
@@ -1668,6 +1693,7 @@ export interface RootRouteChildren {
   CapacidadesRoute: typeof CapacidadesRoute
   CerebroProjetoRoute: typeof CerebroProjetoRoute
   CommerceRoute: typeof CommerceRoute
+  ConectoresRoute: typeof ConectoresRoute
   ConexoesRoute: typeof ConexoesRoute
   ConversaIaRoute: typeof ConversaIaRoute
   ConviteRoute: typeof ConviteRoute
@@ -1841,6 +1867,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiKeysRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assinaturas': {
+      id: '/assinaturas'
+      path: '/assinaturas'
+      fullPath: '/assinaturas'
+      preLoaderRoute: typeof AssinaturasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atividade': {
       id: '/atividade'
       path: '/atividade'
@@ -1909,6 +1942,13 @@ declare module '@tanstack/react-router' {
       path: '/commerce'
       fullPath: '/commerce'
       preLoaderRoute: typeof CommerceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conectores': {
+      id: '/conectores'
+      path: '/conectores'
+      fullPath: '/conectores'
+      preLoaderRoute: typeof ConectoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conexoes': {
@@ -2750,6 +2790,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlertsRoute: AlertsRoute,
   AnalyticsRoute: AnalyticsRoute,
   ApiKeysRoute: ApiKeysRoute,
+  AssinaturasRoute: AssinaturasRoute,
   AtividadeRoute: AtividadeRoute,
   AuditoriaRoute: AuditoriaRoute,
   AuthRoute: AuthRoute,
@@ -2760,6 +2801,7 @@ const rootRouteChildren: RootRouteChildren = {
   CapacidadesRoute: CapacidadesRoute,
   CerebroProjetoRoute: CerebroProjetoRoute,
   CommerceRoute: CommerceRoute,
+  ConectoresRoute: ConectoresRoute,
   ConexoesRoute: ConexoesRoute,
   ConversaIaRoute: ConversaIaRoute,
   ConviteRoute: ConviteRoute,
