@@ -41,8 +41,9 @@ function render(template: string, vars: Record<string, unknown>): string {
 }
 
 function shareLink(channel: Channel, body: string, url: string): string {
-  const text = encodeURIComponent(`${body}\n\n${url}`);
-  if (channel === "whatsapp_group") return `https://wa.me/?text=${text}`;
+  if (channel === "whatsapp_group") {
+    return `https://wa.me/?text=${encodeURIComponent(body)}`;
+  }
   return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
 }
 
@@ -225,7 +226,9 @@ async function enqueue(admin: any, userId: string, payload: any) {
         target_id: t.id,
         channel,
         address: t.address,
-        rendered_body: `${rendered}\n\n${campaign.offer_url}`,
+        rendered_body: rendered.includes(campaign.offer_url)
+          ? rendered
+          : `${rendered}\n\n${campaign.offer_url}`,
         status: "manual",
       });
       continue;

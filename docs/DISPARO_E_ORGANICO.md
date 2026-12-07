@@ -47,7 +47,7 @@ As credenciais são salvas por canal em `dispatch_accounts.config` (RLS de dono)
 
 ## Motor orgânico
 
-- Gera 11 páginas (`oferta`, `guia`, `comparacao`, `erros`, `faq`, `isca`) com título, meta, corpo em
+- Gera 10 páginas (`oferta`, `guia`, `comparacao`, `erros`, `faq`, `isca`) com título, meta, corpo em
   markdown, FAQ e JSON-LD (`Product` + `FAQPage`) em `organic_pages`.
 - Gera até 40 peças em 7 plataformas, com gancho, roteiro, legenda, hashtags e CTA em `organic_content`.
 - Agenda 21 dias (`organic_content.scheduled_for`).
