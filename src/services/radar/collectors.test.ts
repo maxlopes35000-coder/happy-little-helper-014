@@ -115,7 +115,7 @@ describe("IBGE SIDRA collector", () => {
       },
     };
     const out = await collectIbgeSidra(ctx);
-    expect(urls).toEqual(["https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/63/p/last%2012"]);
+    expect(urls).toEqual(["https://apisidra.ibge.gov.br/values/t/1737/n1/1/v/63/p/last%2012"]);
     expect(out.calls).toBe(1);
     expect(out.nextOffset).toBeNull();
     expect(out.signals).toHaveLength(1);
