@@ -40,7 +40,7 @@ export type SearchConsoleReport = {
   fetchedAt: string;
 };
 
-export type Ga4ConnectionMode = "oauth_gateway" | "measurement_id_only" | "unconfigured";
+export type Ga4ConnectionMode = "oauth_direct" | "measurement_id_only" | "unconfigured";
 
 export type Ga4PropertySummary = {
   propertyId: string;
@@ -223,7 +223,7 @@ export function detectGa4ConnectionMode(apiKey?: string | null): Ga4ConnectionMo
   const trimmed = apiKey?.trim() ?? "";
   if (!trimmed) return "unconfigured";
   if (/^G-[A-Z0-9]{6,}$/i.test(trimmed)) return "measurement_id_only";
-  return "oauth_gateway";
+  return "oauth_direct";
 }
 
 /** Extrai propriedades GA4 do payload do Admin API /admin/v1beta/accountSummaries. */
