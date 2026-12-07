@@ -100,3 +100,43 @@ Separar ferramentas de engenharia, provedores de IA, fontes de dados de mercado 
 ## Limite desta rodada
 
 Esta é uma auditoria estática inicial do código no commit indicado. Não foram executados testes no navegador da aplicação publicada, chamadas reais a APIs externas, inspeção de valores secretos, nem comparação com o repositório original da Lovable. Esses passos permanecem pendentes.
+
+
+## Auditoria ao vivo — 07/12/2026
+
+### GitHub / build
+- Cabeça validada: `f6a4fcd` (correção de evidência `sales/conectores`); cabeça atual do PR: `18c43ad` (inclui registro de progresso).
+- CI geral: SUCCESS — TypeScript, 1.413 testes, build, Gates de IA, Radar, Ads, CRM, Creator Studio, API, Segurança, Infraestrutura, Runtime, E2E e auditoria final concluídos.
+- C8 Commerce Gate: SUCCESS. C16 Production Gate: SUCCESS. `ninja-promax-ci`: SUCCESS.
+- PR #35 segue Draft/aberto, sem merge. Os gates são validação de código e build; não significam que todas as contas externas estejam autorizadas nem que todas as telas tenham sido testadas no navegador.
+
+### Supabase de destino — leitura somente
+- Projeto `NINJA PROMAX`: `ACTIVE_HEALTHY`, região `sa-east-1`, PostgreSQL `17.6.1.166`.
+- 168 tabelas no schema público; RLS habilitado nas 168. Nenhuma tabela pública sem RLS foi encontrada nesta leitura.
+- 42 migrações registradas, incluindo `campaign_dispatch` e `organic_engine`.
+- Radar: 24 fontes cadastradas; 4 conectadas após coleta real (Nager.Date, Banco Mundial, Wikimedia e Google Trends RSS); 3 coletores prontos aguardam credenciais (YouTube, Mercado Livre Tendências e Google Ads Planejador); 5 fontes oficiais ainda planejadas; 4 dependem de aprovação; 7 são assistidas/manuais; 1 fonte interna está planejada.
+- Histórico do Radar: 622 coletas — 609 sucesso, 5 parciais e 8 erros. Há 16.531 sinais e 533 datas de calendário no banco.
+- Sazonalidade: `seasonal_dates` e `seasonal_date_overrides` estão vazias (0 registros). A rota/tela existe, mas o calendário ainda não tem dados persistidos no destino.
+- Integrações OAuth: `integration_connections` tem 0 conexões; `integration_oauth_states` tem 2 estados, que não foram inspecionados em detalhe. Isso não comprova conta Google/Meta/TikTok conectada.
+- Comércio: no retrato desta consulta, `orders`, `campaigns` e `products` estão sem registros; isso é estado atual do banco, não defeito de código nem prova de que não há dados na origem antiga.
+
+### Vercel — nomes e presença de variáveis, sem ler valores
+- Encontradas variáveis configuradas para Supabase do destino, URL pública, `EXA_API_KEY`, `OPENAI_API_KEY` e `OPENAI_API_KEY_2`.
+- O roteador atual de chat da Ninja AI não usa OpenAI: usa Groq, Cloudflare Workers AI e provedores opcionais Gemini/Mistral/OpenRouter. As variáveis desses provedores não apareceram configuradas no inventário consultado; portanto a IA independente precisa de credenciais compatíveis antes do teste real.
+- Google Ads, Search Console, GA4 e verificação de credenciais ainda têm caminhos de código que chamam `connector-gateway.lovable.dev` / `LOVABLE_API_KEY`. O transporte direto independente não está concluído.
+- Vercel marcou alguns segredos cifrados com a sinalização `readable-secret`; revisar permissões/visibilidade desses valores no painel, sem expor ou copiar segredos.
+- O preview da branch está protegido por autenticação Vercel; tentativa de leitura pública retornou `login_required`. Teste visual autenticado desktop/mobile permanece pendente.
+
+### Alertas Supabase — não corrigidos nesta rodada
+- 51 funções `SECURITY DEFINER` com EXECUTE detectável para `anon` e 51 para `authenticated`: revisar função por função e manter públicas somente as que realmente precisam ser chamadas sem autenticação. Não revogar em lote.
+- Proteção contra senhas vazadas desabilitada.
+- 48 alertas de plano de inicialização RLS (`auth.*` reavaliado por linha), 20 tabelas com políticas permissivas múltiplas, 10 índices duplicados e 1 função com `search_path` mutável.
+- Esses achados exigem revisão semântica de função/política e testes de acesso antes de qualquer mudança. Nenhuma alteração foi feita no banco, RLS, funções ou Auth.
+
+### Próxima ordem de execução
+1. Eliminar dependências Lovable de autenticação e conectores Google, começando por mapa de fluxos e testes de regressão.
+2. Configurar pelo menos um provedor de IA independente compatível com o roteador (preferência: Groq ou Cloudflare, sujeito a conta/limites).
+3. Ativar e testar coletores prontos com credenciais oficiais (YouTube, Mercado Livre e Google Ads) e preservar fallback multi-fonte.
+4. Popular/validar Sazonalidade com fonte oficial e evidência de atualização.
+5. Auditar os 51 RPCs SECURITY DEFINER e corrigir somente permissões indevidas após revisão.
+6. Testar a aplicação autenticada em navegador e validar projeto ativo, chat, mascote, Radar, sazonalidade, campanhas e checkout com dados de teste.
