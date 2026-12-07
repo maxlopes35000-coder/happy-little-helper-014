@@ -1,3 +1,11 @@
+## 2026-12-07 — recuperação multifonte (início)
+- Criada branch isolada `audit/restore-modules-multisource-2026-12-07` e documento `docs/RECUPERACAO_MULTIFONTE_DIAGNOSTICO_INICIAL.md` com achados estáticos sobre menu, Ninja AI, mascote, Sazonalidade, Radar e arquitetura de provedores.
+- Novo teste `src/config/navigation-route-coverage.test.ts`: confronta destinos ativos do registro de navegação com o `src/routeTree.gen.ts` gerado, incluindo destinos com query string. Objetivo: detectar links de menu que não possuem rota real.
+- Ainda não executado localmente: Vitest, typecheck, lint, build e navegador. Não declarar este teste aprovado até rodar CI.
+- Não foi alterado o menu para marcar módulos como funcionais; existência de rota não prova backend, dados, credenciais ou fluxo completo.
+- Próximas etapas: rodar CI na branch; corrigir incompatibilidades do teste; mapear dependências de projeto ativo e providers; testar Ninja AI/mascote/Sazonalidade/Radar com contas de teste; implementar adaptadores de fontes por grupos.
+- Limites: nenhuma chave lida; nenhuma integração declarada conectada sem teste; nenhuma alteração em produção, banco, RLS, OAuth, publicação ou dados comerciais.
+ 
 ## 2026-12-04 — prompt-310: Central de pendências + Central GitHub (ciclo 1 da Operação de Finalização)
 - Nova tela `/pendencias` (Visão Geral → "Pendências e ações do dono"): 19 pendências com módulo, prioridade, responsável (dono/construção técnica/provedor) e dependência externa; filtros no endereço; cada ação mostra motivo, onde fazer, passo a passo, permissões, risco, como testar e resultado esperado; ações agrupadas (ex.: Google — uma autorização). Estado vem do teste real de conexões (`/api/integrations/readiness`) e do nível da chave do GitHub; ação que o app não confirma fica AMARELA, construção ausente VERMELHA.
 - `/dev-ecosistema` ganhou a Central GitHub (somente leitura, só Owner): branches × principal (à frente/atrás), PRs abertos com conflito/checks/arquivos alterados e últimas execuções do GitHub Actions; falha de leitura aparece como "não verificado". Criar branch/PR segue pendente (chave atual Nível 1).
