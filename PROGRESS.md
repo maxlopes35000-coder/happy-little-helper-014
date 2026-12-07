@@ -1,3 +1,12 @@
+## 2026-12-07 — coletores operacionais em código: IBGE SIDRA + Banco Central SGS
+- IBGE SIDRA: adicionado coletor oficial sem chave para IPCA mensal nacional (tabela 1737/variável 63), janela dos últimos 12 períodos, parser que aceita apenas agregado Brasil, natural key por período e proveniência.
+- BCB SGS: adicionado coletor oficial sem chave para dólar venda (série 1), meta Selic (432) e Selic efetiva (11), janela diária limitada a 30 dias, parser de decimal/data brasileira, natural key por série/data e URL exata da consulta.
+- Os dois coletores foram ligados a `COLLECTORS`, ao agendador por etapas e ao catálogo universal de provedores; sem scraping, OAuth ou segredo.
+- Migration `drizzle/migrations/0069_radar_ibge_bcb_collectors.sql` registra os dois slugs como `pronto` para primeira coleta, preservando estado de fontes já existentes; journal Drizzle atualizado. **Migration apenas versionada no GitHub; não aplicada ao Supabase remoto.**
+- Testes offline adicionados em `src/services/radar/collectors.test.ts` para chamadas, URL, janelas, observações, falhas parciais e execução em etapas. CI ainda precisa executar nesta nova cabeça.
+- Guardrail: estes dados são classificados como `contexto`, nunca como procura, intenção de compra ou venda; não há declaração de conexão até a migration ser aplicada e a primeira coleta válida ser persistida.
+- Nenhuma chamada de coleta foi executada contra produção, nenhum dado foi escrito no banco remoto, nenhum segredo foi alterado e nenhum deploy foi iniciado.
+
 ## 2026-12-07 — parsers de contexto macro para Brasil (IBGE + BCB)
 - Criado `src/services/radar/open-data-parsers.ts` com parsers puros para IBGE/SIDRA e Banco Central/SGS, sem fazer chamadas de rede nem persistir dados.
 - IBGE: restringe explicitamente o agregado nacional Brasil (D1C=1/Brasil), mantém período/unidade/proveniência e ignora valores ausentes ou inválidos.
