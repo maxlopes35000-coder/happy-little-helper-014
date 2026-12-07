@@ -2818,3 +2818,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Visão Geral: indicadores comerciais sem dados e módulos aguardando conexão; saúde dos provedores exibiu `invalid_session`. Trip Angle exige autenticação separada no site externo. Nenhum registro foi criado/editado e nenhuma conexão foi iniciada.
 - O caminho legado `/visao-geral/resumo` não existia; a rota canônica é `/dashboard`. Adicionada rota de compatibilidade `src/routes/visao-geral/resumo.tsx` que redireciona para `/dashboard` (commit `5755d3a`). Aguardar build e smoke test deste commit.
 - GitHub Actions não retornou workflow runs para a nova cabeça. Não declarar CI/testes aprovados. PR #35 segue Draft/aberta; produção e Supabase remoto permanecem intocados.
+
+
+## 2026-12-07 — diagnóstico seguro da leitura de produtos no Radar
+- Criado classificador puro `src/services/radar/read-error.ts` e testes para diferenciar bloqueio de permissão/RLS (42501), tabela ausente (42P01/PGRST205), divergência de colunas (42703/PGRST204) e falha não classificada.
+- As funções `listRadarProducts` e `listTrendingProducts` agora retornam mensagem acionável + código técnico permitido, sem expor mensagem interna bruta do banco. Isso prepara a correção certa sem contornar RLS nem inventar catálogo.
+- Teste novo `src/services/radar/read-error.test.ts` cobre classificação e redação. **Ainda não executado por CI**; GitHub Actions não retornou runs para a cabeça `17e2a19`.
+- Preview da cabeça mais recente foi enfileirado na Vercel; aguardar READY e validar a nova mensagem no navegador antes de afirmar correção.
