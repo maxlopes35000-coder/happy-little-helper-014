@@ -1,3 +1,11 @@
+## 2026-12-07 — expansão multifonte rodada 1 (catálogo oficial aberto)
+- Adicionados 8 provedores complementares ao catálogo universal: IBGE SIDRA, Banco Central SGS, Eurostat, OECD SDMX, UN Comtrade, GDELT, U.S. Census Bureau e U.S. Bureau of Labor Statistics.
+- Escopo desta rodada: cadastro e planejamento técnico; **nenhum dos oito coletores foi declarado ativo ou conectado**. IBGE/BCB priorizados para Brasil; Eurostat/OECD para comparação internacional; UN Comtrade para importação/exportação por produto; GDELT como contexto editorial; Census/BLS para EUA.
+- Documentação de fontes, acesso, limitações e sequência de implementação em `docs/EXPANSAO_FONTES_ABERTAS_RODADA_1.md`.
+- Teste novo `src/services/intelligence/open-data-expansion.test.ts`: unicidade dos IDs, URLs oficiais, estado pendente e distinção de credenciais; execução aguarda CI.
+- Guardrails: não confundir macroeconomia/notícias/comércio exterior com demanda ou vendas; não marcar conexão sem coleta real e linhas válidas; respeitar cotas, cache, atribuição e proveniência.
+- Nenhuma alteração de banco, migrations, RLS, Auth, segredos, OAuth, agendamento, campanha, publicação ou produção. Próxima implementação técnica começa por parsers IBGE SIDRA e BCB SGS, após validação do contrato de persistência/orquestração existente.
+
 ## 2026-12-07 — correções de diagnóstico após primeira CI
 - Corrigida expectativa obsoleta do teste de URL pública: o fallback canônico do projeto independente é Vercel, não o domínio antigo Lovable.
 - Corrigido teste da central de capacidades: `sales/assinaturas` é uma rota ativa sem evidência própria registrada; portanto deve permanecer `parcial`, não ser chamada de tela "Em breve" nem promovida a pronta.
