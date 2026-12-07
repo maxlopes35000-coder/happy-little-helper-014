@@ -123,6 +123,7 @@ export const NINJA_SPACES: NinjaSpace[] = [
       define("campaigns", "campaigns", "Campanhas", "Campanhas", "Gestão de campanhas e métricas.", "/campaigns", Megaphone, "live", 1),
       define("campaigns", "media-amplifier", "Media Amplifier", "Amplificador", "Escala controlada com teto de investimento.", "/media-amplifier", Gauge, "live", 2),
       define("campaigns", "campaign-builder", "Criador de campanhas", "Criador", "Criação assistida de campanhas.", "/campaigns", Funnel, "beta", 3),
+      define("campaigns", "dispatch", "Central de disparo", "Disparo", "Campanha em massa por WhatsApp, Telegram, e-mail e anúncios.", "/campanhas-disparo", Zap, "live", 5),
       define("campaigns", "scaling", "Escala automática", "Escala", "Escala condicionada a sinais reais.", "/campaigns", Target, "soon", 4),
     ],
   },
@@ -146,6 +147,7 @@ export const NINJA_SPACES: NinjaSpace[] = [
     order: 7,
     modules: [
       define("seo", "seo-auto", "SEO Auto", "SEO Auto", "Sitemap, canonical, schema e publicação.", "/seo-auto", Search, "live", 1),
+      define("seo", "organic-engine", "Motor orgânico", "Orgânico", "Páginas de busca, conteúdo curto e calendário sem mídia paga.", "/organico", Globe2, "live", 4),
       define("seo", "sites", "Sites", "Sites", "Estrutura e presença de sites.", "/seo-auto", Globe2, "beta", 2),
       define("seo", "indexing", "Indexação", "Indexação", "Envio e acompanhamento de indexação.", "/seo-auto", Activity, "soon", 3),
     ],

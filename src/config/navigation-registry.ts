@@ -78,6 +78,7 @@ export const navigationRegistry: ModuleItem[] = [
   { id: "campaigns", label: "Campanhas", group: "Campanhas", status: "live", to: "/campaigns", description: "Campanhas, canais, anúncios, orçamento e histórico.", tabs: [
     { id: "visao", label: "Visão geral", to: "/campaigns" },
     { id: "criar", label: "Criar campanha", to: "/criar-campanha" },
+    { id: "disparo", label: "Central de disparo", to: "/campanhas-disparo" },
     { id: "orcamento", label: "Orçamento e teto", to: "/media-amplifier" },
     { id: "publicacao-gratuita", label: "Publicação gratuita", to: "/campaigns?aba=publicacao-gratuita" },
     { id: "organica", label: "Ninja Orgânica", to: "/ninja-organica" },
@@ -98,6 +99,7 @@ export const navigationRegistry: ModuleItem[] = [
   ] },
   { id: "seo", label: "Sites e SEO", group: "Sites e SEO", status: "live", to: "/seo-auto", description: "SEO, indexação e operação de sites.", tabs: [
     { id: "seo-auto", label: "SEO e indexação", to: "/seo-auto" },
+    { id: "organico", label: "Motor orgânico", to: "/organico" },
     { id: "sites", label: "Meus sites", to: "/meus-sites" },
     { id: "palavras-chave", label: "Palavras-chave", to: "/demand-finder" },
   ] },

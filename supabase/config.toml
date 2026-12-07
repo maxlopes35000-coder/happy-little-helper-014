@@ -2,3 +2,9 @@ project_id = "piyqajwbrhewxisgkzgg"
 
 [functions.payment-webhook]
 verify_jwt = false
+
+[functions.campaign-dispatch]
+verify_jwt = false
+
+[functions.organic-engine]
+verify_jwt = false

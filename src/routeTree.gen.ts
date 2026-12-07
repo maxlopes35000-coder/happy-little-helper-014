@@ -23,6 +23,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AutomationRouteImport } from './routes/automation'
 import { Route as CaixaNinjaRouteImport } from './routes/caixa-ninja'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
+import { Route as CampanhasDisparoRouteImport } from './routes/campanhas-disparo'
 import { Route as CapacidadesRouteImport } from './routes/capacidades'
 import { Route as CerebroProjetoRouteImport } from './routes/cerebro-projeto'
 import { Route as CommerceRouteImport } from './routes/commerce'
@@ -65,6 +66,7 @@ import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OfertasRouteImport } from './routes/ofertas'
 import { Route as OfferMiningRouteImport } from './routes/offer-mining'
 import { Route as OportunidadesRendaRouteImport } from './routes/oportunidades-renda'
+import { Route as OrganicoRouteImport } from './routes/organico'
 import { Route as OrigemVendasRouteImport } from './routes/origem-vendas'
 import { Route as PendenciasRouteImport } from './routes/pendencias'
 import { Route as PermissoesRouteImport } from './routes/permissoes'
@@ -209,6 +211,11 @@ const CaixaNinjaRoute = CaixaNinjaRouteImport.update({
 const CampaignsRoute = CampaignsRouteImport.update({
   id: '/campaigns',
   path: '/campaigns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampanhasDisparoRoute = CampanhasDisparoRouteImport.update({
+  id: '/campanhas-disparo',
+  path: '/campanhas-disparo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CapacidadesRoute = CapacidadesRouteImport.update({
@@ -419,6 +426,11 @@ const OfferMiningRoute = OfferMiningRouteImport.update({
 const OportunidadesRendaRoute = OportunidadesRendaRouteImport.update({
   id: '/oportunidades-renda',
   path: '/oportunidades-renda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganicoRoute = OrganicoRouteImport.update({
+  id: '/organico',
+  path: '/organico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrigemVendasRoute = OrigemVendasRouteImport.update({
@@ -835,6 +847,7 @@ export interface FileRoutesByFullPath {
   '/automation': typeof AutomationRoute
   '/caixa-ninja': typeof CaixaNinjaRoute
   '/campaigns': typeof CampaignsRoute
+  '/campanhas-disparo': typeof CampanhasDisparoRoute
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
@@ -877,6 +890,7 @@ export interface FileRoutesByFullPath {
   '/ofertas': typeof OfertasRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
+  '/organico': typeof OrganicoRoute
   '/origem-vendas': typeof OrigemVendasRoute
   '/pendencias': typeof PendenciasRoute
   '/permissoes': typeof PermissoesRoute
@@ -968,6 +982,7 @@ export interface FileRoutesByTo {
   '/automation': typeof AutomationRoute
   '/caixa-ninja': typeof CaixaNinjaRoute
   '/campaigns': typeof CampaignsRoute
+  '/campanhas-disparo': typeof CampanhasDisparoRoute
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
@@ -1010,6 +1025,7 @@ export interface FileRoutesByTo {
   '/ofertas': typeof OfertasRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
+  '/organico': typeof OrganicoRoute
   '/origem-vendas': typeof OrigemVendasRoute
   '/pendencias': typeof PendenciasRoute
   '/permissoes': typeof PermissoesRoute
@@ -1103,6 +1119,7 @@ export interface FileRoutesById {
   '/automation': typeof AutomationRoute
   '/caixa-ninja': typeof CaixaNinjaRoute
   '/campaigns': typeof CampaignsRoute
+  '/campanhas-disparo': typeof CampanhasDisparoRoute
   '/capacidades': typeof CapacidadesRoute
   '/cerebro-projeto': typeof CerebroProjetoRoute
   '/commerce': typeof CommerceRoute
@@ -1145,6 +1162,7 @@ export interface FileRoutesById {
   '/ofertas': typeof OfertasRoute
   '/offer-mining': typeof OfferMiningRoute
   '/oportunidades-renda': typeof OportunidadesRendaRoute
+  '/organico': typeof OrganicoRoute
   '/origem-vendas': typeof OrigemVendasRoute
   '/pendencias': typeof PendenciasRoute
   '/permissoes': typeof PermissoesRoute
@@ -1238,6 +1256,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/caixa-ninja'
     | '/campaigns'
+    | '/campanhas-disparo'
     | '/capacidades'
     | '/cerebro-projeto'
     | '/commerce'
@@ -1280,6 +1299,7 @@ export interface FileRouteTypes {
     | '/ofertas'
     | '/offer-mining'
     | '/oportunidades-renda'
+    | '/organico'
     | '/origem-vendas'
     | '/pendencias'
     | '/permissoes'
@@ -1371,6 +1391,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/caixa-ninja'
     | '/campaigns'
+    | '/campanhas-disparo'
     | '/capacidades'
     | '/cerebro-projeto'
     | '/commerce'
@@ -1413,6 +1434,7 @@ export interface FileRouteTypes {
     | '/ofertas'
     | '/offer-mining'
     | '/oportunidades-renda'
+    | '/organico'
     | '/origem-vendas'
     | '/pendencias'
     | '/permissoes'
@@ -1505,6 +1527,7 @@ export interface FileRouteTypes {
     | '/automation'
     | '/caixa-ninja'
     | '/campaigns'
+    | '/campanhas-disparo'
     | '/capacidades'
     | '/cerebro-projeto'
     | '/commerce'
@@ -1547,6 +1570,7 @@ export interface FileRouteTypes {
     | '/ofertas'
     | '/offer-mining'
     | '/oportunidades-renda'
+    | '/organico'
     | '/origem-vendas'
     | '/pendencias'
     | '/permissoes'
@@ -1640,6 +1664,7 @@ export interface RootRouteChildren {
   AutomationRoute: typeof AutomationRoute
   CaixaNinjaRoute: typeof CaixaNinjaRoute
   CampaignsRoute: typeof CampaignsRoute
+  CampanhasDisparoRoute: typeof CampanhasDisparoRoute
   CapacidadesRoute: typeof CapacidadesRoute
   CerebroProjetoRoute: typeof CerebroProjetoRoute
   CommerceRoute: typeof CommerceRoute
@@ -1682,6 +1707,7 @@ export interface RootRouteChildren {
   OfertasRoute: typeof OfertasRoute
   OfferMiningRoute: typeof OfferMiningRoute
   OportunidadesRendaRoute: typeof OportunidadesRendaRoute
+  OrganicoRoute: typeof OrganicoRoute
   OrigemVendasRoute: typeof OrigemVendasRoute
   PendenciasRoute: typeof PendenciasRoute
   PermissoesRoute: typeof PermissoesRoute
@@ -1855,6 +1881,13 @@ declare module '@tanstack/react-router' {
       path: '/campaigns'
       fullPath: '/campaigns'
       preLoaderRoute: typeof CampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campanhas-disparo': {
+      id: '/campanhas-disparo'
+      path: '/campanhas-disparo'
+      fullPath: '/campanhas-disparo'
+      preLoaderRoute: typeof CampanhasDisparoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/capacidades': {
@@ -2149,6 +2182,13 @@ declare module '@tanstack/react-router' {
       path: '/oportunidades-renda'
       fullPath: '/oportunidades-renda'
       preLoaderRoute: typeof OportunidadesRendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organico': {
+      id: '/organico'
+      path: '/organico'
+      fullPath: '/organico'
+      preLoaderRoute: typeof OrganicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/origem-vendas': {
@@ -2716,6 +2756,7 @@ const rootRouteChildren: RootRouteChildren = {
   AutomationRoute: AutomationRoute,
   CaixaNinjaRoute: CaixaNinjaRoute,
   CampaignsRoute: CampaignsRoute,
+  CampanhasDisparoRoute: CampanhasDisparoRoute,
   CapacidadesRoute: CapacidadesRoute,
   CerebroProjetoRoute: CerebroProjetoRoute,
   CommerceRoute: CommerceRoute,
@@ -2758,6 +2799,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfertasRoute: OfertasRoute,
   OfferMiningRoute: OfferMiningRoute,
   OportunidadesRendaRoute: OportunidadesRendaRoute,
+  OrganicoRoute: OrganicoRoute,
   OrigemVendasRoute: OrigemVendasRoute,
   PendenciasRoute: PendenciasRoute,
   PermissoesRoute: PermissoesRoute,
