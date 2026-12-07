@@ -1,3 +1,12 @@
+## 2026-12-07 — correções de diagnóstico após primeira CI
+- Corrigida expectativa obsoleta do teste de URL pública: o fallback canônico do projeto independente é Vercel, não o domínio antigo Lovable.
+- Corrigido teste da central de capacidades: `sales/assinaturas` é uma rota ativa sem evidência própria registrada; portanto deve permanecer `parcial`, não ser chamada de tela "Em breve" nem promovida a pronta.
+- Registrada a aba `campaigns/disparo` na matriz de diagnóstico como `sem_tabela`/sem evidência agregada, pois suas tabelas usam `user_id` e o diagnóstico atual lê escopo de projeto; não forçar leitura global nem expor contagens entre usuários.
+- Novo teste de cobertura de rotas passou na CI anterior (2/2).
+- CI anterior continua bloqueada por 51 erros de lint `no-explicit-any` em funções Supabase e pelas 3 expectativas acima; esta rodada corrige as 3 falhas de testes, mas não enfraquece nem silencia lint.
+- Próximo passo: executar CI novamente e verificar se as correções resolvem as 3 falhas; planejar tipagem segura das funções Supabase em mudança separada.
+- Nenhuma alteração de produção, banco, RLS, credenciais ou publicação externa.
+ 
 ## 2026-12-07 — painel de acompanhamento da recuperação (primeira execução CI)
 - 🟢 Vercel Preview da branch: deployment READY, preview gerado; isso comprova build/deploy do preview, não funcionamento dos módulos em navegador nem produção.
 - 🟢 TypeScript: etapa `bun run typecheck` concluída sem erro no workflow principal.
