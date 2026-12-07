@@ -101,6 +101,43 @@ function envConfigured(names: string[]) {
   return names.every((name) => Boolean(process.env[name]?.trim()));
 }
 
+/**
+ * Fontes que a própria plataforma alcança com a chave dela. O usuário não cola nada:
+ * o cartão fica conectado no login, mas só depois de uma leitura externa real responder.
+ */
+type PlatformSource = { id: string; env: string; probe: (key: string) => Promise<boolean> };
+
+const PLATFORM_PROBE_TTL_MS = 60 * 60_000;
+const platformProbeCache = new Map<string, { at: number; ok: boolean }>();
+
+async function probeHttp(url: string, init: RequestInit): Promise<boolean> {
+  try {
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(12_000) });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+const PLATFORM_SOURCES: PlatformSource[] = [
+  {
+    id: "exa",
+    env: "EXA_API_KEY",
+    probe: (key) =>
+      probeHttp("https://api.exa.ai/search", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": key },
+        body: JSON.stringify({ query: "ninja promax", numResults: 1, type: "fast" }),
+      }),
+  },
+  {
+    id: "ninja-ai",
+    env: "OPENAI_API_KEY",
+    probe: (key) => probeHttp("https://api.openai.com/v1/models", { headers: { Authorization: `Bearer ${key}` } }),
+  },
+];
+
+
 export async function getIntegrationReadiness(projectId?: string, options: { origin?: string } = {}): Promise<IntegrationReadiness[]> {
   const checkedAt = new Date().toISOString();
   const results = new Map<string, IntegrationReadiness>();
@@ -152,6 +189,37 @@ export async function getIntegrationReadiness(projectId?: string, options: { ori
     if (current && envConfigured(names)) {
       results.set(id, { ...current, status: "configured", source: "server-environment", reason: "Credenciais presentes; verificação externa ainda não implementada." });
     }
+  }
+
+  for (const source of PLATFORM_SOURCES) {
+    const current = results.get(source.id);
+    if (!current) continue;
+    const key = process.env[source.env]?.trim();
+    if (!key) {
+      results.set(source.id, {
+        ...current,
+        status: "not_connected",
+        source: "server-environment",
+        reason: `A plataforma ainda não tem ${source.env} configurada.`,
+      });
+      continue;
+    }
+    const cached = platformProbeCache.get(source.id);
+    let ok: boolean;
+    if (cached && Date.now() - cached.at < PLATFORM_PROBE_TTL_MS) {
+      ok = cached.ok;
+    } else {
+      ok = await source.probe(key);
+      platformProbeCache.set(source.id, { at: Date.now(), ok });
+    }
+    results.set(source.id, {
+      ...current,
+      status: ok ? "connected" : "error",
+      source: "platform-probe",
+      accountName: "Chave da plataforma",
+      reason: ok ? undefined : "A chave existe, mas a verificação externa falhou agora. Confira crédito, cota ou bloqueio do provedor.",
+      lastError: ok ? undefined : "verificação externa recusada",
+    });
   }
 
   const connectionsResult = projectId
