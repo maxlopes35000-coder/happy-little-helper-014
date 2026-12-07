@@ -2697,3 +2697,10 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - DIAGNÓSTICO: `docs/auditoria-311/DIAGNOSTICO_COORDENACAO.md` (21 PRs abertos; Graphify no #26, Learning Hub/orquestração no #24, Exa duplicada no #25).
 - IMPLEMENTADO E TESTADO: estados do Graphify + evidência x hipótese (`graphify-connection-state.ts`), 9 especialistas (`dev-specialists.ts`), dois painéis novos em /dev-ecosistema. Graphify aparece "Não conectado" porque o cliente ainda está no PR #26.
 - PLANEJADO: botão Conectar Graphify, callback e token cifrado (após aprovação do #26 e migração aprovada).
+
+## 07/12/2026 — Recuperação total: auditoria Lovable × independente e correção do estado vazio do Ninja AI
+- DIAGNÓSTICO: docs/RECUPERACAO_TOTAL/DIAGNOSTICO_ORIGINAL.md. Código-fonte do projeto Lovable 87600a91-e101-4e0f-88e5-48641df5d25b NÃO é acessível sem sessão; nenhuma comparação de arquivo foi feita. Comparação feita contra o build publicado (happy-little-helper-014.lovable.app, bundle AppShell-CfXm1GWt.js).
+- RESULTADO DA MATRIZ: docs/RECUPERACAO_TOTAL/MATRIZ_LOVABLE_VS_INDEPENDENTE.md. 81 destinos no build Lovable, 84 no independente, ZERO destinos perdidos, 4 novos (/campanhas-disparo, /organico, /assinaturas, /conectores).
+- IMPLEMENTADO E TESTADO: estado vazio de /conversa-ia deixou de ser uma linha de status. Novo SemProjeto lista projetos, permite criar projeto na própria tela via RPC create_ninja_organization e abre a conversa. bun run build exit 0.
+- BLOQUEADO: comparação de componentes, queries, policies e migrations com o original exige export do projeto Lovable, repo original ou dump do banco. Listado em docs/RECUPERACAO_TOTAL/PLANO_DE_RESTAURACAO.md.
+- PROCESSO: branch dedicada + PR, sem merge na main e sem deploy de produção.
