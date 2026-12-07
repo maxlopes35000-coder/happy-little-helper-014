@@ -20,7 +20,7 @@ import { Botao, botaoVariantes, Detalhes, Led, LogoMarca, Selo } from "../compon
 import { Emblema3D } from "../components/ninja-ui/Emblema3D";
 import { useQualidade } from "../lib/design/hooks";
 import { getFreshAccessToken } from "../lib/session-retry";
-import { supabase } from "../integrations/supabase/client";
+import { createProjectErrorMessage, useCreateProject } from "../lib/create-project";
 import { setActiveProjectId, useCurrentProject, useProjects } from "../lib/ninja-data";
 import { clearNinjaChat, loadNinjaChat } from "../lib/ninja-ai-chat.functions";
 import { emitPromax } from "../services/promax-mascot";
@@ -277,7 +277,7 @@ function ListaProjetos({ ativo, onEscolher }: { ativo: string | null; onEscolher
 
 function SemProjeto({ onEscolher }: { onEscolher: (id: string) => void }) {
   const projetos = useProjects();
-  const qc = useQueryClient();
+  const criarProjeto = useCreateProject();
   const [nome, setNome] = useState("");
   const [criando, setCriando] = useState(false);
   const lista = projetos.data ?? [];
@@ -286,31 +286,12 @@ function SemProjeto({ onEscolher }: { onEscolher: (id: string) => void }) {
     if (criando) return;
     setCriando(true);
     try {
-      const nomeFinal = nome.trim() || "Meu primeiro projeto";
-      const { error } = await supabase.rpc("create_ninja_organization", {
-        p_name: nomeFinal,
-        p_workspace_name: "Command Workspace",
-        p_project_name: nomeFinal,
-      });
-      if (error) throw error;
-      const { data } = await supabase
-        .from("projects")
-        .select("id")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      await qc.invalidateQueries({ queryKey: ["projects"] });
-      await qc.invalidateQueries({ queryKey: ["current-project"] });
+      const id = await criarProjeto.mutateAsync(nome);
       setNome("");
-      if (data && typeof data.id === "string") {
-        onEscolher(data.id);
-        toast.success("Projeto criado e aberto.");
-      } else {
-        toast.success("Projeto criado.");
-      }
+      onEscolher(id);
+      toast.success("Projeto criado e aberto.");
     } catch (error) {
-      const motivo = error instanceof Error && error.message ? error.message.slice(0, 140) : "motivo não informado";
-      toast.error(`Não foi possível criar o projeto: ${motivo}`);
+      toast.error(createProjectErrorMessage(error));
     } finally {
       setCriando(false);
     }
