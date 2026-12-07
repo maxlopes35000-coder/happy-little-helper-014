@@ -148,7 +148,7 @@ export async function collectSearchConsoleSnapshot(input: {
     const sitesPayload = (await sitesRes.json()) as { siteEntry?: SearchConsoleSiteEntry[] };
     const resolution = resolveVerifiedSearchConsoleSite({
       entries: sitesPayload.siteEntry ?? [],
-      targetUrl,
+      ...(targetUrl ? { targetUrl } : {}),
       selectedSiteUrl: input.selectedSiteUrl ?? null,
     });
 
