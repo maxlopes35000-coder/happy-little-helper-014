@@ -1,4 +1,6 @@
 ## 2026-12-07 — coletores operacionais em código: IBGE SIDRA + Banco Central SGS
+- Revisão estática adicional: relógio do coletor BCB clonado via `getTime()` para compatibilidade de TypeScript; fontes continuam isoladas por etapa. GitHub Actions detectou execuções CI/C8 em fila no commit anterior desta rodada; a cabeça mais recente ainda não tem conclusão CI confirmada. Não marcar como aprovado até resultado final.
+
 - IBGE SIDRA: adicionado coletor oficial sem chave para IPCA mensal nacional (tabela 1737/variável 63), janela dos últimos 12 períodos, parser que aceita apenas agregado Brasil, natural key por período e proveniência.
 - BCB SGS: adicionado coletor oficial sem chave para dólar venda (série 1), meta Selic (432) e Selic efetiva (11), janela diária limitada a 30 dias, parser de decimal/data brasileira, natural key por série/data e URL exata da consulta.
 - Os dois coletores foram ligados a `COLLECTORS`, ao agendador por etapas e ao catálogo universal de provedores; sem scraping, OAuth ou segredo.
