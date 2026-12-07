@@ -123,7 +123,7 @@ async function handle(
   admin: SupabaseAdmin,
   userId: string,
   action: string,
-  payload: Record<string, any>,
+  payload: Payload,
   req: Request,
 ): Promise<unknown> {
   switch (action) {
@@ -150,7 +150,7 @@ async function handle(
   }
 }
 
-async function getOffer(admin: any, userId: string, offerId: string) {
+async function getOffer(admin: SupabaseAdmin, userId: string, offerId: string) {
   const { data, error } = await admin
     .from("organic_offers")
     .select("*")
@@ -161,7 +161,7 @@ async function getOffer(admin: any, userId: string, offerId: string) {
   return data;
 }
 
-async function saveOffer(admin: any, userId: string, payload: Payload) {
+async function saveOffer(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const row = {
     user_id: userId,
     product: String(payload.product ?? "").trim(),
@@ -187,7 +187,7 @@ async function saveOffer(admin: any, userId: string, payload: Payload) {
   return data;
 }
 
-async function buildPagesAction(admin: any, userId: string, payload: any) {
+async function buildPagesAction(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const offerId = String(payload.offer_id ?? "");
   const offer = offerOf(await getOffer(admin, userId, offerId));
   const pages = buildPages(offer);
@@ -205,7 +205,7 @@ async function buildPagesAction(admin: any, userId: string, payload: any) {
   return { pages: rows.length, slugs: pages.map((p) => p.slug) };
 }
 
-async function buildContentAction(admin: any, userId: string, payload: any) {
+async function buildContentAction(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const offerId = String(payload.offer_id ?? "");
   const offer = offerOf(await getOffer(admin, userId, offerId));
   const items = buildContent(offer);
@@ -228,7 +228,7 @@ async function buildContentAction(admin: any, userId: string, payload: any) {
   return { items: rows.length };
 }
 
-async function scheduleAction(admin: any, userId: string, payload: any) {
+async function scheduleAction(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const offerId = String(payload.offer_id ?? "");
   const startISO = String(payload.start ?? new Date().toISOString());
   const perDay = Math.min(Math.max(Number(payload.per_day ?? 2), 1), 5);
@@ -266,7 +266,7 @@ async function scheduleAction(admin: any, userId: string, payload: any) {
   return { scheduled: scheduled.length };
 }
 
-async function buildAll(admin: any, userId: string, payload: any) {
+async function buildAll(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const pages = await buildPagesAction(admin, userId, payload);
   const content = await buildContentAction(admin, userId, payload);
   const schedule = await scheduleAction(admin, userId, {
@@ -276,7 +276,7 @@ async function buildAll(admin: any, userId: string, payload: any) {
   return { ...pages, ...content, ...schedule };
 }
 
-async function sitemapAction(admin: any, userId: string, payload: any) {
+async function sitemapAction(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const offerId = String(payload.offer_id ?? "");
   const host = String(payload.host ?? "").trim();
   if (!host) throw new Error("host_required");
@@ -288,11 +288,11 @@ async function sitemapAction(admin: any, userId: string, payload: any) {
     .eq("user_id", userId);
   if (error) throw error;
 
-  const xml = sitemapXml(host, (data ?? []).map((row: any) => row.slug));
+  const xml = sitemapXml(host, (data ?? []).map((row) => row.slug));
   return { xml };
 }
 
-async function pingIndexNow(payload: any) {
+async function pingIndexNow(payload: Payload) {
   const host = String(payload.host ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const key = String(payload.key ?? "");
   const urls = (payload.urls ?? []) as string[];
@@ -312,7 +312,7 @@ async function pingIndexNow(payload: any) {
   return { status: res.status, ok: res.ok };
 }
 
-async function createReferral(admin: any, userId: string, payload: any, req: Request) {
+async function createReferral(admin: SupabaseAdmin, userId: string, payload: Payload, req: Request) {
   const offerId = String(payload.offer_id ?? "");
   const offer = await getOffer(admin, userId, offerId);
   const code = randomCode();
@@ -331,7 +331,7 @@ async function createReferral(admin: any, userId: string, payload: any, req: Req
   return { code, link: `${origin}/functions/v1/organic-engine?r=${code}` };
 }
 
-async function referralStats(admin: any, userId: string) {
+async function referralStats(admin: SupabaseAdmin, userId: string) {
   const { data, error } = await admin
     .from("organic_referrals")
     .select("id,code,label,offer_url,clicks,conversions,reward_cents,created_at")
@@ -341,7 +341,7 @@ async function referralStats(admin: any, userId: string) {
 
   const totalClicks = (data ?? []).reduce((sum: number, row) => sum + (row.clicks ?? 0), 0);
   const totalConversions = (data ?? []).reduce(
-    (sum: number, row: any) => sum + (row.conversions ?? 0),
+    (sum: number, row) => sum + (row.conversions ?? 0),
     0,
   );
   return { referrals: data ?? [], total_clicks: totalClicks, total_conversions: totalConversions };
