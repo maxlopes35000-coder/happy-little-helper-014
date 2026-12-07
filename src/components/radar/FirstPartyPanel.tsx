@@ -7,18 +7,22 @@ import { Botao, Led, Selo } from "../ninja-ui";
 import { getFirstPartyStatus, queryGa4Report, querySearchConsoleReport } from "@/lib/first-party-analytics.functions";
 import type { Ga4Result, SearchConsoleResult } from "@/lib/first-party-analytics.server";
 import type { ReportEvidence } from "@/services/intelligence/authorization-center";
+import { useCurrentProject } from "@/lib/ninja-data";
 
 const fmtInt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const fmtPct = (n: number) => `${(n * 100).toFixed(2).replace(".", ",")}%`;
 
 export function FirstPartyPanel({ onReportEvidence }: { onReportEvidence?: (id: string, evidence: ReportEvidence | null) => void }) {
+  const projectQ = useCurrentProject();
+  const projectId = projectQ.data?.projectId ?? "";
   const readStatus = useServerFn(getFirstPartyStatus);
   const runGsc = useServerFn(querySearchConsoleReport);
   const runGa4 = useServerFn(queryGa4Report);
 
   const statusQ = useQuery({
-    queryKey: ["radar", "first-party-status"],
-    queryFn: () => readStatus(),
+    queryKey: ["radar", "first-party-status", projectId],
+    enabled: Boolean(projectId),
+    queryFn: () => readStatus({ data: { projectId } }),
     staleTime: 5 * 60_000,
   });
 
@@ -33,7 +37,7 @@ export function FirstPartyPanel({ onReportEvidence }: { onReportEvidence?: (id: 
   const loadGsc = async (selectedSiteUrl?: string | null, forceRefresh = false) => {
     setGscBusy(true);
     try {
-      const res = await runGsc({ data: { selectedSiteUrl: selectedSiteUrl ?? null, days: 28, forceRefresh } });
+      const res = await runGsc({ data: { projectId, selectedSiteUrl: selectedSiteUrl ?? null, days: 28, forceRefresh } });
       setGscRes(res);
       onReportEvidence?.("search_console", res.status === "ok" ? { rows: res.topQueries.length + res.topPages.length, fetchedAt: res.fetchedAt } : null);
     } catch (e) {
@@ -47,7 +51,7 @@ export function FirstPartyPanel({ onReportEvidence }: { onReportEvidence?: (id: 
   const loadGa4 = async (selectedPropertyId?: string | null, forceRefresh = false) => {
     setGa4Busy(true);
     try {
-      const res = await runGa4({ data: { selectedPropertyId: selectedPropertyId ?? null, days: 28, forceRefresh } });
+      const res = await runGa4({ data: { projectId, selectedPropertyId: selectedPropertyId ?? null, days: 28, forceRefresh } });
       setGa4Res(res);
       onReportEvidence?.("ga4", res.status === "ok" ? { rows: res.channels.length + res.landingPages.length, fetchedAt: res.fetchedAt } : null);
     } catch (e) {
@@ -107,7 +111,7 @@ export function FirstPartyPanel({ onReportEvidence }: { onReportEvidence?: (id: 
           <p className="mt-2 text-xs text-radar-silver">{st?.searchConsole.note ?? "Verificando conexão no servidor…"}</p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Botao nivel="prata" onClick={() => void loadGsc(chosenSite || null, false)} disabled={gscBusy || !st?.searchConsole.configured}>
+            <Botao nivel="prata" onClick={() => void loadGsc(chosenSite || null, false)} disabled={gscBusy || !projectId || !st?.searchConsole.configured}>
               {gscBusy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
               {gscBusy ? "Consultando…" : gscRes?.status === "ok" ? "Atualizar 28d" : "Consultar 28d"}
             </Botao>
@@ -177,7 +181,7 @@ export function FirstPartyPanel({ onReportEvidence }: { onReportEvidence?: (id: 
           <p className="mt-2 text-xs text-radar-silver">{st?.ga4.note ?? "Verificando conexão no servidor…"}</p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Botao nivel="prata" onClick={() => void loadGa4(chosenProp || null, false)} disabled={ga4Busy || !st?.ga4.configured}>
+            <Botao nivel="prata" onClick={() => void loadGa4(chosenProp || null, false)} disabled={ga4Busy || !projectId || !st?.ga4.configured}>
               {ga4Busy ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
               {ga4Busy ? "Consultando…" : "Consultar GA4 (28d)"}
             </Botao>
