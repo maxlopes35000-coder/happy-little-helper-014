@@ -19,12 +19,16 @@ describe("catálogo de expansão de fontes oficiais abertas", () => {
     for (const id of EXPANSION_IDS) expect(ids).toContain(id);
   });
 
-  it("mantém URLs oficiais e documentação para cada nova fonte", () => {
+  it("mantém documentação oficial e descreve corretamente o estágio de cada coletor", () => {
     for (const id of EXPANSION_IDS) {
       const provider = UNIVERSAL_PROVIDER_REGISTRY.find((item) => item.id === id);
       expect(provider).toBeDefined();
       expect(provider?.docUrl).toMatch(/^https:\/\//);
-      expect(provider?.availabilityNote).toMatch(/coletor ainda pendente/i);
+      if (id === "ibge_sidra" || id === "bcb_sgs") {
+        expect(provider?.availabilityNote).toMatch(/coletor integrado/i);
+      } else {
+        expect(provider?.availabilityNote).toMatch(/coletor ainda pendente/i);
+      }
     }
   });
 
