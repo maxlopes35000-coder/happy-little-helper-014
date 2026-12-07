@@ -25,7 +25,7 @@ describe("catálogo de expansão de fontes oficiais abertas", () => {
       expect(provider).toBeDefined();
       expect(provider?.docUrl).toMatch(/^https:\/\//);
       if (id === "ibge_sidra" || id === "bcb_sgs") {
-        expect(provider?.availabilityNote).toMatch(/coletor integrado/i);
+        expect(provider?.availabilityNote).toMatch(/integrada ao coletor|coletor integrado/i);
       } else {
         expect(provider?.availabilityNote).toMatch(/coletor ainda pendente/i);
       }
