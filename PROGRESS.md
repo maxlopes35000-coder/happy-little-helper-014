@@ -1,3 +1,13 @@
+## 2026-12-07 — painel de acompanhamento da recuperação (primeira execução CI)
+- 🟢 Vercel Preview da branch: deployment READY, preview gerado; isso comprova build/deploy do preview, não funcionamento dos módulos em navegador nem produção.
+- 🟢 TypeScript: etapa `bun run typecheck` concluída sem erro no workflow principal.
+- 🟢 Teste novo de cobertura de rotas: não aparece entre os testes falhos; suite executou 242 arquivos, 239 passaram e 3 falharam. Confirmar explicitamente em próxima execução isolada.
+- 🔴 CI geral: falhou. Lint encontrou 51 erros `no-explicit-any` em `supabase/functions/campaign-dispatch/**` e `supabase/functions/organic-engine/index.ts`.
+- 🔴 Testes: 3 falhas em testes já existentes/áreas não alteradas por esta branch: `capability-registry.test.ts` (estado esperado planejado vs parcial), `system-diagnostics.test.ts` (evidência ausente para campaigns/disparo) e `first-party-collectors.test.ts` (fallback Vercel vs expectativa Lovable). 1.410 testes passaram.
+- 🔴 Gates C16 e C8 também falharam na etapa de lint; não promover/mesclar.
+- 🟡 Revisão CodeRabbit não executada automaticamente porque o PR está em Draft.
+- Próximo passo: corrigir de forma mínima e justificada os 51 erros de lint e investigar as 3 falhas de testes sem enfraquecer as verificações; depois repetir CI. Nenhuma alteração de produção.
+ 
 ## 2026-12-07 — recuperação multifonte (início)
 - Criada branch isolada `audit/restore-modules-multisource-2026-12-07` e documento `docs/RECUPERACAO_MULTIFONTE_DIAGNOSTICO_INICIAL.md` com achados estáticos sobre menu, Ninja AI, mascote, Sazonalidade, Radar e arquitetura de provedores.
 - Novo teste `src/config/navigation-route-coverage.test.ts`: confronta destinos ativos do registro de navegação com o `src/routeTree.gen.ts` gerado, incluindo destinos com query string. Objetivo: detectar links de menu que não possuem rota real.
