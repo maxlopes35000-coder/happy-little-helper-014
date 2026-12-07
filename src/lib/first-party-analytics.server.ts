@@ -4,6 +4,7 @@
  */
 import { getServerPublicSiteOrigin } from "@/config/public-site-url";
 import { ProviderEfficiencyCache } from "@/services/intelligence/cache-efficiency";
+import { getStoredAccessToken, listIntegrationConnections } from "@/services/integration-accounts.server";
 import {
   EXTERNAL_PROVIDER_ADAPTERS,
   buildSearchConsoleQueryBody,
@@ -23,8 +24,9 @@ import {
   type SearchConsoleSiteEntry,
 } from "@/services/intelligence/first-party-collectors";
 
-const GSC_GATEWAY = "https://connector-gateway.lovable.dev/google_search_console";
-const GA4_GATEWAY = "https://connector-gateway.lovable.dev/google_analytics";
+const GSC_API = "https://www.googleapis.com/webmasters/v3";
+const GA4_ADMIN_API = "https://analyticsadmin.googleapis.com/v1beta";
+const GA4_DATA_API = "https://analyticsdata.googleapis.com/v1beta";
 const CACHE_TTL_MS = 15 * 60_000;
 const FETCH_TIMEOUT_MS = 12_000;
 
@@ -43,7 +45,7 @@ export type Ga4Result =
 export type FirstPartyOverviewStatus = {
   searchConsole: {
     configured: boolean;
-    mode: "oauth_gateway" | "unconfigured";
+    mode: "oauth_direct" | "unconfigured";
     note: string;
   };
   ga4: {
@@ -66,29 +68,34 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
   }
 }
 
-export function readFirstPartyStatus(): FirstPartyOverviewStatus {
-  const lovableKey = Boolean(process.env["LOVABLE_API_KEY"]?.trim());
-  const gscKey = Boolean(process.env["GOOGLE_SEARCH_CONSOLE_API_KEY"]?.trim());
-  const ga4Mode = detectGa4ConnectionMode(process.env["GOOGLE_ANALYTICS_API_KEY"]);
+export async function readFirstPartyStatus(projectId: string, userId: string): Promise<FirstPartyOverviewStatus> {
+  let connections: Array<{ id: string; provider_id: string; status: string }> = [];
+  try {
+    connections = await listIntegrationConnections(projectId, userId) as Array<{ id: string; provider_id: string; status: string }>;
+  } catch {
+    // Falha de leitura/permissão nunca é tratada como conexão ativa.
+  }
+  const gsc = connections.find((item) => item.provider_id === "search-console" && item.status === "connected");
+  const ga4 = connections.find((item) => item.provider_id === "google-analytics" && item.status === "connected");
+  const measurementIdOnly = /^G-[A-Z0-9]{6,}$/i.test(process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID?.trim() ?? "");
+  const ga4Mode: Ga4ConnectionMode = ga4 ? "oauth_direct" : measurementIdOnly ? "measurement_id_only" : "unconfigured";
 
   return {
     searchConsole: {
-      configured: lovableKey && gscKey,
-      mode: lovableKey && gscKey ? "oauth_gateway" : "unconfigured",
-      note:
-        lovableKey && gscKey
-          ? "Conector OAuth vinculado no servidor. Clique em consultar para validar propriedades verificadas e buscar métricas reais."
-          : "Google Search Console ainda não está conectado no servidor do projeto.",
+      configured: Boolean(gsc),
+      mode: gsc ? "oauth_direct" : "unconfigured",
+      note: gsc
+        ? "OAuth direto ativo. Consultas usam a API oficial do Google Search Console e o token protegido no cofre da plataforma."
+        : "Google Search Console não conectado neste projeto. Autorize a conta Google na Central de Conexões.",
     },
     ga4: {
-      configured: ga4Mode === "oauth_gateway" && lovableKey,
+      configured: Boolean(ga4),
       mode: ga4Mode,
-      note:
-        ga4Mode === "measurement_id_only"
-          ? "Conectado apenas para envio de eventos no navegador (Measurement ID). Para ler relatórios GA4 no servidor, conecte Google Analytics no modo Read analytics insights (OAuth)."
-          : ga4Mode === "oauth_gateway" && lovableKey
-            ? "Conector OAuth vinculado no servidor. Pronto para consultar propriedades e relatórios GA4."
-            : "Google Analytics 4 (leitura de relatórios) não conectado no servidor.",
+      note: ga4Mode === "measurement_id_only"
+        ? "Measurement ID configurado apenas para envio de eventos no site. Para leitura de relatórios, autorize Google Analytics por OAuth."
+        : ga4
+          ? "OAuth direto ativo. Relatórios usam a API oficial do Google Analytics Data e o token protegido no cofre."
+          : "Google Analytics 4 (leitura de relatórios) não conectado neste projeto.",
     },
     externalAdapters: EXTERNAL_PROVIDER_ADAPTERS.map((adapter) =>
       evaluateExternalAdapterState(adapter, (envName) => Boolean(process.env[envName]?.trim())),
@@ -100,35 +107,40 @@ export function readFirstPartyStatus(): FirstPartyOverviewStatus {
 
 /** Consulta Google Search Console seguindo estritamente GET /sites -> validação de propriedade -> searchAnalytics/query. */
 export async function collectSearchConsoleSnapshot(input: {
+  projectId: string;
+  userId: string;
   targetUrl?: string | null;
   selectedSiteUrl?: string | null;
   days?: number;
   rowLimit?: number;
   forceRefresh?: boolean;
 }): Promise<SearchConsoleResult> {
-  const lovableKey = process.env["LOVABLE_API_KEY"]?.trim();
-  const gscKey = process.env["GOOGLE_SEARCH_CONSOLE_API_KEY"]?.trim();
-  if (!lovableKey || !gscKey) {
-    return {
-      status: "not_connected",
-      message: "Google Search Console não está conectado neste projeto. Conecte via painel de conectores da Lovable.",
-    };
+  let connection: { id: string } | undefined;
+  try {
+    const connections = await listIntegrationConnections(input.projectId, input.userId) as Array<{ id: string; provider_id: string; status: string }>;
+    connection = connections.find((item) => item.provider_id === "search-console" && item.status === "connected");
+  } catch {
+    return { status: "not_connected", message: "Não foi possível validar a conexão Google deste projeto. Verifique sua permissão e tente novamente." };
+  }
+  if (!connection) return { status: "not_connected", message: "Google Search Console não conectado. Autorize a conta na Central de Conexões." };
+  let accessToken: string;
+  try {
+    accessToken = await getStoredAccessToken(connection.id, input.projectId, input.userId, "search-console");
+  } catch {
+    return { status: "not_connected", message: "A autorização do Search Console expirou ou não está pronta. Reconecte a conta Google na Central de Conexões." };
   }
 
   const days = Math.max(7, Math.min(90, Math.floor(input.days ?? 28)));
   const rowLimit = Math.max(5, Math.min(50, Math.floor(input.rowLimit ?? 15)));
-  const targetUrl = input.targetUrl?.trim() || `${getServerPublicSiteOrigin()}/`;
+  const targetUrl = input.targetUrl?.trim() || undefined;
   const cacheKey = `gsc:${targetUrl}:${input.selectedSiteUrl ?? "auto"}:${days}:${rowLimit}`;
 
   if (input.forceRefresh) firstPartyCache.invalidate(cacheKey);
 
   return firstPartyCache.runDeduplicated<SearchConsoleResult>(cacheKey, CACHE_TTL_MS, async () => {
-    const headers = {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": gscKey,
-    };
+    const headers = { Authorization: `Bearer ${accessToken}` };
 
-    const sitesRes = await fetchWithTimeout(`${GSC_GATEWAY}/webmasters/v3/sites`, { method: "GET", headers });
+    const sitesRes = await fetchWithTimeout(`${GSC_API}/sites`, { method: "GET", headers });
     if (!sitesRes.ok) {
       const fail = classifyHttpApiFailure(sitesRes.status, sitesRes.headers.get("Retry-After"));
       return { status: "error", message: fail.userMessage, retryAfterSeconds: fail.retryAfterSeconds } satisfies SearchConsoleResult;
@@ -154,7 +166,7 @@ export async function collectSearchConsoleSnapshot(input: {
 
     const dateRange = searchConsoleDateRange(days);
     const encodedSite = encodeURIComponent(resolution.siteUrl);
-    const queryUrl = `${GSC_GATEWAY}/webmasters/v3/sites/${encodedSite}/searchAnalytics/query`;
+    const queryUrl = `${GSC_API}/sites/${encodedSite}/searchAnalytics/query`;
 
     const [qRes, pRes] = await Promise.all([
       fetchWithTimeout(queryUrl, {
@@ -216,28 +228,38 @@ export async function collectSearchConsoleSnapshot(input: {
 
 /** Consulta GA4 Data API via gateway quando houver conexão OAuth "Read analytics insights". */
 export async function collectGa4Snapshot(input: {
+  projectId: string;
+  userId: string;
   selectedPropertyId?: string | null;
   days?: number;
   limit?: number;
   forceRefresh?: boolean;
 }): Promise<Ga4Result> {
-  const lovableKey = process.env["LOVABLE_API_KEY"]?.trim();
-  const gaKey = process.env["GOOGLE_ANALYTICS_API_KEY"]?.trim();
-  const mode = detectGa4ConnectionMode(gaKey);
-
-  if (mode === "unconfigured" || !lovableKey) {
-    return {
-      status: "not_connected",
-      mode,
-      message: "Google Analytics 4 não está conectado para leitura de relatórios no servidor.",
-    };
+  const measurementIdOnly = /^G-[A-Z0-9]{6,}$/i.test(process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID?.trim() ?? "");
+  let connection: { id: string } | undefined;
+  try {
+    const connections = await listIntegrationConnections(input.projectId, input.userId) as Array<{ id: string; provider_id: string; status: string }>;
+    connection = connections.find((item) => item.provider_id === "google-analytics" && item.status === "connected");
+  } catch {
+    return { status: "not_connected", mode: "unconfigured", message: "Não foi possível validar a conexão Google deste projeto. Verifique sua permissão e tente novamente." };
+  }
+  const mode: Ga4ConnectionMode = connection ? "oauth_direct" : measurementIdOnly ? "measurement_id_only" : "unconfigured";
+  if (!connection && mode !== "measurement_id_only") {
+    return { status: "not_connected", mode, message: "Google Analytics 4 não está conectado para leitura de relatórios neste projeto." };
   }
   if (mode === "measurement_id_only") {
     return {
       status: "awaiting_oauth",
       mode,
-      message: "A conexão atual de Google Analytics é apenas Measurement ID (envio no navegador). Para coletar sessões, usuários, canais e conversões no servidor, conecte Google Analytics no modo Read analytics insights (OAuth).",
+      message: "A conexão atual de Google Analytics é apenas Measurement ID (envio no navegador). Para ler relatórios, conecte Google Analytics por OAuth na Central de Conexões.",
     };
+  }
+
+  let accessToken: string;
+  try {
+    accessToken = await getStoredAccessToken(connection!.id, input.projectId, input.userId, "google-analytics");
+  } catch {
+    return { status: "not_connected", mode, message: "A autorização do Google Analytics expirou ou não está pronta. Reconecte a conta Google na Central de Conexões." };
   }
 
   const days = Math.max(7, Math.min(90, Math.floor(input.days ?? 28)));
@@ -246,12 +268,9 @@ export async function collectGa4Snapshot(input: {
   if (input.forceRefresh) firstPartyCache.invalidate(cacheKey);
 
   return firstPartyCache.runDeduplicated<Ga4Result>(cacheKey, CACHE_TTL_MS, async () => {
-    const headers = {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": gaKey!,
-    };
+    const headers = { Authorization: `Bearer ${accessToken}` };
 
-    const accRes = await fetchWithTimeout(`${GA4_GATEWAY}/admin/v1beta/accountSummaries`, { method: "GET", headers });
+    const accRes = await fetchWithTimeout(`${GA4_ADMIN_API}/accountSummaries`, { method: "GET", headers });
     if (!accRes.ok) {
       const fail = classifyHttpApiFailure(accRes.status, accRes.headers.get("Retry-After"));
       return { status: "error", mode, message: fail.userMessage, retryAfterSeconds: fail.retryAfterSeconds } satisfies Ga4Result;
@@ -276,7 +295,7 @@ export async function collectGa4Snapshot(input: {
 
     const startDate = `${days}daysAgo`;
     const endDate = "today";
-    const reportUrl = `${GA4_GATEWAY}/v1beta/properties/${encodeURIComponent(chosen!.propertyId)}:runReport`;
+    const reportUrl = `${GA4_DATA_API}/properties/${encodeURIComponent(chosen!.propertyId)}:runReport`;
     const metrics = [{ name: "sessions" }, { name: "activeUsers" }, { name: "eventCount" }, { name: "conversions" }];
 
     const [chRes, lpRes] = await Promise.all([
