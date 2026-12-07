@@ -40,11 +40,23 @@ export function useCurrentProject() {
     queryKey: ["current-project", typeof window !== "undefined" ? window.localStorage.getItem("ninja-active-project") : null],
     queryFn: async (): Promise<ProjectContext | null> => {
       const selectedProjectId = typeof window !== "undefined" ? window.localStorage.getItem("ninja-active-project") : null;
-      const baseQuery = supabase.from("projects").select("id, name, organization_id, organizations(name), workspaces(name)");
-      const { data, error } = selectedProjectId
-        ? await baseQuery.eq("id", selectedProjectId).maybeSingle()
-        : await baseQuery.order("created_at", { ascending: true }).limit(1).maybeSingle();
-      if (error) throw error;
+      const selectProject = () => supabase.from("projects").select("id, name, organization_id, organizations(name), workspaces(name)");
+      const selected = selectedProjectId
+        ? await selectProject().eq("id", selectedProjectId).maybeSingle()
+        : { data: null, error: null };
+      if (selected.error) throw selected.error;
+
+      // A stale localStorage selection must not blank every project-scoped module.
+      // Fall back to the first project the signed-in user can actually access.
+      let data = selected.data;
+      if (!data) {
+        const fallback = await selectProject().order("created_at", { ascending: true }).limit(1).maybeSingle();
+        if (fallback.error) throw fallback.error;
+        data = fallback.data;
+        if (data && typeof window !== "undefined") {
+          window.localStorage.setItem("ninja-active-project", data.id);
+        }
+      }
       if (!data) return null;
       return {
         organizationId: data.organization_id,
