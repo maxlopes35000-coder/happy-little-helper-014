@@ -2798,3 +2798,13 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Supabase avisos read-only: 51 RPCs SECURITY DEFINER executáveis por anon e 51 por authenticated; proteção de senha vazada desabilitada; 48 avisos de plano RLS; 20 grupos de políticas permissivas múltiplas; 10 índices duplicados; 1 função com search_path mutável. Não corrigidos automaticamente.
 - Preview Vercel protegido; teste de navegador sem sessão recebeu `login_required`. Teste visual autenticado continua pendente.
 - Nenhuma mudança em produção, banco/RLS/Auth, credenciais, OAuth, publicação externa ou merge.
+
+
+## 2026-12-07 — recuperação de Sazonalidade e seleção do projeto
+- Corrigido useCurrentProject: quando o ID salvo no localStorage não existe mais ou não está acessível, a consulta agora recupera o primeiro projeto acessível e atualiza a seleção local. Isso evita que módulos dependentes do projeto fiquem todos vazios por uma seleção obsoleta.
+- Sazonalidade: consultas de preferências, datas manuais, ideias e perfil de gosto agora são isoladas. Falha em uma tabela opcional não deve mais ocultar o calendário determinístico calculado por BASE_DATES; a tela mostra aviso específico para o dado opcional que falhou.
+- Adicionada seção visível de Próximas oportunidades · 90 dias, incluindo datas-base ainda não confirmadas para revisão. Sugestões não confirmadas continuam fora da fila de geração até serem confirmadas.
+- Criada função pura upcomingCandidates e teste para horizonte de 90 dias, virada de ano e data que exige confirmação.
+- Commits desta rodada: 44306d5 (fallback de projeto), fe7785b (resiliência da Sazonalidade), 63a761f/71ac6ed/0e99d4b (candidatos futuros e teste).
+- Validação ainda pendente: Vercel está construindo o preview da cabeça mais recente; CI do GitHub não retornou workflow run para a cabeça consultada. Não declarar TypeScript, testes, preview funcional ou produção aprovados até obter evidência.
+- Nenhuma migração remota aplicada; nenhuma alteração em RLS/Auth, credenciais, OAuth, produção, publicação externa ou merge.
