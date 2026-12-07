@@ -47,7 +47,7 @@ export function parseIbgeSidra(
     if (value === null) return [];
     const referencePeriod = String(row.D3N ?? row.D3C ?? period).trim();
     if (!referencePeriod) return [];
-    const sourceUrl = `https://apisidra.ibge.gov.br/values/t/${safeSegment(indicator.tableId)}/n1/1/v/${safeSegment(indicator.variableId)}/p/${safeSegment(period)}`;
+    const sourceUrl = `https://apisidra.ibge.gov.br/values/t/${safeSegment(indicator.tableId)}/n1/all/v/${safeSegment(indicator.variableId)}/p/${safeSegment(period)}`;
     return [{
       signal_type: "contexto",
       country_code: "BR",
@@ -82,6 +82,7 @@ export function parseBcbSgs(
   input: unknown,
   indicator: BcbSgsIndicator,
   collectedAt: string,
+  sourceUrl?: string,
 ): SignalRow[] {
   if (!Array.isArray(input)) return [];
   return input.flatMap((row) => {
@@ -103,7 +104,7 @@ export function parseBcbSgs(
       confidence: "alta",
       methodology: `Banco Central do Brasil, SGS série ${indicator.seriesId}; observação diária em ${date}. Série macroeconômica, não mede demanda ou vendas de um produto.`,
       source_type: "observado",
-      source_url: `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${indicator.seriesId}/dados?formato=json`,
+      source_url: sourceUrl ?? `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${indicator.seriesId}/dados?formato=json`,
       natural_key: `bcb-sgs:${indicator.seriesId}:${date}`,
     } satisfies SignalRow];
   });
