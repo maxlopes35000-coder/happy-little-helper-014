@@ -1,4 +1,6 @@
 ## 2026-12-07 — coletores operacionais em código: IBGE SIDRA + Banco Central SGS
+- Auditoria cron atualizada: as 6 rotas `/api/public/cron/*` expõem GET/POST e autenticador compartilhado. `vercel.json` agenda atualmente 2 delas (organic-publication e global-intelligence); as outras 4 não devem ser consideradas agendadas pela Vercel sem outro executor comprovado. Relatório histórico `docs/auditoria-287/RELATORIO.md` recebeu adendo, sem apagar achados antigos. Nenhuma agenda ou job foi executado/alterado.
+
 - Correção de precisão da API SIDRA após revisão do contrato: consulta agora usa `n1/1` (somente Brasil nacional), não `n1/all` (todos os níveis territoriais); URL de proveniência e testes foram alinhados. Isso evita baixar agregados subnacionais desnecessários e reduz risco de mistura de geografia. Commit: `19074752a763f0ed281770d41448ff0527d1d81b`.
 - Validação após a correção: PR #35 permanece Draft/aberta; GitHub Actions não retornou runs para a cabeça mais recente; status Vercel de preview está pendente. Nenhuma aprovação de CI ou deploy concluído deve ser presumida.
 
