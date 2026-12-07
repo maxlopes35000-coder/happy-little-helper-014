@@ -5,44 +5,6 @@ import { CARD_PROVIDER } from "@/services/inbound-webhooks";
 import { isValidMeasurementId } from "@/services/analytics-tracking";
 import { shopifyPlan, verifyShopify } from "@/services/shopify-connection.server";
 
-/** Providers the platform already reaches through its own Lovable connection (no per-project login). */
-const PLATFORM_CONNECTIONS: Record<string, { env: string; usedIn: { label: string; to: string }[] }> = {
-  "google-ads": { env: "GOOGLE_ADS_API_KEY", usedIn: [{ label: "Pesquisa de demanda", to: "/demand-finder" }, { label: "Radar (Demanda de busca)", to: "/radar?aba=fontes" }, { label: "Previsão em Criar campanha", to: "/criar-campanha" }] },
-  "search-console": { env: "GOOGLE_SEARCH_CONSOLE_API_KEY", usedIn: [{ label: "Meus sites (Buscas no Google)", to: "/meus-sites" }] },
-};
-
-const CHECK_CACHE_MS = 10 * 60_000;
-const platformCache = new Map<string, { at: number; value: "verificado" | "nao_verificado" | "falhou" }>();
-const redirectCache = new Map<string, { at: number; value: "aceito" | "recusado" | "desconhecido" }>();
-
-async function verifyPlatformConnection(env: string): Promise<"verificado" | "nao_verificado" | "falhou"> {
-  const hit = platformCache.get(env);
-  if (hit && Date.now() - hit.at < CHECK_CACHE_MS) return hit.value;
-  const lovable = process.env.LOVABLE_API_KEY?.trim();
-  const key = process.env[env]?.trim();
-  let value: "verificado" | "nao_verificado" | "falhou" = "nao_verificado";
-  if (lovable && key) {
-    try {
-      const res = await fetch("https://connector-gateway.lovable.dev/api/v1/verify_credentials", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": key },
-        signal: AbortSignal.timeout(8_000),
-      });
-      if (res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { outcome?: string };
-        value = body.outcome === "verified" ? "verificado" : body.outcome === "failed" ? "falhou" : "nao_verificado";
-      } else {
-        console.error(`verify_credentials failed [${res.status}] for ${env}`);
-        value = res.status === 401 || res.status === 403 ? "falhou" : "nao_verificado";
-      }
-    } catch {
-      value = "nao_verificado";
-    }
-  }
-  platformCache.set(env, { at: Date.now(), value });
-  return value;
-}
-
 /** Asks Google (without signing anyone in) whether it accepts this return address for the app's client id. */
 async function checkGoogleRedirect(clientId: string, redirectUri: string): Promise<"aceito" | "recusado" | "desconhecido"> {
   const cacheKey = `${clientId}|${redirectUri}`;
@@ -295,16 +257,15 @@ export async function getIntegrationReadiness(projectId?: string, options: { ori
   }
 
   // Google Analytics visit counting (Measurement ID): Google offers no external check of the id.
-  const buildId = String(import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY ?? "").trim();
-  const measurementId = isValidMeasurementId(buildId) ? buildId : (process.env.GOOGLE_ANALYTICS_API_KEY?.trim() ?? "");
+  const measurementId = process.env.GOOGLE_ANALYTICS_MEASUREMENT_ID?.trim() ?? "";
   const ga = results.get("google-analytics");
   if (ga && ga.status !== "connected" && isValidMeasurementId(measurementId)) {
     results.set("google-analytics", {
       ...ga,
       status: "configured",
-      source: "platform-connector",
+      source: "first-party-analytics",
       accountName: "Contagem de visitas (site publicado)",
-      reason: "Contagem de visitas ligada no site publicado. O Google não oferece teste externo do código de medição: confira em Google Analytics → Relatórios → Tempo real. Ler relatórios aqui dentro exige a conexão de leitura (ainda não ligada).",
+      reason: "Measurement ID configurado para envio de eventos no site publicado. Isso não comprova leitura de relatórios GA4; conecte Google Analytics por OAuth para habilitar relatórios.",
     });
   }
 
@@ -313,7 +274,7 @@ export async function getIntegrationReadiness(projectId?: string, options: { ori
   const googleClientId = process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() ?? "";
   const googleNeeded = INTEGRATIONS.some((item) => {
     const flow = OAUTH_PROVIDERS[item.id as OAuthProviderId];
-    return item.status !== "soon" && flow?.clientIdEnv === "GOOGLE_OAUTH_CLIENT_ID" && !PLATFORM_CONNECTIONS[item.id];
+    return item.status !== "soon" && flow?.clientIdEnv === "GOOGLE_OAUTH_CLIENT_ID";
   });
   const googleRedirect = googleNeeded && googleClientId && redirectUri ? await checkGoogleRedirect(googleClientId, redirectUri) : "desconhecido";
 
@@ -321,25 +282,15 @@ export async function getIntegrationReadiness(projectId?: string, options: { ori
     const current = results.get(item.id);
     if (!current) continue;
     const flow = OAUTH_PROVIDERS[item.id as OAuthProviderId];
-    const platformDef = PLATFORM_CONNECTIONS[item.id];
-    const platformPresent = Boolean(platformDef && process.env[platformDef.env]?.trim());
-    const platformVerified = platformPresent ? await verifyPlatformConnection(platformDef!.env) : "nao_verificado";
     const setup = decideConnectSetup({
       auth: item.auth,
       soon: item.status === "soon",
       flowExists: Boolean(flow),
       missingKeys: flow ? [flow.clientIdEnv, flow.clientSecretEnv].filter((name) => !process.env[name]?.trim()) : [],
-      platform: platformDef ? { present: platformPresent, verified: platformVerified, usedIn: platformDef.usedIn } : undefined,
       redirectCheck: flow?.clientIdEnv === "GOOGLE_OAUTH_CLIENT_ID" ? googleRedirect : "desconhecido",
       redirectUri,
     });
     const next: IntegrationReadiness = { ...current, setup };
-    if (setup.kind === "plataforma" && current.status !== "connected") {
-      next.status = setup.verified === "verificado" ? "connected" : setup.verified === "falhou" ? "error" : "configured";
-      next.source = "platform-connector";
-      next.accountName = "Conexão da plataforma";
-      next.reason = setup.verified === "verificado" ? undefined : setup.verified === "falhou" ? "A conexão da plataforma foi recusada pelo provedor; quem criou a conexão precisa reconectá-la." : "A conexão da plataforma existe, mas a verificação não respondeu agora.";
-    }
     results.set(item.id, next);
   }
 
