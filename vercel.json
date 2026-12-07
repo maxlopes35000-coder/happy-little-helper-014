@@ -9,5 +9,12 @@
       "path": "/api/public/cron/global-intelligence",
       "schedule": "0 4 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/visao-geral/resumo",
+      "destination": "/dashboard",
+      "permanent": false
+    }
   ]
 }
