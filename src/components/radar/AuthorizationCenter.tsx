@@ -9,6 +9,7 @@ import type { RadarCollection } from "@/lib/radar-data";
 import type { RadarSource } from "@/services/radar/sources";
 import { AUTHORIZATION_LABELS, REDDIT_CHECKLIST, REDDIT_REQUEST_URL, authorizationCatalog, authorizationProgress, buildAuthorizationItem, type AuthorizationState, type ReportEvidence, type AuthorizationConfiguration } from "@/services/intelligence/authorization-center";
 import { FirstPartyPanel } from "./FirstPartyPanel";
+import { useCurrentProject } from "@/lib/ninja-data";
 
 const TONES: Record<AuthorizationState, string> = {
   validated: "text-radar-positive", configured: "text-radar-info", approval: "text-radar-attention",
@@ -17,8 +18,15 @@ const TONES: Record<AuthorizationState, string> = {
 const utc = (date: string | null) => date ? `${new Date(date).toLocaleString("pt-BR", { timeZone: "UTC" })} UTC` : "Não verificada";
 
 export function AuthorizationCenter({ sources, collections, historyVerified }: { sources: readonly RadarSource[]; collections: readonly RadarCollection[]; historyVerified: boolean }) {
+  const projectQ = useCurrentProject();
+  const projectId = projectQ.data?.projectId ?? "";
   const readStatus = useServerFn(getFirstPartyStatus);
-  const status = useQuery({ queryKey: ["radar", "first-party-status"], queryFn: () => readStatus(), staleTime: 5 * 60_000 });
+  const status = useQuery({
+    queryKey: ["radar", "first-party-status", projectId],
+    enabled: Boolean(projectId),
+    queryFn: () => readStatus({ data: { projectId } }),
+    staleTime: 5 * 60_000,
+  });
   const [filter, setFilter] = useState<AuthorizationState | "all">("all");
   const [search, setSearch] = useState("");
   const [reports, setReports] = useState<Record<string, ReportEvidence | null>>({});
