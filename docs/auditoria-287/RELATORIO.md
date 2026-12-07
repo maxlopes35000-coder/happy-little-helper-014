@@ -183,3 +183,16 @@ Testes e limitações da rodada: `VALIDACAO.md`. Documentação preserva o hist�
 ### Erro informado pela mensagem automática
 
 `src/pages/Index.tsx` não existe no projeto atual. A propriedade textual apresentada no TS2339 não foi encontrada em `src`. A raiz real é TanStack Start, não `src/pages`. O sinal automático de compilação registrou **build OK às 13:06:50 UTC**, antes desta documentação. Nenhuma propriedade fictícia foi adicionada a `Window`; nenhum arquivo de runtime foi alterado para simular uma correção.
+
+## Adendo de verificação de código — 07/12/2026
+
+A observação de incompatibilidade de método HTTP para o cron orgânico, acima, é **histórica** e não descreve o HEAD atual da branch auditada nesta rodada:
+
+- `vercel.json` agora agenda `/api/public/cron/organic-publication` e `/api/public/cron/global-intelligence`; não agenda mais `/api/organic-publication/worker`.
+- A rota antiga `/api/organic-publication/worker` expõe GET e POST e usa `authenticateAnyCronRequest`.
+- As seis rotas `/api/public/cron/*` verificadas (global-intelligence, ninja-vigia, organic-publication, project-brain, radar-collect e search-console) expõem GET e POST e usam o autenticador compartilhado.
+- **Limite atual:** só duas das seis rotas públicas estão listadas em `vercel.json`. Não inferir que as outras quatro são executadas por Vercel Cron; elas podem depender de outro agendador. Não alterei agendas nem executei jobs.
+- Esta é validação estática do código da branch, não confirmação de execução em produção, autenticação real ou conclusão de deploy.
+
+A dependência dos conectores Google do gateway Lovable continua sendo um bloqueio separado de independência e não foi alterada nesta rodada.
+
