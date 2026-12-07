@@ -2808,3 +2808,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Commits desta rodada: 44306d5 (fallback de projeto), fe7785b (resiliência da Sazonalidade), 63a761f/71ac6ed/0e99d4b (candidatos futuros e teste).
 - Validação ainda pendente: Vercel está construindo o preview da cabeça mais recente; CI do GitHub não retornou workflow run para a cabeça consultada. Não declarar TypeScript, testes, preview funcional ou produção aprovados até obter evidência.
 - Nenhuma migração remota aplicada; nenhuma alteração em RLS/Auth, credenciais, OAuth, produção, publicação externa ou merge.
+
+- Atualização de validação: preview Vercel do commit 54c2f4e concluiu com estado READY. Isso confirma build/deploy de preview, não testes Vitest nem smoke test autenticado. CI do GitHub continua sem workflow run para esta cabeça.
