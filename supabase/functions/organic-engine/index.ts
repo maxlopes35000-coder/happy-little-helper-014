@@ -7,6 +7,9 @@ import {
   type Offer,
 } from "./copy.ts";
 
+type SupabaseAdmin = ReturnType<typeof createClient>;
+type Payload = Record<string, unknown>;
+
 const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
@@ -28,7 +31,9 @@ function messageOf(error: unknown): string {
   return String(error);
 }
 
-function offerOf(row: any): Offer {
+function offerOf(row: unknown): Offer {
+  if (!row || typeof row !== "object") throw new Error("offer_invalid");
+  const value = row as Record<string, unknown>;
   return {
     product: row.product,
     audience: row.audience,
@@ -105,7 +110,7 @@ Deno.serve(async (req: Request) => {
     const userId = authData.user.id;
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action ?? "");
-    const payload = (body?.payload ?? {}) as Record<string, any>;
+    const payload = (body?.payload ?? {}) as Payload;
 
     const result = await handle(admin, userId, action, payload, req);
     return json(200, { ok: true, data: result });
@@ -115,7 +120,7 @@ Deno.serve(async (req: Request) => {
 });
 
 async function handle(
-  admin: any,
+  admin: SupabaseAdmin,
   userId: string,
   action: string,
   payload: Record<string, any>,
@@ -156,7 +161,7 @@ async function getOffer(admin: any, userId: string, offerId: string) {
   return data;
 }
 
-async function saveOffer(admin: any, userId: string, payload: any) {
+async function saveOffer(admin: any, userId: string, payload: Payload) {
   const row = {
     user_id: userId,
     product: String(payload.product ?? "").trim(),
@@ -236,7 +241,7 @@ async function scheduleAction(admin: any, userId: string, payload: any) {
     .order("created_at", { ascending: true });
   if (error) throw error;
 
-  const items = (data ?? []).map((row: any) => ({
+  const items = (data ?? []).map((row) => ({
     platform: row.platform,
     angle: row.angle,
     hook: row.hook,
@@ -334,7 +339,7 @@ async function referralStats(admin: any, userId: string) {
     .order("clicks", { ascending: false });
   if (error) throw error;
 
-  const totalClicks = (data ?? []).reduce((sum: number, row: any) => sum + (row.clicks ?? 0), 0);
+  const totalClicks = (data ?? []).reduce((sum: number, row) => sum + (row.clicks ?? 0), 0);
   const totalConversions = (data ?? []).reduce(
     (sum: number, row: any) => sum + (row.conversions ?? 0),
     0,
