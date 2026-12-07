@@ -218,7 +218,7 @@ export function searchConsoleDateRange(days: number, now = new Date()): { startD
   };
 }
 
-/** Detecta se a credencial de GA4 é apenas Measurement ID (envio no navegador) ou token OAuth/gateway (leitura Data API). */
+/** Detecta se a configuração de GA4 é apenas Measurement ID (envio no navegador) ou OAuth direto (leitura Data API). */
 export function detectGa4ConnectionMode(apiKey?: string | null): Ga4ConnectionMode {
   const trimmed = apiKey?.trim() ?? "";
   if (!trimmed) return "unconfigured";
