@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Activity, BrainCircuit, PlugZap, Radar, ShieldCheck, Wallet } from "lucide-react";
-import { Palco3D } from "@/cenas/Palco3D";
+import { CenaNucleo } from "@/components/dashboard/CenaNucleo";
 import { useRolagem } from "@/cenas/useRolagem";
 import { ETAPAS, etapaDe } from "@/cenas/progresso";
 import { ancoraLinha } from "@/cenas/emblemas";
@@ -17,7 +17,7 @@ type Vivo = { hasData: boolean; revenueCents: number; spendCents: number; orders
 
 export function AlternarModo({ modo, setModo }: { modo: "historia" | "denso"; setModo: (m: "historia" | "denso") => void }) {
   return <div role="group" aria-label="Como ver a Visão Geral" className="inline-flex rounded-lg border border-border p-1">
-    {(["historia", "denso"] as const).map((m) => <Button key={m} type="button" size="sm" variant={modo === m ? "secondary" : "ghost"} aria-pressed={modo === m} onClick={() => setModo(m)}>{m === "historia" ? "História 3D" : "Painel denso"}</Button>)}
+    {(["historia", "denso"] as const).map((m) => <Button key={m} type="button" size="sm" variant={modo === m ? "secondary" : "ghost"} aria-pressed={modo === m} onClick={() => setModo(m)}>{m === "historia" ? "História do Núcleo" : "Painel denso"}</Button>)}
   </div>;
 }
 
@@ -33,7 +33,15 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
   const bloco = useRef<HTMLDivElement>(null);
   const movimentoReduzido = useMovimentoReduzido();
   const { effects } = useShellPreferences();
-  const reduzido = movimentoReduzido || effects !== "full";
+  const [celular, setCelular] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const atualizar = () => setCelular(mq.matches);
+    atualizar();
+    mq.addEventListener("change", atualizar);
+    return () => mq.removeEventListener("change", atualizar);
+  }, []);
+  const reduzido = movimentoReduzido || effects !== "full" || celular;
   const p = useRolagem(bloco);
   const automatico = useHistoriaAutomatica(bloco, !reduzido);
   const pVisual = reduzido ? 0.35 : automatico ?? p;
@@ -53,7 +61,7 @@ export function HistoriaNucleo({ live, aoPular }: { live: Vivo; aoPular: () => v
   return <div ref={bloco} className="ninja-historia relative -mx-3 sm:-mx-5 lg:-mx-7" data-progresso={pVisual.toFixed(3)} data-reproducao={automatico === null ? "manual" : "automatica"} style={{ height: reduzido ? "auto" : "400vh" }}>
     <div ref={palco} className={`ninja-historia-palco ${reduzido ? "relative" : "sticky top-0"} overflow-hidden`}>
       {linha && <svg aria-hidden className="pointer-events-none absolute inset-0 z-[5] h-full w-full"><line className="ninja-hud-linha" {...linha} /><circle cx={linha.x2} cy={linha.y2} r={3} fill="var(--acc)" /></svg>}
-      <Palco3D progresso={pVisual} acento={acento} shadow />
+      <CenaNucleo progresso={pVisual} acento={acento} estatico={celular} />
       <div className="ninja-historia-vinheta pointer-events-none absolute inset-0" />
       <div className="absolute right-3 top-4 z-10 sm:right-6">
         <Button type="button" variant="outline" onClick={aoPular} className="min-h-11 bg-background/90">Pular história</Button>

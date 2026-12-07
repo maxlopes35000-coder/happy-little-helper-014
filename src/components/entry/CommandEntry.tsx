@@ -60,7 +60,8 @@ export function CommandEntry({ checkSession = false }: { checkSession?: boolean 
 
   // Real loading: session + fonts + scene. Time cap 3.5 s first time, 0.9 s after.
   useEffect(() => {
-    reduced.current = systemReduced || prefs.effects !== "full";
+    const celular = window.matchMedia("(max-width: 767px)").matches || window.matchMedia("(pointer: coarse)").matches;
+    reduced.current = systemReduced || prefs.effects !== "full" || celular;
     if (reduced.current && finished.current && loginRef.current) {
       gsapRef.current?.killTweensOf(loginRef.current);
       loginRef.current.style.opacity = "1";

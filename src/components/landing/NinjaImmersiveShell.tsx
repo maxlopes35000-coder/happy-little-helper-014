@@ -14,9 +14,15 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
     let pointerX = 0.5;
     let pointerY = 0.38;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const mobile = coarse || window.innerWidth < 768;
+    const aneis = mobile ? 4 : 7;
+    const particulas = mobile ? 18 : 42;
+    const feixes = mobile ? 1 : 3;
+    let ultimoQuadro = 0;
 
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
       canvas.width = Math.floor(window.innerWidth * ratio);
       canvas.height = Math.floor(window.innerHeight * ratio);
       canvas.style.width = `${window.innerWidth}px`;
@@ -31,8 +37,16 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       canvas.style.setProperty("--ninja-my", `${(pointerY - 0.5) * 18}px`);
     };
 
-    const draw = () => {
-      frame += 0.004;
+    const draw = (agora = 0) => {
+      if (!reducedMotion) {
+        const intervalo = mobile ? 33 : 16;
+        if (agora - ultimoQuadro < intervalo) {
+          animation = requestAnimationFrame(draw);
+          return;
+        }
+        ultimoQuadro = agora;
+      }
+      frame += mobile ? 0.007 : 0.004;
       const width = window.innerWidth;
       const height = window.innerHeight;
       const centerX = width * (0.72 + (pointerX - 0.5) * 0.035);
@@ -42,7 +56,7 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       context.strokeStyle = "#ff1a3d";
       context.lineWidth = 1;
 
-      for (let ring = 0; ring < 7; ring += 1) {
+      for (let ring = 0; ring < aneis; ring += 1) {
         const radius = 100 + ring * 82 + Math.sin(frame * 2 + ring) * 9;
         context.beginPath();
         context.arc(centerX, centerY, radius, 0, Math.PI * 2);
@@ -58,7 +72,7 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       context.stroke();
 
       context.globalAlpha = 0.14;
-      for (let i = 0; i < 42; i += 1) {
+      for (let i = 0; i < particulas; i += 1) {
         const x = (width * ((i * 37) % 101)) / 100;
         const y = ((height * ((i * 61) % 101)) / 100 + frame * 900) % height;
         const size = 1 + (i % 3);
@@ -67,13 +81,13 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       }
 
       context.globalAlpha = 0.32;
-      for (let beam = 0; beam < 3; beam += 1) {
+      for (let beam = 0; beam < feixes; beam += 1) {
         const x = ((frame * (90 + beam * 35) * 100) % (width + 500)) - 250;
         context.fillStyle = "#ff1a3d";
         context.fillRect(x, 0, 1, height);
       }
 
-      if (!reducedMotion) animation = requestAnimationFrame(draw);
+      if (!reducedMotion && !document.hidden) animation = requestAnimationFrame(draw);
     };
 
     resize();
@@ -97,7 +111,16 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
     };
 
     window.addEventListener("scroll", scroll, { passive: true });
-    if (!reducedMotion) window.addEventListener("pointermove", move, { passive: true });
+    if (!reducedMotion && !mobile) window.addEventListener("pointermove", move, { passive: true });
+    const aoVisibilidade = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animation);
+        animation = 0;
+      } else if (!reducedMotion && !animation) {
+        animation = requestAnimationFrame(draw);
+      }
+    };
+    document.addEventListener("visibilitychange", aoVisibilidade);
     scroll();
 
     return () => {
@@ -106,6 +129,7 @@ export function NinjaImmersiveShell({ children }: { children: ReactNode }) {
       observer.disconnect();
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("pointermove", move);
+      document.removeEventListener("visibilitychange", aoVisibilidade);
     };
   }, []);
 

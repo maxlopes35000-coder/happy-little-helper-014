@@ -17,6 +17,7 @@ import { Metrica } from "../../components/comando/PainelComando";
 import { isFeatureEnabled } from "../../lib/ninja-feature-flags";
 import { HistoriaNucleo, AlternarModo } from "../../components/dashboard/HistoriaNucleo";
 import { useModoVisaoGeral } from "../../components/dashboard/use-modo-visao-geral";
+import { SourceHealthPanel } from "../../components/dashboard/SourceHealthPanel";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [
@@ -161,7 +162,7 @@ function Index() {
       <section data-ninja-widget="integracoes" style={widgetStyle("integracoes")} className="mt-3 grid gap-3 xl:grid-cols-[1fr_1.25fr]">
         <article className="ninja-cyber-panel rounded-xl p-4" id="integracoes">
           <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] tracking-[.2em] text-red-300">INTEGRAÇÕES</p><h2 className="mt-1 text-sm font-semibold text-white">Saúde dos provedores</h2></div><Database size={16} className="text-red-300"/></div>
-          <div className="mt-4 space-y-2">{integrations.map((item) => <div key={item.name} className="flex items-center justify-between rounded-md border border-white/7 bg-white/[.018] px-3 py-2.5"><div><p className="text-xs font-medium text-slate-200">{item.name}</p><p className="mt-0.5 text-[10.5px] text-slate-400">{item.category} • {item.message}</p></div><Led id={`integ-${item.name}`} estado={item.status === "success" ? "ok" : item.status === "warning" ? "aviso" : "desligado"} rotulo={item.status === "success" ? ptBR.health.connected : item.status === "warning" ? ptBR.health.warning : ptBR.health.disconnected} tecnico={item.message} /></div>)}</div>
+          <SourceHealthPanel projectId={project?.projectId} />
         </article>
         <article className="ninja-cyber-panel rounded-xl p-4">
           <div className="flex items-center justify-between"><div><p className="font-mono text-[10px] tracking-[.2em] text-red-300">NÓS GLOBAIS</p><h2 className="mt-1 text-sm font-semibold text-white">Radar geográfico operacional</h2></div><Globe2 size={16} className="text-red-300"/></div>
