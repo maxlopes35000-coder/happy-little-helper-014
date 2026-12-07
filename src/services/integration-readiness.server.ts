@@ -30,6 +30,9 @@ import { paymentProviderReadiness } from "@/services/payment-runtime.server";
 import { INTEGRATIONS, type IntegrationStatus } from "@/config/integrations";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+const CHECK_CACHE_MS = 60 * 60_000;
+const redirectCache = new Map<string, { at: number; value: "aceito" | "recusado" | "desconhecido" }>();
+
 export type IntegrationReadiness = {
   id: string;
   name: string;
