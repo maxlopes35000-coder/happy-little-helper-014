@@ -16,7 +16,7 @@ export function radarProductsReadFailure(input: unknown): RadarProductsReadFailu
   if (errorCode === "42703" || errorCode === "PGRST204") {
     return { error: "A estrutura da tabela de produtos do Radar está diferente da versão esperada. É necessário alinhar as colunas.", errorCode };
   }
-  if (errorCode === "401" || errorCode === "PGRST301") {
+  if (errorCode === "401" || errorCode === "28000") {
     return { error: "A sessão não foi aceita pelo banco. Entre novamente na plataforma e tente atualizar o Radar.", errorCode };
   }
   return { error: `Não foi possível ler os produtos do Radar (código técnico: ${errorCode}). Nenhum produto foi inventado.`, errorCode };
