@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { productKey, textHash, validateProductRow, type RadarProduct } from "@/services/radar/product-heat";
+import { radarProductsReadFailure } from "@/services/radar/read-error";
 
 export const listRadarProducts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -10,7 +11,7 @@ export const listRadarProducts = createServerFn({ method: "POST" })
     const { data: rows, error } = await context.supabase.from("radar_products")
       .select("id, platform, product_kind, country_code, title, price, currency, commission_pct, affiliate_url, sales_signal, origin")
       .eq("project_id", data.projectId).eq("country_code", data.iso2.toUpperCase()).limit(200);
-    if (error) return { products: [], error: "Não foi possível ler os produtos agora." };
+    if (error) return { products: [], ...radarProductsReadFailure(error) };
     return { products: (rows ?? []) as RadarProduct[] };
   });
 
@@ -53,6 +54,6 @@ export const listTrendingProducts = createServerFn({ method: "POST" })
     const { data: rows, error } = await context.supabase.from("radar_products")
       .select("id, title, product_kind, country_code, price, currency, sales_signal, origin, affiliate_url, created_at, updated_at")
       .eq("project_id", data.projectId).order("updated_at", { ascending: false }).limit(300);
-    if (error) return { rows: [], error: "Não foi possível ler os produtos agora." };
+    if (error) return { rows: [], ...radarProductsReadFailure(error) };
     return { rows: (rows ?? []) as import("@/services/radar/evidence-light").TrendingRow[], error: null as string | null };
   });
