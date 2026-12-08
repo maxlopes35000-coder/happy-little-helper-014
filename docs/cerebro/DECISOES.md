@@ -284,4 +284,4 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - Campanhas e contatos vêm direto de `dispatch_campaigns`/`dispatch_targets` pelo cliente publicável (RLS `user_id = auth.uid()`); a tela não depende de uma ação `list_campaigns` que a Edge Function não oferece.
 - O limite (`daily_cap`) é aplicado no cliente a cada disparo; o que passa do limite continua `queued`, nunca é descartado. Disparar de novo e reenfileirar falhas exigem confirmação porque podem duplicar contatos.
 - Leitura de `dispatch_accounts` é restrita a `channel, status, last_checked_at`; `config` (tokens) nunca vai para a tela.
-- Regras puras de limite/lote em `src/features/dispatch/plan.ts`; a migração do limite para o servidor (Edge Function + redeploy) fica planejada até haver credencial de deploy.
+- Regras puras de limite/lote em `src/features/dispatch/plan.ts`; a Edge Function agora conta os envios do dia (UTC) e reduz o lote ao `daily_cap` (ação `list_campaigns` incluída) — o código vale a partir do próximo redeploy.

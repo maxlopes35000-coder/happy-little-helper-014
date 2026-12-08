@@ -281,6 +281,7 @@ export function DispatchCenter() {
       let failed = 0;
       let guard = 0;
       let lastProcessed = 1;
+      let hitDailyCap = false;
       while (shouldContinue(processed, budget, lastProcessed) && guard < 200) {
         guard++;
         const result = await runBatch(campaignId, nextBatchSize(processed, budget));
@@ -288,6 +289,7 @@ export function DispatchCenter() {
         lastProcessed = result.processed;
         sent += result.sent;
         failed += result.failed;
+        if (result.capped) hitDailyCap = true;
         setLog(
           `Processadas ${processed} · enviadas ${sent} · falhas ${failed} · restantes ${result.remaining}`,
         );
@@ -296,7 +298,12 @@ export function DispatchCenter() {
       const leftover = Math.max(0, prepared.queued - processed);
       setLog(
         `Disparo concluído: ${sent} enviadas, ${failed} falhas.` +
-          (leftover > 0 ? ` ${leftover} ficaram na fila (limite por disparo: ${cap}).` : ""),
+          (leftover > 0
+            ? ` ${leftover} ficaram na fila` +
+              (hitDailyCap
+                ? " (limite diário da campanha atingido)."
+                : ` (limite por disparo: ${cap}).`)
+            : ""),
       );
     } catch (error) {
       setLog(`Erro: ${(error as Error).message}`);
@@ -490,7 +497,9 @@ export function DispatchCenter() {
               >
                 {account.channel}:{" "}
                 {account.status === "ready"
-                  ? "pronto"
+                  ? account.last_checked_at
+                    ? "pronto"
+                    : "salvo, não testado"
                   : account.status === "error"
                     ? "erro"
                     : "não configurado"}

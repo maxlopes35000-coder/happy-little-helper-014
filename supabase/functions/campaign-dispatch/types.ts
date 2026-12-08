@@ -57,6 +57,7 @@ export type AccountConfig = Record<string, unknown>;
 export type DispatchAction =
   | "save_account"
   | "create_campaign"
+  | "list_campaigns"
   | "add_targets"
   | "enqueue"
   | "run"

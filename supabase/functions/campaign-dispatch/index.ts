@@ -96,6 +96,8 @@ async function handle(
       return saveAccount(admin, userId, payload);
     case "create_campaign":
       return createCampaign(admin, userId, payload);
+    case "list_campaigns":
+      return listCampaigns(admin, userId);
     case "add_targets":
       return addTargets(admin, userId, payload);
     case "enqueue":
@@ -154,6 +156,17 @@ async function createCampaign(admin: SupabaseAdmin, userId: string, payload: Pay
     .single();
   if (error) throw error;
   return data;
+}
+
+async function listCampaigns(admin: SupabaseAdmin, userId: string) {
+  const { data, error } = await admin
+    .from("dispatch_campaigns")
+    .select("id, name, product_name, offer_url, message_body, image_url, status, daily_cap, updated_at")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return data ?? [];
 }
 
 async function addTargets(admin: SupabaseAdmin, userId: string, payload: Payload) {
@@ -339,12 +352,67 @@ async function sendOne(
   }
 }
 
+function startOfUtcDay(): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+}
+
+async function sentToday(
+  admin: SupabaseAdmin,
+  userId: string,
+  campaignId: string | null,
+): Promise<number> {
+  let query = admin
+    .from("dispatch_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("status", "sent")
+    .gte("sent_at", startOfUtcDay());
+  if (campaignId) query = query.eq("campaign_id", campaignId);
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
+}
+
 async function run(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const limit = Math.min(Math.max(Number(payload.limit ?? 25), 1), 100);
   const campaignId = payload.campaign_id ? String(payload.campaign_id) : null;
+
+  // O limite diário é do servidor: conta o que já saiu hoje (UTC) na campanha
+  // e reduz o lote. O que passa do limite continua na fila para amanhã.
+  let allowed = limit;
+  let capped = false;
+  if (campaignId) {
+    const { data: campaign, error: campaignError } = await admin
+      .from("dispatch_campaigns")
+      .select("daily_cap")
+      .eq("id", campaignId)
+      .eq("user_id", userId)
+      .single();
+    if (campaignError) throw campaignError;
+    const cap = Math.max(0, Number(campaign?.daily_cap ?? 0));
+    if (cap > 0) {
+      const used = await sentToday(admin, userId, campaignId);
+      const room = Math.max(0, cap - used);
+      capped = room < limit;
+      allowed = Math.min(limit, room);
+    }
+  }
+
+  if (allowed <= 0) {
+    return {
+      processed: 0,
+      sent: 0,
+      failed: 0,
+      retried: 0,
+      remaining: await pending(admin, userId),
+      capped: true,
+    };
+  }
+
   const { data: batch, error } = await admin.rpc("claim_dispatch_batch", {
     p_user_id: userId,
-    p_limit: limit,
+    p_limit: allowed,
     p_campaign_id: campaignId,
   });
   if (error) throw error;
@@ -389,7 +457,14 @@ async function run(admin: SupabaseAdmin, userId: string, payload: Payload) {
     await sleep(350);
   }
 
-  return { processed: rows.length, sent, failed, retried, remaining: await pending(admin, userId) };
+  return {
+    processed: rows.length,
+    sent,
+    failed,
+    retried,
+    remaining: await pending(admin, userId),
+    capped,
+  };
 }
 
 async function pending(admin: SupabaseAdmin, userId: string): Promise<number> {

@@ -2858,4 +2858,5 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - Status das contas lê somente `channel, status, last_checked_at` (nunca `config`, onde ficam os tokens) e mostra pronto/erro/não configurado.
 - Tipos locais em `src/features/dispatch/db.ts` (o `types.ts` gerado ainda não inclui as tabelas `dispatch_*`); regras puras em `src/features/dispatch/plan.ts` com 9 casos em `plan.test.ts`.
 - Validação: `tsc --noEmit` manteve 116 erros antigos de `implicit any`, **0 novos**. Commit `12028b0`; preview Vercel READY (`dpl_H7ctPTaPqduxkW2w89WgoBay6aBB`). CI/preview autenticado ainda dependem do dono; não declarar tela aprovada.
-- Limite conhecido: a Edge Function `campaign-dispatch` não consome `daily_cap` no servidor e não tem ação `list_campaigns`; o limite atual é aplicado no cliente por disparo. Migrar a regra para a função (e redeploy) fica planejado.
+- Servidor: a Edge Function `campaign-dispatch` ganhou a ação `list_campaigns` e passou a contar os envios do dia (UTC) para reduzir o lote ao `daily_cap`; o que passa do limite continua `queued` e a resposta traz `capped`. **O código foi atualizado, mas a função só muda após redeploy** (sem token Supabase nesta sessão).
+- Honestidade das contas: credencial salva aparece como "salvo, não testado" até existir teste real de envio; "pronto" só com `last_checked_at`.
