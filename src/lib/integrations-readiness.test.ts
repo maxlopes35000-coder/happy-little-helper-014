@@ -81,4 +81,14 @@ describe("fetchIntegrationReadiness", () => {
       status: 403,
     });
   });
+
+  it("maps a network failure to a safe code instead of leaking the browser error", async () => {
+    vi.mocked(getFreshAccessToken).mockResolvedValue("token-1");
+    vi.mocked(fetch).mockRejectedValue(new TypeError("Failed to fetch"));
+
+    await expect(fetchIntegrationReadiness("project-1")).rejects.toMatchObject({
+      code: "readiness_network_failed",
+      status: 0,
+    });
+  });
 });

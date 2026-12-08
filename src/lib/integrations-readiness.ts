@@ -50,7 +50,10 @@ export async function fetchIntegrationReadiness(projectId: string): Promise<Inte
     const response = await fetch(`/api/integrations/readiness?projectId=${encodeURIComponent(projectId)}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
-    });
+    }).catch(() => null);
+    if (!response) {
+      throw new ReadinessError("readiness_network_failed", 0, "Sem conexão com o servidor agora. Tente de novo.");
+    }
 
     if (response.status === 401 && attempt === 0) {
       const { data } = await supabase.auth.refreshSession();
