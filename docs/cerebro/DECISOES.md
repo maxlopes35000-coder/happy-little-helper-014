@@ -273,3 +273,8 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 04/12/2026 — Graphify e especialistas (prompt-311)
 - Uma só implementação do Graphify: o cliente vem do PR #26; a principal só traz o contrato de estados/evidência. Verde só após leitura autenticada com índice do último commit.
 - Especialistas sem executor real ficam "assistidos"; resposta em texto não conclui tarefa.
+
+## 07/12/2026 — Sessão única e leitura honesta do Radar
+- Rotas e server functions validam sessão pelo mesmo contrato: chave publicável + `getClaims`, com cliente escopado ao usuário. Service-role não decide autorização de leitura; RLS (`is_org_member`/`can_access_project`) é a autoridade.
+- Telas que chamam `/api/integrations/readiness` renovam o token antes e repetem uma vez após 401; `session_expired` é distinto de `invalid_session`. Nenhuma tela trata falha de leitura como lista vazia.
+- Radar: `radar_products` vazia é estado vazio verdadeiro (com cadastro manual); erro de sessão/permissão aparece como erro com código seguro, nunca como "nenhum produto".

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, Link2, RefreshCw } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchIntegrationReadiness } from "@/lib/integrations-readiness";
+import { getFreshAccessToken } from "@/lib/session-retry";
 import { formatMoneyLocalized } from "@/i18n/runtime";
 import type { ObservedAdsMetrics } from "@/services/ads-metrics-unification";
 import { buildCrossChannelAdsReport, type AdsConnectorStatus } from "@/services/ads-cross-intelligence";
@@ -27,21 +28,25 @@ export function CrossChannelAdsPanel({ projectId, campaigns, onSync, syncFeedbac
     let cancelled = false;
     void (async () => {
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        const token = sessionData.session?.access_token;
+        const token = await getFreshAccessToken();
         if (!token) return;
-        const headers = { Authorization: `Bearer ${token}` };
-        const [readinessRes, connRes] = await Promise.all([
-          fetch(`/api/integrations/readiness?projectId=${encodeURIComponent(projectId)}`, { headers }),
-          fetch(`/api/integrations/connections?projectId=${encodeURIComponent(projectId)}`, { headers }),
+        const [readiness, connRes] = await Promise.all([
+          fetchIntegrationReadiness(projectId),
+          fetch(`/api/integrations/connections?projectId=${encodeURIComponent(projectId)}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
         ]);
         if (cancelled) return;
-        const readinessJson = readinessRes.ok ? (await readinessRes.json() as { providers?: Record<string, { ready?: boolean; missing?: string[] }> }) : {};
         const connJson = connRes.ok ? (await connRes.json() as { connections?: Array<{ provider: string; status?: string; account_name?: string | null; last_synced_at?: string | null }> }) : {};
         const list = connJson.connections ?? [];
+        // The catalog uses "google-ads"/"meta-ads"; older payloads used underscores. Accept both.
+        const readProvider = (provider: "google_ads" | "meta_ads") =>
+          readiness.providers[provider] ?? readiness.providers[provider.replace("_", "-")];
         const build = (provider: "google_ads" | "meta_ads", label: string): AdsConnectorStatus => {
-          const r = readinessJson.providers?.[provider];
-          const c = list.find((item) => item.provider === provider && item.status === "connected");
+          const r = readProvider(provider);
+          const c = list.find(
+            (item) => (item.provider === provider || item.provider === provider.replace("_", "-")) && item.status === "connected",
+          );
           return {
             provider,
             label,

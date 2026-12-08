@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, HelpCircle, RefreshCw, XCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchIntegrationReadiness } from "@/lib/integrations-readiness";
 import { linkParts } from "@/lib/link-parts";
 import { useRadarGlobeRows, useRadarSources } from "@/lib/radar-data";
 import { buildHealthChecks, healthSummary, type HealthIntegration, type HealthStatus } from "@/services/platform-health";
@@ -22,13 +22,8 @@ function useIntegrationReadiness(projectId?: string) {
     enabled: Boolean(projectId),
     staleTime: 60_000,
     queryFn: async (): Promise<HealthIntegration[]> => {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) throw new Error("sem sessão");
-      const res = await fetch(`/api/integrations/readiness?projectId=${encodeURIComponent(projectId!)}`, { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const body = (await res.json()) as { integrations?: HealthIntegration[] };
-      return body.integrations ?? [];
+      const payload = await fetchIntegrationReadiness(projectId!);
+      return payload.integrations as unknown as HealthIntegration[];
     },
   });
 }

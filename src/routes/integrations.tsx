@@ -8,6 +8,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
 import { AUTH_LABELS, CAPABILITY_LABELS, categoryLabel, INTEGRATION_CATEGORIES, INTEGRATIONS, type IntegrationDefinition, type IntegrationStatus } from "../config/integrations";
 import { supabase } from "../integrations/supabase/client";
+import { fetchIntegrationReadiness } from "../lib/integrations-readiness";
 import { useCurrentProject } from "../lib/ninja-data";
 import { Link } from "@tanstack/react-router";
 import { canStartLogin, type ConnectSetup } from "../services/connect-setup";
@@ -101,23 +102,17 @@ function IntegrationsPage() {
     setError(null);
     setFailure(null);
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) { setFailure({ action: "verificar as integrações", serverCode: "authentication_required", error: "Entre na sua conta para conectar." }); return; }
-      const response = await fetch("/api/integrations/readiness?projectId=" + encodeURIComponent(projectId), {
-        credentials: "include",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) {
-        const body = (await response.json().catch(() => ({}))) as { error?: string };
-        setFailure({ action: "verificar as integrações", status: response.status, ...(body.error ? { serverCode: body.error, error: body.error } : {}) });
-        return;
-      }
-      const payload = (await response.json()) as { integrations?: ReadinessItem[]; presentSecretNames?: string[] };
-      setReadiness(payload.integrations ?? []);
-      setPresentSecretNames(payload.presentSecretNames ?? []);
+      const payload = await fetchIntegrationReadiness(projectId);
+      setReadiness(payload.integrations as unknown as ReadinessItem[]);
+      setPresentSecretNames(payload.presentSecretNames);
     } catch (cause) {
-      setFailure({ action: "verificar as integrações", error: cause });
+      const failure = cause as { code?: string; status?: number; message?: string };
+      setFailure({
+        action: "verificar as integrações",
+        ...(failure.status ? { status: failure.status } : {}),
+        ...(failure.code ? { serverCode: failure.code } : {}),
+        error: failure.message ?? cause,
+      });
     } finally {
       setLoading(false);
     }
