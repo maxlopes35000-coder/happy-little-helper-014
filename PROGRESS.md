@@ -2848,3 +2848,14 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 
 - Evidência de build (preview, sem produção): `dpl_2g68GJ5zgLzd4mFbXdXFveBSP5sC` (5c1bc39) READY e `dpl_EKWMDui8oPtEm8yS4Q2psWi9RMBe` (fc9deac) READY na Vercel. O preview é protegido por SSO da Vercel, então o smoke test autenticado ainda depende do dono; não declarar teste de tela aprovado.
 - `3bce9a8` (chat: reconhecer "nenhuma IA gratuita configurada") enviado depois desses builds.
+
+## 2026-12-08 — Central de Disparo: campanhas, contatos e limite reais
+
+- `DispatchCenter.tsx` passa a carregar as campanhas de `dispatch_campaigns` ao abrir (cliente publicável, RLS `user_id = auth.uid()`), em vez de perder a lista a cada recarga. A seleção preenche o formulário com os dados da campanha.
+- Campo "Limite por disparo" (1 a 5000) grava `daily_cap`; o loop aplica o limite por execução e informa quantas mensagens ficaram na fila — o restante permanece `queued`, nada é descartado.
+- Contagem real de contatos por campanha (`dispatch_targets`, `count: exact`), atualizada após "Adicionar à campanha"; falha de leitura aparece como "não consegui contar", nunca como zero.
+- Confirmação antes de disparar (avisa quando a campanha já tem mensagens, para não duplicar contatos) e antes de "Reenfileirar falhas".
+- Status das contas lê somente `channel, status, last_checked_at` (nunca `config`, onde ficam os tokens) e mostra pronto/erro/não configurado.
+- Tipos locais em `src/features/dispatch/db.ts` (o `types.ts` gerado ainda não inclui as tabelas `dispatch_*`); regras puras em `src/features/dispatch/plan.ts` com 9 casos em `plan.test.ts`.
+- Validação: `tsc --noEmit` manteve 116 erros antigos de `implicit any`, **0 novos**. Commit `12028b0`; preview Vercel READY (`dpl_H7ctPTaPqduxkW2w89WgoBay6aBB`). CI/preview autenticado ainda dependem do dono; não declarar tela aprovada.
+- Limite conhecido: a Edge Function `campaign-dispatch` não consome `daily_cap` no servidor e não tem ação `list_campaigns`; o limite atual é aplicado no cliente por disparo. Migrar a regra para a função (e redeploy) fica planejado.

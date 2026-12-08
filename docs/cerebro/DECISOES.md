@@ -278,3 +278,10 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - Rotas e server functions validam sessão pelo mesmo contrato: chave publicável + `getClaims`, com cliente escopado ao usuário. Service-role não decide autorização de leitura; RLS (`is_org_member`/`can_access_project`) é a autoridade.
 - Telas que chamam `/api/integrations/readiness` renovam o token antes e repetem uma vez após 401; `session_expired` é distinto de `invalid_session`. Nenhuma tela trata falha de leitura como lista vazia.
 - Radar: `radar_products` vazia é estado vazio verdadeiro (com cadastro manual); erro de sessão/permissão aparece como erro com código seguro, nunca como "nenhum produto".
+
+## 08/12/2026 — Central de Disparo lê o que é do dono
+
+- Campanhas e contatos vêm direto de `dispatch_campaigns`/`dispatch_targets` pelo cliente publicável (RLS `user_id = auth.uid()`); a tela não depende de uma ação `list_campaigns` que a Edge Function não oferece.
+- O limite (`daily_cap`) é aplicado no cliente a cada disparo; o que passa do limite continua `queued`, nunca é descartado. Disparar de novo e reenfileirar falhas exigem confirmação porque podem duplicar contatos.
+- Leitura de `dispatch_accounts` é restrita a `channel, status, last_checked_at`; `config` (tokens) nunca vai para a tela.
+- Regras puras de limite/lote em `src/features/dispatch/plan.ts`; a migração do limite para o servidor (Edge Function + redeploy) fica planejada até haver credencial de deploy.
