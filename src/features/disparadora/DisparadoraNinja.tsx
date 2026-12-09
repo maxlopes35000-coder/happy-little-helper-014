@@ -20,6 +20,7 @@ import { PUBLIC_BACKEND } from "@/config/public-backend";
 import {
   DISPARADORA_CHANNELS,
   channelInfo,
+  cycleComplete,
   hasErrors,
   ITEM_STATUS_LABEL,
   SESSION_STATUS_LABEL,
@@ -291,6 +292,13 @@ export function DisparadoraNinja() {
         status,
         note: status === "failed" ? "Falha informada pelo dono" : null,
       });
+      const refreshed = await listItems(item.session_id);
+      if (selected?.loop && selected.status === "running" && cycleComplete(refreshed)) {
+        for (const row of refreshed) {
+          if (row.status !== "pending") await updateItem(row.id, { status: "pending" });
+        }
+        setLog("Volta concluída; a fila reiniciou porque a sessão repete.");
+      }
       await loadDetail(item.session_id);
       toast.success(
         status === "published"

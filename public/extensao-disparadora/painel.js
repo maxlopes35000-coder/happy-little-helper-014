@@ -292,8 +292,20 @@ async function mark(status) {
     state.nextAllowedAt = Date.now() + gap;
     await chrome.storage.local.set({ nextAllowedAt: state.nextAllowedAt });
     const label = status === "published" ? "Publicação registrada" : status === "skipped" ? "Item pulado" : "Falha registrada";
-    state.note = `${label}. Próxima abertura em ${Math.round(gap / 1000)}s.`;
     await loadDetail();
+    let extra = "";
+    if (state.session && state.session.loop && state.session.status === "running" && !nextItem()) {
+      const ids = state.items.map((row) => row.id);
+      if (ids.length) {
+        await api(`/rest/v1/disparadora_items?id=in.(${ids.join(",")})`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "pending" }),
+        });
+        await loadDetail();
+        extra = " A volta terminou e a fila reiniciou (a sessão repete).";
+      }
+    }
+    state.note = `${label}. Próxima abertura em ${Math.round(gap / 1000)}s.${extra}`;
   } catch (error) {
     state.error = messageOf(error);
   } finally {
