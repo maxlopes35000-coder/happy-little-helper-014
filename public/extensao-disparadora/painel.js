@@ -229,6 +229,9 @@ async function disconnect() {
 async function chooseSession(id) {
   if (!id || id === state.sessionId) return;
   state.sessionId = id;
+  state.session = state.sessions.find((s) => s.id === id) || null;
+  state.items = [];
+  state.runs = [];
   state.error = "";
   state.note = "";
   await chrome.storage.local.set({ sessionId: id });

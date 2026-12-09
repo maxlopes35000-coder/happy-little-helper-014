@@ -28,7 +28,7 @@ function DispatchPage() {
           description="Uma campanha, vários canais. WhatsApp e e-mail vão para contatos com opt-in; grupos de terceiros saem como link manual, porque as plataformas não expõem API de postagem neles."
         />
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="mb-4">
+          <TabsList className="mb-4 h-auto max-w-full flex-wrap">
             <TabsTrigger value="canais">Disparo de campanha</TabsTrigger>
             <TabsTrigger value="disparadora">Sessão Disparadora Ninja</TabsTrigger>
           </TabsList>

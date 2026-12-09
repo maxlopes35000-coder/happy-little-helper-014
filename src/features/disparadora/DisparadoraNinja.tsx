@@ -250,9 +250,10 @@ export function DisparadoraNinja() {
     setBusy("item");
     try {
       const usesAsset = Boolean(input.creatorAssetId);
+      const nextPosition = items.reduce((max, item) => Math.max(max, item.position), -1) + 1;
       await createItem({
         session_id: selected.id,
-        position: items.length,
+        position: nextPosition,
         channel: input.channel,
         body: input.body.trim(),
         media_type: input.mediaType,
@@ -666,6 +667,14 @@ export function DisparadoraNinja() {
                               className="mt-1 inline-block text-[11px] text-[#FF9B9B] underline underline-offset-2"
                             >
                               Abrir mídia
+                            </a>
+                          )}
+                          {!item.media_url && item.creator_asset_id && (
+                            <a
+                              href="/creator?aba=biblioteca"
+                              className="mt-1 inline-block text-[11px] text-[#FF9B9B] underline underline-offset-2"
+                            >
+                              Arquivo do cofre: abrir a biblioteca
                             </a>
                           )}
                         </div>
