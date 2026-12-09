@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CheckCircle2, Database, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchIntegrationReadiness } from "@/lib/integrations-readiness";
 
 type Status = "connected" | "configured" | "not_connected" | "error" | "soon";
 
@@ -57,20 +57,14 @@ export function SourceHealthPanel({ projectId }: { projectId?: string | undefine
     setCarregando(true);
     setErro(null);
     try {
-      const { data: sessao } = await supabase.auth.getSession();
-      const token = sessao.session?.access_token;
-      if (!token) throw new Error("Sessão expirada. Entre novamente para ler as fontes.");
-      const resposta = await fetch(`/api/integrations/readiness?projectId=${encodeURIComponent(projectId)}`, {
-        headers: { authorization: `Bearer ${token}` },
-        cache: "no-store",
-      });
-      const payload = (await resposta.json().catch(() => null)) as (Partial<Readiness> & { error?: string }) | null;
-      if (!resposta.ok || !payload || payload.error || !Array.isArray(payload.integrations) || !payload.summary) {
-        throw new Error(payload?.error ? String(payload.error) : "Não foi possível ler as fontes agora.");
-      }
+      const payload = await fetchIntegrationReadiness(projectId);
       if (!vivo.current) return;
-      setData(payload as Readiness);
-      setAtualizadoEm(payload.checkedAt ?? new Date().toISOString());
+      setData({
+        checkedAt: payload.checkedAt,
+        summary: payload.summary,
+        integrations: payload.integrations as unknown as Item[],
+      });
+      setAtualizadoEm(payload.checkedAt);
     } catch (causa) {
       if (!vivo.current) return;
       setErro(causa instanceof Error ? causa.message : "Não foi possível ler as fontes agora.");

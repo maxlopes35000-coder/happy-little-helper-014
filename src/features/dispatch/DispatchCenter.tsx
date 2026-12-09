@@ -13,6 +13,8 @@ import {
   type ManualLink,
   type StatusMap,
 } from "./api";
+import { dispatchDb } from "./db";
+import { dispatchBudget, nextBatchSize, shouldContinue } from "./plan";
 
 const CHANNELS: Array<{ id: Channel; label: string; note: string }> = [
   { id: "whatsapp", label: "WhatsApp (Cloud API)", note: "Template aprovado, só contatos com opt-in." },
@@ -87,6 +89,11 @@ export function DispatchCenter() {
   const [manualLinks, setManualLinks] = useState<ManualLink[]>([]);
   const [busy, setBusy] = useState<string>("");
   const [log, setLog] = useState<string>("");
+  const [targetCount, setTargetCount] = useState<number | null>(null);
+  const [accountStatus, setAccountStatus] = useState<
+    Array<{ channel: Channel; status: string; last_checked_at: string | null }>
+  >([]);
+  const [loadError, setLoadError] = useState<string>("");
 
   const selected = useMemo(
     () => campaigns.find((c) => c.id === campaignId) ?? null,
@@ -101,6 +108,59 @@ export function DispatchCenter() {
       /* silencioso */
     }
   }, []);
+
+  const loadCampaigns = useCallback(async () => {
+    const { data, error } = await dispatchDb
+      .from("dispatch_campaigns")
+      .select("id, name, product_name, offer_url, message_body, image_url, status, daily_cap")
+      .order("updated_at", { ascending: false })
+      .limit(200);
+    if (error) {
+      setLoadError("Não consegui carregar as campanhas agora. Recarregue a página.");
+      return;
+    }
+    setLoadError("");
+    setCampaigns((data ?? []) as Campaign[]);
+  }, []);
+
+  const loadAccountStatus = useCallback(async () => {
+    const { data } = await dispatchDb
+      .from("dispatch_accounts")
+      .select("channel, status, last_checked_at");
+    const rows = (data ?? []) as Array<{
+      channel: Channel;
+      status: string;
+      last_checked_at: string | null;
+    }>;
+    setAccountStatus(
+      rows.map((row) => ({
+        channel: row.channel,
+        status: String(row.status ?? "unconfigured"),
+        last_checked_at: row.last_checked_at ?? null,
+      })),
+    );
+  }, []);
+
+  const refreshTargetCount = useCallback(async (id: string) => {
+    if (!id) {
+      setTargetCount(null);
+      return;
+    }
+    const { count, error } = await dispatchDb
+      .from("dispatch_targets")
+      .select("id", { count: "exact", head: true })
+      .eq("campaign_id", id);
+    setTargetCount(error ? null : (count ?? 0));
+  }, []);
+
+  useEffect(() => {
+    loadCampaigns();
+    loadAccountStatus();
+  }, [loadCampaigns, loadAccountStatus]);
+
+  useEffect(() => {
+    refreshTargetCount(campaignId);
+  }, [campaignId, refreshTargetCount]);
 
   useEffect(() => {
     refreshStatus(campaignId);
@@ -183,6 +243,7 @@ export function DispatchCenter() {
     try {
       const result = await addTargets(campaignId, targets);
       setLog(`${result.inserted} contato(s) adicionado(s).`);
+      await refreshTargetCount(campaignId);
     } catch (error) {
       setLog(`Erro: ${(error as Error).message}`);
     } finally {
@@ -193,6 +254,18 @@ export function DispatchCenter() {
   async function handleDispatch() {
     if (!campaignId) return setLog("Selecione uma campanha.");
     if (!channels.length) return setLog("Escolha pelo menos um canal.");
+
+    const already = status
+      ? Object.values(status.by_status).reduce((sum, n) => sum + n, 0)
+      : 0;
+    const cap = selected?.daily_cap ?? (Number(form.daily_cap) || 200);
+    const confirmed = window.confirm(
+      already > 0
+        ? `Esta campanha já tem ${already} mensagem(ns) registrada(s). Disparar de novo cria novos envios e pode duplicar contatos. Continuar?`
+        : `Disparar agora para os contatos desta campanha? Limite por disparo: ${cap}.`,
+    );
+    if (!confirmed) return;
+
     setBusy("dispatch");
     setLog("Preparando fila...");
     try {
@@ -202,21 +275,36 @@ export function DispatchCenter() {
         `Fila: ${prepared.queued} mensagens, ${prepared.skipped} sem opt-in, ${prepared.manual} link(s) manual(is).`,
       );
 
-      let remaining = prepared.queued;
+      const budget = dispatchBudget(prepared.queued, cap);
+      let processed = 0;
       let sent = 0;
       let failed = 0;
       let guard = 0;
-      while (remaining > 0 && guard < 200) {
+      let lastProcessed = 1;
+      let hitDailyCap = false;
+      while (shouldContinue(processed, budget, lastProcessed) && guard < 200) {
         guard++;
-        const result = await runBatch(campaignId, 25);
+        const result = await runBatch(campaignId, nextBatchSize(processed, budget));
+        processed += result.processed;
+        lastProcessed = result.processed;
         sent += result.sent;
         failed += result.failed;
-        remaining = result.remaining;
-        setLog(`Enviadas ${sent} · falhas ${failed} · restantes ${remaining}`);
+        if (result.capped) hitDailyCap = true;
+        setLog(
+          `Processadas ${processed} · enviadas ${sent} · falhas ${failed} · restantes ${result.remaining}`,
+        );
         await refreshStatus(campaignId);
-        if (result.processed === 0) break;
       }
-      setLog(`Disparo concluído: ${sent} enviadas, ${failed} falhas.`);
+      const leftover = Math.max(0, prepared.queued - processed);
+      setLog(
+        `Disparo concluído: ${sent} enviadas, ${failed} falhas.` +
+          (leftover > 0
+            ? ` ${leftover} ficaram na fila` +
+              (hitDailyCap
+                ? " (limite diário da campanha atingido)."
+                : ` (limite por disparo: ${cap}).`)
+            : ""),
+      );
     } catch (error) {
       setLog(`Erro: ${(error as Error).message}`);
     } finally {
@@ -251,6 +339,22 @@ export function DispatchCenter() {
           <Field label="Produto" value={form.product_name} onChange={(v) => set({ product_name: v })} />
           <Field label="Link da oferta (https)" value={form.offer_url} onChange={(v) => set({ offer_url: v })} />
           <Field label="Imagem (https, opcional)" value={form.image_url} onChange={(v) => set({ image_url: v })} />
+          <label className="text-xs text-white/50">
+            Limite por disparo
+            <input
+              type="number"
+              min={1}
+              max={5000}
+              value={form.daily_cap}
+              onChange={(e) =>
+                set({ daily_cap: Math.max(1, Math.min(5000, Number(e.target.value) || 1)) })
+              }
+              className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-[#FF4D4D]/50"
+            />
+            <span className="mt-1 block text-[11px] text-white/35">
+              Máximo de envios por disparo (1 a 5000). O restante fica na fila.
+            </span>
+          </label>
         </div>
         <label className="mt-3 block text-xs text-white/50">
           Mensagem — use {"{{nome}}"}, {"{{produto}}"} e {"{{link}}"}
@@ -269,11 +373,25 @@ export function DispatchCenter() {
             disabled={busy === "create"}
             className="rounded-lg bg-[#FF4D4D] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
           >
-            {busy === "create" ? "Criando..." : "Criar campanha"}
+            {busy === "create" ? "Criando..." : "Criar nova campanha"}
           </button>
           <select
             value={campaignId}
-            onChange={(e) => setCampaignId(e.target.value)}
+            onChange={(e) => {
+              const id = e.target.value;
+              setCampaignId(id);
+              const chosen = campaigns.find((c) => c.id === id);
+              if (chosen) {
+                setForm({
+                  name: chosen.name,
+                  product_name: chosen.product_name ?? "",
+                  offer_url: chosen.offer_url,
+                  message_body: chosen.message_body,
+                  image_url: chosen.image_url ?? "",
+                  daily_cap: chosen.daily_cap ?? 200,
+                });
+              }
+            }}
             className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white"
           >
             <option value="">Selecionar campanha existente</option>
@@ -283,7 +401,24 @@ export function DispatchCenter() {
               </option>
             ))}
           </select>
+          {selected && (
+            <span className="text-xs text-white/45">
+              status {selected.status} · limite {selected.daily_cap}
+            </span>
+          )}
         </div>
+        {loadError && (
+          <p className="mt-3 rounded-lg border border-[#FF4D4D]/30 bg-[#FF4D4D]/10 p-3 text-xs text-[#FF9B9B]">
+            {loadError}{" "}
+            <button
+              type="button"
+              onClick={loadCampaigns}
+              className="underline underline-offset-2 hover:text-white"
+            >
+              Tentar de novo
+            </button>
+          </p>
+        )}
       </section>
 
       {/* 2. canais */}
@@ -352,6 +487,29 @@ export function DispatchCenter() {
             </details>
           ))}
         </div>
+
+        {accountStatus.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {accountStatus.map((account) => (
+              <span
+                key={account.channel}
+                className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-white/50"
+              >
+                {account.channel}:{" "}
+                {account.status === "ready"
+                  ? account.last_checked_at
+                    ? "pronto"
+                    : "salvo, não testado"
+                  : account.status === "error"
+                    ? "erro"
+                    : "não configurado"}
+                {account.last_checked_at
+                  ? ` · ${new Date(account.last_checked_at).toLocaleDateString("pt-BR")}`
+                  : ""}
+              </span>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3. público */}
@@ -394,6 +552,13 @@ export function DispatchCenter() {
         >
           {busy === "targets" ? "Adicionando..." : "Adicionar à campanha"}
         </button>
+        {campaignId && (
+          <p className="mt-2 text-xs text-white/45">
+            {targetCount === null
+              ? "Não consegui contar os contatos agora."
+              : `${targetCount} contato(s) cadastrado(s) nesta campanha.`}
+          </p>
+        )}
       </section>
 
       {/* 4. disparo */}
@@ -428,6 +593,13 @@ export function DispatchCenter() {
             type="button"
             onClick={async () => {
               if (!campaignId) return;
+              if (
+                !window.confirm(
+                  "Reenfileirar todas as mensagens com falha? Elas voltam para a fila e serão enviadas de novo.",
+                )
+              ) {
+                return;
+              }
               try {
                 const r = await resetFailed(campaignId);
                 setLog(`${r.requeued} mensagem(ns) reenfileirada(s).`);
@@ -444,8 +616,8 @@ export function DispatchCenter() {
 
         {log && <p className="mt-3 rounded-lg border border-white/10 bg-black/30 p-3 text-xs text-white/70">{log}</p>}
 
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {["queued", "sent", "failed", "skipped"].map((key) => (
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {["queued", "sent", "failed", "skipped", "manual"].map((key) => (
             <div key={key} className="rounded-lg border border-white/10 bg-black/20 p-3">
               <div className="text-xs uppercase tracking-wider text-white/40">{key}</div>
               <div className="text-xl font-bold text-white">{totalByStatus[key] ?? 0}</div>

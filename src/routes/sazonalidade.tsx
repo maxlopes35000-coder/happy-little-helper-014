@@ -11,7 +11,7 @@ import { useCurrentProject } from "../lib/ninja-data";
 import { generateSeasonalIdeas } from "../lib/seasonality.functions";
 import { buildOfferPlan } from "../lib/offer-plans.functions";
 import { useNavigate } from "@tanstack/react-router";
-import { datesForYear, daysUntil, launchWindow, todayUtc, upcoming, HEALTH_WARNING, type ManualRow, type Override, type SeasonalDate } from "../services/seasonal-calendar";
+import { datesForYear, daysUntil, launchWindow, todayUtc, upcoming, upcomingCandidates, HEALTH_WARNING, type ManualRow, type Override, type SeasonalDate } from "../services/seasonal-calendar";
 import { AUDIENCES, DISCARD_REASONS, DOWN_REASONS, FUNNEL, UP_REASONS, likeChance, tasteProfile, type AudienceType } from "../services/offer-ideas";
 
 const TITLE = "Sazonalidade — NINJA PROMAX";
@@ -41,19 +41,40 @@ function SeasonalityPage() {
   const q = useQuery({
     queryKey: ["a19", pid], enabled: !!pid,
     queryFn: async () => {
+      // Each optional table is isolated: one missing/denied table must not hide the
+      // deterministic calendar that is computed locally from BASE_DATES.
+      const safeRead = async <T,>(request: PromiseLike<{ data: T | null; error: unknown | null }>) => {
+        try {
+          const result = await request;
+          return { data: result.error ? null : result.data, failed: Boolean(result.error) };
+        } catch {
+          return { data: null, failed: true };
+        }
+      };
       const [ov, man, ideas, ts] = await Promise.all([
-        supabase.from("seasonal_date_overrides").select("date_key, active, production_days, ad_days").eq("project_id", pid!),
-        supabase.from("seasonal_dates").select("*").eq("project_id", pid!),
-        supabase.from("offer_ideas").select("*").eq("project_id", pid!).order("created_at", { ascending: false }).limit(1000),
-        supabase.from("taste_settings").select("paused, reset_at, forgotten").eq("project_id", pid!).maybeSingle(),
+        safeRead(supabase.from("seasonal_date_overrides").select("date_key, active, production_days, ad_days").eq("project_id", pid!)),
+        safeRead(supabase.from("seasonal_dates").select("*").eq("project_id", pid!)),
+        safeRead(supabase.from("offer_ideas").select("*").eq("project_id", pid!).order("created_at", { ascending: false }).limit(1000)),
+        safeRead<{ paused: boolean; reset_at: string | null; forgotten: string[] }>(supabase.from("taste_settings").select("paused, reset_at, forgotten").eq("project_id", pid!).maybeSingle() as unknown as PromiseLike<{ data: { paused: boolean; reset_at: string | null; forgotten: string[] } | null; error: unknown | null }>),
       ]);
-      const err = ov.error || man.error || ideas.error || ts.error;
-      if (err) throw err;
-      return { ov: (ov.data ?? []) as Override[], man: (man.data ?? []) as unknown as ManualRow[], ideas: (ideas.data ?? []) as Idea[], ts: ts.data };
+      const warnings = [
+        ov.failed ? "Preferências de datas não foram carregadas." : null,
+        man.failed ? "Datas personalizadas não foram carregadas." : null,
+        ideas.failed ? "Ideias salvas não foram carregadas." : null,
+        ts.failed ? "Perfil de gosto não foi carregado." : null,
+      ].filter((item): item is string => Boolean(item));
+      return {
+        ov: (ov.data ?? []) as Override[],
+        man: (man.data ?? []) as unknown as ManualRow[],
+        ideas: (ideas.data ?? []) as Idea[],
+        ts: ts.data,
+        warnings,
+      };
     },
   });
   const ov = useMemo(() => q.data?.ov ?? [], [q.data]), man = useMemo(() => q.data?.man ?? [], [q.data]);
   const yearDates = useMemo(() => datesForYear(ym.y, ov, man), [ym.y, ov, man]);
+  const nextDates = useMemo(() => upcomingCandidates(today, 90, ov, man), [today, ov, man]);
   const monthDates = yearDates.filter((d) => Number(d.date.slice(5, 7)) === ym.m && d.active && (!filter.cat || d.category === filter.cat) && (!filter.str || d.strength === filter.str));
   const cats = [...new Set(yearDates.map((d) => d.category))];
   const ideas = useMemo(() => q.data?.ideas ?? [], [q.data]);
@@ -75,7 +96,19 @@ function SeasonalityPage() {
       {q.isLoading && <p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Carregando…</p>}
       {q.error && <p className="rounded-xl border border-red-400/30 p-4 text-sm text-red-200">Não foi possível ler os dados. <button className="underline" onClick={() => q.refetch()}>Tentar de novo</button></p>}
       {q.data && <>
+        {q.data.warnings.length ? <p role="status" className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">O calendário usa as datas oficiais calculadas localmente. Alguns dados opcionais não carregaram: {q.data.warnings.join(" ")}</p> : null}
         <Funnel ideas={ideas} onPick={setTab} />
+        <section className="mt-6 rounded-2xl border border-white/10 bg-white/[.02] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-white">Próximas oportunidades · 90 dias</h2>
+            <span className="text-[10px] text-slate-500">DATAS CALCULADAS · PRAZOS ESTIMADOS</span>
+          </div>
+          {!nextDates.length ? <p className="mt-3 text-sm text-slate-400">Nenhuma data confirmada ou sugerida neste horizonte.</p> : (
+            <ul className="mt-3 grid gap-2 lg:grid-cols-2">
+              {nextDates.map((date) => <DateRow key={date.key} d={date} today={today} onGen={() => setGenOpen([date.key])} onSave={(patch) => setOverride(date, patch)} />)}
+            </ul>
+          )}
+        </section>
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
           <Calendar ym={ym} setYm={setYm} dates={yearDates.filter((d) => d.active)} today={today} />
           <section className="rounded-2xl border border-white/10 bg-white/[.02] p-4">

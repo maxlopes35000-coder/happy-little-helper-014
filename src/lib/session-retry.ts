@@ -7,7 +7,7 @@ export function isAuthError(e: unknown): boolean {
   const err = e as { code?: string; status?: number; message?: string } | null;
   if (!err) return false;
   if (err.code === "PGRST301" || err.code === "PGRST302" || err.status === 401) return true;
-  return /jwt|token is expired|invalid claim|not authenticated/i.test(String(err.message ?? ""));
+  return /jwt|token is expired|invalid claim|not authenticated|unauthorized|invalid token|invalid_token|expired_token|session_expired/i.test(String(err.message ?? ""));
 }
 
 /**

@@ -14,6 +14,10 @@ const CORS = {
   "access-control-allow-methods": "POST, OPTIONS",
 };
 
+type SupabaseAdmin = ReturnType<typeof createClient>;
+
+type Payload = Record<string, unknown>;
+
 const PER_MESSAGE: Channel[] = ["whatsapp", "telegram", "email"];
 const MANUAL: Channel[] = ["whatsapp_group", "facebook_group"];
 const ADS: Channel[] = ["meta_ads", "google_ads"];
@@ -72,7 +76,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action ?? "");
-    const payload = (body?.payload ?? {}) as Record<string, any>;
+    const payload = (body?.payload ?? {}) as Payload;
 
     const data = await handle(admin, userId, action, payload);
     return reply(200, { ok: true, data });
@@ -85,13 +89,15 @@ async function handle(
   admin: ReturnType<typeof createClient>,
   userId: string,
   action: string,
-  payload: Record<string, any>,
+  payload: Payload,
 ): Promise<unknown> {
   switch (action) {
     case "save_account":
       return saveAccount(admin, userId, payload);
     case "create_campaign":
       return createCampaign(admin, userId, payload);
+    case "list_campaigns":
+      return listCampaigns(admin, userId);
     case "add_targets":
       return addTargets(admin, userId, payload);
     case "enqueue":
@@ -111,7 +117,7 @@ async function handle(
 
 /* ------------------------------------------------------------------ */
 
-async function saveAccount(admin: any, userId: string, payload: any) {
+async function saveAccount(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const channel = payload.channel as Channel;
   if (!channel) throw new Error("channel_required");
   const label = String(payload.label ?? "default");
@@ -129,7 +135,7 @@ async function saveAccount(admin: any, userId: string, payload: any) {
   return data;
 }
 
-async function createCampaign(admin: any, userId: string, payload: any) {
+async function createCampaign(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const row = {
     user_id: userId,
     name: String(payload.name ?? "").trim(),
@@ -152,7 +158,18 @@ async function createCampaign(admin: any, userId: string, payload: any) {
   return data;
 }
 
-async function addTargets(admin: any, userId: string, payload: any) {
+async function listCampaigns(admin: SupabaseAdmin, userId: string) {
+  const { data, error } = await admin
+    .from("dispatch_campaigns")
+    .select("id, name, product_name, offer_url, message_body, image_url, status, daily_cap, updated_at")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return data ?? [];
+}
+
+async function addTargets(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const campaignId = String(payload.campaign_id ?? "");
   const targets = (payload.targets ?? []) as TargetInput[];
   if (!campaignId) throw new Error("campaign_required");
@@ -178,7 +195,7 @@ async function addTargets(admin: any, userId: string, payload: any) {
   return { inserted: rows.length };
 }
 
-async function enqueue(admin: any, userId: string, payload: any) {
+async function enqueue(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const campaignId = String(payload.campaign_id ?? "");
   if (!campaignId) throw new Error("campaign_required");
 
@@ -198,7 +215,7 @@ async function enqueue(admin: any, userId: string, payload: any) {
   if (targetError) throw targetError;
 
   const wanted = new Set<Channel>(
-    (payload.channels?.length ? payload.channels : targets.map((t: any) => t.channel)) as Channel[],
+    (Array.isArray(payload.channels) && payload.channels.length ? payload.channels : (targets ?? []).map((t) => t.channel)) as Channel[],
   );
 
   const rows: Record<string, unknown>[] = [];
@@ -287,7 +304,7 @@ async function enqueue(admin: any, userId: string, payload: any) {
   };
 }
 
-async function accountFor(admin: any, userId: string, channel: Channel) {
+async function accountFor(admin: SupabaseAdmin, userId: string, channel: Channel) {
   const ready = await admin
     .from("dispatch_accounts")
     .select("*")
@@ -311,7 +328,7 @@ async function accountFor(admin: any, userId: string, channel: Channel) {
 }
 
 async function sendOne(
-  admin: any,
+  admin: SupabaseAdmin,
   userId: string,
   row: MessageRow,
 ): Promise<{ ok: boolean; providerId?: string; error?: string }> {
@@ -335,12 +352,67 @@ async function sendOne(
   }
 }
 
-async function run(admin: any, userId: string, payload: any) {
+function startOfUtcDay(): string {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+}
+
+async function sentToday(
+  admin: SupabaseAdmin,
+  userId: string,
+  campaignId: string | null,
+): Promise<number> {
+  let query = admin
+    .from("dispatch_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("status", "sent")
+    .gte("sent_at", startOfUtcDay());
+  if (campaignId) query = query.eq("campaign_id", campaignId);
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
+}
+
+async function run(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const limit = Math.min(Math.max(Number(payload.limit ?? 25), 1), 100);
   const campaignId = payload.campaign_id ? String(payload.campaign_id) : null;
+
+  // O limite diário é do servidor: conta o que já saiu hoje (UTC) na campanha
+  // e reduz o lote. O que passa do limite continua na fila para amanhã.
+  let allowed = limit;
+  let capped = false;
+  if (campaignId) {
+    const { data: campaign, error: campaignError } = await admin
+      .from("dispatch_campaigns")
+      .select("daily_cap")
+      .eq("id", campaignId)
+      .eq("user_id", userId)
+      .single();
+    if (campaignError) throw campaignError;
+    const cap = Math.max(0, Number(campaign?.daily_cap ?? 0));
+    if (cap > 0) {
+      const used = await sentToday(admin, userId, campaignId);
+      const room = Math.max(0, cap - used);
+      capped = room < limit;
+      allowed = Math.min(limit, room);
+    }
+  }
+
+  if (allowed <= 0) {
+    return {
+      processed: 0,
+      sent: 0,
+      failed: 0,
+      retried: 0,
+      remaining: await pending(admin, userId),
+      capped: true,
+    };
+  }
+
   const { data: batch, error } = await admin.rpc("claim_dispatch_batch", {
     p_user_id: userId,
-    p_limit: limit,
+    p_limit: allowed,
     p_campaign_id: campaignId,
   });
   if (error) throw error;
@@ -385,10 +457,17 @@ async function run(admin: any, userId: string, payload: any) {
     await sleep(350);
   }
 
-  return { processed: rows.length, sent, failed, retried, remaining: await pending(admin, userId) };
+  return {
+    processed: rows.length,
+    sent,
+    failed,
+    retried,
+    remaining: await pending(admin, userId),
+    capped,
+  };
 }
 
-async function pending(admin: any, userId: string): Promise<number> {
+async function pending(admin: SupabaseAdmin, userId: string): Promise<number> {
   const { count } = await admin
     .from("dispatch_messages")
     .select("id", { count: "exact", head: true })
@@ -397,7 +476,7 @@ async function pending(admin: any, userId: string): Promise<number> {
   return count ?? 0;
 }
 
-async function launchAds(admin: any, userId: string, payload: any) {
+async function launchAds(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const campaignId = String(payload.campaign_id ?? "");
   const channel = payload.channel as Channel;
   if (!ADS.includes(channel)) throw new Error("ad_channel_required");
@@ -430,7 +509,7 @@ async function launchAds(admin: any, userId: string, payload: any) {
   return result;
 }
 
-async function resetFailed(admin: any, userId: string, payload: any) {
+async function resetFailed(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const campaignId = String(payload.campaign_id ?? "");
   const { error, count } = await admin
     .from("dispatch_messages")
@@ -442,7 +521,7 @@ async function resetFailed(admin: any, userId: string, payload: any) {
   return { requeued: count ?? 0 };
 }
 
-async function status(admin: any, userId: string, payload: any) {
+async function status(admin: SupabaseAdmin, userId: string, payload: Payload) {
   const campaignId = String(payload.campaign_id ?? "");
   const { data, error } = await admin
     .from("dispatch_messages")

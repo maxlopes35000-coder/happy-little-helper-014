@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RadarFetchError, collectNager, collectWikimedia, collectYouTube, parseNagerHolidays, parseWikimediaTopPerCountry, parseWorldBank, parseYouTubePopular, redactSecrets, WORLD_BANK_INDICATORS, type CollectorContext } from "./collectors";
+import { RadarFetchError, collectBcbSgs, collectIbgeSidra, collectNager, collectWikimedia, collectYouTube, parseNagerHolidays, parseWikimediaTopPerCountry, parseWorldBank, parseYouTubePopular, redactSecrets, WORLD_BANK_INDICATORS, type CollectorContext } from "./collectors";
 
 const valid = new Set(["BR", "PT", "US", "BE", "AD"]);
 const at = "2026-11-01T20:00:00.000Z";
@@ -96,5 +96,79 @@ describe("short steps for scheduled runs", () => {
     expect(first.nextOffset).toBe(4);
     const last = await collectWikimedia(ctx, { offset: 16, size: 4 });
     expect(last.nextOffset).toBeNull();
+  });
+});
+
+
+describe("IBGE SIDRA collector", () => {
+  it("calls the official keyless API and emits only observed national macro context", async () => {
+    const urls: string[] = [];
+    const ctx: CollectorContext = {
+      now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async (url) => {
+        urls.push(url);
+        return [
+          { D1C: "Nível Territorial (Código)", D1N: "Nível Territorial", V: "Valor", D3C: "Mês (Código)", D3N: "Mês" },
+          { D1C: "1", D1N: "Brasil", V: "0.18", D3C: "202610", D3N: "outubro 2026" },
+          { D1C: "33", D1N: "Rio de Janeiro", V: "0.22", D3C: "202610", D3N: "outubro 2026" },
+        ];
+      },
+    };
+    const out = await collectIbgeSidra(ctx);
+    expect(urls).toEqual(["https://apisidra.ibge.gov.br/values/t/1737/n1/1/v/63/p/last%2012"]);
+    expect(out.calls).toBe(1);
+    expect(out.nextOffset).toBeNull();
+    expect(out.signals).toHaveLength(1);
+    expect(out.signals[0]).toMatchObject({
+      country_code: "BR", value: 0.18, signal_type: "contexto",
+      natural_key: "ibge-sidra:1737:63:202610", source_type: "observado",
+    });
+  });
+
+  it("records empty or malformed responses as partial errors instead of false successful data", async () => {
+    const out = await collectIbgeSidra({
+      now: new Date(at), validCountries: valid, env: () => undefined, fetchJson: async () => null,
+    });
+    expect(out.signals).toEqual([]);
+    expect(out.partialErrors).toHaveLength(1);
+  });
+});
+
+describe("Banco Central SGS collector", () => {
+  it("collects bounded daily windows across the three configured official series", async () => {
+    const urls: string[] = [];
+    const ctx: CollectorContext = {
+      now: new Date("2026-12-07T20:00:00.000Z"), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async (url) => {
+        urls.push(url);
+        return [{ data: "07/12/2026", valor: "5,4321" }];
+      },
+    };
+    const out = await collectBcbSgs(ctx);
+    expect(urls).toHaveLength(3);
+    expect(urls[0]).toContain("bcdata.sgs.1/dados?formato=json");
+    expect(urls[0]).toContain("dataInicial=07%2F11%2F2026");
+    expect(urls[0]).toContain("dataFinal=07%2F12%2F2026");
+    expect(out.calls).toBe(3);
+    expect(out.signals).toHaveLength(3);
+    expect(out.signals[0]).toMatchObject({
+      country_code: "BR", value: 5.4321, signal_type: "contexto",
+      natural_key: "bcb-sgs:1:2026-12-07", source_type: "observado",
+    });
+    expect(out.signals[0]?.source_url).toBe(urls[0]);
+    expect(out.partialErrors).toEqual([]);
+  });
+
+  it("respects scheduled step size and isolates an individual series failure", async () => {
+    let calls = 0;
+    const ctx: CollectorContext = {
+      now: new Date(at), validCountries: valid, env: () => undefined, sleep: async () => {},
+      fetchJson: async () => { calls++; throw new RadarFetchError("HTTP 503 em api.bcb.gov.br", 503); },
+    };
+    const out = await collectBcbSgs(ctx, { offset: 0, size: 1 });
+    expect(calls).toBe(1);
+    expect(out.nextOffset).toBe(1);
+    expect(out.partialErrors).toHaveLength(1);
+    expect(out.signals).toEqual([]);
   });
 });

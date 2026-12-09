@@ -273,3 +273,24 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 ## 04/12/2026 — Graphify e especialistas (prompt-311)
 - Uma só implementação do Graphify: o cliente vem do PR #26; a principal só traz o contrato de estados/evidência. Verde só após leitura autenticada com índice do último commit.
 - Especialistas sem executor real ficam "assistidos"; resposta em texto não conclui tarefa.
+
+## 07/12/2026 — Sessão única e leitura honesta do Radar
+- Rotas e server functions validam sessão pelo mesmo contrato: chave publicável + `getClaims`, com cliente escopado ao usuário. Service-role não decide autorização de leitura; RLS (`is_org_member`/`can_access_project`) é a autoridade.
+- Telas que chamam `/api/integrations/readiness` renovam o token antes e repetem uma vez após 401; `session_expired` é distinto de `invalid_session`. Nenhuma tela trata falha de leitura como lista vazia.
+- Radar: `radar_products` vazia é estado vazio verdadeiro (com cadastro manual); erro de sessão/permissão aparece como erro com código seguro, nunca como "nenhum produto".
+
+## 08/12/2026 — Central de Disparo lê o que é do dono
+
+- Campanhas e contatos vêm direto de `dispatch_campaigns`/`dispatch_targets` pelo cliente publicável (RLS `user_id = auth.uid()`); a tela não depende de uma ação `list_campaigns` que a Edge Function não oferece.
+- O limite (`daily_cap`) é aplicado no cliente a cada disparo; o que passa do limite continua `queued`, nunca é descartado. Disparar de novo e reenfileirar falhas exigem confirmação porque podem duplicar contatos.
+- Leitura de `dispatch_accounts` é restrita a `channel, status, last_checked_at`; `config` (tokens) nunca vai para a tela.
+- Regras puras de limite/lote em `src/features/dispatch/plan.ts`; a Edge Function agora conta os envios do dia (UTC) e reduz o lote ao `daily_cap` (ação `list_campaigns` incluída) — o código vale a partir do próximo redeploy.
+
+## 08/12/2026 — Sessão Disparadora Ninja: assistente, não robô
+
+- A plataforma não publica sozinha: a fila (`disparadora_sessions`/`disparadora_items`) é montada no app e a extensão assistente abre o compositor oficial e copia a descrição; o dono escolhe a mídia e confirma o publicar. Cada resultado vira `disparadora_runs`.
+- A extensão usa o login já existente no app (token da sessão) + chave publicável; o RLS `user_id = auth.uid()` limita a leitura/escrita ao dono. A service key nunca vai ao navegador nem à extensão. Sem login automático, sem clique automático, sem scraping e sem pedido de entrada em grupo.
+- Intervalo entre aberturas é sorteado entre o mínimo e o máximo da sessão e persistido no navegador; "Liberar agora" exige confirmação. Pausar/retomar/parar reflete no app; reabrir a volta preserva o histórico.
+- Verdade por canal (matriz em `src/services/publishing-capabilities.ts`): Instagram, Página do Facebook e YouTube têm API oficial e podem rodar no servidor quando o dono conectar o app; TikTok público depende de auditoria; Kwai não tem API orgânica aberta; grupos do Facebook não têm API desde 22/04/2024. Enquanto não houver credencial real, o estado é "aguardando conexão", nunca "conectado".
+- Publicar com o notebook desligado só é possível pelo caminho oficial no servidor; a extensão exige o navegador aberto. Nada foi declarado conectado sem teste real.
+- Grupos do Facebook: o fluxo "buscar por nicho → pedir entrada → escolher os aceitos" é manual; `organic_groups.join_status` registra o que o dono fez na própria conta e o plano só agenda grupos `member`/`accepted`. A API de grupos não existe desde 22/04/2024, então o app não busca, não entra e não publica sozinho.
