@@ -181,9 +181,9 @@ export function nextPendingItem<T extends QueueItem>(items: readonly T[]): T | n
   return pending.reduce((best, item) => (item.position < best.position ? item : best), pending[0]!);
 }
 
-/** A volta terminou quando todo item já foi publicado ou pulado. */
+/** A volta terminou quando não há mais item pendente (publicado, pulado ou falho). */
 export function cycleComplete(items: readonly { status: ItemStatus }[]): boolean {
-  return items.length > 0 && items.every((i) => i.status === "published" || i.status === "skipped");
+  return items.length > 0 && items.every((i) => i.status !== "pending");
 }
 
 /** Uma sessão só avança quando está rodando. */

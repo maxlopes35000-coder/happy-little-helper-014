@@ -95,6 +95,7 @@ describe("ordem da fila", () => {
   it("fecha a volta quando tudo foi publicado ou pulado", () => {
     expect(cycleComplete([{ status: "published" }, { status: "skipped" }])).toBe(true);
     expect(cycleComplete([{ status: "published" }, { status: "pending" }])).toBe(false);
+    expect(cycleComplete([{ status: "published" }, { status: "failed" }])).toBe(true);
   });
 
   it("reabre a volta preservando os itens", () => {
