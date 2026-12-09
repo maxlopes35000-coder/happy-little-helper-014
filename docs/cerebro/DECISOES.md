@@ -285,3 +285,11 @@ Todo texto de IA passa por `src/lib/free-ai.server.ts`; ordem e privacidade deci
 - O limite (`daily_cap`) é aplicado no cliente a cada disparo; o que passa do limite continua `queued`, nunca é descartado. Disparar de novo e reenfileirar falhas exigem confirmação porque podem duplicar contatos.
 - Leitura de `dispatch_accounts` é restrita a `channel, status, last_checked_at`; `config` (tokens) nunca vai para a tela.
 - Regras puras de limite/lote em `src/features/dispatch/plan.ts`; a Edge Function agora conta os envios do dia (UTC) e reduz o lote ao `daily_cap` (ação `list_campaigns` incluída) — o código vale a partir do próximo redeploy.
+
+## 08/12/2026 — Sessão Disparadora Ninja: assistente, não robô
+
+- A plataforma não publica sozinha: a fila (`disparadora_sessions`/`disparadora_items`) é montada no app e a extensão assistente abre o compositor oficial e copia a descrição; o dono escolhe a mídia e confirma o publicar. Cada resultado vira `disparadora_runs`.
+- A extensão usa o login já existente no app (token da sessão) + chave publicável; o RLS `user_id = auth.uid()` limita a leitura/escrita ao dono. A service key nunca vai ao navegador nem à extensão. Sem login automático, sem clique automático, sem scraping e sem pedido de entrada em grupo.
+- Intervalo entre aberturas é sorteado entre o mínimo e o máximo da sessão e persistido no navegador; "Liberar agora" exige confirmação. Pausar/retomar/parar reflete no app; reabrir a volta preserva o histórico.
+- Verdade por canal (matriz em `src/services/publishing-capabilities.ts`): Instagram, Página do Facebook e YouTube têm API oficial e podem rodar no servidor quando o dono conectar o app; TikTok público depende de auditoria; Kwai não tem API orgânica aberta; grupos do Facebook não têm API desde 22/04/2024. Enquanto não houver credencial real, o estado é "aguardando conexão", nunca "conectado".
+- Publicar com o notebook desligado só é possível pelo caminho oficial no servidor; a extensão exige o navegador aberto. Nada foi declarado conectado sem teste real.
