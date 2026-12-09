@@ -7,7 +7,22 @@ export const MIN_REST_MIN = 3;
 export const DEFAULT_REST_MIN = 3;
 export const MAX_POSTS_PER_DAY = 40;
 
-export type GroupLite = { id: string; name: string; niche: string; allows_links: boolean };
+export type GroupLite = { id: string; name: string; niche: string; allows_links: boolean; join_status?: JoinStatus };
+
+/** Situação do vínculo com o grupo — registrada à mão; o Facebook não expõe API para entrar. */
+export type JoinStatus = "member" | "requested" | "accepted" | "declined";
+
+export const JOIN_STATUS_LABEL: Record<JoinStatus, string> = {
+  member: "Participando",
+  requested: "Pedi entrada",
+  accepted: "Aceito",
+  declined: "Recusado",
+};
+
+/** Só grupos onde a pessoa já está (ou foi aceita) podem receber post. */
+export function isJoined(status?: JoinStatus): boolean {
+  return status === undefined || status === "member" || status === "accepted";
+}
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -33,8 +48,10 @@ export const clampRest = (min: number) => Math.max(MIN_REST_MIN, Math.min(240, M
  */
 export function planSchedule(groups: GroupLite[], start: Date, restMin: number, hasLink: boolean) {
   const rest = clampRest(restMin);
-  const eligible = groups.filter((g) => !hasLink || g.allows_links);
-  const skipped = groups.filter((g) => hasLink && !g.allows_links);
+  const joined = groups.filter((g) => isJoined(g.join_status));
+  const pendingJoin = groups.filter((g) => !isJoined(g.join_status));
+  const eligible = joined.filter((g) => !hasLink || g.allows_links);
+  const skipped = joined.filter((g) => hasLink && !g.allows_links);
   const slots: { groupId: string; at: Date }[] = [];
   let dayStart = new Date(start); let inDay = 0; let t = new Date(start);
   for (const g of eligible) {
@@ -42,7 +59,7 @@ export function planSchedule(groups: GroupLite[], start: Date, restMin: number, 
     slots.push({ groupId: g.id, at: new Date(t) });
     t = new Date(t.getTime() + rest * 60_000); inDay++;
   }
-  return { slots, skipped, restMin: rest };
+  return { slots, skipped, pendingJoin, restMin: rest };
 }
 
 export function validateGroup(i: { name: string; url: string; niche: string }) {
