@@ -200,7 +200,7 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
       "No endereço publicado, abra Integrações → Mercado Livre → Conectar e autorize a conta. O callback esperado é https://happy-little-helper-014.vercel.app/api/integrations/oauth/callback.",
     ],
     secretNames: ["MERCADOLIVRE_CLIENT_ID", "MERCADOLIVRE_CLIENT_SECRET"], cost: "Grátis",
-    note: "Tendências de busca de AR, BR, CL, MX, CO, UY e PE. Usa OAuth da conta autorizada com renovação segura do token; a lista mostra posição, não volume nem vendas."
+    note: "Tendências semanais e listagens ativas encontradas pelos termos comerciais em AR, BR, CL, MX, CO, UY e PE. Posição não é volume; anúncio ativo não comprova venda, comissão, margem ou direito de revenda."
   },
   merchant_best_sellers: {
     steps: ["Crie ou abra sua conta em merchants.google.com.", "Confira se ela cumpre os requisitos mínimos do relatório \"Mais vendidos\".", "Me envie \"conectar Merchant Center\" para eu preparar a autorização do Google."],
