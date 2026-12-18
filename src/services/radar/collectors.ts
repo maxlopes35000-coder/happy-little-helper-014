@@ -6,6 +6,7 @@
 
 import { ISO_NUMERIC_TO_ALPHA2 } from "./iso-numeric";
 import { classifyPublicSignal } from "@/services/public-signal-classifier";
+import type { Json } from "@/integrations/supabase/types";
 export type SignalRow = {
   signal_type: "oferta" | "busca" | "video" | "best_seller" | "venda_propria" | "anuncio" | "interesse" | "contexto";
   country_code: string | null;
@@ -27,9 +28,9 @@ export type MarketOfferRow = {
   offer_key: string; offer_name: string; offer_type: "fisico"; country_code: string;
   source: "Mercado Livre"; source_url: string | null; first_seen_at: string; last_seen_at: string;
   trend: "ESTÁVEL"; trend_basis: "SEM_BASE_TEMPORAL"; trend_score: null;
-  analysis_summary: string; recommendation: Record<string, unknown>; saturation_index: null;
+  analysis_summary: string; recommendation: Json; saturation_index: null;
   saturation_status: "sem_base"; active_distinct_ads: null; saturation_label: "Não medido";
-  destination_fingerprint: string; structured_analysis: Record<string, unknown>;
+  destination_fingerprint: string; structured_analysis: Json;
   category: string | null; entry_mode: "coletado";
 };
 
