@@ -5,13 +5,13 @@
  */
 import { COLLECTORS, FULL_RUN, RadarFetchError, STEP_SIZE, redactSecrets, type CollectorOutput, type FetchJson } from "@/services/radar/collectors";
 import { missingCredentials, type RadarSource } from "@/services/radar/sources";
-import { getConnectedProviderAccessToken } from "@/services/integration-accounts.server";
+import { getConnectedProviderAccess } from "@/services/integration-accounts.server";
 
 const TIMEOUT_MS = 12_000;
 const RETRY_DELAYS_MS = [600, 1800];
 const CHUNK = 500;
 /** Max tasks per manual run for slow sources (the rest continues on the next scheduled ticks). */
-const MANUAL_STEP: Record<string, number> = { google_ads_planejador: 4 };
+const MANUAL_STEP: Record<string, number> = { google_ads_planejador: 4, ml_tendencias: 1 };
 
 export const realFetchJson: FetchJson = async (url, init) => {
   const u = new URL(url);
@@ -89,7 +89,7 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const cursor = (source as unknown as { cursor?: number }).cursor ?? 0;
     // Slow sources (several seconds per call) never run the whole cycle in one request, not even when started by hand.
     const step = opts.trigger === "manual" && !MANUAL_STEP[slug] ? FULL_RUN : { offset: cursor, size: opts.trigger === "manual" ? MANUAL_STEP[slug]! : STEP_SIZE[slug] ?? 4 };
-    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n], getIntegrationAccessToken: (provider) => getConnectedProviderAccessToken(provider) }, quotaLeft, step);
+    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n], getIntegrationAccessToken: (provider) => getConnectedProviderAccess(provider) }, quotaLeft, step);
     const cycleDone = output.nextOffset == null;
 
     // One row per natural_key per write (a feed can repeat a term; the upsert refuses duplicates in one batch).
