@@ -5,6 +5,7 @@
  */
 import { COLLECTORS, FULL_RUN, RadarFetchError, STEP_SIZE, redactSecrets, type CollectorOutput, type FetchJson } from "@/services/radar/collectors";
 import { missingCredentials, type RadarSource } from "@/services/radar/sources";
+import { getConnectedProviderAccessToken } from "@/services/integration-accounts.server";
 
 const TIMEOUT_MS = 12_000;
 const RETRY_DELAYS_MS = [600, 1800];
@@ -88,7 +89,7 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const cursor = (source as unknown as { cursor?: number }).cursor ?? 0;
     // Slow sources (several seconds per call) never run the whole cycle in one request, not even when started by hand.
     const step = opts.trigger === "manual" && !MANUAL_STEP[slug] ? FULL_RUN : { offset: cursor, size: opts.trigger === "manual" ? MANUAL_STEP[slug]! : STEP_SIZE[slug] ?? 4 };
-    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n] }, quotaLeft, step);
+    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n], getIntegrationAccessToken: (provider) => getConnectedProviderAccessToken(provider) }, quotaLeft, step);
     const cycleDone = output.nextOffset == null;
 
     // One row per natural_key per write (a feed can repeat a term; the upsert refuses duplicates in one batch).
