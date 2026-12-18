@@ -29,7 +29,7 @@ describe("Search Console — resolução de propriedades verificadas e paginaç�
       targetUrl: "https://happy-little-helper-014.vercel.app/",
       entries: [
         { siteUrl: "https://happy-little-helper-014.vercel.app/", permissionLevel: "siteOwner" },
-        { siteUrl: "sc-domain:lovable.app", permissionLevel: "siteFullUser" },
+        { siteUrl: "sc-domain:vercel.app", permissionLevel: "siteFullUser" },
         { siteUrl: "https://nao-verificado.example.com/", permissionLevel: "siteUnverifiedUser" },
       ],
     });
@@ -37,7 +37,7 @@ describe("Search Console — resolução de propriedades verificadas e paginaç�
     if (res.status === "selection_required") {
       expect(res.candidates).toEqual([
         "https://happy-little-helper-014.vercel.app/",
-        "sc-domain:lovable.app",
+        "sc-domain:vercel.app",
       ]);
       expect(res.verifiedCount).toBe(2);
     }
@@ -46,7 +46,7 @@ describe("Search Console — resolução de propriedades verificadas e paginaç�
   it("aceita selectedSiteUrl apenas quando consta exatamente na lista verificada", () => {
     const entries = [
       { siteUrl: "https://happy-little-helper-014.vercel.app/", permissionLevel: "siteOwner" },
-      { siteUrl: "sc-domain:lovable.app", permissionLevel: "siteFullUser" },
+      { siteUrl: "sc-domain:vercel.app", permissionLevel: "siteFullUser" },
     ];
     const ok = resolveVerifiedSearchConsoleSite({
       entries,
