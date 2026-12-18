@@ -13,6 +13,7 @@ import { IMPORT_TEMPLATE_CSV, parseOfferImport, type ImportError } from "@/servi
 import { checkTestPlan, parseMoneyToCents } from "@/services/radar/test-plan";
 import { checkAgainstCaps, labDbError, needsEscalationJustification } from "@/services/test-lab";
 import { EvidenceBadge } from "./EvidenceBadge";
+import { PublicSignalOpportunities } from "@/components/offers/PublicSignalOpportunities";
 import { RadarRiskCeiling } from "./RadarRiskCeiling";
 import {
   DEFAULT_RADAR_FILTERS,
@@ -112,7 +113,11 @@ export function RadarOffersTab({ projectId, preset }: { projectId?: string; pres
           {offers.isLoading ? <Esqueleto linhas={3} /> : offers.error ? (
             <div className="flex flex-wrap items-center gap-3"><Led id="d7-ofertas-erro" estado="erro" rotulo="Não foi possível ler as ofertas" codigo="rede" /><Botao nivel="prata" onClick={() => void offers.refetch()}><RefreshCw size={14} />Tentar novamente</Botao></div>
           ) : !base.length ? (
-            <EstadoVazio icone={Radar} titulo="Ainda sem sinal" texto="Importe CSV/JSON ou cadastre uma oferta. Cada entrada manual mantém sua origem." acao={<Link to="/integrations" className="inline-flex min-h-11 items-center rounded-lg border border-radar-line px-4 text-sm text-radar-silver-bright">Conectar uma fonte</Link>} />
+            <>
+              <EstadoVazio icone={Radar} titulo="Ainda não há ofertas de produto registradas" texto="A tabela de ofertas está vazia. Os sinais públicos abaixo ajudam a pesquisar oportunidades, mas não são produtos validados nem vendas. Cadastre/import uma oferta ou transforme uma pista em hipótese na Sazonalidade." acao={<Link to="/integrations" className="inline-flex min-h-11 items-center rounded-lg border border-radar-line px-4 text-sm text-radar-silver-bright">Conectar fontes comerciais</Link>} />
+              <PublicSignalOpportunities />
+              <div className="mt-3"><Link to="/sazonalidade" className="inline-flex min-h-10 items-center rounded-lg border border-emerald-300/25 px-3 text-xs text-emerald-200">Abrir Sazonalidade e gerar hipóteses</Link></div>
+            </>
           ) : !list.length ? <EstadoVazio icone={Radar} titulo="Nenhuma oferta com esses filtros" /> : (
             <div className="grid gap-3 lg:grid-cols-2">
               {list.map((o) => <OfferCard key={o.id} offer={o} projectId={projectId} countryName={o.countryCode ? nameOf.get(o.countryCode) ?? o.countryCode : "Sem país"} />)}
