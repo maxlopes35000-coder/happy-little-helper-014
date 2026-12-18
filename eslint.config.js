@@ -35,4 +35,12 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Legacy Deno Edge Functions consume third-party JSON payloads; keep the explicit-any exception
+  // scoped to these serverless adapters while their payload contracts are migrated to unknown/guards.
+  {
+    files: ["supabase/functions/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
 );
