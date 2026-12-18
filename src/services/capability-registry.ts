@@ -675,7 +675,7 @@ export function deriveState(def: Pick<CapabilityDef, "screen" | "declared" | "pa
   if (!def.screen) return def.declared ?? "planejado";
   if (screenIsSoon(def.screen)) return def.declared ?? "planejado";
   const ev = EVIDENCE[def.screen];
-  if (!ev) return "parcial";
+  if (!ev) return def.declared ?? "parcial";
   if (ev.demo || def.partial) return def.needs === "credenciais" && !ev.demo ? "aguardando_credenciais" : "parcial";
   if (ev.tests.length === 0) return "parcial";
   if (def.needs === "credenciais") return "aguardando_credenciais";
