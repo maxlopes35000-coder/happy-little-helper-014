@@ -104,6 +104,7 @@ function SeasonalityPage() {
           setGenFocus(`Investigue uma oferta digital low ticket relacionada ao sinal público “${term}” (${category}). Fontes que registraram o sinal: ${sources.join(", ") || "fonte pública"}. Trate isso apenas como pista de interesse; não afirme vendas, faturamento, volume mensal ou baixa concorrência sem evidência independente.`);
           setGenOpen([]);
         }} />
+        <Ideas ideas={ideas} tab={tab} setTab={setTab} profile={profile} pid={pid!} onChange={refresh} />
         <section className="mt-6 rounded-2xl border border-white/10 bg-white/[.02] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-white">Próximas oportunidades · 90 dias</h2>
@@ -129,7 +130,7 @@ function SeasonalityPage() {
             <ManualDate pid={pid!} onDone={refresh} />
           </section>
         </div>
-        <Ideas ideas={ideas} tab={tab} setTab={setTab} profile={profile} pid={pid!} onChange={refresh} />
+        
         <Taste profile={profile} ts={ts} pid={pid!} onChange={refresh} />
         {genOpen && <GenerateDialog pid={pid!} preset={genOpen} initialFocus={genFocus} options={upcoming(today, 90, ov, man)} onClose={() => { setGenOpen(null); setGenFocus(""); }} onDone={() => { refresh(); setTab("nova"); }} />}
       </>}
@@ -209,7 +210,7 @@ function GenerateDialog({ pid, preset, initialFocus, options, onClose, onDone }:
 const TABS = [["nova", "Novas"], ["aprovada", "Aprovadas"], ["descartada", "Descartadas"], ["arquivada", "Arquivadas"], ["em_producao", "Em produção"], ["em_teste", "Em teste"], ["escalando", "Escalando"]] as const;
 function Ideas({ ideas, tab, setTab, profile, pid, onChange }: { ideas: Idea[]; tab: string; setTab: (t: string) => void; profile: ReturnType<typeof tasteProfile>; pid: string; onChange: () => void }) {
   const list = ideas.filter((i) => i.status === tab).map((i) => ({ i, c: likeChance({ tags: i.tags, audience_type: i.audience_type, delivery_format: i.delivery_format, date_key: i.date_key, price_max_cents: i.price_max_cents }, profile) })).sort((a, b) => b.c.score - a.c.score);
-  return <section className="mt-6"><div className="flex gap-1 overflow-x-auto">{TABS.map(([id, l]) => <button key={id} onClick={() => setTab(id)} className={`h-11 shrink-0 rounded-lg px-3 text-sm ${tab === id ? "bg-white/10 text-white" : "text-slate-400"}`}>{l} ({ideas.filter((x) => x.status === id).length})</button>)}</div>
+  return <section className="mt-6"><div className="mb-3"><h2 className="text-base font-semibold text-white">Ideias de oferta</h2><p className="mt-1 text-xs text-slate-400">{ideas.length} ideia(s) salvas neste projeto. Hipóteses precisam de validação antes de virar oferta comercial.</p></div><div className="flex gap-1 overflow-x-auto">{TABS.map(([id, l]) => <button key={id} onClick={() => setTab(id)} className={`h-11 shrink-0 rounded-lg px-3 text-sm ${tab === id ? "bg-white/10 text-white" : "text-slate-400"}`}>{l} ({ideas.filter((x) => x.status === id).length})</button>)}</div>
     {!list.length && <p className="py-8 text-center text-sm text-slate-500">Nada aqui ainda. Escolha datas e toque em "Gerar ideias".</p>}
     <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{list.map(({ i, c }) => <IdeaCard key={i.id} i={i} because={c.because} pid={pid} onChange={onChange} />)}</div></section>;
 }
