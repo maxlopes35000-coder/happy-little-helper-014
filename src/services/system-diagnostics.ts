@@ -90,6 +90,8 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "seo/organico": { tables: [], tests: [], note: "Motor orgânico usa Edge Function própria e tabelas sem project_id; o diagnóstico atual não agrega conteúdo de outras contas nem afirma registros sem escopo verificável." },
   "seo/seo-auto": { tables: [t("seo_pages", "updated_at")], tests: [s("ninja-seo-pages.test.ts")], note: "Páginas do site do usuário com checagem, dados estruturados e sitemap por site. Envio ao Google depende da conta Google conectada na Publicação gratuita." },
   "seo/palavras-chave": { tables: [], tests: [s("keyword-research.test.ts")], note: "Mesma tela de Demanda: Planejador do Google Ads, só leitura." },
+  "sales/assinaturas": { tables: [t("customer_subscriptions"), t("customer_memberships")], tests: [], note: "Lê assinaturas e acessos do projeto. Receita recorrente é estimativa normalizada; nenhuma cobrança futura ou pagamento é presumido." },
+  "sales/conectores": { tables: [t("offers"), t("products")], tests: [], note: "Guarda o link de checkout externo na oferta. Não lê o painel de Hotmart/Kiwify nem confirma vendas sem webhook ou integração própria." },
   "sales/produtos": { tables: [t("products"), t("offers")], tests: [s("commerce-rules.test.ts")] },
   "sales/checkout": { tables: [t("checkout_sessions", "updated_at")], tests: [s("ninja-sales-payment-suite.test.ts")] },
   "sales/pedidos": { tables: [t("orders")], tests: [s("payment-order-reconciliation.test.ts")] },
