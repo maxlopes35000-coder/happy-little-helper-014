@@ -11,6 +11,7 @@ import { PRODUCT_SOURCES, sourceForUrl } from "@/services/product-sources";
 import { Field, KindTag, Panel, btn, btnPrimary, input } from "./factory-ui";
 import { toCents } from "./factory-format";
 import { supabase } from "@/integrations/supabase/client";
+import { classifyPublicSignal } from "@/services/public-signal-classifier";
 
 const FORMATS = ["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"] as const;
 
@@ -36,13 +37,15 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
         .in("signal_type", ["busca", "interesse"]).gte("collected_at", since)
         .order("collected_at", { ascending: false }).limit(400);
       if (error) throw error;
-      const groups = new Map<string, { term: string; count: number; latest: string; source: string; source_url: string | null }>();
+      const groups = new Map<string, { term: string; category: string; count: number; latest: string; source: string; source_url: string | null }>();
       for (const row of data ?? []) {
         const term = String(row.term ?? "").trim();
         if (!term) continue;
+        const category = classifyPublicSignal(term);
+        if (!category) continue;
         const key = term.toLocaleLowerCase("pt-BR");
         const prev = groups.get(key);
-        if (!prev) groups.set(key, { term, count: 1, latest: row.collected_at, source: row.methodology ?? "Fonte pública", source_url: row.source_url ?? null });
+        if (!prev) groups.set(key, { term, category, count: 1, latest: row.collected_at, source: row.methodology ?? "Fonte pública", source_url: row.source_url ?? null });
         else {
           prev.count += 1;
           if (Date.parse(row.collected_at) > Date.parse(prev.latest)) {
@@ -96,6 +99,7 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
                         <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                         <div className="min-w-0 flex-1">
                           <p className="break-words text-sm font-medium text-white">{item.term}</p>
+                          <p className="mt-1 text-[11px] text-emerald-200">{item.category}</p>
                           <p className="mt-1 text-[11px] text-slate-400">{item.count} registro(s) · {item.source} · {new Date(item.latest).toLocaleDateString("pt-BR")}</p>
                           {item.source_url ? <a href={item.source_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-block text-[11px] text-sky-300 underline">Abrir origem</a> : null}
                         </div>
