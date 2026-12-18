@@ -81,7 +81,7 @@ export function PublicSignalOpportunities({ onUseSignal }: { onUseSignal?: (term
           .in("signal_type", ["busca", "interesse", "video", "oferta", "best_seller"])
           .gte("collected_at", since)
           .order("collected_at", { ascending: false })
-          .limit(500),
+          .limit(1500),
         supabase.from("radar_sources").select("id, name, slug, site_url"),
       ]);
       if (signals.error) throw signals.error;
@@ -106,7 +106,7 @@ export function PublicSignalOpportunities({ onUseSignal }: { onUseSignal?: (term
         <p role="status" className="mt-4 rounded-lg border border-amber-400/20 p-3 text-xs text-amber-200">Não foi possível consultar os sinais agora. O calendário e as ideias salvas continuam disponíveis.</p>
       ) : !query.data?.length ? (
         <div className="mt-4 rounded-lg border border-white/10 p-3 text-xs text-slate-400">
-          Nenhuma pista comercial relevante foi encontrada nos sinais recentes do Brasil. Isso não significa ausência de mercado; confira as fontes e conecte as fontes comerciais que exigem autorização.
+          Nenhuma pista comercial foi classificada nos registros consultados. O Radar continua mostrando os sinais brutos nas fontes; amplie a janela ou refine os temas antes de concluir que não há oportunidade.
           <Link to="/radar" search={{ aba: "fontes" }} className="ml-1 inline-flex items-center gap-1 text-emerald-300 underline">Ver fontes <ExternalLink size={11} /></Link>
         </div>
       ) : (
