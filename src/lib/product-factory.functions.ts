@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { AnalysisResult } from "@/services/product-intelligence";
 import type { QualityCheck } from "@/services/product-doc";
 import type { LaunchCheck, ClaimIssue } from "@/services/product-launch";
+import { classifyPublicSignal } from "@/services/public-signal-classifier";
 
 type Fail = { status: "forbidden" | "not_found" | "invalid" | "error"; message: string };
 type Sb = { rpc: (fn: "can_write_project", args: { _project: string }) => PromiseLike<{ data: unknown }> };
