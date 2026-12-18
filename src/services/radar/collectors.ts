@@ -69,6 +69,8 @@ export type CollectorContext = {
   /** ISO2 codes present in radar_countries (rows for unknown codes are dropped, never guessed). */
   validCountries: Set<string>;
   env: (name: string) => string | undefined;
+  /** Server-side OAuth token provider for authorized marketplace collectors. */
+  getIntegrationAccessToken?: (provider: "mercado-livre") => Promise<string | null>;
   /** Pause between calls to the same host (polite use of free APIs). Tests pass a no-op. */
   sleep?: (ms: number) => Promise<void>;
 };
@@ -469,14 +471,9 @@ export function parseMlTrends(json: unknown, country: string, collectedAt: strin
     }));
 }
 
-/** App token via client_credentials (the app's own credentials; valid a few hours, requested fresh on each run). */
+/** Retrieves the user-authorized OAuth token; client_credentials is not used for this API. */
 export async function mercadoLivreToken(ctx: CollectorContext): Promise<string | null> {
-  const id = ctx.env("MERCADOLIVRE_CLIENT_ID");
-  const secret = ctx.env("MERCADOLIVRE_CLIENT_SECRET");
-  if (!id || !secret) return null;
-  const body = new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret }).toString();
-  const json = (await ctx.fetchJson("https://api.mercadolibre.com/oauth/token", { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } })) as { access_token?: string } | null;
-  return json?.access_token ?? null;
+  return ctx.getIntegrationAccessToken ? ctx.getIntegrationAccessToken("mercado-livre") : null;
 }
 
 export async function collectMlTrends(ctx: CollectorContext, step: Step = FULL_RUN): Promise<CollectorOutput> {
@@ -486,7 +483,7 @@ export async function collectMlTrends(ctx: CollectorContext, step: Step = FULL_R
   let token: string | null;
   try { out.calls++; token = await mercadoLivreToken(ctx); }
   catch (e) { out.partialErrors.push(errorText("Mercado Livre (autorização do app)", e)); return out; }
-  if (!token) { out.partialErrors.push("Mercado Livre não devolveu autorização: confira MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET."); return out; }
+  if (!token) { out.partialErrors.push("Mercado Livre não conectado: autorize sua conta em Integrações e confira as credenciais OAuth do app no servidor."); return out; }
   const countries = Object.keys(ML_SITES).filter((c) => ctx.validCountries.has(c));
   out.nextOffset = await runSlice(countries, step, async (cc, i) => {
     if (i > 0) await pause(ctx, 300);
