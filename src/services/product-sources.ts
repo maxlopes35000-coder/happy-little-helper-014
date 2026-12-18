@@ -63,7 +63,7 @@ export function sourceForUrl(url: string): SourceId {
 
 /** Sources whose items can never be pre-classified above "unknown". */
 export function forcedUnknownRights(source: SourceId): boolean {
-  return source === "drive_de_pobre" || source === "url_manual" || source === "ia_hipotese";
+  return source === "drive_de_pobre" || source === "url_manual" || source === "ia_hipotese" || source === "radar_sinais";
 }
 
 /** Same normalization as public.product_dedupe_key (keep in sync). */
