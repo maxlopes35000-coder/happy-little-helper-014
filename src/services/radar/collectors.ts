@@ -5,6 +5,8 @@
  */
 
 import { ISO_NUMERIC_TO_ALPHA2 } from "./iso-numeric";
+import { classifyPublicSignal } from "@/services/public-signal-classifier";
+import type { Json } from "@/integrations/supabase/types";
 export type SignalRow = {
   signal_type: "oferta" | "busca" | "video" | "best_seller" | "venda_propria" | "anuncio" | "interesse" | "contexto";
   country_code: string | null;
@@ -22,6 +24,16 @@ export type SignalRow = {
   natural_key: string;
 };
 
+export type MarketOfferRow = {
+  offer_key: string; offer_name: string; offer_type: "fisico"; country_code: string;
+  source: "Mercado Livre"; source_url: string | null; first_seen_at: string; last_seen_at: string;
+  trend: "ESTÁVEL"; trend_basis: "SEM_BASE_TEMPORAL"; trend_score: null;
+  analysis_summary: string; recommendation: Json; saturation_index: null;
+  saturation_status: "sem_base"; active_distinct_ads: null; saturation_label: "Não medido";
+  destination_fingerprint: string; structured_analysis: Json;
+  category: string | null; entry_mode: "coletado";
+};
+
 export type DateRow = {
   country_code: string;
   date: string;
@@ -36,14 +48,18 @@ export type CollectorOutput = {
   signals: SignalRow[]; dates: DateRow[]; quotaUsed: number; partialErrors: string[]; calls: number;
   /** Position to continue from on the next step, or null when the whole cycle is done. */
   nextOffset: number | null;
+  /** Project that owns the connected marketplace OAuth account, used to scope collected listings. */
+  targetProjectId?: string | null;
+  /** Actual marketplace listings returned by official search endpoints. */
+  offers?: MarketOfferRow[];
 };
 
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 1, google_trends_rss: 5, google_ads_planejador: 1 };
 
-const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
+const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null, offers: [] });
 
 /** Runs tasks[offset, offset+size) in order; returns where to continue. */
 async function runSlice<T>(tasks: T[], step: Step, run: (task: T, indexInSlice: number) => Promise<boolean | void>): Promise<number | null> {
@@ -69,8 +85,8 @@ export type CollectorContext = {
   /** ISO2 codes present in radar_countries (rows for unknown codes are dropped, never guessed). */
   validCountries: Set<string>;
   env: (name: string) => string | undefined;
-  /** Server-side OAuth token provider for authorized marketplace collectors. */
-  getIntegrationAccessToken?: (provider: "mercado-livre") => Promise<string | null>;
+  /** Server-side OAuth token and owning project for marketplace collectors. */
+  getIntegrationAccessToken?: (provider: "mercado-livre") => Promise<{ accessToken: string; projectId: string } | null>;
   /** Pause between calls to the same host (polite use of free APIs). Tests pass a no-op. */
   sleep?: (ms: number) => Promise<void>;
 };
@@ -471,8 +487,51 @@ export function parseMlTrends(json: unknown, country: string, collectedAt: strin
     }));
 }
 
+
+/** Parses actual active listing results from the official Mercado Livre search API. */
+export function parseMlListings(json: unknown, country: string, searchTerm: string, trendPosition: number, collectedAt: string): MarketOfferRow[] {
+  if (!json || typeof json !== "object" || !Array.isArray((json as { results?: unknown }).results)) return [];
+  const results = (json as { results: Array<Record<string, unknown>> }).results;
+  const out: MarketOfferRow[] = [];
+  for (const item of results) {
+    const id = typeof item.id === "string" ? item.id.trim() : "";
+    const title = typeof item.title === "string" ? item.title.trim() : "";
+    if (!id || !title) continue;
+    const rawPrice = typeof item.price === "number" ? item.price : Number.NaN;
+    const price = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : null;
+    const currency = typeof item.currency_id === "string" ? item.currency_id.toUpperCase() : null;
+    const permalink = typeof item.permalink === "string" && /^https:\/\//i.test(item.permalink) ? item.permalink : null;
+    const categoryId = typeof item.category_id === "string" ? item.category_id : null;
+    const seller = item.seller && typeof item.seller === "object" ? item.seller as Record<string, unknown> : null;
+    const sellerId = typeof item.seller_id === "number" ? item.seller_id : typeof seller?.id === "number" ? seller.id : null;
+    const soldQuantity = typeof item.sold_quantity === "number" && Number.isFinite(item.sold_quantity) ? item.sold_quantity : null;
+    const availableQuantity = typeof item.available_quantity === "number" && Number.isFinite(item.available_quantity) ? item.available_quantity : null;
+    const shipping = item.shipping && typeof item.shipping === "object" ? item.shipping as Record<string, unknown> : null;
+    const condition = typeof item.condition === "string" ? item.condition : null;
+    const freeShipping = typeof shipping?.free_shipping === "boolean" ? shipping.free_shipping : null;
+    out.push({
+      offer_key: `mercado-livre:${country.toUpperCase()}:${id}`,
+      offer_name: title.slice(0, 300), offer_type: "fisico", country_code: country.toUpperCase(),
+      source: "Mercado Livre", source_url: permalink, first_seen_at: collectedAt, last_seen_at: collectedAt,
+      trend: "ESTÁVEL", trend_basis: "SEM_BASE_TEMPORAL", trend_score: null,
+      analysis_summary: `Listagem ativa retornada pela busca oficial do Mercado Livre para “${searchTerm}” (posição ${trendPosition} na lista semanal de tendências). A listagem não comprova vendas recentes, margem, comissão ou direito de revenda.`,
+      recommendation: { status: "PESQUISA", next_step: "Verificar preço, frete, concorrência, política de afiliados e margem antes de qualquer teste.", evidence: "listagem_ativa_observada" },
+      saturation_index: null, saturation_status: "sem_base", active_distinct_ads: null, saturation_label: "Não medido",
+      destination_fingerprint: id,
+      structured_analysis: {
+        marketplace: "mercado_livre", item_id: id, price, currency, category_id: categoryId, seller_id: sellerId,
+        sold_quantity: soldQuantity, available_quantity: availableQuantity, condition, free_shipping: freeShipping,
+        search_term: searchTerm, search_term_position: trendPosition, collected_at: collectedAt,
+        evidence_type: "active_listing", sales_verified: false, affiliate_rights_verified: false,
+      },
+      category: null, entry_mode: "coletado",
+    });
+  }
+  return out;
+}
+
 /** Retrieves the user-authorized OAuth token; client_credentials is not used for this API. */
-export async function mercadoLivreToken(ctx: CollectorContext): Promise<string | null> {
+export async function mercadoLivreToken(ctx: CollectorContext): Promise<{ accessToken: string; projectId: string } | null> {
   return ctx.getIntegrationAccessToken ? ctx.getIntegrationAccessToken("mercado-livre") : null;
 }
 
@@ -480,26 +539,41 @@ export async function collectMlTrends(ctx: CollectorContext, step: Step = FULL_R
   const collectedAt = ctx.now.toISOString();
   const week = isoWeek(ctx.now);
   const out = emptyOutput();
-  let token: string | null;
-  try { out.calls++; token = await mercadoLivreToken(ctx); }
+  let connection: { accessToken: string; projectId: string } | null;
+  try { out.calls++; connection = await mercadoLivreToken(ctx); }
   catch (e) { out.partialErrors.push(errorText("Mercado Livre (autorização do app)", e)); return out; }
-  if (!token) { out.partialErrors.push("Mercado Livre não conectado: autorize sua conta em Integrações e confira as credenciais OAuth do app no servidor."); return out; }
-  const countries = Object.keys(ML_SITES).filter((c) => ctx.validCountries.has(c));
-  out.nextOffset = await runSlice(countries, step, async (cc, i) => {
-    if (i > 0) await pause(ctx, 300);
+  if (!connection) { out.partialErrors.push("Mercado Livre não conectado: autorize sua conta em Integrações e confira as credenciais OAuth do app no servidor."); return out; }
+  const token = connection.accessToken;
+  out.targetProjectId = connection.projectId;
+  const countries = Object.keys(ML_SITES).filter((cc) => ctx.validCountries.has(cc));
+  out.nextOffset = await runSlice(countries, step, async (cc) => {
+    const site = ML_SITES[cc];
     try {
       out.calls++;
-      const json = await ctx.fetchJson(`https://api.mercadolibre.com/trends/${ML_SITES[cc]}`, { headers: { Authorization: `Bearer ${token}` } });
-      out.signals.push(...parseMlTrends(json, cc, collectedAt, week));
+      const json = await ctx.fetchJson(`https://api.mercadolibre.com/trends/${site}`, { headers: { Authorization: `Bearer ${token}` } });
+      const trendRows = parseMlTrends(json, cc, collectedAt, week);
+      out.signals.push(...trendRows);
+      const productTerms = trendRows.filter((row) => classifyPublicSignal(row.term)).slice(0, 2);
+      for (const signal of productTerms) {
+        await pause(ctx, 250);
+        try {
+          out.calls++;
+          const searchUrl = `https://api.mercadolibre.com/sites/${site}/search?q=${encodeURIComponent(signal.term)}&limit=5`;
+          const search = await ctx.fetchJson(searchUrl, { headers: { Authorization: `Bearer ${token}` } });
+          out.offers?.push(...parseMlListings(search, cc, signal.term, Number(signal.value ?? 0), collectedAt));
+        } catch (e) {
+          out.partialErrors.push(errorText(`Mercado Livre listagens ${cc} · ${signal.term}`, e));
+          if (e instanceof RadarFetchError && (e.status === 401 || e.status === 403)) return true;
+        }
+      }
     } catch (e) {
-      out.partialErrors.push(errorText(`Mercado Livre ${cc}`, e));
+      out.partialErrors.push(errorText(`Mercado Livre tendências ${cc}`, e));
       if (e instanceof RadarFetchError && (e.status === 401 || e.status === 403)) return true;
     }
     return false;
   });
   return out;
 }
-
 // ───────────────────────── helpers
 
 export function errorText(what: string, e: unknown): string {

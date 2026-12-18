@@ -5,13 +5,13 @@
  */
 import { COLLECTORS, FULL_RUN, RadarFetchError, STEP_SIZE, redactSecrets, type CollectorOutput, type FetchJson } from "@/services/radar/collectors";
 import { missingCredentials, type RadarSource } from "@/services/radar/sources";
-import { getConnectedProviderAccessToken } from "@/services/integration-accounts.server";
+import { getConnectedProviderAccess } from "@/services/integration-accounts.server";
 
 const TIMEOUT_MS = 12_000;
 const RETRY_DELAYS_MS = [600, 1800];
 const CHUNK = 500;
 /** Max tasks per manual run for slow sources (the rest continues on the next scheduled ticks). */
-const MANUAL_STEP: Record<string, number> = { google_ads_planejador: 4 };
+const MANUAL_STEP: Record<string, number> = { google_ads_planejador: 4, ml_tendencias: 1 };
 
 export const realFetchJson: FetchJson = async (url, init) => {
   const u = new URL(url);
@@ -89,7 +89,7 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
     const cursor = (source as unknown as { cursor?: number }).cursor ?? 0;
     // Slow sources (several seconds per call) never run the whole cycle in one request, not even when started by hand.
     const step = opts.trigger === "manual" && !MANUAL_STEP[slug] ? FULL_RUN : { offset: cursor, size: opts.trigger === "manual" ? MANUAL_STEP[slug]! : STEP_SIZE[slug] ?? 4 };
-    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n], getIntegrationAccessToken: (provider) => getConnectedProviderAccessToken(provider) }, quotaLeft, step);
+    const output: CollectorOutput = await collector({ fetchJson: opts.fetchJson ?? realFetchJson, now, validCountries: new Set((countries ?? []).map((c) => c.iso2.trim())), env: (n) => process.env[n], getIntegrationAccessToken: (provider) => getConnectedProviderAccess(provider) }, quotaLeft, step);
     const cycleDone = output.nextOffset == null;
 
     // One row per natural_key per write (a feed can repeat a term; the upsert refuses duplicates in one batch).
@@ -109,15 +109,47 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
       rows += chunk.length;
     }
 
+    const marketplaceOffers = [...new Map((output.offers ?? []).map((offer) => [offer.offer_key, offer])).values()];
+    if (marketplaceOffers.length) {
+      if (!output.targetProjectId) {
+        output.partialErrors.push("Listagens do Mercado Livre recebidas sem projeto proprietário; nenhum anúncio foi salvo.");
+      } else {
+        const { data: project, error: projectError } = await db.from("projects")
+          .select("id,organization_id").eq("id", output.targetProjectId).maybeSingle();
+        if (projectError) throw projectError;
+        if (!project?.organization_id) {
+          output.partialErrors.push("Não foi possível identificar a organização do projeto para salvar as listagens.");
+        } else {
+          const offerKeys = marketplaceOffers.map((offer) => offer.offer_key);
+          const { data: existing, error: existingError } = await db.from("market_radar_offers")
+            .select("offer_key,first_seen_at").eq("project_id", project.id).in("offer_key", offerKeys);
+          if (existingError) throw existingError;
+          const firstSeen = new Map((existing ?? []).map((row) => [row.offer_key, row.first_seen_at]));
+          const payload = marketplaceOffers.map((offer) => ({
+            ...offer,
+            project_id: project.id,
+            organization_id: project.organization_id,
+            first_seen_at: firstSeen.get(offer.offer_key) ?? offer.first_seen_at,
+            last_seen_at: now.toISOString(),
+            updated_at: now.toISOString(),
+          }));
+          const { error: offerError } = await db.from("market_radar_offers").upsert(payload, { onConflict: "project_id,offer_key" });
+          if (offerError) throw offerError;
+          rows += payload.length;
+        }
+      }
+    }
+
     const errors = output.partialErrors.map(redactSecrets);
     const status: CollectSummary["status"] = errors.length ? (rows > 0 ? "parcial" : "erro") : "sucesso";
     const quotaError = errors.some((m) => /quotaExceeded|Cota do dia/i.test(m));
-    const keyError = errors.some((m) => /keyInvalid|HTTP 400 em www\.googleapis|HTTP 403 em www\.googleapis|HTTP 40[013] em api\.mercadolibre\.com\/oauth|HTTP 40[13] em connector-gateway\.lovable\.dev\/google_ads|não devolveu autorização/i.test(m)) && !quotaError;
+    const keyError = errors.some((m) => /keyInvalid|HTTP 400 em www\.googleapis|HTTP 403 em www\.googleapis|HTTP 40[13] em api\.mercadolibre\.com\/(?:oauth|sites|trends)|HTTP 40[13] em connector-gateway\.lovable\.dev\/google_ads|não devolveu autorização/i.test(m)) && !quotaError;
+    const awaitingAuth = errors.some((m) => /Mercado Livre não conectado|autorize sua conta em Integrações/i.test(m));
     const finished = new Date().toISOString();
     await db.from("radar_collections").update({ status, finished_at: finished, rows_written: rows, quota_used: output.quotaUsed, error: errors.length ? errors.slice(0, 5).join(" | ").slice(0, 500) : null }).eq("id", run.id);
     const hadOkBefore = Boolean(src.last_ok_at);
     await db.from("radar_sources").update({
-      state: quotaError ? "cota_esgotada" : keyError ? "expirada" : rows > 0 || (hadOkBefore && !errors.length) ? "conectada" : "erro",
+      state: quotaError ? "cota_esgotada" : keyError ? "expirada" : awaitingAuth ? "aguardando_credenciais" : rows > 0 || (hadOkBefore && !errors.length) ? "conectada" : "erro",
       last_ok_at: rows > 0 ? finished : src.last_ok_at,
       last_error: errors.length ? errors[0]!.slice(0, 300) : null,
       cursor: cycleDone ? 0 : output.nextOffset!,

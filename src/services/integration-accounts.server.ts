@@ -380,30 +380,30 @@ async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: st
  * Access token for shared public Radar collectors. Tokens remain encrypted at rest;
  * refresh is delegated to the same lease-protected OAuth refresh path as other providers.
  */
-export async function getConnectedProviderAccessToken(provider: OAuthProviderId): Promise<string | null> {
-  const { data, error } = await db.from("integration_connections")
-    .select("id,access_token_expires_at")
+export async function getConnectedProviderAccess(provider: OAuthProviderId): Promise<{ accessToken: string; projectId: string } | null> {
+  const { data, error } = await supabaseAdmin.from("integration_connections")
+    .select("id,project_id,access_token_expires_at")
     .eq("provider_id", provider)
     .eq("status", "connected")
+    .order("updated_at", { ascending: false })
     .limit(1);
   if (error) throw new Error("integration_connection_lookup_failed");
   const row = Array.isArray(data) ? data[0] as Record<string, unknown> | undefined : undefined;
-  if (!row?.id) return null;
+  if (!row?.id || typeof row.project_id !== "string") return null;
   const connectionId = String(row.id);
+  const projectId = row.project_id;
   const expiresAt = typeof row.access_token_expires_at === "string" ? Date.parse(row.access_token_expires_at) : Number.NaN;
   if (Number.isFinite(expiresAt) && expiresAt <= Date.now() + 5 * 60_000) {
     await refreshIntegrationConnection(connectionId);
   }
-  const current = await db.from("integration_connections")
+  const current = await supabaseAdmin.from("integration_connections")
     .select("status,access_token_ciphertext,access_token_expires_at")
     .eq("id", connectionId)
     .maybeSingle();
-  if (current.error || !current.data || current.data.status !== "connected" || !current.data.access_token_ciphertext) {
-    return null;
-  }
+  if (current.error || !current.data || current.data.status !== "connected" || !current.data.access_token_ciphertext) return null;
   const currentExpiry = typeof current.data.access_token_expires_at === "string" ? Date.parse(current.data.access_token_expires_at) : Number.NaN;
   if (Number.isFinite(currentExpiry) && currentExpiry <= Date.now()) return null;
-  return decryptSecret(String(current.data.access_token_ciphertext));
+  return { accessToken: decryptSecret(String(current.data.access_token_ciphertext)), projectId };
 }
 
 export async function completeOAuth(input: { state: string; code: string }) {

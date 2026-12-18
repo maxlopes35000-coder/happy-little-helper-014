@@ -162,10 +162,12 @@ function OfferCard({ offer, projectId, countryName }: { offer: RadarOffer; proje
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
         <dt className="text-radar-muted">Tendência / Ciclo</dt><dd>{t ? <span className={`inline-flex items-center gap-1 ${t.cls}`}><t.Icon size={12} />{t.label} · {stage.label}</span> : <span className="text-radar-muted">{stage.label}</span>}</dd>
         <dt className="text-radar-muted">Entrou no radar em</dt><dd className="text-radar-silver">{offer.firstSeenAt ? new Date(offer.firstSeenAt).toLocaleDateString("pt-BR") : "—"}</dd>
+        {offer.source === "Mercado Livre" ? <><dt className="text-radar-muted">Preço anunciado</dt><dd className="text-radar-silver">{offer.observedPrice != null ? formatMoney(Math.round(offer.observedPrice * 100), offer.observedCurrency ?? "BRL") : "Não informado"}</dd></> : null}
         <dt className="text-radar-muted">Frescor</dt><dd className="text-radar-silver">visto {agoLabel(offer.lastSeenAt)}</dd>
         <dt className="text-radar-muted">Fonte</dt>
-        <dd><EvidenceBadge badge={manual ? "MANUAL" : "OBSERVADO"} provenance={{ source: manual ? (offer.entryMode === "importado" ? "Importado por você (arquivo)" : "Cadastrado por você") : offer.source ?? "Mineração de ofertas", collectedAt: offer.lastSeenAt, method: manual ? "Informado pelo usuário; não verificado por fonte oficial." : "Coleta do radar de ofertas.", url: offer.sourceUrl ?? null }} /></dd>
+        <dd><EvidenceBadge badge={manual ? "MANUAL" : "OBSERVADO"} provenance={{ source: manual ? (offer.entryMode === "importado" ? "Importado por você (arquivo)" : "Cadastrado por você") : offer.source ?? "Mineração de ofertas", collectedAt: offer.lastSeenAt, method: manual ? "Informado pelo usuário; não verificado por fonte oficial." : offer.source === "Mercado Livre" ? "API oficial de listagens do Mercado Livre, encontrada por termo em alta; anúncio ativo não comprova venda." : "Coleta do radar de ofertas.", url: offer.sourceUrl ?? null }} /></dd>
       </dl>
+      {offer.source === "Mercado Livre" ? <p className="mt-2 text-[11px] text-amber-200">Listagem ativa observada. O preço é o do anúncio; vendas recentes, comissão, margem e direito de revenda não foram confirmados.</p> : null}
       <div className="mt-3"><Detalhes titulo="De onde vem a nota?"><p className="text-xs text-radar-silver">
         {offer.score == null ? "Sem nota ainda: a nota sai na próxima rodada automática, só com critérios que tenham dado real." : offer.missingCriteria.length ? `Critérios que faltam (fora da conta, pesos redistribuídos): ${offer.missingCriteria.join(", ")}.` : "Todos os critérios com dado real."}
       </p></Detalhes></div>
@@ -199,7 +201,7 @@ function SaveToCatalog({ offer, projectId, onDone }: { offer: RadarOffer; projec
     setBusy(true);
     const { data: product, error } = await supabase.from("products").insert({
       project_id: projectId, name: offer.name, type: kind, status: "draft", price_cents: priceCents, cost_cents: costCents ?? 0, currency,
-      description: `Vindo do Radar de Mercado (${offer.countryCode ?? "sem país"}).${costCents == null ? " Custo ainda não informado." : ""}${kind === "fisico" ? " Vitrine de afiliado: comissão de outra plataforma, sem estoque próprio." : ""}`,
+      description: `Vindo do Radar de Mercado (${offer.countryCode ?? "sem país"}).${costCents == null ? " Custo ainda não informado." : ""}${offer.source === "Mercado Livre" ? " Listagem pública observada; preço do anúncio é referência. Comissão e direito de revenda não confirmados." : kind === "fisico" ? " Vitrine de afiliado: comissão de outra plataforma, sem estoque próprio." : ""}`,
     }).select("id").single();
     if (error || !product) { setBusy(false); toast.error("Não foi possível salvar no catálogo agora."); return; }
     const link = await supabase.from("market_radar_offers").update({ saved_product_id: product.id }).eq("id", offer.id);
