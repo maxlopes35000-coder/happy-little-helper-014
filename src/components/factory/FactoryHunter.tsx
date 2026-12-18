@@ -35,7 +35,7 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
         .select("term,country_code,signal_type,collected_at,methodology,source_url")
         .eq("country_code", "BR").eq("source_type", "observado")
         .in("signal_type", ["busca", "interesse"]).gte("collected_at", since)
-        .order("collected_at", { ascending: false }).limit(400);
+        .order("collected_at", { ascending: false }).limit(1500);
       if (error) throw error;
       const groups = new Map<string, { term: string; category: string; count: number; latest: string; source: string; source_url: string | null }>();
       for (const row of data ?? []) {
