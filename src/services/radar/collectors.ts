@@ -22,6 +22,16 @@ export type SignalRow = {
   natural_key: string;
 };
 
+export type MarketOfferRow = {
+  offer_key: string; offer_name: string; offer_type: "fisico"; country_code: string;
+  source: "Mercado Livre"; source_url: string | null; first_seen_at: string; last_seen_at: string;
+  trend: "ESTÁVEL"; trend_basis: "SEM_BASE_TEMPORAL"; trend_score: null;
+  analysis_summary: string; recommendation: Record<string, unknown>; saturation_index: null;
+  saturation_status: "sem_base"; active_distinct_ads: null; saturation_label: "Não medido";
+  destination_fingerprint: string; structured_analysis: Record<string, unknown>;
+  category: string | null; entry_mode: "coletado";
+};
+
 export type DateRow = {
   country_code: string;
   date: string;
@@ -36,14 +46,18 @@ export type CollectorOutput = {
   signals: SignalRow[]; dates: DateRow[]; quotaUsed: number; partialErrors: string[]; calls: number;
   /** Position to continue from on the next step, or null when the whole cycle is done. */
   nextOffset: number | null;
+  /** Project that owns the connected marketplace OAuth account, used to scope collected listings. */
+  targetProjectId?: string | null;
+  /** Actual marketplace listings returned by official search endpoints. */
+  offers?: MarketOfferRow[];
 };
 
 /** A slice of a collector's task list. Scheduled runs use small steps (the scheduler cancels long calls); manual runs do everything. */
 export type Step = { offset: number; size: number };
 export const FULL_RUN: Step = { offset: 0, size: Number.POSITIVE_INFINITY };
-export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 7, google_trends_rss: 5, google_ads_planejador: 1 };
+export const STEP_SIZE: Record<string, number> = { nager_feriados: 5, banco_mundial: 2, wikimedia_interesse: 3, youtube_populares: 10, ml_tendencias: 1, google_trends_rss: 5, google_ads_planejador: 1 };
 
-const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null });
+const emptyOutput = (): CollectorOutput => ({ signals: [], dates: [], quotaUsed: 0, partialErrors: [], calls: 0, nextOffset: null, offers: [] });
 
 /** Runs tasks[offset, offset+size) in order; returns where to continue. */
 async function runSlice<T>(tasks: T[], step: Step, run: (task: T, indexInSlice: number) => Promise<boolean | void>): Promise<number | null> {
@@ -69,8 +83,8 @@ export type CollectorContext = {
   /** ISO2 codes present in radar_countries (rows for unknown codes are dropped, never guessed). */
   validCountries: Set<string>;
   env: (name: string) => string | undefined;
-  /** Server-side OAuth token provider for authorized marketplace collectors. */
-  getIntegrationAccessToken?: (provider: "mercado-livre") => Promise<string | null>;
+  /** Server-side OAuth token and owning project for marketplace collectors. */
+  getIntegrationAccessToken?: (provider: "mercado-livre") => Promise<{ accessToken: string; projectId: string } | null>;
   /** Pause between calls to the same host (polite use of free APIs). Tests pass a no-op. */
   sleep?: (ms: number) => Promise<void>;
 };
@@ -472,7 +486,7 @@ export function parseMlTrends(json: unknown, country: string, collectedAt: strin
 }
 
 /** Retrieves the user-authorized OAuth token; client_credentials is not used for this API. */
-export async function mercadoLivreToken(ctx: CollectorContext): Promise<string | null> {
+export async function mercadoLivreToken(ctx: CollectorContext): Promise<{ accessToken: string; projectId: string } | null> {
   return ctx.getIntegrationAccessToken ? ctx.getIntegrationAccessToken("mercado-livre") : null;
 }
 
