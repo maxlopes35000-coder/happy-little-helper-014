@@ -524,7 +524,7 @@ export function parseMlListings(json: unknown, country: string, searchTerm: stri
         search_term: searchTerm, search_term_position: trendPosition, collected_at: collectedAt,
         evidence_type: "active_listing", sales_verified: false, affiliate_rights_verified: false,
       },
-      category: categoryId, entry_mode: "coletado",
+      category: null, entry_mode: "coletado",
     });
   }
   return out;
