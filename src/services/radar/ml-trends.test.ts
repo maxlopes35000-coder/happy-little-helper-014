@@ -18,28 +18,33 @@ describe("Mercado Livre tendências", () => {
     expect(rows[1]!.source_url).toBeNull();
   });
 
-  it("sem credenciais não chama a API de tendências", async () => {
+  it("sem conexão OAuth não chama a API de tendências", async () => {
     const calls: string[] = [];
     const fetchJson: FetchJson = async (url) => { calls.push(url); return null; };
-    const out = await collectMlTrends({ fetchJson, now, validCountries: valid, env: () => undefined, sleep: async () => {} });
+    const out = await collectMlTrends({
+      fetchJson, now, validCountries: valid, env: () => undefined,
+      getIntegrationAccessToken: async () => null, sleep: async () => {},
+    });
     expect(out.signals).toHaveLength(0);
-    expect(out.partialErrors[0]).toContain("MERCADOLIVRE_CLIENT_ID");
+    expect(out.partialErrors[0]).toContain("autorize sua conta em Integrações");
     expect(calls.some((u) => u.includes("/trends/"))).toBe(false);
   });
 
-  it("pede a autorização do app e coleta só os países com Mercado Livre", async () => {
+  it("usa o token OAuth conectado e coleta só os países com Mercado Livre", async () => {
     const calls: { url: string; auth?: string; method?: string }[] = [];
     const fetchJson: FetchJson = async (url, init) => {
       calls.push({ url, auth: init?.headers?.Authorization, method: init?.method });
-      if (url.endsWith("/oauth/token")) return { access_token: "APP_TOKEN" };
       return [{ keyword: "celular" }];
     };
-    const env = (n: string) => ({ MERCADOLIVRE_CLIENT_ID: "1", MERCADOLIVRE_CLIENT_SECRET: "s" } as Record<string, string>)[n];
-    const out = await collectMlTrends({ fetchJson, now, validCountries: valid, env, sleep: async () => {} });
-    expect(calls[0]).toMatchObject({ method: "POST" });
+    const out = await collectMlTrends({
+      fetchJson, now, validCountries: valid, env: () => undefined,
+      getIntegrationAccessToken: async (provider) => provider === "mercado-livre" ? "USER_OAUTH_TOKEN" : null,
+      sleep: async () => {},
+    });
+    expect(calls.some((c) => c.url.endsWith("/oauth/token"))).toBe(false);
     const trendCalls = calls.filter((c) => c.url.includes("/trends/"));
     expect(trendCalls).toHaveLength(7);
-    expect(trendCalls.every((c) => c.auth === "Bearer APP_TOKEN")).toBe(true);
+    expect(trendCalls.every((c) => c.auth === "Bearer USER_OAUTH_TOKEN")).toBe(true);
     expect(out.signals.map((s) => s.country_code)).not.toContain("US");
   });
 });

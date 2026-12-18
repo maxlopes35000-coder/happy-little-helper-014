@@ -16,7 +16,8 @@ export type OAuthProviderId =
   | "search-console"
   | "google-organic"
   | "tiktok-ads"
-  | "github-code";
+  | "github-code"
+  | "mercado-livre";
 
 export type OAuthConnectionStatus = "pending" | "connected" | "expired" | "revoked" | "error";
 
@@ -98,6 +99,17 @@ export const OAUTH_PROVIDERS: Record<OAuthProviderId, OAuthProviderConfig> = {
       "https://www.googleapis.com/auth/youtube.upload",
       "https://www.googleapis.com/auth/business.manage",
     ],
+    scopeSeparator: " ",
+    supportsRefresh: true,
+    pkce: false,
+  },
+  "mercado-livre": {
+    id: "mercado-livre",
+    clientIdEnv: "MERCADOLIVRE_CLIENT_ID",
+    clientSecretEnv: "MERCADOLIVRE_CLIENT_SECRET",
+    authorizationEndpoint: "https://auth.mercadolivre.com.br/authorization",
+    tokenEndpoint: "https://api.mercadolibre.com/oauth/token",
+    defaultScopes: ["read", "offline_access"],
     scopeSeparator: " ",
     supportsRefresh: true,
     pkce: false,
@@ -362,6 +374,36 @@ async function resolveAccountIdentity(provider: OAuthProviderId, accessToken: st
   }
   const fallback = String(payload.user_id ?? payload.id ?? "");
   return { id: fallback, name: undefined };
+}
+
+/**
+ * Access token for shared public Radar collectors. Tokens remain encrypted at rest;
+ * refresh is delegated to the same lease-protected OAuth refresh path as other providers.
+ */
+export async function getConnectedProviderAccessToken(provider: OAuthProviderId): Promise<string | null> {
+  const { data, error } = await db.from("integration_connections")
+    .select("id,access_token_expires_at")
+    .eq("provider_id", provider)
+    .eq("status", "connected")
+    .limit(1);
+  if (error) throw new Error("integration_connection_lookup_failed");
+  const row = Array.isArray(data) ? data[0] as Record<string, unknown> | undefined : undefined;
+  if (!row?.id) return null;
+  const connectionId = String(row.id);
+  const expiresAt = typeof row.access_token_expires_at === "string" ? Date.parse(row.access_token_expires_at) : Number.NaN;
+  if (Number.isFinite(expiresAt) && expiresAt <= Date.now() + 5 * 60_000) {
+    await refreshIntegrationConnection(connectionId);
+  }
+  const current = await db.from("integration_connections")
+    .select("status,access_token_ciphertext,access_token_expires_at")
+    .eq("id", connectionId)
+    .maybeSingle();
+  if (current.error || !current.data || current.data.status !== "connected" || !current.data.access_token_ciphertext) {
+    return null;
+  }
+  const currentExpiry = typeof current.data.access_token_expires_at === "string" ? Date.parse(current.data.access_token_expires_at) : Number.NaN;
+  if (Number.isFinite(currentExpiry) && currentExpiry <= Date.now()) return null;
+  return decryptSecret(String(current.data.access_token_ciphertext));
 }
 
 export async function completeOAuth(input: { state: string; code: string }) {

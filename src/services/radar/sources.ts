@@ -196,10 +196,11 @@ export const CONNECTION_GUIDES: Record<string, ConnectionGuide> = {
       "Abra developers.mercadolivre.com.br e entre com sua conta do Mercado Livre.",
       "Clique em \"Minhas aplicações\" → \"Criar aplicação\". Nome e descrição livres; em \"URI de redirect\" use o endereço do seu app publicado.",
       "No fim aparecem o App ID (Client ID) e a Chave secreta (Client Secret).",
-      "Cole os dois nos campos de segredo da Lovable: MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET.",
+      "No Vercel, adicione MERCADOLIVRE_CLIENT_ID e MERCADOLIVRE_CLIENT_SECRET em Environment Variables (Preview e Production). Nunca cole esses valores no chat.",
+      "No endereço publicado, abra Integrações → Mercado Livre → Conectar e autorize a conta. O callback esperado é https://happy-little-helper-014.vercel.app/api/integrations/oauth/callback.",
     ],
     secretNames: ["MERCADOLIVRE_CLIENT_ID", "MERCADOLIVRE_CLIENT_SECRET"], cost: "Grátis",
-    note: "Tendências de busca de AR, BR, CL, MX, CO, UY e PE (lista semanal das buscas em destaque; mostra a posição, não o volume). A autorização do app é renovada a cada coleta.",
+    note: "Tendências de busca de AR, BR, CL, MX, CO, UY e PE. Usa OAuth da conta autorizada com renovação segura do token; a lista mostra posição, não volume nem vendas."
   },
   merchant_best_sellers: {
     steps: ["Crie ou abra sua conta em merchants.google.com.", "Confira se ela cumpre os requisitos mínimos do relatório \"Mais vendidos\".", "Me envie \"conectar Merchant Center\" para eu preparar a autorização do Google."],
