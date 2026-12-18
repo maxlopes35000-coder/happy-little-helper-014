@@ -9,7 +9,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { useCurrentProject } from "../lib/ninja-data";
 import { buildTrackedUrl } from "../services/distribution-queue";
 import { startRest, useOrganicRest } from "../lib/organic-rest";
-import { DEFAULT_REST_MIN, MIN_REST_MIN, nicheRadar, planSchedule, searchGroups, validateGroup } from "../services/ninja-organica";
+import { DEFAULT_REST_MIN, MIN_REST_MIN, isJoined, JOIN_STATUS_LABEL, nicheRadar, planSchedule, searchGroups, validateGroup, type JoinStatus } from "../services/ninja-organica";
 
 const TITLE = "Ninja Orgânica — NINJA PROMAX";
 const DESCRIPTION = "Campanhas orgânicas em grupos do Facebook: escolha os grupos do nicho, a plataforma monta a fila com descanso e você publica com um clique.";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/ninja-organica")({
   component: OrganicPage,
 });
 
-type Group = { id: string; name: string; url: string; niche: string; allows_links: boolean; rules_note: string | null };
+type Group = { id: string; name: string; url: string; niche: string; allows_links: boolean; rules_note: string | null; join_status: JoinStatus };
 type Item = { id: string; body: string; final_url: string | null; scheduled_for: string | null; status: string; organic_group_id: string | null };
 const input = "mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-red-400/50";
 
@@ -34,8 +34,14 @@ function OrganicPage() {
   const pid = project?.projectId;
   const qc = useQueryClient();
   const groups = useQuery({ enabled: !!pid, queryKey: ["organic", pid, "groups"], queryFn: async () => {
-    const { data, error } = await supabase.from("organic_groups").select("id,name,url,niche,allows_links,rules_note").eq("project_id", pid!).order("niche").limit(1000);
-    if (error) throw error; return (data ?? []) as Group[];
+    const columns = "id,name,url,niche,allows_links,rules_note,join_status";
+    const { data, error } = await supabase.from("organic_groups").select(columns).eq("project_id", pid!).order("niche").limit(1000);
+    if (!error) return (data ?? []) as unknown as Group[];
+    // A coluna é nova: sem a migration aplicada, mantém a lista antiga como "participando".
+    if (!/join_status|42703|PGRST204/i.test(error.message)) throw error;
+    const fallback = await supabase.from("organic_groups").select("id,name,url,niche,allows_links,rules_note").eq("project_id", pid!).order("niche").limit(1000);
+    if (fallback.error) throw fallback.error;
+    return (fallback.data ?? []).map((row) => ({ ...(row as Omit<Group, "join_status">), join_status: "member" as JoinStatus }));
   } });
   const queue = useQuery({ enabled: !!pid, refetchInterval: 30_000, queryKey: ["organic", pid, "queue"], queryFn: async () => {
     const { data, error } = await supabase.from("distribution_posts").select("id,body,final_url,scheduled_for,status,organic_group_id").eq("project_id", pid!).eq("channel", "facebook_group").eq("status", "scheduled").not("organic_group_id", "is", null).order("scheduled_for").limit(500);
@@ -50,14 +56,30 @@ function OrganicPage() {
     if (error) throw error;
   }, onSuccess: () => { toast.success("Grupo salvo."); setG({ ...g, name: "", url: "" }); refresh(); }, onError: (e: Error) => toast.error(e.message.includes("duplicate") ? "Esse grupo já está na lista." : "Não deu para salvar o grupo.") });
   const delGroup = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from("organic_groups").delete().eq("id", id); if (error) throw error; }, onSuccess: refresh });
+  const setJoin = useMutation({
+    mutationFn: async ({ id, join_status }: { id: string; join_status: JoinStatus }) => {
+      const patch = { join_status } as unknown as { join_status: JoinStatus };
+      const { error } = await supabase.from("organic_groups").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Status do grupo atualizado."); refresh(); },
+    onError: () => toast.error("Não deu para atualizar o status. A migration do status precisa ser aplicada no banco."),
+  });
   const gErr = validateGroup(g);
 
   // campaign
   const [q, setQ] = useState("");
+  const [jf, setJf] = useState<"all" | "joined" | "requested">("all");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [c, setC] = useState({ title: search.titulo ?? "", body: "", link: search.link ?? "", rest: DEFAULT_REST_MIN });
   const all = useMemo(() => groups.data ?? [], [groups.data]);
-  const found = useMemo(() => searchGroups(all, q), [all, q]);
+  const found = useMemo(() => {
+    const byQuery = searchGroups(all, q);
+    if (jf === "joined") return byQuery.filter((x) => isJoined(x.join_status));
+    if (jf === "requested") return byQuery.filter((x) => x.join_status === "requested");
+    return byQuery;
+  }, [all, q, jf]);
+  const selectable = useMemo(() => found.filter((x) => isJoined(x.join_status)), [found]);
   const radar = useMemo(() => nicheRadar(all).slice(0, 8), [all]);
   const byId = useMemo(() => new Map(all.map((x) => [x.id, x])), [all]);
   const pick = (ids: string[]) => setSel(new Set(ids));
@@ -182,27 +204,36 @@ function OrganicPage() {
             {!linkOk && <p className="text-xs text-orange-300">Use um endereço começando com https://</p>}
             <label className="mt-3 block text-xs text-slate-400">Descanso entre posts (mínimo {MIN_REST_MIN} min)<input type="number" min={MIN_REST_MIN} className={input} value={c.rest} onChange={(e) => setC({ ...c, rest: Number(e.target.value) })} /></label>
             <p className="mt-2 text-xs text-slate-500">Fotos e vídeos: anexe direto no Facebook quando abrir o grupo. Até 40 posts por dia; o resto passa para o dia seguinte.</p>
-            <p className="mt-3 text-sm text-slate-300">{chosen.length} grupos marcados · {plan.slots.length} posts{plan.skipped.length ? ` · ${plan.skipped.length} pulados (não aceitam link)` : ""}{plan.slots.length ? ` · termina ${plan.slots[plan.slots.length - 1]?.at.toLocaleString("pt-BR")}` : ""}</p>
+            <p className="mt-3 text-sm text-slate-300">{chosen.length} grupos marcados · {plan.slots.length} posts{plan.skipped.length ? ` · ${plan.skipped.length} pulados (não aceitam link)` : ""}{plan.pendingJoin.length ? ` · ${plan.pendingJoin.length} aguardando aceite` : ""}{plan.slots.length ? ` · termina ${plan.slots[plan.slots.length - 1]?.at.toLocaleString("pt-BR")}` : ""}</p>
             <button disabled={!plan.slots.length || !c.body.trim() || !linkOk || launch.isPending} onClick={() => launch.mutate()} className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40">Lançar campanha</button>
           </section>
 
           <section className="rounded-2xl border border-white/10 bg-black/30 p-5">
             <h2 className="text-lg font-bold text-white">2. Escolha os grupos</h2>
+            <p className="mt-2 text-xs text-slate-500">O Facebook não permite buscar grupos nem pedir entrada por aplicativo. Pesquise no Facebook, entre pelo seu perfil e registre aqui o que aconteceu: pedi entrada, aceito ou recusado. Só grupos onde você participa entram na campanha.</p>
             {radar.length > 0 && <p className="mt-2 text-xs text-slate-500">Radar dos seus nichos (grupos salvos por nicho; o Facebook não informa atividade dos grupos):</p>}
             {radar.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{radar.map((r) => <button key={r.niche} onClick={() => setQ(r.niche)} className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300">{r.niche} · {r.count}</button>)}</div>}
             <input className={input} placeholder="Pesquisar nicho (ex.: receitas)" value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="mt-2 flex flex-wrap gap-2 text-xs">
+              {([["all", "Todos"], ["joined", "Participando"], ["requested", "Pedi entrada"]] as const).map(([id, label]) => (
+                <button key={id} onClick={() => setJf(id)} className={`rounded border px-2 py-1 ${jf === id ? "border-red-400/50 text-white" : "border-white/10 text-slate-400"}`}>{label}</button>
+              ))}
+            </div>
             <div className="mt-2 flex gap-2 text-xs">
-              <button onClick={() => pick(found.map((x) => x.id))} className="rounded border border-white/10 px-2 py-1 text-slate-300">Marcar todos ({found.length})</button>
-              <button onClick={() => pick(found.slice(0, 5).map((x) => x.id))} className="rounded border border-white/10 px-2 py-1 text-slate-300">Só 5</button>
+              <button onClick={() => pick(selectable.map((x) => x.id))} className="rounded border border-white/10 px-2 py-1 text-slate-300">Marcar todos que participam ({selectable.length})</button>
+              <button onClick={() => pick(selectable.slice(0, 5).map((x) => x.id))} className="rounded border border-white/10 px-2 py-1 text-slate-300">Só 5</button>
               <button onClick={() => pick([])} className="rounded border border-white/10 px-2 py-1 text-slate-400">Limpar</button>
             </div>
             <ul className="mt-3 max-h-72 space-y-1 overflow-auto">
               {found.map((x) => <li key={x.id} className="flex items-center gap-2 text-sm text-slate-200">
-                <input type="checkbox" checked={sel.has(x.id)} onChange={(e) => { const s = new Set(sel); if (e.target.checked) s.add(x.id); else s.delete(x.id); setSel(s); }} />
+                <input type="checkbox" checked={sel.has(x.id)} disabled={!isJoined(x.join_status)} title={isJoined(x.join_status) ? "Incluir na campanha" : "Aguardando aceite do grupo"} onChange={(e) => { const s = new Set(sel); if (e.target.checked) s.add(x.id); else s.delete(x.id); setSel(s); }} />
                 <span className="flex-1"><button onClick={() => setOpen(x)} className="text-left underline-offset-2 hover:underline">{x.name}</button> <span className="text-xs text-slate-500">· {x.niche}{x.allows_links ? "" : " · sem link"}</span></span>
+                <select value={x.join_status} onChange={(e) => setJoin.mutate({ id: x.id, join_status: e.target.value as JoinStatus })} className="rounded border border-white/10 bg-black/30 px-1 py-1 text-xs text-slate-300" aria-label="Status no grupo">
+                  {(Object.keys(JOIN_STATUS_LABEL) as JoinStatus[]).map((status) => <option key={status} value={status}>{JOIN_STATUS_LABEL[status]}</option>)}
+                </select>
                 <button aria-label="Remover grupo" onClick={() => delGroup.mutate(x.id)}><Trash2 className="h-4 w-4 text-slate-500" /></button>
               </li>)}
-              {!found.length && <li className="text-sm text-slate-500">Nenhum grupo salvo{q ? " nesse nicho" : ""}. Adicione os grupos de que você participa abaixo.</li>}
+              {!found.length && <li className="text-sm text-slate-500">Nenhum grupo salvo{q ? " nesse nicho" : ""}{jf !== "all" ? " com esse status" : ""}. Adicione os grupos de que você participa abaixo.</li>}
             </ul>
             <div className="mt-4 border-t border-white/10 pt-3">
               <h3 className="text-sm font-bold text-white">Adicionar grupo</h3>

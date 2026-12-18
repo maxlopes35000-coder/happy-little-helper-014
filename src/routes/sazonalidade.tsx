@@ -6,12 +6,13 @@ import { toast } from "sonner";
 import { Archive, CalendarDays, ChevronLeft, ChevronRight, Loader2, Sparkles, ThumbsDown, ThumbsUp, Check, X, RotateCcw } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { PageHeader } from "../components/ui/PageHeader";
+import { PublicSignalOpportunities } from "../components/offers/PublicSignalOpportunities";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentProject } from "../lib/ninja-data";
 import { generateSeasonalIdeas } from "../lib/seasonality.functions";
 import { buildOfferPlan } from "../lib/offer-plans.functions";
 import { useNavigate } from "@tanstack/react-router";
-import { datesForYear, daysUntil, launchWindow, todayUtc, upcoming, HEALTH_WARNING, type ManualRow, type Override, type SeasonalDate } from "../services/seasonal-calendar";
+import { datesForYear, daysUntil, launchWindow, todayUtc, upcoming, upcomingCandidates, HEALTH_WARNING, type ManualRow, type Override, type SeasonalDate } from "../services/seasonal-calendar";
 import { AUDIENCES, DISCARD_REASONS, DOWN_REASONS, FUNNEL, UP_REASONS, likeChance, tasteProfile, type AudienceType } from "../services/offer-ideas";
 
 const TITLE = "Sazonalidade — NINJA PROMAX";
@@ -37,23 +38,45 @@ function SeasonalityPage() {
   const [filter, setFilter] = useState<{ cat: string; str: string }>({ cat: "", str: "" });
   const [tab, setTab] = useState("nova");
   const [genOpen, setGenOpen] = useState<string[] | null>(null);
+  const [genFocus, setGenFocus] = useState("");
 
   const q = useQuery({
     queryKey: ["a19", pid], enabled: !!pid,
     queryFn: async () => {
+      // Each optional table is isolated: one missing/denied table must not hide the
+      // deterministic calendar that is computed locally from BASE_DATES.
+      const safeRead = async <T,>(request: PromiseLike<{ data: T | null; error: unknown | null }>) => {
+        try {
+          const result = await request;
+          return { data: result.error ? null : result.data, failed: Boolean(result.error) };
+        } catch {
+          return { data: null, failed: true };
+        }
+      };
       const [ov, man, ideas, ts] = await Promise.all([
-        supabase.from("seasonal_date_overrides").select("date_key, active, production_days, ad_days").eq("project_id", pid!),
-        supabase.from("seasonal_dates").select("*").eq("project_id", pid!),
-        supabase.from("offer_ideas").select("*").eq("project_id", pid!).order("created_at", { ascending: false }).limit(1000),
-        supabase.from("taste_settings").select("paused, reset_at, forgotten").eq("project_id", pid!).maybeSingle(),
+        safeRead(supabase.from("seasonal_date_overrides").select("date_key, active, production_days, ad_days").eq("project_id", pid!)),
+        safeRead(supabase.from("seasonal_dates").select("*").eq("project_id", pid!)),
+        safeRead(supabase.from("offer_ideas").select("*").eq("project_id", pid!).order("created_at", { ascending: false }).limit(1000)),
+        safeRead<{ paused: boolean; reset_at: string | null; forgotten: string[] }>(supabase.from("taste_settings").select("paused, reset_at, forgotten").eq("project_id", pid!).maybeSingle() as unknown as PromiseLike<{ data: { paused: boolean; reset_at: string | null; forgotten: string[] } | null; error: unknown | null }>),
       ]);
-      const err = ov.error || man.error || ideas.error || ts.error;
-      if (err) throw err;
-      return { ov: (ov.data ?? []) as Override[], man: (man.data ?? []) as unknown as ManualRow[], ideas: (ideas.data ?? []) as Idea[], ts: ts.data };
+      const warnings = [
+        ov.failed ? "Preferências de datas não foram carregadas." : null,
+        man.failed ? "Datas personalizadas não foram carregadas." : null,
+        ideas.failed ? "Ideias salvas não foram carregadas." : null,
+        ts.failed ? "Perfil de gosto não foi carregado." : null,
+      ].filter((item): item is string => Boolean(item));
+      return {
+        ov: (ov.data ?? []) as Override[],
+        man: (man.data ?? []) as unknown as ManualRow[],
+        ideas: (ideas.data ?? []) as Idea[],
+        ts: ts.data,
+        warnings,
+      };
     },
   });
   const ov = useMemo(() => q.data?.ov ?? [], [q.data]), man = useMemo(() => q.data?.man ?? [], [q.data]);
   const yearDates = useMemo(() => datesForYear(ym.y, ov, man), [ym.y, ov, man]);
+  const nextDates = useMemo(() => upcomingCandidates(today, 90, ov, man), [today, ov, man]);
   const monthDates = yearDates.filter((d) => Number(d.date.slice(5, 7)) === ym.m && d.active && (!filter.cat || d.category === filter.cat) && (!filter.str || d.strength === filter.str));
   const cats = [...new Set(yearDates.map((d) => d.category))];
   const ideas = useMemo(() => q.data?.ideas ?? [], [q.data]);
@@ -75,7 +98,24 @@ function SeasonalityPage() {
       {q.isLoading && <p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Carregando…</p>}
       {q.error && <p className="rounded-xl border border-red-400/30 p-4 text-sm text-red-200">Não foi possível ler os dados. <button className="underline" onClick={() => q.refetch()}>Tentar de novo</button></p>}
       {q.data && <>
+        {q.data.warnings.length ? <p role="status" className="mb-4 rounded-xl border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">O calendário usa as datas oficiais calculadas localmente. Alguns dados opcionais não carregaram: {q.data.warnings.join(" ")}</p> : null}
         <Funnel ideas={ideas} onPick={setTab} />
+        <PublicSignalOpportunities onUseSignal={(term, category, sources) => {
+          setGenFocus(`Investigue uma oferta digital low ticket relacionada ao sinal público “${term}” (${category}). Fontes que registraram o sinal: ${sources.join(", ") || "fonte pública"}. Trate isso apenas como pista de interesse; não afirme vendas, faturamento, volume mensal ou baixa concorrência sem evidência independente.`);
+          setGenOpen([]);
+        }} />
+        <Ideas ideas={ideas} tab={tab} setTab={setTab} profile={profile} pid={pid!} onChange={refresh} />
+        <section className="mt-6 rounded-2xl border border-white/10 bg-white/[.02] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-white">Próximas oportunidades · 90 dias</h2>
+            <span className="text-[10px] text-slate-500">DATAS CALCULADAS · PRAZOS ESTIMADOS</span>
+          </div>
+          {!nextDates.length ? <p className="mt-3 text-sm text-slate-400">Nenhuma data confirmada ou sugerida neste horizonte.</p> : (
+            <ul className="mt-3 grid gap-2 lg:grid-cols-2">
+              {nextDates.map((date) => <DateRow key={date.key} d={date} today={today} onGen={() => { setGenFocus(""); setGenOpen([date.key]); }} onSave={(patch) => setOverride(date, patch)} />)}
+            </ul>
+          )}
+        </section>
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
           <Calendar ym={ym} setYm={setYm} dates={yearDates.filter((d) => d.active)} today={today} />
           <section className="rounded-2xl border border-white/10 bg-white/[.02] p-4">
@@ -83,16 +123,16 @@ function SeasonalityPage() {
               <h2 className="mr-auto text-sm font-semibold text-white">{MONTHS[ym.m - 1]} {ym.y}</h2>
               <select aria-label="Categoria" className="h-11 rounded-lg border border-white/10 bg-black px-2 text-sm" value={filter.cat} onChange={(e) => setFilter({ ...filter, cat: e.target.value })}><option value="">Todas categorias</option>{cats.map((c) => <option key={c}>{c}</option>)}</select>
               <select aria-label="Força" className="h-11 rounded-lg border border-white/10 bg-black px-2 text-sm" value={filter.str} onChange={(e) => setFilter({ ...filter, str: e.target.value })}><option value="">Forte e nicho</option><option value="forte">Forte</option><option value="nicho">Nicho</option></select>
-              <button className="h-11 rounded-lg bg-white px-3 text-sm font-semibold text-black" onClick={() => setGenOpen([])}><Sparkles className="mr-1 inline h-4 w-4" />Gerar ideias</button>
+              <button className="h-11 rounded-lg bg-white px-3 text-sm font-semibold text-black" onClick={() => { setGenFocus(""); setGenOpen([]); }}><Sparkles className="mr-1 inline h-4 w-4" />Gerar ideias</button>
             </div>
             {!monthDates.length && <p className="py-6 text-center text-sm text-slate-500">Nenhuma data neste mês com esses filtros.</p>}
-            <ul className="space-y-2">{monthDates.map((d) => <DateRow key={d.key} d={d} today={today} onGen={() => setGenOpen([d.key])} onSave={(p) => setOverride(d, p)} />)}</ul>
+            <ul className="space-y-2">{monthDates.map((d) => <DateRow key={d.key} d={d} today={today} onGen={() => { setGenFocus(""); setGenOpen([d.key]); }} onSave={(p) => setOverride(d, p)} />)}</ul>
             <ManualDate pid={pid!} onDone={refresh} />
           </section>
         </div>
-        <Ideas ideas={ideas} tab={tab} setTab={setTab} profile={profile} pid={pid!} onChange={refresh} />
+        
         <Taste profile={profile} ts={ts} pid={pid!} onChange={refresh} />
-        {genOpen && <GenerateDialog pid={pid!} preset={genOpen} options={upcoming(today, 90, ov, man)} onClose={() => setGenOpen(null)} onDone={() => { refresh(); setTab("nova"); }} />}
+        {genOpen && <GenerateDialog pid={pid!} preset={genOpen} initialFocus={genFocus} options={upcoming(today, 90, ov, man)} onClose={() => { setGenOpen(null); setGenFocus(""); }} onDone={() => { refresh(); setTab("nova"); }} />}
       </>}
     </AppShell>
   );
@@ -146,9 +186,9 @@ function ManualDate({ pid, onDone }: { pid: string; onDone: () => void }) {
     <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={f.oneYear} onChange={(e) => setF({ ...f, oneYear: e.target.checked })} />Só neste ano (ex.: eleição)</label><div className="flex gap-2"><button className="h-11 flex-1 rounded-lg bg-white text-sm font-semibold text-black" onClick={save}>Salvar</button><button className="h-11 rounded-lg border border-white/10 px-3 text-sm" onClick={() => setOpen(false)}>Cancelar</button></div></div>;
 }
 
-function GenerateDialog({ pid, preset, options, onClose, onDone }: { pid: string; preset: string[]; options: SeasonalDate[]; onClose: () => void; onDone: () => void }) {
+function GenerateDialog({ pid, preset, initialFocus, options, onClose, onDone }: { pid: string; preset: string[]; initialFocus: string; options: SeasonalDate[]; onClose: () => void; onDone: () => void }) {
   const gen = useServerFn(generateSeasonalIdeas);
-  const [sel, setSel] = useState<string[]>(preset); const [qty, setQty] = useState(8); const [aud, setAud] = useState<AudienceType>("cliente_final"); const [focus, setFocus] = useState(""); const [niche, setNiche] = useState(""); const [search, setSearch] = useState("");
+  const [sel, setSel] = useState<string[]>(preset); const [qty, setQty] = useState(8); const [aud, setAud] = useState<AudienceType>("cliente_final"); const [focus, setFocus] = useState(initialFocus); const [niche, setNiche] = useState(""); const [search, setSearch] = useState("");
   const m = useMutation({ mutationFn: () => gen({ data: { projectId: pid, dateKeys: sel, quantity: qty, audience: aud, focus: focus || undefined, niche: niche || undefined } }),
     onSuccess: (r) => { if (r.status !== "ok") return void toast.error(r.message); toast.success(`${r.created} ideias geradas${r.duplicates ? ` · ${r.duplicates} repetidas foram ignoradas` : ""}${r.mode === "molde" ? " · MOLDE, não é IA" : ` · IA: ${r.provider}`}`); onDone(); onClose(); },
     onError: () => toast.error("Não foi possível gerar agora.") });
@@ -170,7 +210,7 @@ function GenerateDialog({ pid, preset, options, onClose, onDone }: { pid: string
 const TABS = [["nova", "Novas"], ["aprovada", "Aprovadas"], ["descartada", "Descartadas"], ["arquivada", "Arquivadas"], ["em_producao", "Em produção"], ["em_teste", "Em teste"], ["escalando", "Escalando"]] as const;
 function Ideas({ ideas, tab, setTab, profile, pid, onChange }: { ideas: Idea[]; tab: string; setTab: (t: string) => void; profile: ReturnType<typeof tasteProfile>; pid: string; onChange: () => void }) {
   const list = ideas.filter((i) => i.status === tab).map((i) => ({ i, c: likeChance({ tags: i.tags, audience_type: i.audience_type, delivery_format: i.delivery_format, date_key: i.date_key, price_max_cents: i.price_max_cents }, profile) })).sort((a, b) => b.c.score - a.c.score);
-  return <section className="mt-6"><div className="flex gap-1 overflow-x-auto">{TABS.map(([id, l]) => <button key={id} onClick={() => setTab(id)} className={`h-11 shrink-0 rounded-lg px-3 text-sm ${tab === id ? "bg-white/10 text-white" : "text-slate-400"}`}>{l} ({ideas.filter((x) => x.status === id).length})</button>)}</div>
+  return <section className="mt-6"><div className="mb-3"><h2 className="text-base font-semibold text-white">Ideias de oferta</h2><p className="mt-1 text-xs text-slate-400">{ideas.length} ideia(s) salvas neste projeto. Hipóteses precisam de validação antes de virar oferta comercial.</p></div><div className="flex gap-1 overflow-x-auto">{TABS.map(([id, l]) => <button key={id} onClick={() => setTab(id)} className={`h-11 shrink-0 rounded-lg px-3 text-sm ${tab === id ? "bg-white/10 text-white" : "text-slate-400"}`}>{l} ({ideas.filter((x) => x.status === id).length})</button>)}</div>
     {!list.length && <p className="py-8 text-center text-sm text-slate-500">Nada aqui ainda. Escolha datas e toque em "Gerar ideias".</p>}
     <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{list.map(({ i, c }) => <IdeaCard key={i.id} i={i} because={c.because} pid={pid} onChange={onChange} />)}</div></section>;
 }

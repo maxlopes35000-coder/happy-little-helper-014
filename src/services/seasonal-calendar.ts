@@ -89,10 +89,16 @@ export function launchWindow(d: Pick<SeasonalDate, "date" | "productionDays" | "
   if (n <= d.productionDays) return "produzir";
   return "cedo";
 }
-/** Upcoming active, confirmed dates in the next `days` days (crosses the year boundary). */
-export function upcoming(today: string, days: number, overrides: Override[] = [], manual: ManualRow[] = []): SeasonalDate[] {
+/** Active dates and suggestions in the next `days` days, including unconfirmed items for review. */
+export function upcomingCandidates(today: string, days: number, overrides: Override[] = [], manual: ManualRow[] = []): SeasonalDate[] {
   const y = Number(today.slice(0, 4));
   return [...datesForYear(y, overrides, manual), ...datesForYear(y + 1, overrides, manual)]
-    .filter((d) => d.active && d.confirmed && daysUntil(d.date, today) >= 0 && daysUntil(d.date, today) <= days);
+    .filter((d) => d.active && daysUntil(d.date, today) >= 0 && daysUntil(d.date, today) <= days)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Upcoming active, confirmed dates in the next `days` days (crosses the year boundary). */
+export function upcoming(today: string, days: number, overrides: Override[] = [], manual: ManualRow[] = []): SeasonalDate[] {
+  return upcomingCandidates(today, days, overrides, manual).filter((d) => d.confirmed);
 }
 export const todayUtc = () => new Date().toISOString().slice(0, 10);

@@ -11,7 +11,10 @@ import { missingBackendDefines } from "./src/config/public-backend";
 
 // The published build has no .env (it is git-ignored here); without this the browser
 // talked to an old empty backend. Only fills values the build environment lacks.
-const backendDefines = missingBackendDefines(loadEnv(process.env.NODE_ENV === "development" ? "development" : "production", process.cwd(), "VITE_"));
+const backendDefines = missingBackendDefines(
+  loadEnv(process.env.NODE_ENV === "development" ? "development" : "production", process.cwd(), "VITE_"),
+  process.env,
+);
 
 const isVercel = Boolean(process.env.VERCEL && process.env.VERCEL !== "0");
 const isRailway = Boolean(process.env.RAILWAY_ENVIRONMENT);

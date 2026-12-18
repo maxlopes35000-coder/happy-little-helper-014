@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, ChevronDown, ClipboardList } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchIntegrationReadiness } from "@/lib/integrations-readiness";
 import { useCurrentProject } from "@/lib/ninja-data";
 import { ECO_STATUS_LABEL } from "@/services/developer-ecosystem";
 import {
@@ -22,13 +23,13 @@ function usePendingSignals(): { signals: PendingSignals; loading: boolean; check
     enabled: !!project?.projectId,
     retry: false,
     queryFn: async () => {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) throw new Error("sem sessão");
-      const res = await fetch(`/api/integrations/readiness?projectId=${encodeURIComponent(project!.projectId)}`, { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) throw new Error(`readiness ${res.status}`);
-      const body = (await res.json()) as { checkedAt?: string; integrations?: { id: string; status: IntegrationState }[] };
-      return { checkedAt: body.checkedAt ?? null, map: Object.fromEntries((body.integrations ?? []).map((i) => [i.id, i.status])) as Record<string, IntegrationState> };
+      const payload = await fetchIntegrationReadiness(project!.projectId);
+      return {
+        checkedAt: payload.checkedAt,
+        map: Object.fromEntries(
+          payload.integrations.map((i) => [i.id, i.status as IntegrationState]),
+        ) as Record<string, IntegrationState>,
+      };
     },
   });
   const github = useQuery({

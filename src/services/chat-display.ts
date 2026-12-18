@@ -59,7 +59,7 @@ export type EstadoProvedor = "ok" | "sem_ia" | "desconhecido";
 
 /** Erro devolvido pelo servidor quando nenhum provedor grátis respondeu (sem fila: não existe fila no app). */
 export function semIaLivre(mensagem: string): boolean {
-  return /nenhuma ia (gratuita )?respondeu|limite ou fora do ar/i.test(mensagem);
+  return /nenhuma ia (gratuita )?(respondeu|configurada)|limite ou fora do ar|provedor gratuito/i.test(mensagem);
 }
 
 /** Nome legível do provedor que respondeu; desconhecido vira null (a tela mostra "—"). */

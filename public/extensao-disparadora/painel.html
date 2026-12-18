@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NINJA Disparadora</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 12px;
+        background: #0b0c10;
+        color: #e7e7ea;
+        font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      h1 { font-size: 14px; margin: 0 0 2px; }
+      h2 { font-size: 12px; margin: 16px 0 6px; color: #9aa0aa; text-transform: uppercase; letter-spacing: .06em; }
+      p { margin: 4px 0; }
+      .muted { color: #8b919b; }
+      .warn { color: #f5c46b; }
+      .err { color: #ff8f8f; }
+      .ok { color: #7ee2a8; }
+      .card { border: 1px solid #262a33; border-radius: 10px; padding: 10px; background: #12141a; }
+      .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      button {
+        font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px;
+        border: 1px solid #333844; background: #1a1d25; color: #e7e7ea; padding: 6px 10px;
+      }
+      button:hover { background: #22262f; }
+      button:disabled { opacity: .45; cursor: not-allowed; }
+      button.primary { background: #ff4d4d; border-color: #ff4d4d; color: #fff; }
+      button.primary:hover { background: #ff6464; }
+      button.ghost { background: transparent; }
+      select, textarea {
+        width: 100%; font: inherit; color: #e7e7ea; background: #0f1117;
+        border: 1px solid #2b303a; border-radius: 8px; padding: 7px 8px;
+      }
+      textarea { resize: vertical; min-height: 92px; }
+      .badge { border: 1px solid #333844; border-radius: 999px; padding: 1px 8px; font-size: 11px; color: #b7bcc6; }
+      .badge.running { border-color: #2f8f5f; color: #7ee2a8; }
+      .badge.paused { border-color: #8f6b1f; color: #f5c46b; }
+      .item-body { white-space: pre-wrap; word-break: break-word; margin: 6px 0; }
+      .link { color: #ff9b9b; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid #1c2027; font-size: 12px; }
+      li:last-child { border-bottom: 0; }
+      .grow { flex: 1; min-width: 0; }
+      .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      footer { margin-top: 14px; color: #6f7580; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <h1>NINJA Disparadora</h1>
+    <p class="muted">Assistente de publicação: abre o compositor oficial e copia a descrição. Você confirma o publicar.</p>
+    <div id="app"></div>
+    <footer>
+      Sem login automático, sem clique automático. Grupos do Facebook apenas os que você já participa; Kwai só pelo app.
+    </footer>
+    <script src="painel.js"></script>
+  </body>
+</html>

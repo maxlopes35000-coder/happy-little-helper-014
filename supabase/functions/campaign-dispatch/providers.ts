@@ -4,6 +4,12 @@ import type { CampaignRow, SendResult } from "./types.ts";
 /* helpers                                                             */
 /* ------------------------------------------------------------------ */
 
+type JsonObject = Record<string, unknown>;
+
+function isRecord(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 const GRAPH = "https://graph.facebook.com/v21.0";
 
 function need<T = string>(value: unknown, name: string): T {
@@ -26,20 +32,18 @@ function esc(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-async function jsonOrThrow(res: Response, label: string): Promise<any> {
+async function jsonOrThrow(res: Response, label: string): Promise<JsonObject> {
   const text = await res.text();
-  let data: any = null;
+  let data: unknown = null;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
     data = { raw: text };
   }
   if (!res.ok) {
-    const msg =
-      data?.error?.message ??
-      data?.error?.status ??
-      data?.message ??
-      `${label}_${res.status}`;
+    const root = isRecord(data) ? data : {};
+    const providerError = isRecord(root.error) ? root.error : {};
+    const msg = providerError.message ?? providerError.status ?? root.message ?? `${label}_${res.status}`;
     throw new Error(String(msg));
   }
   return data;
@@ -92,9 +96,10 @@ export async function sendWhatsApp(
   });
 
   const data = await jsonOrThrow(res, "whatsapp");
-  const id =
-    data?.messages?.[0]?.id ?? data?.message_id ?? data?.id ?? undefined;
-  return { ok: true, providerId: id };
+  const messages = Array.isArray(data.messages) ? data.messages : [];
+  const firstMessage = isRecord(messages[0]) ? messages[0] : {};
+  const id = firstMessage.id ?? data.message_id ?? data.id;
+  return { ok: true, providerId: typeof id === "string" ? id : undefined };
 }
 
 /* ------------------------------------------------------------------ */
@@ -121,8 +126,9 @@ export async function sendTelegram(
     }),
   });
   const data = await jsonOrThrow(res, "telegram");
-  if (!data?.ok) throw new Error(data?.description ?? "telegram_not_ok");
-  return { ok: true, providerId: String(data?.result?.message_id ?? "") };
+  if (data.ok !== true) throw new Error(String(data.description ?? "telegram_not_ok"));
+  const result = isRecord(data.result) ? data.result : {};
+  return { ok: true, providerId: String(result.message_id ?? "") };
 }
 
 /* ------------------------------------------------------------------ */
@@ -162,7 +168,7 @@ export async function sendEmail(
     }),
   });
   const data = await jsonOrThrow(res, "resend");
-  return { ok: true, providerId: data?.id };
+  return { ok: true, providerId: typeof data.id === "string" ? data.id : undefined };
 }
 
 /* ------------------------------------------------------------------ */
@@ -184,7 +190,7 @@ async function graphPost(
   path: string,
   token: string,
   body: Record<string, unknown>,
-): Promise<any> {
+): Promise<JsonObject> {
   const res = await fetch(`${GRAPH}/${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -284,7 +290,8 @@ async function googleAccessToken(cfg: GoogleAdsConfig): Promise<string> {
     }),
   });
   const data = await jsonOrThrow(res, "google_token");
-  return data.access_token as string;
+  if (typeof data.access_token !== "string") throw new Error("google_access_token_missing");
+  return data.access_token;
 }
 
 async function googleMutate(
@@ -294,7 +301,7 @@ async function googleMutate(
   customerId: string,
   resource: string,
   operations: unknown[],
-): Promise<any> {
+): Promise<JsonObject> {
   const res = await fetch(
     `https://googleads.googleapis.com/v18/customers/${customerId}/${resource}:mutate`,
     {

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "NINJA Disparadora (assistente)",
+  "version": "1.0.0",
+  "description": "Abre o compositor oficial de cada canal e copia a descrição da fila. Quem confirma o publicar é você.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "storage", "tabs", "scripting", "clipboardWrite"],
+  "host_permissions": [
+    "https://piyqajwbrhewxisgkzgg.supabase.co/*",
+    "https://happy-little-helper-014.vercel.app/*",
+    "http://localhost/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "painel.html" },
+  "action": { "default_title": "Abrir a Disparadora Ninja" }
+}

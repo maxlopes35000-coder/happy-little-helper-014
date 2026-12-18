@@ -1,24 +1,65 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getIntegrationReadiness } from "@/services/integration-readiness.server";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getIntegrationReadiness, type IntegrationReadiness } from "@/services/integration-readiness.server";
 import { allSecretNames } from "@/services/project-secrets";
+import { resolveRequestSession } from "@/integrations/supabase/request-session";
+import { authorizeReadinessRequest } from "@/services/integration-readiness-auth.server";
+
+/** What the connect buttons need to know, derived from the real readiness rows (never a guess). */
+function providerMap(integrations: IntegrationReadiness[]) {
+  return Object.fromEntries(
+    integrations.map((item) => {
+      const setup = item.setup;
+      const ready =
+        setup?.kind === "pronto" ||
+        (setup?.kind === "plataforma" && setup.verified === "verificado");
+      const missing = setup?.kind === "faltam_chaves" ? setup.keys : [];
+      return [item.id, { ready, missing }];
+    }),
+  );
+}
 
 async function handler({ request }: { request: Request }) {
   if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405 });
 
+  const session = await resolveRequestSession(request);
+  if (!session.ok) {
+    return Response.json(
+      { error: session.failure.code === "expired_token" ? "session_expired" : "invalid_session" },
+      { status: session.failure.status },
+    );
+  }
+
   try {
-    const authorization = request.headers.get("authorization") ?? "";
-    const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-    if (!token) return Response.json({ error: "authentication_required" }, { status: 401 });
-    const { data: auth, error: authError } = await supabaseAdmin.auth.getUser(token);
-    if (authError || !auth.user) return Response.json({ error: "invalid_session" }, { status: 401 });
     const url = new URL(request.url);
     const projectId = url.searchParams.get("projectId")?.trim() ?? "";
-    if (!projectId) return Response.json({ error: "project_id_required" }, { status: 400 });
-    const { data: project, error: projectError } = await supabaseAdmin.from("projects").select("organization_id").eq("id", projectId).maybeSingle();
-    if (projectError || !project) return Response.json({ error: "project_not_found" }, { status: 404 });
-    const { data: membership, error: membershipError } = await supabaseAdmin.from("organization_members").select("role").eq("organization_id", project.organization_id).eq("user_id", auth.user.id).maybeSingle();
-    if (membershipError || !membership) return Response.json({ error: "integration_readiness_forbidden" }, { status: 403 });
+
+    // Reads go through the user-scoped client: RLS (is_org_member) is the authority, not the service role.
+    const authorization = await authorizeReadinessRequest({
+      userId: session.session.userId,
+      projectId,
+      readProject: async (id) => {
+        const { data, error } = await session.session.client
+          .from("projects")
+          .select("organization_id")
+          .eq("id", id)
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      },
+      readMembership: async (organizationId, userId) => {
+        const { data, error } = await session.session.client
+          .from("organization_members")
+          .select("role")
+          .eq("organization_id", organizationId)
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      },
+    });
+    if (!authorization.ok) {
+      return Response.json({ error: authorization.error }, { status: authorization.status });
+    }
 
     const integrations = await getIntegrationReadiness(projectId, { origin: url.origin });
     const connected = integrations.filter((item) => item.status === "connected").length;
@@ -29,10 +70,16 @@ async function handler({ request }: { request: Request }) {
       checkedAt: new Date().toISOString(),
       summary: { connected, configured, catalog: integrations.length },
       integrations,
+      providers: providerMap(integrations),
       // Only the NAMES of server secrets that exist — never their values.
       presentSecretNames: allSecretNames().filter((name) => Boolean(process.env[name]?.trim())),
     });
-  } catch {
+  } catch (error) {
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? String((error as { code?: unknown }).code)
+        : "unknown";
+    console.error("[integrations/readiness] failed", code);
     return Response.json({ error: "integration_readiness_failed" }, { status: 500 });
   }
 }

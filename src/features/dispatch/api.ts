@@ -92,6 +92,7 @@ export async function runBatch(campaignId: string, limit = 25) {
     failed: number;
     retried: number;
     remaining: number;
+    capped?: boolean;
   }>("run", { campaign_id: campaignId, limit });
 }
 

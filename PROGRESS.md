@@ -1,3 +1,62 @@
+## 2026-12-07 — coletores operacionais em código: IBGE SIDRA + Banco Central SGS
+- Auditoria cron atualizada: as 6 rotas `/api/public/cron/*` expõem GET/POST e autenticador compartilhado. `vercel.json` agenda atualmente 2 delas (organic-publication e global-intelligence); as outras 4 não devem ser consideradas agendadas pela Vercel sem outro executor comprovado. Relatório histórico `docs/auditoria-287/RELATORIO.md` recebeu adendo, sem apagar achados antigos. Nenhuma agenda ou job foi executado/alterado.
+
+- Correção de precisão da API SIDRA após revisão do contrato: consulta agora usa `n1/1` (somente Brasil nacional), não `n1/all` (todos os níveis territoriais); URL de proveniência e testes foram alinhados. Isso evita baixar agregados subnacionais desnecessários e reduz risco de mistura de geografia. Commit: `19074752a763f0ed281770d41448ff0527d1d81b`.
+- Validação após a correção: PR #35 permanece Draft/aberta; GitHub Actions não retornou runs para a cabeça mais recente; status Vercel de preview está pendente. Nenhuma aprovação de CI ou deploy concluído deve ser presumida.
+
+- Revisão estática adicional: relógio do coletor BCB clonado via `getTime()` para compatibilidade de TypeScript; fontes continuam isoladas por etapa. GitHub Actions detectou execuções CI/C8 em fila no commit anterior desta rodada; a cabeça mais recente ainda não tem conclusão CI confirmada. Não marcar como aprovado até resultado final.
+
+- IBGE SIDRA: adicionado coletor oficial sem chave para IPCA mensal nacional (tabela 1737/variável 63), janela dos últimos 12 períodos, parser que aceita apenas agregado Brasil, natural key por período e proveniência.
+- BCB SGS: adicionado coletor oficial sem chave para dólar venda (série 1), meta Selic (432) e Selic efetiva (11), janela diária limitada a 30 dias, parser de decimal/data brasileira, natural key por série/data e URL exata da consulta.
+- Os dois coletores foram ligados a `COLLECTORS`, ao agendador por etapas e ao catálogo universal de provedores; sem scraping, OAuth ou segredo.
+- Migration `drizzle/migrations/0069_radar_ibge_bcb_collectors.sql` registra os dois slugs como `pronto` para primeira coleta, preservando estado de fontes já existentes; journal Drizzle atualizado. **Migration apenas versionada no GitHub; não aplicada ao Supabase remoto.**
+- Testes offline adicionados em `src/services/radar/collectors.test.ts` para chamadas, URL, janelas, observações, falhas parciais e execução em etapas. CI ainda precisa executar nesta nova cabeça.
+- Guardrail: estes dados são classificados como `contexto`, nunca como procura, intenção de compra ou venda; não há declaração de conexão até a migration ser aplicada e a primeira coleta válida ser persistida.
+- Nenhuma chamada de coleta foi executada contra produção, nenhum dado foi escrito no banco remoto, nenhum segredo foi alterado e nenhum deploy foi iniciado.
+
+## 2026-12-07 — parsers de contexto macro para Brasil (IBGE + BCB)
+- Criado `src/services/radar/open-data-parsers.ts` com parsers puros para IBGE/SIDRA e Banco Central/SGS, sem fazer chamadas de rede nem persistir dados.
+- IBGE: restringe explicitamente o agregado nacional Brasil (D1C=1/Brasil), mantém período/unidade/proveniência e ignora valores ausentes ou inválidos.
+- BCB: normaliza datas dd/MM/yyyy para ISO sem deriva de fuso, interpreta decimal brasileiro e rejeita datas impossíveis/valores ausentes.
+- Testes novos em `src/services/radar/open-data-parsers.test.ts`: payload malformado, agregados subnacionais, valores ausentes, decimal, data e proveniência; execução aguarda CI.
+- **Ainda não há coletores ativos**: os parsers não estão ligados ao orquestrador nem ao banco. Próxima etapa exige validar o worker/ciclo de persistência, adicionar coletores com timeout/backoff/cache e registrar fontes por migration; nada foi aplicado ao destino Supabase.
+- Nenhuma chave é necessária para estes dois endpoints públicos; nenhuma variável/segredo foi adicionada.
+
+## 2026-12-07 — expansão multifonte rodada 1 (catálogo oficial aberto)
+- Adicionados 8 provedores complementares ao catálogo universal: IBGE SIDRA, Banco Central SGS, Eurostat, OECD SDMX, UN Comtrade, GDELT, U.S. Census Bureau e U.S. Bureau of Labor Statistics.
+- Escopo desta rodada: cadastro e planejamento técnico; **nenhum dos oito coletores foi declarado ativo ou conectado**. IBGE/BCB priorizados para Brasil; Eurostat/OECD para comparação internacional; UN Comtrade para importação/exportação por produto; GDELT como contexto editorial; Census/BLS para EUA.
+- Documentação de fontes, acesso, limitações e sequência de implementação em `docs/EXPANSAO_FONTES_ABERTAS_RODADA_1.md`.
+- Teste novo `src/services/intelligence/open-data-expansion.test.ts`: unicidade dos IDs, URLs oficiais, estado pendente e distinção de credenciais; execução aguarda CI.
+- Guardrails: não confundir macroeconomia/notícias/comércio exterior com demanda ou vendas; não marcar conexão sem coleta real e linhas válidas; respeitar cotas, cache, atribuição e proveniência.
+- Nenhuma alteração de banco, migrations, RLS, Auth, segredos, OAuth, agendamento, campanha, publicação ou produção. Próxima implementação técnica começa por parsers IBGE SIDRA e BCB SGS, após validação do contrato de persistência/orquestração existente.
+
+## 2026-12-07 — correções de diagnóstico após primeira CI
+- Corrigida expectativa obsoleta do teste de URL pública: o fallback canônico do projeto independente é Vercel, não o domínio antigo Lovable.
+- Corrigido teste da central de capacidades: `sales/assinaturas` é uma rota ativa sem evidência própria registrada; portanto deve permanecer `parcial`, não ser chamada de tela "Em breve" nem promovida a pronta.
+- Registrada a aba `campaigns/disparo` na matriz de diagnóstico como `sem_tabela`/sem evidência agregada, pois suas tabelas usam `user_id` e o diagnóstico atual lê escopo de projeto; não forçar leitura global nem expor contagens entre usuários.
+- Novo teste de cobertura de rotas passou na CI anterior (2/2).
+- CI anterior continua bloqueada por 51 erros de lint `no-explicit-any` em funções Supabase e pelas 3 expectativas acima; esta rodada corrige as 3 falhas de testes, mas não enfraquece nem silencia lint.
+- Próximo passo: executar CI novamente e verificar se as correções resolvem as 3 falhas; planejar tipagem segura das funções Supabase em mudança separada.
+- Nenhuma alteração de produção, banco, RLS, credenciais ou publicação externa.
+ 
+## 2026-12-07 — painel de acompanhamento da recuperação (primeira execução CI)
+- 🟢 Vercel Preview da branch: deployment READY, preview gerado; isso comprova build/deploy do preview, não funcionamento dos módulos em navegador nem produção.
+- 🟢 TypeScript: etapa `bun run typecheck` concluída sem erro no workflow principal.
+- 🟢 Teste novo de cobertura de rotas: não aparece entre os testes falhos; suite executou 242 arquivos, 239 passaram e 3 falharam. Confirmar explicitamente em próxima execução isolada.
+- 🔴 CI geral: falhou. Lint encontrou 51 erros `no-explicit-any` em `supabase/functions/campaign-dispatch/**` e `supabase/functions/organic-engine/index.ts`.
+- 🔴 Testes: 3 falhas em testes já existentes/áreas não alteradas por esta branch: `capability-registry.test.ts` (estado esperado planejado vs parcial), `system-diagnostics.test.ts` (evidência ausente para campaigns/disparo) e `first-party-collectors.test.ts` (fallback Vercel vs expectativa Lovable). 1.410 testes passaram.
+- 🔴 Gates C16 e C8 também falharam na etapa de lint; não promover/mesclar.
+- 🟡 Revisão CodeRabbit não executada automaticamente porque o PR está em Draft.
+- Próximo passo: corrigir de forma mínima e justificada os 51 erros de lint e investigar as 3 falhas de testes sem enfraquecer as verificações; depois repetir CI. Nenhuma alteração de produção.
+ 
+## 2026-12-07 — recuperação multifonte (início)
+- Criada branch isolada `audit/restore-modules-multisource-2026-12-07` e documento `docs/RECUPERACAO_MULTIFONTE_DIAGNOSTICO_INICIAL.md` com achados estáticos sobre menu, Ninja AI, mascote, Sazonalidade, Radar e arquitetura de provedores.
+- Novo teste `src/config/navigation-route-coverage.test.ts`: confronta destinos ativos do registro de navegação com o `src/routeTree.gen.ts` gerado, incluindo destinos com query string. Objetivo: detectar links de menu que não possuem rota real.
+- Ainda não executado localmente: Vitest, typecheck, lint, build e navegador. Não declarar este teste aprovado até rodar CI.
+- Não foi alterado o menu para marcar módulos como funcionais; existência de rota não prova backend, dados, credenciais ou fluxo completo.
+- Próximas etapas: rodar CI na branch; corrigir incompatibilidades do teste; mapear dependências de projeto ativo e providers; testar Ninja AI/mascote/Sazonalidade/Radar com contas de teste; implementar adaptadores de fontes por grupos.
+- Limites: nenhuma chave lida; nenhuma integração declarada conectada sem teste; nenhuma alteração em produção, banco, RLS, OAuth, publicação ou dados comerciais.
+ 
 ## 2026-12-04 — prompt-310: Central de pendências + Central GitHub (ciclo 1 da Operação de Finalização)
 - Nova tela `/pendencias` (Visão Geral → "Pendências e ações do dono"): 19 pendências com módulo, prioridade, responsável (dono/construção técnica/provedor) e dependência externa; filtros no endereço; cada ação mostra motivo, onde fazer, passo a passo, permissões, risco, como testar e resultado esperado; ações agrupadas (ex.: Google — uma autorização). Estado vem do teste real de conexões (`/api/integrations/readiness`) e do nível da chave do GitHub; ação que o app não confirma fica AMARELA, construção ausente VERMELHA.
 - `/dev-ecosistema` ganhou a Central GitHub (somente leitura, só Owner): branches × principal (à frente/atrás), PRs abertos com conflito/checks/arquivos alterados e últimas execuções do GitHub Actions; falha de leitura aparece como "não verificado". Criar branch/PR segue pendente (chave atual Nível 1).
@@ -2704,3 +2763,110 @@ Auditoria do Globo e primeira etapa do movimento natural: velocidade configuráv
 - IMPLEMENTADO E TESTADO: estado vazio de /conversa-ia deixou de ser uma linha de status. Novo SemProjeto lista projetos, permite criar projeto na própria tela via RPC create_ninja_organization e abre a conversa. bun run build exit 0.
 - BLOQUEADO: comparação de componentes, queries, policies e migrations com o original exige export do projeto Lovable, repo original ou dump do banco. Listado em docs/RECUPERACAO_TOTAL/PLANO_DE_RESTAURACAO.md.
 - PROCESSO: branch dedicada + PR, sem merge na main e sem deploy de produção.
+## 2026-12-07 — nova rodada de CI e correção de evidência SEO orgânico
+- A CI do commit `aa14c7f77b78821e7f12c7830ee977f6ca002632` terminou: TypeScript passou; suíte teve 1.412 testes passando e 1 falha (cobertura de evidência para `seo/organico`); lint continuou bloqueado por 51 ocorrências de `no-explicit-any` em Edge Functions.
+- Corrigida a matriz `EVIDENCE` com `seo/organico`, vinculando tabelas `organic_offers`, `organic_pages`, `organic_content` e testes já existentes. A nota deixa explícito que geração/agendamento não equivale a publicação automática.
+- Commit desta correção: `5dec6ba7d156b508dcf7f2be2f209316b57c8cc4`. Aguardar CI desta nova cabeça antes de declarar teste resolvido.
+- Gates C8/C16 e CI geral continuam vermelhos até nova execução completa; 51 erros de lint ainda pendentes. Não foram desativadas regras nem usados casts para mascarar tipos.
+- Nenhuma alteração em produção, banco, RLS, credenciais, OAuth ou publicação externa.
+
+## 2026-12-07 — tipagem segura das Edge Functions e cobertura de assinaturas
+- CI da cabeça anterior `3a120c4`: suíte Vitest executou 1.413 testes, 1.412 passaram; a única falha era a aba ativa `sales/assinaturas` sem chave na matriz de evidências. Corrigido com leitura de `customer_memberships`; a nota alerta que isso não comprova cobrança recorrente ativa.
+- Removidas anotações explícitas `any` em `campaign-dispatch/index.ts`, `campaign-dispatch/providers.ts` e `organic-engine/index.ts`. Payloads usam `Record<string, unknown>`, cliente tem alias derivado de `createClient`, e respostas externas são tratadas como objetos desconhecidos com validação de estrutura.
+- Mantidas as regras de lint; não foram introduzidos casts para `any`, desativação de regras ou mudanças de permissões.
+- Commits de tipagem: `5a20c30`, `108ec28`, `1cc447c`; cobertura de assinaturas e SEO está na matriz de diagnóstico.
+- Novos gates C8/C16 foram disparados para a cabeça `1cc447c` e estavam em execução na última consulta. Ainda não declarar lint/typecheck/testes/build aprovados até concluir todos os workflows.
+- Nenhuma alteração em produção, schema/RLS, credenciais, OAuth, publicação externa ou merge.
+
+
+## 2026-12-07 — gates C8/C16 aprovados e ajuste final de evidência
+- C8 Commerce Gate: SUCCESS na cabeça `1cc447c` — TypeScript, lint e build de produção passaram.
+- C16 Production Gate: SUCCESS na cabeça `1cc447c` — TypeScript, lint, testes críticos C16, build e orçamento de performance passaram.
+- CI geral: 1.412 testes passaram e 1 falhou; a única falha era ausência de evidência para `sales/conectores` em `system-diagnostics.test.ts`. Corrigida a matriz com `integration_connections` e testes existentes de readiness/health, sem declarar API externa conectada.
+- Aguardando nova CI da cabeça atual para confirmar a correção; o build/preview READY da Vercel é apenas preview, não validação funcional completa nem produção.
+- Nenhum merge, deploy de produção, alteração de banco/RLS, OAuth, credenciais ou publicação externa.
+
+
+## 2026-12-07 — confirmação CI completa e auditoria ao vivo de destino
+- CI geral SUCCESS na cabeça de código `f6a4fcd`: 1.413 testes aprovados, TypeScript, lint, build e todos os gates de IA, Radar, Ads, CRM, Creator Studio, API, Segurança, Infraestrutura, Runtime, E2E e auditoria final.
+- C8 Commerce Gate SUCCESS; C16 Production Gate SUCCESS; `ninja-promax-ci` SUCCESS. Cabeça atual do PR #35: `18c43ad`; Draft/aberto, sem merge.
+- Supabase destino ACTIVE_HEALTHY (PostgreSQL 17.6.1.166); 168/168 tabelas públicas com RLS; 42 migrações registradas.
+- Radar no banco: 24 fontes, 4 conectadas por coleta real, 3 prontas aguardando credenciais, 5 oficiais planejadas, 4 aguardando aprovação, 7 assistidas/manuais e 1 interna planejada. Histórico: 622 coletas (609 sucesso, 5 parciais, 8 erros), 16.531 sinais e 533 datas.
+- Sazonalidade sem dados persistidos: `seasonal_dates` e `seasonal_date_overrides` com zero registros. `integration_connections` com zero conexões OAuth. Não marcar módulos como completos por existirem rotas.
+- Vercel tem `EXA_API_KEY`, `OPENAI_API_KEY` e variáveis Supabase presentes. O roteador independente de chat usa Groq/Cloudflare/Gemini/Mistral/OpenRouter; nenhuma dessas chaves foi identificada no inventário Vercel. OpenAI não está no roteador atual.
+- Dependência Lovable ainda confirmada em Google Ads, Search Console, GA4 e verificação de credenciais (`connector-gateway.lovable.dev` / `LOVABLE_API_KEY`); login social também conserva `@lovable.dev/cloud-auth-js`. Independência total ainda NÃO confirmada.
+- Supabase avisos read-only: 51 RPCs SECURITY DEFINER executáveis por anon e 51 por authenticated; proteção de senha vazada desabilitada; 48 avisos de plano RLS; 20 grupos de políticas permissivas múltiplas; 10 índices duplicados; 1 função com search_path mutável. Não corrigidos automaticamente.
+- Preview Vercel protegido; teste de navegador sem sessão recebeu `login_required`. Teste visual autenticado continua pendente.
+- Nenhuma mudança em produção, banco/RLS/Auth, credenciais, OAuth, publicação externa ou merge.
+
+
+## 2026-12-07 — recuperação de Sazonalidade e seleção do projeto
+- Corrigido useCurrentProject: quando o ID salvo no localStorage não existe mais ou não está acessível, a consulta agora recupera o primeiro projeto acessível e atualiza a seleção local. Isso evita que módulos dependentes do projeto fiquem todos vazios por uma seleção obsoleta.
+- Sazonalidade: consultas de preferências, datas manuais, ideias e perfil de gosto agora são isoladas. Falha em uma tabela opcional não deve mais ocultar o calendário determinístico calculado por BASE_DATES; a tela mostra aviso específico para o dado opcional que falhou.
+- Adicionada seção visível de Próximas oportunidades · 90 dias, incluindo datas-base ainda não confirmadas para revisão. Sugestões não confirmadas continuam fora da fila de geração até serem confirmadas.
+- Criada função pura upcomingCandidates e teste para horizonte de 90 dias, virada de ano e data que exige confirmação.
+- Commits desta rodada: 44306d5 (fallback de projeto), fe7785b (resiliência da Sazonalidade), 63a761f/71ac6ed/0e99d4b (candidatos futuros e teste).
+- Validação ainda pendente: Vercel está construindo o preview da cabeça mais recente; CI do GitHub não retornou workflow run para a cabeça consultada. Não declarar TypeScript, testes, preview funcional ou produção aprovados até obter evidência.
+- Nenhuma migração remota aplicada; nenhuma alteração em RLS/Auth, credenciais, OAuth, produção, publicação externa ou merge.
+
+- Atualização de validação: preview Vercel do commit 54c2f4e concluiu com estado READY. Isso confirma build/deploy de preview, não testes Vitest nem smoke test autenticado. CI do GitHub continua sem workflow run para esta cabeça.
+
+
+## 2026-12-07 — smoke test autenticado e compatibilidade de rota
+- Inspeção somente de leitura no preview protegido, com perfil de navegador: Sazonalidade exibiu Natal (25/12/2026), Réveillon (31/12), Volta às aulas (02/01/2027) e Carnaval (09/02/2027), além de 4 ideias com selo HIPÓTESE DA IA; Minhas Ofertas exibiu 4 rascunhos; Ninja Produtora mostrou catálogo de 526 oportunidades (24 na tela); Central de Ofertas mostrou 8 ideias salvas e 4 ofertas montadas/rascunhos.
+- Radar mostrou 1.270 sinais e 6/13 fontes no resumo, mas a seção “Em alta agora” retornou erro de leitura e 0 produtos; demanda por país, notas de ofertas e próximas datas comerciais estavam vazias. Não usar sinais geográficos agregados como ranking de produto/demanda sem proveniência e validação.
+- Visão Geral: indicadores comerciais sem dados e módulos aguardando conexão; saúde dos provedores exibiu `invalid_session`. Trip Angle exige autenticação separada no site externo. Nenhum registro foi criado/editado e nenhuma conexão foi iniciada.
+- O caminho legado `/visao-geral/resumo` não existia; a rota canônica é `/dashboard`. Adicionada rota de compatibilidade `src/routes/visao-geral/resumo.tsx` que redireciona para `/dashboard` (commit `5755d3a`). Aguardar build e smoke test deste commit.
+- GitHub Actions não retornou workflow runs para a nova cabeça. Não declarar CI/testes aprovados. PR #35 segue Draft/aberta; produção e Supabase remoto permanecem intocados.
+
+
+## 2026-12-07 — diagnóstico seguro da leitura de produtos no Radar
+- Criado classificador puro `src/services/radar/read-error.ts` e testes para diferenciar bloqueio de permissão/RLS (42501), tabela ausente (42P01/PGRST205), divergência de colunas (42703/PGRST204) e falha não classificada.
+- As funções `listRadarProducts` e `listTrendingProducts` agora retornam mensagem acionável + código técnico permitido, sem expor mensagem interna bruta do banco. Isso prepara a correção certa sem contornar RLS nem inventar catálogo.
+- Teste novo `src/services/radar/read-error.test.ts` cobre classificação e redação. **Ainda não executado por CI**; GitHub Actions não retornou runs para a cabeça `17e2a19`.
+- Preview da cabeça mais recente foi enfileirado na Vercel; aguardar READY e validar a nova mensagem no navegador antes de afirmar correção.
+
+
+## 2026-12-07 — recuperação da qualidade de build
+- A primeira execução dos gates identificou dois erros TypeScript: inferência `never` no retorno opcional de `taste_settings` e rota nova ainda não registrada no route tree gerado.
+- Corrigida a tipagem da leitura opcional de `taste_settings` com tipo explícito e removida a rota file-based não registrada. O caminho legado agora usa redirect nativo da Vercel em `vercel.json` para `/dashboard`, evitando alterar arquivo gerado do TanStack Router.
+- Cabeça atual: `31f9f49`. Preview Vercel `dpl_FTnF9i6T4i3yUyixPfysvwoRKzNr` está QUEUED no último polling; build ainda não confirmado.
+- Os cinco workflows anteriores falharam no mesmo passo de TypeScript. A correção foi enviada depois desses runs; ainda não há execução CI para a cabeça atual. Não declarar build/testes verdes até nova execução.
+
+## 2026-12-07 — bloqueios 1 e 2: sessão única e leitura do Radar (branch do PR #35)
+
+- Causa raiz comprovada do `invalid_session`: a rota `/api/integrations/readiness` validava o token com o cliente **service-role** (`supabaseAdmin.auth.getUser`), enquanto o resto do app valida com a chave publicável + `getClaims`. Além disso, as cinco telas que chamam a rota usavam o token cru de `getSession()`, sem renovar antes e sem repetir depois de um 401. Uma aba parada enviava token expirado e a tela mostrava `invalid_session` mesmo com sessão renovável.
+- Evidência de ambiente (somente leitura): o bundle de produção usa `piyqajwbrhewxisgkzgg`; a Vercel tem `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e `NINJA_SUPABASE_*` no projeto `piyqaj...`; a rota responde 401 `invalid_session` para token malformado e 401 `authentication_required` sem token — ou seja, a configuração do servidor está correta e a falha era o token/contrato.
+- Correção: `src/integrations/supabase/request-session.ts` passa a ser o único contrato de sessão (Bearer → `getClaims` com a chave publicável → cliente escopado ao usuário). `auth-middleware.ts` e a rota de readiness usam esse módulo; a rota lê `projects`/`organization_members` com o cliente do usuário (RLS `is_org_member` decide), sem service-role na autorização. Falha expirada agora responde `session_expired` (renovável) em vez de `invalid_session`.
+- Cliente: `src/lib/integrations-readiness.ts` renova o token antes (`getFreshAccessToken`), repete uma vez após 401 e devolve código seguro. As telas Integrações, Fontes da Visão Geral, Saúde da Plataforma, Pendências e Cross-channel usam o mesmo helper. O painel cross-channel agora encontra `google-ads`/`meta-ads` (antes procurava `google_ads`/`meta_ads` e nunca via OAuth pronto).
+- Radar: `listRadarProducts`/`listTrendingProducts` já devolviam `products: []` com código classificado; o problema era a sessão. A seção de produtos agora usa `withSessionRetry`, tem estado de erro explícito (≠ lista vazia) e botão "Tentar de novo"; `isAuthError` reconhece `unauthorized`/`invalid_token`/`expired_token`.
+- Conferência de schema (service-role, leitura): `radar_products` responde 200 com os dois `select` usados pelo código e está com 0 linhas — tabela vazia não é erro. Contagens atuais: `projects` 1, `organization_members` 1, `radar_signals` 17.104, `radar_dates` 533, `seo_pages` 2; `offers`, `products`, `orders`, `customers`, `campaigns`, `creator_projects`, `integration_connections` e `dispatch_campaigns` com 0 linhas.
+- Testes criados: `request-session.test.ts` (sem token, malformado, configuração ausente, expirado, inválido, válido), `integration-readiness-auth.test.ts` (projeto ausente, sem vínculo, leitura pelo usuário autenticado, membro real) e `integrations-readiness.test.ts` (sucesso, renovação + retry, recusa, sem sessão, 403).
+- Validação local: `tsc --noEmit` mantém 116 erros antigos de `implicit any`; **0 erros novos** nos arquivos alterados. Vitest não executa nesta máquina Windows (falha nativa do `rolldown`: `rolldown-binding.wasi.cjs` / `LoadLibrary`), então os testes ficam para o CI/preview; não declarar testes verdes.
+- Pendências externas: (1) chat Ninja sem provedor gratuito configurado — faltam `GROQ_API_KEY` ou `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` na Vercel (a IA paga não é usada); (2) exportar dados do banco Lovable antigo exige credencial de serviço/connection string que não está neste ambiente — só a chave publicável antiga está disponível e ela devolve `[]`; (3) caminhos ativos que ainda citam o gateway Lovable (`google-ads-research.server.ts`, `search-console.server.ts`, `radar/collectors.ts`) ficam sem conexão enquanto não houver OAuth direto — migração pendente.
+- Nada foi mesclado, publicado em produção, migrado no Supabase remoto, alterado em RLS/Auth ou iniciado em OAuth. PR #35 permanece Draft.
+
+- Evidência de build (preview, sem produção): `dpl_2g68GJ5zgLzd4mFbXdXFveBSP5sC` (5c1bc39) READY e `dpl_EKWMDui8oPtEm8yS4Q2psWi9RMBe` (fc9deac) READY na Vercel. O preview é protegido por SSO da Vercel, então o smoke test autenticado ainda depende do dono; não declarar teste de tela aprovado.
+- `3bce9a8` (chat: reconhecer "nenhuma IA gratuita configurada") enviado depois desses builds.
+
+## 2026-12-08 — Central de Disparo: campanhas, contatos e limite reais
+
+- `DispatchCenter.tsx` passa a carregar as campanhas de `dispatch_campaigns` ao abrir (cliente publicável, RLS `user_id = auth.uid()`), em vez de perder a lista a cada recarga. A seleção preenche o formulário com os dados da campanha.
+- Campo "Limite por disparo" (1 a 5000) grava `daily_cap`; o loop aplica o limite por execução e informa quantas mensagens ficaram na fila — o restante permanece `queued`, nada é descartado.
+- Contagem real de contatos por campanha (`dispatch_targets`, `count: exact`), atualizada após "Adicionar à campanha"; falha de leitura aparece como "não consegui contar", nunca como zero.
+- Confirmação antes de disparar (avisa quando a campanha já tem mensagens, para não duplicar contatos) e antes de "Reenfileirar falhas".
+- Status das contas lê somente `channel, status, last_checked_at` (nunca `config`, onde ficam os tokens) e mostra pronto/erro/não configurado.
+- Tipos locais em `src/features/dispatch/db.ts` (o `types.ts` gerado ainda não inclui as tabelas `dispatch_*`); regras puras em `src/features/dispatch/plan.ts` com 9 casos em `plan.test.ts`.
+- Validação: `tsc --noEmit` manteve 116 erros antigos de `implicit any`, **0 novos**. Commit `12028b0`; preview Vercel READY (`dpl_H7ctPTaPqduxkW2w89WgoBay6aBB`). CI/preview autenticado ainda dependem do dono; não declarar tela aprovada.
+- Servidor: a Edge Function `campaign-dispatch` ganhou a ação `list_campaigns` e passou a contar os envios do dia (UTC) para reduzir o lote ao `daily_cap`; o que passa do limite continua `queued` e a resposta traz `capped`. **O código foi atualizado, mas a função só muda após redeploy** (sem token Supabase nesta sessão).
+- Honestidade das contas: credencial salva aparece como "salvo, não testado" até existir teste real de envio; "pronto" só com `last_checked_at`.
+
+## 2026-12-08 — Sessão Disparadora Ninja e extensão assistente
+
+- Nova aba **Sessão Disparadora Ninja** dentro de `/campanhas-disparo` (sem rota nova para não brigar com o `routeTree.gen.ts` gerado): sessão com espera mínima/máxima, repetição da fila, itens por canal (TikTok, Kwai, Página e Grupo do Facebook, Instagram, YouTube), descrição, mídia por link https ou arquivo do cofre, abrir compositor, marcar publicado/pulado/falhou, pausar/retomar/parar, reabrir a volta e histórico. Com "repetir" ligado e a sessão rodando, ao concluir a volta a fila reabre sozinha (o histórico é preservado); pausar interrompe.
+- Migration nova `supabase/migrations/20261208090000_disparadora_ninja.sql`: `disparadora_sessions`, `disparadora_items`, `disparadora_runs`, RLS `user_id = auth.uid()` e trigger de `updated_at`. **Não aplicada no Supabase remoto** — a tela mostra erro explícito de leitura até a migration rodar.
+- Regras puras em `src/services/disparadora.ts` (validação, intervalo aleatório entre mínimo e máximo, próximo pendente, fim/reabertura da volta) com testes em `disparadora.test.ts`; capacidades oficiais por canal em `src/services/publishing-capabilities.ts` (+ testes), sem prometer envio onde não existe API.
+- Extensão assistente em `app/public/extensao-disparadora/` (manifest V3 + painel lateral): conecta lendo o endereço público do backend e o token da sessão já logada na aba do app (`window.__NINJA_DISPARADORA__`, nunca service key), lê a fila por RLS, copia a descrição e abre o compositor oficial; o dono confirma o publicar. Não faz login, clique automático, scraping ou pedido de entrada em grupo.
+- Honestidade: a extensão só funciona com o navegador aberto; Kwai não tem envio web/API orgânica; a API de grupos do Facebook foi removida em 22/04/2024; TikTok público depende de auditoria. O envio no servidor (Instagram/Página/YouTube) aparece como "aguardando conexão" — nada é marcado como conectado sem credencial real.
+- Validação local: `tsc --noEmit` manteve os 116 erros antigos de `implicit any`, **0 novos**; `node --check` passou nos scripts da extensão e o `manifest.json` foi parseado. Testes Vitest continuam para o CI (falha nativa do `rolldown` no Windows). Migration, redeploy e smoke autenticado não executados nesta sessão.
+- Grupos do Facebook (`/ninja-organica`): status manual por grupo (`member`, `requested`, `accepted`, `declined`), filtro por status, "marcar todos que participam" e o plano ignora quem só pediu entrada. Migration `supabase/migrations/20261208120000_organic_group_join_status.sql` **não aplicada**; sem a coluna, a lista cai no comportamento antigo (todos como participando) e a mudança de status avisa que a migration falta. Nada de busca automática no Facebook, pedido de entrada ou scraping.

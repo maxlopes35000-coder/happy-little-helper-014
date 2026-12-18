@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Languages, Package, Plus } from "lucide-react";
 import { listRadarProducts, saveRadarProduct, translateText } from "@/lib/radar-products.functions";
+import { withSessionRetry } from "@/lib/session-retry";
 import { researchKeywords } from "@/lib/google-ads.functions";
 import { DEFAULT_LOW_TICKET_MAX, PLATFORM_LABEL, PRODUCT_PLATFORMS, adLibraryUrl, competitionFor, isLowTicket, rankProducts, type ProductPlatform } from "@/services/radar/product-heat";
 
@@ -16,7 +17,7 @@ export function RadarProductsSection({ projectId, iso2, demandSignals, searchTer
   const [lowOnly, setLowOnly] = useState(true);
   const [max, setMax] = useState(DEFAULT_LOW_TICKET_MAX);
   const [adding, setAdding] = useState(false);
-  const q = useQuery({ queryKey: ["radar-products", projectId, iso2], enabled: !!projectId, queryFn: () => list({ data: { projectId: projectId!, iso2 } }) });
+  const q = useQuery({ queryKey: ["radar-products", projectId, iso2], enabled: !!projectId, retry: false, queryFn: withSessionRetry(() => list({ data: { projectId: projectId!, iso2 } })) });
   const all = q.data?.products ?? [];
   const shown = rankProducts(lowOnly ? all.filter((p) => isLowTicket(p, max)) : all);
   const comp = competitionFor(demandSignals, all.length);
@@ -35,6 +36,7 @@ export function RadarProductsSection({ projectId, iso2, demandSignals, searchTer
       </label>
       {!projectId ? <p className="text-xs text-radar-muted">Escolha um projeto para ver e cadastrar produtos.</p>
         : q.isLoading ? <p className="text-xs text-radar-muted">Carregando…</p>
+        : q.isError ? <p role="alert" className="text-xs text-radar-danger">Não foi possível ler os produtos do Radar agora (sessão ou permissão). Nenhum produto foi inventado. <button type="button" onClick={() => void q.refetch()} className="underline">Tentar de novo</button></p>
         : q.data?.error ? <p role="alert" className="text-xs text-radar-danger">{q.data.error}</p>
         : shown.length ? <ul className="space-y-2">{shown.slice(0, 12).map((p) => (
           <li key={p.id} className="border border-radar-line p-2 text-xs">

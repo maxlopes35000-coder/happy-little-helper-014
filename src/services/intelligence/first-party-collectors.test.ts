@@ -98,7 +98,7 @@ describe("GA4 — detecção de modo (Measurement ID vs OAuth) e paginação", (
   it("distingue Measurement ID (envio no navegador) de token OAuth de leitura", () => {
     expect(detectGa4ConnectionMode("")).toBe("unconfigured");
     expect(detectGa4ConnectionMode("G-AB12CD34EF")).toBe("measurement_id_only");
-    expect(detectGa4ConnectionMode("conn_oauth_token_value")).toBe("oauth_gateway");
+    expect(detectGa4ConnectionMode("conn_oauth_token_value")).toBe("oauth_direct");
   });
 
   it("extrai propriedades GA4 sem duplicatas e pagina relatórios", () => {
@@ -161,6 +161,6 @@ describe("URL pública centralizada (preparação sem ativar domínio provisóri
     expect(normalizeHttpsOrigin("http://ninjapromaxhq.com")).toBeNull();
     expect(normalizeHttpsOrigin("https://exemplo.com/rota/extra")).toBe("https://exemplo.com");
     expect(getClientPublicSiteOrigin(null)).toBe(PUBLISHED_FALLBACK_ORIGIN);
-    expect(PUBLISHED_FALLBACK_ORIGIN).toBe("https://happy-little-helper-014.lovable.app");
+    expect(PUBLISHED_FALLBACK_ORIGIN).toBe("https://happy-little-helper-014.vercel.app");
   });
 });

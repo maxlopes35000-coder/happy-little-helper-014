@@ -8,7 +8,7 @@
 - `src/services/intelligence/provider-architecture.ts`: 21 especificações no arquivo lido; método, qualidade, TTL, documentação e limites. Notas estáticas históricas não substituem prontidão atual.
 - `authorization-center.ts`, `FirstPartyPanel.tsx`, `RadarSourcesHealth.tsx`: estados derivados de leituras existentes e relatório da sessão.
 - `cross-source-engine.ts`, `competitive-intelligence.ts`, `cache-efficiency.ts`: inteligência e eficiência existentes, não duplicadas no Turbo.
-- `first-party-collectors.ts`, `first-party-analytics.server.ts` e adapters Google diretos: caminhos distintos, gateway preservado; configuração não comprova consulta bem-sucedida.
+- `first-party-collectors.ts`, `first-party-analytics.server.ts` e adapters Google diretos: Search Console e GA4 usam OAuth direto do cofre; configuração não comprova consulta bem-sucedida.
 
 Nenhum catálogo novo de conexão foi criado. Turbo abre Fontes e autorizações na central existente. Não consultamos credenciais nem fizemos ligação de serviços nesta etapa.
 
