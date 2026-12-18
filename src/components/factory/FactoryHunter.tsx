@@ -1,14 +1,16 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Search, ShieldAlert, Plus, ExternalLink } from "lucide-react";
+import { Search, ShieldAlert, Plus, ExternalLink, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { huntProducts, importCandidates, type HuntResult, type CandidateInput } from "@/lib/product-factory.functions";
 import { factoryKey, useResearchJobs } from "@/lib/product-factory-data";
 import { PRODUCT_SOURCES, sourceForUrl } from "@/services/product-sources";
 import { Field, KindTag, Panel, btn, btnPrimary, input } from "./factory-ui";
 import { toCents } from "./factory-format";
+import { supabase } from "@/integrations/supabase/client";
 
 const FORMATS = ["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"] as const;
 
@@ -23,11 +25,41 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<HuntResult | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const recentSignals = useQuery({
+    queryKey: ["factory-recent-public-signals", projectId, "BR"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+      const { data, error } = await supabase.from("radar_signals")
+        .select("term,country_code,signal_type,collected_at,methodology,source_url")
+        .eq("country_code", "BR").eq("source_type", "observado")
+        .in("signal_type", ["busca", "interesse"]).gte("collected_at", since)
+        .order("collected_at", { ascending: false }).limit(400);
+      if (error) throw error;
+      const groups = new Map<string, { term: string; count: number; latest: string; source: string; source_url: string | null }>();
+      for (const row of data ?? []) {
+        const term = String(row.term ?? "").trim();
+        if (!term) continue;
+        const key = term.toLocaleLowerCase("pt-BR");
+        const prev = groups.get(key);
+        if (!prev) groups.set(key, { term, count: 1, latest: row.collected_at, source: row.methodology ?? "Fonte pública", source_url: row.source_url ?? null });
+        else {
+          prev.count += 1;
+          if (Date.parse(row.collected_at) > Date.parse(prev.latest)) {
+            prev.latest = row.collected_at;
+            prev.source = row.methodology ?? prev.source;
+            prev.source_url = row.source_url ?? prev.source_url;
+          }
+        }
+      }
+      return [...groups.values()].sort((a, b) => b.count - a.count || b.latest.localeCompare(a.latest)).slice(0, 12);
+    },
+  });
 
-  async function run() {
+  async function run(searchTerm = query) {
     setBusy(true);
     try {
-      const r = await hunt({ data: { projectId, query, country: country.trim() ? country.trim().toUpperCase() : null, useGoogleAds: useAds } });
+      const r = await hunt({ data: { projectId, query: searchTerm, country: country.trim() ? country.trim().toUpperCase() : null, useGoogleAds: useAds } });
       if (r.status !== "ok") { toast.error(r.message); return; }
       setResult(r);
       setPicked(new Set(r.proposals.filter((p) => !p.duplicate).map((p) => p.key)));
@@ -52,6 +84,27 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-4">
+        <Panel title="Sinais reais recentes do Radar — Brasil">
+          <p className="mb-3 text-xs text-slate-400">Termos coletados de fontes públicas nos últimos 30 dias. São sinais de interesse para investigar — não são produtos, vendas ou faturamento comprovados.</p>
+          {recentSignals.isLoading ? <p className="text-sm text-slate-500">Lendo sinais públicos…</p>
+            : recentSignals.isError ? <p className="text-sm text-orange-300">Não foi possível ler os sinais do Radar. Verifique a conexão e as permissões da fonte.</p>
+              : !recentSignals.data?.length ? <p className="text-sm text-slate-500">Nenhum sinal público recente disponível nesta consulta.</p>
+                : <div className="grid gap-2 sm:grid-cols-2">
+                  {recentSignals.data.map((item) => (
+                    <div key={item.term} className="rounded-lg border border-white/10 p-3">
+                      <div className="flex items-start gap-2">
+                        <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-sm font-medium text-white">{item.term}</p>
+                          <p className="mt-1 text-[11px] text-slate-400">{item.count} registro(s) · {item.source} · {new Date(item.latest).toLocaleDateString("pt-BR")}</p>
+                          {item.source_url ? <a href={item.source_url} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-block text-[11px] text-sky-300 underline">Abrir origem</a> : null}
+                        </div>
+                      </div>
+                      <button className={`${btn} mt-2 w-full justify-center`} disabled={busy} onClick={() => { setQuery(item.term); void run(item.term); }}>Investigar este sinal</button>
+                    </div>
+                  ))}
+                </div>}
+        </Panel>
         <Panel title="Buscar oportunidades">
           <div className="grid gap-3 sm:grid-cols-[1fr_90px]">
             <Field label="Tema, nicho ou problema"><input className={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ex.: planilha de orçamento familiar" maxLength={120} /></Field>
