@@ -53,6 +53,7 @@ export const EVIDENCE: Record<string, EvidenceSpec> = {
   "offers/trip-angle": { tables: [], tests: [], note: "Abre o site público da equipe parceira dentro do app; nenhum dado é salvo aqui." },
   "gateways/zypher": { tables: [], tests: [s("zypher-balance.test.ts"), s("inbound-webhooks.test.ts")], note: "Saldo só de leitura e avisos de venda assinados; sem saques nem transferências." },
   "campaigns/organica": { tables: [t("distribution_posts"), t("organic_groups")], tests: [s("ninja-organica.test.ts"), s("distribution-queue.test.ts")] },
+  "campaigns/disparo": { tables: [t("campaigns")], tests: [], note: "Lê campanhas reais do projeto. Publicação e métricas de anúncios só são confirmadas quando o conector oficial fornece evidência; nenhum disparo é presumido." },
   "campaigns/postador-automatico": { tables: [], tests: [], note: "Guia para a extensão de computador; o app não publica sozinho." },
   "overview/alertas": { tables: [t("alerts")], tests: [s("ninja-alert-engine.test.ts")] },
   "overview/notificacoes": { tables: [t("notification_preferences", "updated_at"), t("alerts")], tests: [s("notifications.test.ts")], note: "Escolha por tipo de alerta do que aparece no sino; cada pessoa só vê e muda as próprias escolhas. E-mail ainda não é enviado (domínio de e-mail não configurado)." },
