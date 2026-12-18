@@ -179,7 +179,7 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
             <Field label="País"><input className={input} value={country} onChange={(e) => setCountry(e.target.value.slice(0, 2))} placeholder="BR" /></Field>
           </div>
           <label className="mt-3 flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" checked={useAds} onChange={(e) => setUseAds(e.target.checked)} /> Consultar também o Planejador do Google Ads (só leitura, sem gasto)</label>
-          <button className={`${btnPrimary} mt-3`} disabled={busy || query.trim().length < 2} onClick={run}><Search className="h-4 w-4" /> {busy ? "Buscando…" : "Buscar"}</button>
+          <button className={`${btnPrimary} mt-3`} disabled={busy || query.trim().length < 2} onClick={() => void run()}><Search className="h-4 w-4" /> {busy ? "Buscando…" : "Buscar"}</button>
           <p className="mt-2 text-xs text-slate-500">A busca lê só o que já existe no app (ofertas do Radar, oportunidades e sinais oficiais) e, se marcado, o Google Ads. Nada é baixado de sites de terceiros.</p>
         </Panel>
 
