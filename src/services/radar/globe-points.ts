@@ -38,6 +38,8 @@ export type RadarOffer = {
   score: number | null; trend: Trend | null; lastSeenAt: string; missingCriteria: string[];
   /** Optional details used by the Ofertas/Oportunidades tabs. */
   entryMode?: OfferEntryMode; firstSeenAt?: string; source?: string; sourceUrl?: string | null; savedProductId?: string | null;
+  /** Actual listing price from a marketplace response; not a recommended selling price. */
+  observedPrice?: number | null; observedCurrency?: string | null;
 };
 
 export type CountryRef = { iso2: string; name_pt: string; lat: number; lng: number; languages: string[]; continent: string; iso_num?: string | null };
