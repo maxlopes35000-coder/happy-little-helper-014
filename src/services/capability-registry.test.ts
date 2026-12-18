@@ -18,7 +18,7 @@ describe("central de capacidades", () => {
     expect(deriveState({ declared: "bloqueado" })).toBe("bloqueado");
   });
 
-  it("tela ativa sem evidência não vira pronta", () => {
+  it("tela ativa sem testes registrados não vira pronta", () => {
     expect(deriveState({ screen: "sales/assinaturas" })).toBe("parcial");
   });
 
