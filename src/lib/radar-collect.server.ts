@@ -109,6 +109,37 @@ export async function collectRadarSource(slug: string, opts: { trigger: "agendad
       rows += chunk.length;
     }
 
+    const marketplaceOffers = [...new Map((output.offers ?? []).map((offer) => [offer.offer_key, offer])).values()];
+    if (marketplaceOffers.length) {
+      if (!output.targetProjectId) {
+        output.partialErrors.push("Listagens do Mercado Livre recebidas sem projeto proprietário; nenhum anúncio foi salvo.");
+      } else {
+        const { data: project, error: projectError } = await db.from("projects")
+          .select("id,organization_id").eq("id", output.targetProjectId).maybeSingle();
+        if (projectError) throw projectError;
+        if (!project?.organization_id) {
+          output.partialErrors.push("Não foi possível identificar a organização do projeto para salvar as listagens.");
+        } else {
+          const offerKeys = marketplaceOffers.map((offer) => offer.offer_key);
+          const { data: existing, error: existingError } = await db.from("market_radar_offers")
+            .select("offer_key,first_seen_at").eq("project_id", project.id).in("offer_key", offerKeys);
+          if (existingError) throw existingError;
+          const firstSeen = new Map((existing ?? []).map((row) => [row.offer_key, row.first_seen_at]));
+          const payload = marketplaceOffers.map((offer) => ({
+            ...offer,
+            project_id: project.id,
+            organization_id: project.organization_id,
+            first_seen_at: firstSeen.get(offer.offer_key) ?? offer.first_seen_at,
+            last_seen_at: now.toISOString(),
+            updated_at: now.toISOString(),
+          }));
+          const { error: offerError } = await db.from("market_radar_offers").upsert(payload, { onConflict: "project_id,offer_key" });
+          if (offerError) throw offerError;
+          rows += payload.length;
+        }
+      }
+    }
+
     const errors = output.partialErrors.map(redactSecrets);
     const status: CollectSummary["status"] = errors.length ? (rows > 0 ? "parcial" : "erro") : "sucesso";
     const quotaError = errors.some((m) => /quotaExceeded|Cota do dia/i.test(m));
