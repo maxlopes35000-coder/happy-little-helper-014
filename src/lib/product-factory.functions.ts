@@ -19,7 +19,7 @@ const like = (q: string) => `%${q.replace(/[%_\\,()]/g, " ").trim()}%`;
 // ───────────── PRODUCT HUNTER ─────────────
 export type HuntProposal = {
   key: string; title: string; category: string | null; country: string | null; format: string;
-  source_id: "radar_ofertas" | "oportunidades_renda"; source_url: string | null; radar_offer_id: string | null;
+  source_id: "radar_ofertas" | "oportunidades_renda" | "radar_sinais"; source_url: string | null; radar_offer_id: string | null;
   collected_at: string; detail: string; duplicate: boolean;
 };
 export type HuntResult = {
@@ -41,7 +41,7 @@ export const huntProducts = createServerFn({ method: "POST" })
     const [offers, opps, signals, existing] = await Promise.all([
       sb.from("market_radar_offers").select("id,offer_name,offer_type,category,country_code,source,source_url,last_seen_at,trend").eq("project_id", data.projectId).or(`offer_name.ilike.${q},category.ilike.${q}`).limit(60),
       sb.from("income_opportunities").select("id,name,kind,source_url,risk_level,status,created_at").eq("project_id", data.projectId).ilike("name", q).limit(40),
-      (() => { let s = sb.from("radar_signals").select("term,country_code,trend,value,unit,signal_type,collected_at,methodology").ilike("term", q).gte("collected_at", since).order("collected_at", { ascending: false }).limit(200); if (data.country) s = s.eq("country_code", data.country.toUpperCase()); return s; })(),
+      (() => { let s = sb.from("radar_signals").select("term,country_code,trend,value,unit,signal_type,collected_at,methodology,source_url").ilike("term", q).gte("collected_at", since).order("collected_at", { ascending: false }).limit(200); if (data.country) s = s.eq("country_code", data.country.toUpperCase()); return s; })(),
       sb.from("product_candidates").select("dedupe_key").eq("project_id", data.projectId).limit(5000),
     ]);
     if (offers.error) errors.push("Radar de Ofertas: leitura falhou.");
@@ -61,6 +61,31 @@ export const huntProducts = createServerFn({ method: "POST" })
     }
 
     const sig = signals.data ?? [];
+    // Public-interest signals become research leads, never claims of products or sales.
+    const signalGroups = new Map<string, typeof sig>();
+    for (const row of sig) {
+      const term = String(row.term ?? "").trim();
+      if (!term) continue;
+      const country = (row.country_code ?? "BR").toUpperCase();
+      const groupKey = term.toLocaleLowerCase("pt-BR") + "|" + country;
+      const group = signalGroups.get(groupKey) ?? [];
+      group.push(row);
+      signalGroups.set(groupKey, group);
+    }
+    for (const group of [...signalGroups.values()].slice(0, 30)) {
+      const latest = group.reduce((a, b) => Date.parse(b.collected_at) > Date.parse(a.collected_at) ? b : a);
+      const term = String(latest.term).trim();
+      const country = (latest.country_code ?? "BR").toUpperCase();
+      const title = ("Sinal de demanda: " + term).slice(0, 200);
+      const key = dedupeKey(title, null);
+      proposals.push({
+        key, title, category: latest.signal_type ?? "busca", country, format: "outro",
+        source_id: "radar_sinais", source_url: latest.source_url ?? null, radar_offer_id: null,
+        collected_at: latest.collected_at,
+        detail: group.length + " registro(s) públicos observados · " + (latest.signal_type ?? "busca") + " · " + (latest.methodology?.slice(0, 80) ?? "Radar") + ". Interesse não comprova produto nem venda.",
+        duplicate: known.has(key),
+      });
+    }
     const demand: HuntResult["demand"] = {
       radarSignals: sig.length,
       countries: [...new Set(sig.map((s) => s.country_code).filter(Boolean) as string[])],
@@ -99,7 +124,7 @@ const CandidateRow = z.object({
   language: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/).nullable().optional(),
   product_kind: z.enum(["digital", "fisico"]).default("digital"),
   format: z.enum(["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"]).default("outro"),
-  source_id: z.enum(["manual", "url_manual", "radar_ofertas", "oportunidades_renda", "ia_hipotese", "drive_de_pobre"]),
+  source_id: z.enum(["manual", "url_manual", "radar_ofertas", "radar_sinais", "oportunidades_renda", "ia_hipotese", "drive_de_pobre"]),
   source_url: z.string().url().max(2000).nullable().optional(),
   collected_at: z.string().datetime().nullable().optional(),
   observed_price_cents: z.number().int().min(0).max(100_000_000).nullable().optional(),
