@@ -65,7 +65,7 @@ export const huntProducts = createServerFn({ method: "POST" })
     const signalGroups = new Map<string, typeof sig>();
     for (const row of sig) {
       const term = String(row.term ?? "").trim();
-      if (!term) continue;
+      if (!term || !classifyPublicSignal(term)) continue;
       const country = (row.country_code ?? "BR").toUpperCase();
       const groupKey = term.toLocaleLowerCase("pt-BR") + "|" + country;
       const group = signalGroups.get(groupKey) ?? [];
@@ -79,7 +79,7 @@ export const huntProducts = createServerFn({ method: "POST" })
       const title = ("Sinal de demanda: " + term).slice(0, 200);
       const key = dedupeKey(title, null);
       proposals.push({
-        key, title, category: latest.signal_type ?? "busca", country, format: "outro",
+        key, title, category: classifyPublicSignal(term), country, format: "outro",
         source_id: "radar_sinais", source_url: latest.source_url ?? null, radar_offer_id: null,
         collected_at: latest.collected_at,
         detail: group.length + " registro(s) públicos observados · " + (latest.signal_type ?? "busca") + " · " + (latest.methodology?.slice(0, 80) ?? "Radar") + ". Interesse não comprova produto nem venda.",
