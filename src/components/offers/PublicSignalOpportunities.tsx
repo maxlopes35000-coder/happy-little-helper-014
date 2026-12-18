@@ -24,7 +24,7 @@ type Lead = { term: string; category: string; countryCode: string; latestAt: str
 
 const TOPICS: Array<{ label: string; terms: string[] }> = [
   { label: "Educação e carreira", terms: ["concurso", "edital", "vestibular", "escola", "material escolar", "aula", "curso", "estudo", "idioma", "ingles", "salario", "aposentadoria", "carreira", "curriculo", "emprego", "trabalho", "professor"] },
-  { label: "Tecnologia e produtividade", terms: ["inteligencia artificial", "chatgpt", "ia ", "automacao", "software", "aplicativo", "planilha", "pix", "celular", "notebook", "galaxy", "iphone", "tecnologia"] },
+  { label: "Tecnologia e produtividade", terms: ["inteligencia artificial", "chatgpt", "automacao", "software", "aplicativo", "planilha", "pix", "celular", "notebook", "galaxy", "iphone", "tecnologia"] },
   { label: "Casa e rotina", terms: ["casa", "limpeza", "cozinha", "receita", "decoracao", "organizacao", "organizar", "jardinagem", "reforma", "moveis"] },
   { label: "Beleza e estilo", terms: ["beleza", "cabelo", "maquiagem", "pele", "unha", "moda", "roupa", "perfume"] },
   { label: "Pets", terms: ["pet", "cachorro", "cachorros", "gato", "gatos", "racao", "veterinario"] },
@@ -32,7 +32,7 @@ const TOPICS: Array<{ label: string; terms: string[] }> = [
   { label: "Esporte e atividade", terms: ["academia", "treino", "corrida", "ciclismo", "yoga", "pilates", "futebol"] },
 ];
 
-const fold = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+const fold = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 export function classifyPublicSignal(term: string): string | null {
   const normalized = fold(term);
   if (!normalized || normalized.length < 3) return null;
