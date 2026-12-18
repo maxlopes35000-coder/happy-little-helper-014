@@ -8,7 +8,7 @@ const TOPICS: Array<{ label: string; terms: string[] }> = [
   { label: "Esporte e atividade", terms: ["academia", "treino", "corrida", "ciclismo", "yoga", "pilates", "futebol"] },
 ];
 
-const fold = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+const fold = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 /** Conservative thematic classifier for public-interest signals; does not imply purchase intent. */
 export function classifyPublicSignal(term: string): string | null {
