@@ -26,9 +26,9 @@ describe("Search Console — resolução de propriedades verificadas e paginaç�
   });
   it("exclui siteUnverifiedUser e retorna selection_required quando há múltiplas propriedades verificadas", () => {
     const res = resolveVerifiedSearchConsoleSite({
-      targetUrl: "https://happy-little-helper-014.lovable.app/",
+      targetUrl: "https://happy-little-helper-014.vercel.app/",
       entries: [
-        { siteUrl: "https://happy-little-helper-014.lovable.app/", permissionLevel: "siteOwner" },
+        { siteUrl: "https://happy-little-helper-014.vercel.app/", permissionLevel: "siteOwner" },
         { siteUrl: "sc-domain:lovable.app", permissionLevel: "siteFullUser" },
         { siteUrl: "https://nao-verificado.example.com/", permissionLevel: "siteUnverifiedUser" },
       ],
@@ -36,7 +36,7 @@ describe("Search Console — resolução de propriedades verificadas e paginaç�
     expect(res.status).toBe("selection_required");
     if (res.status === "selection_required") {
       expect(res.candidates).toEqual([
-        "https://happy-little-helper-014.lovable.app/",
+        "https://happy-little-helper-014.vercel.app/",
         "sc-domain:lovable.app",
       ]);
       expect(res.verifiedCount).toBe(2);
@@ -45,23 +45,23 @@ describe("Search Console — resolução de propriedades verificadas e paginaç�
 
   it("aceita selectedSiteUrl apenas quando consta exatamente na lista verificada", () => {
     const entries = [
-      { siteUrl: "https://happy-little-helper-014.lovable.app/", permissionLevel: "siteOwner" },
+      { siteUrl: "https://happy-little-helper-014.vercel.app/", permissionLevel: "siteOwner" },
       { siteUrl: "sc-domain:lovable.app", permissionLevel: "siteFullUser" },
     ];
     const ok = resolveVerifiedSearchConsoleSite({
       entries,
-      targetUrl: "https://happy-little-helper-014.lovable.app/",
-      selectedSiteUrl: "https://happy-little-helper-014.lovable.app/",
+      targetUrl: "https://happy-little-helper-014.vercel.app/",
+      selectedSiteUrl: "https://happy-little-helper-014.vercel.app/",
     });
     expect(ok).toEqual({
       status: "selected",
-      siteUrl: "https://happy-little-helper-014.lovable.app/",
+      siteUrl: "https://happy-little-helper-014.vercel.app/",
       verifiedCount: 2,
     });
 
     const rejected = resolveVerifiedSearchConsoleSite({
       entries,
-      targetUrl: "https://happy-little-helper-014.lovable.app/",
+      targetUrl: "https://happy-little-helper-014.vercel.app/",
       selectedSiteUrl: "https://outro.example.com/",
     });
     expect(rejected.status).toBe("no_verified_property");
@@ -161,6 +161,6 @@ describe("URL pública centralizada (preparação sem ativar domínio provisóri
     expect(normalizeHttpsOrigin("http://ninjapromaxhq.com")).toBeNull();
     expect(normalizeHttpsOrigin("https://exemplo.com/rota/extra")).toBe("https://exemplo.com");
     expect(getClientPublicSiteOrigin(null)).toBe(PUBLISHED_FALLBACK_ORIGIN);
-    expect(PUBLISHED_FALLBACK_ORIGIN).toBe("https://happy-little-helper-014.lovable.app");
+    expect(PUBLISHED_FALLBACK_ORIGIN).toBe("https://happy-little-helper-014.vercel.app");
   });
 });
