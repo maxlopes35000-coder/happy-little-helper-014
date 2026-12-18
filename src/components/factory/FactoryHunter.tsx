@@ -69,7 +69,7 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
 
   async function importPicked() {
     if (!result) return;
-    const rows: CandidateInput[] = result.proposals.filter((p) => picked.has(p.key)).map((p) => ({ title: p.title.slice(0, 200), category: p.category?.slice(0, 80) ?? null, niche: result.query.slice(0, 120), country: p.country, product_kind: "digital", format: p.format as CandidateInput["format"], source_id: p.source_id, source_url: p.source_url, collected_at: p.collected_at, radar_offer_id: p.radar_offer_id }));
+    const rows: CandidateInput[] = result.proposals.filter((p) => picked.has(p.key)).map((p) => ({ title: p.title.slice(0, 200), category: p.category?.slice(0, 80) ?? null, niche: result.query.slice(0, 120), description: p.detail.slice(0, 4000), country: p.country, product_kind: "digital", format: p.format as CandidateInput["format"], source_id: p.source_id, source_url: p.source_url, collected_at: p.collected_at, radar_offer_id: p.radar_offer_id }));
     if (!rows.length) return;
     setBusy(true);
     try {
