@@ -153,7 +153,7 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
         </Panel>
 
         <Panel title={`Modelos de produto para começar — ${buildBaseOpportunityCatalog().length} modelos criativos`}>
-          <p className="mb-3 text-xs text-slate-400">Sugestões originais para desenvolver. São HIPÓTESES de produto, não ofertas à venda nem produtos com vendas comprovadas. Use a busca acima para filtrar por nicho, dor ou público.</p>
+          <p className="mb-3 text-xs text-slate-400">Sugestões originais para desenvolver. São HIPÓTESES de produto, não ofertas à venda nem produtos com vendas comprovadas. Use o campo Tema, nicho ou problema logo abaixo para filtrar por nicho, dor ou público.</p>
           {!baseModels.length ? <p className="text-sm text-slate-500">Nenhum modelo combina com esse termo. Apague a busca para ver todas as categorias.</p> : (
             <div className="grid gap-2 sm:grid-cols-2">
               {baseModels.slice(0, modelLimit).map((item) => (
