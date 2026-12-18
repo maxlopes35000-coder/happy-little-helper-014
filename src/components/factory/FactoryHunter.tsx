@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,6 +12,7 @@ import { Field, KindTag, Panel, btn, btnPrimary, input } from "./factory-ui";
 import { toCents } from "./factory-format";
 import { supabase } from "@/integrations/supabase/client";
 import { classifyPublicSignal } from "@/services/public-signal-classifier";
+import { buildBaseOpportunityCatalog, type CatalogOpportunity } from "@/services/producer-catalog";
 
 const FORMATS = ["ebook", "pdf", "curso", "minicurso", "aula", "template", "planilha", "checklist", "kit", "guia", "apostila", "fisico", "outro"] as const;
 
@@ -26,6 +27,7 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<HuntResult | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [modelLimit, setModelLimit] = useState(12);
   const recentSignals = useQuery({
     queryKey: ["factory-recent-public-signals", projectId, "BR"],
     staleTime: 5 * 60 * 1000,
@@ -58,6 +60,46 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
       return [...groups.values()].sort((a, b) => b.count - a.count || b.latest.localeCompare(a.latest)).slice(0, 12);
     },
   });
+
+
+  const baseModels = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase("pt-BR");
+    const candidates = buildBaseOpportunityCatalog().filter((item) => {
+      if (!needle) return true;
+      return `${item.title} ${item.audience} ${item.pain} ${item.desire} ${item.promiseDraft} ${item.category}`.toLocaleLowerCase("pt-BR").includes(needle);
+    });
+    const seen = new Set<string>();
+    return candidates.filter((item) => {
+      if (seen.has(item.category)) return false;
+      seen.add(item.category);
+      return true;
+    });
+  }, [query]);
+
+  async function saveBaseModel(item: CatalogOpportunity) {
+    setBusy(true);
+    try {
+      const format = FORMATS.find((candidate) => item.format.toLocaleLowerCase("pt-BR").includes(candidate)) ?? (item.productKind === "fisico_afiliado" ? "fisico" : "outro");
+      const description = [
+        "HIPÓTESE DE CRIAÇÃO — modelo original sugerido pelo catálogo criativo NINJA PROMAX.",
+        `Público sugerido: ${item.audience}.`,
+        `Dor a investigar: ${item.pain}.`,
+        `Desejo: ${item.desire}.`,
+        `Promessa preliminar: ${item.promiseDraft}.`,
+        "Não há comprovação de vendas, procura paga, preço de mercado ou direito de revenda. Validar no Radar e revisar antes de produzir.",
+      ].join("\n");
+      const saved = await importFn({ data: { projectId, jobId: null, rows: [{
+        title: item.title, category: item.category, niche: item.audience.slice(0, 120), audience: item.audience,
+        description, country: item.country, language: item.language,
+        product_kind: item.productKind === "fisico_afiliado" ? "fisico" : "digital",
+        format: format as CandidateInput["format"], source_id: "ia_hipotese",
+        notes: "Sugestão de criação, não produto observado. Direitos desconhecidos até verificação.",
+      }] } });
+      if (saved.status !== "ok") { toast.error(saved.message); return; }
+      toast.success(saved.imported ? "Hipótese adicionada à Fábrica. Direitos permanecem desconhecidos." : "Esse modelo já estava cadastrado.");
+      qc.invalidateQueries({ queryKey: factoryKey(projectId) });
+    } catch { toast.error("Não foi possível salvar o modelo."); } finally { setBusy(false); }
+  }
 
   async function run(searchTerm = query) {
     setBusy(true);
@@ -108,6 +150,28 @@ export function FactoryHunter({ projectId }: { projectId: string }) {
                     </div>
                   ))}
                 </div>}
+        </Panel>
+
+        <Panel title={`Modelos de produto para começar — ${buildBaseOpportunityCatalog().length} modelos criativos`}>
+          <p className="mb-3 text-xs text-slate-400">Sugestões originais para desenvolver. São HIPÓTESES de produto, não ofertas à venda nem produtos com vendas comprovadas. Use a busca acima para filtrar por nicho, dor ou público.</p>
+          {!baseModels.length ? <p className="text-sm text-slate-500">Nenhum modelo combina com esse termo. Apague a busca para ver todas as categorias.</p> : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {baseModels.slice(0, modelLimit).map((item) => (
+                <article key={item.id} className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="rounded border border-amber-400/30 px-2 py-0.5 text-[10px] text-amber-200">HIPÓTESE</span>
+                    <span className="text-[10px] text-slate-500">{item.country} · {item.category}</span>
+                  </div>
+                  <h3 className="text-sm font-semibold text-white">{item.title}</h3>
+                  <p className="mt-1 text-xs text-slate-400">{item.audience}</p>
+                  <p className="mt-2 text-xs text-slate-300">{item.promiseDraft}</p>
+                  <p className="mt-2 text-[11px] text-slate-500">Dor: {item.pain} · Formato: {item.format}</p>
+                  <button className={`${btn} mt-3 w-full justify-center`} disabled={busy} onClick={() => void saveBaseModel(item)}><Plus className="h-3.5 w-3.5" /> Adicionar hipótese à Fábrica</button>
+                </article>
+              ))}
+            </div>
+          )}
+          {baseModels.length > modelLimit ? <button className={`${btn} mt-3 w-full justify-center`} onClick={() => setModelLimit((n) => n + 12)}>Mostrar mais modelos ({baseModels.length - modelLimit} restantes nesta busca)</button> : null}
         </Panel>
         <Panel title="Buscar oportunidades">
           <div className="grid gap-3 sm:grid-cols-[1fr_90px]">
