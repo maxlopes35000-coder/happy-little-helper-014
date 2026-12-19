@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Archive, CalendarDays, ChevronLeft, ChevronRight, Loader2, Sparkles, ThumbsDown, ThumbsUp, Check, X, RotateCcw } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
+import { ProjectSwitcher } from "../components/layout/TopBar";
 import { PageHeader } from "../components/ui/PageHeader";
 import { PublicSignalOpportunities } from "../components/offers/PublicSignalOpportunities";
 import { supabase } from "@/integrations/supabase/client";
@@ -91,7 +92,20 @@ function SeasonalityPage() {
     if (error) toast.error("Não foi possível salvar. Seu papel pode só permitir ver."); else refresh();
   };
 
-  if (!project.isLoading && !pid) return <AppShell><PageHeader eyebrow="A19 · SAZONALIDADE" title="Sazonalidade" description="Crie ou escolha um projeto primeiro." /></AppShell>;
+  if (!project.isLoading && !pid) return (
+    <AppShell>
+      <PageHeader eyebrow="A19 · SAZONALIDADE" title="Sazonalidade" description="Seu espaço de oportunidades começa com um projeto ativo." />
+      <section className="mt-6 max-w-2xl rounded-2xl border border-red-400/25 bg-red-500/[.04] p-5 sm:p-6">
+        <p className="font-mono text-[10px] tracking-[.2em] text-red-300">CONFIGURAÇÃO INICIAL · 1 ETAPA</p>
+        <h2 className="mt-2 text-lg font-semibold text-white">Vamos abrir seu primeiro projeto</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-300">As ofertas, ideias salvas e análises ficam organizadas dentro de um projeto. Crie um agora para liberar esta tela; isso não conecta contas de anúncios nem gera custos de mídia.</p>
+        <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3">
+          <ProjectSwitcher compact />
+        </div>
+        <p className="mt-3 text-xs text-slate-500">Sugestão de nome: NINJA PROMAX — Operação principal. Você poderá criar outros projetos depois.</p>
+      </section>
+    </AppShell>
+  );
   return (
     <AppShell>
       <PageHeader eyebrow="A19 · SAZONALIDADE" title="Calendário de datas fortes" description="Datas calculadas pelo código (não pela IA). Prazos de produção e anúncio são ESTIMADO — regra prática editável por data." />
